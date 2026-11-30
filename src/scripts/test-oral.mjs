@@ -77,8 +77,8 @@ const SAMPLE = {
   spell: "Det er vigtigt med velvlre på arbejdet.",
 };
 
-async function setViewport(width, dark, lang = "da") {
-  await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 812 : 900, deviceScaleFactor: 1, mobile: width < 600 });
+async function setViewport(width, dark, lang = "da", height = width < 600 ? 812 : 900) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: Math.min(width, height) < 600 });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: "no-preference" }] });
   await ev(`try { localStorage.setItem("pd3.theme", ${JSON.stringify(dark ? "dark" : "light")}); localStorage.setItem("pd3.lang", ${JSON.stringify(lang)}); } catch (e) {}`);
 }
@@ -517,38 +517,130 @@ for (const [width, dark, lang] of [[375, false, "da"], [375, true, "da"], [1280,
   check(`${tag} · no console errors`, consoleErrors.length === 0, consoleErrors.slice(0, 5));
 }
 
-// ── picture zoom (≥ 960 px): closed it stays in its own column; tapped (.big) it covers the whole viewport,
-//    above the steps and the action bar; tapping it again, the backdrop or Escape closes it ──
-const PIC_PROBE = `(() => {
-  const side = document.querySelector(".flow .side"), main = document.querySelector(".flow .main"), fig = side.querySelector("figure.pic");
-  const sr = side.getBoundingClientRect(), mr = main.getBoundingClientRect();
-  const go = document.querySelector(".actionbar .go").getBoundingClientRect();
-  const pts = [[innerWidth / 2, innerHeight / 2], [mr.left + 30, innerHeight / 2], [go.left + go.width / 2, go.top + go.height / 2], [mr.left + 30, 30]];
-  const hits = pts.map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && fig.contains(h); });
-  return { big: fig.classList.contains("big"), overlapX: Math.max(0, Math.min(sr.right, mr.right) - Math.max(sr.left, mr.left)), hits }; })()`;
+// ── picture viewer (tap a picture sheet): the whole picture is visible on open (fit), − / % / + / ✕ toolbar,
+//    zoom to 400 %, pan to every edge, ctrl+wheel, double-tap, keyboard, Escape and ✕ close, focus back ──
+const VIEW_PROBE = `(() => {
+  const d = document.querySelector("dialog.pv");
+  if (!d || !d.open) return { open: false, body: document.body.style.overflow };
+  const s = d.querySelector(".pv-stage"), img = d.querySelector(".pv-wrap img"), r = img.getBoundingClientRect(), sr = s.getBoundingClientRect();
+  const b = [...d.querySelectorAll(".pv-bar button")];
+  return { open: true, nat: img.naturalWidth + "x" + img.naturalHeight, vw: innerWidth, vh: innerHeight,
+    img: { t: r.top, l: r.left, b: r.bottom, r: r.right, w: r.width, h: r.height },
+    stage: { t: sr.top, l: sr.left, b: sr.bottom, r: sr.right, w: sr.width, h: sr.height },
+    sl: s.scrollLeft, st: s.scrollTop, maxL: s.scrollWidth - s.clientWidth, maxT: s.scrollHeight - s.clientHeight,
+    pct: d.querySelector(".pv-pct").textContent, outOff: b[0].disabled, inOff: b[2].disabled,
+    bg: getComputedStyle(d).backgroundColor, body: document.body.style.overflow,
+    focusIn: d.contains(document.activeElement) };
+})()`;
+const PV_PICBTN = `document.querySelector(".side .picbtn")`;
+const pvOpenNow = async () => {
+  await ev(`${PV_PICBTN}.click(); 1`);
+  await waitFor(`document.querySelector("dialog.pv[open] .pv-wrap img") && document.querySelector("dialog.pv[open] .pv-wrap img").naturalWidth > 0`, 4000);
+  await sleep(120);
+};
+const pvBtn = i => `document.querySelectorAll("dialog.pv .pv-bar button")[${i}].click(); 1`;   // 0 −, 1 %, 2 +, 3 ✕
+const vshot = async name => {
+  const r = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(path.join(out, name + ".png"), Buffer.from(r.result.data, "base64"));
+};
 console.log(`\n== picture zoom ==`);
-for (const [width, dark, lang] of [[960, true, "en"], [1024, true, "en"], [1100, false, "da"], [1180, true, "da"], [1280, true, "en"], [1440, false, "en"], [1920, true, "da"]]) {
-  const tag = `${width}px ${dark ? "dark" : "light"} ${lang} · picture`;
-  await setViewport(width, dark, lang);
-  await open("#q/2024s-B-2/2"); await sleep(500);
-  await ev(`window.scrollTo(0, document.documentElement.scrollHeight * 0.35); 1`); await sleep(200);
-  const closed = await ev(PIC_PROBE);
-  check(`${tag}: closed, in its own column (no overlap with the steps)`, !closed.big && closed.overlapX === 0, closed);
-  await ev(`document.querySelector(".side .picbtn").click(); 1`); await sleep(200);
-  const big = await ev(PIC_PROBE);
-  check(`${tag}: tapped, the big picture is on top everywhere (centre, over the steps, over the action bar)`, big.big && big.hits.every(Boolean), big);
-  if (width === 1024) await shot(`${width}-${dark ? "dark" : "light"}-picture-big`);
-  await ev(`document.querySelector(".side .picbtn").click(); 1`); await sleep(150);
-  const again = await ev(PIC_PROBE);
-  check(`${tag}: tapped again, closed and back in its column`, !again.big && again.overlapX === 0, again);
-  await ev(`document.querySelector(".side .picbtn").click(); 1`); await sleep(150);
-  await ev(`document.querySelector(".side figure.pic").dispatchEvent(new MouseEvent("click", { bubbles: true })); 1`); await sleep(150);
-  check(`${tag}: tap on the backdrop closes it`, await ev(`!document.querySelector("figure.pic.big") && !document.querySelector(".side.zoomed")`));
-  await ev(`if (!document.querySelector("figure.pic.big")) document.querySelector(".side .picbtn").click(); document.querySelector(".side .picbtn").blur(); 1`); await sleep(100);
-  check(`${tag}: open again before Escape`, await ev(`!!document.querySelector("figure.pic.big")`));
+const VIEWS = [[375, 812, false, "da"], [375, 812, true, "en"], [844, 390, false, "da"], [768, 1024, true, "da"],
+  [1280, 720, false, "en"], [1440, 900, true, "da"], [1920, 1080, false, "da"]];
+for (const [width, height, dark, lang] of VIEWS) {
+  const tag = `${width}×${height} ${dark ? "dark" : "light"} ${lang} · picture viewer`;
+  await setViewport(width, dark, lang, height);
+  await open("#q/2024s-B-2/2"); await sleep(400);
+  consoleErrors.length = 0;
+  await ev(`window.scrollTo(0, document.documentElement.scrollHeight * 0.35); 1`); await sleep(150);
+  await pvOpenNow();
+  const fit = await ev(VIEW_PROBE);
+  const inside = fit.open && fit.img.t >= -0.5 && fit.img.l >= -0.5 && fit.img.b <= fit.vh + 0.5 && fit.img.r <= fit.vw + 0.5;
+  const fills = fit.open && fit.img.w <= fit.stage.w + 0.5 && fit.img.h <= fit.stage.h + 0.5 &&
+    (fit.img.w >= fit.stage.w * 0.9 || fit.img.h >= fit.stage.h * 0.9);
+  check(`${tag}: opens with the whole picture visible (fit, inside the screen)`, inside && fills, fit);
+  check(`${tag}: picture keeps its proportions (721 × 1000)`, fit.open && Math.abs(fit.img.w / fit.img.h - 0.721) < 0.01, fit.img);
+  check(`${tag}: fit shows 'Tilpas' label, − disabled, body scroll locked`, fit.open && fit.outOff && fit.body === "hidden" && fit.focusIn, { pct: fit.pct, outOff: fit.outOff, body: fit.body });
+  const fitW = fit.img.w, fitPct = fit.pct;
+  if (width === 375 || width === 1440) await vshot(`${width}-${dark ? "dark" : "light"}-picture-viewer-fit`);
+
+  // zoom in to the maximum (400 %) with the + button
+  await ev(`for (let i = 0; i < 14; i++) document.querySelectorAll("dialog.pv .pv-bar button")[2].click(); 1`); await sleep(120);
+  const max = await ev(VIEW_PROBE);
+  check(`${tag}: + zooms to 400 % and then stops (+ disabled), picture larger, scrollable`, max.pct === "400%" && max.inOff && max.img.w > fitW && (max.maxL > 0 || max.maxT > 0), { pct: max.pct, inOff: max.inOff, w: max.img.w, maxL: max.maxL, maxT: max.maxT });
+  await ev(`(() => { const s = document.querySelector("dialog.pv .pv-stage"); s.scrollLeft = 0; s.scrollTop = 0; return 1; })()`); await sleep(60);
+  const tl = await ev(VIEW_PROBE);
+  check(`${tag}: pan reaches the top-left corner of the picture`, tl.img.t >= tl.stage.t - 0.5 && tl.img.l >= tl.stage.l - 0.5 && tl.img.t <= tl.stage.t + 12 && tl.img.l <= tl.stage.l + 12, tl);
+  await ev(`(() => { const s = document.querySelector("dialog.pv .pv-stage"); s.scrollLeft = 1e9; s.scrollTop = 1e9; return 1; })()`); await sleep(60);
+  const br = await ev(VIEW_PROBE);
+  check(`${tag}: pan reaches the bottom-right corner of the picture`, br.img.b >= br.stage.b - 9.5 && br.img.r >= br.stage.r - 9.5 && br.img.b <= br.stage.b + 0.5, br);
+  if (width === 375 || width === 1440) await vshot(`${width}-${dark ? "dark" : "light"}-picture-viewer-zoomed`);
+
+  // Tilpas (fit) button returns to the fitted size
+  await ev(pvBtn(1)); await sleep(100);
+  const back = await ev(VIEW_PROBE);
+  check(`${tag}: Tilpas returns to the fitted size`, Math.abs(back.img.w - fitW) < 1 && back.pct === fitPct && back.outOff, { w: back.img.w, fitW });
+
+  // − zooms out (after one +), and keyboard + 0 − work too
+  await ev(pvBtn(2)); await sleep(60);
+  await ev(`document.querySelector("dialog.pv").dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true })); 1`); await sleep(60);
+  const kin = await ev(VIEW_PROBE);
+  check(`${tag}: keyboard + zooms in`, kin.img.w > fitW * 1.5, { w: kin.img.w, fitW });
+  await ev(`document.querySelector("dialog.pv").dispatchEvent(new KeyboardEvent("keydown", { key: "0", bubbles: true })); 1`); await sleep(60);
+  const k0 = await ev(VIEW_PROBE);
+  check(`${tag}: keyboard 0 fits again`, Math.abs(k0.img.w - fitW) < 1, { w: k0.img.w, fitW });
+  await ev(pvBtn(0)); await sleep(60);
+  const outFit = await ev(VIEW_PROBE);
+  check(`${tag}: − at fit stays at fit`, Math.abs(outFit.img.w - fitW) < 1 && outFit.outOff, { w: outFit.img.w, fitW });
+
+  // ctrl + wheel zooms about the pointer (trackpad pinch arrives the same way)
+  const cx = Math.round(fit.stage.l + fit.stage.w / 2), cy = Math.round(fit.stage.t + fit.stage.h / 2);
+  await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: cx, y: cy, deltaX: 0, deltaY: -120, modifiers: 2 }); await sleep(120);
+  const wz = await ev(VIEW_PROBE);
+  check(`${tag}: ctrl + wheel zooms in`, wz.img.w > fitW * 1.05, { w: wz.img.w, fitW });
+
+  // double-click toggles fit ↔ 200 %
+  await ev(pvBtn(1)); await sleep(60);
+  await ev(`document.querySelector("dialog.pv .pv-stage").dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: ${cx}, clientY: ${cy} })); 1`); await sleep(60);
+  const d200 = await ev(VIEW_PROBE);
+  check(`${tag}: double-click fits → 200 %`, d200.pct === "200%", d200.pct);
+  await ev(`document.querySelector("dialog.pv .pv-stage").dispatchEvent(new MouseEvent("dblclick", { bubbles: true, clientX: ${cx}, clientY: ${cy} })); 1`); await sleep(60);
+  const dfit = await ev(VIEW_PROBE);
+  check(`${tag}: double-click 200 % → fit`, dfit.pct === fitPct, dfit.pct);
+
+  // mouse drag pans (drag up = scroll down)
+  await ev(pvBtn(2)); await ev(pvBtn(2)); await sleep(80);
+  await ev(`(() => { const s = document.querySelector("dialog.pv .pv-stage"); s.scrollLeft = 0; s.scrollTop = 0; return 1; })()`); await sleep(40);
+  const pre = await ev(VIEW_PROBE);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: cx, y: cy, button: "left", buttons: 1, clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cx - 30, y: cy - 90, button: "left", buttons: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cx - 30, y: cy - 90, button: "left", buttons: 0, clickCount: 1 });
+  await sleep(60);
+  const drag = await ev(VIEW_PROBE);
+  // (drag 90 px up and 30 px left: scrolls down and right, as far as the picture is larger than the stage)
+  check(`${tag}: mouse drag pans the zoomed picture`, drag.st >= Math.min(60, pre.maxT - 1) && (pre.maxL < 2 || drag.sl >= Math.min(15, pre.maxL - 1)), { st: drag.st, sl: drag.sl, maxT: pre.maxT, maxL: pre.maxL });
+  await ev(pvBtn(1)); await sleep(60);   // fit again
+  check(`${tag}: viewer still open after drags`, (await ev(VIEW_PROBE)).open);
+
+  // Escape closes it and focus goes back to the picture
   await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await sleep(150);
-  check(`${tag}: Escape closes it, even without focus on the picture`, await ev(`!document.querySelector("figure.pic.big") && !document.querySelector(".side.zoomed")`));
+  const esc = await ev(VIEW_PROBE);
+  const back2 = await ev(`document.activeElement === ${PV_PICBTN}`);
+  check(`${tag}: Escape closes it, unlocks scroll, focus back on the picture`, !esc.open && esc.body === "" && back2 === true, { esc, back2 });
+
+  // ✕ closes it; the stage's empty margin closes it too
+  await pvOpenNow(); await ev(pvBtn(3)); await sleep(150);
+  check(`${tag}: ✕ closes it`, !(await ev(VIEW_PROBE)).open);
+  await pvOpenNow();
+  const pc = await ev(`(() => { const r = document.querySelector("dialog.pv .pv-wrap img").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: pc.x, y: pc.y, button: "left", buttons: 1, clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pc.x, y: pc.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(120);
+  check(`${tag}: a tap on the picture itself keeps the viewer open`, (await ev(VIEW_PROBE)).open);
+  const mg = await ev(`(() => { const r = document.querySelector("dialog.pv .pv-stage").getBoundingClientRect(); return { x: r.left + 3, y: r.top + r.height / 2 }; })()`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: mg.x, y: mg.y, button: "left", buttons: 1, clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: mg.x, y: mg.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(150);
+  check(`${tag}: tap on the empty margin closes it`, !(await ev(VIEW_PROBE)).open);
+  check(`${tag} · no console errors`, consoleErrors.length === 0, consoleErrors.slice(0, 5));
 }
 
 await ev(`try { localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);

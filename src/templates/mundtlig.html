@@ -83,11 +83,21 @@ figure.pic .picbtn { position: relative; display: block; padding: 0; border: 1px
 figure.pic img { display: block; width: 100%; height: auto; }
 figure.pic .zoom { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lg); }
 figure.pic figcaption { font-size: .82rem; color: var(--soft); }
-figure.pic.big { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 94%, transparent); padding: 16px; place-items: center; overflow: auto; }
-figure.pic.big .picbtn { max-width: min(900px, 100%); cursor: zoom-out; }
-/* the sticky .side (>= 960 px) is its own stacking context and comes before .main in the DOM, so the
-   fixed .big overlay inside it is drawn under the steps and the action bar unless the whole .side is raised */
-.flow .side.zoomed { z-index: 60; }
+/* the picture viewer: one native <dialog> (top layer, so no z-index fights with the sticky side column),
+   built by pvOpen(). The stage centres the picture with margin:auto, never place-items:center, so the
+   top and left edges of a picture larger than the screen stay reachable by scrolling. */
+dialog.pv { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--paper); color: var(--ink); overflow: hidden; }
+dialog.pv[open] { display: flex; flex-direction: column; }
+dialog.pv::backdrop { background: var(--paper); }
+.pv-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.pv-bar button { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font: 700 1.2rem/1 var(--body); cursor: pointer; touch-action: manipulation; }
+.pv-bar button:disabled { opacity: .4; cursor: default; }
+.pv-bar .pv-pct { min-width: 4.8em; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.pv-bar .pv-sp { flex: 1; }
+.pv-stage { flex: 1; min-height: 0; display: flex; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; overflow-anchor: none; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.pv-stage.dragging { cursor: grabbing; }
+.pv-wrap { flex: none; margin: auto; padding: 8px; }
+.pv-wrap img { display: block; max-width: none; max-height: none; background: #fff; box-shadow: var(--shadow-lg); pointer-events: none; -webkit-touch-callout: none; }
 
 .src { margin: 0; font-size: .88rem; font-weight: 600; color: var(--soft); }
 .src .en { font-size: .78rem; font-weight: 500; color: var(--faint); }
@@ -229,7 +239,7 @@ textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0
 .more .card h4 { margin: 0; font: 700 1rem var(--head); }
 .more .card h4 .en { font: 500 .78rem var(--body); }
 .side .pic figcaption { padding: 0 2px; }
-@media (max-width: 959px) { .side figure.pic:not(.big) .picbtn { max-height: 240px; } .side figure.pic:not(.big) img { object-fit: cover; object-position: top; max-height: 240px; } }
+@media (max-width: 959px) { .side figure.pic .picbtn { max-height: 240px; } .side figure.pic img { object-fit: cover; object-position: top; max-height: 240px; } }
 .actionbar { position: sticky; bottom: 0; z-index: 20; margin-top: 8px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--paper) 70%, transparent); display: flex; gap: 10px; justify-content: flex-end; }
 .actionbar .go { justify-self: auto; }
 
@@ -681,6 +691,10 @@ body:has(.vdlg[open]) { overflow: hidden; }
     "o3.b.result": ["Se resultatet", "See the result"],
     "o3.pic.cap": ["Øverst situation A, nederst situation B. Tryk for at forstørre.", "Situation A at the top, situation B below. Tap to enlarge."],
     "o3.pic.zoom": ["Forstør billedet", "Enlarge the picture"],
+    "pv.in": ["Zoom ind", "Zoom in"],
+    "pv.out": ["Zoom ud", "Zoom out"],
+    "pv.fit": ["Tilpas billedet til skærmen", "Fit the picture to the screen"],
+    "pv.close": ["Luk", "Close"],
     "o3.pic.alt": ["Billedark: {0}", "Picture sheet: {0}"],
     "o3.r.p": ["«Kunne» på to forskellige dage gør spørgsmålet sikkert. «Delvist» og «Ikke endnu»: spørgsmålet kommer igen.",
                "“Got it” on two different days makes the question secure. “Partly” and “Not yet”: the question comes back."],
@@ -791,21 +805,171 @@ body:has(.vdlg[open]) { overflow: hidden; }
     el("span", { class: "da", lang: "da" }, q.question), en(e.question)); };
 
   function picture(key) {
-    const topic = D.topics[key];
-    const img = el("img", { src: `oral/pics/${key}.jpg`, alt: t("o3.pic.alt", topic.title) });
-    const fig = el("figure", { class: "pic" },
-      el("button", { type: "button", class: "picbtn", "aria-label": t("o3.pic.zoom") }, img, el("span", { class: "zoom" }, icon("zoom"))),
-      tb("o3.pic.cap", [], [], "figcaption"));
-    const setBig = on => { fig.classList.toggle("big", on); const s = fig.closest(".side"); if (s) s.classList.toggle("zoomed", on); };
-    fig.querySelector(".picbtn").addEventListener("click", () => setBig(!fig.classList.contains("big")));
-    fig.addEventListener("click", e => { if (e.target === fig) setBig(false); });  // tap the backdrop to close
-    return fig;
+    const topic = D.topics[key], src = `oral/pics/${key}.jpg`;
+    const img = el("img", { src, alt: t("o3.pic.alt", topic.title) });
+    const btn = el("button", { type: "button", class: "picbtn", "aria-label": t("o3.pic.zoom") }, img, el("span", { class: "zoom" }, icon("zoom")));
+    btn.addEventListener("click", () => pvOpen(src, img.alt, btn));
+    return el("figure", { class: "pic" }, btn, tb("o3.pic.cap", [], [], "figcaption"));
   }
-  document.addEventListener("keydown", e => {  // Escape closes the big picture, wherever the focus is
-    if (e.key !== "Escape") return;
-    document.querySelectorAll("figure.pic.big").forEach(f => f.classList.remove("big"));
-    document.querySelectorAll(".side.zoomed").forEach(s => s.classList.remove("zoomed"));
-  });
+
+  // ── the picture viewer: one native <dialog>, shared by every picture sheet. The picture is sized in px
+  //    (natural size × scale) so native scrolling pans it and every edge is reachable. Fit = whole picture visible.
+  const PV = { dlg: null, stage: null, img: null, pct: null, out: null, inn: null, opener: null,
+    nw: 0, nh: 0, fit: 1, s: 1, ptrs: new Map(), drag: null, pinch: null, moved: false, lastTap: null, gs: 1 };
+  const PV_MAX = 4;   // × natural size
+  const pvDist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const pvCentre = () => { const r = PV.stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  function pvMeasure() {
+    const W = PV.stage.clientWidth, H = PV.stage.clientHeight;
+    PV.nw = PV.img.naturalWidth; PV.nh = PV.img.naturalHeight;
+    if (!PV.nw || !PV.nh || !W || !H) return false;
+    PV.fit = Math.min((W - 16) / PV.nw, (H - 16) / PV.nh);   // 16 = the wrapper's padding
+    return true;
+  }
+  function pvLabel() {
+    PV.pct.textContent = Math.round(PV.s * 100) + "%";
+    PV.out.disabled = PV.s <= PV.fit + 1e-6;
+    PV.inn.disabled = PV.s >= Math.max(PV_MAX, PV.fit) - 1e-6;
+  }
+  function pvSize(s) {   // set the picture's size without moving the scroll position
+    PV.s = s;
+    PV.img.style.width = PV.nw * s + "px"; PV.img.style.height = PV.nh * s + "px";
+    pvLabel();
+  }
+  function pvApply(s, cx, cy) {   // zoom to scale s, keeping the picture point under (cx, cy) (viewport px) in place
+    s = Math.min(Math.max(s, PV.fit), Math.max(PV_MAX, PV.fit));
+    if (Math.abs(s - PV.fit) < 0.004) s = PV.fit;
+    const r0 = PV.img.getBoundingClientRect(), hasR = r0.width > 0;
+    const fx = hasR ? (cx - r0.left) / r0.width : 0.5, fy = hasR ? (cy - r0.top) / r0.height : 0.5;
+    pvSize(s);
+    if (hasR) {
+      const r1 = PV.img.getBoundingClientRect();
+      PV.stage.scrollLeft += (r1.left + fx * r1.width) - cx;
+      PV.stage.scrollTop += (r1.top + fy * r1.height) - cy;
+    }
+  }
+  const pvZoomBy = f => { const [cx, cy] = pvCentre(); pvApply(PV.s * f, cx, cy); };
+  const pvSetFit = () => { PV.stage.scrollLeft = 0; PV.stage.scrollTop = 0; pvSize(PV.fit); };
+  const pvToggle = (cx, cy) => pvApply(PV.s > PV.fit * 1.01 ? PV.fit : 2, cx, cy);   // fit ↔ 200 %
+  function pvWheel(e) {   // ctrl/⌘ + wheel and trackpad pinch zoom; a plain wheel scrolls natively
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    pvApply(PV.s * Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * 0.01), e.clientX, e.clientY);
+  }
+  function pvDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    PV.stage.setPointerCapture(e.pointerId);
+    PV.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (PV.ptrs.size === 1) {
+      PV.moved = false; PV.pinch = null;
+      PV.drag = { x: e.clientX, y: e.clientY, sl: PV.stage.scrollLeft, st: PV.stage.scrollTop, touch: e.pointerType !== "mouse" };
+    } else if (PV.ptrs.size === 2) {
+      const [a, b] = PV.ptrs.values();
+      PV.pinch = { d: pvDist(a, b), s: PV.s }; PV.drag = null; PV.moved = true;
+    }
+    PV.stage.classList.add("dragging");
+  }
+  function pvMove(e) {
+    const p = PV.ptrs.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (PV.pinch && PV.ptrs.size >= 2) {
+      const [a, b] = PV.ptrs.values();
+      pvApply(PV.pinch.s * pvDist(a, b) / PV.pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);   // pinch, and pan with the midpoint
+    } else if (PV.drag && PV.ptrs.size === 1) {
+      const dx = e.clientX - PV.drag.x, dy = e.clientY - PV.drag.y;
+      if (Math.hypot(dx, dy) > 5) PV.moved = true;
+      PV.stage.scrollLeft = PV.drag.sl - dx; PV.stage.scrollTop = PV.drag.st - dy;
+    }
+  }
+  function pvUp(e) {
+    if (!PV.ptrs.delete(e.pointerId)) return;
+    if (PV.ptrs.size === 0) { PV.stage.classList.remove("dragging"); }
+    if (PV.ptrs.size === 1 && PV.pinch) {   // one finger left after a pinch: carry on as a pan
+      const [q] = PV.ptrs.values();
+      PV.pinch = null; PV.drag = { x: q.x, y: q.y, sl: PV.stage.scrollLeft, st: PV.stage.scrollTop, touch: true };
+    }
+    if (e.type === "pointerup" && PV.ptrs.size === 0 && PV.drag && PV.drag.touch && !PV.moved) {
+      // two quick taps close together = double-tap (touch): toggle fit ↔ 200 %
+      const lt = PV.lastTap;
+      if (lt && e.timeStamp - lt.t < 300 && Math.hypot(e.clientX - lt.x, e.clientY - lt.y) < 30) {
+        PV.lastTap = null; pvToggle(e.clientX, e.clientY);
+      } else PV.lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    }
+    if (PV.ptrs.size === 0) PV.drag = null;
+  }
+  function pvKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;   // leave the browser's own zoom shortcuts alone
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); pvZoomBy(1.25); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); pvZoomBy(1 / 1.25); }
+    else if (e.key === "0") { e.preventDefault(); pvSetFit(); }
+  }
+  function pvBuild() {
+    const dlg = el("dialog", { class: "pv", "aria-label": t("o3.pic.zoom") });
+    const out = el("button", { type: "button", "aria-label": t("pv.out") }, "−");
+    const pct = el("button", { type: "button", class: "pv-pct", "aria-label": t("pv.fit") }, "100%");
+    const inn = el("button", { type: "button", "aria-label": t("pv.in") }, "+");
+    const close = el("button", { type: "button", "aria-label": t("pv.close") }, "✕");
+    const img = el("img", { alt: "" });
+    img.draggable = false;
+    const stage = el("div", { class: "pv-stage" }, el("div", { class: "pv-wrap" }, img));
+    stage.tabIndex = 0;
+    dlg.append(el("div", { class: "pv-bar" }, out, pct, inn, el("span", { class: "pv-sp" }), close), stage);
+    Object.assign(PV, { dlg, stage, img, pct, out, inn });
+    out.addEventListener("click", () => pvZoomBy(1 / 1.25));
+    inn.addEventListener("click", () => pvZoomBy(1.25));
+    pct.addEventListener("click", pvSetFit);
+    close.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("keydown", pvKey);
+    dlg.addEventListener("close", pvClosed);
+    stage.addEventListener("wheel", pvWheel, { passive: false });
+    stage.addEventListener("pointerdown", pvDown);
+    stage.addEventListener("pointermove", pvMove);
+    stage.addEventListener("pointerup", pvUp);
+    stage.addEventListener("pointercancel", pvUp);
+    stage.addEventListener("dblclick", e => pvToggle(e.clientX, e.clientY));
+    // the empty margin (not the picture) closes it; a drag that ends on the margin does not
+    stage.addEventListener("click", e => {
+      if (PV.moved || (e.target !== stage && !e.target.classList.contains("pv-wrap"))) return;
+      const r = PV.img.getBoundingClientRect();   // a click on the picture itself never closes it
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+      dlg.close();
+    });
+    // Safari trackpad / iOS pinch arrive as gesture events: zoom with them and stop the page zooming instead
+    stage.addEventListener("gesturestart", e => { e.preventDefault(); PV.gs = PV.s; }, { passive: false });
+    stage.addEventListener("gesturechange", e => {   // two fingers are already handled by the pointer pinch
+      e.preventDefault();
+      if (PV.ptrs.size < 2) pvApply(PV.gs * e.scale, e.clientX, e.clientY);
+    }, { passive: false });
+    stage.addEventListener("gestureend", e => e.preventDefault(), { passive: false });
+    new ResizeObserver(() => {   // keep fit on rotation / resize; a zoomed picture keeps its zoom relative to fit
+      if (!dlg.open || !PV.nw) return;
+      const old = PV.fit, atFit = PV.s <= PV.fit + 1e-6;
+      if (!pvMeasure()) return;
+      const [cx, cy] = pvCentre();
+      pvApply(atFit ? PV.fit : PV.s / old * PV.fit, cx, cy);
+    }).observe(stage);
+    document.body.append(dlg);
+  }
+  function pvClosed() {
+    document.body.style.overflow = "";
+    PV.ptrs.clear(); PV.drag = null; PV.pinch = null; PV.lastTap = null; PV.moved = false;
+    PV.stage.classList.remove("dragging");
+    const o = PV.opener; PV.opener = null;
+    if (o && o.isConnected) o.focus({ preventScroll: true });
+  }
+  async function pvOpen(src, alt, opener) {
+    if (!PV.dlg) pvBuild();
+    PV.opener = opener;
+    PV.img.alt = alt || "";
+    PV.img.src = src;
+    PV.dlg.showModal();
+    document.body.style.overflow = "hidden";
+    try { await PV.img.decode(); } catch (e) { /* fall back to the load state below */ }
+    if (!PV.dlg.open) return;
+    if (pvMeasure()) pvSetFit();
+    PV.stage.focus({ preventScroll: true });
+  }
 
   // the model answer: coloured segments + a structure map whose chips light up their segment
   const segP = (q, s, i) => el("p", { class: `seg p-${s.part}`, "data-part": s.part },
