@@ -188,8 +188,17 @@ textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0
 .trow { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); text-decoration: none; color: inherit; }
 .trow:hover { border-color: var(--rule-strong); box-shadow: var(--shadow-lg); }
 .trow .L { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); font: 800 1.3rem var(--head); }
-.trow h3 { font-size: 1.08rem; }
-.trow h3 .en { font: 500 .82rem var(--body); }
+.trow h3, .trow h4 { font-size: 1.08rem; }
+.trow h3 .en, .trow h4 .en { font: 500 .82rem var(--body); }
+.trow .exam { margin: 4px 0 0; font-size: .8rem; font-weight: 600; color: var(--accent-text); }
+/* Efter prøve / Efter emne switch */
+.gseg { display: inline-flex; max-width: 100%; justify-self: start; padding: 4px; gap: 4px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--sheet); }
+.gbtn { flex: 1 1 0; min-height: 44px; padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--soft); font: 600 .9rem var(--body); white-space: nowrap; cursor: pointer; }
+.gbtn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
+.fam { display: grid; gap: 10px; }
+.fhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 10px; }
+.fhead h3 { font-size: 1.05rem; margin: 0; }
+.fhead .count { font-size: .84rem; color: var(--soft); }
 .trow .sits { margin: 2px 0 0; font-size: .86rem; color: var(--soft); }
 .trow .dots { display: flex; gap: 5px; align-items: center; }
 .trow .ic.chev { color: var(--faint); }
@@ -484,6 +493,20 @@ body:has(.vdlg[open]) { overflow: hidden; }
   const FAM = { arbejde: ["Arbejde", "Work"], uddannelse: ["Uddannelse", "Education"], klima: ["Klima", "Climate"],
     sundhed: ["Sundhed", "Health"], unge_born: ["Unge og børn", "Young people and children"], medier: ["Medier", "Media"], samfund: ["Samfund", "Society"] };
   const famOf = key => { const f = D.topics[key].family; return FAM[f] || null; };
+  // Lær · "Vælg emne" grouping: by exam (default) or by topic family. Remembered per browser.
+  const GROUP_KEY = "pd3-oral:group:v1";
+  const groupMode = () => { try { return localStorage.getItem(GROUP_KEY) === "topic" ? "topic" : "exam"; } catch (e) { return "exam"; } };
+  function setGroupMode(m) { try { localStorage.setItem(GROUP_KEY, m); } catch (e) { /* ignore */ } }
+  // [{f, keys}] in ORDER() (newest exam first); families with no known label go last under "".
+  function topicsByFamily() {
+    const groups = [], at = {};
+    ORDER().forEach(k => {
+      const f = FAM[D.topics[k].family] ? D.topics[k].family : "";
+      if (!(f in at)) { at[f] = groups.length; groups.push({ f, keys: [] }); }
+      groups[at[f]].keys.push(k);
+    });
+    return groups.sort((a, b) => (a.f === "") - (b.f === ""));
+  }
   const today = () => new Date().toLocaleDateString("sv-SE");
   const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   const fill = (s, ...a) => a.reduce((x, v, i) => x.split(`{${i}}`).join(String(v)), s);
@@ -659,6 +682,10 @@ body:has(.vdlg[open]) { overflow: hidden; }
     "o3.choose": ["Vælg selv et emne", "Choose a topic yourself"],
     "o3.choose.p": ["Vælg en prøve. Hver prøve har 3 emner med 3 spørgsmål.", "Choose a sitting. Each sitting has 3 topics with 3 questions."],
     "o3.yearn": ["{0}/9 sikre", "{0}/9 secure"],
+    "o3.group.label": ["Grupper emnerne", "Group the topics"],
+    "o3.group.exam": ["Efter prøve", "By exam"], "o3.group.topic": ["Efter emne", "By topic"],
+    "o3.group.other": ["Andet", "Other"], "o3.group.count": ["{0}/{1} sikre", "{0}/{1} secure"],
+    "o3.choose.p.topic": ["Emnerne er grupperet efter tema. Hvert emne har 3 spørgsmål.", "Topics are grouped by theme. Each topic has 3 questions."],
     "o3.dots": ["{0} af 3 spørgsmål sikre", "{0} of 3 questions secure"],
     "o3.crumb": ["Alle emner", "All topics"],
     "o3.topic": ["Emne {0}: {1}", "Topic {0}: {1}"],
@@ -904,7 +931,7 @@ body:has(.vdlg[open]) { overflow: hidden; }
 
   // ── Lær · start: the next question first, then choose yourself ──
   function viewStart() {
-    const nq = nextQuestion(), key = keyOf(nq.id), topic = D.topics[key];
+    const nq = nextQuestion(), key = keyOf(nq.id), topic = D.topics[key], mode = groupMode();
     const c = progressCounts(), total = D.questions.length;
     const pct = n => (100 * n / total).toFixed(2) + "%";
     app.replaceChildren(
@@ -922,22 +949,46 @@ body:has(.vdlg[open]) { overflow: hidden; }
           el("span", { class: "s", style: `width:${pct(c.sure)}` }), el("span", { class: "p", style: `width:${pct(c.practice)}` })),
         el("ul", { class: "legend" }, ["sure", "practice", "new"].map(s => el("li", null, statusDot(s), tb("o3.leg." + s))))),
       el("section", { class: "choose" },
-        el("div", { class: "ch" }, tb("o3.choose", [], [], "h2"), tb("o3.choose.p", [], [], "p", "hint")),
-        el("div", { class: "years", role: "group", "aria-label": t("or.sittings") }, [...D.sittings].reverse().map(s => {
-          const n = ["A", "B", "C"].flatMap(L => topicIds(`${s.id}-${L}`)).filter(id => qStatus(id) === "sure").length;
-          return el("button", { type: "button", class: "chipbtn", "data-sit": s.id, "aria-pressed": String(s.id === year), onclick: () => { year = s.id; viewStart(); } },
-            bi(s.label.da, s.label.en), el("span", { class: "n" }, t("o3.yearn", n)));
-        })),
-        el("div", { class: "topics" }, ["A", "B", "C"].map(L => `${year}-${L}`).filter(k => D.topics[k]).map(k => {
-          const tp = D.topics[k], ten = tp.situations_en || {}, ids = topicIds(k);
-          const nSure = ids.filter(id => qStatus(id) === "sure").length;
-          return el("a", { class: "trow", href: `#q/${k}-1A`, "data-key": k },
-            el("span", { class: "L", "aria-hidden": "true" }, k.split("-")[1]),
-            el("div", null, el("h3", null, el("span", { class: "da", lang: "da" }, tp.title), en(tp.title_en)),
-              el("p", { class: "sits" }, el("span", { class: "da", lang: "da" }, [tp.situations.A, tp.situations.B].filter(Boolean).join(" · ")),
-                en([ten.A, ten.B].filter(Boolean).join(" · ")))),
-            el("span", { class: "dots", title: t("o3.dots", nSure), "aria-label": t("o3.dots", nSure) }, ids.map(id => statusDot(qStatus(id))), icon("right", "chev")));
-        }))));
+        el("div", { class: "ch" }, tb("o3.choose", [], [], "h2"), tb(mode === "topic" ? "o3.choose.p.topic" : "o3.choose.p", [], [], "p", "hint")),
+        el("div", { class: "gseg", role: "group", "aria-label": t("o3.group.label") },
+          ["exam", "topic"].map(m => el("button", { type: "button", class: "gbtn", "data-mode": m, "aria-pressed": String(mode === m), onclick: () => switchGroup(m) }, tb("o3.group." + m)))),
+        mode === "topic" ? topicGroups() : [
+          el("div", { class: "years", role: "group", "aria-label": t("or.sittings") }, [...D.sittings].reverse().map(s => {
+            const n = ["A", "B", "C"].flatMap(L => topicIds(`${s.id}-${L}`)).filter(id => qStatus(id) === "sure").length;
+            return el("button", { type: "button", class: "chipbtn", "data-sit": s.id, "aria-pressed": String(s.id === year), onclick: () => { year = s.id; viewStart(); } },
+              bi(s.label.da, s.label.en), el("span", { class: "n" }, t("o3.yearn", n)));
+          })),
+          el("div", { class: "topics" }, ["A", "B", "C"].map(L => `${year}-${L}`).filter(k => D.topics[k]).map(k => trow(k, false)))]));
+  }
+  // one topic row (the same markup in both groupings); withExam adds the exam it comes from
+  function trow(k, withExam, hTag = "h3") {
+    const tp = D.topics[k], ten = tp.situations_en || {}, ids = topicIds(k), L = k.split("-")[1], sl = sitLabel(sitOf(k));
+    const nSure = ids.filter(id => qStatus(id) === "sure").length;
+    return el("a", { class: "trow", href: `#q/${k}-1A`, "data-key": k },
+      el("span", { class: "L", "aria-hidden": "true" }, L),
+      el("div", null, el(hTag, null, el("span", { class: "da", lang: "da" }, tp.title), en(tp.title_en)),
+        el("p", { class: "sits" }, el("span", { class: "da", lang: "da" }, [tp.situations.A, tp.situations.B].filter(Boolean).join(" · ")),
+          en([ten.A, ten.B].filter(Boolean).join(" · "))),
+        withExam ? bi(`${sl.da} · ${I18N["ov.emne"][0]} ${L}`, `${sl.en} · ${I18N["ov.emne"][1]} ${L}`, "p", "exam") : null),
+      el("span", { class: "dots", title: t("o3.dots", nSure), "aria-label": t("o3.dots", nSure) }, ids.map(id => statusDot(qStatus(id))), icon("right", "chev")));
+  }
+  // "Efter emne": one section per family, every topic, newest exam first
+  function topicGroups() {
+    return topicsByFamily().map(g => {
+      const sure = g.keys.reduce((n, k) => n + topicIds(k).filter(id => qStatus(id) === "sure").length, 0);
+      return el("section", { class: "fam" },
+        el("div", { class: "fhead" }, el("h3", null, g.f ? bi(FAM[g.f][0], FAM[g.f][1]) : tb("o3.group.other")),
+          tb("o3.group.count", [sure, g.keys.length * 3], [sure, g.keys.length * 3], "span", "count")),
+        el("div", { class: "topics" }, g.keys.map(k => trow(k, true, "h4"))));
+    });
+  }
+  // keep the switch where it was on screen; focus the same button after the re-render
+  function switchGroup(m) {
+    const old = document.querySelector(".gseg"), top = old ? old.getBoundingClientRect().top : null;
+    setGroupMode(m); viewStart();
+    const sw = document.querySelector(".gseg");
+    if (sw && top !== null) window.scrollBy(0, sw.getBoundingClientRect().top - top);
+    const b = document.querySelector(`.gbtn[data-mode="${m}"]`); if (b) b.focus({ preventScroll: true });
   }
 
   // ── one question in four steps ──
