@@ -169,7 +169,7 @@ async function runTest(sit, answers) {
 async function danishRun(tag, width, dark) {
   const P = `${width}-${dark ? "dark" : "light"}`;
   await open("#laer");
-  await ev(`localStorage.removeItem("pd3.oral.v1"); localStorage.removeItem("pd3.oral.en"); sessionStorage.clear(); 1`);
+  await ev(`localStorage.removeItem("pd3.oral.v1"); localStorage.removeItem("pd3.oral.en"); localStorage.removeItem("pd3-oral:group:v1"); sessionStorage.clear(); 1`);
   await open("#laer");
 
   // A. start screen
@@ -514,7 +514,70 @@ for (const [width, dark, lang] of [[375, false, "da"], [375, true, "da"], [1280,
   if (lang === "en") await englishRun(tag, width, dark);
   else if (width === 768 || width === 1024) await layoutRun(tag, width);
   else { await danishRun(tag, width, dark); await vocabRun(tag, width, dark); }
+  if (width !== 768 && width !== 1024) await groupRun(tag, width, dark, lang);
   check(`${tag} · no console errors`, consoleErrors.length === 0, consoleErrors.slice(0, 5));
+}
+
+// ── Lær · "Vælg emne" grouping switch (Efter prøve / Efter emne), PLAN-5 ──
+async function groupRun(tag, width, dark, lang) {
+  const isEn = lang === "en";
+  await open("#laer");
+  await ev(`localStorage.removeItem("pd3-oral:group:v1"); 1`);
+  await open("#laer");
+  const def = await ev(`({ pressed: [...document.querySelectorAll(".gbtn")].map(b => b.dataset.mode + ":" + b.getAttribute("aria-pressed")).join(","),
+    chips: document.querySelectorAll(".years .chipbtn").length, fams: document.querySelectorAll(".fam").length, rows: document.querySelectorAll(".topics .trow").length,
+    exams: document.querySelectorAll(".trow .exam").length })`);
+  check(`${tag} · group: default is "exam" (year chips, 3 rows, no exam line)`, def.pressed === "exam:true,topic:false" && def.chips === 12 && def.fams === 0 && def.rows === 3 && def.exams === 0, def);
+  check(`${tag} · group: switch is a labelled group of two buttons`, await ev(`(() => { const g = document.querySelector(".gseg");
+    return !!g && g.getAttribute("role") === "group" && !!g.getAttribute("aria-label") && g.querySelectorAll("button.gbtn").length === 2; })()`));
+
+  // pick a sitting first, so the return trip can be checked
+  await ev(`document.querySelector('.years .chipbtn[data-sit="2019s"]').click(); 1`); await sleep(120);
+  // keep the switch where it is on screen
+  await ev(`window.scrollTo(0, document.querySelector(".gseg").getBoundingClientRect().top + window.scrollY - 260); 1`); await sleep(120);
+  const topBefore = await ev(`document.querySelector(".gseg").getBoundingClientRect().top`);
+  await ev(`document.querySelector('.gbtn[data-mode="topic"]').click(); 1`); await sleep(200);
+  const topAfter = await ev(`document.querySelector(".gseg").getBoundingClientRect().top`);
+  check(`${tag} · group: switch stays on screen (no jump to the top)`, Math.abs(topAfter - topBefore) <= 2, [topBefore, topAfter]);
+  check(`${tag} · group: focus stays on the switch button`, await ev(`document.activeElement && document.activeElement.dataset.mode === "topic"`));
+
+  const top = await ev(`(() => { const fams = [...document.querySelectorAll(".fam")], rows = [...document.querySelectorAll(".fam .trow")];
+    const keys = rows.map(r => r.dataset.key);
+    const fam = Object.values(window.ORAL.topics).map(t => t.family || "");
+    const famCount = new Set(fam.filter(f => f)).size + (fam.some(f => !f) ? 1 : 0);
+    const exam = rows.map(r => { const e = r.querySelector(".exam"); if (!e) return false; const L = r.dataset.key.split("-")[1];
+      const da = e.querySelector(".da").textContent.trim(), en = e.querySelector(".en").textContent.trim();
+      return da.includes(r.dataset.key.slice(0, 4)) && new RegExp("Emne " + L + "$").test(da) && new RegExp("Topic " + L + "$").test(en); });
+    const counts = fams.map(f => /^\\d+\\/\\d+ sikre$/.test(((f.querySelector(".fhead .count .da") || {}).textContent || "").trim()) && !!f.querySelector(".fhead .count .en"));
+    return { pressed: [...document.querySelectorAll(".gbtn")].map(b => b.dataset.mode + ":" + b.getAttribute("aria-pressed")).join(","),
+      chips: document.querySelectorAll(".years .chipbtn").length, fams: fams.length, famCount, rows: rows.length, uniq: new Set(keys).size,
+      first: keys[0], examOk: exam.length > 0 && exam.every(Boolean), countsOk: counts.length === fams.length && counts.every(Boolean),
+      famsCountable: fams.map(f => f.querySelectorAll(".trow").length).reduce((a, b) => a + b, 0) }; })()`);
+  check(`${tag} · group "Efter emne": year chips gone, one section per family`, top.pressed === "exam:false,topic:true" && top.chips === 0 && top.fams === top.famCount && top.fams >= 7 && top.fams <= 8, top);
+  check(`${tag} · group "Efter emne": all 36 topics, once each, newest exam first`, top.rows === 36 && top.uniq === 36 && top.famsCountable === 36 && top.first === "2024s-A", top);
+  check(`${tag} · group "Efter emne": each row has its exam line (sitting and letter)`, top.examOk, top);
+  check(`${tag} · group "Efter emne": each family heading has a sure count`, top.countsOk, top);
+  if (!isEn) {
+    await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
+    const hidden = await ev(`(() => { const e = document.querySelector(".trow .exam .en"); return !!e && getComputedStyle(e).display === "none"; })()`);
+    check(`${tag} · group: English toggle hides the English exam line`, hidden);
+    await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
+  }
+  if (width === 375) check(`${tag} · group "Efter emne": no horizontal scroll at 375 px`, await noHScroll());
+  await shotFull(`${width}-${dark ? "dark" : "light"}-${lang}-group-topic`);
+
+  // back to "Efter prøve" in this page: the chips and the sitting chosen before the switch are back
+  await ev(`document.querySelector('.gbtn[data-mode="exam"]').click(); 1`); await sleep(150);
+  const back = await ev(`({ chips: document.querySelectorAll(".years .chipbtn").length, pressed: (document.querySelector('.years .chipbtn[aria-pressed="true"]') || {}).dataset?.sit,
+    rows: document.querySelectorAll(".topics .trow").length, fams: document.querySelectorAll(".fam").length, exams: document.querySelectorAll(".trow .exam").length })`);
+  check(`${tag} · group: back to "Efter prøve" restores the chips, the chosen sitting (2019s) and its 3 topics`, back.chips === 12 && back.pressed === "2019s" && back.rows === 3 && back.fams === 0 && back.exams === 0, back);
+  check(`${tag} · group: no horizontal scroll (Lær start, both groupings)`, await noHScroll());
+
+  // remembered across a reload (the page itself reloads to the newest sitting)
+  await ev(`document.querySelector('.gbtn[data-mode="topic"]').click(); 1`); await sleep(120);
+  await open("#laer");
+  check(`${tag} · group: "Efter emne" survives a reload`, await ev(`document.querySelector('.gbtn[data-mode="topic"]').getAttribute("aria-pressed") === "true" && document.querySelectorAll(".fam").length >= 7`));
+  await ev(`localStorage.removeItem("pd3-oral:group:v1"); 1`);
 }
 
 // ── picture viewer (tap a picture sheet): the whole picture is visible on open (fit), − / % / + / ✕ toolbar,
