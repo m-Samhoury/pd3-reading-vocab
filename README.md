@@ -17,7 +17,7 @@ Progress is stored in the browser (localStorage). Use Export/Import on the flash
 
 Every examiner question from the 12 sittings 2018–2024 (2022 maj has no speaking booklet, so it is not included).
 The start screen shows your next question first (the first one that is not secure yet, newest sitting first), the
-progress line, and then every sitting and topic. The "Vælg emne" switch (*Efter prøve* / *Efter emne*, English *By exam* / *By topic*) groups the topics by sitting (the default) or by topic family, with the sitting of each topic shown, and the choice is kept in the browser. A question is 4 steps: read it and say your answer, see the model
+progress line, and then every sitting and topic. The "Vælg emne" switch (*Efter prøve* / *Efter emne*, English *By exam* / *By topic*) groups the topics by sitting (the default) or by topic family, with the sitting of each topic shown, and the choice is kept in the browser. In *Efter emne* each family starts collapsed: its header shows the sure count and the number of topics, tap it to open the topics (the open families are kept in the browser). A question is 4 steps: read it and say your answer, see the model
 answer in coloured parts with a structure map, learn the keywords (with their prepositions), tips, follow-up and your
 notes, and rate yourself. The picture sheet stays on the right on a wide screen. Test mode runs the exam format
 (3 topics, 6 questions, by sitting or at random) and gives offline feedback in this order: word order (with why),

@@ -522,7 +522,7 @@ for (const [width, dark, lang] of [[375, false, "da"], [375, true, "da"], [1280,
 async function groupRun(tag, width, dark, lang) {
   const isEn = lang === "en";
   await open("#laer");
-  await ev(`localStorage.removeItem("pd3-oral:group:v1"); 1`);
+  await ev(`localStorage.removeItem("pd3-oral:group:v1"); localStorage.removeItem("pd3-oral:famopen:v1"); 1`);
   await open("#laer");
   const def = await ev(`({ pressed: [...document.querySelectorAll(".gbtn")].map(b => b.dataset.mode + ":" + b.getAttribute("aria-pressed")).join(","),
     chips: document.querySelectorAll(".years .chipbtn").length, fams: document.querySelectorAll(".fam").length, rows: document.querySelectorAll(".topics .trow").length,
@@ -540,6 +540,53 @@ async function groupRun(tag, width, dark, lang) {
   const topAfter = await ev(`document.querySelector(".gseg").getBoundingClientRect().top`);
   check(`${tag} · group: switch stays on screen (no jump to the top)`, Math.abs(topAfter - topBefore) <= 2, [topBefore, topAfter]);
   check(`${tag} · group: focus stays on the switch button`, await ev(`document.activeElement && document.activeElement.dataset.mode === "topic"`));
+
+  // families start collapsed: only the headers show, each with its sure count and its topic count
+  const visRows = `[...document.querySelectorAll(".fam .trow")].filter(r => r.checkVisibility()).length`;
+  const closed = await ev(`(() => { const fams = [...document.querySelectorAll(".fam")];
+    return { fams: fams.length, open: fams.filter(f => f.open).length, visRows: ${visRows},
+      headOk: fams.every(f => { const c = [...f.querySelectorAll("summary .count")];
+        return c.length === 2 && /^\\d+\\/\\d+ sikre$/.test(c[0].querySelector(".da").textContent.trim()) && /^\\d+ emner?$/.test(c[1].querySelector(".da").textContent.trim())
+          && /^\\d+ topics?$/.test(c[1].querySelector(".en").textContent.trim())
+          && parseInt(c[1].querySelector(".da").textContent, 10) === f.querySelectorAll(".trow").length; }) }; })()`);
+  check(`${tag} · group "Efter emne": families start collapsed (no topic row shown), each header has its sure and topic count`, closed.fams >= 7 && closed.open === 0 && closed.visRows === 0 && closed.headOk, closed);
+  if (width === 375) check(`${tag} · group "Efter emne": collapsed headers, no horizontal scroll at 375 px`, await noHScroll());
+  await shotFull(`${width}-${dark ? "dark" : "light"}-${lang}-group-topic-closed`);
+
+  // a click on a header opens only that family, and the open set is saved
+  const one = await ev(`(() => { const f = document.querySelector(".fam"); f.querySelector("summary").click();
+    const nt = parseInt(f.querySelectorAll("summary .count")[1].querySelector(".da").textContent, 10);
+    return { open: f.open, nt, key: f.querySelector(".trow").dataset.key, famVis: [...f.querySelectorAll(".trow")].filter(r => r.checkVisibility()).length, visRows: ${visRows} }; })()`);
+  await sleep(120);
+  const saved1 = await ev(`JSON.parse(localStorage.getItem("pd3-oral:famopen:v1") || "[]")`);
+  const wantFam = await ev(`window.ORAL.topics[${JSON.stringify(one.key)}].family || ""`);
+  check(`${tag} · group "Efter emne": a header click opens only its family (its rows, saved in the browser)`, one.open && one.nt >= 1 && one.famVis === one.nt && one.visRows === one.nt && saved1.length === 1 && saved1[0] === wantFam, { one, saved1, wantFam });
+  await shotFull(`${width}-${dark ? "dark" : "light"}-${lang}-group-topic-one-open`);
+
+  // keyboard: Enter and Space on the focused header toggle it
+  await ev(`document.querySelector(".fam > summary").focus(); 1`);
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); await sleep(150);
+  const enterOff = await ev(`document.activeElement.tagName === "SUMMARY" && document.querySelector(".fam").open === false`);
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", windowsVirtualKeyCode: 32, text: " " });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 }); await sleep(150);
+  const spaceOn = await ev(`document.querySelector(".fam").open === true`);
+  check(`${tag} · group "Efter emne": Enter closes the focused family header`, enterOff, enterOff);
+  check(`${tag} · group "Efter emne": Space opens it again`, spaceOn, spaceOn);
+
+  // the open set survives a reload and a round trip through "Efter prøve"
+  await open("#laer");
+  const reload = await ev(`({ topic: document.querySelector('.gbtn[data-mode="topic"]').getAttribute("aria-pressed") === "true",
+    open: [...document.querySelectorAll(".fam")].filter(f => f.open).length, visRows: ${visRows} })`);
+  check(`${tag} · group "Efter emne": the open family is still open after a reload`, reload.topic && reload.open === 1 && reload.visRows === one.nt, reload);
+  await ev(`document.querySelector('.gbtn[data-mode="exam"]').click(); 1`); await sleep(150);
+  await ev(`document.querySelector('.years .chipbtn[data-sit="2019s"]').click(); 1`); await sleep(120);
+  await ev(`document.querySelector('.gbtn[data-mode="topic"]').click(); 1`); await sleep(150);
+  const trip = await ev(`[...document.querySelectorAll(".fam")].filter(f => f.open).length`);
+  check(`${tag} · group "Efter emne": the open family survives a round trip through "Efter prøve"`, trip === 1, trip);
+
+  // open every family by clicking the remaining headers (exercises the toggle handler)
+  await ev(`[...document.querySelectorAll(".fam > summary")].forEach(s => { if (!s.parentElement.open) s.click(); }); 1`); await sleep(150);
 
   const top = await ev(`(() => { const fams = [...document.querySelectorAll(".fam")], rows = [...document.querySelectorAll(".fam .trow")];
     const keys = rows.map(r => r.dataset.key);
