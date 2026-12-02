@@ -25,6 +25,12 @@ structure (with what to say for a missing part), keywords, spelling (not counted
 model answer and a self-rating. Danish first, English under every line (switch: Skjul engelsk). Progress is kept in
 the browser. No AI examiner and no speech: everything runs from the static files.
 
+Step 2 shows every answer part twice: **A**, the model answer, and **B**, the same content in the teacher's template
+(fixed sentences marked yellow, from `teacher_templates` in `pd3-data/oral-answers.json`; each question's fillers are
+in its `teacher` block, checked by `work/oral-topics/validate_teacher.py` in the PD3 project). *Vis* shows A + B,
+only A or only B; *Skjul* hides the fixed sentences or the content (tap to reveal); fordele/ulemper questions have an
+ending switch (open ending or *Min mening*). A part with only one version shows only that one.
+
 Build (after `render.py`, which writes the shared CSS/JS this page loads):
 
 ```bash
