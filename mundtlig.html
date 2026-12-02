@@ -397,6 +397,46 @@ a.vexam { color: var(--accent-text); text-decoration: underline; text-underline-
 .vdlg .vcredit { display: block; margin: 10px 0 0; font-size: .84rem; color: var(--soft); overflow-wrap: anywhere; }
 .vdlg .go { margin-top: 12px; }
 body:has(.vdlg[open]) { overflow: hidden; }
+
+/* step 2: two versions per part. A = model answer, B = the teacher's template; yellow = B's fixed sentence */
+:root { --tfx: #fff1b8; --tfx-ink: #3d3000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tfx: #4a3f12; --tfx-ink: #fff0b0; } }
+:root[data-theme="dark"] { --tfx: #4a3f12; --tfx-ink: #fff0b0; }
+.v2 .vrows { display: grid; gap: 10px; }
+.v2 .vrow { display: grid; gap: 4px; }
+.v2 .vlab { margin: 0; font: 700 .82rem/1.2 var(--body); color: var(--soft); }
+.v2 .vlab .en { display: inline; margin-left: 6px; font-weight: 500; }
+.vseg { flex-wrap: wrap; border-radius: 22px; }
+.vseg .gbtn { flex: 1 1 auto; min-height: 40px; padding: 5px 14px; white-space: normal; line-height: 1.2; text-align: center; }
+.vseg .gbtn .en { font-size: .72rem; margin-top: 0; }
+.vlegend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: .86rem; color: var(--soft); }
+.vlegend li { display: flex; gap: 8px; align-items: flex-start; }
+.vlegend .en { font-size: .78rem; }
+.vlegend mark.tfx { white-space: nowrap; }
+.vtag { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px; font: 800 .78rem/1 var(--body); flex: 0 0 auto; }
+.vtag.a { background: var(--rule); color: var(--ink); }
+.vtag.b { background: var(--tfx); color: var(--tfx-ink); }
+mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padding: 0 3px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.seg .seglbl .en { display: inline; margin-left: 6px; font-weight: 500; font-size: .74rem; }
+.seg .line { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.seg .line > div { min-width: 0; }
+.seg .line + .line { margin-top: 8px; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--c) 35%, transparent); }
+.v2[data-show="a"] .line.b, .v2[data-show="b"] .line.a { display: none; }
+.v2[data-show="b"] .seg.no-b { display: none; }
+.v2[data-show="b"] .seg .line.b { margin-top: 0; padding-top: 0; border-top: 0; }
+.v2[data-end="open"] .line.end-mine, .v2[data-end="mine"] .line.end-open { display: none; }
+.v2[data-show="a"] .vrow[data-ctl="hide"], .v2[data-show="a"] .vrow[data-ctl="end"] { display: none; }
+.pc .blank { display: none; }
+.v2[data-hide="fixed"] .pc[data-k="fixed"]:not(.rev) > :not(.blank),
+.v2[data-hide="fill"] .pc[data-k="fill"]:not(.rev) > :not(.blank) { display: none; }
+.v2[data-hide="fixed"] .pc[data-k="fixed"]:not(.rev) > .blank,
+.v2[data-hide="fill"] .pc[data-k="fill"]:not(.rev) > .blank { display: inline-flex; }
+.v2:not([data-hide="none"]) .line.b:not(.done) .en { display: none; }
+.blank { align-items: center; min-height: 30px; padding: 0 10px; border: 1px dashed var(--tfx-ink); border-radius: 8px; background: transparent; color: var(--tfx-ink); font: 600 .9rem var(--body); cursor: pointer; vertical-align: baseline; }
+.blank:hover { background: var(--tfx); }
+.v2 .vtips h4 { margin: 0 0 6px; }
+.v2 .vhh { display: none; }
+.v2:not([data-hide="none"]) .vhh { display: block; }
 </style>
 </head>
 <body>
@@ -428,8 +468,8 @@ body:has(.vdlg[open]) { overflow: hidden; }
 <footer class="wrap foot" data-i18n="or.footer"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.33a13d988f.js"></script>
-<script src="oral/data.edf464c141.js"></script>
-<script src="oral/lexicon.c57f395103.js"></script>
+<script src="oral/data.95e18d762e.js"></script>
+<script src="oral/lexicon.2b15b3fb6c.js"></script>
 <script>
 (() => {
   const { el, store, shuffle } = PD3;
@@ -567,14 +607,14 @@ body:has(.vdlg[open]) { overflow: hidden; }
   const MODAL = new Set(["kan", "skal", "må", "bør"]);
   const ADV1 = new Set(["derfor", "måske", "desuden", "tit", "ofte", "heldigvis", "desværre"]);
   const MARK = {
-    aarsag: /\ben (første |anden |tredje )?(årsag|grund)\b|\bdet skyldes\b|\bskyldes\b/,
+    aarsag: /\ben (første |anden |tredje )?(årsag|grund)\b|\ben af (årsagerne|grundene)\b|\bdet skyldes\b|\bskyldes\b/,
     aarsag2: /\ben (anden|tredje|yderligere) (årsag|grund)\b|\ben anden (årsag|grund)\b/,
     fordi: /\bfordi\b|\bnemlig\b|\bpå grund af\b|\bdet skyldes\b/,
     eksempel: /\bfx\b|\bf\.eks\b|\bfor eksempel\b|\beksempelvis\b|\bkender jeg\b/,
     konklusion: /\bderfor\b|\balt i alt\b|\bsamlet set\b|\bkonklusion\b|\bså (jeg|vi|man) (tror|mener|synes)\b/,
     side1: /\bpå den ene side\b/,
     side2: /\bpå den anden side\b/,
-    stilling: /\bjeg (mener|synes|tror)\b|\befter min mening\b|\bhvis jeg skal tage stilling\b|\bmin holdning\b/,
+    stilling: /\bjeg (mener|synes|tror)\b|\befter min mening\b|\bhvis jeg skal tage stilling\b|\bmin holdning\b|\bmin (egen )?(personlige )?mening\b|\bsvært at vurdere\b/,
     konsekvens: /\bdet betyder\b|\bkonsekvens\b|\bfører til\b|\bmedfører\b|\bdet får\b/,
   };
   const WHY = {
@@ -711,6 +751,17 @@ body:has(.vdlg[open]) { overflow: hidden; }
     "o3.qpill": ["Spørgsmål {0}", "Question {0}"],
     "o3.s1": ["Læs spørgsmålet og sig dit svar", "Read the question and say your answer"],
     "o3.s2": ["Se modelsvaret", "See the model answer"],
+    "o3.v.show": ["Vis", "Show"], "o3.v.hide": ["Skjul", "Hide"], "o3.v.end": ["Slutning", "Ending"],
+    "o3.v.show.both": ["A + B", "A + B"], "o3.v.show.a": ["Kun A", "Only A"], "o3.v.show.b": ["Kun B", "Only B"],
+    "o3.v.hide.none": ["Vis alt", "Show all"], "o3.v.hide.fixed": ["Skjul faste sætninger", "Hide fixed sentences"],
+    "o3.v.hide.fill": ["Skjul indhold", "Hide content"],
+    "o3.v.end.open": ["Åben slutning", "Open ending"], "o3.v.end.mine": ["Min mening", "My opinion"],
+    "o3.v.lg.a": ["Modelsvar", "Model answer"], "o3.v.lg.b": ["Lærerens skabelon", "The teacher's template"],
+    "o3.v.lg.fx": ["Fast sætning", "Fixed sentence"],
+    "o3.v.lg.fxp": ["= den samme i hvert svar. Lær den udenad.", "= the same in every answer. Learn it by heart."],
+    "o3.v.hidehint": ["Sig det skjulte højt. Tryk så for at se det.", "Say the hidden part out loud. Then tap to see it."],
+    "o3.v.blank": ["vis", "show"],
+    "o3.v.tips": ["Tips til skabelonen", "Tips for the template"],
     "o3.s3": ["Lær ordene og tipsene", "Learn the words and tips"],
     "o3.s4": ["Hvordan gik det?", "How did it go?"],
     "o3.qtype": ["Spørgsmålstype: {0}", "Question type: {0}"],
@@ -1010,6 +1061,84 @@ body:has(.vdlg[open]) { overflow: hidden; }
   const segP = (q, s, i) => el("p", { class: `seg p-${s.part}`, "data-part": s.part },
     el("span", { class: "seglbl" }, part(s.part)), el("span", { class: "da", lang: "da" }, s.text), en(dIdx((q.en || {}).answer, i)));
   const segments = q => el("div", { class: "segs" }, q.answer.answer.map((s, i) => segP(q, s, i)));
+
+  // ── step 2: two versions per part. A = the model answer, B = the teacher's template (D.teacherTemplates[frame]
+  //    + the question's own fillers in q.answer.teacher). A part shows only the versions it has. ──
+  const B_OF = {   // A part → template part (null: B has nothing for this part)
+    aarsag: { intro: "intro", aarsag: "aarsag", fordi: "fordi", eksempel: "eksempel", aarsag2: null, konklusion: "konklusion" },
+    fordele_ulemper: { intro: "intro", side1: "side1", side2: "side2", eksempel: null, stilling: "konklusion" },
+  };
+  const V2 = { show: "both", hide: "none", end: "open" };   // kept while the page is open (not stored)
+  function bPieces(q, tp, ending) {   // → { pcs: [[kind, da], …], en } or null; kind is "fixed" or "fill"
+    const tm = ((D.teacherTemplates || {})[q.answer.frame] || []).find(x => x.part === tp), f = q.answer.teacher || {};
+    if (!tm) return null;
+    if (ending === "mine" && tm.mine) return f.mine ? { pcs: [["fixed", tm.mine.lead], ["fill", f.mine.da]], en: tm.mine.lead_en + " " + f.mine.en } : null;
+    if (tm.fixed) return { pcs: [["fixed", tm.fixed]], en: tm.en };
+    const fl = f[tp]; if (!fl) return null;
+    const pcs = [["fixed", tm.lead], ["fill", fl.da]];
+    if (tm.tail) pcs.push(["fixed", tm.tail]);
+    return { pcs, en: [tm.lead_en, fl.en, tm.tail_en].filter(Boolean).join(" ") };
+  }
+  const hiddenLeft = (wrap, line) => wrap.dataset.hide !== "none" && !!line.querySelector(`.pc[data-k="${wrap.dataset.hide}"]:not(.rev)`);
+  function reveal(btn) {
+    const pc = btn.closest(".pc"), line = pc.closest(".line"), wrap = pc.closest(".v2");
+    pc.classList.add("rev"); line.classList.toggle("done", !hiddenLeft(wrap, line));
+    const txt = pc.lastElementChild; txt.setAttribute("tabindex", "-1"); txt.focus({ preventScroll: true });
+  }
+  const pieceEl = (kind, da) => el("span", { class: "pc", "data-k": kind },
+    el("button", { type: "button", class: "blank", onclick: e => reveal(e.currentTarget) }, el("span", { "aria-hidden": "true" }, "··· "), t("o3.v.blank")),
+    kind === "fixed" ? el("mark", { class: "tfx" }, da) : el("span", null, da));
+  function bLine(q, tp, ending, cls) {
+    const b = bPieces(q, tp, ending); if (!b) return null;
+    const say = el("span", { class: "da", lang: "da" });
+    b.pcs.forEach(([k, da], i) => { if (i) say.append(" "); say.append(pieceEl(k, da)); });
+    return el("div", { class: ("line b " + cls).trim() }, el("span", { class: "vtag b", "aria-hidden": "true" }, "B"), el("div", null, say, en(b.en)));
+  }
+  const aLine = (q, s, i) => el("div", { class: "line a" }, el("span", { class: "vtag a", "aria-hidden": "true" }, "A"),
+    el("div", null, el("span", { class: "da", lang: "da" }, s.text), en(dIdx((q.en || {}).answer, i))));
+  function vCard(q, s, i) {
+    const tp = (B_OF[q.answer.frame] || {})[s.part] || null;
+    const isEnd = q.answer.frame === "fordele_ulemper" && tp === "konklusion";
+    const lines = (!tp ? [] : isEnd ? [bLine(q, tp, "open", "end-open"), bLine(q, tp, "mine", "end-mine")] : [bLine(q, tp, "open", "")]).filter(Boolean);
+    return el("div", { class: `seg p-${s.part}${lines.length ? "" : " no-b"}`, "data-part": s.part },
+      el("span", { class: "seglbl" }, part(s.part), el("span", { class: "en", lang: "en" }, partEn(s.part))), aLine(q, s, i), ...lines);
+  }
+  const segments2 = q => el("div", { class: "segs" }, q.answer.answer.map((s, i) => vCard(q, s, i)));
+  function applyV(wrap, resetHide) {
+    wrap.dataset.show = V2.show; wrap.dataset.hide = V2.hide; wrap.dataset.end = V2.end;
+    if (resetHide) wrap.querySelectorAll(".pc.rev").forEach(p => p.classList.remove("rev"));
+    wrap.querySelectorAll(".line.b").forEach(l => l.classList.toggle("done", !hiddenLeft(wrap, l)));
+  }
+  function vRow(wrap, key, opts) {
+    return el("div", { class: "vrow", "data-ctl": key }, tb("o3.v." + key, [], [], "p", "vlab"),
+      el("div", { class: "gseg vseg", role: "group", "aria-label": t("o3.v." + key) }, opts.map(v =>
+        el("button", { type: "button", class: "gbtn", "data-v": v, "aria-pressed": String(V2[key] === v), onclick: e => {
+          V2[key] = v;
+          e.currentTarget.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+          applyV(wrap, key === "hide");
+        } }, tb(`o3.v.${key}.${v}`)))));
+  }
+  const vLegend = () => el("ul", { class: "vlegend" },
+    el("li", null, el("span", { class: "vtag a", "aria-hidden": "true" }, "A"), tb("o3.v.lg.a")),
+    el("li", null, el("span", { class: "vtag b", "aria-hidden": "true" }, "B"), tb("o3.v.lg.b")),
+    el("li", null, el("mark", { class: "tfx" }, t("o3.v.lg.fx")), tb("o3.v.lg.fxp")));
+  const vTips = q => {
+    const tips = (D.teacherTips || {})[q.answer.frame] || []; if (!tips.length) return null;
+    return el("div", { class: "vtips" }, tb("o3.v.tips", [], [], "h4"),
+      el("ul", { class: "tips" }, tips.map(x => el("li", null, el("span", { class: "da", lang: "da" }, x.da), en(x.en)))));
+  };
+  function modelCard(q) {   // the whole step-2 card
+    const segs = segments2(q), wrap = el("div", { class: "card v2" });
+    const fu = q.answer.frame === "fordele_ulemper";
+    wrap.append(tb("o3.tap", [], [], "p", "hint"), smap(q, segs),
+      el("div", { class: "vrows" },
+        vRow(wrap, "show", ["both", "a", "b"]),
+        vRow(wrap, "hide", ["none", "fixed", "fill"]),
+        fu ? vRow(wrap, "end", ["open", "mine"]) : null),
+      tb("o3.v.hidehint", [], [], "p", "hint vhh"), vLegend(), segs, vTips(q));
+    applyV(wrap, true);
+    return wrap;
+  }
   function smap(q, segsRoot) {
     const a = q.answer, used = new Set(a.answer.map(s => s.part));
     return el("ol", { class: "smap", "aria-label": t("or.struct") }, (D.frameSteps[a.frame] || []).map((p, i) =>
@@ -1181,7 +1310,6 @@ body:has(.vdlg[open]) { overflow: hidden; }
     const a = q.answer;
     const cls = n => n < stage ? "step done" : n === stage ? "step now" : "step later";
     const go = n => { location.hash = `#q/${id}/${n}`; };
-    const segs = a ? segments(q) : null;
     const soon = () => tb("or.soon", [], [], "p", "soon");
     const step = (n, k, ...body) => el("li", { class: cls(n), id: "s" + n, "aria-current": n === stage ? "step" : null },
       el("div", { class: "sh" }, tb(k, [], [], "h3")), el("div", { class: "sb" }, ...body));
@@ -1210,7 +1338,7 @@ body:has(.vdlg[open]) { overflow: hidden; }
               tb("o3.qtype", [fr.title || frameDa(a.frame)], [fr.title_en || frameEn(a.frame)], "p", "t"),
               tb("o3.order", [], [], "p"), order(a.frame)) : null,
             el("p", { class: "say" }, icon("mic"), tb("o3.say")))),
-          step(2, "o3.s2", a ? el("div", { class: "card" }, tb("o3.tap", [], [], "p", "hint"), smap(q, segs), segs) : soon()),
+          step(2, "o3.s2", a ? modelCard(q) : soon()),
           step(3, "o3.s3", a ? el("div", { class: "more" },
             card("o3.kw.h", keywords(q)), card("or.tips", qTips(q)),
             a.followup ? card("o3.fu.h", followup(q)) : null,

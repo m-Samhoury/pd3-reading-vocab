@@ -42,6 +42,8 @@ FRAME_STEPS = {
     "konsekvens": ["intro", "konsekvens", "fordi", "eksempel", "konklusion"],
     "holdning": ["stilling", "fordi", "eksempel", "konklusion"],
 }
+# B (teacher template) fillers per frame; validated by PD3/work/oral-topics/validate_teacher.py
+TEACHER_PARTS = {"aarsag": ("aarsag", "fordi", "eksempel", "konklusion"), "fordele_ulemper": ("side1", "side2", "mine")}
 PIC_SRC = os.path.join(EXAMS, ".claude", "skills", "pd3-coach", "app", "oral-pics")
 VOCAB_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
 VOCAB_IMG_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab-images.json")
@@ -153,6 +155,12 @@ def build_lexicon(questions, answers):
             if a.get("followup"): oral.append(a["followup"]["q"] + " " + a["followup"]["answer"])
             if a.get("notes"): oral.append(a["notes"])
             # notes_raw is left out on purpose: it holds the learner's typos, which must stay unknown words
+    # the teacher's fixed sentences and tips are known words too (the learner says them in the Test)
+    for frame in (answers.get("teacher_templates") or {}).values():
+        for e in frame:
+            oral += [e.get(k, "") for k in ("fixed", "lead", "tail")] + [(e.get("mine") or {}).get("lead", "")]
+    for tips in (answers.get("teacher_tips") or {}).values():
+        oral += [x.get("da", "") for x in tips]
     for text in oral:
         for w in tokens(text):
             counts[w.lower()] += 4
@@ -310,6 +318,9 @@ def main():
         for seg in a_["answer"]:
             if seg["part"] not in PARTS:
                 raise SystemExit(f"{q['id']}: unknown part {seg['part']}")
+        for tp, fl in (a_.get("teacher") or {}).items():
+            if tp not in TEACHER_PARTS.get(a_["frame"], ()) or not fl.get("da") or not fl.get("en"):
+                raise SystemExit(f"{q['id']}: bad teacher filler {tp}: {fl}")
     out_dir = os.path.join(ROOT, "oral")
     os.makedirs(out_dir, exist_ok=True)
     sittings = [{"id": s, "label": sitting_label(s)} for s in SITTINGS]
@@ -317,7 +328,8 @@ def main():
     for w in vwarn:
         print("warning: vocab:", w)
     data = {"sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
-            "frameSteps": FRAME_STEPS, "letters": LETTERS, "slots": SLOTS, "vocab": {"topics": vocab_topics}}
+            "frameSteps": FRAME_STEPS, "letters": LETTERS, "slots": SLOTS, "vocab": {"topics": vocab_topics},
+            "teacherTemplates": answers.get("teacher_templates") or {}, "teacherTips": answers.get("teacher_tips") or {}}
     data_js = "window.ORAL = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     data_name = write_hashed(out_dir, "data", data_js)
     lex = build_lexicon(questions, answers)

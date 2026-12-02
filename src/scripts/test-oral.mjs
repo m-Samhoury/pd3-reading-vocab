@@ -235,12 +235,12 @@ async function danishRun(tag, width, dark) {
       if (!document.querySelector(".qhead .src .en")) bad.push([q.id, "source label"]);
       if ([...document.querySelectorAll(".step .sh h3")].some(h => !h.querySelector(".en"))) bad.push([q.id, "step heading"]);
       if (a) {
-        const seg = document.querySelectorAll("#s2 .seg > .en").length, wantSeg = e.answer ? e.answer.length : 0;
+        const seg = document.querySelectorAll("#s2 .seg .line.a .en").length, wantSeg = e.answer ? e.answer.length : 0;
         if (seg !== wantSeg) bad.push([q.id, "segments", seg, wantSeg]);
         const tips = document.querySelectorAll("#s3 .tips li > .en").length, wantTips = e.tips ? e.tips.length : 0;
         if (tips !== wantTips) bad.push([q.id, "tips", tips, wantTips]);
         if (a.followup && e.followup_answer && !document.querySelector("#s3 .fua > .en")) bad.push([q.id, "follow-up answer"]);
-        if (![...document.querySelectorAll("#s2 .seg > .da")].every(s => s.getAttribute("lang") === "da")) bad.push([q.id, "segment lang"]);
+        if (![...document.querySelectorAll("#s2 .seg .line .da")].every(s => s.getAttribute("lang") === "da")) bad.push([q.id, "segment lang"]);
         if ([...document.querySelectorAll("#s1 .order li, #s2 .smap button")].some(x => !x.querySelector(".en"))) bad.push([q.id, "part chip"]);
         if (![...document.querySelectorAll("#s3 .kws .kw")].every(k => k.querySelector("b").textContent.trim() && k.querySelector(".use").textContent.trim())) bad.push([q.id, "keyword without its pattern"]);
       }
@@ -488,6 +488,123 @@ async function layoutRun(tag, width) {
   await ev(`localStorage.removeItem("pd3.oral.v1"); sessionStorage.clear(); 1`);
 }
 
+// Step 2, two versions per part (A = model answer, B = teacher's template; PLAN-teacher-template)
+const V2 = `(() => { const w = document.querySelector("#s2 .v2"); if (!w) return null;
+  const vis = n => !!n && getComputedStyle(n).display !== "none" && n.getClientRects().length > 0;
+  const cards = [...w.querySelectorAll(".seg")];
+  return { show: w.dataset.show, hide: w.dataset.hide, end: w.dataset.end,
+    cards: cards.length, visCards: cards.filter(vis).length, parts: cards.map(c => c.dataset.part).join(","),
+    noB: cards.filter(c => c.classList.contains("no-b")).map(c => c.dataset.part).join(","),
+    aLines: w.querySelectorAll(".line.a").length, visA: [...w.querySelectorAll(".line.a")].filter(vis).length,
+    bLines: w.querySelectorAll(".line.b").length, visB: [...w.querySelectorAll(".line.b")].filter(vis).length,
+    visMarks: [...w.querySelectorAll("mark.tfx")].filter(m => vis(m) && !m.closest(".vlegend")).length,
+    visBlanks: [...w.querySelectorAll(".blank")].filter(vis).length,
+    visBEn: [...w.querySelectorAll(".line.b .en")].filter(vis).length,
+    rows: [...w.querySelectorAll(".vrow")].filter(vis).map(r => r.dataset.ctl).join(","),
+    legend: w.querySelectorAll(".vlegend li").length, legendEn: w.querySelectorAll(".vlegend li .en").length,
+    tips: w.querySelectorAll(".vtips li").length, tipsEn: w.querySelectorAll(".vtips li > .en").length,
+    hint: vis(w.querySelector(".vhh")) }; })()`;
+const vClick = (ctl, v) => ev(`(async () => { const b = document.querySelector('#s2 .vrow[data-ctl="${ctl}"] button[data-v="${v}"]'); if (!b) return false;
+  b.click(); await new Promise(r => setTimeout(r, 60)); return b.getAttribute("aria-pressed") === "true"; })()`);
+// the spoken text of a B line: its pieces without the hidden "··· vis" buttons
+const SAY = `const say = da => [...da.querySelectorAll(".pc")].map(p => p.lastElementChild.textContent).join(" ").replace(/\\s+/g, " ").trim();`;
+const bText = part => ev(`(() => { ${SAY} const c = document.querySelector('#s2 .seg[data-part="${part}"] .line.b:not(.end-mine) .da'); return c ? say(c) : null; })()`);
+
+async function teacherRun(tag, width, dark) {
+  const P = `${width}-${dark ? "dark" : "light"}`;
+  // 1. aarsag question (the approved mockup example): 6 cards, A on all, B on 5 (aarsag2 has none)
+  await open("#q/2021s-C-1A/2");
+  let s = await ev(V2);
+  check(`${tag} · A/B: aarsag question has 6 part cards, 6 A lines, 5 B lines; aarsag2 has no B`,
+    s && s.cards === 6 && s.aLines === 6 && s.bLines === 5 && s.noB === "aarsag2" && s.show === "both", s);
+  check(`${tag} · A/B: B reuses A with the teacher's lead (aarsag, fordi, eksempel, konklusion)`,
+    (await bText("aarsag")) === "En af årsagerne kan være, at børn ikke tænker på konsekvenserne."
+    && (await bText("fordi")) === "Fordi de er unge, og de vil gerne prøve grænser eller vise sig over for vennerne."
+    && (await bText("eksempel")) === "For eksempel: En 12-årig kan stjæle slik, fordi vennerne siger, at det er sjovt."
+    && (await bText("konklusion")) === "Alt i alt tror jeg, at gruppepres og opdragelse kan spille en rolle.",
+    [await bText("aarsag"), await bText("fordi"), await bText("eksempel"), await bText("konklusion")]);
+  const marks = await ev(`[...document.querySelectorAll('#s2 .seg[data-part="konklusion"] .line.b mark.tfx')].map(m => m.textContent).join("|")`);
+  check(`${tag} · A/B: fixed phrases are yellow marks, the filler is plain text`, marks === "Alt i alt tror jeg, at|kan spille en rolle.", marks);
+  check(`${tag} · A/B: legend (A, B, yellow mark) and teacher tips, each with English`,
+    s.legend === 3 && s.legendEn === 3 && s.tips >= 3 && s.tips === s.tipsEn, s);
+  check(`${tag} · A/B: rows Vis + Skjul, no ending switch on a "Hvorfor" question`, s.rows === "show,hide", s.rows);
+  const tagBg = await ev(`getComputedStyle(document.querySelector("#s2 mark.tfx")).backgroundColor`);
+  check(`${tag} · A/B: yellow mark colour follows the theme`, tagBg === (dark ? "rgb(74, 63, 18)" : "rgb(255, 241, 184)"), tagBg);
+  await shotFull(`${P}-ab-aarsag`);
+
+  // 2. Vis: Kun A / Kun B / A + B (no re-render: the same card node stays)
+  await ev(`window.__card = document.querySelector('#s2 .seg[data-part="aarsag2"]'); 1`);
+  await vClick("show", "a"); s = await ev(V2);
+  check(`${tag} · A/B: "Kun A" hides every B line and the Skjul row`, s.visB === 0 && s.visA === 6 && s.rows === "show", s);
+  await vClick("show", "b"); s = await ev(V2);
+  check(`${tag} · A/B: "Kun B" hides every A line and the part with no B (aarsag2)`, s.visA === 0 && s.visB === 5 && s.visCards === 5, s);
+  await vClick("show", "both"); s = await ev(V2);
+  check(`${tag} · A/B: back to "A + B", nothing re-rendered`, s.visA === 6 && s.visB === 5 && await ev(`document.contains(window.__card)`), s);
+
+  // 3. Skjul faste sætninger / Skjul indhold: tap-to-reveal, B English hidden until revealed
+  await vClick("hide", "fixed"); s = await ev(V2);
+  check(`${tag} · A/B: "Skjul faste sætninger" blanks every yellow mark and B's English, shows the hint`,
+    s.visMarks === 0 && s.visBlanks === 6 && s.visBEn === 0 && s.hint, s);
+  await shotFull(`${P}-ab-hidefixed`);
+  const rv = await ev(`(async () => { const l = document.querySelector('#s2 .seg[data-part="aarsag"] .line.b'); l.querySelector(".blank").click();
+    await new Promise(r => setTimeout(r, 60)); const m = l.querySelector("mark.tfx");
+    return [getComputedStyle(m).display !== "none", getComputedStyle(l.querySelector(".en")).display !== "none", document.activeElement === m]; })()`);
+  check(`${tag} · A/B: tapping a blank shows that phrase, its English and moves focus to it`, rv.every(Boolean), rv);
+  await vClick("hide", "fill"); s = await ev(V2);
+  check(`${tag} · A/B: "Skjul indhold" shows all marks again and blanks the 4 fillers; intro keeps its English`,
+    s.visMarks === 6 && s.visBlanks === 4 && s.visBEn === 1, s);
+  await vClick("hide", "none"); s = await ev(V2);
+  check(`${tag} · A/B: "Vis alt" restores everything`, s.visMarks === 6 && s.visBlanks === 0 && s.visBEn === 5 && !s.hint, s);
+  check(`${tag} · A/B: no horizontal scroll (aarsag)`, await noHScroll());
+
+  // 4. missing parts: no B for aarsag (2020v-C-1A: "En årsag er socialt pres.") and no B conclusion (2018s-A-1A)
+  await open("#q/2020v-C-1A/2"); s = await ev(V2);
+  check(`${tag} · A/B: a part B cannot reuse shows A only (2020v-C-1A aarsag)`, s.noB === "aarsag,aarsag2" && s.bLines === 4, s);
+  await open("#q/2018s-A-1A/2"); s = await ev(V2);
+  check(`${tag} · A/B: no B conclusion when A has no noun phrase (2018s-A-1A)`, s.noB === "aarsag2,konklusion" && s.bLines === 4, s);
+
+  // 5. fordele/ulemper: 5 cards, ending switch
+  await open("#q/2021s-A-2/2"); s = await ev(V2);
+  check(`${tag} · A/B: pros/cons question has 5 cards, eksempel without B, ending switch shown`,
+    s.cards === 5 && s.noB === "eksempel" && s.rows === "show,hide,end" && s.end === "open", s);
+  check(`${tag} · A/B: side1/side2 reuse A ("at" + subject, "Men på den anden side" + verb)`,
+    (await bText("side1")) === "På den ene side kan man sige, at det giver økonomisk tryghed, fordi man har tid til at finde et job, der passer til ens uddannelse."
+    && (await bText("side2")) === "Men på den anden side kan det mindske motivationen for at søge job, og det koster samfundet mange penge.",
+    [await bText("side1"), await bText("side2")]);
+  const endTxt = () => ev(`(() => { ${SAY} return [...document.querySelectorAll('#s2 .seg[data-part="stilling"] .line.b')].filter(l => getComputedStyle(l).display !== "none").map(l => say(l.querySelector(".da"))).join("|"); })()`);
+  check(`${tag} · A/B: open ending by default`, (await endTxt()) === "For mig er det umiddelbart svært at vurdere, om fordelene eller ulemperne skal vægtes højest.", await endTxt());
+  await vClick("end", "mine");
+  check(`${tag} · A/B: "Min mening" shows A's own position after the teacher's lead`, (await endTxt()) === "Min egen personlige mening er, at hjælpen er god, men den skal have klare krav.", await endTxt());
+  await vClick("hide", "fixed");
+  check(`${tag} · A/B: no horizontal scroll (pros/cons, Min mening, Skjul faste)`, await noHScroll());
+  await shotFull(`${P}-ab-fu-mine`);
+  await vClick("hide", "none"); await vClick("end", "open");
+
+  // 6. English switch hides A and B English in place (same nodes, no reload)
+  await ev(`window.__card = document.querySelector("#s2 .seg"); 1`);
+  const before = await ev(`[...document.querySelectorAll("#s2 .line .en")].filter(e => getComputedStyle(e).display !== "none").length`);
+  await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
+  const after = await ev(`[[...document.querySelectorAll("#s2 .line .en")].filter(e => getComputedStyle(e).display !== "none").length, document.contains(window.__card), location.hash]`);
+  check(`${tag} · A/B: English switch hides every A and B English line in place`, before >= 9 && after[0] === 0 && after[1] && after[2] === "#q/2021s-A-2/2", [before, after]);
+  await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
+
+  // 7. all 108: every filler is on its card, with the template lead
+  const all = await ev(`(async () => { ${SAY} const bad = [];
+    for (const q of window.ORAL.questions) { const a = q.answer; if (!a) continue;
+      location.hash = "#q/" + q.id + "/2"; await new Promise(r => setTimeout(r, 40));
+      const tp = window.ORAL.teacherTemplates[a.frame];
+      for (const [k, f] of Object.entries(a.teacher || {})) {
+        const card = document.querySelector('#s2 .seg[data-part="' + (k === "mine" ? "stilling" : k) + '"]');
+        const line = card && card.querySelector(k === "mine" ? ".line.b.end-mine" : ".line.b:not(.end-mine)");
+        const t = line ? say(line.querySelector(".da")) : "";
+        const lead = k === "mine" ? tp.find(x => x.part === "konklusion").mine.lead : tp.find(x => x.part === k).lead;
+        if (!t.startsWith(lead + " ") || !t.includes(f.da) || !line.querySelector(".en")) bad.push([q.id, k, t.slice(0, 60)]);
+      }
+      if (document.querySelectorAll("#s2 .line.a").length !== a.answer.length) bad.push([q.id, "A lines"]);
+    } return bad; })()`);
+  check(`${tag} · A/B: all 108 questions show every B filler on its card with the lead and English`, Array.isArray(all) && all.length === 0, all);
+}
+
 // English UI (pd3.lang = en): buttons in English, content still Danish + English
 async function englishRun(tag, width, dark) {
   await open("#laer");
@@ -513,7 +630,7 @@ for (const [width, dark, lang] of [[375, false, "da"], [375, true, "da"], [1280,
   await setViewport(width, dark, lang);
   if (lang === "en") await englishRun(tag, width, dark);
   else if (width === 768 || width === 1024) await layoutRun(tag, width);
-  else { await danishRun(tag, width, dark); await vocabRun(tag, width, dark); }
+  else { await danishRun(tag, width, dark); await teacherRun(tag, width, dark); await vocabRun(tag, width, dark); }
   if (width !== 768 && width !== 1024) await groupRun(tag, width, dark, lang);
   check(`${tag} · no console errors`, consoleErrors.length === 0, consoleErrors.slice(0, 5));
 }
