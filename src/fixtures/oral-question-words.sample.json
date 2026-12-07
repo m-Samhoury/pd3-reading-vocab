@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "_about": "Fixture for building the Billeder tab without the real PD3 file. Same shape as pd3-data/oral-question-words.json; every da string occurs verbatim in its question.",
+  "boards": [
+    {
+      "id": "2024v",
+      "label": {"da": "December 2024", "en": "December 2024"},
+      "days": [
+        {"day": "2.12", "topics": ["2018s-A", "2018s-B", "2019v-B"]},
+        {"day": "3.12", "topics": ["2019v-B", "2025v-A", "2018s-A"]},
+        {"day": "13.12", "topics": ["2018s-B", "2025v-A", "2019v-B"]}
+      ],
+      "extra": ["2025v-B"]
+    }
+  ],
+  "names": {
+    "2018s-A": "Frivilligt arbejde",
+    "2018s-B": "Sygefravær på arbejdspladsen",
+    "2019v-B": "Kostvaner og livsstil",
+    "2025v-A": "Fixture: emne, der ikke er bygget",
+    "2025v-B": "Fixture: ekstra emne, der ikke er bygget"
+  },
+  "words": {
+    "2018s-A-1A": [
+      ["frivilligt ulønnet arbejde", "", "unpaid volunteer work"],
+      ["bruger tid på", "bruge tid på", "spend time on"],
+      ["har travlt med", "have travlt med", "be busy with"]
+    ],
+    "2018s-A-2": [
+      ["institutioner", "institution", "institutions"],
+      ["plejehjem", "", "nursing homes"],
+      ["udover", "", "in addition to"]
+    ],
+    "2018s-B-1A": [
+      ["sommetider", "", "sometimes"],
+      ["forkølede", "forkølet", "having a cold"],
+      ["selvom", "", "even though"]
+    ],
+    "2019v-B-1A": [
+      ["slik", "", "sweets, candy"],
+      ["usundt", "usund", "unhealthy"],
+      ["alligevel", "", "anyway, still"]
+    ],
+    "2019v-B-2": [
+      ["medierne", "medie", "the media"],
+      ["succes", "", "success"],
+      ["kost- og motionsvaner", "", "diet and exercise habits"]
+    ]
+  }
+}

@@ -16,6 +16,8 @@ Inputs (PD3 project, PD3_EXAMS or the default folder next to this repo):
   pd3-data/oral-vocab.json       Emneord: topic word lists (optional; --vocab)
   pd3-data/oral-vocab-images.json  Emneord: picture per word id, with credit (optional; --vocab-images).
                                  Its "file" paths are relative to the folder of this JSON, then to the PD3 project.
+  pd3-data/oral-question-words.json  Billeder: the Dec 2024 board by exam day, the extra topics, the topic names and
+                                 the key words of each question (optional; --qwords). Without it the tab says it is coming.
 
 Missing answers are fine: those questions show "Svar kommer snart". Use --answers to build from another file
 (e.g. the fixture src/fixtures/oral-answers.sample.json while developing).
@@ -47,6 +49,7 @@ TEACHER_PARTS = {"aarsag": ("aarsag", "fordi", "eksempel", "konklusion"), "forde
 PIC_SRC = os.path.join(EXAMS, ".claude", "skills", "pd3-coach", "app", "oral-pics")
 VOCAB_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
 VOCAB_IMG_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab-images.json")
+QWORDS_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-question-words.json")
 
 
 def load(path):
@@ -232,6 +235,52 @@ def topic_sources(qids, key, warn):
     return [{"sitting": s, "letter": l} for s, l in ordered]
 
 
+def build_bil(path, questions):
+    """Billeder: the Dec 2024 board (days and extra topics), the topic names and the key words of each question.
+    Returns (data or None, warnings, notes). A topic or question from a sitting that is not built on the site
+    is a note, not a warning: the tab shows it as coming soon."""
+    warn, info = [], []
+    if not path or not os.path.exists(path):
+        info.append(f"no question words at {path}: the Billeder tab says it is coming")
+        return None, warn, info
+    src = load(path)
+    qtext = {q["id"]: q["question"] for q in questions}
+    keys = {f'{q["sitting"]}-{q["letter"]}' for q in questions}
+    boards = []
+    for b in src.get("boards", []):
+        days = []
+        for d in b.get("days", []):
+            for k in d.get("topics", []):
+                if k not in keys:
+                    (warn if k.split("-")[0] in SITTINGS else info).append(
+                        f"{d['day']}: {k} is not built on this branch (shown as coming soon)")
+            days.append({"day": d["day"], "topics": list(d.get("topics", []))})
+        extra = list(b.get("extra", []))
+        for k in extra:
+            if k not in keys:
+                (warn if k.split("-")[0] in SITTINGS else info).append(f"extra: {k} is not built on this branch (shown as coming soon)")
+        boards.append({"id": b["id"], "label": b.get("label", {}), "days": days, "extra": extra})
+    words = {}
+    for qid, lst in (src.get("words") or {}).items():
+        if qid not in qtext:
+            (warn if f'{qid.rsplit("-", 1)[0]}' in keys else info).append(f"words for {qid}: no such question in the built sittings; left out")
+            continue
+        clean = []
+        for entry in lst:
+            if not isinstance(entry, list) or len(entry) != 3:
+                warn.append(f"{qid}: word entry {entry} is not [da, dictionary form, English]; left out")
+                continue
+            da, dict_form, en_ = entry
+            if not da.strip():
+                warn.append(f"{qid}: empty Danish word left out")
+                continue
+            if da.casefold() not in qtext[qid].casefold():
+                warn.append(f"{qid}: '{da}' does not occur in the question text")
+            clean.append({"da": da, "dict": dict_form, "en": en_})
+        words[qid] = clean
+    return {"boards": boards, "names": src.get("names", {}), "words": words}, warn, info
+
+
 def copy_vocab_pics(out_dir, files):
     """Copy only the referenced word pictures to oral/vocab/ and drop stale ones (they are already small)."""
     dst_dir = os.path.join(out_dir, "vocab")
@@ -274,6 +323,9 @@ def main():
     ap.add_argument("--vocab-images", default=VOCAB_IMG_DEFAULT, help="Emneord pictures and credits (default: "
                     "pd3-data/oral-vocab-images.json; its file paths are relative to that folder). Fixture: "
                     "src/fixtures/oral-vocab-images.sample.json")
+    ap.add_argument("--qwords", default=QWORDS_DEFAULT, help="Billeder: the Dec 2024 board and the key words per question "
+                    "(default: pd3-data/oral-question-words.json in the PD3 project; if missing, the tab says it is coming). "
+                    "Fixture: src/fixtures/oral-question-words.sample.json")
     a = ap.parse_args()
     ans_path = a.answers or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     answers = load(ans_path) if os.path.exists(ans_path) else {}
@@ -327,8 +379,13 @@ def main():
     vocab_topics, vocab_files, vwarn = build_vocab(a.vocab, a.vocab_images, questions)
     for w in vwarn:
         print("warning: vocab:", w)
+    bil, bwarn, binfo = build_bil(a.qwords, questions)
+    for w in bwarn:
+        print("warning: billeder:", w)
+    for w in binfo:
+        print("note: billeder:", w)
     data = {"sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
-            "frameSteps": FRAME_STEPS, "letters": LETTERS, "slots": SLOTS, "vocab": {"topics": vocab_topics},
+            "frameSteps": FRAME_STEPS, "letters": LETTERS, "slots": SLOTS, "vocab": {"topics": vocab_topics}, "bil": bil,
             "teacherTemplates": answers.get("teacher_templates") or {}, "teacherTips": answers.get("teacher_tips") or {}}
     data_js = "window.ORAL = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     data_name = write_hashed(out_dir, "data", data_js)
@@ -351,6 +408,8 @@ def main():
     print(f"questions: {len(questions)} · with model answer: {with_ans} · missing: {len(missing)}")
     print(f"topics: {len(topics)} · lexicon words: {len(lex)} · {data_name} ({len(data_js) // 1024} KB) · {lex_name} ({len(lex_js) // 1024} KB)")
     nw = sum(len(t_["words"]) for t_ in vocab_topics)
+    nb = len(bil["words"]) if bil else 0
+    print(f"billeder: {'%d question word lists' % nb if bil else 'no question words'}")
     print(f"emneord: {len(vocab_topics)} topics · {nw} words · {len(vocab_files)} pictures" + (" (pictures not copied: --no-pics)" if a.no_pics else ""))
 
 
