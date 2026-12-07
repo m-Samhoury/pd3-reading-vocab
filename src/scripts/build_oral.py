@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from paths import REPO as ROOT, SRC, EXAMS  # noqa: E402
 
-SITTINGS = ["2018s", "2018v", "2019s", "2019v", "2020s", "2020v", "2021s", "2021v", "2022v", "2023s", "2023v", "2024s"]
+SITTINGS = ["2018s", "2018v", "2019s", "2019v", "2020s", "2020v", "2021s", "2021v", "2022s", "2022v", "2023s", "2023v", "2024s"]
 LETTERS = ["A", "B", "C"]
 SLOTS = ["1A", "1B", "2"]
 SITTING_LABEL = {"s": ("Maj–juni", "May–June"), "v": ("November–december", "November–December")}
@@ -152,7 +152,7 @@ def build_lexicon(questions, answers):
             oral += [s["text"] for s in a["answer"]]
             oral += [k["da"] + " " + k.get("use", "") for k in a.get("keywords", [])]
             oral += a.get("tips", [])
-            if a.get("followup"): oral.append(a["followup"]["q"] + " " + a["followup"]["answer"])
+            if a.get("followup") and a["followup"].get("answer"): oral.append(a["followup"]["q"] + " " + a["followup"]["answer"])
             if a.get("notes"): oral.append(a["notes"])
             # notes_raw is left out on purpose: it holds the learner's typos, which must stay unknown words
     # the teacher's fixed sentences and tips are known words too (the learner says them in the Test)
