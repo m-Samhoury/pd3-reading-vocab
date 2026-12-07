@@ -54,6 +54,16 @@ If the vocab file is missing the tab says it is coming; a word without an image 
 Pictures are copied to `oral/vocab/` (skipped with `--no-pics`). Fixtures for building without the real data:
 `python3 src/scripts/build_oral.py --vocab src/fixtures/oral-vocab.sample.json --vocab-images src/fixtures/oral-vocab-images.sample.json`.
 
+**Billeder** (the fourth tab, `#bil`, with `#bil/<topic key>` per topic): the December 2024 board, the same content as the
+picture PDF. *Efter dag* (the default) lists the 10 exam days with their 3 topics, and an *Ekstra* card for the 2 extra
+topics; *Efter emne* lists every topic once, grouped by family, with the days it was drawn. The choice is kept in the
+browser. A topic opens with its picture sheet and the three questions (situation A, situation B, question 2), the key
+words highlighted in each Danish question, the English under each question, and the word list (Danish, dictionary
+form, English). Desktop: picture on the left, questions on the right; phone: picture first. The data is
+`pd3-data/oral-question-words.json` (`--qwords`, the PD3 project); without it the tab says it is coming. Topics from
+2022 May–June are listed as *Kommer snart* until that sitting is built on the site. Fixture for building without the real file:
+`--qwords src/fixtures/oral-question-words.sample.json`.
+
 ## Assisted Learning
 
 **Open it: https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html**

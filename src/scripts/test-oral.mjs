@@ -184,7 +184,7 @@ async function danishRun(tag, width, dark) {
   check(`${tag} · start: "Dit næste spørgsmål" card first → 2024s-A-1A`, start.href === "#q/2024s-A-1A" && start.btn === "Start spørgsmålet" && start.lab === "Dit næste spørgsmål" && start.first, start);
   check(`${tag} · start: progress line and 3-item legend with English`, /^0 af 108 spørgsmål er sikre/.test(start.line) && start.legend === 3 && start.legendEn, start);
   check(`${tag} · start: 12 sitting chips, newest first, 2024s chosen, 3 topic rows`, start.chips.length === 12 && start.chips[0] === "2024s" && start.chips[11] === "2018s" && start.pressed === "2024s" && start.rows === 3, start);
-  check(`${tag} · tabs are Lær, Emneord and Test`, start.tabs === "Lær|Emneord|Test", start.tabs);
+  check(`${tag} · tabs are Lær, Emneord, Billeder and Test`, start.tabs === "Lær|Emneord|Billeder|Test", start.tabs);
   const theme = await ev(`[document.documentElement.dataset.theme, localStorage.getItem("pd3.theme")]`);
   check(`${tag} · theme applied`, theme[0] === (dark ? "dark" : "light"), theme);
   check(`${tag} · no horizontal scroll (Lær start)`, await noHScroll(), await ev(`[document.documentElement.scrollWidth, window.innerWidth]`));
@@ -292,7 +292,7 @@ async function danishRun(tag, width, dark) {
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
   const ui = await ev(`[[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|"), document.querySelector(".next a.go").textContent.trim(),
     document.querySelector(".next .lab .da").textContent, document.querySelector("#enToggle").textContent.trim()]`);
-  check(`${tag} · language button: UI in English, Danish content unchanged`, ui[0] === "Study|Topic words|Test" && ui[1] === "Start the question" && ui[2] === "Dit næste spørgsmål" && /Hide English/.test(ui[3]), ui);
+  check(`${tag} · language button: UI in English, Danish content unchanged`, ui[0] === "Study|Topic words|Pictures|Test" && ui[1] === "Start the question" && ui[2] === "Dit næste spørgsmål" && /Hide English/.test(ui[3]), ui);
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
   await open("#test");
   await ev(`(async () => { document.querySelector('.chipbtn[data-sit="2024s"]').click(); await new Promise(r => setTimeout(r, 80)); document.querySelector("#tstart").click(); return 1; })()`);
@@ -471,6 +471,71 @@ const vocabRun = async (tag, width, dark) => {
   await ev(`try { localStorage.removeItem("${VK}"); localStorage.removeItem("${VC}"); } catch (e) {} 1`);
 };
 
+// ── Billeder (PLAN-7): the fourth tab. Runs on the fixture build (src/fixtures/oral-question-words.sample.json) ──
+const BK = "pd3-oral:bilgroup:v1";
+const bilRun = async (tag, width, dark) => {
+  const P = `${width}-${dark ? "dark" : "light"}`;
+  await ev(`try { localStorage.removeItem("${BK}"); localStorage.setItem("pd3.oral.en", "1"); } catch (e) {} 1`);
+  await open("#laer");
+  await ev(`document.querySelector('#tabs button[data-go="#bil"]').click(); 1`); await sleep(200);
+  const tab = await ev(`[location.hash, document.querySelector('#tabs button[data-go="#bil"]').getAttribute("aria-pressed")]`);
+  check(`${tag} · Billeder tab opens #bil`, tab[0] === "#bil" && tab[1] === "true", tab);
+
+  // Efter dag: one card per exam day of the board, then the extra card; 2022 May–June topics shown, not linked
+  const day = await ev(`({ cards: document.querySelectorAll("#app .bday").length,
+    heads: [...document.querySelectorAll("#app .bday > h2 .da")].map(h => h.textContent.trim()),
+    links: document.querySelectorAll("#app a.bitem").length, off: document.querySelectorAll("#app .bitem.off").length,
+    pressed: document.querySelector('#app .gbtn[data-mode="day"]').getAttribute("aria-pressed") })`);
+  check(`${tag} · Efter dag: a card per exam day + the extra card; the 2022 topics are shown as coming soon`,
+    day.cards === 4 && day.heads.join("|") === "2. december|3. december|13. december|Ekstra (ikke trukket dec 2024)" && day.links === 7 && day.off === 3 && day.pressed === "true", day);
+  check(`${tag} · no horizontal scroll (Billeder, by day)`, await noHScroll());
+  if (width >= 375 && !dark) await shotFull(`${P}-bil-days`);
+
+  // Efter emne: every topic once (3 built, 2 not yet), and the switch is remembered after a reload
+  await ev(`document.querySelector('#app .gbtn[data-mode="topic"]').click(); 1`); await sleep(150);
+  const top = await ev(`({ cards: document.querySelectorAll("#app .vtopic").length, off: document.querySelectorAll("#app .vtopic.off").length,
+    pressed: document.querySelector('#app .gbtn[data-mode="topic"]').getAttribute("aria-pressed"), saved: localStorage.getItem("${BK}") })`);
+  check(`${tag} · Efter emne: each topic once (3 built + 2 coming soon), the switch saved`, top.cards === 5 && top.off === 2 && top.pressed === "true" && top.saved === "topic", top);
+  await open("#bil");
+  check(`${tag} · Efter emne is still on after a reload`, await ev(`document.querySelector('#app .gbtn[data-mode="topic"]').getAttribute("aria-pressed") === "true"`));
+  check(`${tag} · no horizontal scroll (Billeder, by topic)`, await noHScroll());
+  if (width >= 375 && !dark) await shotFull(`${P}-bil-topics`);
+  await ev(`try { localStorage.setItem("${BK}", "day"); } catch (e) {} 1`);
+
+  // topic page: picture, three questions with the key words highlighted (3 + 0 + 3 words), English under each question
+  await open("#bil/2018s-A");
+  const pg = await ev(`({ blocks: document.querySelectorAll("#app .bq").length,
+    heads: [...document.querySelectorAll("#app .bq h2 .da")].map(h => h.textContent.trim()),
+    marks: [...document.querySelectorAll("#app .bq")].map(b => b.querySelectorAll("mark.bkw").length),
+    marksText: [...document.querySelectorAll("#app mark.bkw")].map(m => m.textContent),
+    pic: !!document.querySelector("#app .bpic figure.pic img"),
+    en: [...document.querySelectorAll("#app .bq .qtext .en")].filter(e => e.textContent.trim()).length,
+    words: document.querySelectorAll("#app .bwords li").length,
+    next: document.querySelector("#app .vtools a.go") ? document.querySelector("#app .vtools a.go").getAttribute("href") : null })`);
+  check(`${tag} · topic page: picture, Situation A, Situation B, Spørgsmål 2; key words marked 3,0,3; English under each question`,
+    pg.blocks === 3 && pg.pic && pg.heads.join("|") === "Situation A|Situation B|Spørgsmål 2" && pg.marks.join() === "3,0,3" && pg.en === 3 && pg.words === 6, pg);
+  check(`${tag} · every mark is a key word of its question`, pg.marksText.join("|") === "bruger tid på|frivilligt ulønnet arbejde|har travlt med|institutioner|plejehjem|udover", pg.marksText);
+  check(`${tag} · "Næste emne" follows the day order (2018s-A → 2018s-B)`, pg.next === "#bil/2018s-B", pg.next);
+  const lay = await ev(`({ cols: getComputedStyle(document.querySelector("#app .bflow")).gridTemplateColumns.split(" ").length,
+    pos: getComputedStyle(document.querySelector("#app .bpic")).position,
+    picAbove: document.querySelector("#app .bpic").getBoundingClientRect().bottom <= document.querySelector("#app .bq").getBoundingClientRect().top + 1 })`);
+  if (width >= 900) check(`${tag} · desktop: two columns, picture sticky on the left`, lay.cols === 2 && lay.pos === "sticky", lay);
+  else check(`${tag} · phone: one column, picture above the questions`, lay.cols === 1 && lay.picAbove, lay);
+  check(`${tag} · no horizontal scroll (topic page)`, await noHScroll());
+  if (width >= 375) await shotFull(`${P}-bil-topic`);
+
+  // the English switch hides the English lines on the topic page too
+  const enVis0 = await ev(visibleEn);
+  await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
+  check(`${tag} · English switch hides the English under the questions and words`, enVis0 > 0 && (await ev(visibleEn)) === 0, [enVis0, await ev(visibleEn)]);
+  await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
+
+  // a topic that is not built yet opens the list again
+  await open("#bil/2022s-A");
+  check(`${tag} · a topic not built on this branch goes back to #bil`, await hashNow() === "#bil", await hashNow());
+  await ev(`try { localStorage.removeItem("${BK}"); } catch (e) {} 1`);
+};
+
 // 768 and 1024: layout only
 async function layoutRun(tag, width) {
   await open("#laer");
@@ -479,6 +544,10 @@ async function layoutRun(tag, width) {
   check(`${tag} · no horizontal scroll (Emneord)`, await noHScroll());
   await open("#ord/frivilligt-arbejde");
   check(`${tag} · no horizontal scroll (Emneord topic)`, await noHScroll());
+  await open("#bil");
+  check(`${tag} · no horizontal scroll (Billeder)`, await noHScroll());
+  await open("#bil/2018s-A");
+  check(`${tag} · no horizontal scroll (Billeder topic)`, await noHScroll());
   await open("#q/2018s-A-1A/4");
   check(`${tag} · no horizontal scroll (question)`, await noHScroll());
   await open("#test");
@@ -609,7 +678,7 @@ async function teacherRun(tag, width, dark) {
 async function englishRun(tag, width, dark) {
   await open("#laer");
   check(`${tag} · no horizontal scroll`, await noHScroll());
-  check(`${tag} · UI in English: tabs Study|Topic words|Test`, await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|")`) === "Study|Topic words|Test");
+  check(`${tag} · UI in English: tabs Study|Topic words|Pictures|Test`, await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|")`) === "Study|Topic words|Pictures|Test");
   check(`${tag} · next-question button "Start the question", label still Danish first`, await ev(`document.querySelector(".next a.go").textContent.trim() === "Start the question" && document.querySelector(".next .lab .da").textContent === "Dit næste spørgsmål"`));
   check(`${tag} · English switch label in English`, await ev(`/Hide English|Show English/.test(document.querySelector("#enToggle").textContent)`));
   check(`${tag} · English lines on the page`, await ev(`document.querySelectorAll("#app .en").length > 0`));
@@ -630,7 +699,7 @@ for (const [width, dark, lang] of [[375, false, "da"], [375, true, "da"], [1280,
   await setViewport(width, dark, lang);
   if (lang === "en") await englishRun(tag, width, dark);
   else if (width === 768 || width === 1024) await layoutRun(tag, width);
-  else { await danishRun(tag, width, dark); await teacherRun(tag, width, dark); await vocabRun(tag, width, dark); }
+  else { await danishRun(tag, width, dark); await teacherRun(tag, width, dark); await vocabRun(tag, width, dark); await bilRun(tag, width, dark); }
   if (width !== 768 && width !== 1024) await groupRun(tag, width, dark, lang);
   check(`${tag} · no console errors`, consoleErrors.length === 0, consoleErrors.slice(0, 5));
 }

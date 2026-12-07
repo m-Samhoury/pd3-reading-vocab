@@ -437,6 +437,42 @@ mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padd
 .v2 .vtips h4 { margin: 0 0 6px; }
 .v2 .vhh { display: none; }
 .v2:not([data-hide="none"]) .vhh { display: block; }
+/* Billeder (PLAN-7): the Dec 2024 board by exam day or by topic; one topic with its picture and the three questions */
+.bdays { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .bdays { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .bdays { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.bday { min-width: 0; display: grid; gap: 10px; align-content: start; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow-lg); }
+.bday h2 { font: 800 1.05rem/1.25 var(--head); margin: 0; }
+.bday h2 .en { font: 500 .82rem var(--body); }
+.bday.bextra { border-style: dashed; }
+.blist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bitem { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 48px; padding: 6px 10px; border-radius: 12px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+a.bitem:hover { border-color: var(--rule-strong); }
+.bitem.off { color: var(--soft); border-style: dashed; }
+.bitem .sw { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.bitem.bdot-0 { --c: var(--accent); }
+.bitem.bdot-1 { --c: var(--blue); }
+.bitem.bdot-2 { --c: var(--ok); }
+.bitem b { font: 700 .95rem/1.25 var(--body); overflow-wrap: anywhere; }
+.bitem .en { font-size: .8rem; margin-top: 2px; }
+.bitem small { font-size: .78rem; color: var(--soft); white-space: nowrap; }
+.vtopic.off { color: var(--soft); border-style: dashed; box-shadow: none; }
+.bflow { display: grid; gap: 18px; align-items: start; }
+@media (min-width: 900px) { .bflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .bpic { position: sticky; top: 16px; } }
+.bpic { min-width: 0; }
+.bblocks { display: grid; gap: 12px; min-width: 0; }
+.bq { display: grid; gap: 10px; min-width: 0; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; }
+.bq h2 { font: 800 1rem/1.25 var(--head); margin: 0; }
+.bq .bsit { margin: 0; font-size: .9rem; color: var(--soft); }
+.bq .qtext { font-size: 1.1rem; }
+.bq .qtext mark.bkw { background: color-mix(in srgb, var(--accent) 20%, transparent); color: inherit; font-weight: 800; padding: 0 2px; border-radius: 4px; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.bwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bwords li { padding: 7px 10px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); overflow-wrap: anywhere; }
+.bwords b { color: var(--ink); }
+.bwords .dict { color: var(--soft); font-size: .88rem; }
+.bwords .en { display: inline; margin: 0; color: var(--soft); }
+.bwords .en::before { content: " · "; }
+.bq .bnone { margin: 0; color: var(--soft); font-style: italic; }
 </style>
 </head>
 <body>
@@ -459,6 +495,7 @@ mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padd
     <nav class="pick" id="tabs" aria-label="Mundtlig">
       <button type="button" data-go="#laer" data-i18n="or.tab.laer">Lær</button>
       <button type="button" data-go="#ord" data-i18n="or.tab.ord">Emneord</button>
+      <button type="button" data-go="#bil" data-i18n="or.tab.bil">Billeder</button>
       <button type="button" data-go="#test" data-i18n="or.tab.test">Test</button>
     </nav>
     <button type="button" class="enbtn" id="enToggle" aria-pressed="true"></button>
@@ -538,6 +575,22 @@ mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padd
     "part.side1": ["På den ene side", "On the one hand"], "part.side2": ["På den anden side", "On the other hand"],
     "part.stilling": ["Min stilling", "My view"], "part.konsekvens": ["Konsekvens", "Consequence"],
     "or.seetopic": ["Se emnet", "See topic"],
+  });
+
+  // ── Billeder strings (PLAN-7) ──
+  Object.assign(I18N, {
+    "or.tab.bil": ["Billeder", "Pictures"],
+    "bil.h1": ["Billeder", "Pictures"],
+    "bil.lead": ["Eksamen december 2024: tre emner pr. eksamensdag, med billedarket og de tre spørgsmål. Vælg efter dag eller efter emne.",
+                 "The December 2024 exam: three topics per exam day, with the picture sheet and the three questions. Choose by day or by topic."],
+    "bil.group.label": ["Gruppering", "Grouping"], "bil.group.day": ["Efter dag", "By day"], "bil.group.topic": ["Efter emne", "By topic"],
+    "bil.extra": ["Ekstra (ikke trukket dec 2024)", "Extra (not drawn Dec 2024)"],
+    "bil.extrachip": ["ekstra · ikke trukket dec 2024", "extra · not drawn Dec 2024"],
+    "bil.drawn": ["trukket {0}", "drawn {0}"],
+    "bil.soon": ["Kommer snart", "Coming soon"],
+    "bil.sitA": ["Situation A", "Situation A"], "bil.sitB": ["Situation B", "Situation B"], "bil.q2": ["Spørgsmål 2", "Question 2"],
+    "bil.words": ["Ordliste", "Word list"], "bil.back": ["← Billeder", "← Pictures"],
+    "bil.none": ["Ordlisten kommer snart.", "The word list is coming soon."],
   });
 
   // ── data helpers ───────────────────────────────────────────────────────────
@@ -1560,6 +1613,130 @@ mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padd
       list));
   }
 
+  // ══ Billeder (PLAN-7): the Dec 2024 board by exam day or by topic. One topic: its picture, the three questions with
+  //    the key words highlighted (DOM nodes, never innerHTML), the English under each, and the word list. ══
+  const BIL = D.bil || null;
+  const BKEY = "pd3-oral:bilgroup:v1";
+  const bilMode = () => { try { return localStorage.getItem(BKEY) === "topic" ? "topic" : "day"; } catch (e) { return "day"; } };
+  function setBilMode(m) { try { localStorage.setItem(BKEY, m); } catch (e) { /* ignore */ } }
+  const bilAvail = k => !!D.topics[k];   // built on this branch: has a picture and questions (2022 May–June is not yet)
+  const bilDays = () => (BIL && BIL.boards[0] ? BIL.boards[0].days : []);
+  const bilExtra = () => (BIL && BIL.boards[0] ? BIL.boards[0].extra : []);
+  const bilName = k => (BIL && BIL.names[k]) || (D.topics[k] ? D.topics[k].title : k);
+  const bilDrawn = k => ({ days: bilDays().filter(d => d.topics.includes(k)).map(d => d.day), extra: bilExtra().includes(k) });
+  // every topic once, in the order it is drawn (the days, then the extra topics)
+  function bilOrder() {
+    const seen = new Set(), out = [];
+    [...bilDays().flatMap(d => d.topics), ...bilExtra()].forEach(k => { if (!seen.has(k)) { seen.add(k); out.push(k); } });
+    return out;
+  }
+  // Efter emne: families (FAM names) in the order they first appear; the topics not built yet last
+  function bilGroups() {
+    const groups = [], at = {}, soon = [];
+    bilOrder().forEach(k => {
+      if (!bilAvail(k)) { soon.push(k); return; }
+      const f = FAM[D.topics[k].family] ? D.topics[k].family : "";
+      if (!(f in at)) { at[f] = groups.length; groups.push({ f, keys: [] }); }
+      groups[at[f]].keys.push(k);
+    });
+    if (soon.length) groups.push({ f: null, keys: soon });
+    return groups;
+  }
+  // the topics in the order "Næste emne" follows: the grouping on screen, skipping the ones not built yet
+  const bilNavOrder = () => (bilMode() === "topic" ? bilGroups().flatMap(g => g.keys) : bilOrder()).filter(bilAvail);
+  const bilDayLabel = day => { const n = day.split(".")[0]; return bi(`${n}. december`, `${n} December`, "h2"); };
+
+  // one topic line: a coloured dot for work (0), education (1) and health (2) as in the PDF; a link when built
+  function bilItem(k, i) {
+    const ok = bilAvail(k), L = k.split("-")[1] || "";
+    const name = bilName(k), tEn = ok ? D.topics[k].title_en : null;
+    const kids = [el("span", { class: "sw", "aria-hidden": "true" }), bi(name, tEn), ok
+      ? el("small", null, bi(`${I18N["ov.emne"][0]} ${L}`, `${I18N["ov.emne"][1]} ${L}`))
+      : el("small", null, tb("bil.soon"))];
+    return ok ? el("a", { class: `bitem bdot-${i}`, href: `#bil/${k}`, "data-key": k }, ...kids)
+              : el("div", { class: `bitem off bdot-${i}`, "data-key": k, "aria-disabled": "true" }, ...kids);
+  }
+  function bilDayCard(d) {
+    return el("section", { class: "bday" }, bilDayLabel(d.day),
+      el("ul", { class: "blist" }, d.topics.map((k, i) => el("li", null, bilItem(k, i)))));
+  }
+  function bilDayView() {
+    const cards = bilDays().map(bilDayCard);
+    if (bilExtra().length) cards.push(el("section", { class: "bday bextra" }, tb("bil.extra", [], [], "h2"),
+      el("ul", { class: "blist" }, bilExtra().map((k, i) => el("li", null, bilItem(k, i))))));
+    return el("div", { class: "bdays" }, ...cards);
+  }
+  function bilTopicView() {
+    return el("div", null, ...bilGroups().map(g => {
+      const [fda, fen] = g.f === null ? [I18N["bil.soon"][0], I18N["bil.soon"][1]] : FAM[g.f] || [g.f, g.f];
+      return el("section", { class: "vsec" }, bi(fda, fen, "h2", "vfam"),
+        el("div", { class: "vgrid" }, g.keys.map(k => {
+          const ok = bilAvail(k), dr = bilDrawn(k);
+          const when = dr.days.length ? tb("bil.drawn", [dr.days.join(" · ")], [dr.days.join(" · ")], "span")
+            : dr.extra ? tb("bil.extrachip", [], [], "span") : null;
+          const kids = [el("b", { class: "da", lang: "da" }, bilName(k)), en(ok ? D.topics[k].title_en : null), el("small", null, when, ok ? null : tb("bil.soon"))];
+          return ok ? el("a", { class: "vtopic", href: `#bil/${k}` }, ...kids) : el("div", { class: "vtopic off" }, ...kids);
+        })));
+    }));
+  }
+  function viewBil() {
+    const mode = bilMode();
+    if (!BIL) { app.replaceChildren(el("div", { class: "hello" }, tb("bil.h1", [], [], "h1"), tb("bil.soon", [], [], "p", "soon"))); return; }
+    const sw = el("div", { class: "gseg", role: "group", "aria-label": t("bil.group.label") },
+      ["day", "topic"].map(m => el("button", { type: "button", class: "gbtn", "data-mode": m, "aria-pressed": String(mode === m),
+        onclick: () => { setBilMode(m); viewBil(); const b = document.querySelector(`.gbtn[data-mode="${m}"]`); if (b) b.focus({ preventScroll: true }); } },
+        tb("bil.group." + m))));
+    app.replaceChildren(el("div", { class: "hello" }, tb("bil.h1", [], [], "h1"), tb("bil.lead", [], [], "p", "lead")),
+      sw, mode === "topic" ? bilTopicView() : bilDayView());
+  }
+  // the question with each key word in <mark class="bkw">: first occurrence, longest word first, whole words only
+  // (æøå are letters). Built from text nodes and marks, never innerHTML.
+  const BLETTER = /[A-Za-zÆØÅæøå]/;
+  function bilHighlight(text, words) {
+    const low = text.toLowerCase(), spans = [];
+    const free = (s, e) => !(s > 0 && BLETTER.test(text[s - 1])) && !(e < text.length && BLETTER.test(text[e]))
+      && spans.every(([a, b]) => e <= a || s >= b);
+    [...new Set(words)].sort((a, b) => b.length - a.length).forEach(w => {
+      const needle = w.toLowerCase();
+      let at = low.indexOf(needle);
+      while (at !== -1 && !free(at, at + needle.length)) at = low.indexOf(needle, at + 1);
+      if (at !== -1) spans.push([at, at + needle.length]);
+    });
+    spans.sort((a, b) => a[0] - b[0]);
+    const out = []; let cur = 0;
+    spans.forEach(([s, e]) => { if (s > cur) out.push(text.slice(cur, s)); out.push(el("mark", { class: "bkw" }, text.slice(s, e))); cur = e; });
+    if (cur < text.length) out.push(text.slice(cur));
+    return out;
+  }
+  function bilBlock(key, topic, slot) {
+    const id = `${key}-${slot}`, q = qById[id], words = (BIL.words[id] || []);
+    const L = slot === "1A" ? "A" : slot === "1B" ? "B" : null;
+    const head = L ? tb(L === "A" ? "bil.sitA" : "bil.sitB", [], [], "h2") : tb("bil.q2", [], [], "h2");
+    const sit = L && topic.situations[L] ? bi(topic.situations[L], (topic.situations_en || {})[L] || null, "p", "bsit") : null;
+    const eq = q.en || {};
+    const qp = el("p", { class: "qtext" },
+      q.intro ? el("span", { class: "intro da", lang: "da" }, q.intro) : null, q.intro ? en(eq.intro) : null,
+      el("span", { class: "da", lang: "da" }, ...bilHighlight(q.question, words.map(w => w.da))), en(eq.question));
+    const wl = words.length ? el("ul", { class: "bwords", "aria-label": t("bil.words") }, words.map(w => el("li", { lang: "da" },
+      el("b", null, w.da), w.dict ? el("span", { class: "dict" }, ` (${w.dict})`) : null,
+      w.en ? el("span", { class: "en", lang: "en" }, w.en) : null))) : tb("bil.none", [], [], "p", "bnone");
+    return el("section", { class: "bq", "data-slot": slot }, head, sit, qp, wl);
+  }
+  function viewBilTopic(key) {
+    const topic = D.topics[key], L = key.split("-")[1], sl = sitLabel(sitOf(key)), dr = bilDrawn(key);
+    const drDa = dr.days.length ? `, trukket ${dr.days.join(", ")}` : dr.extra ? ", ekstra · ikke trukket dec 2024" : "";
+    const drEn = dr.days.length ? `, drawn ${dr.days.join(", ")}` : dr.extra ? ", extra · not drawn Dec 2024" : "";
+    const kicker = bi(`${sl.da} · ${I18N["ov.emne"][0]} ${L}${drDa}`, `${sl.en} · ${I18N["ov.emne"][1]} ${L}${drEn}`, "p", "src");
+    const order = bilNavOrder(), i = order.indexOf(key), nxt = i >= 0 ? order[i + 1] || null : null;
+    app.replaceChildren(el("div", { class: "vtopage bil" },
+      el("a", { class: "crumb", href: "#bil" }, icon("left"), t("bil.back")),
+      el("header", { class: "vtophead" }, bi(bilName(key), topic.title_en, "h1", "vtitle"), kicker),
+      el("div", { class: "bflow" },
+        el("div", { class: "bpic" }, picture(key)),
+        el("div", { class: "bblocks" }, ...["1A", "1B", "2"].map(s => bilBlock(key, topic, s)))),
+      el("div", { class: "vtools" }, nxt ? el("a", { class: "go ghost", href: `#bil/${nxt}` }, t("or.nexttopic"), icon("right")) : null)));
+  }
+
   // ── English switch: hides and shows the English lines in place, remembered in pd3.oral.en ──
   const enBtn = $("#enToggle");
   const enOn = () => { try { return localStorage.getItem(EN_KEY) !== "0"; } catch (e) { return true; } };
@@ -1581,7 +1758,7 @@ mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padd
   function route() {
     clearInterval(timer);
     const h = location.hash.slice(1);
-    const tab = h.startsWith("test") ? "test" : (h === "ord" || h.startsWith("ord/")) ? "ord" : "laer";
+    const tab = h.startsWith("test") ? "test" : (h === "ord" || h.startsWith("ord/")) ? "ord" : (h === "bil" || h.startsWith("bil/")) ? "bil" : "laer";
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === "#" + tab)));
     let toStep = false;
     if (h.startsWith("q/")) {
@@ -1595,6 +1772,11 @@ mark.tfx { background: var(--tfx); color: var(--tfx-ink); font-weight: 650; padd
     else if (h.startsWith("ord/")) {
       let key = null; try { key = decodeURIComponent(h.slice(4)); } catch (e) { /* malformed: fall back below */ }
       if (key && vocOf(key)) viewVocabTopic(key); else location.replace("#ord");
+    }
+    else if (h === "bil") viewBil();
+    else if (h.startsWith("bil/")) {
+      let key = null; try { key = decodeURIComponent(h.slice(4)); } catch (e) { /* malformed: fall back below */ }
+      if (key && BIL && bilAvail(key)) viewBilTopic(key); else location.replace("#bil");
     }
     else if (tab === "test") viewTestSetup();
     else viewStart();
