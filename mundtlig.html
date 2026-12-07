@@ -458,13 +458,14 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .bitem small { font-size: .78rem; color: var(--soft); white-space: nowrap; }
 .vtopic.off { color: var(--soft); border-style: dashed; box-shadow: none; }
 .bflow { display: grid; gap: 18px; align-items: start; }
-@media (min-width: 900px) { .bflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .bpic { position: sticky; top: 16px; } }
+@media (min-width: 900px) { .bflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .bpic { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } }
 .bpic { min-width: 0; }
 .bblocks { display: grid; gap: 12px; min-width: 0; }
 .bq { display: grid; gap: 10px; min-width: 0; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; }
 .bq h2 { font: 800 1rem/1.25 var(--head); margin: 0; }
 .bq .bsit { margin: 0; font-size: .9rem; color: var(--soft); }
 .bq .qtext { font-size: 1.1rem; }
+.bq .qtext .en { font-style: italic; }
 .bq .qtext mark.bkw { background: color-mix(in srgb, var(--accent) 20%, transparent); color: inherit; font-weight: 800; padding: 0 2px; border-radius: 4px; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .bwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .bwords li { padding: 7px 10px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); overflow-wrap: anywhere; }
@@ -1696,7 +1697,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const low = text.toLowerCase(), spans = [];
     const free = (s, e) => !(s > 0 && BLETTER.test(text[s - 1])) && !(e < text.length && BLETTER.test(text[e]))
       && spans.every(([a, b]) => e <= a || s >= b);
-    [...new Set(words)].sort((a, b) => b.length - a.length).forEach(w => {
+    [...new Set(words)].filter(Boolean).sort((a, b) => b.length - a.length).forEach(w => {
       const needle = w.toLowerCase();
       let at = low.indexOf(needle);
       while (at !== -1 && !free(at, at + needle.length)) at = low.indexOf(needle, at + 1);

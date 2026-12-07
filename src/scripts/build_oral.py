@@ -252,12 +252,13 @@ def build_bil(path, questions):
         for d in b.get("days", []):
             for k in d.get("topics", []):
                 if k not in keys:
-                    info.append(f"{d['day']}: {k} is not built on this branch (shown as coming soon)")
+                    (warn if k.split("-")[0] in SITTINGS else info).append(
+                        f"{d['day']}: {k} is not built on this branch (shown as coming soon)")
             days.append({"day": d["day"], "topics": list(d.get("topics", []))})
         extra = list(b.get("extra", []))
         for k in extra:
             if k not in keys:
-                info.append(f"extra: {k} is not built on this branch (shown as coming soon)")
+                (warn if k.split("-")[0] in SITTINGS else info).append(f"extra: {k} is not built on this branch (shown as coming soon)")
         boards.append({"id": b["id"], "label": b.get("label", {}), "days": days, "extra": extra})
     words = {}
     for qid, lst in (src.get("words") or {}).items():
@@ -270,6 +271,9 @@ def build_bil(path, questions):
                 warn.append(f"{qid}: word entry {entry} is not [da, dictionary form, English]; left out")
                 continue
             da, dict_form, en_ = entry
+            if not da.strip():
+                warn.append(f"{qid}: empty Danish word left out")
+                continue
             if da.casefold() not in qtext[qid].casefold():
                 warn.append(f"{qid}: '{da}' does not occur in the question text")
             clean.append({"da": da, "dict": dict_form, "en": en_})
