@@ -90,7 +90,7 @@ async function open(hash) {
   await sleep(250);
 }
 
-const sittings = ["2018s", "2018v", "2019s", "2019v", "2020s", "2020v", "2021s", "2021v", "2022v", "2023s", "2023v", "2024s"];
+const sittings = ["2018s", "2018v", "2019s", "2019v", "2020s", "2020v", "2021s", "2021v", "2022s", "2022v", "2023s", "2023v", "2024s"];
 
 // ── topbar (B2): the language button stays on the nav row and does not move when the language changes ──
 const siteRoot = path.dirname(path.resolve(process.argv[2] || path.resolve(here, "../../mundtlig.html")));
@@ -182,8 +182,9 @@ async function danishRun(tag, width, dark) {
       rows: document.querySelectorAll(".topics .trow").length,
       tabs: [...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|") }; })()`);
   check(`${tag} · start: "Dit næste spørgsmål" card first → 2024s-A-1A`, start.href === "#q/2024s-A-1A" && start.btn === "Start spørgsmålet" && start.lab === "Dit næste spørgsmål" && start.first, start);
-  check(`${tag} · start: progress line and 3-item legend with English`, /^0 af 108 spørgsmål er sikre/.test(start.line) && start.legend === 3 && start.legendEn, start);
-  check(`${tag} · start: 12 sitting chips, newest first, 2024s chosen, 3 topic rows`, start.chips.length === 12 && start.chips[0] === "2024s" && start.chips[11] === "2018s" && start.pressed === "2024s" && start.rows === 3, start);
+  check(`${tag} · start: progress line and 3-item legend with English`, /^0 af 117 spørgsmål er sikre/.test(start.line) && start.legend === 3 && start.legendEn, start);
+  check(`${tag} · start: 13 sitting chips, newest first, 2024s chosen, 3 topic rows`, start.chips.length === 13 && start.chips[0] === "2024s" && start.chips[12] === "2018s" && start.pressed === "2024s" && start.rows === 3, start);
+  check(`${tag} · 2022s sits between 2022v and 2021v (newest first), 9 questions`, await ev(`(() => { const o = [...document.querySelectorAll(".years .chipbtn")].map(b => b.dataset.sit); const i = o.indexOf("2022s"); const c = document.querySelector('.years .chipbtn[data-sit="2022s"]'); return i > 0 && o[i - 1] === "2022v" && o[i + 1] === "2021v" && c && c.textContent.includes("/9"); })()`));
   check(`${tag} · tabs are Lær, Emneord and Test`, start.tabs === "Lær|Emneord|Test", start.tabs);
   const theme = await ev(`[document.documentElement.dataset.theme, localStorage.getItem("pd3.theme")]`);
   check(`${tag} · theme applied`, theme[0] === (dark ? "dark" : "light"), theme);
@@ -202,7 +203,7 @@ async function danishRun(tag, width, dark) {
       if (h !== ["A","B","C"].map(L => "#q/" + s + "-" + L + "-1A").join(",")) bad.push([s, h]); } return bad; })()`);
   check(`${tag} · every sitting shows its 3 topics`, Array.isArray(sitBad) && sitBad.length === 0, sitBad);
 
-  // C. all 108 questions: picture, 3 pills, source label, question text, type card
+  // C. all 117 questions: picture, 3 pills, source label, question text, type card
   const qBad = await ev(`(async () => { const bad = [];
     for (const k of ${JSON.stringify(KEYS36)}) for (const slot of ["1A", "1B", "2"]) {
       location.hash = "#q/" + k + "-" + slot; await new Promise(r => setTimeout(r, 90));
@@ -213,7 +214,7 @@ async function danishRun(tag, width, dark) {
       const hasAns = !!(window.ORAL.questions.find(x => x.id === k + "-" + slot) || {}).answer;
       if (!pic || pills !== 3 || !/Emne [ABC]:/.test(src) || q.length < 10 || (hasAns && order < 4)) bad.push([k, slot, pic, pills, src.slice(0, 30), order]);
     } return bad; })()`);
-  check(`${tag} · 108 questions: picture loads, 3 pills, source label, question, type card`, Array.isArray(qBad) && qBad.length === 0, qBad);
+  check(`${tag} · 117 questions: picture loads, 3 pills, source label, question, type card`, Array.isArray(qBad) && qBad.length === 0, qBad);
   const soonBad = await ev(`(async () => { const bad = []; for (const q of window.ORAL.questions.filter(x => !x.answer)) {
     location.hash = "#q/" + q.id + "/2"; await new Promise(r => setTimeout(r, 90)); if (!document.querySelector("#s2 .soon")) bad.push(q.id); } return bad; })()`);
   check(`${tag} · a question without a model answer shows "Svar kommer snart"`, Array.isArray(soonBad) && soonBad.length === 0, soonBad);
@@ -321,7 +322,7 @@ async function danishRun(tag, width, dark) {
   check(`${tag} · secure question shows a green dot in its pill`, await ev(`!!document.querySelector('.qpills a[aria-current="true"] .sdot.s-sure')`));
   await open("#laer");
   const prog = await ev(`document.querySelector(".prog .line .da").textContent`);
-  check(`${tag} · progress line counts the secure question`, /^1 af 108 spørgsmål er sikre/.test(prog), prog);
+  check(`${tag} · progress line counts the secure question`, /^1 af 117 spørgsmål er sikre/.test(prog), prog);
   check(`${tag} · progress persists after reload`, await ev(`(JSON.parse(localStorage.getItem("pd3.oral.v1") || "{}"))["2018s-A-2"].ratings.length`) === 2);
   await setProg({ "2024s-A-1A": { ratings: [{ d: "2000-01-01", r: "k" }, { d: "2000-01-02", r: "k" }] } });
   await open("#laer");
@@ -350,7 +351,7 @@ async function danishRun(tag, width, dark) {
   // J. Test: the prototype's demo answer on 2024s-A-1A (for the screenshot), then a sitting test and a random test
   await ev(`localStorage.removeItem("pd3.oral.v1"); 1`);
   await open("#test");
-  check(`${tag} · Test setup: random + 12 sittings, Start testen`, await ev(`document.querySelectorAll(".tsetup .chipbtn").length === 13 && document.querySelector(".tsetup .chipbtn").dataset.sit === "random" && document.querySelector("#tstart").textContent.trim() === "Start testen"`));
+  check(`${tag} · Test setup: random + 13 sittings, Start testen`, await ev(`document.querySelectorAll(".tsetup .chipbtn").length === 14 && document.querySelector(".tsetup .chipbtn").dataset.sit === "random" && document.querySelector("#tstart").textContent.trim() === "Start testen"`));
   check(`${tag} · no horizontal scroll (Test setup)`, await noHScroll());
   await ev(`Math.random = () => 0.1; 1`);
   await ev(`(async () => { document.querySelector('.chipbtn[data-sit="2024s"]').click(); await new Promise(r => setTimeout(r, 80)); document.querySelector("#tstart").click(); return 1; })()`);
@@ -588,7 +589,7 @@ async function teacherRun(tag, width, dark) {
   check(`${tag} · A/B: English switch hides every A and B English line in place`, before >= 9 && after[0] === 0 && after[1] && after[2] === "#q/2021s-A-2/2", [before, after]);
   await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
 
-  // 7. all 108: every filler is on its card, with the template lead
+  // 7. all 117: every filler is on its card, with the template lead
   const all = await ev(`(async () => { ${SAY} const bad = [];
     for (const q of window.ORAL.questions) { const a = q.answer; if (!a) continue;
       location.hash = "#q/" + q.id + "/2"; await new Promise(r => setTimeout(r, 40));
@@ -602,7 +603,7 @@ async function teacherRun(tag, width, dark) {
       }
       if (document.querySelectorAll("#s2 .line.a").length !== a.answer.length) bad.push([q.id, "A lines"]);
     } return bad; })()`);
-  check(`${tag} · A/B: all 108 questions show every B filler on its card with the lead and English`, Array.isArray(all) && all.length === 0, all);
+  check(`${tag} · A/B: all 117 questions show every B filler on its card with the lead and English`, Array.isArray(all) && all.length === 0, all);
 }
 
 // English UI (pd3.lang = en): buttons in English, content still Danish + English
@@ -644,7 +645,7 @@ async function groupRun(tag, width, dark, lang) {
   const def = await ev(`({ pressed: [...document.querySelectorAll(".gbtn")].map(b => b.dataset.mode + ":" + b.getAttribute("aria-pressed")).join(","),
     chips: document.querySelectorAll(".years .chipbtn").length, fams: document.querySelectorAll(".fam").length, rows: document.querySelectorAll(".topics .trow").length,
     exams: document.querySelectorAll(".trow .exam").length })`);
-  check(`${tag} · group: default is "exam" (year chips, 3 rows, no exam line)`, def.pressed === "exam:true,topic:false" && def.chips === 12 && def.fams === 0 && def.rows === 3 && def.exams === 0, def);
+  check(`${tag} · group: default is "exam" (year chips, 3 rows, no exam line)`, def.pressed === "exam:true,topic:false" && def.chips === 13 && def.fams === 0 && def.rows === 3 && def.exams === 0, def);
   check(`${tag} · group: switch is a labelled group of two buttons`, await ev(`(() => { const g = document.querySelector(".gseg");
     return !!g && g.getAttribute("role") === "group" && !!g.getAttribute("aria-label") && g.querySelectorAll("button.gbtn").length === 2; })()`));
 
@@ -718,7 +719,7 @@ async function groupRun(tag, width, dark, lang) {
       first: keys[0], examOk: exam.length > 0 && exam.every(Boolean), countsOk: counts.length === fams.length && counts.every(Boolean),
       famsCountable: fams.map(f => f.querySelectorAll(".trow").length).reduce((a, b) => a + b, 0) }; })()`);
   check(`${tag} · group "Efter emne": year chips gone, one section per family`, top.pressed === "exam:false,topic:true" && top.chips === 0 && top.fams === top.famCount && top.fams >= 7 && top.fams <= 8, top);
-  check(`${tag} · group "Efter emne": all 36 topics, once each, newest exam first`, top.rows === 36 && top.uniq === 36 && top.famsCountable === 36 && top.first === "2024s-A", top);
+  check(`${tag} · group "Efter emne": all 39 topics, once each, newest exam first`, top.rows === 39 && top.uniq === 39 && top.famsCountable === 39 && top.first === "2024s-A", top);
   check(`${tag} · group "Efter emne": each row has its exam line (sitting and letter)`, top.examOk, top);
   check(`${tag} · group "Efter emne": each family heading has a sure count`, top.countsOk, top);
   if (!isEn) {
@@ -734,7 +735,7 @@ async function groupRun(tag, width, dark, lang) {
   await ev(`document.querySelector('.gbtn[data-mode="exam"]').click(); 1`); await sleep(150);
   const back = await ev(`({ chips: document.querySelectorAll(".years .chipbtn").length, pressed: (document.querySelector('.years .chipbtn[aria-pressed="true"]') || {}).dataset?.sit,
     rows: document.querySelectorAll(".topics .trow").length, fams: document.querySelectorAll(".fam").length, exams: document.querySelectorAll(".trow .exam").length })`);
-  check(`${tag} · group: back to "Efter prøve" restores the chips, the chosen sitting (2019s) and its 3 topics`, back.chips === 12 && back.pressed === "2019s" && back.rows === 3 && back.fams === 0 && back.exams === 0, back);
+  check(`${tag} · group: back to "Efter prøve" restores the chips, the chosen sitting (2019s) and its 3 topics`, back.chips === 13 && back.pressed === "2019s" && back.rows === 3 && back.fams === 0 && back.exams === 0, back);
   check(`${tag} · group: no horizontal scroll (Lær start, both groupings)`, await noHScroll());
 
   // remembered across a reload (the page itself reloads to the newest sitting)
