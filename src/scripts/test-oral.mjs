@@ -491,6 +491,13 @@ const bilRun = async (tag, width, dark) => {
     day.cards === 4 && day.heads.join("|") === "2. december|3. december|13. december|Ekstra (ikke trukket dec 2024)" && day.links === 7 && day.off === 3 && day.pressed === "true", day);
   check(`${tag} · no horizontal scroll (Billeder, by day)`, await noHScroll());
   if (width >= 375 && !dark) await shotFull(`${P}-bil-days`);
+  // every topic line (day view and topic view) shows its exam: "Maj–juni 2018 · Emne A" / "May–June 2018 · Topic A"
+  const bilExamOk = items => items.every(i => {
+    const [sid, L] = i.k.split("-"), y = sid.slice(0, 4), W = { s: ["Maj–juni", "May–June"], v: ["November–december", "November–December"] }[sid[4]];
+    return i.da === `${W[0]} ${y} · Emne ${L}` && i.en === `${W[1]} ${y} · Topic ${L}`;
+  });
+  const dayItems = await ev(`[...document.querySelectorAll("#app .bitem")].map(e => ({ k: e.dataset.key, da: (e.querySelector(".bexam .da") || {}).textContent, en: (e.querySelector(".bexam .en") || {}).textContent }))`);
+  check(`${tag} · Efter dag: every topic shows its exam in Danish and English (${dayItems.length} topics)`, dayItems.length === 10 && bilExamOk(dayItems), dayItems);
 
   // Efter emne: every topic once (3 built, 2 not yet), and the switch is remembered after a reload
   await ev(`document.querySelector('#app .gbtn[data-mode="topic"]').click(); 1`); await sleep(150);
@@ -500,6 +507,8 @@ const bilRun = async (tag, width, dark) => {
   await open("#bil");
   check(`${tag} · Efter emne is still on after a reload`, await ev(`document.querySelector('#app .gbtn[data-mode="topic"]').getAttribute("aria-pressed") === "true"`));
   check(`${tag} · no horizontal scroll (Billeder, by topic)`, await noHScroll());
+  const topItems = await ev(`[...document.querySelectorAll("#app .vtopic")].map(e => ({ k: e.dataset.key, da: (e.querySelector(".bexam .da") || {}).textContent, en: (e.querySelector(".bexam .en") || {}).textContent }))`);
+  check(`${tag} · Efter emne: every topic shows its exam in Danish and English (${topItems.length} topics)`, topItems.length === 5 && bilExamOk(topItems), topItems);
   if (width >= 375 && !dark) await shotFull(`${P}-bil-topics`);
   await ev(`try { localStorage.setItem("${BK}", "day"); } catch (e) {} 1`);
 

@@ -349,7 +349,8 @@ ol.fbsteps { margin-top: 22px; }
 .vtopic:hover { border-color: var(--rule-strong); }
 .vtopic b { display: block; font: 800 1.05rem/1.25 var(--head); overflow-wrap: anywhere; }
 .vtopic .en { font-size: .86rem; }
-.vtopic small { display: flex; justify-content: space-between; gap: 8px; color: var(--soft); font-size: .8rem; margin-top: 10px; }
+.vtopic small { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; color: var(--soft); font-size: .8rem; margin-top: 10px; overflow-wrap: anywhere; }
+.vtopic small .en { font-size: .95em; margin-top: 0; }
 .vbar { display: block; height: 6px; border-radius: 99px; background: var(--rule); margin-top: 6px; overflow: hidden; }
 .vbar > i.s { display: block; height: 100%; background: var(--ok); }
 
@@ -455,7 +456,9 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .bitem.bdot-2 { --c: var(--ok); }
 .bitem b { font: 700 .95rem/1.25 var(--body); overflow-wrap: anywhere; }
 .bitem .en { font-size: .8rem; margin-top: 2px; }
-.bitem small { font-size: .78rem; color: var(--soft); white-space: nowrap; }
+.bitem small { font-size: .78rem; color: var(--soft); white-space: nowrap; text-align: right; line-height: 1.3; overflow-wrap: anywhere; }
+.bitem small .en { font-size: .95em; margin-top: 0; }
+@media (max-width: 520px) { .bitem { grid-template-columns: 10px minmax(0, 1fr); } .bitem small { grid-column: 2; white-space: normal; text-align: left; } }
 .vtopic.off { color: var(--soft); border-style: dashed; box-shadow: none; }
 .bflow { display: grid; gap: 18px; align-items: start; }
 @media (min-width: 900px) { .bflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .bpic { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } }
@@ -1625,6 +1628,18 @@ a.bitem:hover { border-color: var(--rule-strong); }
   const bilExtra = () => (BIL && BIL.boards[0] ? BIL.boards[0].extra : []);
   const bilName = k => (BIL && BIL.names[k]) || (D.topics[k] ? D.topics[k].title : k);
   const bilDrawn = k => ({ days: bilDays().filter(d => d.topics.includes(k)).map(d => d.day), extra: bilExtra().includes(k) });
+  // the exam a topic comes from: the built sitting label, or the same words from the key for one not built yet
+  const SITW = { s: ["Maj–juni", "May–June"], v: ["November–december", "November–December"] };
+  const bilSitting = k => {
+    const s = sitOf(k), f = D.sittings.find(x => x.id === s);
+    if (f) return f.label;
+    const w = SITW[s[4]] || [s, s], y = s.slice(0, 4);
+    return { da: `${w[0]} ${y}`, en: `${w[1]} ${y}` };
+  };
+  const bilExam = k => {
+    const s = bilSitting(k), L = k.split("-")[1] || "";
+    return bi(`${s.da} · ${I18N["ov.emne"][0]} ${L}`, `${s.en} · ${I18N["ov.emne"][1]} ${L}`, "span", "bexam");
+  };
   // every topic once, in the order it is drawn (the days, then the extra topics)
   function bilOrder() {
     const seen = new Set(), out = [];
@@ -1649,11 +1664,10 @@ a.bitem:hover { border-color: var(--rule-strong); }
 
   // one topic line: a coloured dot for work (0), education (1) and health (2) as in the PDF; a link when built
   function bilItem(k, i) {
-    const ok = bilAvail(k), L = k.split("-")[1] || "";
+    const ok = bilAvail(k);
     const name = bilName(k), tEn = ok ? D.topics[k].title_en : null;
-    const kids = [el("span", { class: "sw", "aria-hidden": "true" }), bi(name, tEn), ok
-      ? el("small", null, bi(`${I18N["ov.emne"][0]} ${L}`, `${I18N["ov.emne"][1]} ${L}`))
-      : el("small", null, tb("bil.soon"))];
+    const kids = [el("span", { class: "sw", "aria-hidden": "true" }), bi(name, tEn),
+      el("small", null, bilExam(k), ok ? null : tb("bil.soon"))];
     return ok ? el("a", { class: `bitem bdot-${i}`, href: `#bil/${k}`, "data-key": k }, ...kids)
               : el("div", { class: `bitem off bdot-${i}`, "data-key": k, "aria-disabled": "true" }, ...kids);
   }
@@ -1675,8 +1689,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
           const ok = bilAvail(k), dr = bilDrawn(k);
           const when = dr.days.length ? tb("bil.drawn", [dr.days.join(" · ")], [dr.days.join(" · ")], "span")
             : dr.extra ? tb("bil.extrachip", [], [], "span") : null;
-          const kids = [el("b", { class: "da", lang: "da" }, bilName(k)), en(ok ? D.topics[k].title_en : null), el("small", null, when, ok ? null : tb("bil.soon"))];
-          return ok ? el("a", { class: "vtopic", href: `#bil/${k}` }, ...kids) : el("div", { class: "vtopic off" }, ...kids);
+          const kids = [el("b", { class: "da", lang: "da" }, bilName(k)), en(ok ? D.topics[k].title_en : null), el("small", null, when, bilExam(k), ok ? null : tb("bil.soon"))];
+          return ok ? el("a", { class: "vtopic", href: `#bil/${k}`, "data-key": k }, ...kids) : el("div", { class: "vtopic off", "data-key": k }, ...kids);
         })));
     }));
   }
