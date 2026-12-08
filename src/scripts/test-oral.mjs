@@ -509,6 +509,12 @@ const bilRun = async (tag, width, dark) => {
   check(`${tag} · no horizontal scroll (Billeder, by topic)`, await noHScroll());
   const topItems = await ev(`[...document.querySelectorAll("#app .vtopic")].map(e => ({ k: e.dataset.key, da: (e.querySelector(".bexam .da") || {}).textContent, en: (e.querySelector(".bexam .en") || {}).textContent }))`);
   check(`${tag} · Efter emne: every topic shows its exam in Danish and English (${topItems.length} topics)`, topItems.length === 5 && bilExamOk(topItems), topItems);
+  // Efter emne: exactly the three board columns, each topic in the column it is drawn in (fixture board: 2018s-A in
+  // column 1; 2018s-B, 2025v-A and the extra 2025v-B in column 2; 2019v-B in column 3). Same colours as the day dots.
+  const cols = await ev(`[...document.querySelectorAll("#app .vcol")].map(s => ({ h: s.querySelector(".vfam .da").textContent.trim(), dot: s.className.match(/bdot-(\\d)/)[1], keys: [...s.querySelectorAll(".vtopic")].map(a => a.dataset.key) }))`);
+  const want = [["Arbejde & økonomi", "0", ["2018s-A"]], ["Uddannelse & samfund", "1", ["2018s-B", "2025v-A", "2025v-B"]], ["Sundhed & medier", "2", ["2019v-B"]]];
+  check(`${tag} · Efter emne: three board columns (Arbejde & økonomi, Uddannelse & samfund, Sundhed & medier), topics in them`,
+    cols.length === 3 && cols.every((c, i) => c.h === want[i][0] && c.dot === want[i][1] && JSON.stringify(c.keys) === JSON.stringify(want[i][2])), cols);
   if (width >= 375 && !dark) await shotFull(`${P}-bil-topics`);
   await ev(`try { localStorage.setItem("${BK}", "day"); } catch (e) {} 1`);
 
