@@ -44,6 +44,16 @@ After a change to src/templates/mundtlig.html only: `python3 src/scripts/build_o
 to use another file, e.g. `src/fixtures/oral-answers.sample.json`). It writes `mundtlig.html`, `oral/` (data, the
 spelling lexicon and re-encoded picture sheets). The test needs Google Chrome.
 
+**Recording audio** (clips from `PD3_cheat_sheet.mp3`, a Speechify recording that stays outside the repo; only the cut clips are published).
+The pipeline runs in `work/oral-audio/` (git-ignored; venv with `mlx-whisper`, `rapidfuzz`, `mutagen`):
+`audio_transcribe.py` (chapter by chapter, word times, cached) → `audio_align.py` (writes `pd3-data/oral-audio.json`;
+the recording reads "Spørgsmål" + question, then "Svar" + its own answer, for each question and each follow-up, so the
+clips are found by those markers and the text is only a check) → `audio_review.py` (local `work/oral-audio/review.html`
+with ±0.1 s nudges, saves `overrides.json`, applied last by `audio_align.py`) → `audio_cut.py` (20 ms fades, AAC 48 kbps
+mono, hashed names in `oral/audio/`). `build_oral.py` reads `oral-audio.json` (`--audio`) and fills `ORAL.audio`
+(`{qid: {q, fu: [...], a}}`, `{}` without the file). The spoken answers are the recording's own, not the model answers on the page.
+Run `python3 src/scripts/build_oral.py` with `PD3_EXAMS` set when you build from a worktree.
+
 **Emneord** (the third tab, `#ord`, with `#ord/<topic key>` per topic): the topic words used in the model answers, each with
 a small picture (tap it to enlarge, with its credit), the word and its construction with prepositions, the English, a
 sentence from the model answer with the word highlighted (`<mark>`), a link to that question, a *Kan den* toggle (saved in the browser)
