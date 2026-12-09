@@ -58,6 +58,7 @@ VOCAB_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
 VOCAB_IMG_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab-images.json")
 QWORDS_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-question-words.json")
 AUDIO_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-audio.json")
+SOREN_DEFAULT = os.path.join(EXAMS, "work", "oral-audio", "soren")
 
 
 def load(path):
@@ -333,6 +334,37 @@ def build_audio(path, out_dir):
     return audio, warn
 
 
+def overlay_soren(audio, soren_dir, out_dir):
+    """Our own question clips (ElevenLabs voice Søren reading the official text): <qid>-q.mp3 and <qid>-fuN.mp3 in
+    soren_dir replace the recording's q / fu clips; its answer clips (a) stay. Copied to oral/audio/ with a content hash."""
+    if not os.path.isdir(soren_dir):
+        return 0
+    audio_dir = os.path.join(out_dir, "audio")
+    os.makedirs(audio_dir, exist_ok=True)
+    for old in glob.glob(os.path.join(audio_dir, "*.s*.mp3")):
+        os.remove(old)
+    n = 0
+    for src in sorted(glob.glob(os.path.join(soren_dir, "*.mp3"))):
+        m = re.match(r"^(\d{4}[sv]-[A-C]-(?:1A|1B|2))-(q|fu(\d))\.mp3$", os.path.basename(src))
+        if not m:
+            continue
+        qid, part, fu_n = m.group(1), m.group(2), m.group(3)
+        with open(src, "rb") as f:
+            digest = hashlib.sha1(f.read()).hexdigest()[:10]
+        name = f"{qid}-{part}.s{digest}.mp3"
+        shutil.copyfile(src, os.path.join(audio_dir, name))
+        e = audio.setdefault(qid, {})
+        if fu_n:
+            fu = e.setdefault("fu", [])
+            i = int(fu_n) - 1
+            fu.extend([None] * (i + 1 - len(fu)))
+            fu[i] = "oral/audio/" + name
+        else:
+            e["q"] = "oral/audio/" + name
+        n += 1
+    return n
+
+
 def h10(text):
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
 
@@ -390,6 +422,8 @@ def main():
                     "Fixture: src/fixtures/oral-question-words.sample.json")
     ap.add_argument("--audio", default=AUDIO_DEFAULT, help="clip times from the recording (default: pd3-data/oral-audio.json "
                     "in the PD3 project; without it ORAL.audio is {}). The clips themselves come from audio_cut.py in oral/audio/")
+    ap.add_argument("--soren", default=SOREN_DEFAULT, help="our own question clips <qid>-q.mp3 / <qid>-fuN.mp3 (default: "
+                    "work/oral-audio/soren in the PD3 project); they replace the recording's question clips")
     a = ap.parse_args()
     ans_path = a.answers or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     answers = load(ans_path) if os.path.exists(ans_path) else {}
@@ -452,6 +486,9 @@ def main():
         audio, audio_missing = build_audio_map(a.audio_map, out_dir), []
     else:
         audio, audio_missing = build_audio(a.audio, out_dir)
+        n_soren = overlay_soren(audio, a.soren, out_dir)
+        if n_soren:
+            print(f"audio: {n_soren} Søren question clips from {a.soren}")
     if audio_missing:
         print(f"note: audio: no cut clips yet for {len(audio_missing)} questions (run audio_cut.py)")
     data = {"audio": audio, "sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
