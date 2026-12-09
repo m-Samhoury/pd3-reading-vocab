@@ -342,8 +342,8 @@ def existing(name_pat):
     return os.path.basename(hits[-1])
 
 
-def build_audio(path, out_dir):
-    """--audio: {question id: {"q": clip, "fu": [clip or null, …], "a": clip}}, clip paths relative to that JSON.
+def build_audio_map(path, out_dir):
+    """--audio-map: {question id: {"q": clip, "fu": [clip or null, …], "a": clip}}, clip paths relative to that JSON.
     The clips are copied to oral/audio/ and ORAL.audio gets the page paths (PLAN-8 page contract)."""
     base = os.path.dirname(os.path.abspath(path))
     audio_dir = os.path.join(out_dir, "audio")
@@ -354,7 +354,7 @@ def build_audio(path, out_dir):
             return None
         src = os.path.join(base, rel)
         if not os.path.isfile(src):
-            raise SystemExit(f"--audio: missing clip {src}")
+            raise SystemExit(f"--audio-map: missing clip {src}")
         shutil.copyfile(src, os.path.join(audio_dir, os.path.basename(rel)))
         return "oral/audio/" + os.path.basename(rel)
     return {qid: {"q": copy(p.get("q")), "fu": [copy(x) for x in (p.get("fu") or [])], "a": copy(p.get("a"))}
@@ -363,7 +363,7 @@ def build_audio(path, out_dir):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--audio", help="recording clips per question (ORAL.audio). Fixture: src/fixtures/oral-audio.sample.json; "
+    ap.add_argument("--audio-map", help="test only: clips per question given directly (ORAL.audio), replacing --audio. Fixture: src/fixtures/oral-audio.sample.json; "
                     "without it the page has no recordings and uses the browser voice")
     ap.add_argument("--answers", help="answers JSON (default: pd3-data/oral-answers.json in the PD3 project)")
     ap.add_argument("--no-pics", action="store_true", help="skip re-encoding the picture sheets")
@@ -428,7 +428,6 @@ def main():
                 raise SystemExit(f"{q['id']}: bad teacher filler {tp}: {fl}")
     out_dir = os.path.join(ROOT, "oral")
     os.makedirs(out_dir, exist_ok=True)
-    audio = build_audio(a.audio, out_dir) if a.audio else {}
     sittings = [{"id": s, "label": sitting_label(s)} for s in SITTINGS]
     vocab_topics, vocab_files, vwarn = build_vocab(a.vocab, a.vocab_images, questions)
     for w in vwarn:
@@ -438,13 +437,15 @@ def main():
         print("warning: billeder:", w)
     for w in binfo:
         print("note: billeder:", w)
-    audio, audio_missing = build_audio(a.audio, out_dir)
+    if a.audio_map:
+        audio, audio_missing = build_audio_map(a.audio_map, out_dir), []
+    else:
+        audio, audio_missing = build_audio(a.audio, out_dir)
     if audio_missing:
         print(f"note: audio: no cut clips yet for {len(audio_missing)} questions (run audio_cut.py)")
     data = {"audio": audio, "sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
             "frameSteps": FRAME_STEPS, "letters": LETTERS, "slots": SLOTS, "vocab": {"topics": vocab_topics}, "bil": bil,
-            "teacherTemplates": answers.get("teacher_templates") or {}, "teacherTips": answers.get("teacher_tips") or {},
-            "audio": audio}
+            "teacherTemplates": answers.get("teacher_templates") or {}, "teacherTips": answers.get("teacher_tips") or {}}
     data_js = "window.ORAL = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     data_name = write_hashed(out_dir, "data", data_js)
     lex = build_lexicon(questions, answers)
