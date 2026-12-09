@@ -59,6 +59,7 @@ VOCAB_IMG_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab-images.json")
 QWORDS_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-question-words.json")
 AUDIO_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-audio.json")
 SOREN_DEFAULT = os.path.join(EXAMS, "work", "oral-audio", "soren")
+MACVOICE_DEFAULT = os.path.join(EXAMS, "work", "oral-audio", "macvoice")
 
 
 def load(path):
@@ -314,7 +315,8 @@ def build_audio(path, out_dir):
     warn, audio = [], {}
 
     def find(qid, part):
-        hits = sorted(glob.glob(os.path.join(out_dir, "audio", f"{qid}-{part}.*.m4a")))
+        hits = sorted(h for h in glob.glob(os.path.join(out_dir, "audio", f"{qid}-{part}.*.m4a"))
+                      if re.search(r"\.[0-9a-f]{10}\.m4a$", h))  # recording clips only, not the Mac-voice .m<hash>.m4a
         return "oral/audio/" + os.path.basename(hits[-1]) if hits else None
 
     for qid, c in clips.items():
@@ -362,6 +364,53 @@ def overlay_soren(audio, soren_dir, out_dir):
         else:
             e["q"] = "oral/audio/" + name
         n += 1
+    return n
+
+
+def overlay_macvoice(audio, mac_dir, out_dir, questions):
+    """Fallback question clips (the Mac's Danish voice reading the official text): <qid>-q.m4a / <qid>-fuN.m4a in mac_dir.
+    They fill every q / fu slot Søren does not cover and replace the recording's question clips there, which read
+    reworded questions; answer clips (a) stay. Copied to oral/audio/ as <qid>-<part>.m<hash>.m4a."""
+    audio_dir = os.path.join(out_dir, "audio")
+    for old in glob.glob(os.path.join(audio_dir, "*.m[0-9a-f]*.m4a")):
+        if re.search(r"\.m[0-9a-f]{10}\.m4a$", old):
+            os.remove(old)
+    if not os.path.isdir(mac_dir):
+        return 0
+    os.makedirs(audio_dir, exist_ok=True)
+    soren = lambda p: bool(p) and bool(re.search(r"\.s[0-9a-f]{10}\.mp3$", p))
+    n = 0
+
+    def put(qid, part):
+        src = os.path.join(mac_dir, f"{qid}-{part}.m4a")
+        if not os.path.exists(src):
+            return None
+        with open(src, "rb") as f:
+            digest = hashlib.sha1(f.read()).hexdigest()[:10]
+        name = f"{qid}-{part}.m{digest}.m4a"
+        shutil.copyfile(src, os.path.join(audio_dir, name))
+        return "oral/audio/" + name
+
+    for q in questions:
+        qid = q["id"]
+        e = audio.get(qid, {})
+        if not soren(e.get("q")):
+            p = put(qid, "q")
+            if p:
+                e["q"] = p
+                n += 1
+        fu = list(e.get("fu") or [])
+        for i in range(len(q.get("followups") or [])):
+            fu.extend([None] * (i + 1 - len(fu)))
+            if not soren(fu[i]):
+                p = put(qid, f"fu{i + 1}")
+                if p:
+                    fu[i] = p
+                    n += 1
+        if fu:
+            e["fu"] = fu
+        if e:
+            audio[qid] = e
     return n
 
 
@@ -424,6 +473,8 @@ def main():
                     "in the PD3 project; without it ORAL.audio is {}). The clips themselves come from audio_cut.py in oral/audio/")
     ap.add_argument("--soren", default=SOREN_DEFAULT, help="our own question clips <qid>-q.mp3 / <qid>-fuN.mp3 (default: "
                     "work/oral-audio/soren in the PD3 project); they replace the recording's question clips")
+    ap.add_argument("--macvoice", default=MACVOICE_DEFAULT, help="fallback question clips <qid>-q.m4a / <qid>-fuN.m4a "
+                    "(default: work/oral-audio/macvoice in the PD3 project); fill the q / fu slots Søren does not cover")
     a = ap.parse_args()
     ans_path = a.answers or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     answers = load(ans_path) if os.path.exists(ans_path) else {}
@@ -489,6 +540,9 @@ def main():
         n_soren = overlay_soren(audio, a.soren, out_dir)
         if n_soren:
             print(f"audio: {n_soren} Søren question clips from {a.soren}")
+        n_mac = overlay_macvoice(audio, a.macvoice, out_dir, questions)
+        if n_mac:
+            print(f"audio: {n_mac} Mac-voice question clips from {a.macvoice}")
     if audio_missing:
         print(f"note: audio: no cut clips yet for {len(audio_missing)} questions (run audio_cut.py)")
     data = {"audio": audio, "sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
