@@ -1937,12 +1937,12 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const btn = AU.btn(p.kind, p.clip, p.text);
     const prompt = step.fu === null ? qText(q, "p")
       : el("p", { class: "fuq" }, el("span", { class: "da", lang: "da" }, p.text), en(dIdx(e.followups, step.fu)));
-    const rev = done ? samReveal(step) : null;
+    const rev = samReveal(step);   // known now, shown only once the step is done
     const primary = done ? null : (rev ? "sam.reveal" : n === SAM.seq.length - 1 ? "sam.finish" : "sam.next");
     const sec = el("section", { class: done ? "sam-step done" : "sam-step now", "data-n": String(n), tabindex: done ? null : "-1" },
       el("div", { class: "sh" }, el("h3", null, el("span", { class: "da", lang: "da" }, slot + " · " + kind.querySelector(".da").textContent)),
         done ? el("span", { class: "hint" }, mmss(SAM.times[n] || 0)) : el("span", { class: "hint sam-clock" }, mmss(0))),
-      prompt, auRow(btn), rev);
+      prompt, auRow(btn), done ? rev : null);
     if (!done) sec.append(el("div", { class: "samact" }, el("button", { type: "button", class: "go samgo", onclick: () => samAdvance() },
       tb(primary), icon("right"))));
     return { el: sec, btn, p };
@@ -1999,6 +1999,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
   }
   // the start screen: the picture, the title, the switch and Start
   function viewSamtale(key) {
+    SAM = null;   // the start screen never carries over a run from another topic
     const topic = D.topics[key], first = qById[samMain(key)[0]];
     const cb = el("input", { type: "checkbox", class: "samcb" });
     cb.checked = samRead();
@@ -2022,6 +2023,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
   }
   // one global key handler, live only while a run is on screen. Keys on a focused button, link, box or field are left to the browser.
   addEventListener("keydown", e => {
+    // a held Enter/Space would click the focused step button again and again: stop the repeats here
+    if (e.repeat && e.target && e.target.closest && e.target.closest(".samgo")) { e.preventDefault(); return; }
     if (!SAM || e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
     if (!location.hash.startsWith("#samtale/")) return;
     const tg = e.target;

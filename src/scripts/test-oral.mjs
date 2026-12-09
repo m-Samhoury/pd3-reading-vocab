@@ -1049,6 +1049,7 @@ for (const [width, height, dark, lang] of VIEWS) {
   let p = await ev(player), hs = await heads();
   check(`${tagS} · Start: first step is 1A and its question plays`, hs.length === 1 && /1A/.test(hs[0].h) && p.src === "oral/audio/tone-q.m4a" && !p.paused, { hs, p });
   check(`${tagS} · the current step's answer is not shown yet`, await ev(`!document.querySelector(".sam-step.now .card.v2")`) === true);
+  check(`${tagS} · the current 1A step offers "Vis modelsvar" (it has an answer)`, await ev(`/Vis modelsvar/.test(document.querySelector(".samgo").textContent)`) === true);
 
   // one click: reveal 1A (its answer is shown, never played), append the follow-up and play it
   await clickGo(); await sleep(300);
@@ -1079,6 +1080,12 @@ for (const [width, height, dark, lang] of VIEWS) {
   p = await ev(player);
   check(`${tagS} · R replays the current question clip`, p.src === "oral/audio/tone-q.m4a" && !p.paused && p.on === 1, p);
 
+  // a running topic, then another topic: the new start screen must not carry the old run
+  await open("#samtale/2018s-A");
+  await ev(`document.querySelector(".samstart").click(); 1`); await sleep(150);
+  await ev(`location.hash = "#samtale/2019v-B"; 1`); await sleep(250);
+  check(`${tagS} · a different topic opens a clean start screen (no old run)`, await ev(`!!document.querySelector(".samstart") && document.querySelectorAll(".sam-step").length === 0`) === true);
+
   // leaving the route stops audio and clears the run
   await ev(`location.hash = "#laer"; 1`); await sleep(250);
   p = await ev(player);
@@ -1101,7 +1108,7 @@ for (const [width, height, dark, lang] of VIEWS) {
   await open("#samtale/2018s-A");
   await ev(`document.querySelector(".samstart").click(); 1`); await sleep(200);
   await clickGo(); await sleep(150); await clickGo(); await sleep(150);   // 1A, fu, now 1B
-  check(`${tagS} · 1B (no answer in the fixture) shows "Næste spørgsmål" as its button`, await ev(`!!document.querySelector(".samgo") && /Næste spørgsmål/.test(document.querySelector(".samgo").textContent)`) === true);
+  check(`${tagS} · 1B (has a model answer) offers "Vis modelsvar"`, await ev(`!!document.querySelector(".samgo") && /Vis modelsvar/.test(document.querySelector(".samgo").textContent)`) === true);
 
   // run to the end: every button click moves on; the end screen lists the main questions with their rating buttons
   for (let i = 0; i < 40 && !(await ev(`!!document.querySelector(".sam-end")`)); i++) { await clickGo(); await sleep(60); }
