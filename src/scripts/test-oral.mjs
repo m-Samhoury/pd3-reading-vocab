@@ -1030,6 +1030,113 @@ for (const [width, height, dark, lang] of VIEWS) {
   check(`${tagA} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
 }
 
+// ── Fri samtale (PLAN-8 step 7): one click moves 1A → follow-up → 1B with the right clip; the answer never plays; the switch
+//    off means no autoplay; a key press advances once; leaving the route stops audio; the run reaches the end screen ──
+{
+  const tagS = "samtale";
+  const errorsBefore = consoleErrors.length;
+  const AUDIO = `document.querySelector("body > audio")`;
+  const player = `(() => { const a = ${AUDIO}; return { paused: a.paused, src: a.getAttribute("src") || "", on: document.querySelectorAll(".au.on").length }; })()`;
+  const heads = () => ev(`[...document.querySelectorAll(".sam-step")].map(s => ({ n: s.dataset.n, cls: s.className, h: s.querySelector("h3").textContent.trim() }))`);
+  const clickGo = () => ev(`(() => { const b = document.querySelector(".samgo"); if (!b) return false; b.click(); return true; })()`);
+  await setViewport(1280, false);
+
+  // switch on (default): the start screen has no audio; Start plays the first question
+  await ev(`try { localStorage.setItem("pd3.oral.samtale.read", "1"); } catch (e) {} 1`);
+  await open("#samtale/2018s-A");
+  check(`${tagS} · start screen: switch on, Start button, nothing plays yet`, await ev(`document.querySelector(".samcb").checked === true && !!document.querySelector(".samstart")`) === true && (await ev(player)).paused === true);
+  await ev(`document.querySelector(".samstart").click(); 1`); await sleep(300);
+  let p = await ev(player), hs = await heads();
+  check(`${tagS} · Start: first step is 1A and its question plays`, hs.length === 1 && /1A/.test(hs[0].h) && p.src === "oral/audio/tone-q.m4a" && !p.paused, { hs, p });
+  check(`${tagS} · the current step's answer is not shown yet`, await ev(`!document.querySelector(".sam-step.now .card.v2")`) === true);
+
+  // one click: reveal 1A (its answer is shown, never played), append the follow-up and play it
+  await clickGo(); await sleep(300);
+  hs = await heads(); p = await ev(player);
+  check(`${tagS} · one click: 1A shows its answer and the follow-up is appended`, hs.length === 2 && /1A/.test(hs[0].h) && /Opfølgning/.test(hs[1].h) && hs[0].cls.includes("done"), hs);
+  check(`${tagS} · one click plays the follow-up clip, the answer clip is never requested`, p.src === "oral/audio/tone-fu.m4a" && !p.paused && p.src !== "oral/audio/tone-a.m4a", p);
+  check(`${tagS} · the answer section has its answer button, not playback`, await ev(`!!document.querySelector('.sam-step[data-n="0"] .card.v2 .au')`) === true);
+
+  // the next click: the follow-up has an answer only in the data; then 1B is appended and its question plays
+  await clickGo(); await sleep(300);
+  hs = await heads(); p = await ev(player);
+  check(`${tagS} · next click: 1B is the new step and its question clip plays`, hs.length === 3 && /1B/.test(hs[2].h) && p.src === "oral/audio/tone-q.m4a" && !p.paused, { hs, p });
+
+  // a Space press (target: the page) advances exactly once; the replay button is not a step
+  await ev(`document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1`);
+  await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })); 1`); await sleep(250);
+  hs = await heads();
+  check(`${tagS} · Space advances exactly once`, hs.length === 4, hs.map(x => x.h));
+
+  // R on a step without a clip (1B follow-up in the fixture) does nothing and does not advance
+  await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(200);
+  check(`${tagS} · R on a step with no clip: nothing plays, the run does not move`, (await heads()).length === 4 && (await ev(player)).paused === true);
+  // R on a step with a clip (the first question, after a fresh Start) replays it from the start
+  await open("#samtale/2018s-A");
+  await ev(`document.querySelector(".samstart").click(); 1`); await sleep(250);
+  await ev(`document.querySelector(".samcb") && (document.querySelector(".samcb").checked = true); 1`);
+  await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(200);
+  p = await ev(player);
+  check(`${tagS} · R replays the current question clip`, p.src === "oral/audio/tone-q.m4a" && !p.paused && p.on === 1, p);
+
+  // leaving the route stops audio and clears the run
+  await ev(`location.hash = "#laer"; 1`); await sleep(250);
+  p = await ev(player);
+  check(`${tagS} · leaving the route stops audio`, p.paused === true && p.on === 0, p);
+  check(`${tagS} · after leaving, Space does nothing on Lær`, await ev(`(() => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })); return location.hash; })()`) === "#laer");
+
+  // switch off: no autoplay; the next question stays silent
+  await ev(`try { localStorage.setItem("pd3.oral.samtale.read", "0"); } catch (e) {} 1`);
+  await open("#samtale/2018s-A");
+  await ev(`document.querySelector(".samstart").click(); 1`); await sleep(300);
+  p = await ev(player);
+  check(`${tagS} · switch off: Start does not play the question`, p.paused === true && p.on === 0, p);
+  await clickGo(); await sleep(300);
+  p = await ev(player);
+  check(`${tagS} · switch off: the follow-up does not play either`, p.paused === true && p.on === 0, p);
+  await ev(`try { localStorage.setItem("pd3.oral.samtale.read", "1"); } catch (e) {} 1`);
+  await ev(`location.hash = "#laer"; 1`); await sleep(150);
+
+  // a 1B step with no answer shows "Næste spørgsmål" (no reveal) and never throws
+  await open("#samtale/2018s-A");
+  await ev(`document.querySelector(".samstart").click(); 1`); await sleep(200);
+  await clickGo(); await sleep(150); await clickGo(); await sleep(150);   // 1A, fu, now 1B
+  check(`${tagS} · 1B (no answer in the fixture) shows "Næste spørgsmål" as its button`, await ev(`!!document.querySelector(".samgo") && /Næste spørgsmål/.test(document.querySelector(".samgo").textContent)`) === true);
+
+  // run to the end: every button click moves on; the end screen lists the main questions with their rating buttons
+  for (let i = 0; i < 40 && !(await ev(`!!document.querySelector(".sam-end")`)); i++) { await clickGo(); await sleep(60); }
+  check(`${tagS} · the run reaches the end screen`, await ev(`!!document.querySelector(".sam-end")`) === true);
+  check(`${tagS} · end screen: rating buttons for the main questions`, await ev(`document.querySelectorAll(".sam-rate .ratebtn").length === 9`) === true, await ev(`document.querySelectorAll(".sam-rate .ratebtn").length`));
+  check(`${tagS} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+
+  // entry points: a Fri samtale link on each topic row in Lær, in the question header, and the blend link
+  await open("#laer");
+  check(`${tagS} · Lær: a Fri samtale link under each topic row`, await ev(`document.querySelectorAll(".trow-wrap .samlink").length > 0`) === true);
+  await open("#q/2018s-A-1A");
+  check(`${tagS} · question header: Fri samtale link`, await ev(`!!document.querySelector(".qtop .samlink")`) === true);
+  await open("#laer");
+  check(`${tagS} · Lær: blend entry`, await ev(`!!document.querySelector("a.samblend")`) === true);
+  await open("#samtale/blandet"); await sleep(200);
+  check(`${tagS} · #samtale/blandet resolves to a topic start screen`, /^#samtale\/[0-9]{4}[sv]-[ABC]$/.test(await ev(`location.hash`)), await ev(`location.hash`));
+
+  // layout: desktop and 375 px, light and dark (start screen and a running step)
+  for (const [width, dark] of [[1280, false], [1280, true], [375, false], [375, true]]) {
+    await setViewport(width, dark);
+    const nm = `samtale-${width}-${dark ? "dark" : "light"}`;
+    await open("#samtale/2018s-A");
+    check(`${tagS} · ${nm}: no horizontal scroll (start)`, await ev(`document.documentElement.scrollWidth <= window.innerWidth`) === true);
+    await shotFull(nm + "-start");
+    await ev(`document.querySelector(".samstart").click(); 1`); await sleep(250);
+    await clickGo(); await sleep(250);
+    check(`${tagS} · ${nm}: no horizontal scroll (running)`, await ev(`document.documentElement.scrollWidth <= window.innerWidth`) === true);
+    await shotFull(nm + "-run");
+  }
+  await setViewport(1280, false);
+  await ev(`location.hash = "#laer"; 1`); await sleep(150);
+  check(`${tagS} · no console errors (layout)`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+  await ev(`try { localStorage.removeItem("pd3.oral.samtale.read"); } catch (e) {} 1`);
+}
+
 await ev(`try { localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
 
 await send("Emulation.setDeviceMetricsOverride", { width: 0, height: 0, deviceScaleFactor: 0, mobile: false }).catch(() => {});

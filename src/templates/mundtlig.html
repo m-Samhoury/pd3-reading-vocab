@@ -465,6 +465,29 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .vtopic.off { color: var(--soft); border-style: dashed; box-shadow: none; }
 .bflow { display: grid; gap: 18px; align-items: start; }
 @media (min-width: 900px) { .bflow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .bpic { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } }
+/* Fri samtale (PLAN-8 step 7): entry links, start screen, the running conversation, the end screen */
+.samlink { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); text-decoration: none; font: 700 .9rem var(--body); justify-self: start; }
+.samlink:hover { border-color: var(--accent); color: var(--accent-text); }
+.trow-wrap { display: grid; gap: 6px; }
+.trow-wrap .samlink { margin-left: 58px; }
+.samblend { margin-top: 4px; }
+.qtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.samsw { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.samcb { width: 22px; height: 22px; accent-color: var(--accent); }
+.sam-start { display: grid; gap: 12px; justify-items: start; }
+.sam-list { display: grid; gap: 14px; }
+.sam-step { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: var(--sheet); border: 1px solid var(--rule); align-content: start; }
+.sam-step.now { border-color: var(--accent); }
+.sam-step .sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sam-step h3 { margin: 0; font-size: 1.05rem; }
+.sam-step .sam-clock, .sam-step .hint { font-variant-numeric: tabular-nums; }
+.sam-step .fuq { margin: 0; font-size: 1.05rem; }
+.samact { display: flex; gap: 12px; flex-wrap: wrap; }
+.sam-end { display: grid; gap: 14px; padding: 18px; border-radius: 22px; background: var(--sheet); border: 1px solid var(--rule); }
+.sam-rate { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.sam-rate li { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rule); }
+/* the English line on a filled button takes the button's text colour (a dark accent would vanish on the teal) */
+.go .en { color: inherit; opacity: .85; font-weight: 500; }
 .bpic { min-width: 0; }
 .bblocks { display: grid; gap: 12px; min-width: 0; }
 .bq { display: grid; gap: 10px; min-width: 0; padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; }
@@ -1327,6 +1350,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
         el("div", { class: "ch" }, tb("o3.choose", [], [], "h2"), tb(mode === "topic" ? "o3.choose.p.topic" : "o3.choose.p", [], [], "p", "hint")),
         el("div", { class: "gseg", role: "group", "aria-label": t("o3.group.label") },
           ["exam", "topic"].map(m => el("button", { type: "button", class: "gbtn", "data-mode": m, "aria-pressed": String(mode === m), onclick: () => switchGroup(m) }, tb("o3.group." + m)))),
+        el("a", { class: "samlink samblend", href: "#samtale/blandet" }, tb("sam.blend"), icon("right")),
         mode === "topic" ? topicGroups() : [
           el("div", { class: "years", role: "group", "aria-label": t("or.sittings") }, [...D.sittings].reverse().map(s => {
             const n = ["A", "B", "C"].flatMap(L => topicIds(`${s.id}-${L}`)).filter(id => qStatus(id) === "sure").length;
@@ -1339,13 +1363,15 @@ a.bitem:hover { border-color: var(--rule-strong); }
   function trow(k, withExam, hTag = "h3") {
     const tp = D.topics[k], ten = tp.situations_en || {}, ids = topicIds(k), L = k.split("-")[1], sl = sitLabel(sitOf(k));
     const nSure = ids.filter(id => qStatus(id) === "sure").length;
-    return el("a", { class: "trow", href: `#q/${k}-1A`, "data-key": k },
+    const row = el("a", { class: "trow", href: `#q/${k}-1A`, "data-key": k },
       el("span", { class: "L", "aria-hidden": "true" }, L),
       el("div", null, el(hTag, null, el("span", { class: "da", lang: "da" }, tp.title), en(tp.title_en)),
         el("p", { class: "sits" }, el("span", { class: "da", lang: "da" }, [tp.situations.A, tp.situations.B].filter(Boolean).join(" · ")),
           en([ten.A, ten.B].filter(Boolean).join(" · "))),
         withExam ? bi(`${sl.da} · ${I18N["ov.emne"][0]} ${L}`, `${sl.en} · ${I18N["ov.emne"][1]} ${L}`, "p", "exam") : null),
       el("span", { class: "dots", title: t("o3.dots", nSure), "aria-label": t("o3.dots", nSure) }, ids.map(id => statusDot(qStatus(id))), icon("right", "chev")));
+    // a link cannot sit inside the row's link, so Fri samtale goes below it
+    return el("div", { class: "trow-wrap" }, row, el("a", { class: "samlink", href: `#samtale/${k}` }, tb("sam.enter"), icon("right")));
   }
   // families open in "Efter emne" are remembered per browser (array of family keys; "" = Andet)
   const FAMOPEN_KEY = "pd3-oral:famopen:v1";
@@ -1465,7 +1491,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
       el("aside", { class: "side" }, picture(key)),
       el("div", { class: "main" },
         el("div", { class: "qhead" },
-          el("a", { class: "crumb", href: "#laer" }, icon("left"), t("o3.crumb")),
+          el("div", { class: "qtop" }, el("a", { class: "crumb", href: "#laer" }, icon("left"), t("o3.crumb")),
+            el("a", { class: "samlink", href: `#samtale/${key}` }, tb("sam.enter"), icon("right"))),
           el("div", { class: "qnav" },
             tb("o3.topic", [q.letter, topic.title], [q.letter, topic.title_en || topic.title], "h1", "topic"),
             el("nav", { class: "qpills", "aria-label": t("o3.qpills") }, ids.map((x, i) =>
@@ -1851,10 +1878,163 @@ a.bitem:hover { border-color: var(--rule-strong); }
   document.body.classList.toggle("hide-en", !enOn());
   paintEn();
 
+  // ── Fri samtale (PLAN-8 step 7): the exam as a conversation. "Vis modelsvar" reveals the model answer of the current
+  //    step AND appends the next step, whose question plays on its own when the switch is on. Answers never play. ──
+  Object.assign(I18N, {
+    "sam.enter": ["Fri samtale", "Free conversation"],
+    "sam.blend": ["Fri samtale – blandet", "Free conversation – mixed"],
+    "sam.read": ["Læs spørgsmål højt", "Read the questions aloud"],
+    "sam.read.p": ["Spørgsmål læses op, når de kommer. Svar vises først, når du trykker.", "Questions are read out when they appear. Answers show only when you press."],
+    "sam.start": ["Start", "Start"],
+    "sam.reveal": ["Vis modelsvar", "Show model answer"],
+    "sam.next": ["Næste spørgsmål", "Next question"],
+    "sam.finish": ["Afslut", "Finish"],
+    "sam.q": ["Spørgsmål", "Question"],
+    "sam.fu": ["Opfølgning", "Follow-up"],
+    "sam.keys": ["Mellemrum eller Enter: vis modelsvar / næste · R: gentag spørgsmålet", "Space or Enter: show model answer / next · R: replay the question"],
+    "sam.replay": ["Gentag spørgsmålet", "Replay the question"],
+    "sam.end.h": ["Samtalen er slut", "The conversation is over"],
+    "sam.end.p": ["Vurder hvert hovedspørgsmål, så tæller det i Lær.", "Rate each main question, so it counts in Learn."],
+    "sam.again": ["Start forfra", "Start again"],
+    "sam.back": ["Tilbage til Lær", "Back to Learn"],
+    "sam.cnt": ["{0} af {1}", "{0} of {1}"],
+  });
+  const SAM_READ = "pd3.oral.samtale.read";
+  const samRead = () => { try { return localStorage.getItem(SAM_READ) !== "0"; } catch (e) { return true; } };
+  const setSamRead = on => { try { localStorage.setItem(SAM_READ, on ? "1" : "0"); } catch (e) { /* ignore */ } };
+  let SAM = null;   // the running conversation: {key, seq, i, t0, times, cur}; null on the start screen and in every other view
+  const samMain = key => topicIds(key).filter(id => qById[id]);
+
+  // one topic's sequence: 1A, its follow-ups, 1B, its follow-ups, 2, its follow-ups (built once, at Start)
+  function samSeq(key) {
+    const out = [];
+    samMain(key).forEach(id => { out.push({ id, fu: null }); (qById[id].followups || []).forEach((_, i) => out.push({ id, fu: i })); });
+    return out;
+  }
+  // the follow-up with the model answer, matched on normalised text (the data may differ in spaces or quote marks)
+  const norm = s => String(s || "").replace(/[\s"'“”‘’]+/g, " ").trim().toLowerCase();
+  function samFuAnswer(q, i) {
+    const a = q.answer; if (!a || !a.followup) return null;
+    return norm(a.followup.q) === norm((q.followups || [])[i]) ? a.followup : null;
+  }
+  // what a step asks: the question or follow-up text, its clip (or null) and the text for the browser-voice fallback
+  function samPrompt(step) {
+    const q = qById[step.id], c = clipsOf(step.id);
+    if (step.fu === null) return { kind: "q", clip: c.q || null, text: [q.intro, q.question].filter(Boolean).join(" ") };
+    return { kind: "fu", clip: (c.fu || [])[step.fu] || null, text: (q.followups || [])[step.fu] || "" };
+  }
+  // the model answer for a step, or null when the step has nothing to reveal
+  function samReveal(step) {
+    const q = qById[step.id];
+    if (step.fu === null) return q.answer ? modelCard(q) : null;
+    const f = samFuAnswer(q, step.fu); if (!f) return null;
+    const e = q.en || {};
+    return el("div", { class: "fu" }, el("p", { class: "fua" }, el("span", { class: "da", lang: "da" }, f.answer), en(e.followup_answer)));
+  }
+  function samStep(step, n, done) {
+    const q = qById[step.id], p = samPrompt(step), slot = step.id.split("-").pop(), e = q.en || {};
+    const kind = step.fu === null ? tb("sam.q", [], [], "span") : tb("sam.fu", [], [], "span");
+    const btn = AU.btn(p.kind, p.clip, p.text);
+    const prompt = step.fu === null ? qText(q, "p")
+      : el("p", { class: "fuq" }, el("span", { class: "da", lang: "da" }, p.text), en(dIdx(e.followups, step.fu)));
+    const rev = done ? samReveal(step) : null;
+    const primary = done ? null : (rev ? "sam.reveal" : n === SAM.seq.length - 1 ? "sam.finish" : "sam.next");
+    const sec = el("section", { class: done ? "sam-step done" : "sam-step now", "data-n": String(n), tabindex: done ? null : "-1" },
+      el("div", { class: "sh" }, el("h3", null, el("span", { class: "da", lang: "da" }, slot + " · " + kind.querySelector(".da").textContent)),
+        done ? el("span", { class: "hint" }, mmss(SAM.times[n] || 0)) : el("span", { class: "hint sam-clock" }, mmss(0))),
+      prompt, auRow(btn), rev);
+    if (!done) sec.append(el("div", { class: "samact" }, el("button", { type: "button", class: "go samgo", onclick: () => samAdvance() },
+      tb(primary), icon("right"))));
+    return { el: sec, btn, p };
+  }
+  function samEnd(key) {
+    return el("section", { class: "sam-end", tabindex: "-1" }, tb("sam.end.h", [], [], "h2"), tb("sam.end.p", [], [], "p", "hint"),
+      el("ol", { class: "sam-rate" }, samMain(key).map(id => el("li", null, qText(qById[id], "p"), rating(id)))),
+      el("div", { class: "samact" },
+        el("button", { type: "button", class: "go ghost", onclick: () => samStart(key) }, tb("sam.again"), icon("right")),
+        el("a", { class: "go ghost", href: "#laer" }, tb("sam.back"))));
+  }
+  // paints the whole run: done steps keep their answers, the current step shows only its question, then the end screen
+  function samPaint(focus) {
+    const S = SAM, total = S.seq.length;
+    const list = [];
+    for (let n = 0; n < Math.min(S.i, total); n++) list.push(samStep(S.seq[n], n, true).el);
+    let cur = null;
+    if (S.i < total) { cur = samStep(S.seq[S.i], S.i, false); list.push(cur.el); }
+    else list.push(samEnd(S.key));
+    S.cur = cur;
+    app.replaceChildren(el("div", { class: "flow" },
+      el("aside", { class: "side" }, picture(S.key)),
+      el("div", { class: "main" },
+        el("div", { class: "qhead" },
+          el("div", { class: "qtop" },
+            el("a", { class: "crumb", href: "#laer" }, icon("left"), t("o3.crumb")),
+            el("span", { class: "hint" }, tb("sam.cnt", [Math.min(S.i + 1, total), total], [Math.min(S.i + 1, total), total]))),
+          el("div", { class: "qnav" }, bi(D.topics[S.key].title, D.topics[S.key].title_en, "h1", "topic")),
+          tb("sam.keys", [], [], "p", "hint")),
+        el("div", { class: "sam-list" }, list))));
+    // timer: one global interval, ticking from the step's start time
+    clearInterval(timer);
+    if (cur) timer = setInterval(() => { const c = app.querySelector(".sam-clock"); if (c) c.textContent = mmss(Date.now() - S.t0); }, 1000);
+    const target = app.querySelector(".sam-step.now, .sam-end");
+    if (target) target.scrollIntoView({ block: "start", behavior: smooth() });
+    // focus the step's own button (not the replay button before it), so Space advances once
+    if (focus && target) { const b = target.querySelector(".samgo") || target.querySelector("button, a"); (b || target).focus({ preventScroll: true }); }
+  }
+  // the one click: reveal the current step, append the next one, and play it (synchronously, inside the click)
+  function samAdvance() {
+    const S = SAM; if (!S || S.i >= S.seq.length) return;
+    S.times[S.i] = Date.now() - S.t0;
+    AU.stop();
+    S.i++; S.t0 = Date.now();
+    samPaint(true);
+    if (S.cur && S.read && S.cur.btn) AU.play(S.cur.p.clip, S.cur.btn, S.cur.p.text);
+  }
+  function samReplay() { if (SAM && SAM.cur && SAM.cur.btn) { AU.stop(); SAM.cur.btn.click(); } }
+  function samStart(key) {
+    AU.unlock();   // iOS: priming the voices must happen inside the tap
+    SAM = { key, seq: samSeq(key), i: 0, t0: Date.now(), times: [], cur: null, read: samRead() };
+    samPaint(true);
+    if (SAM.cur && SAM.read && SAM.cur.btn) AU.play(SAM.cur.p.clip, SAM.cur.btn, SAM.cur.p.text);
+  }
+  // the start screen: the picture, the title, the switch and Start
+  function viewSamtale(key) {
+    const topic = D.topics[key], first = qById[samMain(key)[0]];
+    const cb = el("input", { type: "checkbox", class: "samcb" });
+    cb.checked = samRead();
+    cb.addEventListener("change", () => { setSamRead(cb.checked); if (SAM) SAM.read = cb.checked; });
+    app.replaceChildren(el("div", { class: "flow" },
+      el("aside", { class: "side" }, picture(key)),
+      el("div", { class: "main" },
+        el("div", { class: "qhead" }, el("a", { class: "crumb", href: "#laer" }, icon("left"), t("o3.crumb"))),
+        el("div", { class: "hello" }, bi(topic.title, topic.title_en, "h1"), first ? srcLabel(first) : null),
+        el("div", { class: "sam-start" },
+          el("label", { class: "samsw" }, cb, tb("sam.read", [], [], "span", "lab")),
+          tb("sam.read.p", [], [], "p", "hint"),
+          el("button", { type: "button", class: "go samstart", onclick: () => samStart(key) }, tb("sam.start"), icon("right"))))));
+  }
+  // route #samtale/<key>; "blandet" picks a random topic and replaces the hash (which runs route() again)
+  function samOpen(rest) {
+    let key = null; try { key = decodeURIComponent(rest); } catch (e) { /* malformed: fall back below */ }
+    if (key === "blandet") { const ks = ORDER(); location.replace("#samtale/" + ks[Math.floor(Math.random() * ks.length)]); return; }
+    if (key && D.topics[key] && samMain(key).length) viewSamtale(key);
+    else location.replace("#laer");
+  }
+  // one global key handler, live only while a run is on screen. Keys on a focused button, link, box or field are left to the browser.
+  addEventListener("keydown", e => {
+    if (!SAM || e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
+    if (!location.hash.startsWith("#samtale/")) return;
+    const tg = e.target;
+    if (tg && tg.closest && tg.closest("button, a, input, select, textarea, [contenteditable]")) return;
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); samAdvance(); }
+    else if (e.key === "r" || e.key === "R") { e.preventDefault(); samReplay(); }
+  });
+
   // ── router. The Dansk/English button is NOT hooked: flipLang swaps texts in place, nothing re-renders. ──
   function route() {
     clearInterval(timer); AU.stop();   // every change of view (also #hash) stops a recording
     const h = location.hash.slice(1);
+    if (!h.startsWith("samtale/")) SAM = null;   // leaving Fri samtale ends the run (its key handler then does nothing)
     const tab = h.startsWith("test") ? "test" : (h === "ord" || h.startsWith("ord/")) ? "ord" : (h === "bil" || h.startsWith("bil/")) ? "bil" : "laer";
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === "#" + tab)));
     let toStep = false;
@@ -1870,6 +2050,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
       let key = null; try { key = decodeURIComponent(h.slice(4)); } catch (e) { /* malformed: fall back below */ }
       if (key && vocOf(key)) viewVocabTopic(key); else location.replace("#ord");
     }
+    else if (h.startsWith("samtale/")) samOpen(h.slice(8));
     else if (h === "bil") viewBil();
     else if (h.startsWith("bil/")) {
       let key = null; try { key = decodeURIComponent(h.slice(4)); } catch (e) { /* malformed: fall back below */ }
