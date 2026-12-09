@@ -64,6 +64,11 @@ If the vocab file is missing the tab says it is coming; a word without an image 
 Pictures are copied to `oral/vocab/` (skipped with `--no-pics`). Fixtures for building without the real data:
 `python3 src/scripts/build_oral.py --vocab src/fixtures/oral-vocab.sample.json --vocab-images src/fixtures/oral-vocab-images.sample.json`.
 
+**Recordings** (the speaker buttons on a question, its follow-up and its model answer): `--audio <json>` fills `ORAL.audio`, a map
+`{question id: {"q", "fu": [...], "a"}}` with clip paths relative to that JSON. The clips are copied to `oral/audio/`. Without it,
+questions and follow-ups use the browser's Danish voice (no button without a Danish voice) and answers have no button.
+Fixture: `--audio src/fixtures/oral-audio.sample.json` (placeholder tones in `src/fixtures/audio/`).
+
 **Billeder** (the fourth tab, `#bil`, with `#bil/<topic key>` per topic): the December 2024 board, the same content as the
 picture PDF. *Efter dag* (the default) lists the 10 exam days with their 3 topics, and an *Ekstra* card for the 2 extra
 topics; *Efter emne* lists every topic once, grouped by family, with the days it was drawn. The choice is kept in the

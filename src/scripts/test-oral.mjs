@@ -20,7 +20,7 @@ setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 1500000);
 
 const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
-  "--no-first-run", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+  "--no-first-run", "--disable-gpu", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
 const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
@@ -953,6 +953,81 @@ for (const [width, height, dark, lang] of VIEWS) {
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: mg.x, y: mg.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(150);
   check(`${tag}: tap on the empty margin closes it`, !(await ev(VIEW_PROBE)).open);
   check(`${tag} · no console errors`, consoleErrors.length === 0, consoleErrors.slice(0, 5));
+}
+
+// ── recordings (PLAN-8 step 6): buttons from the fixture, the browser-voice fallback, one shared player, pause / switch / leave,
+//    and nothing plays by itself. Fixture: src/fixtures/oral-audio.sample.json (2018s-A-1A, 2018s-A-1B, 2018s-B-1A, 2019v-B-2) ──
+{
+  const tagA = "recordings";
+  const errorsBefore = consoleErrors.length;
+  const AUDIO = `document.querySelector("body > audio")`;
+  const player = `(() => { const a = ${AUDIO}; return { paused: a.paused, src: a.getAttribute("src") || "", on: document.querySelectorAll(".au.on").length }; })()`;
+  const buttons = sel => ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(x => ({ tts: x.classList.contains("tts"), label: x.textContent.trim(), pressed: x.getAttribute("aria-pressed") }))`);
+  await setViewport(1280, false);
+
+  await open("#q/2018s-A-1A");
+  const q1 = await buttons("#s1 .au");
+  check(`${tagA} · question button from the recording (not the browser voice)`, q1.length === 1 && !q1[0].tts && /Hør spørgsmålet/.test(q1[0].label) && q1[0].pressed === "false", q1);
+  check(`${tagA} · nothing plays on open`, (await ev(player)).paused === true && (await ev(player)).src === "");
+
+  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(300);
+  let p = await ev(player);
+  check(`${tagA} · a click plays the question clip, one button on`, !p.paused && p.src === "oral/audio/tone-q.m4a" && p.on === 1, p);
+  check(`${tagA} · the playing button has a progress bar and aria-pressed=true`, (await buttons("#s1 .au"))[0].pressed === "true" && await ev(`!!document.querySelector("#s1 .au .bar")`));
+
+  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  p = await ev(player);
+  check(`${tagA} · a second click pauses`, p.paused === true && p.on === 0, p);
+
+  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  check(`${tagA} · a click after a pause resumes the same clip`, (await ev(player)).paused === false);
+
+  await open("#q/2018s-A-1A/3");
+  const fu = await buttons("#s3 .fu .au");
+  check(`${tagA} · follow-up button from the recording`, fu.length === 1 && !fu[0].tts, fu);
+  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  await ev(`document.querySelector("#s3 .fu .au").click(); 1`); await sleep(150);
+  p = await ev(player);
+  check(`${tagA} · starting the follow-up stops the question`, p.src === "oral/audio/tone-fu.m4a" && !p.paused && p.on === 1, p);
+
+  await ev(`location.hash = "#laer"; 1`); await sleep(250);
+  p = await ev(player);
+  check(`${tagA} · leaving the question stops the audio`, p.paused === true && p.on === 0, p);
+
+  // "Vis modelsvar" moves to step 2: the answer recording is never started
+  await open("#q/2018s-A-1A");
+  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  await clickText("Vis modelsvar");
+  await sleep(250);
+  p = await ev(player);
+  check(`${tagA} · after "Vis modelsvar" the answer clip is paused (step 2 has its button, not playback)`, p.paused === true && p.on === 0 && (await ev(`location.hash`)) === "#q/2018s-A-1A/2", p);
+  const ansBtn = await buttons("#s2 .au");
+  check(`${tagA} · answer button "Hør svaret fra optagelsen" in the model answer card`, ansBtn.length === 1 && !ansBtn[0].tts && ansBtn[0].label.includes("Hør svaret fra optagelsen"), ansBtn);
+
+  // no clip → no answer button; no clip → the browser voice (or nothing when the device has no Danish voice)
+  await open("#q/2018s-A-1B/2");
+  check(`${tagA} · no answer clip → no answer button`, (await buttons("#s2 .au")).length === 0);
+  await open("#q/2018s-B-1A");
+  const q18 = await buttons("#s1 .au");
+  check(`${tagA} · no question clip → browser voice or no button`, q18.every(x => x.tts) && q18.length <= 1, q18);
+  check(`${tagA} · no question clip → the answer clip is still offered`, (await buttons("#s2 .au")).length === 1);
+  await open("#q/2019v-B-1A");
+  const q19 = await buttons("#s1 .au"), a19 = await buttons("#s2 .au");
+  check(`${tagA} · topic without any clip: browser-voice buttons only, no answer button`, q19.every(x => x.tts) && a19.length === 0, { q19, a19 });
+  check(`${tagA} · no empty buttons anywhere`, await ev(`[...document.querySelectorAll(".au")].every(b => b.textContent.trim().length > 0)`) === true);
+
+  // layout: desktop and 375 px, light and dark
+  for (const [width, dark] of [[1280, false], [1280, true], [375, false], [375, true]]) {
+    await setViewport(width, dark);
+    await open("#q/2018s-A-1A");
+    const nm = `recordings-${width}-${dark ? "dark" : "light"}`;
+    check(`${tagA} · ${nm}: no horizontal scroll`, await ev(`document.documentElement.scrollWidth <= window.innerWidth`) === true);
+    await shotFull(nm);
+    await open("#q/2018s-A-1A/3");
+    await shotFull(nm + "-step3");
+  }
+  await setViewport(1280, false);
+  check(`${tagA} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
 }
 
 await ev(`try { localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
