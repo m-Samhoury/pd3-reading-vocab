@@ -50,6 +50,7 @@ PIC_SRC = os.path.join(EXAMS, ".claude", "skills", "pd3-coach", "app", "oral-pic
 VOCAB_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
 VOCAB_IMG_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-vocab-images.json")
 QWORDS_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-question-words.json")
+AUDIO_DEFAULT = os.path.join(EXAMS, "pd3-data", "oral-audio.json")
 
 
 def load(path):
@@ -292,6 +293,35 @@ def copy_vocab_pics(out_dir, files):
         shutil.copyfile(src, os.path.join(dst_dir, f"{wid}.jpg"))
 
 
+def build_audio(path, out_dir):
+    """ORAL.audio: {qid: {q, fu: [path|null, ...], a}} from the cut clips in oral/audio/ (src/scripts/audio_cut.py).
+    oral-audio.json (times) only says which clips should exist; no file means no entry. Empty {} without the json."""
+    if not os.path.exists(path):
+        return {}, []
+    clips = load(path).get("clips") or {}
+    warn, audio = [], {}
+
+    def find(qid, part):
+        hits = sorted(glob.glob(os.path.join(out_dir, "audio", f"{qid}-{part}.*.m4a")))
+        return "oral/audio/" + os.path.basename(hits[-1]) if hits else None
+
+    for qid, c in clips.items():
+        e = {}
+        if c.get("q"):
+            e["q"] = find(qid, "q")
+        if c.get("a"):
+            e["a"] = find(qid, "a")
+        fu = [find(qid, f"fu{i + 1}") if se else None for i, se in enumerate(c.get("fu") or [])]
+        if any(fu):
+            e["fu"] = fu
+        e = {k: v for k, v in e.items() if v}
+        if e:
+            audio[qid] = e
+        else:
+            warn.append(qid)
+    return audio, warn
+
+
 def h10(text):
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
 
@@ -312,8 +342,8 @@ def existing(name_pat):
     return os.path.basename(hits[-1])
 
 
-def build_audio(path, out_dir):
-    """--audio: {question id: {"q": clip, "fu": [clip or null, …], "a": clip}}, clip paths relative to that JSON.
+def build_audio_map(path, out_dir):
+    """--audio-map: {question id: {"q": clip, "fu": [clip or null, …], "a": clip}}, clip paths relative to that JSON.
     The clips are copied to oral/audio/ and ORAL.audio gets the page paths (PLAN-8 page contract)."""
     base = os.path.dirname(os.path.abspath(path))
     audio_dir = os.path.join(out_dir, "audio")
@@ -324,7 +354,7 @@ def build_audio(path, out_dir):
             return None
         src = os.path.join(base, rel)
         if not os.path.isfile(src):
-            raise SystemExit(f"--audio: missing clip {src}")
+            raise SystemExit(f"--audio-map: missing clip {src}")
         shutil.copyfile(src, os.path.join(audio_dir, os.path.basename(rel)))
         return "oral/audio/" + os.path.basename(rel)
     return {qid: {"q": copy(p.get("q")), "fu": [copy(x) for x in (p.get("fu") or [])], "a": copy(p.get("a"))}
@@ -333,7 +363,7 @@ def build_audio(path, out_dir):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--audio", help="recording clips per question (ORAL.audio). Fixture: src/fixtures/oral-audio.sample.json; "
+    ap.add_argument("--audio-map", help="test only: clips per question given directly (ORAL.audio), replacing --audio. Fixture: src/fixtures/oral-audio.sample.json; "
                     "without it the page has no recordings and uses the browser voice")
     ap.add_argument("--answers", help="answers JSON (default: pd3-data/oral-answers.json in the PD3 project)")
     ap.add_argument("--no-pics", action="store_true", help="skip re-encoding the picture sheets")
@@ -347,6 +377,8 @@ def main():
     ap.add_argument("--qwords", default=QWORDS_DEFAULT, help="Billeder: the Dec 2024 board and the key words per question "
                     "(default: pd3-data/oral-question-words.json in the PD3 project; if missing, the tab says it is coming). "
                     "Fixture: src/fixtures/oral-question-words.sample.json")
+    ap.add_argument("--audio", default=AUDIO_DEFAULT, help="clip times from the recording (default: pd3-data/oral-audio.json "
+                    "in the PD3 project; without it ORAL.audio is {}). The clips themselves come from audio_cut.py in oral/audio/")
     a = ap.parse_args()
     ans_path = a.answers or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     answers = load(ans_path) if os.path.exists(ans_path) else {}
@@ -396,7 +428,6 @@ def main():
                 raise SystemExit(f"{q['id']}: bad teacher filler {tp}: {fl}")
     out_dir = os.path.join(ROOT, "oral")
     os.makedirs(out_dir, exist_ok=True)
-    audio = build_audio(a.audio, out_dir) if a.audio else {}
     sittings = [{"id": s, "label": sitting_label(s)} for s in SITTINGS]
     vocab_topics, vocab_files, vwarn = build_vocab(a.vocab, a.vocab_images, questions)
     for w in vwarn:
@@ -406,10 +437,15 @@ def main():
         print("warning: billeder:", w)
     for w in binfo:
         print("note: billeder:", w)
-    data = {"sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
+    if a.audio_map:
+        audio, audio_missing = build_audio_map(a.audio_map, out_dir), []
+    else:
+        audio, audio_missing = build_audio(a.audio, out_dir)
+    if audio_missing:
+        print(f"note: audio: no cut clips yet for {len(audio_missing)} questions (run audio_cut.py)")
+    data = {"audio": audio, "sittings": sittings, "questions": questions, "topics": topics, "frames": frames,
             "frameSteps": FRAME_STEPS, "letters": LETTERS, "slots": SLOTS, "vocab": {"topics": vocab_topics}, "bil": bil,
-            "teacherTemplates": answers.get("teacher_templates") or {}, "teacherTips": answers.get("teacher_tips") or {},
-            "audio": audio}
+            "teacherTemplates": answers.get("teacher_templates") or {}, "teacherTips": answers.get("teacher_tips") or {}}
     data_js = "window.ORAL = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     data_name = write_hashed(out_dir, "data", data_js)
     lex = build_lexicon(questions, answers)
@@ -432,6 +468,7 @@ def main():
     print(f"topics: {len(topics)} · lexicon words: {len(lex)} · {data_name} ({len(data_js) // 1024} KB) · {lex_name} ({len(lex_js) // 1024} KB)")
     nw = sum(len(t_["words"]) for t_ in vocab_topics)
     nb = len(bil["words"]) if bil else 0
+    print(f"audio: {len(audio)} questions with clips")
     print(f"billeder: {'%d question word lists' % nb if bil else 'no question words'}")
     print(f"emneord: {len(vocab_topics)} topics · {nw} words · {len(vocab_files)} pictures" + (" (pictures not copied: --no-pics)" if a.no_pics else ""))
 

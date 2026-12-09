@@ -44,6 +44,16 @@ After a change to src/templates/mundtlig.html only: `python3 src/scripts/build_o
 to use another file, e.g. `src/fixtures/oral-answers.sample.json`). It writes `mundtlig.html`, `oral/` (data, the
 spelling lexicon and re-encoded picture sheets). The test needs Google Chrome.
 
+**Recording audio** (clips from `PD3_cheat_sheet.mp3`, a Speechify recording that stays outside the repo; only the cut clips are published).
+The pipeline runs in `work/oral-audio/` (git-ignored; venv with `mlx-whisper`, `rapidfuzz`, `mutagen`):
+`audio_transcribe.py` (chapter by chapter, word times, cached) → `audio_align.py` (writes `pd3-data/oral-audio.json`;
+the recording reads "Spørgsmål" + question, then "Svar" + its own answer, for each question and each follow-up, so the
+clips are found by those markers and the text is only a check) → `audio_review.py` (local `work/oral-audio/review.html`
+with ±0.1 s nudges, saves `overrides.json`, applied last by `audio_align.py`) → `audio_cut.py` (20 ms fades, AAC 48 kbps
+mono, hashed names in `oral/audio/`). `build_oral.py` reads `oral-audio.json` (`--audio`) and fills `ORAL.audio`
+(`{qid: {q, fu: [...], a}}`, `{}` without the file). The spoken answers are the recording's own, not the model answers on the page.
+Run `python3 src/scripts/build_oral.py` with `PD3_EXAMS` set when you build from a worktree.
+
 **Emneord** (the third tab, `#ord`, with `#ord/<topic key>` per topic): the topic words used in the model answers, each with
 a small picture (tap it to enlarge, with its credit), the word and its construction with prepositions, the English, a
 sentence from the model answer with the word highlighted (`<mark>`), a link to that question, a *Kan den* toggle (saved in the browser)
@@ -54,10 +64,10 @@ If the vocab file is missing the tab says it is coming; a word without an image 
 Pictures are copied to `oral/vocab/` (skipped with `--no-pics`). Fixtures for building without the real data:
 `python3 src/scripts/build_oral.py --vocab src/fixtures/oral-vocab.sample.json --vocab-images src/fixtures/oral-vocab-images.sample.json`.
 
-**Recordings** (the speaker buttons on a question, its follow-up and its model answer): `--audio <json>` fills `ORAL.audio`, a map
+**Recordings** (the speaker buttons on a question, its follow-up and its model answer): `--audio-map <json>` (tests) fills `ORAL.audio` directly, a map
 `{question id: {"q", "fu": [...], "a"}}` with clip paths relative to that JSON. The clips are copied to `oral/audio/`. Without it,
 questions and follow-ups use the browser's Danish voice (no button without a Danish voice) and answers have no button.
-Fixture: `--audio src/fixtures/oral-audio.sample.json` (placeholder tones in `src/fixtures/audio/`).
+Fixture: `--audio-map src/fixtures/oral-audio.sample.json` (placeholder tones in `src/fixtures/audio/`).
 
 **Billeder** (the fourth tab, `#bil`, with `#bil/<topic key>` per topic): the December 2024 board, the same content as the
 picture PDF. *Efter dag* (the default) lists the 10 exam days with their 3 topics, and an *Ekstra* card for the 2 extra

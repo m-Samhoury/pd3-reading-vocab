@@ -480,6 +480,18 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .bwords .en { display: inline; margin: 0; color: var(--soft); }
 .bwords .en::before { content: " · "; }
 .bq .bnone { margin: 0; color: var(--soft); font-style: italic; }
+/* recording buttons (AU): a pill with a play/pause icon; .bar is the thin progress line, --p is set while it plays */
+.au-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.au { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); color: var(--accent-text); font: 600 .9rem var(--body); text-align: left; cursor: pointer; }
+.au[hidden], .au-row[hidden] { display: none; }
+.au.on { background: var(--accent-soft); }
+.au .ic { width: 18px; height: 18px; flex: none; }
+.au .i-pause, .au.on .i-play { display: none; }
+.au.on .i-pause { display: block; }
+.au .bi { display: block; }
+.au .en { font-size: .72rem; margin: 0; font-weight: 500; }
+.au .au-mark { font-size: .72rem; font-weight: 500; color: var(--soft); }
+.au .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p, 0%); background: var(--accent); }
 </style>
 </head>
 <body>
@@ -512,7 +524,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 <footer class="wrap foot" data-i18n="or.footer"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.33a13d988f.js"></script>
-<script src="oral/data.5aaa45f5bb.js"></script>
+<script src="oral/data.df2399e65e.js"></script>
 <script src="oral/lexicon.d53fcee4dc.js"></script>
 <script>
 (() => {
@@ -929,6 +941,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     zoom: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M11 8v6M8 11h6",
     clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
     mic: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+    play: "M7 5l12 7-12 7z", pause: "M8 5v14M16 5v14",
   };
   function icon(name, cls) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1190,7 +1203,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
   function modelCard(q) {   // the whole step-2 card
     const segs = segments2(q), wrap = el("div", { class: "card v2" });
     const fu = q.answer.frame === "fordele_ulemper";
-    wrap.append(tb("o3.tap", [], [], "p", "hint"), smap(q, segs),
+    wrap.append(tb("o3.tap", [], [], "p", "hint"), auRow(AU.btn("a", clipsOf(q.id).a)), smap(q, segs),
       el("div", { class: "vrows" },
         vRow(wrap, "show", ["both", "a", "b"]),
         vRow(wrap, "hide", ["none", "fixed", "fill"]),
@@ -1219,6 +1232,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const a = q.answer, e = q.en || {}; if (!a.followup) return null;
     const i = (q.followups || []).indexOf(a.followup.q);
     return el("div", { class: "fu" }, el("p", { class: "fuq" }, el("span", { class: "da", lang: "da" }, a.followup.q), en(dIdx(e.followups, i))),
+      auRow(AU.btn("fu", (clipsOf(q.id).fu || [])[i] || null, a.followup.q)),
       el("p", { class: "fua" }, el("span", { class: "da", lang: "da" }, a.followup.answer), en(e.followup_answer)));
   }
   function notes(q) {
@@ -1362,6 +1376,71 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const b = document.querySelector(`.gbtn[data-mode="${m}"]`); if (b) b.focus({ preventScroll: true });
   }
 
+  // ── recordings. One shared <audio> for the page; a click starts a clip and nothing autoplays.
+  //    AU.btn(kind, clip, text) → button or null. kind: "q" | "fu" | "a". No clip: "q" and "fu" read `text` with the browser's
+  //    Danish voice (marked computervoice; no button without a Danish voice); "a" never falls back.
+  //    AU.play(clip, btn, text) toggles (pause / resume / start), AU.stop() stops everything, AU.unlock() primes the voices (call it from a click). ──
+  Object.assign(I18N, {
+    "o3.au.q": ["Hør spørgsmålet", "Listen to the question"],
+    "o3.au.fu": ["Hør opfølgningen", "Listen to the follow-up"],
+    "o3.au.a": ["Hør svaret fra optagelsen", "Listen to the answer from the recording"],
+    "o3.au.tts": ["computervoice", "computer voice"],
+  });
+  const AU = (() => {
+    const audio = document.createElement("audio");
+    audio.preload = "none"; document.body.append(audio);
+    let cur = null, tts = false, utt = null;   // the button that is playing or paused, whether it speaks with the browser voice, and the live utterance
+    const ttsVoice = () => { try { return window.speechSynthesis ? speechSynthesis.getVoices().find(v => /^da([-_]|$)/i.test(v.lang)) || null : null; } catch (e) { return null; } };
+    const setOn = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
+    function unlock() { try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) { /* no speech support */ } }
+    function stop() {
+      audio.pause();
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no speech support */ }
+      document.querySelectorAll(".au").forEach(b => { setOn(b, false); b.style.setProperty("--p", "0%"); });
+      cur = null; tts = false; utt = null;
+    }
+    function play(src, b, text) {
+      unlock();   // we are inside a click: prime the voices before anything else
+      if (b.classList.contains("on")) { if (tts) stop(); else { audio.pause(); setOn(b, false); } return; }   // pause keeps the place
+      // a play() rejected by our own pause/switch (AbortError) must not stop the clip that replaced it
+      const fail = e => { if (!(e && e.name === "AbortError") && cur === b) stop(); };
+      if (src && cur === b && !tts && audio.getAttribute("src") === src) { setOn(b, true); audio.play().catch(fail); return; }   // resume
+      stop();
+      if (src) {
+        audio.setAttribute("src", src); cur = b; setOn(b, true);
+        audio.play().catch(fail);
+      } else if (text && ttsVoice()) {
+        const u = new SpeechSynthesisUtterance(text);   // kept in `utt`: Chrome can drop an utterance that nothing refers to
+        u.lang = "da-DK"; u.voice = ttsVoice();
+        utt = u;
+        u.onend = u.onerror = () => { if (utt === u) stop(); };
+        cur = b; tts = true; setOn(b, true);
+        speechSynthesis.speak(u);
+      }
+    }
+    function btn(kind, src, text) {
+      const isTts = !src;
+      if (isTts && (kind === "a" || !text)) return null;
+      const label = I18N["o3.au." + kind];
+      const b = el("button", { type: "button", class: "au" + (isTts ? " tts" : ""), "aria-pressed": "false",
+        "aria-label": label[0] + " · " + label[1] + (isTts ? " (" + I18N["o3.au.tts"][1] + ")" : ""),
+        onclick: e => play(src, e.currentTarget, text) },
+        icon("play", "i-play"), icon("pause", "i-pause"), tb("o3.au." + kind),
+        isTts ? el("span", { class: "au-mark" }, tb("o3.au.tts")) : null,
+        el("span", { class: "bar", "aria-hidden": "true" }));
+      if (isTts) b.hidden = !ttsVoice();
+      return b;
+    }
+    audio.addEventListener("timeupdate", () => { if (cur && audio.duration) cur.style.setProperty("--p", (audio.currentTime / audio.duration * 100).toFixed(1) + "%"); });
+    audio.addEventListener("ended", () => stop());
+    audio.addEventListener("error", () => { if (audio.getAttribute("src")) stop(); });
+    // without a Danish voice the browser-voice button and its row stay hidden; the voices may arrive later
+    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => document.querySelectorAll(".au.tts").forEach(b => { b.hidden = !ttsVoice(); if (b.parentNode) b.parentNode.hidden = b.hidden; });
+    return { btn, play, stop, unlock };
+  })();
+  const clipsOf = id => (D.audio || {})[id] || {};
+  const auRow = b => b ? el("div", { class: "au-row", hidden: b.hidden }, b) : null;
+
   // ── one question in four steps ──
   function viewQuestion(id, stage, scroll) {
     const q = qById[id]; if (!q) { location.replace("#laer"); return; }
@@ -1394,6 +1473,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
           srcLabel(q)),
         el("ol", { class: "steps" },
           step(1, "o3.s1", el("div", { class: "card" }, qText(q),
+            auRow(AU.btn("q", clipsOf(id).q, [q.intro, q.question].filter(Boolean).join(" "))),
             a ? el("div", { class: "typecard" },
               tb("o3.qtype", [fr.title || frameDa(a.frame)], [fr.title_en || frameEn(a.frame)], "p", "t"),
               tb("o3.order", [], [], "p"), order(a.frame)) : null,
@@ -1773,7 +1853,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 
   // ── router. The Dansk/English button is NOT hooked: flipLang swaps texts in place, nothing re-renders. ──
   function route() {
-    clearInterval(timer);
+    clearInterval(timer); AU.stop();   // every change of view (also #hash) stops a recording
     const h = location.hash.slice(1);
     const tab = h.startsWith("test") ? "test" : (h === "ord" || h.startsWith("ord/")) ? "ord" : (h === "bil" || h.startsWith("bil/")) ? "bil" : "laer";
     document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === "#" + tab)));
