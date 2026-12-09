@@ -83,6 +83,7 @@ figure.pic .picbtn { position: relative; display: block; padding: 0; border: 1px
 figure.pic img { display: block; width: 100%; height: auto; }
 figure.pic .zoom { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lg); }
 figure.pic figcaption { font-size: .82rem; color: var(--soft); }
+figure.nopic { padding: 14px; border: 1px dashed var(--rule); border-radius: 16px; }
 /* the picture viewer: one native <dialog> (top layer, so no z-index fights with the sticky side column),
    built by pvOpen(). The stage centres the picture with margin:auto, never place-items:center, so the
    top and left edges of a picture larger than the screen stay reachable by scrolling. */
@@ -561,7 +562,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
   // ── page strings (merged into the shared I18N, so the Dansk/English button and nav labels work) ──
   Object.assign(I18N, {
     "or.tab.laer": ["Lær", "Study"], "or.tab.test": ["Test", "Test"],
-    "or.chip.b": ["Ny", "New"], "or.chip": ["Emner 2018–2024", "Topics 2018–2024"],
+    "or.chip.b": ["Ny", "New"], "or.chip": ["Emner 2017–2025", "Topics 2017–2025"],
     "or.h1a": ["Mundtlig", "Oral"], "or.h1b": ["Delprøve 2 · 2018–2024", "Part 2 · 2018–2024"],
     "or.intro": ["Alle eksamensspørgsmål fra 2018 til 2024, med billedarket. Prøv selv først, og se så et modelsvar.",
                  "Every exam question from 2018 to 2024, with its picture sheet. Try first, then look at a model answer."],
@@ -608,8 +609,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
     "or.again": ["Prøv igen", "Try again"], "or.finish": ["Afslut", "Finish"], "or.seeall": ["Se resultat", "See result"],
     "or.sum.h": ["Emnet er færdigt", "Topic done"], "or.sum.all": ["Testen er færdig", "Test done"], "or.newtest": ["Ny test", "New test"],
     "or.sum.none": ["ikke spurgt", "not asked"], "or.sum.struct": ["struktur {0}/{1}", "structure {0}/{1}"], "or.sum.kw": ["ord {0}/{1}", "words {0}/{1}"],
-    "or.footer": ["Kilde: Prøve i Dansk 3, mundtlig delprøve 2, maj 2018 – maj 2024 (SIRI), samt dine egne noter. Alle 13 prøveterminer fra maj 2018 til maj 2024 er med. Modelsvarene er skrevet til dette værktøj. Fremskridt gemmes kun i denne browser.",
-                  "Source: Prøve i Dansk 3, oral part 2, May 2018 – May 2024 (SIRI), and your own notes. All 13 sittings from May 2018 to May 2024 are included. Model answers were written for this tool. Progress is stored only in this browser."],
+    "or.footer": ["Kilde: Prøve i Dansk 3, mundtlig delprøve 2, maj 2018 – maj 2024 (SIRI), samt dine egne noter. Alle 13 prøveterminer fra maj 2018 til maj 2024 er med, plus tre emner fra prøveplanerne 2025–2026: Arbejdsforhold (nov.–dec. 2017), Lønforskelle (vinter 2024) og Videregående uddannelse (vinter 2025). Modelsvarene er skrevet til dette værktøj. Fremskridt gemmes kun i denne browser.",
+                  "Source: Prøve i Dansk 3, oral part 2, May 2018 – May 2024 (SIRI), and your own notes. All 13 sittings from May 2018 to May 2024 are included, plus three topics from the 2025–2026 exam schedules: Arbejdsforhold (Nov–Dec 2017), Lønforskelle (winter 2024) and Videregående uddannelse (winter 2025). Model answers were written for this tool. Progress is stored only in this browser."],
     "frame.aarsag": ["Hvorfor? · årsag", "Why? · reason"], "frame.fordele_ulemper": ["Fordele og ulemper", "Advantages and disadvantages"],
     "frame.konsekvens": ["Konsekvens", "Consequence"], "frame.holdning": ["Din holdning", "Your view"],
     "part.intro": ["Indledning", "Intro"], "part.aarsag": ["Årsag", "Reason"], "part.aarsag2": ["Anden årsag", "Second reason"],
@@ -872,6 +873,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     "o3.b.result": ["Se resultatet", "See the result"],
     "o3.pic.cap": ["Øverst situation A, nederst situation B. Tryk for at forstørre.", "Situation A at the top, situation B below. Tap to enlarge."],
     "o3.pic.zoom": ["Forstør billedet", "Enlarge the picture"],
+    "o3.pic.none": ["Der er intet billedark til dette emne.", "There is no picture sheet for this topic."],
     "pv.in": ["Zoom ind", "Zoom in"],
     "pv.out": ["Zoom ud", "Zoom out"],
     "pv.fit": ["Tilpas billedet til skærmen", "Fit the picture to the screen"],
@@ -988,6 +990,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 
   function picture(key) {
     const topic = D.topics[key], src = `oral/pics/${key}.jpg`;
+    if (topic.pic === false) return el("figure", { class: "pic nopic" }, tb("o3.pic.none", [], [], "figcaption"));
     const img = el("img", { src, alt: t("o3.pic.alt", topic.title) });
     const btn = el("button", { type: "button", class: "picbtn", "aria-label": t("o3.pic.zoom") }, img, el("span", { class: "zoom" }, icon("zoom")));
     btn.addEventListener("click", () => pvOpen(src, img.alt, btn));
@@ -1226,12 +1229,12 @@ a.bitem:hover { border-color: var(--rule-strong); }
   function modelCard(q) {   // the whole step-2 card
     const segs = segments2(q), wrap = el("div", { class: "card v2" });
     const fu = q.answer.frame === "fordele_ulemper";
-    wrap.append(tb("o3.tap", [], [], "p", "hint"), auRow(AU.btn("a", clipsOf(q.id).a)), smap(q, segs),
+    wrap.append(...[tb("o3.tap", [], [], "p", "hint"), auRow(AU.btn("a", clipsOf(q.id).a)), smap(q, segs),
       el("div", { class: "vrows" },
         vRow(wrap, "show", ["both", "a", "b"]),
         vRow(wrap, "hide", ["none", "fixed", "fill"]),
         fu ? vRow(wrap, "end", ["open", "mine"]) : null),
-      tb("o3.v.hidehint", [], [], "p", "hint vhh"), vLegend(), segs, vTips(q));
+      tb("o3.v.hidehint", [], [], "p", "hint vhh"), vLegend(), segs, vTips(q)].filter(Boolean));   // append() would print a null
     applyV(wrap, true);
     return wrap;
   }
@@ -1335,7 +1338,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     app.replaceChildren(
       el("div", { class: "hello" }, tb("o3.h1", [], [], "h1"), tb("o3.lead", [], [], "p", "lead")),
       el("section", { class: "next", "aria-label": t("o3.next") },
-        el("div", { class: "thumb" }, el("img", { src: `oral/pics/${key}.jpg`, alt: "" })),
+        D.topics[key].pic === false ? null : el("div", { class: "thumb" }, el("img", { src: `oral/pics/${key}.jpg`, alt: "" })),
         el("div", { class: "body" },
           el("div", { class: "nl" }, tb("o3.next", [], [], "p", "lab"), tb("o3.next.why", [], [], "p", "hint")),
           el("h2", { class: "topic" }, el("span", { class: "da", lang: "da" }, topic.title), en(topic.title_en)),

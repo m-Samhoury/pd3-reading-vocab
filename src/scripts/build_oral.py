@@ -31,8 +31,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from paths import REPO as ROOT, SRC, EXAMS  # noqa: E402
 
-SITTINGS = ["2018s", "2018v", "2019s", "2019v", "2020s", "2020v", "2021s", "2021v", "2022s", "2022v", "2023s", "2023v", "2024s"]
+SITTINGS = ["2017v", "2018s", "2018v", "2019s", "2019v", "2020s", "2020v", "2021s", "2021v", "2022s", "2022v", "2023s", "2023v", "2024s",
+            "2024v", "2025v"]
 LETTERS = ["A", "B", "C"]
+# sittings with only some topics on the site: topics from the 2025/2026 exam boards outside 2018s–2024s
+PARTIAL = {"2017v": ["A"], "2024v": ["A"], "2025v": ["A"]}
+
+
+def letters_of(s):
+    return PARTIAL.get(s, LETTERS)
 SLOTS = ["1A", "1B", "2"]
 SITTING_LABEL = {"s": ("Maj–juni", "May–June"), "v": ("November–december", "November–December")}
 FAMILIES = ("arbejde", "uddannelse", "klima", "sundhed", "unge_born", "medier", "samfund")
@@ -96,6 +103,8 @@ def build_questions(questions, answers, tr=None):
         if q["sitting"] not in SITTINGS:
             continue
         letter = q["id"].split("-")[1]
+        if letter not in letters_of(q["sitting"]):
+            continue
         ans = answers.get(q["id"])
         if not ans:
             missing.append(q["id"])
@@ -120,7 +129,7 @@ def build_topics(questions, answers):
     given = answers.get("topics", {})
     topics = {}
     for s in SITTINGS:
-        for L in LETTERS:
+        for L in letters_of(s):
             key = f"{s}-{L}"
             g = given.get(key, {})
             sit = g.get("situations", {})
@@ -128,6 +137,7 @@ def build_topics(questions, answers):
                 "title": names.get(key, key),
                 "situations": {"A": sit.get("A", ""), "B": sit.get("B", "")},
                 "family": g.get("family", "") if g.get("family", "") in FAMILIES else "",
+                "pic": os.path.exists(os.path.join(PIC_SRC, f"{key}.jpg")),
             }
     return topics
 
@@ -174,11 +184,12 @@ def build_lexicon(questions, answers):
 def pics(out_dir, sittings_used):
     os.makedirs(os.path.join(out_dir, "pics"), exist_ok=True)
     for s in sittings_used:
-        for L in LETTERS:
+        for L in letters_of(s):
             name = f"{s}-{L}.jpg"
             src = os.path.join(PIC_SRC, name)
             if not os.path.exists(src):
-                raise SystemExit(f"missing picture sheet: {src}")
+                print(f"no picture sheet for {s}-{L}: the topic is shown without one")
+                continue
             dst = os.path.join(out_dir, "pics", name)
             subprocess.run(["sips", "-Z", "1000", "-s", "formatOptions", "80", src, "--out", dst],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -228,7 +239,7 @@ def topic_sources(qids, key, warn):
     seen = set()
     for qid in qids or []:
         parts = qid.split("-")
-        if len(parts) < 2 or parts[0] not in SITTINGS or parts[1] not in LETTERS:
+        if len(parts) < 2 or parts[0] not in SITTINGS or parts[1] not in letters_of(parts[0]):
             warn.append(f"{key}: qid {qid} has no known sitting and letter; not listed as a source")
             continue
         seen.add((parts[0], parts[1]))

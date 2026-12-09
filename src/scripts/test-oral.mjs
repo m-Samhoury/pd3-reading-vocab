@@ -181,9 +181,9 @@ async function danishRun(tag, width, dark) {
       chips: [...document.querySelectorAll(".years .chipbtn")].map(c => c.dataset.sit), pressed: (document.querySelector('.years .chipbtn[aria-pressed="true"]') || {}).dataset?.sit,
       rows: document.querySelectorAll(".topics .trow").length,
       tabs: [...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|") }; })()`);
-  check(`${tag} · start: "Dit næste spørgsmål" card first → 2024s-A-1A`, start.href === "#q/2024s-A-1A" && start.btn === "Start spørgsmålet" && start.lab === "Dit næste spørgsmål" && start.first, start);
-  check(`${tag} · start: progress line and 3-item legend with English`, /^0 af 117 spørgsmål er sikre/.test(start.line) && start.legend === 3 && start.legendEn, start);
-  check(`${tag} · start: 13 sitting chips, newest first, 2024s chosen, 3 topic rows`, start.chips.length === 13 && start.chips[0] === "2024s" && start.chips[12] === "2018s" && start.pressed === "2024s" && start.rows === 3, start);
+  check(`${tag} · start: "Dit næste spørgsmål" card first → 2025v-A-1A`, start.href === "#q/2025v-A-1A" && start.btn === "Start spørgsmålet" && start.lab === "Dit næste spørgsmål" && start.first, start);
+  check(`${tag} · start: progress line and 3-item legend with English`, /^0 af 126 spørgsmål er sikre/.test(start.line) && start.legend === 3 && start.legendEn, start);
+  check(`${tag} · start: 16 sitting chips, newest first, 2025v chosen, its 1 topic row`, start.chips.length === 16 && start.chips[0] === "2025v" && start.chips[15] === "2017v" && start.pressed === "2025v" && start.rows === 1, start);
   check(`${tag} · 2022s sits between 2022v and 2021v (newest first), 9 questions`, await ev(`(() => { const o = [...document.querySelectorAll(".years .chipbtn")].map(b => b.dataset.sit); const i = o.indexOf("2022s"); const c = document.querySelector('.years .chipbtn[data-sit="2022s"]'); return i > 0 && o[i - 1] === "2022v" && o[i + 1] === "2021v" && c && c.textContent.includes("/9"); })()`));
   check(`${tag} · tabs are Lær, Emneord, Billeder and Test`, start.tabs === "Lær|Emneord|Billeder|Test", start.tabs);
   const theme = await ev(`[document.documentElement.dataset.theme, localStorage.getItem("pd3.theme")]`);
@@ -192,7 +192,7 @@ async function danishRun(tag, width, dark) {
   if (width < 600) {
     const dots = await ev(`[...document.querySelectorAll(".trow")].map(r => { const t = [...r.querySelectorAll(".sdot")].map(d => Math.round(d.getBoundingClientRect().top));
       return new Set(t).size === 1 && t[0] < r.querySelector("h3").getBoundingClientRect().bottom && r.querySelector(".dots").getBoundingClientRect().right <= r.getBoundingClientRect().right; })`);
-    check(`${tag} · phone: topic-row dots on one line, top right`, dots.length === 3 && dots.every(Boolean), dots);
+    check(`${tag} · phone: topic-row dots on one line, top right`, dots.length >= 1 && dots.every(Boolean), dots);
   }
   await shotFull(`${P}-laer`);
 
@@ -262,7 +262,7 @@ async function danishRun(tag, width, dark) {
   await open("#q/2018s-A-2/4");
   const nt = [await goBtn(), await hashNow()];
   check(`${tag} · last question of a topic: "Næste emne" → next topic`, nt[0] === "Næste emne" && nt[1] === "#q/2018s-B-1A", nt);
-  await open("#q/2018s-C-2/4");
+  await open("#q/2017v-A-2/4");
   const al = [await goBtn(), await hashNow()];
   check(`${tag} · very last topic: "Alle emner" → #laer`, al[0] === "Alle emner" && al[1] === "#laer", al);
 
@@ -322,11 +322,11 @@ async function danishRun(tag, width, dark) {
   check(`${tag} · secure question shows a green dot in its pill`, await ev(`!!document.querySelector('.qpills a[aria-current="true"] .sdot.s-sure')`));
   await open("#laer");
   const prog = await ev(`document.querySelector(".prog .line .da").textContent`);
-  check(`${tag} · progress line counts the secure question`, /^1 af 117 spørgsmål er sikre/.test(prog), prog);
+  check(`${tag} · progress line counts the secure question`, /^1 af 126 spørgsmål er sikre/.test(prog), prog);
   check(`${tag} · progress persists after reload`, await ev(`(JSON.parse(localStorage.getItem("pd3.oral.v1") || "{}"))["2018s-A-2"].ratings.length`) === 2);
-  await setProg({ "2024s-A-1A": { ratings: [{ d: "2000-01-01", r: "k" }, { d: "2000-01-02", r: "k" }] } });
+  await setProg({ "2025v-A-1A": { ratings: [{ d: "2000-01-01", r: "k" }, { d: "2000-01-02", r: "k" }] } });
   await open("#laer");
-  check(`${tag} · next-question card moves on to 2024s-A-1B`, await ev(`document.querySelector(".next a.go").getAttribute("href")`) === "#q/2024s-A-1B");
+  check(`${tag} · next-question card moves on to 2025v-A-1B`, await ev(`document.querySelector(".next a.go").getAttribute("href")`) === "#q/2025v-A-1B");
 
   // sticky picture (wide) / picture on top (phone)
   await open("#q/2018s-A-1A/4"); await sleep(700);
@@ -351,7 +351,7 @@ async function danishRun(tag, width, dark) {
   // J. Test: the prototype's demo answer on 2024s-A-1A (for the screenshot), then a sitting test and a random test
   await ev(`localStorage.removeItem("pd3.oral.v1"); 1`);
   await open("#test");
-  check(`${tag} · Test setup: random + 13 sittings, Start testen`, await ev(`document.querySelectorAll(".tsetup .chipbtn").length === 14 && document.querySelector(".tsetup .chipbtn").dataset.sit === "random" && document.querySelector("#tstart").textContent.trim() === "Start testen"`));
+  check(`${tag} · Test setup: random + 16 sittings, Start testen`, await ev(`document.querySelectorAll(".tsetup .chipbtn").length === 17 && document.querySelector(".tsetup .chipbtn").dataset.sit === "random" && document.querySelector("#tstart").textContent.trim() === "Start testen"`));
   check(`${tag} · no horizontal scroll (Test setup)`, await noHScroll());
   await ev(`Math.random = () => 0.1; 1`);
   await ev(`(async () => { document.querySelector('.chipbtn[data-sit="2024s"]').click(); await new Promise(r => setTimeout(r, 80)); document.querySelector("#tstart").click(); return 1; })()`);
@@ -547,7 +547,7 @@ const bilRun = async (tag, width, dark) => {
   await ev(`document.querySelector("#enToggle").click(); 1`); await sleep(120);
 
   // a topic that is not built yet opens the list again
-  await open("#bil/2025v-A");
+  await open("#bil/2025v-B");
   check(`${tag} · a topic not built on the site goes back to #bil`, await hashNow() === "#bil", await hashNow());
   await ev(`try { localStorage.removeItem("${BK}"); } catch (e) {} 1`);
 };
@@ -729,7 +729,7 @@ async function groupRun(tag, width, dark, lang) {
   const def = await ev(`({ pressed: [...document.querySelectorAll(".gbtn")].map(b => b.dataset.mode + ":" + b.getAttribute("aria-pressed")).join(","),
     chips: document.querySelectorAll(".years .chipbtn").length, fams: document.querySelectorAll(".fam").length, rows: document.querySelectorAll(".topics .trow").length,
     exams: document.querySelectorAll(".trow .exam").length })`);
-  check(`${tag} · group: default is "exam" (year chips, 3 rows, no exam line)`, def.pressed === "exam:true,topic:false" && def.chips === 13 && def.fams === 0 && def.rows === 3 && def.exams === 0, def);
+  check(`${tag} · group: default is "exam" (year chips, 1 row for 2025v, no exam line)`, def.pressed === "exam:true,topic:false" && def.chips === 16 && def.fams === 0 && def.rows === 1 && def.exams === 0, def);
   check(`${tag} · group: switch is a labelled group of two buttons`, await ev(`(() => { const g = document.querySelector(".gseg");
     return !!g && g.getAttribute("role") === "group" && !!g.getAttribute("aria-label") && g.querySelectorAll("button.gbtn").length === 2; })()`));
 
@@ -803,7 +803,7 @@ async function groupRun(tag, width, dark, lang) {
       first: keys[0], examOk: exam.length > 0 && exam.every(Boolean), countsOk: counts.length === fams.length && counts.every(Boolean),
       famsCountable: fams.map(f => f.querySelectorAll(".trow").length).reduce((a, b) => a + b, 0) }; })()`);
   check(`${tag} · group "Efter emne": year chips gone, one section per family`, top.pressed === "exam:false,topic:true" && top.chips === 0 && top.fams === top.famCount && top.fams >= 7 && top.fams <= 8, top);
-  check(`${tag} · group "Efter emne": all 39 topics, once each, newest exam first`, top.rows === 39 && top.uniq === 39 && top.famsCountable === 39 && top.first === "2024s-A", top);
+  check(`${tag} · group "Efter emne": all 42 topics, once each, newest exam first`, top.rows === 42 && top.uniq === 42 && top.famsCountable === 42 && top.first === "2025v-A", top);
   check(`${tag} · group "Efter emne": each row has its exam line (sitting and letter)`, top.examOk, top);
   check(`${tag} · group "Efter emne": each family heading has a sure count`, top.countsOk, top);
   if (!isEn) {
@@ -819,7 +819,7 @@ async function groupRun(tag, width, dark, lang) {
   await ev(`document.querySelector('.gbtn[data-mode="exam"]').click(); 1`); await sleep(150);
   const back = await ev(`({ chips: document.querySelectorAll(".years .chipbtn").length, pressed: (document.querySelector('.years .chipbtn[aria-pressed="true"]') || {}).dataset?.sit,
     rows: document.querySelectorAll(".topics .trow").length, fams: document.querySelectorAll(".fam").length, exams: document.querySelectorAll(".trow .exam").length })`);
-  check(`${tag} · group: back to "Efter prøve" restores the chips, the chosen sitting (2019s) and its 3 topics`, back.chips === 13 && back.pressed === "2019s" && back.rows === 3 && back.fams === 0 && back.exams === 0, back);
+  check(`${tag} · group: back to "Efter prøve" restores the chips, the chosen sitting (2019s) and its 3 topics`, back.chips === 16 && back.pressed === "2019s" && back.rows === 3 && back.fams === 0 && back.exams === 0, back);
   check(`${tag} · group: no horizontal scroll (Lær start, both groupings)`, await noHScroll());
 
   // remembered across a reload (the page itself reloads to the newest sitting)
