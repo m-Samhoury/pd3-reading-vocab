@@ -801,7 +801,12 @@ async function groupRun(tag, width, dark, lang) {
     return { pressed: [...document.querySelectorAll(".gbtn")].map(b => b.dataset.mode + ":" + b.getAttribute("aria-pressed")).join(","),
       chips: document.querySelectorAll(".years .chipbtn").length, fams: fams.length, famCount, rows: rows.length, uniq: new Set(keys).size,
       first: keys[0], examOk: exam.length > 0 && exam.every(Boolean), countsOk: counts.length === fams.length && counts.every(Boolean),
-      famsCountable: fams.map(f => f.querySelectorAll(".trow").length).reduce((a, b) => a + b, 0) }; })()`);
+      famsCountable: fams.map(f => f.querySelectorAll(".trow").length).reduce((a, b) => a + b, 0),
+      // every topic of "Efter prøve" (ORAL.topics) is in a named family; none is missing or left under "Andet"
+      missing: Object.keys(window.ORAL.topics).filter(k => !keys.includes(k)),
+      other: keys.filter(k => !window.ORAL.topics[k].family) }; })()`);
+  check(`${tag} · group "Efter emne": every topic of "Efter prøve" is listed, each in a named family (none missing, none under Andet)`,
+    top.missing.length === 0 && top.other.length === 0, { missing: top.missing, other: top.other });
   check(`${tag} · group "Efter emne": year chips gone, one section per family`, top.pressed === "exam:false,topic:true" && top.chips === 0 && top.fams === top.famCount && top.fams >= 7 && top.fams <= 8, top);
   check(`${tag} · group "Efter emne": all 42 topics, once each, newest exam first`, top.rows === 42 && top.uniq === 42 && top.famsCountable === 42 && top.first === "2025v-A", top);
   check(`${tag} · group "Efter emne": each row has its exam line (sitting and letter)`, top.examOk, top);

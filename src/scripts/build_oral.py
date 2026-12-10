@@ -490,6 +490,16 @@ def main():
     if extra:
         print("answers for ids that are not in the 12 sittings (ignored):", extra)
     topics = build_topics(questions, answers)
+    # "Efter emne" lists a topic under its family; one without a known family only shows under "Andet".
+    # Every topic in "Efter prøve" must have a family (topics.<key>.family in oral-answers.json).
+    no_family = [f"{k} {t_['title']}" for k, t_ in topics.items() if not t_["family"]]
+    if no_family:
+        msg = (f"{len(no_family)} topic(s) have no family {FAMILIES} in topics.<key>.family, so "
+               f"'Efter emne' cannot place them: {no_family}")
+        if a.answers:   # a fixture answers file: only some topics have a family
+            print("warning:", msg)
+        else:
+            sys.exit("error: " + msg)
     for key, t_ in topics.items():
         given = (tr.get("topics") or {}).get(key) or {}
         if given.get("title"):
