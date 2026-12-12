@@ -44,6 +44,7 @@
 .cdbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 #cdEdit { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
 #cdEdit:hover { border-color: currentColor; }
+#cdEdit:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }   /* the site ring is primary on primary here */
 #cdForm { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--sheet); color: var(--ink); display: grid; gap: 12px; }
 #cdForm[hidden] { display: none; }
 #cdForm .fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
@@ -57,7 +58,11 @@
 .door { display: flex; flex-direction: column; gap: 8px; padding: 20px; min-width: 0; border: 2px solid var(--rule); }
 .door.today { border-color: var(--accent); }
 .door .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.door h2 { font-size: 1.2rem; }
+.door h2 { font-size: 1.2rem; scroll-margin-top: 80px; }
+#todayline { margin: 14px 0 0; font-weight: 700; }
+#todayline a { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--accent-text); text-decoration: none; }
+#todayline a:hover .da { text-decoration: underline; }
+#todayline .en { display: block; margin-top: 0; color: var(--soft); font-size: .8rem; font-weight: 450; }
 .door p { margin: 0; }
 .door .mark { background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .8rem; }
 .door .todo { font-weight: 500; }
@@ -118,6 +123,7 @@
       <p class="soft small" data-i18n="idx.cd.hint">Gemmes kun i denne browser. Tøm et felt for at fjerne datoen.</p>
     </form>
   </section>
+  <p id="todayline"></p>
   <div id="doors"></div>
   <div class="section" id="more"><h2 data-i18n="idx.more">Flere sider</h2>
   <div class="go">
@@ -270,7 +276,8 @@
       ic.innerHTML = d.icon;
       const acts = el("div", { class: "acts" }, ...d.acts.map(a => el("a", {
         class: "btn" + (a.solid ? " solid" : ""), href: a.href, "data-open": a.open,
-        target: a.open ? "_blank" : null, rel: a.open ? "noopener" : null }, a.key ? t(a.key) : a.text)));
+        target: a.open ? "_blank" : null, rel: a.open ? "noopener" : null }, a.key ? t(a.key) : a.text,
+        a.open ? el("span", { class: "sr-only" }, t("idx.newtab")) : null)));
       return el("section", { class: "sheet door", "data-door": d.key, "aria-labelledby": "door-" + d.key },
         ic, el("div", { class: "hd" }, el("h2", { id: "door-" + d.key, class: "bi" },
           el("span", { class: "da", lang: "da" }, d.title[0]), el("span", { class: "en", lang: "en" }, d.title[1]))),
@@ -282,6 +289,9 @@
   /** fills "Sidst øvet" and the "I dag" mark in place, so a tapped link is never replaced while it is being opened */
   function updateDoors() {
     const seen = readSeen(), mark = pickToday(seen);
+    const md = DOORS.find(d => d.key === mark), line = $("#todayline");
+    line.replaceChildren(el("a", { href: "#door-" + mark },
+      el("span", { class: "da", lang: "da" }, `I dag: ${md.title[0]} ↓`), el("span", { class: "en", lang: "en" }, `Today: ${md.title[1]} ↓`)));
     for (const sec of document.querySelectorAll("#doors .door")) {
       const k = sec.dataset.door, v = seen[k], p = sec.querySelector(".seen");
       p.dataset.date = v || "";

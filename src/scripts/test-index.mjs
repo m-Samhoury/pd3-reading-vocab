@@ -22,6 +22,11 @@ mkdirSync(out, { recursive: true });
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// never drive somebody else's Chrome: if anything already answers on the port, stop before launching
+if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)) {
+  console.log(`port ${port} in use: another Chrome is listening there. Free it or pass another port. Nothing was run.`);
+  process.exit(2);
+}
 const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
   "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
@@ -94,6 +99,15 @@ const ORAL = (...dates) => ({ "q1": { ratings: dates.map(d => ({ d, r: 2 })) } }
 const ORD = (...dates) => ({ cards: { c1: { history: dates.map(d => [d, 5]) }, c2: { history: [] } } });
 const NEVER = "Sidst øvet: aldrig";
 const errsFrom = n => consoleErrors.slice(n);
+const TITLES = { mundtlig: "Mundtlig", skriv: "Skriv", laes: "Læs", ord: "Ord" };
+/** the line under the countdown band names the marked door and links to its id */
+const lineFor = async ds => {
+  const k = marked(ds), l = await ev(`(() => { const a = document.querySelector("#todayline a"); return a ? { da: a.querySelector(".da").textContent, href: a.getAttribute("href"), target: !!document.getElementById((a.getAttribute("href") || "").slice(1)), n: document.querySelectorAll("#todayline a").length } : null; })()`);
+  return { ok: !!l && l.da === `I dag: ${TITLES[k]} ↓` && l.href === "#door-" + k && l.target === true && l.n === 1, k, l };
+};
+const lineCheck = async (name, ds) => { const r = await lineFor(ds); check(name + ": the I dag line names the marked door and links to it", r.ok, r); };
+/** an action's own text, without the hidden "opens in a new tab" note */
+const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("")).join("|")`;
 
 // ── T-1 empty storage ────────────────────────────────────────────────────────────────
 {
@@ -110,7 +124,10 @@ const errsFrom = n => consoleErrors.slice(n);
   const ts = await tiles();
   check("T-1 two tiles: Skriftlig prøve, Mundtlig prøve, Dato ikke sat", ts.length === 2 && ts[0].lbl === "Skriftlig prøve" && ts[1].lbl === "Mundtlig prøve" && ts.every(t => t.v === "Dato ikke sat" && t.days === ""), ts);
   check("T-1 only Mundtlig is marked I dag", marked(ds) === "mundtlig" && ds.filter(d => d.mark).length === 1 && ds[0].mark === "I dag", ds.map(d => d.mark));
-  check("T-1 mark has an explaining title", await ev(`document.querySelector(".mark").title`) === "Øvet længst siden – start her i dag");
+  check("T-1 mark has an explaining title", await ev(`document.querySelector(".mark").title`) === "Det er længst siden, du har øvet her – start her i dag.");
+  await lineCheck("T-1", ds);
+  check("T-1 the I dag line sits directly under the countdown band", await ev(`document.querySelector("#cd").nextElementSibling.id === "todayline"`) === true);
+  check("T-1 lead sentence", await ev(`document.querySelector(".top > p").textContent`) === "Fire områder. Start med det, der er markeret »I dag« – det er længst siden, du har øvet det.");
   check("T-1 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
@@ -128,6 +145,7 @@ const errsFrom = n => consoleErrors.slice(n);
   check("T-2 seen dates (d.m.yyyy) with data-date", ds.map(d => d.seen).join("|") === "Sidst øvet: 1.12.2026|Sidst øvet: 10.12.2026|Sidst øvet: 25.11.2026|Sidst øvet: 5.12.2026"
     && ds.map(d => d.date).join(",") === "2026-12-01,2026-12-10,2026-11-25,2026-12-05", ds.map(d => d.seen));
   check("T-2 only Læs is marked", marked(ds) === "laes" && ds.filter(d => d.mark).length === 1, marked(ds));
+  await lineCheck("T-2", ds);
   check("T-2 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
@@ -143,9 +161,11 @@ const errsFrom = n => consoleErrors.slice(n);
   await load({ ...base, "pd3-assisted-learning:mock:v1": { mine: { g1: [["2026-11-08", 7]] } } });
   ds = await doors();
   check("T-3 only mock.mine entry gives Læs its date", ds[2].date === "2026-11-08" && marked(ds) === "laes", ds.map(d => d.date));
+  await lineCheck("T-3 Læs", ds);
   await load({ "pd3.oral.v1": ORAL("2026-12-01"), "pd3-assisted-learning:progress:v1": ORD("2026-12-02"), "pd3-assisted-learning:l2b:v1": { last: ["2026-12-03", 1] } });
   ds = await doors();
   check("T-3 Skriv never practised while the others are dated: Skriv marked", marked(ds) === "skriv" && ds[1].seen === NEVER, marked(ds));
+  await lineCheck("T-3 Skriv", ds);
 }
 
 // ── T-4 ties ─────────────────────────────────────────────────────────────────────────
@@ -153,12 +173,14 @@ const errsFrom = n => consoleErrors.slice(n);
   await load({ "pd3.oral.v1": ORAL("2026-11-01"), "pd3-assisted-learning:progress:v1": ORD("2026-11-01"), "pd3-assisted-learning:l2b:v1": { last: ["2026-12-01", 1] }, "pd3.idag.v1": { skriv: ["2026-12-02"] } });
   let ds = await doors();
   check("T-4 Mundtlig and Ord tie on the oldest date: Mundtlig", marked(ds) === "mundtlig" && ds.filter(d => d.today).length === 1, marked(ds));
+  await lineCheck("T-4 tie", ds);
   await load({ "pd3.oral.v1": ORAL("2026-12-01"), "pd3-assisted-learning:progress:v1": ORD("2026-12-02") });
   ds = await doors();
   check("T-4 Skriv and Læs both never: Skriv", marked(ds) === "skriv" && ds.filter(d => d.today).length === 1, marked(ds));
   await load({ "pd3.oral.v1": ORAL("2026-12-01"), "pd3.idag.v1": { skriv: ["2026-12-01"] }, "pd3-assisted-learning:l2b:v1": { last: ["2026-12-01", 1] } });
   ds = await doors();
   check("T-4 Ord never, others dated: Ord", marked(ds) === "ord", marked(ds));
+  await lineCheck("T-4 Ord", ds);
   await load({ "pd3.oral.v1": ORAL("2026-12-01"), "pd3.idag.v1": { skriv: ["2026-12-01"] }, "pd3-assisted-learning:l2b:v1": { last: ["2026-12-01", 1] }, "pd3-assisted-learning:progress:v1": ORD("2026-12-01") });
   ds = await doors();
   check("T-4 all four on the same date: Mundtlig", marked(ds) === "mundtlig", marked(ds));
@@ -255,6 +277,8 @@ const errsFrom = n => consoleErrors.slice(n);
   let ds = await doors();
   check("T-8 Skriv shows today and one entry stored", ds[1].date === today && ds[1].seen === "Sidst øvet: " + fmt(today) && await ev(`JSON.parse(localStorage.getItem("pd3.idag.v1")).skriv.length`) === 1, ds[1]);
   check("T-8 the mark moved off Skriv", marked(ds) !== "skriv", marked(ds));
+  await lineCheck("T-8 after the Skriv click", ds);
+  check("T-8 both drill links carry a hidden new-tab note", await ev(`[...document.querySelectorAll("a[data-open]")].every(a => a.querySelector(".sr-only") && /åbner i en ny fane/.test(a.querySelector(".sr-only").textContent))`) === true);
   await ev(`document.querySelector('a[data-open="2b"]').dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true })); 1`);
   await sleep(100);
   check("T-8 middle click on the 2B link adds an entry", await ev(`JSON.parse(localStorage.getItem("pd3.idag.v1")).skriv.length`) === 2);
@@ -275,7 +299,7 @@ const errsFrom = n => consoleErrors.slice(n);
   check("T-9 target pages exist next to index.html", existsSync(path.join(siteRoot, "mundtlig.html")) && existsSync(path.join(siteRoot, "assisted-learning.html")));
   const txt = await ev(`Object.fromEntries([...document.querySelectorAll("#doors .door")].map(s => [s.dataset.door, s.textContent]))`);
   check("T-9 coach lines on Skriv and Læs", /\/pd3-coach mail · essay/.test(txt.skriv) && /\/pd3-coach l1 · l2a/.test(txt.laes));
-  check("T-9 action texts", await ev(`[...document.querySelectorAll("#doors .acts a")].map(a => a.textContent).join("|")`) === "Øv mundtlig|Svar-træner ↗|2B-træner ↗|Læsning 2B|Gentag i Guidet læring");
+  check("T-9 action texts", await ev(ACTS) === "Øv mundtlig|Svar-træner ↗|2B-træner ↗|Læsning 2B|Gentag i Guidet læring");
 }
 
 // ── T-10 refresh without reload ──────────────────────────────────────────────────────
@@ -288,10 +312,12 @@ const errsFrom = n => consoleErrors.slice(n);
   await sleep(100);
   ds = await doors();
   check("T-10 pageshow: Mundtlig date and the mark update", ds[0].date === "2026-12-01" && marked(ds) === "skriv" && await ev(`window.__m`) === 1, { d: ds[0].date, m: marked(ds) });
+  await lineCheck("T-10 after pageshow", ds);
   await ev(`localStorage.setItem("pd3.oral.v1", ${JSON.stringify(JSON.stringify(ORAL("2026-10-01")))}); document.dispatchEvent(new Event("visibilitychange")); 1`);
   await sleep(100);
   ds = await doors();
   check("T-10 visibilitychange: Mundtlig date and the mark update", ds[0].date === "2026-10-01" && marked(ds) === "mundtlig", { d: ds[0].date, m: marked(ds) });
+  await lineCheck("T-10 after visibilitychange", ds);
   check("T-10 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
@@ -331,15 +357,24 @@ const errsFrom = n => consoleErrors.slice(n);
   const en = await ev(`({ marker: window.__marker, open: !document.querySelector("#cdForm").hidden, val: document.querySelector("#cdWritten").value, edit: document.querySelector("#cdEdit").textContent, save: document.querySelector("#cdSave").textContent,
     cancel: document.querySelector("#cdCancel").textContent, title: document.title, h1: document.querySelector("h1").textContent, mark: (document.querySelector(".mark") || {}).textContent, markTitle: (document.querySelector(".mark") || {}).title,
     seen: [...document.querySelectorAll(".seen")].map(p => p.textContent), tiles: [...document.querySelectorAll(".cdtile")].map(t => t.querySelector(".lbl").textContent + "/" + t.querySelector(".cdv").textContent),
-    acts: [...document.querySelectorAll("#doors .acts a")].map(a => a.textContent).join("|"), hint: document.querySelector("#cdForm p").textContent, field: document.querySelector("#cdForm label span").textContent })`);
+    acts: ${ACTS}, newtab: document.querySelector("a[data-open] .sr-only").textContent, hint: document.querySelector("#cdForm p").textContent, field: document.querySelector("#cdForm label span").textContent })`);
   check("T-13 no reload, form still open with the typed value", en.marker === 1 && en.open === true && en.val === "2027-03-01", en);
   check("T-13 buttons, title, heading in English", en.edit === "Edit dates" && en.save === "Save" && en.cancel === "Cancel" && en.title === "Today · PD3" && en.h1 === "Today" && en.field === "Written exam" && /^Saved only in this browser/.test(en.hint), en);
-  check("T-13 seen lines, mark and tiles in English", en.seen.join("|") === "Last practised: 1.12.2026|Last practised: never|Last practised: never|Last practised: never" && en.mark === "Today" && /^Practised longest ago/.test(en.markTitle)
+  check("T-13 seen lines, mark and tiles in English", en.seen.join("|") === "Last practised: 1.12.2026|Last practised: never|Last practised: never|Last practised: never" && en.mark === "Today" && /^You practised here longest ago/.test(en.markTitle)
     && en.tiles.join("|") === "Written exam/Date not set|Oral exam/Date not set", en);
-  check("T-13 door buttons in English, names kept", en.acts === "Practise oral|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review in Assisted learning", en.acts);
+  check("T-13 door buttons in English, names kept", en.acts === "Practise oral|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && /opens in a new tab/.test(en.newtab), en.acts);
   check("T-13 lang=da/en content lines unchanged", await content() === contentBefore);
+  await lineCheck("T-13 after the switch", await doors());
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
   check("T-13 switching back restores the same text", await textOf() === before);
+  {
+    const w = await addDays(30), o = await addDays(1);
+    await load({ "pd3.idag.v1": { written: w, oral: o } });
+    await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+    check("T-13 N dage / 1 dag flip to days / day in place", (await tiles()).map(t => t.v).join("|") === "30 days|1 day", await tiles());
+    await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+    check("T-13 and back", (await tiles()).map(t => t.v).join("|") === "30 dage|1 dag", await tiles());
+  }
   check("T-13 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
@@ -349,10 +384,10 @@ const errsFrom = n => consoleErrors.slice(n);
   await load({}, { lang: "en" });
   const r = await ev(`({ h1: document.querySelector("h1").textContent, lead: document.querySelector(".top > p").textContent, title: document.title, tiles: [...document.querySelectorAll(".cdtile")].map(t => t.querySelector(".lbl").textContent + "/" + t.querySelector(".cdv").textContent).join("|"),
     edit: document.querySelector("#cdEdit").textContent, seen: [...document.querySelectorAll(".seen")].map(p => p.textContent).join("|"), mark: document.querySelector(".mark").textContent, more: document.querySelector("#more h2").textContent,
-    count: document.querySelector("#doors .count").textContent, acts: [...document.querySelectorAll("#doors .acts a")].map(a => a.textContent).join("|"),
+    count: document.querySelector("#doors .count").textContent, acts: ${ACTS},
     da: [...document.querySelectorAll("#doors .todo .da")].map(n => n.textContent).join("|"), en: [...document.querySelectorAll("#doors .todo .en")].map(n => n.textContent).join("|"), lang: document.documentElement.lang })`);
-  check("T-14 interface strings in English", r.h1 === "Today" && /^Four doors\./.test(r.lead) && r.title === "Today · PD3" && r.tiles === "Written exam/Date not set|Oral exam/Date not set" && r.edit === "Edit dates"
-    && r.seen === Array(4).fill("Last practised: never").join("|") && r.mark === "Today" && r.more === "More pages" && r.count === "Counts when you open a drill from here." && r.acts === "Practise oral|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review in Assisted learning" && r.lang === "en", r);
+  check("T-14 interface strings in English", r.h1 === "Today" && /^Four areas\./.test(r.lead) && r.title === "Today · PD3" && r.tiles === "Written exam/Date not set|Oral exam/Date not set" && r.edit === "Edit dates"
+    && r.seen === Array(4).fill("Last practised: never").join("|") && r.mark === "Today" && r.more === "More pages" && r.count === "Counts when you open a drill from here." && r.acts === "Practise oral|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && r.lang === "en" && /^Four areas\./.test(r.lead), r);
   check("T-14 door content stays Danish with a small English line", /^Lyt til dit næste spørgsmål/.test(r.da) && /^Listen to your next question/.test(r.en), [r.da.slice(0, 40), r.en.slice(0, 40)]);
   check("T-14 the English line is smaller than the Danish one", await ev(`parseFloat(getComputedStyle(document.querySelector(".todo .en")).fontSize) < parseFloat(getComputedStyle(document.querySelector(".todo .da")).fontSize)`) === true);
   check("T-14 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
@@ -372,6 +407,12 @@ const errsFrom = n => consoleErrors.slice(n);
         mark: col(document.querySelector(".mark")), cdv: [getComputedStyle(document.querySelector(".cdv")).color, getComputedStyle(document.querySelector("#cd")).backgroundColor],
         langbtn: Math.abs((document.querySelector(".langbtn").getBoundingClientRect().top)) < 200 }; })()`);
     check(`T-15 ${tag}: no horizontal scroll`, m.overflow === false, m);
+    // keyboard focus on Ret datoer must be visible on the primary band
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.querySelector("#cd")).backgroundColor }; })()`);
+    check(`T-15 ${tag}: Ret datoer has a visible focus ring (colour differs from the band)`, fo.match && fo.st !== "none" && fo.w >= 2 && fo.c !== fo.bg, fo);
+    if (width === 375) check(`T-15 ${tag}: the I dag line is inside the first 812 px`, await ev(`document.querySelector("#todayline").getBoundingClientRect().bottom <= 812`) === true);
     check(`T-15 ${tag}: mark and countdown colours differ from their background`, m.mark[0] !== m.mark[1] && m.cdv[0] !== m.cdv[1], m);
     const wantCols = width < 640 ? 1 : width < 1000 ? 2 : 4;
     check(`T-15 ${tag}: ${wantCols} door column(s)`, m.cols === wantCols, m.cols);
