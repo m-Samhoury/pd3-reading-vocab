@@ -3,7 +3,7 @@
 //   node src/scripts/test-oral.mjs [path-to-mundtlig.html] [scratch-dir] [port]
 // The recordings, Lyt først (PD3-1), Emneord and Billeder blocks need the fixture build (README, "Mundtlig": build_oral.py with the --audio-map,
 // --vocab, --vocab-images and --qwords samples from src/fixtures); on the real build those blocks fail by design. Every older block runs with the
-// Lyt først switch off (setViewport seeds "0"), the Lyt først block passes "1" or null.
+// Lyt først switch off (setViewport seeds "0"), the Lyt først block passes "1" or null. On the real build that block prints one "skip" line.
 // Topbar at 375, 768, 1024 and 1280 px; the page (v3, "Trin for trin") at 375 and 1280 px in light and dark, the Emneord tab (PLAN-3) at 375 and 1280, a layout pass at 768 and 1024, and an English-UI pass. Prints one "ok"/"FAIL" line per check, the
 // console errors, and writes screenshots of the main views into the scratch dir. Exit code 1 on any failure.
 import { spawn } from "node:child_process";
@@ -1155,8 +1155,11 @@ for (const [width, height, dark, lang] of VIEWS) {
 }
 
 // ── Lyt først (PD3-1): the question plays first with its text hidden; three choices; right / wrong with key words; then the text.
-//    Runs on the fixture build (clips: 2018s-A-1A q+fu, 2018s-A-1B q only, 2018s-B-1A none, 2019v-A-* nothing; Billeder words for 2018s-A-1A). ──
-{
+//    Runs on the fixture build (clips: 2018s-A-1A q+fu, 2018s-A-1B q only, 2018s-B-1A none, 2019v-A-* nothing; Billeder words for 2018s-A-1A).
+//    On the real build the block prints one "skip" line and does not run (its timing and clips are the fixture's), so the real build shows only the older known failures. ──
+if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/tone-q.m4a"`) !== true) {
+  console.log("skip lyt først: needs the fixture build (README, Mundtlig)");
+} else {
   const tagL = "lyt først";
   const errorsBefore = consoleErrors.length;
   const LFKEY = "pd3-oral:lytforst:v1";
@@ -1196,11 +1199,11 @@ for (const [width, height, dark, lang] of VIEWS) {
   // ── L2 · first play: the choices come when the playback ENDS, never while the voice still reads the question ──
   await play1();
   let p = await ev(player);
-  check(`${tagL} · L2: while the clip plays: count 1, no choices, text still hidden, the button keeps its play icon`,
-    !p.paused && (await text(".lfcount")) === "Afspillet 1 gangPlayed once" && (await num(".lfopt")) === 0 && (await num(".lfask")) === 0 && !(await vis("#s1 .qtext"))
+  check(`${tagL} · L2: while the clip plays: count 1, no choices, text still hidden, the button still reads "Afspil spørgsmålet" with its play icon`,
+    !p.paused && (await text(".lfcount")) === "Afspillet 1 gangPlayed once" && (await num(".lfopt")) === 0 && (await num(".lfask")) === 0 && !(await vis("#s1 .qtext")) && /Afspil spørgsmålet/.test(await text(".lfplay"))
     && await ev(`getComputedStyle(document.querySelector(".lfplay .i-play")).display !== "none" && getComputedStyle(document.querySelector(".lfplay .i-pause")).display === "none"`) === true, { p });
   await play1();
-  check(`${tagL} · L2: a restart during the first playback is not an end: count 2, still no choices`, (await text(".lfcount")) === "Afspillet 2 gangePlayed 2 times" && (await num(".lfopt")) === 0);
+  check(`${tagL} · L2: a restart during the first playback is not an end: count 2, still no choices`, (await text(".lfcount")) === "Afspillet 2 gangePlayed 2 times" && (await num(".lfopt")) === 0 && /Afspil spørgsmålet/.test(await text(".lfplay")));
   await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
   p = await ev(player);
   check(`${tagL} · L2: after the playback ended the player is paused and the choices are there`, p.paused === true && (await num(".lfopt")) === 3, p);

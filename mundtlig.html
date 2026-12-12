@@ -1634,7 +1634,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     };
     const paintCount = () => count.replaceChildren(tb(st.n === 1 ? "lf.count1" : "lf.countn", [st.n]));
     function showChoices() {
-      first.remove();
+      first.remove(); relabel();
       ask = el("div", { class: "lfask" }, tb("lf.ask", [], [], "p", "lflab"), o.pickHint ? tb("lf.pickfirst", [], [], "p", "hint lfpickfirst") : null,
         el("div", { class: "lfopts", role: "group", "aria-label": t("lf.ask") }, st.order.filter(k => byKey.has(k)).map(k =>
           el("button", { type: "button", class: "lfopt", "data-key": k, "aria-pressed": "false", onclick: () => pick(k) },
@@ -1667,11 +1667,11 @@ a.bitem:hover { border-color: var(--rule-strong); }
       if (dead) return;
       if (!o.clip && !AU.voice()) { fallback(); return; }   // no recording and no Danish voice: show the text instead
       AU.unwatch(btn); AU.stop(); AU.play(o.clip || null, btn, o.text);   // always from the start (a restart is not an end)
-      st.n++; paintCount(); relabel();
+      st.n++; paintCount();   // (the button turns into "Hør igen" with the choices, when the first playback ends)
       // the choices come when the first playback ends (or is stopped): never while the voice still reads the question
       if (!ask) AU.whenDone(btn, () => { if (!dead && !ask) showChoices(); });
     }
-    if (st.n) { paintCount(); relabel(); showChoices(); }
+    if (st.n) { paintCount(); showChoices(); }
     if (st.pick) paintPick();
     else if (!o.clip && lfHear(o.clip) === "wait") {
       // Chrome loads its voices late: wait for them (a 'voiceschanged' listener, never onvoiceschanged, which AU owns) for 2 s
