@@ -496,7 +496,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .bq .bsit { margin: 0; font-size: .9rem; color: var(--soft); }
 .bq .qtext { font-size: 1.1rem; }
 .bq .qtext .en { font-style: italic; }
-.bq .qtext mark.bkw { background: color-mix(in srgb, var(--accent) 20%, transparent); color: inherit; font-weight: 800; padding: 0 2px; border-radius: 4px; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.bq .qtext mark.bkw, .qtext mark.bkw, .fuq mark.bkw { background: color-mix(in srgb, var(--accent) 20%, transparent); color: inherit; font-weight: 800; padding: 0 2px; border-radius: 4px; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .bwords { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .bwords li { padding: 7px 10px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); overflow-wrap: anywhere; }
 .bwords b { color: var(--ink); }
@@ -516,6 +516,40 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .au .en { font-size: .72rem; margin: 0; font-weight: 500; }
 .au .au-mark { font-size: .72rem; font-weight: 500; color: var(--soft); }
 .au .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p, 0%); background: var(--accent); }
+/* Lyt først (PD3-1): hear the question first, pick what was asked, then see the text. Tokens only, so light and dark both work. */
+.lfh[hidden] { display: none !important; }
+.lfcb { width: 22px; height: 22px; accent-color: var(--accent); }
+.lfbar { display: grid; gap: 2px; justify-items: start; }
+.lfbar .hint { margin: 0; }
+.lf { display: grid; gap: 12px; }
+.lfctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.lfplay { min-height: 48px; padding: 8px 20px 8px 16px; font-size: 1rem; }
+.lfplay .ic { width: 20px; height: 20px; }
+.lfcount { margin: 0; font-size: .9rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.lfcount .en { font-size: .78rem; }
+.lffirst { margin: 0; }
+.lfask { display: grid; gap: 8px; }
+.lfask .lflab { margin: 0; font: 700 1rem var(--head); }
+.lfask .lflab .en { font: 500 .8rem var(--body); }
+.lfopts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.lfopt { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: 600 1rem/1.4 var(--body); text-align: left; cursor: pointer; }
+.lfopt .bi { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.lfopt .en { font-size: .8rem; font-weight: 450; }
+.lfopt .lfmark { flex: none; width: 22px; min-height: 22px; display: grid; place-items: center; }
+.lfopt:hover:not(:disabled) { border-color: var(--ink); }
+.lfopt:disabled { cursor: default; color: var(--ink); }
+.lfopt:disabled:not(.ok):not(.no) { opacity: .6; }
+.lfopt.ok { background: var(--ok-bg); border-color: var(--ok); }
+.lfopt.ok .lfmark { color: var(--ok); }
+.lfopt.no { background: var(--bad-bg); border-color: var(--bad); }
+.lfopt.no .lfmark { color: var(--bad); }
+.lfverdict { display: grid; gap: 6px; padding: 10px 14px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--rule); }
+.lfverdict:focus-visible { outline-offset: 3px; }
+.lfverdict p { margin: 0; }
+.lfverdict .lfres { font-weight: 700; }
+.lfverdict .lfwhy { font-size: .95rem; }
+.lfverdict .lfwhy .en { font-size: .82rem; }
+.lfnote { margin: 0; }
 </style>
 </head>
 <body>
@@ -984,9 +1018,10 @@ a.bitem:hover { border-color: var(--rule-strong); }
   const ORDER = () => [...D.sittings].reverse().flatMap(s => ["A", "B", "C"].map(L => `${s.id}-${L}`)).filter(k => D.topics[k]);
 
   const srcLabel = q => { const s = sourceLabel(q); return bi(s.da, s.en, "p", "src"); };
-  const qText = (q, tag = "h2") => { const e = q.en || {}; return el(tag, { class: "qtext" },
+  // words (Lyt først): the key words of the question, shown in <mark class="bkw">
+  const qText = (q, tag = "h2", words = null) => { const e = q.en || {}; return el(tag, { class: "qtext" },
     q.intro ? el("span", { class: "intro da", lang: "da" }, q.intro) : null, q.intro ? en(e.intro) : null,
-    el("span", { class: "da", lang: "da" }, q.question), en(e.question)); };
+    el("span", { class: "da", lang: "da" }, ...(words ? bilHighlight(q.question, words) : [q.question])), en(e.question)); };
 
   function picture(key) {
     const topic = D.topics[key], src = `oral/pics/${key}.jpg`;
@@ -1254,12 +1289,27 @@ a.bitem:hover { border-color: var(--rule-strong); }
   const kwItem = k => el("li", { class: "kw" }, el("b", { lang: "da" }, k.da), el("span", { class: "use", lang: "da" }, k.use), en(k.en));
   const keywords = q => el("ul", { class: "kws" }, (q.answer.keywords || []).map(kwItem));
   const qTips = q => el("ul", { class: "tips" }, (q.answer.tips || []).map((x, i) => el("li", null, el("span", { class: "da", lang: "da" }, x), en(dIdx((q.en || {}).tips, i)))));
-  function followup(q) {
+  // the follow-up question line; words (Lyt først) puts its key words in <mark class="bkw">
+  const fuqLine = (text, enText, words) => el("p", { class: "fuq" }, el("span", { class: "da", lang: "da" }, ...(words ? bilHighlight(text, words) : [text])), en(enText));
+  function followup(q, stage) {
     const a = q.answer, e = q.en || {}; if (!a.followup) return null;
-    const i = (q.followups || []).indexOf(a.followup.q);
-    return el("div", { class: "fu" }, el("p", { class: "fuq" }, el("span", { class: "da", lang: "da" }, a.followup.q), en(dIdx(e.followups, i))),
-      auRow(AU.btn("fu", (clipsOf(q.id).fu || [])[i] || null, a.followup.q)),
-      el("p", { class: "fua" }, el("span", { class: "da", lang: "da" }, a.followup.answer), en(e.followup_answer)));
+    const i = (q.followups || []).indexOf(a.followup.q), clip = (clipsOf(q.id).fu || [])[i] || null;
+    let fuq = fuqLine(a.followup.q, dIdx(e.followups, i));
+    const fua = el("p", { class: "fua" }, el("span", { class: "da", lang: "da" }, a.followup.answer), en(e.followup_answer));
+    const key = `${q.id}#fu${i}`, picked = !!(LF.get(key) || {}).pick;
+    // Lyt først: only on step 3 itself (or when this follow-up was already picked during this page load); step 4 and a fresh #q/<id>/4 show the text
+    if (lfOn() && i >= 0 && (stage === 3 || picked)) {
+      const wrap = el("div", { class: "fu" });
+      const blk = lfBlock({ key, kind: "fu", clip, text: a.followup.q, choices: lfChoices(q.id, i), focusVerdict: true,
+        onReveal: words => { const nf = fuqLine(a.followup.q, dIdx(e.followups, i), words); fuq.replaceWith(nf); fuq = nf; fua.hidden = false; },
+        onFallback: () => { fuq.hidden = false; fua.hidden = false; fuq.after(lfNote()); } });
+      if (blk && !blk.picked) { fuq.hidden = true; fuq.classList.add("lfh"); fua.hidden = true; fua.classList.add("lfh"); }
+      else if (blk) fuq = fuqLine(a.followup.q, dIdx(e.followups, i), blk.words);
+      wrap.append(...[blk ? blk.el : null, fuq, blk ? null : auRow(AU.btn("fu", clip, a.followup.q)),
+        blk ? null : (lfHear(clip) === "no" ? lfNote() : null), fua].filter(Boolean));
+      return wrap;
+    }
+    return el("div", { class: "fu" }, fuq, auRow(AU.btn("fu", clip, a.followup.q)), fua);
   }
   function notes(q) {
     const a = q.answer, e = q.en || {}; if (!a.notes && !a.notes_raw) return null;
@@ -1342,7 +1392,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
         el("div", { class: "body" },
           el("div", { class: "nl" }, tb("o3.next", [], [], "p", "lab"), tb("o3.next.why", [], [], "p", "hint")),
           el("h2", { class: "topic" }, el("span", { class: "da", lang: "da" }, topic.title), en(topic.title_en)),
-          srcLabel(nq), qText(nq, "p"),
+          srcLabel(nq), lfOn() ? tb("lf.next", [], [], "p", "hint") : qText(nq, "p"),
           el("a", { class: "go", href: `#q/${nq.id}` }, t("o3.start"), icon("right")))),
       el("div", { class: "prog" },
         el("div", { class: "line" }, tb("o3.prog.sure", [c.sure, total], [c.sure, total], "b"), tb("o3.prog.rest", [c.practice, c.new], [c.practice, c.new], "span", "hint")),
@@ -1415,6 +1465,25 @@ a.bitem:hover { border-color: var(--rule-strong); }
     "o3.au.a": ["Hør svaret fra optagelsen", "Listen to the answer from the recording"],
     "o3.au.tts": ["computervoice", "computer voice"],
   });
+  // Lyt først (PD3-1): the question plays first with its text hidden; he picks what was asked, then sees the text
+  Object.assign(I18N, {
+    "lf.switch": ["Lyt først", "Listen first"],
+    "lf.switch.p": ["Hør spørgsmålet, før du ser det – som til eksamen.", "Hear the question before you see it – like in the exam."],
+    "lf.s1": ["Lyt til spørgsmålet og sig dit svar", "Listen to the question and say your answer"],
+    "lf.play.q": ["Afspil spørgsmålet", "Play the question"],
+    "lf.play.fu": ["Afspil opfølgningen", "Play the follow-up"],
+    "lf.again": ["Hør igen", "Listen again"],
+    "lf.first": ["Lyt godt efter. Du kan høre det igen.", "Listen carefully. You can hear it again."],
+    "lf.count1": ["Afspillet 1 gang", "Played once"],
+    "lf.countn": ["Afspillet {0} gange", "Played {0} times"],
+    "lf.ask": ["Hvad blev der spurgt om?", "What was asked?"],
+    "lf.right": ["Rigtigt – det var spørgsmålet.", "Right – that was the question."],
+    "lf.wrong": ["Ikke helt – det var et andet spørgsmål.", "Not quite – it was a different question."],
+    "lf.why": ["Lyt efter nøgleordene: {0}", "Listen for the key words: {0}"],
+    "lf.why.pick": ["Dit valg handler om: {0}", "Your pick is about: {0}"],
+    "lf.none": ["Ingen lyd på denne enhed – læs spørgsmålet i stedet.", "No sound on this device – read the question instead."],
+    "lf.next": ["Lyt først: du ser spørgsmålet, når du har hørt det.", "Listen first: you see the question once you have heard it."],
+  });
   const AU = (() => {
     const audio = document.createElement("audio");
     audio.preload = "none"; document.body.append(audio);
@@ -1447,28 +1516,159 @@ a.bitem:hover { border-color: var(--rule-strong); }
         speechSynthesis.speak(u);
       }
     }
-    function btn(kind, src, text) {
-      const isTts = !src;
+    // opts (Lyt først): label = I18N key for the text and aria-label instead of "o3.au." + kind, cls = extra classes,
+    // onclick = replaces the default toggle. A button with class lfplay is shown or hidden by Lyt først itself.
+    function btn(kind, src, text, opts) {
+      const o = opts || {}, isTts = !src;
       if (isTts && (kind === "a" || !text)) return null;
-      const label = I18N["o3.au." + kind];
-      const b = el("button", { type: "button", class: "au" + (isTts ? " tts" : ""), "aria-pressed": "false",
+      const labelKey = o.label || "o3.au." + kind, label = I18N[labelKey];
+      const b = el("button", { type: "button", class: "au" + (isTts ? " tts" : "") + (o.cls ? " " + o.cls : ""), "aria-pressed": "false",
         "aria-label": label[0] + " · " + label[1] + (isTts ? " (" + I18N["o3.au.tts"][1] + ")" : ""),
-        onclick: e => play(src, e.currentTarget, text) },
-        icon("play", "i-play"), icon("pause", "i-pause"), tb("o3.au." + kind),
+        onclick: o.onclick || (e => play(src, e.currentTarget, text)) },
+        icon("play", "i-play"), icon("pause", "i-pause"), tb(labelKey),
         isTts ? el("span", { class: "au-mark" }, tb("o3.au.tts")) : null,
         el("span", { class: "bar", "aria-hidden": "true" }));
-      if (isTts) b.hidden = !ttsVoice();
+      if (isTts && !(o.cls || "").includes("lfplay")) b.hidden = !ttsVoice();
       return b;
     }
     audio.addEventListener("timeupdate", () => { if (cur && audio.duration) cur.style.setProperty("--p", (audio.currentTime / audio.duration * 100).toFixed(1) + "%"); });
     audio.addEventListener("ended", () => stop());
     audio.addEventListener("error", () => { if (audio.getAttribute("src")) stop(); });
     // without a Danish voice the browser-voice button and its row stay hidden; the voices may arrive later
-    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => document.querySelectorAll(".au.tts").forEach(b => { b.hidden = !ttsVoice(); if (b.parentNode) b.parentNode.hidden = b.hidden; });
-    return { btn, play, stop, unlock };
+    // (the Lyt først button, .lfplay, is left alone: its block decides when it shows)
+    if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => document.querySelectorAll(".au.tts:not(.lfplay)").forEach(b => { b.hidden = !ttsVoice(); if (b.parentNode) b.parentNode.hidden = b.hidden; });
+    return { btn, play, stop, unlock, voice: ttsVoice };
   })();
   const clipsOf = id => (D.audio || {})[id] || {};
   const auRow = b => b ? el("div", { class: "au-row", hidden: b.hidden }, b) : null;
+
+  // ── Lyt først (PD3-1): the question (or follow-up) plays first with its text hidden; he picks what was asked from three
+  //    questions of the topic and gets right / wrong with the key words, and only then sees the text. One setting
+  //    (localStorage pd3-oral:lytforst:v1, missing = on) for Lær and Fri samtale. ──
+  const LF_KEY = "pd3-oral:lytforst:v1";
+  const lfOn = () => { try { return localStorage.getItem(LF_KEY) !== "0"; } catch (e) { return true; } };
+  const setLfOn = on => { try { localStorage.setItem(LF_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ } };
+  const LF = new Map();   // Lær, this page load only: data-key → { n: plays, pick: the chosen data-key, order: the shuffled data-keys }
+  const lfVoices = () => { try { return window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { return []; } };
+  // "yes": a recording or a Danish voice now · "no": no way to say it · "wait": no recording and the voice list is still empty
+  function lfHear(clip) {
+    if (clip) return "yes";
+    if (!window.speechSynthesis) return "no";
+    if (AU.voice()) return "yes";
+    return lfVoices().length ? "no" : "wait";
+  }
+  const lfNote = () => tb("lf.none", [], [], "p", "hint lfnote");
+  // the switch row (Lær step 1, Fri samtale start screen); onChange runs after the setting is saved
+  function lfBar(onChange) {
+    const cb = el("input", { type: "checkbox", class: "lfcb" });
+    cb.checked = lfOn();
+    cb.addEventListener("change", () => { setLfOn(cb.checked); if (onChange) onChange(cb); });
+    return el("div", { class: "lfbar" }, el("label", { class: "samsw" }, cb, tb("lf.switch", [], [], "span", "lab")), tb("lf.switch.p", [], [], "p", "hint"));
+  }
+  // The three choices, the right one first (callers shuffle). Main question: the topic's main questions. Follow-up i of question
+  // qid: the topic's follow-ups, topped up with its other main questions when there are fewer than two.
+  function lfChoices(qid, fu) {
+    const ids = topicIds(keyOf(qid)).filter(x => qById[x]);
+    const main = id => ({ key: id, da: qById[id].question, en: (qById[id].en || {}).question || "" });
+    const sub = (id, i) => ({ key: `${id}#fu${i}`, da: qById[id].followups[i], en: dIdx((qById[id].en || {}).followups, i) || "" });
+    if (fu === null || fu === undefined) return [main(qid), ...ids.filter(x => x !== qid).map(main)].slice(0, 3);
+    const right = sub(qid, fu);
+    const others = ids.flatMap(id => (qById[id].followups || []).map((_, i) => sub(id, i))).filter(c => c.key !== right.key).slice(0, 2);
+    if (others.length < 2) others.push(...ids.filter(x => x !== qid).map(main).slice(0, 2 - others.length));
+    return [right, ...others];
+  }
+  // words that tell the right question from the other two when you only hear it. Billeder words that occur in the question and in no
+  // other choice; otherwise up to 4 words (5+ letters, no stop word) that no other choice has; else the 2 longest words of the question.
+  const LF_STOP = new Set(("hvorfor hvordan hvilke hvilken hvilket nogle nogen noget mange andre anden andet synes mener laver bruger kunne skulle ville "
+    + "bliver blevet deres dette disse sådan efter fordi selvom alligevel måske meget eller mellem sammen fleste mennesker betyder").split(" "));
+  const lfTokens = s => (s.match(/[A-Za-zÆØÅæøå]+/g) || []).map(w => w.toLowerCase());
+  function lfHas(text, phrase) {   // the phrase as whole words, any case (æøå are letters)
+    const low = text.toLowerCase(), needle = phrase.toLowerCase();
+    for (let at = low.indexOf(needle); at !== -1; at = low.indexOf(needle, at + 1)) {
+      const e = at + needle.length;
+      if (!(at > 0 && BLETTER.test(text[at - 1])) && !(e < text.length && BLETTER.test(text[e]))) return true;
+    }
+    return false;
+  }
+  function lfKeywords(c, others) {
+    const otherText = others.map(o => o.da), bw = !c.key.includes("#") && BIL && BIL.words && BIL.words[c.key];
+    if (bw && bw.length) {
+      const marked = new Set(bilHighlight(c.da, bw.map(w => w.da)).filter(n => n.nodeType === 1).map(n => n.textContent.toLowerCase()));
+      const own = bw.map(w => w.da).filter(w => w && marked.has(w.toLowerCase()) && !otherText.some(t => lfHas(t, w)));
+      if (own.length) return [...new Set(own)].slice(0, 4);
+    }
+    const mine = lfTokens(c.da), theirs = new Set(otherText.flatMap(lfTokens)), ok = w => w.length >= 5 && !LF_STOP.has(w);
+    const own = [...new Set(mine.filter(w => ok(w) && !theirs.has(w)))].slice(0, 4);
+    return own.length ? own : [...new Set(mine.filter(ok))].sort((a, b) => b.length - a.length).slice(0, 2);
+  }
+  // The block: play button + count, then (after the first play) the three choices, then the verdict.
+  // o = { key, kind: "q" | "fu", clip, text, choices (right first), onReveal(words), onFallback(), focusVerdict, map }
+  // Returns { el, btn, play, words, picked, pending } or null when there is no way to play it (the caller shows the text at once).
+  // onFallback() is the way to "no sound" after render: the block is removed, the caller shows what onReveal would show (no marks) and the note.
+  function lfBlock(o) {
+    const map = o.map || LF, choices = o.choices, right = choices[0];
+    let st = map.get(o.key);
+    if (!st) { st = { n: 0, pick: null, order: shuffle(choices.map(c => c.key)) }; map.set(o.key, st); }
+    if (!st.pick && (choices.length < 2 || lfHear(o.clip) === "no")) return null;
+    const byKey = new Map(choices.map(c => [c.key, c])), kwOf = c => lfKeywords(c, choices.filter(x => x !== c)), words = kwOf(right);
+    let dead = false, timer = null, ask = null;
+    const btn = AU.btn(o.kind, o.clip || null, o.text, { label: "lf.play." + o.kind, cls: "lfplay", onclick: () => play() });
+    const count = el("p", { class: "lfcount", "aria-live": "polite" });
+    const first = tb("lf.first", [], [], "p", "hint lffirst");
+    const verdict = el("div", { class: "lfverdict lfh", tabindex: "-1", "aria-live": "polite", hidden: true });
+    const root = el("div", { class: "lf", "data-key": o.key }, el("div", { class: "lfctl" }, btn, count), first, verdict);
+    const relabel = () => {
+      const l = I18N["lf.again"];
+      btn.querySelector(":scope > .bi").replaceWith(tb("lf.again"));
+      btn.setAttribute("aria-label", l[0] + " · " + l[1] + (btn.classList.contains("tts") ? " (" + I18N["o3.au.tts"][1] + ")" : ""));
+    };
+    const paintCount = () => count.replaceChildren(tb(st.n === 1 ? "lf.count1" : "lf.countn", [st.n]));
+    function showChoices() {
+      first.remove();
+      ask = el("div", { class: "lfask" }, tb("lf.ask", [], [], "p", "lflab"),
+        el("div", { class: "lfopts", role: "group", "aria-label": t("lf.ask") }, st.order.filter(k => byKey.has(k)).map(k =>
+          el("button", { type: "button", class: "lfopt", "data-key": k, "aria-pressed": "false", onclick: () => pick(k) },
+            bi(byKey.get(k).da, byKey.get(k).en || null), el("span", { class: "lfmark", "aria-hidden": "true" })))));
+      verdict.before(ask);
+    }
+    function paintPick() {
+      ask.querySelectorAll(".lfopt").forEach(b => {
+        const k = b.dataset.key, good = k === right.key, mine = k === st.pick;
+        b.disabled = true; b.setAttribute("aria-pressed", String(mine));
+        if (good || mine) { b.classList.add(good ? "ok" : "no"); b.querySelector(".lfmark").replaceChildren(icon(good ? "check" : "x")); }
+      });
+      const wd = words.join(" · "), ok = st.pick === right.key, pd = ok ? "" : kwOf(byKey.get(st.pick)).join(" · ");
+      verdict.replaceChildren(tb(ok ? "lf.right" : "lf.wrong", [], [], "p", "lfres"),
+        wd ? tb("lf.why", [wd], [wd], "p", "lfwhy") : null, pd ? tb("lf.why.pick", [pd], [pd], "p", "lfwhy lfpick") : null);
+      verdict.hidden = false;
+    }
+    function pick(k) {
+      if (dead || st.pick || !byKey.has(k)) return;
+      st.pick = k; paintPick();
+      o.onReveal(words);
+      if (o.focusVerdict) verdict.focus();
+    }
+    function fallback() {
+      if (dead) return;
+      dead = true; clearTimeout(timer); root.remove(); o.onFallback();
+    }
+    function play() {
+      if (dead) return;
+      if (!o.clip && !AU.voice()) { fallback(); return; }   // no recording and no Danish voice: show the text instead
+      AU.stop(); AU.play(o.clip || null, btn, o.text);       // always from the start
+      st.n++; paintCount(); relabel();
+      if (!ask) showChoices();
+    }
+    if (st.n) { paintCount(); relabel(); showChoices(); }
+    if (st.pick) paintPick();
+    else if (!o.clip && lfHear(o.clip) === "wait") {
+      // Chrome loads its voices late: wait for them (a 'voiceschanged' listener, never onvoiceschanged, which AU owns) for 2 s
+      const late = () => { if (!dead && root.isConnected && !AU.voice() && lfVoices().length) fallback(); };
+      try { speechSynthesis.addEventListener("voiceschanged", late, { once: true }); } catch (e) { /* ignore */ }
+      timer = setTimeout(() => { if (!dead && root.isConnected && !st.pick && !AU.voice()) fallback(); }, 2000);
+    }
+    return { el: root, btn, play, words, get picked() { return !!st.pick; }, get pending() { return !dead && !st.pick; } };
+  }
 
   // ── one question in four steps ──
   function viewQuestion(id, stage, scroll) {
@@ -1490,6 +1690,31 @@ a.bitem:hover { border-color: var(--rule-strong); }
     else if (nextKey) primary = [t("or.nexttopic"), () => { location.hash = `#q/${nextKey}-1A`; }];
     else primary = [t("o3.crumb"), () => { location.hash = "#laer"; }];
     const fr = a ? FR(a.frame) : {};
+    // ── step 1: today's card, or Lyt først (hear the question, pick what was asked, then see the text) ──
+    const clip1 = clipsOf(id).q, text1 = [q.intro, q.question].filter(Boolean).join(" ");
+    const typecard = a ? el("div", { class: "typecard" },
+      tb("o3.qtype", [fr.title || frameDa(a.frame)], [fr.title_en || frameEn(a.frame)], "p", "t"),
+      tb("o3.order", [], [], "p"), order(a.frame)) : null;
+    const say = el("p", { class: "say" }, icon("mic"), tb("o3.say"));
+    const goBtn = el("button", { type: "button", class: "go", onclick: primary[1] }, primary[0], icon("right"));
+    let qt = qText(q), blk = null, h1 = "o3.s1", note = null;
+    const lfBarEl = lfBar(cb => { AU.stop(); viewQuestion(id, stage, false); const n = document.querySelector(".lfcb"); if (n) n.focus({ preventScroll: true }); });
+    const card1 = el("div", { class: "card" }, lfBarEl);
+    const hideLf = x => { if (x) { x.hidden = true; x.classList.add("lfh"); } };
+    if (lfOn() && (stage === 1 || (LF.get(id) || {}).pick)) {
+      blk = lfBlock({ key: id, kind: "q", clip: clip1, text: text1, choices: lfChoices(id, null), focusVerdict: true,
+        onReveal: words => { const nt = qText(q, "h2", words); qt.replaceWith(nt); qt = nt; [typecard, say, goBtn].forEach(x => { if (x) x.hidden = false; }); },
+        onFallback: () => {
+          [qt, typecard, say, goBtn].forEach(x => { if (x) x.hidden = false; });
+          qt.after(lfNote());
+          card1.closest(".step").querySelector(".sh").replaceChildren(tb("o3.s1", [], [], "h3"));
+        } });
+      if (blk) {
+        h1 = "lf.s1";
+        if (blk.picked) qt = qText(q, "h2", blk.words); else [qt, typecard, say, goBtn].forEach(hideLf);
+      } else if (lfHear(clip1) === "no") note = lfNote();
+    }
+    card1.append(...[blk ? blk.el : null, qt, note, blk ? null : auRow(AU.btn("q", clip1, text1)), typecard, say].filter(Boolean));
     app.replaceChildren(el("div", { class: "flow" },
       el("aside", { class: "side" }, picture(key)),
       el("div", { class: "main" },
@@ -1502,19 +1727,14 @@ a.bitem:hover { border-color: var(--rule-strong); }
               el("a", { href: `#q/${x}`, "aria-current": String(x === id) }, statusDot(qStatus(x)), t("o3.qpill", i + 1))))),
           srcLabel(q)),
         el("ol", { class: "steps" },
-          step(1, "o3.s1", el("div", { class: "card" }, qText(q),
-            auRow(AU.btn("q", clipsOf(id).q, [q.intro, q.question].filter(Boolean).join(" "))),
-            a ? el("div", { class: "typecard" },
-              tb("o3.qtype", [fr.title || frameDa(a.frame)], [fr.title_en || frameEn(a.frame)], "p", "t"),
-              tb("o3.order", [], [], "p"), order(a.frame)) : null,
-            el("p", { class: "say" }, icon("mic"), tb("o3.say")))),
+          step(1, h1, card1),
           step(2, "o3.s2", a ? modelCard(q) : soon()),
           step(3, "o3.s3", a ? el("div", { class: "more" },
             card("o3.kw.h", keywords(q)), card("or.tips", qTips(q)),
-            a.followup ? card("o3.fu.h", followup(q)) : null,
+            a.followup ? card("o3.fu.h", followup(q, stage)) : null,
             a.notes || a.notes_raw ? card("or.notes", notes(q)) : null) : soon()),
           step(4, "o3.s4", rating(id))),
-        el("div", { class: "actionbar" }, el("button", { type: "button", class: "go", onclick: primary[1] }, primary[0], icon("right"))))));
+        el("div", { class: "actionbar" }, goBtn))));
     if (scroll && stage > 1) requestAnimationFrame(() => { const s = document.getElementById("s" + stage); if (s) s.scrollIntoView({ block: "start", behavior: smooth() }); });
   }
 
@@ -1937,18 +2157,29 @@ a.bitem:hover { border-color: var(--rule-strong); }
   function samStep(step, n, done) {
     const q = qById[step.id], p = samPrompt(step), slot = step.id.split("-").pop(), e = q.en || {};
     const kind = step.fu === null ? tb("sam.q", [], [], "span") : tb("sam.fu", [], [], "span");
-    const btn = AU.btn(p.kind, p.clip, p.text);
-    const prompt = step.fu === null ? qText(q, "p")
-      : el("p", { class: "fuq" }, el("span", { class: "da", lang: "da" }, p.text), en(dIdx(e.followups, step.fu)));
+    const line = words => step.fu === null ? qText(q, "p", words)
+      : fuqLine(p.text, dIdx(e.followups, step.fu), words);
+    let prompt = line(null), act = null, blk = null;
+    const goBtn = el("button", { type: "button", class: "go samgo", onclick: () => samAdvance() });
+    // Lyt først: the question plays first; the prompt and the step button wait for the pick (Fri samtale keeps its own state in SAM.lf)
+    if (!done && SAM.lfOn) {
+      blk = lfBlock({ key: step.fu === null ? step.id : `${step.id}#fu${step.fu}`, kind: p.kind, clip: p.clip, text: p.text,
+        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false,
+        onReveal: words => { const np = line(words); prompt.replaceWith(np); prompt = np; act.hidden = false; goBtn.focus({ preventScroll: true }); },
+        onFallback: () => { prompt.hidden = false; act.hidden = false; prompt.after(lfNote()); goBtn.focus({ preventScroll: true }); } });
+    }
+    const btn = blk ? blk.btn : AU.btn(p.kind, p.clip, p.text);
     const rev = samReveal(step);   // known now, shown only once the step is done
     const primary = done ? null : (rev ? "sam.reveal" : n === SAM.seq.length - 1 ? "sam.finish" : "sam.next");
+    if (!done) act = el("div", { class: "samact" }, goBtn);
+    if (blk && blk.picked) prompt = line(blk.words);
+    else if (blk) { prompt.hidden = true; prompt.classList.add("lfh"); act.hidden = true; act.classList.add("lfh"); }
     const sec = el("section", { class: done ? "sam-step done" : "sam-step now", "data-n": String(n), tabindex: done ? null : "-1" },
       el("div", { class: "sh" }, el("h3", null, el("span", { class: "da", lang: "da" }, slot + " · " + kind.querySelector(".da").textContent)),
         done ? el("span", { class: "hint" }, mmss(SAM.times[n] || 0)) : el("span", { class: "hint sam-clock" }, mmss(0))),
-      prompt, auRow(btn), done ? rev : null);
-    if (!done) sec.append(el("div", { class: "samact" }, el("button", { type: "button", class: "go samgo", onclick: () => samAdvance() },
-      tb(primary), icon("right"))));
-    return { el: sec, btn, p };
+      blk ? blk.el : null, prompt, blk ? null : auRow(btn), !done && !blk && SAM.lfOn && lfHear(p.clip) === "no" ? lfNote() : null, done ? rev : null);
+    if (!done) { goBtn.append(tb(primary), icon("right")); sec.append(act); }
+    return { el: sec, btn, p, lf: blk };
   }
   function samEnd(key) {
     return el("section", { class: "sam-end", tabindex: "-1" }, tb("sam.end.h", [], [], "h2"), tb("sam.end.p", [], [], "p", "hint"),
@@ -1982,23 +2213,28 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const target = app.querySelector(".sam-step.now, .sam-end");
     if (target) target.scrollIntoView({ block: "start", behavior: smooth() });
     // focus the step's own button (not the replay button before it), so Space advances once
-    if (focus && target) { const b = target.querySelector(".samgo") || target.querySelector("button, a"); (b || target).focus({ preventScroll: true }); }
+    // (Lyt først: while the question still waits for its pick, focus the step itself: the button is hidden and the play button must not be the target)
+    if (focus && target) {
+      if (cur && cur.lf && cur.lf.pending) target.focus({ preventScroll: true });
+      else { const b = target.querySelector(".samgo") || target.querySelector("button, a"); (b || target).focus({ preventScroll: true }); }
+    }
   }
   // the one click: reveal the current step, append the next one, and play it (synchronously, inside the click)
   function samAdvance() {
     const S = SAM; if (!S || S.i >= S.seq.length) return;
+    if (S.cur && S.cur.lf && S.cur.lf.pending) return;   // Lyt først: no step until the question is picked
     S.times[S.i] = Date.now() - S.t0;
     AU.stop();
     S.i++; S.t0 = Date.now();
     samPaint(true);
-    if (S.cur && S.read && S.cur.btn) AU.play(S.cur.p.clip, S.cur.btn, S.cur.p.text);
+    if (S.cur && S.read && S.cur.btn) { if (S.cur.lf) S.cur.lf.play(); else AU.play(S.cur.p.clip, S.cur.btn, S.cur.p.text); }
   }
   function samReplay() { if (SAM && SAM.cur && SAM.cur.btn) { AU.stop(); SAM.cur.btn.click(); } }
   function samStart(key) {
     AU.unlock();   // iOS: priming the voices must happen inside the tap
-    SAM = { key, seq: samSeq(key), i: 0, t0: Date.now(), times: [], cur: null, read: samRead() };
+    SAM = { key, seq: samSeq(key), i: 0, t0: Date.now(), times: [], cur: null, read: samRead(), lfOn: lfOn(), lf: new Map() };
     samPaint(true);
-    if (SAM.cur && SAM.read && SAM.cur.btn) AU.play(SAM.cur.p.clip, SAM.cur.btn, SAM.cur.p.text);
+    if (SAM.cur && SAM.read && SAM.cur.btn) { if (SAM.cur.lf) SAM.cur.lf.play(); else AU.play(SAM.cur.p.clip, SAM.cur.btn, SAM.cur.p.text); }
   }
   // the start screen: the picture, the title, the switch and Start
   function viewSamtale(key) {
@@ -2015,6 +2251,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
         el("div", { class: "sam-start" },
           el("label", { class: "samsw" }, cb, tb("sam.read", [], [], "span", "lab")),
           tb("sam.read.p", [], [], "p", "hint"),
+          lfBar(),
           el("button", { type: "button", class: "go samstart", onclick: () => samStart(key) }, tb("sam.start"), icon("right"))))));
   }
   // route #samtale/<key>; "blandet" picks a random topic and replaces the hash (which runs route() again)
