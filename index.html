@@ -3,35 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PD3 Reading Vocabulary</title>
+<title>I dag · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Overview of the PD3 reading vocabulary built from the Nov 2022 – May 2024 exams.">
+<meta name="description" content="I dag: days to the PD3 retake and four doors (Mundtlig, Skriv, Læs, Ord) with the date each was last practised.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="assets/common.abcfe381a8.css">
 <style>
 .top { padding-top: 44px; }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.go { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 34px 0 8px; }
+.go { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 0; }
 @media (min-width: 640px) { .go { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .go { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1000px) { .go { grid-template-columns: repeat(3, 1fr); } }
 .go a { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
 .go a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
-.go .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 8px; }
-.go .ic svg { width: 22px; height: 22px; }
-.go .ic.o { background: var(--accent-soft); color: var(--accent); }
-.go .ic.b { background: var(--blue-soft); color: var(--blue); }
-.go .ic.v { background: var(--violet-soft); color: var(--violet); }
-.go .ic.g { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
+.ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 8px; flex: none; }
+.ic svg { width: 22px; height: 22px; }
+.ic.o { background: var(--accent-soft); color: var(--accent); }
+.ic.b { background: var(--blue-soft); color: var(--blue); }
+.ic.v { background: var(--violet-soft); color: var(--violet); }
+.ic.g { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
 .go h2 { font-size: 1.1rem; }
 .go p { margin: 0; color: var(--soft); font-size: .93rem; }
 .go .more { margin-top: auto; padding-top: 8px; color: var(--accent-text); font-weight: 600; font-size: .9rem; }
 .section { margin-top: 40px; }
+.section > p.soft { margin: -6px 0 14px; max-width: 62ch; }
 .section > h2 { font-size: 1.35rem; margin-bottom: 14px; }
 .band { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 32px; padding: 24px; }
+/* I dag: countdown band, doors */
+.bi { display: inline; }
+.bi > .da { display: block; }
+.door .en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
+#cd { margin-top: 22px; }
+.cdtiles { display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.cdtile .lbl { font-size: .82rem; font-weight: 600; opacity: .85; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; }
+.cdtile .cdv { display: block; font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.cdtile .cdd { display: block; font-size: .85rem; opacity: .85; min-height: 1.3em; }
+.cdbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+#cdEdit { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
+#cdEdit:hover { border-color: currentColor; }
+#cdForm { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--sheet); color: var(--ink); display: grid; gap: 12px; }
+#cdForm[hidden] { display: none; }
+#cdForm .fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+#cdForm input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: inherit; }
+#cdForm input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+#cdForm .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+#cdForm p { margin: 0; }
+#doors { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 18px; }
+@media (min-width: 640px) { #doors { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { #doors { grid-template-columns: repeat(4, 1fr); } }
+.door { display: flex; flex-direction: column; gap: 8px; padding: 20px; min-width: 0; border: 2px solid var(--rule); }
+.door.today { border-color: var(--accent); }
+.door .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.door h2 { font-size: 1.2rem; }
+.door p { margin: 0; }
+.door .mark { background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .8rem; }
+.door .todo { font-weight: 500; }
+.door .seen { color: var(--soft); font-size: .88rem; font-weight: 600; }
+.door .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.door .acts .btn { min-height: 44px; }
+.door .extra { margin-top: 4px; }
+.door .extra .en { font-size: .84em; }
+.door .soft { color: var(--soft); }
 .prog { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .prog .m .lbl { font-size: .82rem; font-weight: 600; opacity: .85; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; }
 .prog .m b { display: block; font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
@@ -52,7 +87,7 @@
   <div class="wrap topbar-in">
     <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
     <nav class="nav" aria-label="Pages">
-      <a href="index.html" aria-current="page" data-i18n="nav.overview">Overblik</a>
+      <a href="index.html" aria-current="page" data-i18n="nav.overview">I dag</a>
       <a href="study-sheet.html" data-i18n="nav.study">Studieark</a>
       <a href="flashcards.html#learn" data-i18n="nav.flash">Flashcards</a>
       <a href="flashcards.html#test" data-i18n="nav.test">Test</a>
@@ -63,29 +98,41 @@
   </div>
 </header>
 <div class="wrap top">
-  <span class="chip"><b data-i18n="idx.chip.b">Nyt</b><span data-i18n="idx.chip">Tier 1 · forbinderord er klar</span></span>
-  <h1><span class="light" data-i18n="idx.h1a">Lær ordene fra</span><span data-i18n="idx.h1b">PD3 læseforståelse</span></h1>
-  <p id="intro"></p>
-  <div class="hero-cta">
-    <a class="btn solid" href="flashcards.html#learn" data-i18n="idx.cta1">Start flashcards</a>
-    <a class="btn" href="flashcards.html#test" data-i18n="idx.cta2">Tag en test</a>
-  </div>
+  <h1 data-i18n="idx.h1">I dag</h1>
+  <p data-i18n="idx.lead">Fire døre. Den, du har øvet længst siden, er markeret «I dag».</p>
 </div>
 <main class="wrap">
+  <section class="band" id="cd" aria-labelledby="cdh">
+    <h2 class="sr-only" id="cdh" data-i18n="idx.cd.h">Dage til prøven</h2>
+    <div class="cdtiles">
+      <div class="cdtile" data-cd="written"><div class="lbl"></div><b class="cdv"></b><span class="cdd"></span></div>
+      <div class="cdtile" data-cd="oral"><div class="lbl"></div><b class="cdv"></b><span class="cdd"></span></div>
+    </div>
+    <div class="cdbar"><button type="button" class="btn" id="cdEdit" aria-expanded="false" aria-controls="cdForm" data-i18n="idx.cd.edit">Ret datoer</button></div>
+    <form id="cdForm" hidden>
+      <div class="fields">
+        <label class="field"><span data-i18n="idx.cd.written">Skriftlig prøve</span><input type="date" id="cdWritten"></label>
+        <label class="field"><span data-i18n="idx.cd.oral">Mundtlig prøve</span><input type="date" id="cdOral"></label>
+      </div>
+      <div class="btns"><button type="submit" class="btn solid" id="cdSave" data-i18n="idx.cd.save">Gem</button><button type="button" class="btn quiet" id="cdCancel" data-i18n="idx.cd.cancel">Annullér</button></div>
+      <p class="soft small" data-i18n="idx.cd.hint">Gemmes kun i denne browser. Tøm et felt for at fjerne datoen.</p>
+    </form>
+  </section>
+  <div id="doors"></div>
+  <div class="section" id="more"><h2 data-i18n="idx.more">Flere sider</h2>
   <div class="go">
     <a class="sheet" href="study-sheet.html"><span class="ic o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h2 data-i18n="nav.study">Studieark</h2><p data-i18n="idx.study.p">Alle ord med betydninger, eksempler, faste forbindelser og ordstilling. Søg, filtrér og print.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
     <a class="sheet" href="flashcards.html#learn"><span class="ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></span><h2 data-i18n="nav.flash">Flashcards</h2><p data-i18n="idx.flash.p">Gentagelse med mellemrum. Starter med forbinderordene i Tier 1.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
     <a class="sheet" href="flashcards.html#test"><span class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><h2 data-i18n="idx.test.h">Test · 10 spørgsmål</h2><p data-i18n="idx.test.p">Opgavetyper som til prøven – også de rigtige huller fra Læseforståelse 3.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
-    <a class="sheet" href="assisted-learning.html"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg></span><h2 data-i18n="nav.assisted">Guidet læring</h2><p data-i18n="idx.al.p">Lær forbinderordene trin for trin: forklaring, ordstilling og eksempler fra prøverne – så test og gentagelse.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
-    <a class="sheet" href="mundtlig.html"><span class="ic o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h2 data-i18n="nav.oral">Mundtlig</h2><p data-i18n="idx.oral.p">Alle eksamensspørgsmål 2018–2024 med billedark, modelsvar og en test med feedback.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
   </div>
-  <div class="section"><h2 data-i18n="idx.progress">Dit fremskridt</h2><div class="band"><div class="prog" id="progress"></div></div></div>
+  </div>
+<div class="section"><h2 data-i18n="idx.progress">Dit fremskridt</h2><p class="soft small" id="intro"></p><div class="band"><div class="prog" id="progress"></div></div></div>
   <div class="section"><h2 data-i18n="idx.groups">Grupper</h2><div id="groups"></div></div>
   <div class="section"><h2 data-i18n="idx.sources">Kilder</h2><p class="soft small" id="exams"></p></div>
 </main>
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="assets/common.33a13d988f.js"></script>
+<script src="assets/common.8b588f55ca.js"></script>
 <script>
 (() => {
   const { words, groups, el, gstyle, store, byId, displayLemma } = PD3;
@@ -115,6 +162,175 @@
         el("span", { class: "n" }, t("count.words", g.words.length)),
         el("span", { class: "ws", lang: "da" }, g.words.slice(0, 8).map(id => displayLemma(byId[id])).join(", "))))));
   }
+
+  // ── I dag: countdown, doors, "Sidst øvet" ─────────────────────────────────────────
+  // Everything stored by other pages is read defensively: old or broken shapes show as "aldrig", never as an error.
+  const IDAG_KEY = "pd3.idag.v1";
+  const obj = x => (x !== null && typeof x === "object" && !Array.isArray(x)) ? x : {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const at = (a, i) => Array.isArray(a) ? a[i] : undefined;
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const isIso = s => {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  };
+  const fmt = s => { const [y, m, d] = s.split("-").map(Number); return `${d}.${m}.${y}`; };
+  const utc = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  const dayDiff = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+  const newest = list => { let best = null; for (const s of list) if (isIso(s) && (best === null || s > best)) best = s; return best; };
+
+  function loadIdag() {
+    try {
+      const o = obj(store.get(IDAG_KEY, {}));
+      return { written: isIso(o.written) ? o.written : null, oral: isIso(o.oral) ? o.oral : null, skriv: arr(o.skriv).filter(isIso) };
+    } catch (e) { return { written: null, oral: null, skriv: [] }; }
+  }
+  function saveIdag(o) {
+    const merged = { ...obj(store.get(IDAG_KEY, {})), ...o };
+    if (Array.isArray(merged.skriv)) merged.skriv = merged.skriv.slice(-100);
+    store.set(IDAG_KEY, merged);
+  }
+
+  function seenOral() {
+    try {
+      const out = [];
+      for (const v of Object.values(obj(store.get("pd3.oral.v1", {})))) for (const r of arr(obj(v).ratings)) out.push(obj(r).d);
+      return newest(out);
+    } catch (e) { return null; }
+  }
+  function seenOrd() {
+    try {
+      const out = [];
+      for (const c of Object.values(obj(obj(store.get("pd3-assisted-learning:progress:v1", {})).cards))) for (const h of arr(obj(c).history)) out.push(at(h, 0));
+      return newest(out);
+    } catch (e) { return null; }
+  }
+  function seenLaes() {
+    try {
+      const out = [], l2 = obj(store.get("pd3-assisted-learning:l2b:v1", {})), mk = obj(store.get("pd3-assisted-learning:mock:v1", {}));
+      out.push(at(l2.last, 0));
+      for (const lvl of Object.values(obj(l2.scores))) for (const e of arr(lvl)) out.push(at(e, 0));
+      for (const e of Object.values(obj(l2.sets))) out.push(at(e, 2));
+      for (const e of arr(mk.scores)) out.push(at(e, 0));
+      for (const g of Object.values(obj(mk.mine))) for (const e of arr(g)) out.push(at(e, 0));
+      return newest(out);
+    } catch (e) { return null; }
+  }
+  function seenSkriv() { try { return newest(loadIdag().skriv); } catch (e) { return null; } }
+  const readSeen = () => ({ mundtlig: seenOral(), skriv: seenSkriv(), laes: seenLaes(), ord: seenOrd() });
+
+  /** the door practised longest ago; never counts as oldest; ties go to Mundtlig, Skriv, Læs, Ord */
+  function pickToday(seen) {
+    let best = null, bestVal = "";
+    for (const k of ["mundtlig", "skriv", "laes", "ord"]) {
+      const v = seen[k] || "";
+      if (best === null || v < bestVal) { best = k; bestVal = v; }
+    }
+    return best;
+  }
+
+  function renderCountdown() {
+    const d = loadIdag(), today = iso(new Date());
+    for (const k of ["written", "oral"]) {
+      const tile = $(`[data-cd="${k}"]`), date = d[k];
+      const days = date ? dayDiff(today, date) : null;
+      tile.dataset.days = days === null ? "" : String(days);
+      tile.querySelector(".lbl").textContent = t(k === "written" ? "idx.cd.written" : "idx.cd.oral");
+      tile.querySelector(".cdv").textContent = days === null ? t("idx.cd.none") : days > 1 ? t("idx.cd.days", days) : days === 1 ? t("idx.cd.day1") : days === 0 ? t("idx.cd.today") : t("idx.cd.past");
+      tile.querySelector(".cdd").textContent = date ? fmt(date) : "";
+    }
+  }
+
+  const bi = (da, en, tag = "span", cls = "") => el(tag, { class: ("bi " + cls).trim() },
+    el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
+  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const SVAR = "https://claude.ai/artifact/3apW5Lj8X4m1uoGqupfNCX", TB = "https://claude.ai/artifact/SXEFENpnAmgsepgXqPA3py";
+  const DOORS = [
+    { key: "mundtlig", cls: "o", icon: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+      title: ["Mundtlig", "Oral"], line: ["Lyt til dit næste spørgsmål, svar højt, og bedøm dig selv.", "Listen to your next question, answer aloud and rate yourself."],
+      acts: [{ href: "mundtlig.html", key: "idx.go.oral", solid: true }] },
+    { key: "skriv", cls: "b", icon: icon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+      title: ["Skriv", "Write"], line: ["5 minutter med Svar-træneren, så en 2B-kommentar i 2B-træneren.", "5 minutes in Svar-træner, then a 2B comment in 2B-træner."],
+      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar", solid: true }, { href: TB, text: "2B-træner ↗", open: "2b" }],
+      extra: ["Coachen: skriv en hel mail eller et essay, og få det rettet (/pd3-coach mail · essay).", "With the coach: write a full mail or essay and have it graded (/pd3-coach mail · essay)."], count: true },
+    { key: "laes", cls: "v", icon: icon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+      title: ["Læs", "Read"], line: ["Læsning 2B: sæt tekststykkerne ind, og tjek ordene før og efter hullet.", "Reading 2B: put the pieces back and check the words before and after each gap."],
+      acts: [{ href: "assisted-learning.html#l2b", text: "Læsning 2B", solid: true }],
+      extra: ["Coachen: en tidsbestemt Læsning 1 eller 2A (/pd3-coach l1 · l2a).", "With the coach: a timed Reading 1 or 2A (/pd3-coach l1 · l2a)."] },
+    { key: "ord", cls: "g", icon: icon('<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>'),
+      title: ["Ord", "Words"], line: ["5 minutter: gentag de ord, der skal gentages i dag.", "5 minutes: review the words that are due today."],
+      acts: [{ href: "assisted-learning.html", key: "idx.go.ord", solid: true }] },
+  ];
+
+  function buildDoors() {
+    const host = $("#doors");
+    host.replaceChildren(...DOORS.map(d => {
+      const ic = el("span", { class: "ic " + d.cls });
+      ic.innerHTML = d.icon;
+      const acts = el("div", { class: "acts" }, ...d.acts.map(a => el("a", {
+        class: "btn" + (a.solid ? " solid" : ""), href: a.href, "data-open": a.open,
+        target: a.open ? "_blank" : null, rel: a.open ? "noopener" : null }, a.key ? t(a.key) : a.text)));
+      return el("section", { class: "sheet door", "data-door": d.key, "aria-labelledby": "door-" + d.key },
+        ic, el("div", { class: "hd" }, el("h2", { id: "door-" + d.key, class: "bi" },
+          el("span", { class: "da", lang: "da" }, d.title[0]), el("span", { class: "en", lang: "en" }, d.title[1]))),
+        bi(d.line[0], d.line[1], "p", "todo"), el("p", { class: "seen", "data-date": "" }), acts,
+        d.extra ? bi(d.extra[0], d.extra[1], "p", "small extra") : null,
+        d.count ? el("p", { class: "soft small count" }, t("idx.skriv.count")) : null);
+    }));
+  }
+  /** fills "Sidst øvet" and the "I dag" mark in place, so a tapped link is never replaced while it is being opened */
+  function updateDoors() {
+    const seen = readSeen(), mark = pickToday(seen);
+    for (const sec of document.querySelectorAll("#doors .door")) {
+      const k = sec.dataset.door, v = seen[k], p = sec.querySelector(".seen");
+      p.dataset.date = v || "";
+      p.textContent = v ? t("idx.seen.on", fmt(v)) : t("idx.seen.never");
+      const isMark = k === mark, pill = sec.querySelector(".mark");
+      sec.classList.toggle("today", isMark);
+      if (isMark && !pill) {
+        const m = el("span", { class: "mark", title: t("idx.mark.t") }, t("idx.mark"));
+        sec.querySelector(".hd").append(m);
+      } else if (!isMark && pill) pill.remove();
+    }
+  }
+  function renderDoors() { if (!$("#doors").firstChild) buildDoors(); updateDoors(); }
+  function refresh() { renderCountdown(); renderDoors(); }
+
+  document.title = t("idx.doctitle");
+  refresh();
+  addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+  addEventListener("storage", refresh);
+
+  // opening a writing drill counts as practising Skriv (the site cannot see the drill itself)
+  const countOpen = e => {
+    if (e.type === "auxclick" && e.button !== 1) return;
+    const a = e.target.closest && e.target.closest("a[data-open]");
+    if (!a) return;
+    saveIdag({ skriv: [...loadIdag().skriv, iso(new Date())] });
+    updateDoors();
+  };
+  $("#doors").addEventListener("click", countOpen);
+  $("#doors").addEventListener("auxclick", countOpen);
+
+  // "Ret datoer"
+  const form = $("#cdForm"), editBtn = $("#cdEdit");
+  const closeForm = () => { form.hidden = true; editBtn.setAttribute("aria-expanded", "false"); editBtn.focus(); };
+  editBtn.addEventListener("click", () => {
+    if (!form.hidden) return closeForm();
+    const d = loadIdag();
+    $("#cdWritten").value = d.written || ""; $("#cdOral").value = d.oral || "";
+    form.hidden = false; editBtn.setAttribute("aria-expanded", "true"); $("#cdWritten").focus();
+  });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const w = $("#cdWritten").value, o = $("#cdOral").value;
+    saveIdag({ written: isIso(w) ? w : null, oral: isIso(o) ? o : null });
+    closeForm(); refresh();
+  });
+  $("#cdCancel").addEventListener("click", closeForm);
+  form.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); closeForm(); } });
 })();
 </script>
 </body>
