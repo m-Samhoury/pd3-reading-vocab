@@ -293,13 +293,13 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
 {
   await load();
   const links = await ev(`[...document.querySelectorAll("#doors a")].map(a => [a.closest(".door").dataset.door, a.getAttribute("href"), a.getAttribute("target"), a.getAttribute("rel")])`);
-  const want = [["mundtlig", "mundtlig.html"], ["skriv", "https://claude.ai/artifact/3apW5Lj8X4m1uoGqupfNCX"], ["skriv", "https://claude.ai/artifact/SXEFENpnAmgsepgXqPA3py"], ["laes", "assisted-learning.html#l2b"], ["ord", "assisted-learning.html"]];
-  check("T-9 five actions with the exact hrefs", JSON.stringify(links.map(l => [l[0], l[1]])) === JSON.stringify(want), links);
+  const want = [["mundtlig", "mundtlig.html"], ["mundtlig", "praesentation.html"], ["skriv", "https://claude.ai/artifact/3apW5Lj8X4m1uoGqupfNCX"], ["skriv", "https://claude.ai/artifact/SXEFENpnAmgsepgXqPA3py"], ["laes", "assisted-learning.html#l2b"], ["ord", "assisted-learning.html"]];
+  check("T-9 six actions with the exact hrefs", JSON.stringify(links.map(l => [l[0], l[1]])) === JSON.stringify(want), links);
   check("T-9 claude.ai links open in a new tab with noopener", links.filter(l => l[1].startsWith("https://")).every(l => l[2] === "_blank" && /noopener/.test(l[3] || "")) && links.filter(l => !l[1].startsWith("https://")).every(l => !l[2]), links);
-  check("T-9 target pages exist next to index.html", existsSync(path.join(siteRoot, "mundtlig.html")) && existsSync(path.join(siteRoot, "assisted-learning.html")));
+  check("T-9 target pages exist next to index.html", existsSync(path.join(siteRoot, "mundtlig.html")) && existsSync(path.join(siteRoot, "praesentation.html")) && existsSync(path.join(siteRoot, "assisted-learning.html")));
   const txt = await ev(`Object.fromEntries([...document.querySelectorAll("#doors .door")].map(s => [s.dataset.door, s.textContent]))`);
   check("T-9 coach lines on Skriv and Læs", /\/pd3-coach mail · essay/.test(txt.skriv) && /\/pd3-coach l1 · l2a/.test(txt.laes));
-  check("T-9 action texts", await ev(ACTS) === "Øv mundtlig|Svar-træner ↗|2B-træner ↗|Læsning 2B|Gentag i Guidet læring");
+  check("T-9 action texts", await ev(ACTS) === "Øv mundtlig|Delprøve 1: præsentation|Svar-træner ↗|2B-træner ↗|Læsning 2B|Gentag i Guidet læring");
 }
 
 // ── T-10 refresh without reload ──────────────────────────────────────────────────────
@@ -362,7 +362,7 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
   check("T-13 buttons, title, heading in English", en.edit === "Edit dates" && en.save === "Save" && en.cancel === "Cancel" && en.title === "Today · PD3" && en.h1 === "Today" && en.field === "Written exam" && /^Saved only in this browser/.test(en.hint), en);
   check("T-13 seen lines, mark and tiles in English", en.seen.join("|") === "Last practised: 1.12.2026|Last practised: never|Last practised: never|Last practised: never" && en.mark === "Today" && /^You practised here longest ago/.test(en.markTitle)
     && en.tiles.join("|") === "Written exam/Date not set|Oral exam/Date not set", en);
-  check("T-13 door buttons in English, names kept", en.acts === "Practise oral|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && /opens in a new tab/.test(en.newtab), en.acts);
+  check("T-13 door buttons in English, names kept", en.acts === "Practise oral|Part 1: presentation|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && /opens in a new tab/.test(en.newtab), en.acts);
   check("T-13 lang=da/en content lines unchanged", await content() === contentBefore);
   await lineCheck("T-13 after the switch", await doors());
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
@@ -387,7 +387,7 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
     count: document.querySelector("#doors .count").textContent, acts: ${ACTS},
     da: [...document.querySelectorAll("#doors .todo .da")].map(n => n.textContent).join("|"), en: [...document.querySelectorAll("#doors .todo .en")].map(n => n.textContent).join("|"), lang: document.documentElement.lang })`);
   check("T-14 interface strings in English", r.h1 === "Today" && /^Four areas\./.test(r.lead) && r.title === "Today · PD3" && r.tiles === "Written exam/Date not set|Oral exam/Date not set" && r.edit === "Edit dates"
-    && r.seen === Array(4).fill("Last practised: never").join("|") && r.mark === "Today" && r.more === "More pages" && r.count === "Counts when you open a drill from here." && r.acts === "Practise oral|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && r.lang === "en" && /^Four areas\./.test(r.lead), r);
+    && r.seen === Array(4).fill("Last practised: never").join("|") && r.mark === "Today" && r.more === "More pages" && r.count === "Counts when you open a drill from here." && r.acts === "Practise oral|Part 1: presentation|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && r.lang === "en" && /^Four areas\./.test(r.lead), r);
   check("T-14 door content stays Danish with a small English line", /^Lyt til dit næste spørgsmål/.test(r.da) && /^Listen to your next question/.test(r.en), [r.da.slice(0, 40), r.en.slice(0, 40)]);
   check("T-14 the English line is smaller than the Danish one", await ev(`parseFloat(getComputedStyle(document.querySelector(".todo .en")).fontSize) < parseFloat(getComputedStyle(document.querySelector(".todo .da")).fontSize)`) === true);
   check("T-14 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
