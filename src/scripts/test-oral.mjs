@@ -1175,8 +1175,10 @@ for (const [width, height, dark, lang] of VIEWS) {
   const Q1A = "2018s-A-1A", Q1B = "2018s-A-1B", Q2 = "2018s-A-2";
   const ALL3 = [Q1A, Q1B, Q2].sort().join(",");
   const play1 = async (sel = ".lfplay") => { await click(sel); await sleep(300); };
+  // play and wait for the first playback to END: the choices only come then (fixture tones last 2 s and 1.5 s)
+  const heard = async (sel = ".lfplay") => { await play1(sel); await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100); };
   // Lær step 1 at "L0" / "L1" (after one play) / "L2" (after a pick), with the switch on
-  const toL1 = async (hash = "#q/" + Q1A) => { await open(hash); await play1(); };
+  const toL1 = async (hash = "#q/" + Q1A) => { await open(hash); await heard(); };
   const stub = async src => (await send("Page.addScriptToEvaluateOnNewDocument", { source: src })).result.identifier;
   const unstub = id => send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
 
@@ -1191,11 +1193,26 @@ for (const [width, height, dark, lang] of VIEWS) {
     !(await vis("#s1 .qtext .en")) && !(await vis("#s1 .typecard")) && !(await vis("#s1 .say")) && (await text("#s1 .sh h3")).startsWith("Lyt til spørgsmålet"), await text("#s1 .sh h3"));
   check(`${tagL} · L1: the old "Hør spørgsmålet" button is not there (the Lyt først button replaces it)`, (await num("#s1 .au")) === 1 && (await num("#s1 .au.lfplay")) === 1);
 
-  // ── L2 · first play ──
+  // ── L2 · first play: the choices come when the playback ENDS, never while the voice still reads the question ──
   await play1();
   let p = await ev(player);
-  check(`${tagL} · L2: a tap plays the recording, the button reads "Hør igen", "Afspillet 1 gang", three choices`,
-    !p.paused && p.src === "oral/audio/tone-q.m4a" && /Hør igen/.test(await text(".lfplay")) && (await text(".lfcount")) === "Afspillet 1 gangPlayed once"
+  check(`${tagL} · L2: while the clip plays: count 1, no choices, text still hidden, the button keeps its play icon`,
+    !p.paused && (await text(".lfcount")) === "Afspillet 1 gangPlayed once" && (await num(".lfopt")) === 0 && (await num(".lfask")) === 0 && !(await vis("#s1 .qtext"))
+    && await ev(`getComputedStyle(document.querySelector(".lfplay .i-play")).display !== "none" && getComputedStyle(document.querySelector(".lfplay .i-pause")).display === "none"`) === true, { p });
+  await play1();
+  check(`${tagL} · L2: a restart during the first playback is not an end: count 2, still no choices`, (await text(".lfcount")) === "Afspillet 2 gangePlayed 2 times" && (await num(".lfopt")) === 0);
+  await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+  p = await ev(player);
+  check(`${tagL} · L2: after the playback ended the player is paused and the choices are there`, p.paused === true && (await num(".lfopt")) === 3, p);
+  await open("#q/" + Q1A);
+  await play1();
+  await ev(`(() => { const a = document.querySelector("body > audio"); a.dispatchEvent(new Event("error")); return 1; })()`); await sleep(150);
+  check(`${tagL} · L2: a playback that stops early (here: an audio error) also brings the choices`, (await num(".lfopt")) === 3);
+  await open("#q/" + Q1A);
+  await heard();
+  p = await ev(player);
+  check(`${tagL} · L2: a tap plays the recording (tone-q), after it the button reads "Hør igen", "Afspillet 1 gang", three choices`,
+    p.src === "oral/audio/tone-q.m4a" && /Hør igen/.test(await text(".lfplay")) && (await text(".lfcount")) === "Afspillet 1 gangPlayed once"
     && (await num(".lfopt")) === 3 && (await keys()) === ALL3, { p, label: await text(".lfplay"), count: await text(".lfcount"), keys: await keys() });
   check(`${tagL} · L2: each choice has a Danish line and a small English line`, await ev(`[...document.querySelectorAll(".lfopt")].every(b => b.querySelector(".da").textContent.length > 10 && b.querySelector(".en").textContent.length > 10)`) === true);
   check(`${tagL} · L2: the text stays hidden until a pick`, !(await vis("#s1 .qtext")) && !(await vis(".actionbar button.go")));
@@ -1210,9 +1227,9 @@ for (const [width, height, dark, lang] of VIEWS) {
   const h0 = await hashNow();
   await flip();
   check(`${tagL} · L4a: language button before the first play: hash, hidden text and the missing choices stay, button aria-label in English`,
-    (await hashNow()) === h0 && !(await vis("#s1 .qtext")) && (await num(".lfopt")) === 0 && /Play the question/.test(await aria(".lfplay")), { h: await hashNow(), a: await aria(".lfplay") });
+    (await hashNow()) === h0 && !(await vis("#s1 .qtext")) && (await num(".lfopt")) === 0 && (await aria(".lfplay")).startsWith("Play the question"), { h: await hashNow(), a: await aria(".lfplay") });
   await flip();
-  check(`${tagL} · L4a: and back to Danish`, /Afspil spørgsmålet/.test(await aria(".lfplay")) && (await hashNow()) === h0);
+  check(`${tagL} · L4a: and back to Danish`, (await aria(".lfplay")).startsWith("Afspil spørgsmålet") && (await hashNow()) === h0, await aria(".lfplay"));
   await toggleEn();
   check(`${tagL} · L4a: "Skjul engelsk" before the first play: nothing moves`, (await hashNow()) === h0 && !(await vis("#s1 .qtext")) && (await num(".lfopt")) === 0 && !(await vis(".lfplay .en")));
   await toggleEn();
@@ -1223,8 +1240,9 @@ for (const [width, height, dark, lang] of VIEWS) {
   const before = { h: await hashNow(), c: await text(".lfcount"), k: await keys(), q: await vis("#s1 .qtext") };
   await flip();
   check(`${tagL} · L4: language button at L1: hash, count, choices and the hidden text stay; aria-label in English`,
-    (await hashNow()) === before.h && (await text(".lfcount")) === before.c && (await keys()) === before.k && (await vis("#s1 .qtext")) === false && /Play the question|Listen again/.test(await aria(".lfplay")), { a: await aria(".lfplay") });
+    (await hashNow()) === before.h && (await text(".lfcount")) === before.c && (await keys()) === before.k && (await vis("#s1 .qtext")) === false && (await aria(".lfplay")).startsWith("Listen again"), { a: await aria(".lfplay") });
   await flip();
+  check(`${tagL} · L4: and back to Danish: the button label reads "Hør igen" first`, (await aria(".lfplay")).startsWith("Hør igen"), await aria(".lfplay"));
   await toggleEn();
   check(`${tagL} · L4: "Skjul engelsk" at L1: the English lines of the choices go, the state stays`,
     !(await vis(".lfopt .en")) && (await keys()) === before.k && (await text(".lfcount")).startsWith("Afspillet 1 gang") && (await hashNow()) === before.h);
@@ -1248,6 +1266,7 @@ for (const [width, height, dark, lang] of VIEWS) {
     wrong.why === "Lyt efter nøgleordene: bruger tid på · har travlt med" && /pension/.test(wrong.pick), wrong);
   check(`${tagL} · L5: after the pick the question text, its marked key words, the type card and "Vis modelsvar" appear`,
     (await vis("#s1 .qtext")) && wrong.marksInText >= 1 && (await vis("#s1 .typecard")) && (await vis("#s1 .say")) && /Vis modelsvar/.test(await text(".actionbar button.go")) && (await vis(".actionbar button.go")));
+  check(`${tagL} · L5: the unpicked, unmarked choice stays readable (opacity 0.75)`, await ev(`getComputedStyle(document.querySelector(".lfopt:disabled:not(.ok):not(.no)")).opacity`) === "0.75");
   check(`${tagL} · L5: the verdict has focus (Lær)`, await ev(`document.activeElement === document.querySelector(".lfverdict")`) === true);
   check(`${tagL} · L5: the play button is still there ("Hør igen")`, /Hør igen/.test(await text(".lfplay")));
 
@@ -1264,7 +1283,7 @@ for (const [width, height, dark, lang] of VIEWS) {
   // ── L7 · a right pick on 1B ──
   await toL1("#q/" + Q1B);
   await click(`.lfopt[data-key="${Q1B}"]`); await sleep(250);
-  check(`${tagL} · L7: right pick on 1B: "Rigtigt", key words name "pension"`, /^Rigtigt/.test(await text(".lfverdict")) && /pension/.test(await text(".lfwhy .da")) && (await num(".lfpick")) === 0, await text(".lfverdict"));
+  check(`${tagL} · L7: right pick on 1B: "Rigtigt", key words name "pension"`, /^Rigtigt/.test(await text(".lfverdict")) && /pension/.test(await text(".lfwhy .da")) && (await num(".lfpick")) === 0 && !/null/.test(await text(".lfverdict")), await text(".lfverdict"));
 
   // ── L8 · stage 2 on a fresh load ──
   await open("#q/" + Q1B + "/2");
@@ -1280,10 +1299,12 @@ for (const [width, height, dark, lang] of VIEWS) {
     !(await vis("#s3 .fuq")) && !(await vis("#s3 .fua")) && /Afspil opfølgningen/.test(await text("#s3 .lfplay") || ""), await text("#s3 .lfplay"));
   await play1("#s3 .lfplay");
   p = await ev(player);
-  check(`${tagL} · L9: the follow-up clip plays and the three follow-up choices appear`, !p.paused && p.src === "oral/audio/tone-fu.m4a" && (await keys()) === [Q1A, Q1B, Q2].map(x => x + "#fu0").sort().join(","), { p, keys: await keys() });
+  check(`${tagL} · L9: while the follow-up clip plays there are no choices yet`, !p.paused && p.src === "oral/audio/tone-fu.m4a" && (await num(".lfopt")) === 0 && !(await vis("#s3 .fuq")));
+  await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+  check(`${tagL} · L9: after it the three follow-up choices appear`, p.src === "oral/audio/tone-fu.m4a" && (await keys()) === [Q1A, Q1B, Q2].map(x => x + "#fu0").sort().join(","), { p, keys: await keys() });
   await click(`.lfopt[data-key="${Q1A}#fu0"]`); await sleep(250);
   check(`${tagL} · L9: right pick: the follow-up shows with a marked key word and its answer`,
-    (await vis("#s3 .fuq")) && (await num("#s3 .fuq mark.bkw")) >= 1 && (await vis("#s3 .fua")) && /^Rigtigt/.test(await text("#s3 .lfverdict")));
+    (await vis("#s3 .fuq")) && (await num("#s3 .fuq mark.bkw")) >= 1 && (await vis("#s3 .fua")) && /^Rigtigt/.test(await text("#s3 .lfverdict")) && !/null/.test(await text("#s3 .lfverdict")));
 
   // ── L10 · the switch in step 1 ──
   await open("#q/" + Q1A);
@@ -1356,11 +1377,15 @@ for (const [width, height, dark, lang] of VIEWS) {
   check(`${tagL} · L14: start screen has the Lyt først switch under "Læs spørgsmål højt" (on)`, await ev(`(() => { const l = document.querySelector(".lfcb"); return !!l && l.checked && l.className !== "samcb" && !!document.querySelector(".samcb"); })()`) === true);
   await click(".samstart"); await sleep(350);
   p = await ev(player);
-  check(`${tagL} · L14: Start: the question plays (counts 1), the prompt and the step button wait`,
-    !p.paused && p.src === "oral/audio/tone-q.m4a" && (await text(".sam-step.now .lfcount")) === "Afspillet 1 gangPlayed once" && !(await vis(".sam-step.now .qtext")) && !(await vis(".samgo")) && (await num(".lfopt")) === 3, { p });
+  check(`${tagL} · L14: Start with "Læs spørgsmål højt": the question plays (counts 1), no choices while it plays, the prompt and the step button wait`,
+    !p.paused && p.src === "oral/audio/tone-q.m4a" && (await text(".sam-step.now .lfcount")) === "Afspillet 1 gangPlayed once" && !(await vis(".sam-step.now .qtext")) && !(await vis(".samgo")) && (await num(".lfopt")) === 0, { p });
   check(`${tagL} · L14: while nothing is picked, focus is on the step itself, not on a button`, await ev(`document.activeElement === document.querySelector(".sam-step.now")`) === true);
   await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })); document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); 1`); await sleep(250);
   check(`${tagL} · L14: Space and Enter do nothing before the pick`, (await num(".sam-step")) === 1);
+  await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+  check(`${tagL} · L14: after the clip ended the three choices and the line "Vælg først, hvad der blev spurgt om." are there`, (await num(".lfopt")) === 3 && /^Vælg først, hvad der blev spurgt om\./.test(await text(".lfpickfirst") || ""));
+  await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })); 1`); await sleep(200);
+  check(`${tagL} · L14: Space still does nothing with the choices shown`, (await num(".sam-step")) === 1 && !(await vis(".samgo")));
   // L14b · language button after one play
   const f0 = { h: await hashNow(), c: await text(".sam-step.now .lfcount"), k: await keys() };
   await flip();
@@ -1369,11 +1394,15 @@ for (const [width, height, dark, lang] of VIEWS) {
   await flip();
   await click(`.lfopt[data-key="${Q1A}"]`); await sleep(250);
   check(`${tagL} · L14: the right pick shows the prompt with a marked key word and "Vis modelsvar", which has focus`,
-    (await vis(".sam-step.now .qtext")) && (await num(".sam-step.now .qtext mark.bkw")) >= 1 && /Vis modelsvar/.test(await text(".samgo")) && (await ev(`document.activeElement === document.querySelector(".samgo")`)) === true);
+    (await vis(".sam-step.now .qtext")) && (await num(".sam-step.now .qtext mark.bkw")) >= 1 && /Vis modelsvar/.test(await text(".samgo")) && (await ev(`document.activeElement === document.querySelector(".samgo")`)) === true
+    && !/null/.test(await text(".sam-step.now .lfverdict")) && (await num(".lfpickfirst")) === 0);
   await click(".samgo"); await sleep(350);
   p = await ev(player);
-  check(`${tagL} · L14: the next step is the follow-up: its text waits, its clip plays, count 1, three follow-up choices`,
-    !(await vis(".sam-step.now .fuq")) && p.src === "oral/audio/tone-fu.m4a" && !p.paused && (await text(".sam-step.now .lfcount")) === "Afspillet 1 gangPlayed once" && (await keys()) === [Q1A, Q1B, Q2].map(x => x + "#fu0").sort().join(",") && (await num(".sam-step.done .lf")) === 0, { p, keys: await keys() });
+  check(`${tagL} · L14: the next step is the follow-up: its text waits, its clip plays, count 1, no choices while it plays`,
+    !(await vis(".sam-step.now .fuq")) && p.src === "oral/audio/tone-fu.m4a" && !p.paused && (await text(".sam-step.now .lfcount")) === "Afspillet 1 gangPlayed once" && (await num(".lfopt")) === 0, { p });
+  await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+  check(`${tagL} · L14: after the follow-up clip ended: three follow-up choices`,
+    (await keys()) === [Q1A, Q1B, Q2].map(x => x + "#fu0").sort().join(",") && (await num(".sam-step.done .lf")) === 0, { p, keys: await keys() });
   await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(300);
   check(`${tagL} · L14: R replays and counts: "Afspillet 2 gange"`, (await text(".sam-step.now .lfcount")) === "Afspillet 2 gangePlayed 2 times" && !(await ev(player)).paused);
   await click(`.lfopt[data-key="${Q1B}#fu0"]`); await sleep(250);
@@ -1404,7 +1433,7 @@ for (const [width, height, dark, lang] of VIEWS) {
     await open("#q/" + Q1A);
     check(`${w}: L0 has the block, no horizontal scroll`, (await num(".lf")) === 1 && await noHScroll());
     await shotFull(nm + "-L0");
-    await play1();
+    await heard();
     const hs = await ev(`[...document.querySelectorAll(".lfopt")].map(b => Math.round(b.getBoundingClientRect().height))`);
     check(`${w}: L1 choices are at least 44 px tall, no horizontal scroll`, hs.length === 3 && hs.every(x => x >= 44) && await noHScroll(), hs);
     await shotFull(nm + "-L1");
@@ -1413,7 +1442,7 @@ for (const [width, height, dark, lang] of VIEWS) {
     await shotFull(nm + "-L2");
     await open("#q/" + Q1A + "/3");
     check(`${w}: follow-up block present before the pick`, (await num("#s3 .lf")) === 1 && await noHScroll());
-    await play1("#s3 .lfplay");
+    await heard("#s3 .lfplay");
     await click(`.lfopt[data-key="${Q1A}#fu0"]`); await sleep(250);
     check(`${w}: follow-up after the pick, no horizontal scroll`, (await vis("#s3 .fuq")) && await noHScroll());
     await shotFull(nm + "-fu");
@@ -1421,7 +1450,7 @@ for (const [width, height, dark, lang] of VIEWS) {
     await open("#samtale/2018s-A");
     await click(".samstart"); await sleep(250);
     check(`${w}: Fri samtale step before the pick`, (await num(".sam-step.now .lf")) === 1 && await noHScroll());
-    await play1();
+    await heard();
     await shotFull(nm + "-sam-before");
     await click(`.lfopt[data-key="${Q1A}"]`); await sleep(250);
     check(`${w}: Fri samtale step after the pick`, (await vis(".sam-step.now .qtext")) && (await vis(".samgo")) && await noHScroll());

@@ -525,6 +525,9 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .lfctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .lfplay { min-height: 48px; padding: 8px 20px 8px 16px; font-size: 1rem; }
 .lfplay .ic { width: 20px; height: 20px; }
+/* a tap on the Lyt først button restarts the clip, it never pauses: keep the play icon while it sounds */
+.au.lfplay.on .i-play { display: block; }
+.au.lfplay.on .i-pause { display: none; }
 .lfcount { margin: 0; font-size: .9rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .lfcount .en { font-size: .78rem; }
 .lffirst { margin: 0; }
@@ -538,7 +541,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .lfopt .lfmark { flex: none; width: 22px; min-height: 22px; display: grid; place-items: center; }
 .lfopt:hover:not(:disabled) { border-color: var(--ink); }
 .lfopt:disabled { cursor: default; color: var(--ink); }
-.lfopt:disabled:not(.ok):not(.no) { opacity: .6; }
+.lfopt:disabled:not(.ok):not(.no) { opacity: .75; }
 .lfopt.ok { background: var(--ok-bg); border-color: var(--ok); }
 .lfopt.ok .lfmark { color: var(--ok); }
 .lfopt.no { background: var(--bad-bg); border-color: var(--bad); }
@@ -1481,6 +1484,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     "lf.wrong": ["Ikke helt – det var et andet spørgsmål.", "Not quite – it was a different question."],
     "lf.why": ["Lyt efter nøgleordene: {0}", "Listen for the key words: {0}"],
     "lf.why.pick": ["Dit valg handler om: {0}", "Your pick is about: {0}"],
+    "lf.pickfirst": ["Vælg først, hvad der blev spurgt om.", "First pick what was asked."],
     "lf.none": ["Ingen lyd på denne enhed – læs spørgsmålet i stedet.", "No sound on this device – read the question instead."],
     "lf.next": ["Lyt først: du ser spørgsmålet, når du har hørt det.", "Listen first: you see the question once you have heard it."],
   });
@@ -1488,15 +1492,21 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const audio = document.createElement("audio");
     audio.preload = "none"; document.body.append(audio);
     let cur = null, tts = false, utt = null;   // the button that is playing or paused, whether it speaks with the browser voice, and the live utterance
+    const watch = new Map();   // button → callback for Lyt først: runs once when that button's playback ends or is stopped (every end goes through stop())
     const ttsVoice = () => { try { return window.speechSynthesis ? speechSynthesis.getVoices().find(v => /^da([-_]|$)/i.test(v.lang)) || null : null; } catch (e) { return null; } };
     const setOn = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
     function unlock() { try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) { /* no speech support */ } }
     function stop() {
+      const was = cur;
       audio.pause();
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no speech support */ }
       document.querySelectorAll(".au").forEach(b => { setOn(b, false); b.style.setProperty("--p", "0%"); });
       cur = null; tts = false; utt = null;
+      if (was && watch.has(was)) { const f = watch.get(was); watch.delete(was); f(); }
     }
+    // whenDone(b, f): f runs when b's playback ends or is stopped (at once when b is not playing); unwatch(b) drops it (a restart is not an end)
+    const whenDone = (b, f) => { if (cur === b) watch.set(b, f); else f(); };
+    const unwatch = b => { watch.delete(b); };
     function play(src, b, text) {
       unlock();   // we are inside a click: prime the voices before anything else
       if (b.classList.contains("on")) { if (tts) stop(); else { audio.pause(); setOn(b, false); } return; }   // pause keeps the place
@@ -1537,7 +1547,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     // without a Danish voice the browser-voice button and its row stay hidden; the voices may arrive later
     // (the Lyt først button, .lfplay, is left alone: its block decides when it shows)
     if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => document.querySelectorAll(".au.tts:not(.lfplay)").forEach(b => { b.hidden = !ttsVoice(); if (b.parentNode) b.parentNode.hidden = b.hidden; });
-    return { btn, play, stop, unlock, voice: ttsVoice };
+    return { btn, play, stop, unlock, voice: ttsVoice, whenDone, unwatch };
   })();
   const clipsOf = id => (D.audio || {})[id] || {};
   const auRow = b => b ? el("div", { class: "au-row", hidden: b.hidden }, b) : null;
@@ -1580,7 +1590,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
   // words that tell the right question from the other two when you only hear it. Billeder words that occur in the question and in no
   // other choice; otherwise up to 4 words (5+ letters, no stop word) that no other choice has; else the 2 longest words of the question.
   const LF_STOP = new Set(("hvorfor hvordan hvilke hvilken hvilket nogle nogen noget mange andre anden andet synes mener laver bruger kunne skulle ville "
-    + "bliver blevet deres dette disse sådan efter fordi selvom alligevel måske meget eller mellem sammen fleste mennesker betyder").split(" "));
+    + "bliver blevet deres dette disse sådan efter fordi selvom alligevel måske meget eller mellem sammen fleste mennesker betyder altså ca udover bestemt").split(" "));
   const lfTokens = s => (s.match(/[A-Za-zÆØÅæøå]+/g) || []).map(w => w.toLowerCase());
   function lfHas(text, phrase) {   // the phrase as whole words, any case (æøå are letters)
     const low = text.toLowerCase(), needle = phrase.toLowerCase();
@@ -1602,7 +1612,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     return own.length ? own : [...new Set(mine.filter(ok))].sort((a, b) => b.length - a.length).slice(0, 2);
   }
   // The block: play button + count, then (after the first play) the three choices, then the verdict.
-  // o = { key, kind: "q" | "fu", clip, text, choices (right first), onReveal(words), onFallback(), focusVerdict, map }
+  // o = { key, kind: "q" | "fu", clip, text, choices (right first), onReveal(words), onFallback(), focusVerdict, map, pickHint }
   // Returns { el, btn, play, words, picked, pending } or null when there is no way to play it (the caller shows the text at once).
   // onFallback() is the way to "no sound" after render: the block is removed, the caller shows what onReveal would show (no marks) and the note.
   function lfBlock(o) {
@@ -1625,7 +1635,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const paintCount = () => count.replaceChildren(tb(st.n === 1 ? "lf.count1" : "lf.countn", [st.n]));
     function showChoices() {
       first.remove();
-      ask = el("div", { class: "lfask" }, tb("lf.ask", [], [], "p", "lflab"),
+      ask = el("div", { class: "lfask" }, tb("lf.ask", [], [], "p", "lflab"), o.pickHint ? tb("lf.pickfirst", [], [], "p", "hint lfpickfirst") : null,
         el("div", { class: "lfopts", role: "group", "aria-label": t("lf.ask") }, st.order.filter(k => byKey.has(k)).map(k =>
           el("button", { type: "button", class: "lfopt", "data-key": k, "aria-pressed": "false", onclick: () => pick(k) },
             bi(byKey.get(k).da, byKey.get(k).en || null), el("span", { class: "lfmark", "aria-hidden": "true" })))));
@@ -1638,13 +1648,14 @@ a.bitem:hover { border-color: var(--rule-strong); }
         if (good || mine) { b.classList.add(good ? "ok" : "no"); b.querySelector(".lfmark").replaceChildren(icon(good ? "check" : "x")); }
       });
       const wd = words.join(" · "), ok = st.pick === right.key, pd = ok ? "" : kwOf(byKey.get(st.pick)).join(" · ");
-      verdict.replaceChildren(tb(ok ? "lf.right" : "lf.wrong", [], [], "p", "lfres"),
-        wd ? tb("lf.why", [wd], [wd], "p", "lfwhy") : null, pd ? tb("lf.why.pick", [pd], [pd], "p", "lfwhy lfpick") : null);
+      // (replaceChildren would print a null child as the word "null")
+      verdict.replaceChildren(...[tb(ok ? "lf.right" : "lf.wrong", [], [], "p", "lfres"),
+        wd ? tb("lf.why", [wd], [wd], "p", "lfwhy") : null, pd ? tb("lf.why.pick", [pd], [pd], "p", "lfwhy lfpick") : null].filter(Boolean));
       verdict.hidden = false;
     }
     function pick(k) {
       if (dead || st.pick || !byKey.has(k)) return;
-      st.pick = k; paintPick();
+      st.pick = k; ask.querySelectorAll(".lfpickfirst").forEach(x => x.remove()); paintPick();
       o.onReveal(words);
       if (o.focusVerdict) verdict.focus();
     }
@@ -1655,9 +1666,10 @@ a.bitem:hover { border-color: var(--rule-strong); }
     function play() {
       if (dead) return;
       if (!o.clip && !AU.voice()) { fallback(); return; }   // no recording and no Danish voice: show the text instead
-      AU.stop(); AU.play(o.clip || null, btn, o.text);       // always from the start
+      AU.unwatch(btn); AU.stop(); AU.play(o.clip || null, btn, o.text);   // always from the start (a restart is not an end)
       st.n++; paintCount(); relabel();
-      if (!ask) showChoices();
+      // the choices come when the first playback ends (or is stopped): never while the voice still reads the question
+      if (!ask) AU.whenDone(btn, () => { if (!dead && !ask) showChoices(); });
     }
     if (st.n) { paintCount(); relabel(); showChoices(); }
     if (st.pick) paintPick();
@@ -2164,7 +2176,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     // Lyt først: the question plays first; the prompt and the step button wait for the pick (Fri samtale keeps its own state in SAM.lf)
     if (!done && SAM.lfOn) {
       blk = lfBlock({ key: step.fu === null ? step.id : `${step.id}#fu${step.fu}`, kind: p.kind, clip: p.clip, text: p.text,
-        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false,
+        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false, pickHint: true,
         onReveal: words => { const np = line(words); prompt.replaceWith(np); prompt = np; act.hidden = false; goBtn.focus({ preventScroll: true }); },
         onFallback: () => { prompt.hidden = false; act.hidden = false; prompt.after(lfNote()); goBtn.focus({ preventScroll: true }); } });
     }
@@ -2229,7 +2241,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     samPaint(true);
     if (S.cur && S.read && S.cur.btn) { if (S.cur.lf) S.cur.lf.play(); else AU.play(S.cur.p.clip, S.cur.btn, S.cur.p.text); }
   }
-  function samReplay() { if (SAM && SAM.cur && SAM.cur.btn) { AU.stop(); SAM.cur.btn.click(); } }
+  function samReplay() { if (SAM && SAM.cur && SAM.cur.btn) { if (!SAM.cur.lf) AU.stop(); SAM.cur.btn.click(); } }   // (the Lyt først button restarts by itself; stopping first would end its first playback early)
   function samStart(key) {
     AU.unlock();   // iOS: priming the voices must happen inside the tap
     SAM = { key, seq: samSeq(key), i: 0, t0: Date.now(), times: [], cur: null, read: samRead(), lfOn: lfOn(), lf: new Map() };
