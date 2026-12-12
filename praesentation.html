@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Præsentation · PD3</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Præsentation: øv delprøve 1 i PD3 mundtlig – din tekst i stykker, skjul og husk, uret og de fire typer opfølgende spørgsmål.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
+<link rel="stylesheet" href="assets/common.abcfe381a8.css">
+<style>
+/* Præsentation (oral Delprøve 1). Tokens come from common.css; the shared pieces below are copied from mundtlig.html. */
+::selection { background: var(--accent-soft); color: var(--accent-text); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+body { background: var(--paper); }
+
+/* Danish first, English small under it */
+.bi { display: inline; }
+.bi > .da, .bib > .da { display: block; }
+.en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
+.ic { width: 1.1em; height: 1.1em; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.18em; }
+
+/* self-rating buttons */
+.ratebtns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.ratebtn { display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 56px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: 700 1rem var(--body); cursor: pointer; }
+.ratebtn:hover { border-color: var(--ink); }
+.ratebtn.r-k { border-color: color-mix(in srgb, var(--ok) 60%, var(--rule-strong)); }
+.ratebtn.r-k:hover { background: var(--ok-bg); border-color: var(--ok); }
+.ratebtn.r-i { border-color: color-mix(in srgb, var(--bad) 55%, var(--rule-strong)); }
+.ratebtn.r-i:hover { background: var(--bad-bg); border-color: var(--bad); }
+
+textarea.ans { width: 100%; min-height: 140px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: 1.04rem/1.55 var(--body); resize: vertical; caret-color: var(--accent); }
+textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.foot { padding-top: 40px; padding-bottom: 48px; color: var(--faint); font-size: .82rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* page frame */
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; }
+.head .pick button { min-width: 76px; }
+.view { padding-top: 22px; }
+.hello { display: grid; gap: 4px; margin: 18px 0 0; }
+.hello h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); letter-spacing: -.025em; }
+.hello h1 .da { display: block; }
+.hello h1 .en { font: 500 .95rem var(--body); letter-spacing: 0; margin-top: 4px; }
+.hello p { margin: 0; max-width: 62ch; }
+.narrow { max-width: 760px; }
+.v { display: grid; gap: 16px; align-content: start; }
+.v h2 { font-size: 1.35rem; }
+.v h2 .en, .v h3 .en { font: 500 .85rem var(--body); letter-spacing: 0; }
+.v p { margin: 0; }
+.v p.soft { color: var(--soft); }
+.go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font: 700 1.05rem var(--body); cursor: pointer; text-decoration: none; justify-self: start; }
+.go:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
+.go:disabled { opacity: .5; cursor: not-allowed; }
+.go.ghost { background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong); }
+.go.ghost:hover { border-color: var(--ink); background: var(--sheet); }
+.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+/* Din tekst */
+#prText { min-height: 220px; }
+.ctrl .btn { min-height: 48px; }
+p.note { margin: 0; }
+p.note[hidden] { display: none; }
+section.step, #prStart, #prExample { display: grid; gap: 10px; }
+#prStart ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+#prExample { padding: 16px 18px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); }
+#prExample summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+#prExample p[lang="da"] { margin: 0; }
+#prExample .body { display: grid; gap: 8px; margin-top: 8px; }
+#prPieces { display: grid; gap: 12px; }
+#prPieces h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+#prPieces h2 .n { font: 600 .85rem var(--body); color: var(--soft); }
+#prPieces:focus { outline: none; }
+ol#prChunks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: c; }
+li.chunk { counter-increment: c; position: relative; display: grid; gap: 8px; padding: 12px 14px 8px 52px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--rule); }
+li.chunk::before { content: counter(c); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--paper); border: 1px solid var(--rule); color: var(--soft); font: 700 .8rem var(--body); }
+li.chunk .ctext { margin: 0; font-size: 1.04rem; line-height: 1.5; overflow-wrap: anywhere; }
+li.chunk .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-left: -10px; }
+li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
+.cmark { display: inline-flex; align-items: center; min-height: 24px; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-left: 10px; }
+.cmark[hidden] { display: none; }
+.cmark[data-m="kan"] { background: var(--ok-bg); color: var(--ok); }
+.cmark[data-m="ikke"] { background: var(--bad-bg); color: var(--bad); }
+
+/* Øv udenad */
+.prEmpty { display: grid; gap: 10px; justify-items: start; padding: 18px 20px; border-radius: 20px; background: var(--sheet); border: 1px dashed var(--rule-strong); }
+.prEmpty p { margin: 0; }
+.prEmpty .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+#prRoundHead { margin: 0; font-weight: 700; }
+#prCard { display: grid; gap: 14px; padding: 20px; }
+#prCard .ctext { margin: 0; font-size: 1.25rem; line-height: 1.5; overflow-wrap: anywhere; }
+#prCard .cue { margin: 0; display: grid; gap: 4px; font-size: 1.25rem; }
+#prCard .cue .lbl { margin: 0; }
+#prInstr { margin: 0; color: var(--soft); }
+.badge.miss { background: var(--bad-bg); color: var(--bad); justify-self: start; }
+#prDone { display: grid; gap: 12px; padding: 20px; }
+#prDone h2:focus, #prNewRound:focus { outline-offset: 3px; }
+#prDone ul { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+#prDone .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Hele talen */
+.lenrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.lenrow .lbl { margin: 0; }
+#prTimer { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; justify-items: start; padding: 14px 18px; }
+#prClock { font: 800 3.2rem/1.1 var(--head); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+#prClock[data-over="1"] { color: var(--bad); }
+#prState { margin: 0; color: var(--soft); min-height: 1.5em; }
+#prTimer .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#prTimer .btns .go { min-height: 48px; padding: 0 22px; }
+#prTidLower { display: grid; gap: 10px; }
+#prTidLower h3 { font-size: 1.05rem; }
+#prCues { margin: 0; padding-left: 26px; display: grid; gap: 6px; }
+#prFull { display: grid; gap: 10px; padding: 14px 18px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--rule); }
+#prFull p { margin: 0; }
+
+/* Spørgsmål */
+#spm { display: grid; gap: 16px; }
+#prFrame { padding: 18px 20px; display: grid; gap: 12px; }
+#prFrame h3 { font-size: 1.15rem; }
+#prFrame ol { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
+#prFrame li b { color: var(--accent-text); }
+#prFrame li .en { margin-top: 0; }
+.qgrid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .qgrid { grid-template-columns: repeat(2, 1fr); } }
+.qtype { padding: 18px 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.qtype h3 { font-size: 1.15rem; }
+.qtype p { margin: 0; }
+.qtype .what { color: var(--soft); }
+.qtype .lbl { margin: 6px 0 0; }
+.qtype .tpl { font-style: italic; }
+.qtype ol.ex { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.qtype ol.ex li { display: grid; gap: 2px; justify-items: start; }
+.qtype .q { font-size: 1.02rem; }
+.qtype .starter .en { margin-top: 0; }
+
+/* speaker button (copied from mundtlig.html): a pill with a play/pause icon */
+.au { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 6px 16px 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); color: var(--accent-text); font: 600 .9rem var(--body); text-align: left; cursor: pointer; }
+.au[hidden] { display: none; }
+.au.on { background: var(--accent-soft); }
+.au .ic { width: 18px; height: 18px; flex: none; }
+.au .i-pause, .au.on .i-play { display: none; }
+.au.on .i-pause { display: block; }
+.au .au-mark { font-size: .72rem; font-weight: 500; color: var(--soft); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
+    <nav class="nav" aria-label="Pages">
+      <a href="index.html" data-i18n="nav.overview">I dag</a>
+      <a href="study-sheet.html" data-i18n="nav.study">Studieark</a>
+      <a href="flashcards.html#learn" data-i18n="nav.flash">Flashcards</a>
+      <a href="flashcards.html#test" data-i18n="nav.test">Test</a>
+      <a href="assisted-learning.html" data-i18n="nav.assisted">Guidet læring</a>
+      <a href="assisted-learning.html#find" data-i18n="nav.find">Find ord</a>
+      <a href="mundtlig.html" data-i18n="nav.oral">Mundtlig</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="head">
+    <nav class="pick" id="tabs" data-i18n-aria="pr.tabs" aria-label="Præsentation">
+      <button type="button" data-go="#tekst" data-i18n="pr.tab.tekst">Din tekst</button>
+      <button type="button" data-go="#oev" data-i18n="pr.tab.oev">Øv udenad</button>
+      <button type="button" data-go="#tid" data-i18n="pr.tab.tid">Hele talen</button>
+      <button type="button" data-go="#spm" data-i18n="pr.tab.spm">Spørgsmål</button>
+    </nav>
+  </div>
+  <header class="hello">
+    <h1><span class="da" lang="da">Præsentation</span><span class="en" lang="en">Presentation</span></h1>
+    <p class="bib"><span class="da" lang="da">Delprøve 1: Du præsenterer dit emne i ca. 2 minutter. Så stiller eksaminator spørgsmål i ca. 2½ minut.</span><span class="en" lang="en">Part 1: You present your topic for about 2 minutes. Then the examiner asks questions for about 2½ minutes.</span></p>
+  </header>
+  <div id="app" class="view"></div>
+</main>
+<footer class="wrap foot" data-i18n="pr.footer"></footer>
+<script src="assets/pd3-data.b6a1b401e8.js"></script>
+<script src="assets/common.d76a344dec.js"></script>
+<script>
+(() => {
+  const { el, store, ai } = PD3;
+  const $ = s => document.querySelector(s);
+  const app = $("#app");
+  const KEY = "pd3.pres.v1";
+
+  Object.assign(I18N, {
+    "pr.doctitle": ["Præsentation · PD3", "Presentation · PD3"],
+    "pr.tabs": ["Præsentation", "Presentation"],
+    "pr.tab.tekst": ["Din tekst", "Your text"], "pr.tab.oev": ["Øv udenad", "Learn by heart"],
+    "pr.tab.tid": ["Hele talen", "The whole talk"], "pr.tab.spm": ["Spørgsmål", "Questions"],
+    "pr.text.label": ["Skriv eller sæt din præsentation ind", "Type or paste your presentation"],
+    "pr.text.ph": ["Mit emne er …", "Mit emne er …"],
+    "pr.count": ["{0} ord · ca. {1} min.", "{0} words · about {1} min"],
+    "pr.count.goal": ["Mål: ca. 250 ord, det er ca. 2 minutter.", "Aim: about 250 words, that is about 2 minutes."],
+    "pr.save": ["Gem og del op", "Save and split"],
+    "pr.saved": ["Gemt · {0} stykker", "Saved · {0} pieces"],
+    "pr.changed": ["Teksten er ændret. Tryk «Gem og del op» for at øve den nye tekst.", "The text has changed. Press “Save and split” to practise the new text."],
+    "pr.useex": ["Brug eksemplet", "Use the example"], "pr.seeex": ["Se et eksempel", "See an example"],
+    "pr.npieces": ["{0} stykker", "{0} pieces"],
+    "pr.split": ["Del i to", "Split in two"], "pr.split.aria": ["Del stykke {0} i to", "Split piece {0} in two"],
+    "pr.merge": ["Sæt sammen med næste", "Join with the next"],
+    "pr.merge.aria": ["Sæt stykke {0} sammen med stykke {1}", "Join piece {0} with piece {1}"],
+    "pr.m.kan": ["Kan den", "Know it"], "pr.m.ikke": ["Ikke endnu", "Not yet"],
+    "pr.tooev": ["Øv stykkerne", "Practise the pieces"], "pr.totekst": ["Til din tekst", "To your text"],
+    "pr.round": ["Runde {0} · stykke {1} af {2}", "Round {0} · piece {1} of {2}"],
+    "pr.missed": ["Ikke endnu sidst", "Not yet last time"],
+    "pr.cue": ["Begynder med", "Starts with"],
+    "pr.hide": ["Skjul teksten", "Hide the text"], "pr.show": ["Vis teksten", "Show the text"],
+    "pr.done": ["Runde {0} er færdig", "Round {0} is done"],
+    "pr.doneline": ["{0} af {1} kan du.", "You know {0} of {1}."],
+    "pr.missedh": ["Øv dem her igen", "Practise these again"],
+    "pr.newround.hard": ["Ny runde · de svære først", "New round · hard ones first"],
+    "pr.newround": ["Ny runde", "New round"],
+    "pr.totid": ["Sig det hele med uret", "Say it all with the timer"],
+    "pr.len": ["Længde", "Length"],
+    "pr.go.start": ["Start", "Start"], "pr.go.pause": ["Pause", "Pause"], "pr.go.resume": ["Fortsæt", "Continue"],
+    "pr.reset": ["Nulstil", "Reset"],
+    "pr.st.idle": ["Tryk Start, og sig hele din præsentation.", "Press Start and give your whole presentation."],
+    "pr.st.run": ["Tiden løber …", "The clock is running …"],
+    "pr.st.over": ["Tiden er gået. Slut af med en kort konklusion.", "Time is up. Finish with a short conclusion."],
+    "pr.st.paused": ["Du talte {0}.", "You spoke for {0}."],
+    "pr.showall": ["Vis hele teksten", "Show the whole text"],
+    "pr.cues": ["Sådan begynder hvert stykke", "How each piece starts"],
+    "pr.tpl": ["Fra eksaminatorhæftet", "From the examiner's booklet"],
+    "pr.examples": ["Eksempler", "Examples"], "pr.starter": ["Start dit svar", "Start your answer"],
+    "pr.au": ["Hør spørgsmålet", "Listen to the question"], "pr.au.tts": ["computerstemme", "computer voice"],
+    "pr.footer": ["Format og spørgsmålstyper: Prøve i Dansk 3, censor- og eksaminatorhæfte, mundtlig del, maj-juni 2024 (SIRI). Tekst mærket AI er skrevet af AI (Claude) til dette værktøj. Din tekst gemmes kun i denne browser.",
+                  "Format and question types: Prøve i Dansk 3, examiner's booklet, oral part, May–June 2024 (SIRI). Text marked AI was written by AI (Claude) for this tool. Your text is stored only in this browser."],
+  });
+
+  // ── small helpers ─────────────────────────────────────────────────────────────────
+  const obj = x => (x !== null && typeof x === "object" && !Array.isArray(x)) ? x : {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const isStr = x => typeof x === "string";
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const isIso = s => {
+    if (!isStr(s) || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split("-").map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  };
+  const mss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const words = s => s.split(/\s+/).filter(Boolean);
+  const nWords = s => words(s).length;
+
+  const ICONS = { play: "M7 5l12 7-12 7z", pause: "M8 5v14M16 5v14" };
+  function icon(name, cls) {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ic " + (cls || ""));
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", ICONS[name]); s.append(p); return s;
+  }
+  // Danish line (content, never swapped by the language button) + small English line under it
+  const en = s => s ? el("span", { class: "en", lang: "en" }, s) : null;
+  const bi = (da, enT, tag = "span", cls = "") => el(tag, { class: ((tag === "span" ? "bi " : "bib ") + cls).trim() }, el("span", { class: "da", lang: "da" }, da), en(enT));
+
+  // ── chunking (exact rules in the spec) ──────────────────────────────────────────────
+  const ABBR = /(?:^|\s)(?:f\.eks|bl\.a|dvs|ca|osv|mht|pga|evt|nr|kr|kl|jf|o\.l|m\.m|hhv|iflg|inkl|ift)\.$/i;
+  function sentences(p) {
+    const out = [];
+    for (const part of p.split(/(?<=[.!?…]["»”']?)\s+(?=["«“']?[A-ZÆØÅ0-9])/)) {
+      if (out.length && ABBR.test(out[out.length - 1])) out[out.length - 1] += " " + part;
+      else out.push(part);
+    }
+    return out;
+  }
+  function chunkText(text) {
+    const pieces = [];
+    const paras = text.replace(/\r\n?/g, "\n").split(/\n\s*\n/).map(p => p.replace(/\s+/g, " ").trim()).filter(Boolean);
+    for (const p of paras) {
+      let cur = [], curW = 0;
+      for (const s of sentences(p)) {
+        const w = nWords(s);
+        if (cur.length && (cur.length >= 2 || curW + w > 30)) { pieces.push(cur.join(" ")); cur = []; curW = 0; }
+        cur.push(s); curW += w;
+      }
+      if (cur.length) pieces.push(cur.join(" "));
+    }
+    return pieces;
+  }
+  /** cut one piece in two: at the sentence boundary that balances the halves, else at a comma near the middle, else in the middle */
+  function splitPiece(t0) {
+    const ss = sentences(t0);
+    if (ss.length >= 2) {
+      let best = 1, bestD = Infinity;
+      for (let k = 1; k < ss.length; k++) {
+        const d = Math.abs(nWords(ss.slice(0, k).join(" ")) - nWords(ss.slice(k).join(" ")));
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      return [ss.slice(0, best).join(" "), ss.slice(best).join(" ")];
+    }
+    const w = words(t0), n = w.length;
+    if (n < 4) return null;
+    let j = Math.floor(n / 2), bestD = Infinity;
+    for (let k = 1; k < n; k++) {
+      if (!/,$/.test(w[k - 1])) continue;
+      const d = Math.abs(k - n / 2);
+      if (d < bestD) { bestD = d; j = k; }
+    }
+    return [w.slice(0, j).join(" "), w.slice(j).join(" ")];
+  }
+  const canSplit = t0 => sentences(t0).length >= 2 || nWords(t0) >= 4;
+  const cueOf = t0 => { const w = words(t0), head = w.slice(0, Math.min(2, w.length - 1)).join(" "); return head ? head + " …" : "…"; };
+  const mkChunks = text => chunkText(text).map(t0 => ({ t: t0, m: null }));
+
+  // ── storage pd3.pres.v1 (read defensively, never throws) ─────────────────────────────
+  const SECS = [90, 120, 150, 180];
+  function sanitize(raw) {
+    const o = obj(raw);
+    const text = isStr(o.text) ? o.text : "";
+    let chunks = arr(o.chunks);
+    const okChunks = Array.isArray(o.chunks) && chunks.every(c => isStr(obj(c).t) && obj(c).t !== "") && (chunks.length > 0 || text === "");
+    chunks = okChunks ? chunks.map(c => ({ t: c.t, m: c.m === "kan" || c.m === "ikke" ? c.m : null })) : mkChunks(text);
+    let round = null;
+    const r = obj(o.round);
+    if (Number.isInteger(r.n) && r.n >= 1 && Array.isArray(r.order) && Number.isInteger(r.pos)) {
+      const ord = r.order;
+      if (ord.every(i => Number.isInteger(i) && i >= 0 && i < chunks.length) && new Set(ord).size === ord.length && r.pos >= 0 && r.pos <= ord.length)
+        round = { n: r.n, order: ord.slice(), pos: r.pos };
+    }
+    const days = [...new Set(arr(o.days).filter(isIso))].slice(-60);
+    return { text, draft: isStr(o.draft) ? o.draft : null, chunks, round, sec: SECS.includes(o.sec) ? o.sec : 120, days };
+  }
+  const S = sanitize(store.get(KEY, {}));
+  function save(patch) {
+    Object.assign(S, patch);
+    store.set(KEY, { ...obj(store.get(KEY, {})), v: 1, ...patch });
+  }
+  const today = () => iso(new Date());
+  function addDay() {
+    const d = today();
+    if (S.days[S.days.length - 1] === d) return;
+    save({ days: S.days.filter(x => x !== d).concat(d).slice(-60) });
+  }
+
+  // ── example text ────────────────────────────────────────────────────────────────────
+  const EXAMPLE = [
+    "Mit emne er hjemmearbejde. Først vil jeg fortælle, hvad hjemmearbejde er, og hvorfor flere og flere arbejder hjemme. Derefter vil jeg fokusere på fordele og ulemper ved det. Til sidst vil jeg sige, hvad jeg selv mener.",
+    "Hjemmearbejde betyder, at man arbejder hjemme i stedet for på arbejdspladsen. Det blev meget almindeligt under coronakrisen, fordi mange virksomheder blev nødt til at sende deres medarbejdere hjem. I dag arbejder mange danskere stadig hjemme en eller to dage om ugen.",
+    "Der er flere fordele ved hjemmearbejde. For det første sparer man tid, fordi man ikke skal køre til og fra arbejde. Fx bruger min nabo to timer om dagen på transport, så for hende er det en stor fordel. For det andet kan man ofte koncentrere sig bedre, fordi der er mere ro end på et kontor. For det tredje er det godt for miljøet, når færre mennesker kører bil.",
+    "På den anden side er der også ulemper. Mange føler sig ensomme, fordi de ikke ser deres kolleger. Desuden kan det være svært at holde fri, når computeren altid står på køkkenbordet. Nogle arbejder derfor for meget.",
+    "Hvis jeg skal tage stilling, mener jeg, at hjemmearbejde er en god idé, men ikke hver dag. Jeg tror, at en eller to dage om ugen er bedst, fordi man så både får ro og kontakt med sine kolleger. Tak, fordi I lyttede.",
+  ];
+  const EXAMPLE_TEXT = EXAMPLE.join("\n\n");
+
+  // ── questions after the presentation ────────────────────────────────────────────────
+  const QTYPES = [
+    { id: "opklarende", da: "Opklarende spørgsmål", en: "Clarifying questions",
+      whatDa: "Eksaminator vil have dig til at forklare noget, du sagde, mere præcist.", whatEn: "The examiner wants you to explain something you said more precisely.",
+      tpl: "Du sagde, at … Vil du godt forklare det lidt nærmere?",
+      ex: [{ da: "Du sagde, at hjemmearbejde er blevet meget almindeligt. Vil du godt forklare det lidt nærmere?", en: "You said that working from home has become very common. Could you explain that a bit more?" },
+           { da: "Du sagde, at nogle arbejder for meget. Hvad mener du med det?", en: "You said that some people work too much. What do you mean by that?" }],
+      sda: "Ja, det, jeg mener, er, at …", sen: "Yes, what I mean is that …" },
+    { id: "uddybende", da: "Uddybende spørgsmål", en: "Questions asking for more",
+      whatDa: "Eksaminator vil høre mere om noget, du sagde.", whatEn: "The examiner wants to hear more about something you said.",
+      tpl: "Du sagde, at … Kan du ikke fortælle lidt mere om det?",
+      ex: [{ da: "Du sagde, at mange føler sig ensomme. Kan du ikke fortælle lidt mere om det?", en: "You said that many people feel lonely. Could you tell me a bit more about that?" },
+           { da: "Du nævnte din nabo. Kan du fortælle lidt mere om hende?", en: "You mentioned your neighbour. Can you tell me a bit more about her?" }],
+      sda: "Ja. Fx … Og desuden …", sen: "Yes. For example … And also …" },
+    { id: "begrundelse", da: "Forklaring og begrundelse", en: "Explanation and reasons",
+      whatDa: "Eksaminator vil vide hvorfor. Giv en årsag og et eksempel.", whatEn: "The examiner wants to know why. Give a reason and an example.",
+      tpl: "Du sagde, at …, men hvorfor tror du så, at …?",
+      ex: [{ da: "Du sagde, at man koncentrerer sig bedre hjemme, men hvorfor tror du så, at mange gerne vil tilbage på kontoret?", en: "You said that people concentrate better at home, but why do you think so many want to go back to the office?" },
+           { da: "Hvorfor tror du, at hjemmearbejde blev så almindeligt under coronakrisen?", en: "Why do you think working from home became so common during the corona crisis?" }],
+      sda: "Det tror jeg, fordi … En anden årsag er, at …", sen: "I think so because … Another reason is that …" },
+    { id: "stillingtagen", da: "Stillingtagen og argumentation", en: "Taking a stand and arguing",
+      whatDa: "Eksaminator vil høre din mening. Sig ja eller nej, og begrund det.", whatEn: "The examiner wants your opinion. Say yes or no, and give your reasons.",
+      tpl: "Mener du, at …? Hvorfor?/Hvorfor ikke?",
+      ex: [{ da: "Mener du, at chefen skal bestemme, om man må arbejde hjemme? Hvorfor?/Hvorfor ikke?", say: "Mener du, at chefen skal bestemme, om man må arbejde hjemme? Hvorfor? Eller hvorfor ikke?", en: "Do you think the boss should decide whether people may work from home? Why / why not?" },
+           { da: "Mener du, at alle skal have ret til at arbejde hjemme én dag om ugen? Hvorfor?/Hvorfor ikke?", say: "Mener du, at alle skal have ret til at arbejde hjemme én dag om ugen? Hvorfor? Eller hvorfor ikke?", en: "Do you think everyone should have the right to work from home one day a week? Why / why not?" }],
+      sda: ["Ja, det mener jeg, fordi …", "Nej, det mener jeg ikke, fordi …"], sen: ["Yes, I think so, because …", "No, I don't, because …"] },
+  ];
+  const FRAME = [
+    { b: "Årsag", da: "En årsag er, at …", en: "One reason is that …" },
+    { b: "Fordi", da: "Det er vigtigt, fordi …", en: "That matters because …" },
+    { b: "Fx", da: "Fx kender jeg en, der …", en: "For example, I know someone who …" },
+    { b: "Derfor", da: "Så derfor tror jeg, at …", en: "So that is why I think that …" },
+  ];
+
+  // ── speech: browser Danish voice, only on tap ───────────────────────────────────────
+  const Speech = (() => {
+    let cur = null, utt = null;
+    const voice = () => { try { return window.speechSynthesis ? speechSynthesis.getVoices().find(v => /^da([-_]|$)/i.test(v.lang)) || null : null; } catch (e) { return null; } };
+    const setOn = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); };
+    function stop() {
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no speech support */ }
+      document.querySelectorAll(".au").forEach(b => setOn(b, false));
+      cur = null; utt = null;
+    }
+    function tap(b, text) {
+      try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) { /* no speech support */ }   // inside a tap: prime the voices
+      if (cur === b) { stop(); return; }
+      stop();
+      const v = voice();
+      if (!v) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);   // kept in `utt`: Chrome can drop an utterance that nothing refers to
+        u.lang = "da-DK"; u.voice = v;
+        utt = u;
+        u.onend = u.onerror = () => { if (utt === u) stop(); };
+        cur = b; setOn(b, true);
+        speechSynthesis.speak(u);
+      } catch (e) { stop(); }
+    }
+    function btn(text) {
+      const b = el("button", { type: "button", class: "au tts", "aria-pressed": "false", onclick: e => tap(e.currentTarget, text) },
+        icon("play", "i-play"), icon("pause", "i-pause"), el("span", null, t("pr.au")), el("span", { class: "au-mark" }, t("pr.au.tts")));
+      b.hidden = !voice();
+      return b;
+    }
+    // the voices may arrive late: toggle only the button itself, never its parent
+    try { if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => document.querySelectorAll(".au.tts").forEach(b => { b.hidden = !voice(); }); } catch (e) { /* no speech support */ }
+    return { btn, stop };
+  })();
+
+  // ── timer state (module level; the view only rebinds to it) ──────────────────────────
+  const T = { state: "idle", acc: 0, start: 0, iv: null };
+  const elapsedMs = () => T.acc + (T.state === "running" ? Date.now() - T.start : 0);
+  const elapsedS = () => Math.floor(elapsedMs() / 1000);
+  function stopTick() { if (T.iv !== null) { clearInterval(T.iv); T.iv = null; } }
+  function paint() {
+    const clock = $("#prClock");
+    if (!clock) return;
+    const e = elapsedS(), over = e > S.sec;
+    const ct = over ? "+" + mss(e - S.sec) : mss(S.sec - e);
+    if (clock.textContent !== ct) clock.textContent = ct;
+    if (over) clock.dataset.over = "1"; else delete clock.dataset.over;
+    const gt = t(T.state === "running" ? "pr.go.pause" : T.state === "paused" ? "pr.go.resume" : "pr.go.start");
+    const go = $("#prGo"); if (go && go.textContent !== gt) go.textContent = gt;
+    const st = T.state === "idle" ? t("pr.st.idle") : T.state === "paused" ? t("pr.st.paused", mss(e)) : t(over ? "pr.st.over" : "pr.st.run");
+    const sl = $("#prState"); if (sl && sl.textContent !== st) sl.textContent = st;
+    const tm = $("#prTimer"); if (tm) tm.dataset.state = T.state;
+    document.querySelectorAll("#prLen button").forEach(b => { b.disabled = T.state === "running"; });
+  }
+  function timerStart() { T.acc = T.state === "paused" ? T.acc : 0; T.start = Date.now(); T.state = "running"; stopTick(); T.iv = setInterval(paint, 250); paint(); }
+  function timerPause() {
+    if (T.state !== "running") return;
+    T.acc += Date.now() - T.start; T.state = "paused"; stopTick();
+    if (elapsedS() >= 30) addDay();
+    paint();
+  }
+  function timerReset() { stopTick(); T.state = "idle"; T.acc = 0; paint(); }
+
+  // ── routing ─────────────────────────────────────────────────────────────────────────
+  const VIEWS = ["tekst", "oev", "tid", "spm"];
+  let current = null, step = "read", draftTimer = null, draftDirty = false;
+  function flushDraft() {
+    clearTimeout(draftTimer); draftTimer = null;
+    const f = $("#prText");
+    if (f && draftDirty) { draftDirty = false; save({ draft: f.value }); }
+  }
+  function renderView(name, focusId) {
+    current = name;
+    VIEWS.forEach(v => { const b = document.querySelector(`#tabs [data-go="#${v}"]`); if (b) b.setAttribute("aria-pressed", String(v === name)); });
+    ({ tekst: renderTekst, oev: renderOev, tid: renderTid, spm: renderSpm })[name]();
+    if (focusId) { const f = document.getElementById(focusId); if (f) f.focus(); }
+  }
+  function route() {
+    flushDraft();
+    let h = location.hash;
+    if (!h || h === "#") { history.replaceState(null, "", S.chunks.length ? "#oev" : "#tekst"); h = location.hash; }
+    const name = h.slice(1);
+    if (!VIEWS.includes(name)) { location.replace("#tekst"); return; }
+    Speech.stop();
+    timerPause(); stopTick();
+    step = "read";
+    renderView(name);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("#tabs [data-go]").forEach(b => b.addEventListener("click", () => {
+    if (location.hash === b.dataset.go) route(); else location.hash = b.dataset.go;
+  }));
+  window.addEventListener("hashchange", route);
+  window.addEventListener("pagehide", () => { flushDraft(); Speech.stop(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushDraft(); else paint();
+  });
+
+  // ── shared bits ─────────────────────────────────────────────────────────────────────
+  function useExample() {
+    save({ text: EXAMPLE_TEXT, draft: EXAMPLE_TEXT, chunks: mkChunks(EXAMPLE_TEXT), round: null });
+    draftDirty = false; step = "read";
+    renderView(current, current === "tekst" ? "prPieces" : current === "oev" ? "prStep" : "prGo");
+  }
+  const useBtn = () => el("button", { type: "button", class: "btn solid useex", onclick: useExample }, t("pr.useex"));
+  const toTekst = () => el("a", { class: "btn", href: "#tekst" }, t("pr.totekst"));
+  const emptyBlock = (da1, en1, da2, en2) => el("div", { class: "prEmpty" },
+    bi(da1, en1, "p"), da2 ? bi(da2, en2, "p") : null, el("div", { class: "acts" }, toTekst(), useBtn()));
+  const mount = root => app.replaceChildren(root);
+
+  // ── #tekst ──────────────────────────────────────────────────────────────────────────
+  function renderTekst() {
+    const field = el("textarea", { id: "prText", class: "ans", lang: "da", rows: 10, placeholder: t("pr.text.ph"), spellcheck: "false" });
+    field.value = isStr(S.draft) ? S.draft : S.text;
+    const count = el("p", { id: "prCount" });
+    const changed = el("p", { id: "prChanged", class: "note" }, t("pr.changed"));
+    const status = el("p", { id: "prStatus", class: "soft", "aria-live": "polite" });
+    const lower = el("div", { id: "prLower", class: "v" });
+    const upd = () => {
+      const w = nWords(field.value);
+      count.textContent = t("pr.count", w, mss(Math.round(w / 125 * 60)));
+      changed.hidden = field.value.trim() === S.text;
+    };
+    field.addEventListener("input", () => {
+      upd(); draftDirty = true;
+      clearTimeout(draftTimer); draftTimer = setTimeout(flushDraft, 300);
+    });
+    const saveBtn = el("button", { type: "button", id: "prSave", class: "btn solid", onclick: () => {
+      const v = field.value.trim();
+      field.value = v;
+      clearTimeout(draftTimer); draftTimer = null; draftDirty = false;
+      if (v === S.text) save({ draft: v });
+      else if (v === "") save({ text: "", draft: "", chunks: [], round: null });
+      else save({ text: v, draft: v, chunks: mkChunks(v), round: null });
+      step = "read";
+      upd(); status.textContent = t("pr.saved", S.chunks.length);
+      renderLower();
+      saveBtn.focus();
+    } }, t("pr.save"));
+    function renderLower() {
+      lower.replaceChildren(...(S.text ? [piecesBlock(), exampleBlock(true)] : [startBlock(), exampleBlock(false)]));
+    }
+    function startBlock() {
+      const li = (da, enT) => el("li", null, bi(da, enT));
+      return el("section", { id: "prStart" }, el("h2", null, bi("Sådan kommer du i gang", "How to get started")),
+        el("ol", null,
+          li("Du får dit emne ca. 7 arbejdsdage før prøven.", "You get your topic about 7 working days before the exam."),
+          li("Skriv ca. 250 ord: Sig din plan, forklar emnet, giv fordele og ulemper, og sig til sidst, hvad du selv mener.", "Write about 250 words: say your plan, explain the topic, give pros and cons, and end with what you think."),
+          li("Sæt teksten ind her, og øv den stykke for stykke. Til sidst siger du det hele med uret.", "Paste the text here and practise it piece by piece. Then say it all with the timer.")));
+    }
+    function exampleBlock(saved) {
+      const head = el("h3", null, bi(["Eksempel: Hjemmearbejde", ai()], "Example: Working from home"));
+      const sub = en("An example presentation written by AI for this site (about 230 words, about 2 minutes).");
+      const body = EXAMPLE.map(p => el("p", { lang: "da" }, p));
+      if (saved) return el("details", { id: "prExample" }, el("summary", null, t("pr.seeex")), el("div", { class: "body" }, head, sub, ...body));
+      return el("section", { id: "prExample" }, head, sub, ...body, el("div", { class: "ctrl" }, useBtn()));
+    }
+    function piecesBlock() {
+      const sec = el("section", { id: "prPieces", tabindex: "-1" });
+      if (!S.chunks.length) return sec;
+      const N = S.chunks.length;
+      const list = el("ol", { id: "prChunks", role: "list" }, ...S.chunks.map((c, i) => el("li", { class: "chunk", "data-i": i },
+        el("p", { class: "ctext", lang: "da" }, c.t),
+        el("div", { class: "acts" },
+          el("button", { type: "button", class: "btn quiet split", disabled: canSplit(c.t) ? null : true, "aria-label": t("pr.split.aria", i + 1), onclick: () => cut(i, "split") }, t("pr.split")),
+          i < N - 1 ? el("button", { type: "button", class: "btn quiet merge", "aria-label": t("pr.merge.aria", i + 1, i + 2), onclick: () => cut(i, "merge") }, t("pr.merge")) : null,
+          el("span", { class: "cmark", "data-m": c.m || "", hidden: c.m ? null : true }, c.m === "kan" ? t("pr.m.kan") : c.m === "ikke" ? t("pr.m.ikke") : "")))));
+      sec.append(el("h2", null, bi("Dine stykker", "Your pieces"), el("span", { class: "n" }, t("pr.npieces", N))),
+        bi("Del et langt stykke, eller sæt to korte sammen.", "Split a long piece, or join two short ones.", "p", "soft"),
+        list, el("a", { id: "prToOev", class: "go", href: "#oev" }, t("pr.tooev") + " →"));
+      return sec;
+    }
+    function cut(i, kind) {
+      const cs = S.chunks.map(c => ({ ...c }));
+      if (kind === "split") {
+        const r = splitPiece(cs[i].t); if (!r) return;
+        cs.splice(i, 1, { t: r[0], m: null }, { t: r[1], m: null });
+      } else {
+        if (i >= cs.length - 1) return;
+        cs.splice(i, 2, { t: cs[i].t + " " + cs[i + 1].t, m: null });
+      }
+      save({ chunks: cs, round: null });
+      step = "read";
+      renderLower();
+      const li = document.querySelector(`#prChunks li[data-i="${i}"]`);
+      const f = li && (li.querySelector(kind === "split" ? ".split" : ".merge") || li.querySelector(".split"));
+      if (f) f.focus();
+    }
+    const root = el("div", { class: "v narrow", "data-view": "tekst" },
+      el("h2", null, bi("Din tekst", "Your text")),
+      el("label", { for: "prText", class: "lbl" }, t("pr.text.label")),
+      field, count, el("p", { class: "soft small" }, t("pr.count.goal")),
+      el("div", { class: "ctrl" }, saveBtn), status, changed, lower);
+    upd(); renderLower();
+    mount(root);
+  }
+
+  // ── #oev ────────────────────────────────────────────────────────────────────────────
+  const missedFirst = () => {
+    const idx = S.chunks.map((_, i) => i);
+    return idx.filter(i => S.chunks[i].m === "ikke").concat(idx.filter(i => S.chunks[i].m !== "ikke"));
+  };
+  function renderOev(focusId) {
+    const root = el("div", { class: "v narrow", "data-view": "oev" });
+    mount(root);
+    if (!S.chunks.length) {
+      root.append(emptyBlock("Du har ingen tekst endnu.", "You have no text yet.", "Skriv din tekst først, eller brug eksemplet.", "Write your text first, or use the example."));
+      return;
+    }
+    if (!S.round) save({ round: { n: 1, order: missedFirst(), pos: 0 }, chunks: S.chunks });
+    const R = S.round, N = R.order.length;
+    if (R.pos >= N) {
+      const kan = S.chunks.filter(c => c.m === "kan").length, missed = S.chunks.filter(c => c.m === "ikke");
+      const newBtn = el("button", { type: "button", id: "prNewRound", class: "go", onclick: () => {
+        save({ round: { n: S.round.n + 1, order: missedFirst(), pos: 0 }, chunks: S.chunks });
+        step = "read"; renderOev("prStep");
+      } }, t(missed.length ? "pr.newround.hard" : "pr.newround"));
+      root.append(el("section", { id: "prDone", class: "sheet" },
+        el("h2", null, t("pr.done", R.n)),
+        el("p", { id: "prDoneLine" }, t("pr.doneline", kan, S.chunks.length)),
+        missed.length ? el("h3", null, t("pr.missedh")) : null,
+        missed.length ? el("ul", { id: "prMissed" }, ...missed.map(c => el("li", { lang: "da" }, cueOf(c.t)))) : null,
+        el("div", { class: "acts" }, newBtn, el("a", { class: "go ghost", href: "#tid" }, t("pr.totid")))));
+      if (focusId) { const f = document.getElementById(focusId === "prStep" ? "prNewRound" : focusId); if (f) f.focus(); }
+      return;
+    }
+    const idx = R.order[R.pos], c = S.chunks[idx], k = R.pos + 1;
+    const mark = m => {
+      const cs = S.chunks.map(x => ({ ...x })); cs[idx].m = m;
+      save({ chunks: cs, round: { n: R.n, order: R.order, pos: R.pos + 1 } });
+      if (R.pos + 1 >= N) addDay();
+      step = "read"; renderOev("prStep");
+    };
+    const instr = { read: ["Læs stykket højt to-tre gange.", "Read the piece aloud two or three times."],
+                    hidden: ["Sig stykket højt uden at kigge.", "Say the piece aloud without looking."],
+                    check: ["Kunne du sige det hele?", "Could you say all of it?"] }[step];
+    const card = el("section", { id: "prCard", class: "sheet", "data-i": idx, "data-step": step });
+    if (step === "read" && c.m === "ikke") card.append(el("span", { id: "prMissedBadge", class: "badge miss" }, t("pr.missed")));
+    if (step === "hidden") card.append(el("p", { class: "cue" }, el("span", { class: "lbl" }, t("pr.cue")), el("span", { lang: "da" }, cueOf(c.t))));
+    else card.append(el("p", { class: "ctext", lang: "da" }, c.t));
+    card.append(bi(instr[0], instr[1], "p", "") );
+    card.lastChild.id = "prInstr"; card.lastChild.setAttribute("aria-live", "polite");
+    if (step === "check") {
+      card.append(el("div", { class: "ratebtns" },
+        el("button", { type: "button", id: "prKan", class: "ratebtn r-k", onclick: () => mark("kan") }, t("pr.m.kan")),
+        el("button", { type: "button", id: "prIkke", class: "ratebtn r-i", onclick: () => mark("ikke") }, t("pr.m.ikke"))));
+    } else {
+      card.append(el("button", { type: "button", id: "prStep", class: "go", onclick: () => { step = step === "read" ? "hidden" : "check"; renderOev(step === "hidden" ? "prStep" : "prKan"); } },
+        t(step === "read" ? "pr.hide" : "pr.show")));
+    }
+    root.append(el("p", { id: "prRoundHead" }, t("pr.round", R.n, k, N)),
+      el("div", { class: "bar", "aria-hidden": "true" }, el("span", { style: `width:${(100 * (k - 1) / N).toFixed(1)}%` })), card);
+    if (focusId) { const f = document.getElementById(focusId); if (f) f.focus(); }
+  }
+
+  // ── #tid ────────────────────────────────────────────────────────────────────────────
+  function renderTid() {
+    const lower = el("div", { id: "prTidLower" });
+    const fillLower = show => {
+      if (!S.text) { lower.replaceChildren(el("div", { class: "prEmpty" }, bi("Uret virker også uden tekst.", "The timer also works without a text.", "p"), el("div", { class: "acts" }, toTekst(), useBtn()))); return; }
+      if (show) {
+        lower.replaceChildren(el("div", { id: "prFull", lang: "da" }, ...S.text.replace(/\r\n?/g, "\n").split(/\n\s*\n/).map(p => p.replace(/\s+/g, " ").trim()).filter(Boolean).map(p => el("p", null, p))));
+      } else {
+        lower.replaceChildren(el("h3", null, t("pr.cues")), el("ol", { id: "prCues" }, ...S.chunks.map(c => el("li", { lang: "da" }, cueOf(c.t)))));
+      }
+    };
+    fillLower(false);
+    const len = el("nav", { id: "prLen", class: "pick", "aria-label": t("pr.len") }, ...SECS.map(s => el("button", { type: "button", "data-sec": s, "aria-pressed": String(s === S.sec), onclick: () => {
+      timerReset(); save({ sec: s });
+      document.querySelectorAll("#prLen button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.sec === s)));
+      paint();
+    } }, mss(s))));
+    const timer = el("section", { id: "prTimer", class: "sheet", "data-state": T.state },
+      el("div", { id: "prClock", "aria-live": "off" }),
+      el("p", { id: "prState", "aria-live": "polite" }),
+      el("div", { class: "btns" },
+        el("button", { type: "button", id: "prGo", class: "go", onclick: () => { if (T.state === "running") timerPause(); else timerStart(); } }),
+        el("button", { type: "button", id: "prReset", class: "btn", onclick: timerReset }, t("pr.reset"))));
+    const root = el("div", { class: "v narrow", "data-view": "tid" },
+      el("h2", null, bi("Hele talen", "The whole talk")),
+      bi("Til prøven siger eksaminator: «Værsgo, vil du godt præsentere dit emne.» Så taler du i ca. 2 minutter.", "At the exam the examiner says: “Værsgo, vil du godt præsentere dit emne.” Then you talk for about 2 minutes.", "p"),
+      el("div", { class: "lenrow" }, el("span", { class: "lbl" }, t("pr.len")), len),
+      timer,
+      S.text ? el("label", { class: "check" }, el("input", { type: "checkbox", id: "prShowAll", onchange: e => fillLower(e.currentTarget.checked) }), el("span", null, t("pr.showall"))) : null,
+      lower);
+    mount(root);
+    paint();
+  }
+
+  // ── #spm ────────────────────────────────────────────────────────────────────────────
+  function renderSpm() {
+    const frame = el("section", { id: "prFrame", class: "sheet" },
+      el("h3", null, bi(["Svar højt: årsag → fordi → fx → derfor", ai()], "Answer aloud: reason → because → for example → so")),
+      el("ol", null, ...FRAME.map(f => el("li", null, el("b", { lang: "da" }, f.b), " ", el("span", { lang: "da" }, f.da), el("span", { class: "en", lang: "en" }, f.en)))),
+      bi("Ordstilling: Efter at og fordi kommer subjektet før verbet: «…, fordi man ikke skal køre». Står Fx eller Derfor først, kommer verbet før subjektet: «Derfor mener jeg, at …».",
+         "Word order: after at and fordi the subject comes before the verb. When Fx or Derfor comes first, the verb comes before the subject.", "p", "note"));
+    const starter = q => {
+      const das = [].concat(q.sda), ens = [].concat(q.sen);
+      return el("div", { class: "starter" }, ...das.map((d, i) => bi(i ? [d] : [d, ai()], ens[i], "p")));
+    };
+    const cards = QTYPES.map(q => el("section", { class: "qtype sheet", "data-type": q.id },
+      el("h3", null, bi(q.da, q.en)),
+      bi(q.whatDa, q.whatEn, "p", "what"),
+      el("span", { class: "lbl" }, t("pr.tpl")), el("p", { class: "tpl", lang: "da" }, q.tpl),
+      el("span", { class: "lbl" }, t("pr.examples"), ai()),
+      el("ol", { class: "ex" }, ...q.ex.map(x => el("li", null, el("p", { class: "q", lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en), Speech.btn(x.say || x.da)))),
+      el("span", { class: "lbl" }, t("pr.starter")), starter(q)));
+    mount(el("div", { id: "spm", "data-view": "spm" },
+      el("div", { class: "narrow v" }, el("h2", null, bi("Spørgsmål efter præsentationen", "Questions after the presentation")),
+        bi("Eksaminator stiller spørgsmål i ca. 2½ minut. Spørgsmålene bygger på det, du har sagt. Der er fire typer.", "The examiner asks questions for about 2½ minutes. The questions build on what you said. There are four types.", "p")),
+      frame, el("div", { class: "qgrid" }, ...cards)));
+  }
+
+  document.title = t("pr.doctitle");
+  route();
+  applyTexts(document);
+})();
+</script>
+</body>
+</html>
