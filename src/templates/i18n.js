@@ -142,7 +142,7 @@ const I18N = {
   "lg.freq": ["antal prøver ordet står i · antal gange i alt", "number of exams the word appears in · total occurrences"],
   "idx.open": ["Åbn", "Open"],
   "idx.doctitle": ["I dag · PD3", "Today · PD3"], "idx.h1": ["I dag", "Today"],
-  "idx.lead": ["Fire områder. Start med det, der er markeret »I dag« – det er længst siden, du har øvet det.", "Four areas. Start with the one marked “Today” – it is the one you practised longest ago."],
+  "idx.lead": ["Fire områder. Start med det, der er markeret »I dag« – det er længst siden, du har øvet det.", "Four areas. Start with the one marked “Today” – it is the one you practised longest ago."],
   "idx.cd.h": ["Dage til prøven", "Days to the exam"], "idx.cd.written": ["Skriftlig prøve", "Written exam"], "idx.cd.oral": ["Mundtlig prøve", "Oral exam"],
   "idx.cd.days": ["{0} dage", "{0} days"], "idx.cd.day1": ["1 dag", "1 day"], "idx.cd.today": ["I dag", "Today"],
   "idx.cd.past": ["Datoen er passeret", "The date has passed"], "idx.cd.none": ["Dato ikke sat", "Date not set"],

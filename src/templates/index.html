@@ -59,6 +59,7 @@
 .door.today { border-color: var(--accent); }
 .door .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .door h2 { font-size: 1.2rem; scroll-margin-top: 80px; }
+.door h2:focus { outline: none; }
 #todayline { margin: 14px 0 0; font-weight: 700; }
 #todayline a { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--accent-text); text-decoration: none; }
 #todayline a:hover .da { text-decoration: underline; }
@@ -279,7 +280,7 @@
         target: a.open ? "_blank" : null, rel: a.open ? "noopener" : null }, a.key ? t(a.key) : a.text,
         a.open ? el("span", { class: "sr-only" }, t("idx.newtab")) : null)));
       return el("section", { class: "sheet door", "data-door": d.key, "aria-labelledby": "door-" + d.key },
-        ic, el("div", { class: "hd" }, el("h2", { id: "door-" + d.key, class: "bi" },
+        ic, el("div", { class: "hd" }, el("h2", { id: "door-" + d.key, class: "bi", tabindex: "-1" },
           el("span", { class: "da", lang: "da" }, d.title[0]), el("span", { class: "en", lang: "en" }, d.title[1]))),
         bi(d.line[0], d.line[1], "p", "todo"), el("p", { class: "seen", "data-date": "" }), acts,
         d.extra ? bi(d.extra[0], d.extra[1], "p", "small extra") : null,
@@ -291,7 +292,8 @@
     const seen = readSeen(), mark = pickToday(seen);
     const md = DOORS.find(d => d.key === mark), line = $("#todayline");
     line.replaceChildren(el("a", { href: "#door-" + mark },
-      el("span", { class: "da", lang: "da" }, `I dag: ${md.title[0]} ↓`), el("span", { class: "en", lang: "en" }, `Today: ${md.title[1]} ↓`)));
+      el("span", { class: "da", lang: "da" }, `I dag: ${md.title[0]} `, el("span", { "aria-hidden": "true" }, "↓")),
+      el("span", { class: "en", lang: "en" }, `Today: ${md.title[1]} `, el("span", { "aria-hidden": "true" }, "↓"))));
     for (const sec of document.querySelectorAll("#doors .door")) {
       const k = sec.dataset.door, v = seen[k], p = sec.querySelector(".seen");
       p.dataset.date = v || "";
@@ -321,6 +323,15 @@
     saveIdag({ skriv: [...loadIdag().skriv, iso(new Date())] });
     updateDoors();
   };
+  // the I dag line scrolls to the door and focuses its heading, without leaving #door-… in the address bar (the href is the no-JS fallback)
+  $("#todayline").addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a");
+    const h = a && document.getElementById((a.getAttribute("href") || "").slice(1));
+    if (!h) return;
+    e.preventDefault();
+    h.scrollIntoView({ block: "start" });
+    h.focus({ preventScroll: true });
+  });
   $("#doors").addEventListener("click", countOpen);
   $("#doors").addEventListener("auxclick", countOpen);
 

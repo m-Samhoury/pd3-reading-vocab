@@ -127,7 +127,7 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
   check("T-1 mark has an explaining title", await ev(`document.querySelector(".mark").title`) === "Det er længst siden, du har øvet her – start her i dag.");
   await lineCheck("T-1", ds);
   check("T-1 the I dag line sits directly under the countdown band", await ev(`document.querySelector("#cd").nextElementSibling.id === "todayline"`) === true);
-  check("T-1 lead sentence", await ev(`document.querySelector(".top > p").textContent`) === "Fire områder. Start med det, der er markeret »I dag« – det er længst siden, du har øvet det.");
+  check("T-1 lead sentence", await ev(`document.querySelector(".top > p").textContent`) === "Fire områder. Start med det, der er markeret »I\u00a0dag« – det er længst siden, du har øvet det.");   // no-break space keeps »I dag« together
   check("T-1 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
@@ -410,8 +410,9 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
     // keyboard focus on Ret datoer must be visible on the primary band
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
-    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.querySelector("#cd")).backgroundColor }; })()`);
-    check(`T-15 ${tag}: Ret datoer has a visible focus ring (colour differs from the band)`, fo.match && fo.st !== "none" && fo.w >= 2 && fo.c !== fo.bg, fo);
+    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, own: s.color, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.querySelector("#cd")).backgroundColor }; })()`);
+    // the site ring is the primary colour at 60 % alpha, i.e. invisible on the primary band; the fix draws it in the button's own text colour
+    check(`T-15 ${tag}: Ret datoer focus ring is drawn in the button's own text colour, not the band colour`, fo.match && fo.st !== "none" && fo.w >= 2 && fo.c === fo.own && fo.c !== fo.bg, fo);
     if (width === 375) check(`T-15 ${tag}: the I dag line is inside the first 812 px`, await ev(`document.querySelector("#todayline").getBoundingClientRect().bottom <= 812`) === true);
     check(`T-15 ${tag}: mark and countdown colours differ from their background`, m.mark[0] !== m.mark[1] && m.cdv[0] !== m.cdv[1], m);
     const wantCols = width < 640 ? 1 : width < 1000 ? 2 : 4;
@@ -428,6 +429,18 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
     }
     check(`T-15 ${tag}: no console errors`, errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
   }
+}
+
+// ── T-16 the I dag line scrolls to the marked door without a hash ─────────────────────
+{
+  const e0 = consoleErrors.length;
+  await load({ "pd3.oral.v1": ORAL("2026-12-01"), "pd3.idag.v1": { skriv: ["2026-12-01"] }, "pd3-assisted-learning:progress:v1": ORD("2026-12-02") }, { width: 375 });   // Læs is marked, far down the page
+  check("T-16 the arrow is hidden from screen readers", await ev(`[...document.querySelectorAll("#todayline a span[aria-hidden='true']")].map(n => n.textContent).join("")`) === "↓↓");
+  check("T-16 the href stays as a no-JS fallback", await ev(`document.querySelector("#todayline a").getAttribute("href")`) === "#door-laes");
+  await ev(`document.querySelector("#todayline a").click(); 1`); await sleep(300);
+  const r = await ev(`({ hash: location.hash, focus: document.activeElement.id, top: Math.round(document.getElementById("door-laes").getBoundingClientRect().top), y: Math.round(scrollY) })`);
+  check("T-16 click: no hash in the address bar, door heading focused and scrolled into view", r.hash === "" && r.focus === "door-laes" && r.top >= 0 && r.top < 400 && r.y > 300, r);
+  check("T-16 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
 await ev(`try { localStorage.clear(); localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
