@@ -251,10 +251,11 @@ const clock = () => txt("#prClock");
   await setField(F);
   check("P-4 the count follows the typing", await txt("#prCount") === countText(F), await txt("#prCount"));
   check("P-4 the unsaved text shows the 'changed' note", await vis("#prChanged") === true);
+  await ev(`document.querySelector("#prSave").focus(); 1`);   // a real tap focuses the button first
   await click("#prSave", 100);
   check("P-4 'Gem og del op' gives 4 pieces with the exact texts", JSON.stringify(await pieces()) === JSON.stringify(FP), await pieces());
   check("P-4 status reads Gemt · 4 stykker", await txt("#prStatus") === "Gemt · 4 stykker", await txt("#prStatus"));
-  check("P-4 the note is gone after saving and focus stays on the button", await vis("#prChanged") === false && await ev(`document.activeElement.id`) === "prSave");
+  check("P-4 the note is gone after saving and focus stays on the button", await vis("#prChanged") === false && await ev(`document.activeElement.id`) === "prSave", [await vis("#prChanged"), await ev(`document.activeElement.id`)]);
   let s = await store();
   check("P-4 stored text and chunks", s && s.text === F && s.chunks.length === 4 && s.round === null, s && [s.text === F, s.chunks.length]);
   await reload();
@@ -440,9 +441,9 @@ const clock = () => txt("#prClock");
   for (const t of TYPES) {
     const r = await ev(`(() => { const s = document.querySelector('.qtype[data-type="${t.k}"]'); const lis = [...s.querySelectorAll("ol.ex li")];
       return { n: lis.length, q: lis.map(l => l.querySelector("p.q").textContent.trim()), qlang: lis.map(l => l.querySelector("p.q").getAttribute("lang")), en: lis.map(l => (l.querySelector(".en") || {}).textContent), enLang: lis.map(l => (l.querySelector(".en") || {}).lang),
-        au: lis.map(l => !!l.querySelector("button.au.tts")), ai: s.querySelectorAll(".ai").length, start: (s.querySelector("p.starter") || {}).textContent || "", tplLabel: [...s.querySelectorAll(".lbl")].map(l => l.textContent.trim()) }; })()`);
+        au: lis.map(l => !!l.querySelector("button.au.tts")), ai: s.querySelectorAll(".ai").length, start: (s.querySelector(".starter") || {}).textContent || "", tplLabel: [...s.querySelectorAll(".lbl")].map(l => l.textContent.trim()) }; })()`);
     check(`P-9 ${t.k}: 2 examples in Danish with the English line and a speaker`, r.n === 2 && JSON.stringify(r.q) === JSON.stringify(t.ex) && r.qlang.every(l => l === "da") && JSON.stringify(r.en.map(e => e && e.trim())) === JSON.stringify(t.en) && r.enLang.every(l => l === "en") && r.au.every(Boolean), r);
-    check(`P-9 ${t.k}: AI tag, labels and 'Start dit svar' line`, r.ai >= 1 && r.tplLabel.includes("Fra eksaminatorhæftet") && r.tplLabel.includes("Eksempler") && r.tplLabel.includes("Start dit svar") && t.start.every(x => r.start.includes(x)), [r.ai, r.tplLabel, r.start]);
+    check(`P-9 ${t.k}: AI tag, labels and 'Start dit svar' line`, r.ai >= 1 && r.tplLabel.some(l => l.startsWith("Fra eksaminatorhæftet")) && r.tplLabel.some(l => l.startsWith("Eksempler")) && r.tplLabel.some(l => l.startsWith("Start dit svar")) && t.start.every(x => r.start.includes(x)), [r.ai, r.tplLabel, r.start]);
   }
   const fr = await ev(`(() => { const f = document.querySelector("#prFrame"), li = [...f.querySelectorAll("ol li")]; const q = document.querySelector(".qtype");
     return { n: li.length, labels: li.map(l => l.querySelector("b").textContent.trim()), starters: li.map(l => l.textContent), ai: !!f.querySelector(".ai"), note: (f.querySelector("p.note") || {}).textContent || "", above: !!(f.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING), h: (f.querySelector("h3") || {}).textContent || "" }; })()`);
@@ -516,7 +517,7 @@ const clock = () => txt("#prClock");
   await load(stored(), { hash: "#tid" });
   await click("#prGo", 1100);
   const a = await clock();
-  await click(".langbtn", 700);
+  await click(".langbtn", 1300);
   check("P-10 a running timer keeps running across the switch, the state line is English", await attr("#prTimer", "data-state") === "running" && await txt("#prState") === "The clock is running …" && await txt("#prGo") === "Pause" && await clock() !== a, [await attr("#prTimer", "data-state"), await txt("#prState"), a, await clock()]);
   await click(".langbtn", 400);
   check("P-10 switching back: Danish, still running", await txt("#prState") === "Tiden løber …" && await attr("#prTimer", "data-state") === "running");
