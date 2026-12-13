@@ -390,11 +390,29 @@ await ev(`home()`);
   chk("Find ord link opens the find bar with the cursor in the search field", b.open === true && b.inert === false && b.exp === "true" && b.focus === "fq" && b.hits > 0, b);
   const c = await ev(`(async()=>{ $("#fq").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})); await new Promise(r=>setTimeout(r,500)); return { open: $("#findbar").classList.contains("open"), focus: document.activeElement.id, exp: $("#findLink").getAttribute("aria-expanded") }; })()`);
   chk("Esc closes the find bar and puts focus back on Find ord", c.open === false && c.focus === "findLink" && c.exp === "false", c);
-  await ev(`location.hash = "#find=fordi"`); await sleep(300);
+  await ev(`document.activeElement.blur(); location.hash = "#find=fordi"`); await sleep(300);
   const d = await ev(`[$("#findbar").classList.contains("open"), $("#fq").value, location.hash]`);
   chk("#find=fordi still opens the find bar with the word", d[0] === true && d[1] === "fordi" && d[2] === "", d);
+  const e0 = await ev(`[document.activeElement.id, $("#fq").value]`);
   const e = await ev(`(async()=>{ findClose(); await new Promise(r=>setTimeout(r,500)); return [$("#findbar").classList.contains("open"), document.activeElement.id]; })()`);
-  chk("closing a bar opened by URL puts focus on Find ord", e[0] === false && e[1] === "findLink", e); }
+  chk("closing a bar opened by URL (no opener focused) puts focus on Find ord", e0[0] === "fq" && e[0] === false && e[1] === "findLink", [e0, e]);
+  // the ✕ button closes it the same way, and the link is scrolled into view (it sits at the bottom of the home screen)
+  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 600, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+  const f = await ev(`(async()=>{ window.scrollTo(0, 0); await new Promise(r=>setTimeout(r,50)); $("#findLink").focus(); $("#findLink").click(); await new Promise(r=>setTimeout(r,100)); window.scrollTo(0, 0); await new Promise(r=>setTimeout(r,300)); $("#fqClose").click(); await new Promise(r=>setTimeout(r,600));
+    const b = $("#findLink").getBoundingClientRect(); return { open: $("#findbar").classList.contains("open"), focus: document.activeElement.id, exp: $("#findLink").getAttribute("aria-expanded"), inView: b.top >= 0 && b.bottom <= innerHeight + 1, top: Math.round(b.top), h: innerHeight }; })()`);
+  chk("✕ closes the find bar, focus back on Find ord, link scrolled into view", f.open === false && f.focus === "findLink" && f.exp === "false" && f.inView === true, f);
+  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+  // Space opens it too (role="button"), with a real key event
+  await ev(`$("#findLink").focus()`); await send("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", windowsVirtualKeyCode: 32, text: " " }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 }); await sleep(200);
+  const g = await ev(`[$("#findbar").classList.contains("open"), $("#findLink").getAttribute("aria-expanded"), document.activeElement.id]`);
+  chk("Space on Find ord opens the find bar", g[0] === true && g[1] === "true" && g[2] === "fq", g);
+  await ev(`findClose()`); await sleep(500); }
+// the label does not wrap onto two lines on a phone, in Danish and in English
+{ await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }); await sleep(300);
+  const LINES = `(()=>{ localStorage.clear(); home(); const out=[]; for (const a of document.querySelectorAll(".tvlinks a")) { const r=document.createRange(); r.selectNodeContents(a.firstChild); out.push(r.getClientRects().length); } return out; })()`;
+  const da = await ev(LINES); await ev(`$(".langbtn").click()`); await sleep(150); const en = await ev(LINES); await ev(`$(".langbtn").click()`); await sleep(150);
+  chk("Mere row 375px: link labels (Find ord first) stay on one line, Danish and English", Array.isArray(da) && da.length >= 3 && da.every(n => n === 1) && Array.isArray(en) && en.every(n => n === 1), [da, en]);
+  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200); }
 // PD3-4 T-P4: the drills dropped from the top bar still open by URL and stay on the home screen
 { await ev(`home(); location.hash = "#match"`); await sleep(300);
   const m = await ev(`[typeof MT !== "undefined" && !!MT, document.querySelectorAll(".mtt").length]`);
@@ -404,6 +422,15 @@ await ev(`home()`);
   chk("#tankegang opens Tankegang with its Hvilken slags? button", t[0] === true && String(t[1]).includes("Hvilken slags?"), t);
   const h = await ev(`(()=>{ home(); return [!!$("#logic"), !!$("#match")]; })()`);
   chk("home still has the Hvilken slags? row and the Match ord button", h[0] === true && h[1] === true, h); }
+await ev(`home()`);
+// PD3-4 T-P5: the Grammatik view remembers itself across a reload and Find ord is still there
+{ await ev(`localStorage.clear(); setHomeView("grammar")`); await send("Page.reload"); await sleep(4000);
+  const a = await ev(`[homeView, document.querySelector('.tvseg [data-hv="grammar"]')?.getAttribute("aria-pressed"), !!document.querySelector(".tvlinks.tvfind #findLink"), !$("#go"), (() => { const l = $("#findLink"); if (!l) return null; const b = l.getBoundingClientRect(); return [Math.round(b.top), b.height > 0 && b.width > 0, b.bottom <= innerHeight]; })(), $("#findLink")?.textContent.startsWith("Find ord")]`);
+  chk("Grammatik view after reload: Find ord is visible", Array.isArray(a) && a[0] === "grammar" && a[1] === "true" && a[2] === true && a[3] === true && Array.isArray(a[4]) && a[4][1] === true && a[4][2] === true && a[5] === true, a);
+  const b = await ev(`(async()=>{ $("#findLink").click(); await new Promise(r=>setTimeout(r,100)); const r={ open: $("#findbar").classList.contains("open"), exp: $("#findLink").getAttribute("aria-expanded"), focus: document.activeElement.id }; $("#fq").value="fordi"; $("#fq").oninput(); await new Promise(r=>setTimeout(r,300)); r.hits=document.querySelectorAll("#hits .hit").length;
+    $("#fq").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})); await new Promise(r=>setTimeout(r,500)); r.back=document.activeElement.id; return r; })()`);
+  chk("Grammatik view: Find ord opens the find bar, finds a word, Esc returns focus", b.open === true && b.exp === "true" && b.focus === "fq" && b.hits > 0 && b.back === "findLink", b);
+  await ev(`setHomeView("words"); localStorage.clear(); home()`); }
 await ev(`home()`);
 console.log("errors:", errs);
 await send("Browser.close").catch(() => {}); chrome.kill(); process.exit(failed || errs.length ? 1 : 0);

@@ -707,8 +707,9 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .wdots i.wd { background: var(--md-sys-color-secondary); box-shadow: none; }
 .wdots em { font: 600 .72rem system-ui, sans-serif; font-style: normal; color: var(--md-sys-color-on-surface-variant); margin-left: 2px; }
 .tvlinks { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--md-sys-color-outline-variant); }
-.tvlinks a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--md-sys-color-on-surface); font-weight: 600; text-decoration: none; }
-.tvlinks a span { font-weight: 400; color: var(--md-sys-color-on-surface-variant); font-size: .9rem; }
+.tvlinks a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--md-sys-color-on-surface); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tvlinks a span { font-weight: 400; color: var(--md-sys-color-on-surface-variant); font-size: .9rem; white-space: normal; }
+.tvlinks.tvfind { margin-top: 8px; padding-top: 0; border-top: 0; }
 .tvlinks a svg { color: var(--md-sys-color-primary); }
 .tvkey { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: .82rem; color: var(--md-sys-color-on-surface-variant); margin-top: 16px; }
 .tvkey > span { display: inline-flex; align-items: center; gap: 6px; } .tvkey .wdots { margin: 0; }
@@ -1873,6 +1874,8 @@ function home() {
   const setName = g => t("p." + prio(g));
   const freshShown = learnAll ? fresh : fresh.slice(0, 5);
   const gview = homeView === "grammar" && grCount() > 0;
+  // Find ord: first link under "Mere" in the Ord view, its own line under the switch in the Grammatik view
+  const findA = `<a href="#find" id="findLink" role="button" aria-controls="findbar" aria-expanded="${$("#findbar").classList.contains("open")}">${t("nav.find")} <span>${t("f.link.s")}</span></a>`;
   const seg = grCount() ? `<div class="tvseg" role="group" aria-label="${esc(t("tv.seg"))}"><button type="button" data-hv="words" aria-pressed="${!gview}">${ICONS.spark}${t("tv.seg.w")}</button><button type="button" data-hv="grammar" aria-pressed="${gview}">${ICONS.book}${t("h.gram")}<span class="c">${GR_TOPICS.filter(x => x !== "error").length}</span></button></div>` : "";
   $("#app").innerHTML = `
     <div class="top tvhead">
@@ -1882,6 +1885,7 @@ function home() {
       ${gview ? `<button type="button" class="btn solid tvgo" data-gt="mix">${ICONS.swap}${t("gm.mix")}</button>` : `<button type="button" class="btn solid tvgo" id="go"${k.due || canNew ? "" : " disabled"}>${ICONS.play}${t("h.go")}</button>`}
     </div>
     ${seg}
+    ${gview ? `<nav class="tvlinks tvfind" aria-label="${esc(t("nav.find"))}">${findA}</nav>` : ""}
     ${gview ? "" : `<p class="soft small tvhint">${t("tv.hint")}</p>`}
     ${storageOK ? "" : `<div class="err small">${t("h.storage")}</div>`}
     ${gview ? grBoard() : `<div class="tvboard">
@@ -1901,7 +1905,7 @@ function home() {
     ${gview || !mkReady() ? "" : `<section class="mkbanner"><span class="mkpill">${t("mk.pill")}</span><div><b>${t("mk.title")}</b><p>${t("mk.s")}${picked.length ? ` · ${t("mk.sel", picked.length)}` : ""}${mkLast() != null ? ` · ${t("mk.last", mkLast())}` : ""}</p></div><button type="button" class="btn solid" id="mockGo">${ICONS.pencil}${t("mk.go")}</button></section>`}
     ${gview || !l2Ready() ? "" : l2bBanner()}
     ${gview ? "" : `<nav class="tvlinks" aria-label="${esc(t("tv.more"))}">
-      <a href="#find" id="findLink" role="button" aria-controls="findbar" aria-expanded="${$("#findbar").classList.contains("open")}">${t("nav.find")} <span>${t("f.link.s")}</span></a>
+      ${findA}
       <a href="#emner" id="allTopics">${t("tv.topics")} <span>${t("tv.topics.s", gs.length)}</span></a>
       <a href="#mine" id="mineLink">${t("p.5")} <span>${t("mn.link.s", MINE.length)}</span></a>
       ${lgItems().length ? `<a href="#tankegang" id="tkLink">${t("lg.title")} <span>${t("lg.link.s")}</span></a>` : ""}
@@ -1916,7 +1920,10 @@ function home() {
   if ($("#mockGo")) $("#mockGo").onclick = startMock;
   if ($("#l2bGo")) $("#l2bGo").onclick = l2bHome;
   if ($("#tkLink")) $("#tkLink").onclick = e => { e.preventDefault(); tankegang(); };
-  if ($("#findLink")) $("#findLink").onclick = e => { e.preventDefault(); $("#findbar").classList.contains("open") ? findClose() : findOpen(); };
+  if ($("#findLink")) {
+    $("#findLink").onclick = e => { e.preventDefault(); $("#findbar").classList.contains("open") ? findClose() : findOpen(); };
+    $("#findLink").onkeydown = e => { if (e.key === " ") { e.preventDefault(); $("#findLink").click(); } }; // role="button": Space too
+  }
   document.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => groupActions(b.dataset.rev));
   document.querySelectorAll("[data-learn]").forEach(b => b.onclick = () => groupActions(b.dataset.learn));
   document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => groupActions(b.dataset.ex));
@@ -3234,8 +3241,8 @@ function findClose() {
   $("#findLink")?.setAttribute("aria-expanded", "false");
   const back = findFrom && findFrom.isConnected && !$("#findbar").contains(findFrom) ? findFrom : $("#findLink");
   findFrom = null; back?.focus({ preventScroll: true });
-  // empty it once the closing animation has run
-  findTimer = setTimeout(() => { bar.inert = true; $("#fq").value = ""; $("#hits").innerHTML = ""; }, 420);
+  // empty it once the closing animation has run, then bring the focused link into view (the bar's height is gone by then)
+  findTimer = setTimeout(() => { bar.inert = true; $("#fq").value = ""; $("#hits").innerHTML = ""; if (back && back.isConnected && document.activeElement === back) back.scrollIntoView({ block: "nearest" }); }, 420);
 }
 async function findDraw() {
   const input = $("#fq"), k = counts();
