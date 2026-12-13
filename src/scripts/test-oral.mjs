@@ -1829,6 +1829,10 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   const pbState = () => ms(`navigator.mediaSession.playbackState`);
   // seek the playing clip to its last 50 ms (waits until this clip's own duration is known); the "ended" event does the rest
   const toEnd = () => ev('(async () => { const a = document.querySelector("body > audio"); for (let k = 0; k < 80 && !(a.duration > 0 && a.readyState >= 1); k++) await new Promise(r => setTimeout(r, 100)); a.currentTime = Math.max(0, a.duration - 0.05); return a.duration; })()');
+  // seek to the end and wait for `cond`; on a loaded machine headless Chrome now and then freezes right after such a seek (not paused, not ended),
+  // so a seek that did not lead anywhere within 2 s is repeated (up to 4 times)
+  const advance = async cond => { for (let k = 0; k < 4; k++) { await toEnd(); if (await waitFor(cond, 2000)) return true; } return false; };
+  const phaseIs = ph => `document.querySelector(".lytplayer") && document.querySelector(".lytplayer").dataset.phase === ${JSON.stringify(ph)}`;
   const nextPhase = (ph, ms2 = 5000) => waitFor(`document.querySelector(".lytplayer") && document.querySelector(".lytplayer").dataset.phase === ${JSON.stringify(ph)}`, ms2);
   const stub = async src => (await send("Page.addScriptToEvaluateOnNewDocument", { source: src })).result.identifier;
   const unstub = id => send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
@@ -1894,20 +1898,20 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await tap(".lytplay", 350);
   const y5q = await player(), y5qd = await ly();
   check(`${tagY} · Y5: the 10 s button is pressed and saved; Afspil plays item 1's question clip`, y5a === "true" && key10 && key10.pause === 10 && y5qd.phase === "q" && y5q.src === await clip(EXP[0], "q") && !y5q.paused, { key10, y5qd, y5q });
-  await toEnd(); await nextPhase("pause"); await waitFor(`${AUDIO}.duration > 0`);
+  await advance(phaseIs("pause")); await waitFor(`${AUDIO}.duration > 0`);
   const y5p = await player(), y5pd = await ly();
   check(`${tagY} · Y5: then the pause: a generated clip of 10 s (playing, "Din tur – svar højt", "{s} s tilbage")`,
     y5pd.phase === "pause" && /^(blob:|data:audio\/wav)/.test(y5p.src) && !y5p.paused && Math.abs(y5p.dur - 10) <= 0.2 && (await vis(".lytleft")) && /s tilbage/.test(await text(".lytleft .da") || "") && (await phl()) === SLOTPH.pause, { y5p, y5pd, left: await text(".lytleft") });
-  await toEnd(); await nextPhase("a");
+  await advance(phaseIs("a"));
   const y5a2 = await player();
   check(`${tagY} · Y5: then the answer from the recording (item 1's answer clip)`, (await ly()).phase === "a" && y5a2.src === await clip(EXP[0], "a") && !y5a2.paused && (await phl()) === SLOTPH.a, y5a2);
-  await toEnd(); await waitFor(`document.querySelector(".lytplayer").dataset.i === "1" && document.querySelector(".lytplayer").dataset.phase === "q"`);
+  await advance(`document.querySelector(".lytplayer").dataset.i === "1" && document.querySelector(".lytplayer").dataset.phase === "q"`);
   const y5n = await ly(), y5np = await player(), y5s = await stored();
   check(`${tagY} · Y5: and on to item 2's question by itself, saved as the current item`, y5n.i === "1" && y5n.phase === "q" && y5np.src === await clip(EXP[1], "q") && !y5np.paused && y5s.id === EXP[1] && y5s.done === false, { y5n, y5np, y5s });
 
   // ── Y6 · the default pause is 20 s ──
   await clearAll(); await open("#lyt");
-  await tap(".lytplay", 300); await toEnd(); await nextPhase("pause"); await waitFor(`${AUDIO}.duration > 0`);
+  await tap(".lytplay", 300); await advance(phaseIs("pause")); await waitFor(`${AUDIO}.duration > 0`);
   const y6 = await player();
   check(`${tagY} · Y6: default pause 20 s: the pause clip lasts 20 s`, Math.abs(y6.dur - 20) <= 0.2 && /^(blob:|data:audio\/wav)/.test(y6.src), y6);
 
@@ -2011,7 +2015,7 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await tap(".lytplay", 300);
   for (let k = 0; k < inTopic.length - 1; k++) await tap(".lytnext", 200);
   check(`${tagY} · Y12: the last topic's last item is playing`, (await ly()).id === EXP[N - 1] && +(await ly()).n === inTopic.length, await ly());
-  for (const ph of ["pause", "a", "done"]) { await toEnd(); await nextPhase(ph); }
+  for (const ph of ["pause", "a", "done"]) await advance(phaseIs(ph));
   const y12 = await ly(), y12k = await stored(), y12p = await player();
   check(`${tagY} · Y12: after the last answer: "Færdig – du har hørt alle {n} spørgsmål.", paused, no lock-screen metadata, "Start forfra", done saved`,
     y12.phase === "done" && (await phl()).startsWith("Færdig – du har hørt alle") && (await phl()).includes(String(inTopic.length)) && y12p.paused && (await metaNull()) && (await lab()) === "Start forfra" && y12k.done === true && y12.i === "0", { y12, y12k, y12p, phl: await phl() });
@@ -2051,7 +2055,7 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
     check(`${w}: controls, chips and pause buttons are at least 44 px tall`, [m.ctl, m.chips, m.pause, m.gseg].every(a => a.length > 0 && a.every(v => v >= 44)), m);
     await shotFull(`${nm}-ready`);
     await setKey({ sel: "alle", pause: 10, id: null, done: false }); await open("#lyt");
-    await tap(".lytplay", 300); await toEnd(); await nextPhase("pause"); await tap(".lytplay", 250);
+    await tap(".lytplay", 300); await advance(phaseIs("pause")); await tap(".lytplay", 250);
     check(`${w}: the pause phase (paused) shows the counter and the paused label`, (await ly()).phase === "pause" && (await vis(".lytleft")) && (await phl()) === "Sat på pause", await ly());
     await shotFull(`${nm}-pause`);
     await setKey({ sel: "alle", pause: 10, id: null, done: true }); await open("#lyt");
