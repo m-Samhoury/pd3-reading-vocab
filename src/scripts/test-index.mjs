@@ -108,6 +108,9 @@ const lineFor = async ds => {
 const lineCheck = async (name, ds) => { const r = await lineFor(ds); check(name + ": the I dag line names the marked door and links to it", r.ok, r); };
 /** an action's own text, without the hidden "opens in a new tab" note */
 const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("")).join("|")`;
+// no bare "2B" in the visible text (PD3-7): a 2B must say which drill ("Læsning 2B", "Skriv 2B") or which exam part ("delprøve 2B")
+const BARE_2B = String.raw`/(?<![\p{L}\d])(?<!Læsning |LÆSNING |Reading |READING |Skriv |Writing |Delprøve |delprøve |Læseforståelse |part |Part |· )2B(?!\d)/u`;
+const BARE_2B_HITS = `(()=>{ const out=[]; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); for(let n;(n=w.nextNode());){ const e=n.parentElement; if(!e||e.closest("script,style")) continue; out.push(n.nodeValue); } const s=out.join(" "), r=${BARE_2B}, m=[]; for (const x of s.matchAll(new RegExp(r.source, "gu"))) m.push(s.slice(Math.max(0, x.index-30), x.index+12)); return m; })()`;
 
 // ── T-1 empty storage ────────────────────────────────────────────────────────────────
 {
@@ -281,7 +284,7 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
   check("T-8 both drill links carry a hidden new-tab note", await ev(`[...document.querySelectorAll("a[data-open]")].every(a => a.querySelector(".sr-only") && /åbner i en ny fane/.test(a.querySelector(".sr-only").textContent))`) === true);
   await ev(`document.querySelector('a[data-open="2b"]').dispatchEvent(new MouseEvent("auxclick", { button: 1, bubbles: true, cancelable: true })); 1`);
   await sleep(100);
-  check("T-8 middle click on the 2B link adds an entry", await ev(`JSON.parse(localStorage.getItem("pd3.idag.v1")).skriv.length`) === 2);
+  check("T-8 middle click on the Skriv 2B link adds an entry", await ev(`JSON.parse(localStorage.getItem("pd3.idag.v1")).skriv.length`) === 2);
   await ev(`document.querySelector('a[data-open="2b"]').dispatchEvent(new MouseEvent("auxclick", { button: 2, bubbles: true, cancelable: true })); 1`);
   await sleep(60);
   check("T-8 right button does not count", await ev(`JSON.parse(localStorage.getItem("pd3.idag.v1")).skriv.length`) === 2);
@@ -299,7 +302,10 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
   check("T-9 target pages exist next to index.html", existsSync(path.join(siteRoot, "mundtlig.html")) && existsSync(path.join(siteRoot, "praesentation.html")) && existsSync(path.join(siteRoot, "assisted-learning.html")));
   const txt = await ev(`Object.fromEntries([...document.querySelectorAll("#doors .door")].map(s => [s.dataset.door, s.textContent]))`);
   check("T-9 coach lines on Skriv and Læs", /\/pd3-coach mail · essay/.test(txt.skriv) && /\/pd3-coach l1 · l2a/.test(txt.laes));
-  check("T-9 action texts", await ev(ACTS) === "Øv mundtlig|Delprøve 1: præsentation|Svar-træner ↗|2B-træner ↗|Læsning 2B|Gentag i Guidet læring");
+  check("T-9 action texts", await ev(ACTS) === "Øv mundtlig|Delprøve 1: præsentation|Svar-træner ↗|Skriv 2B ↗|Læsning 2B|Gentag i Guidet læring");
+  const skrivLine = await ev(`[document.querySelector('[data-door="skriv"] .todo .da').textContent, document.querySelector('[data-door="skriv"] .todo .en').textContent]`);
+  check("T-9 Skriv line names both drills", skrivLine[0] === "5 minutter med Svar-træneren, så en kommentar til punkt 2 i Skriv 2B." && skrivLine[1] === "5 minutes in Svar-træner, then a comment on bullet 2 in Skriv 2B.", skrivLine);
+  check("T-9 no bare 2B on the page (Danish)", (await ev(BARE_2B_HITS)).length === 0, await ev(BARE_2B_HITS));
 }
 
 // ── T-10 refresh without reload ──────────────────────────────────────────────────────
@@ -362,7 +368,7 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
   check("T-13 buttons, title, heading in English", en.edit === "Edit dates" && en.save === "Save" && en.cancel === "Cancel" && en.title === "Today · PD3" && en.h1 === "Today" && en.field === "Written exam" && /^Saved only in this browser/.test(en.hint), en);
   check("T-13 seen lines, mark and tiles in English", en.seen.join("|") === "Last practised: 1.12.2026|Last practised: never|Last practised: never|Last practised: never" && en.mark === "Today" && /^You practised here longest ago/.test(en.markTitle)
     && en.tiles.join("|") === "Written exam/Date not set|Oral exam/Date not set", en);
-  check("T-13 door buttons in English, names kept", en.acts === "Practise oral|Part 1: presentation|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && /opens in a new tab/.test(en.newtab), en.acts);
+  check("T-13 door buttons in English, names kept", en.acts === "Practise oral|Part 1: presentation|Svar-træner ↗|Skriv 2B ↗|Læsning 2B|Review words" && /opens in a new tab/.test(en.newtab), en.acts);
   check("T-13 lang=da/en content lines unchanged", await content() === contentBefore);
   await lineCheck("T-13 after the switch", await doors());
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
@@ -387,8 +393,9 @@ const ACTS = `[...document.querySelectorAll("#doors .acts a")].map(a => [...a.ch
     count: document.querySelector("#doors .count").textContent, acts: ${ACTS},
     da: [...document.querySelectorAll("#doors .todo .da")].map(n => n.textContent).join("|"), en: [...document.querySelectorAll("#doors .todo .en")].map(n => n.textContent).join("|"), lang: document.documentElement.lang })`);
   check("T-14 interface strings in English", r.h1 === "Today" && /^Four areas\./.test(r.lead) && r.title === "Today · PD3" && r.tiles === "Written exam/Date not set|Oral exam/Date not set" && r.edit === "Edit dates"
-    && r.seen === Array(4).fill("Last practised: never").join("|") && r.mark === "Today" && r.more === "More pages" && r.count === "Counts when you open a drill from here." && r.acts === "Practise oral|Part 1: presentation|Svar-træner ↗|2B-træner ↗|Læsning 2B|Review words" && r.lang === "en" && /^Four areas\./.test(r.lead), r);
+    && r.seen === Array(4).fill("Last practised: never").join("|") && r.mark === "Today" && r.more === "More pages" && r.count === "Counts when you open a drill from here." && r.acts === "Practise oral|Part 1: presentation|Svar-træner ↗|Skriv 2B ↗|Læsning 2B|Review words" && r.lang === "en" && /^Four areas\./.test(r.lead), r);
   check("T-14 door content stays Danish with a small English line", /^Lyt til dit næste spørgsmål/.test(r.da) && /^Listen to your next question/.test(r.en), [r.da.slice(0, 40), r.en.slice(0, 40)]);
+  check("T-14 no bare 2B on the page (English)", (await ev(BARE_2B_HITS)).length === 0, await ev(BARE_2B_HITS));
   check("T-14 the English line is smaller than the Danish one", await ev(`parseFloat(getComputedStyle(document.querySelector(".todo .en")).fontSize) < parseFloat(getComputedStyle(document.querySelector(".todo .da")).fontSize)`) === true);
   check("T-14 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
