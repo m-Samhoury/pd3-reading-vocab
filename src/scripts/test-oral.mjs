@@ -4,6 +4,8 @@
 // The recordings, Lyt først (PD3-1), Emneord and Billeder blocks need the fixture build (README, "Mundtlig": build_oral.py with the --audio-map,
 // --vocab, --vocab-images and --qwords samples from src/fixtures); on the real build those blocks fail by design. Every older block runs with the
 // Lyt først switch off (setViewport seeds "0"), the Lyt først block passes "1" or null. On the real build that block prints one "skip" line.
+// The rescue block (PD3-2, card "Hvis du ikke forstår spørgsmålet": five phrases with speakers, the highlight after 3 Lyt først plays, one stored open/closed
+// choice) runs on BOTH builds: it needs only question 2018s-A-1A and stubs the browser voice where it matters.
 // Topbar at 375, 768, 1024 and 1280 px; the page (v3, "Trin for trin") at 375 and 1280 px in light and dark, the Emneord tab (PLAN-3) at 375 and 1280, a layout pass at 768 and 1024, and an English-UI pass. Prints one "ok"/"FAIL" line per check, the
 // console errors, and writes screenshots of the main views into the scratch dir. Exit code 1 on any failure.
 import { spawn } from "node:child_process";
@@ -987,26 +989,26 @@ for (const [width, height, dark, lang] of VIEWS) {
   await setViewport(1280, false);
 
   await open("#q/2018s-A-1A");
-  const q1 = await buttons("#s1 .au");
+  const q1 = await buttons("#s1 .card .au");
   check(`${tagA} · question button from the recording (not the browser voice)`, q1.length === 1 && !q1[0].tts && /Hør spørgsmålet/.test(q1[0].label) && q1[0].pressed === "false", q1);
   check(`${tagA} · nothing plays on open`, (await ev(player)).paused === true && (await ev(player)).src === "");
 
-  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(300);
+  await ev(`document.querySelector("#s1 .card .au").click(); 1`); await sleep(300);
   let p = await ev(player);
   check(`${tagA} · a click plays the question clip, one button on`, !p.paused && p.src === "oral/audio/tone-q.m4a" && p.on === 1, p);
-  check(`${tagA} · the playing button has a progress bar and aria-pressed=true`, (await buttons("#s1 .au"))[0].pressed === "true" && await ev(`!!document.querySelector("#s1 .au .bar")`));
+  check(`${tagA} · the playing button has a progress bar and aria-pressed=true`, (await buttons("#s1 .card .au"))[0].pressed === "true" && await ev(`!!document.querySelector("#s1 .card .au .bar")`));
 
-  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  await ev(`document.querySelector("#s1 .card .au").click(); 1`); await sleep(150);
   p = await ev(player);
   check(`${tagA} · a second click pauses`, p.paused === true && p.on === 0, p);
 
-  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  await ev(`document.querySelector("#s1 .card .au").click(); 1`); await sleep(150);
   check(`${tagA} · a click after a pause resumes the same clip`, (await ev(player)).paused === false);
 
   await open("#q/2018s-A-1A/3");
   const fu = await buttons("#s3 .fu .au");
   check(`${tagA} · follow-up button from the recording`, fu.length === 1 && !fu[0].tts, fu);
-  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  await ev(`document.querySelector("#s1 .card .au").click(); 1`); await sleep(150);
   await ev(`document.querySelector("#s3 .fu .au").click(); 1`); await sleep(150);
   p = await ev(player);
   check(`${tagA} · starting the follow-up stops the question`, p.src === "oral/audio/tone-fu.m4a" && !p.paused && p.on === 1, p);
@@ -1017,7 +1019,7 @@ for (const [width, height, dark, lang] of VIEWS) {
 
   // "Vis modelsvar" moves to step 2: the answer recording is never started
   await open("#q/2018s-A-1A");
-  await ev(`document.querySelector("#s1 .au").click(); 1`); await sleep(150);
+  await ev(`document.querySelector("#s1 .card .au").click(); 1`); await sleep(150);
   await clickText("Vis modelsvar");
   await sleep(250);
   p = await ev(player);
@@ -1029,11 +1031,11 @@ for (const [width, height, dark, lang] of VIEWS) {
   await open("#q/2018s-A-1B/2");
   check(`${tagA} · no answer clip → no answer button`, (await buttons("#s2 .au")).length === 0);
   await open("#q/2018s-B-1A");
-  const q18 = await buttons("#s1 .au");
+  const q18 = await buttons("#s1 .card .au");
   check(`${tagA} · no question clip → browser voice or no button`, q18.every(x => x.tts) && q18.length <= 1, q18);
   check(`${tagA} · no question clip → the answer clip is still offered`, (await buttons("#s2 .au")).length === 1);
   await open("#q/2019v-B-1A");
-  const q19 = await buttons("#s1 .au"), a19 = await buttons("#s2 .au");
+  const q19 = await buttons("#s1 .card .au"), a19 = await buttons("#s2 .au");
   check(`${tagA} · topic without any clip: browser-voice buttons only, no answer button`, q19.every(x => x.tts) && a19.length === 0, { q19, a19 });
   check(`${tagA} · no empty buttons anywhere`, await ev(`[...document.querySelectorAll(".au")].every(b => b.textContent.trim().length > 0)`) === true);
 
@@ -1205,7 +1207,7 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
     { play: await text(".lfplay"), qtext: await vis("#s1 .qtext"), opts: await num(".lfopt"), go: await vis(".actionbar button.go"), p: await ev(player) });
   check(`${tagL} · L1: the question's English line, the type card and the "say" line are hidden too`,
     !(await vis("#s1 .qtext .en")) && !(await vis("#s1 .typecard")) && !(await vis("#s1 .say")) && (await text("#s1 .sh h3")).startsWith("Lyt til spørgsmålet"), await text("#s1 .sh h3"));
-  check(`${tagL} · L1: the old "Hør spørgsmålet" button is not there (the Lyt først button replaces it)`, (await num("#s1 .au")) === 1 && (await num("#s1 .au.lfplay")) === 1);
+  check(`${tagL} · L1: the old "Hør spørgsmålet" button is not there (the Lyt først button replaces it)`, (await num("#s1 .card .au")) === 1 && (await num("#s1 .card .au.lfplay")) === 1);
 
   // ── L2 · first play: the choices come when the playback ENDS, never while the voice still reads the question ──
   await play1();
@@ -1326,7 +1328,7 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await click(".lfcb"); await sleep(300);
   p = await ev(player);
   check(`${tagL} · L10: switching off stops the clip, writes "0", shows the text and the old "Hør spørgsmålet" button, no Lyt først block`,
-    p.paused && p.on === 0 && (await lfKey()) === "0" && (await vis("#s1 .qtext")) && (await num("#s1 .lf")) === 0 && /Hør spørgsmålet/.test(await text("#s1 .au") || "") && (await num(".lfcb:checked")) === 0, { p, key: await lfKey() });
+    p.paused && p.on === 0 && (await lfKey()) === "0" && (await vis("#s1 .qtext")) && (await num("#s1 .lf")) === 0 && /Hør spørgsmålet/.test(await text("#s1 .card .au") || "") && (await num(".lfcb:checked")) === 0, { p, key: await lfKey() });
   await open("#q/" + Q1A);
   check(`${tagL} · L10: after a reload it is still off`, (await vis("#s1 .qtext")) && (await num(".lf")) === 0 && (await lfKey()) === "0");
   await click(".lfcb"); await sleep(250);
@@ -1475,6 +1477,339 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await ev(`location.hash = "#laer"; 1`); await sleep(150);
   // ── L17 ──
   check(`${tagL} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+}
+
+// ── Rescue phrases (PD3-2): the card "Hvis du ikke forstår spørgsmålet" in Lær (step 1 and the follow-up), Fri samtale and Test; five phrases with a
+//    browser-voice speaker each; it lights up ("Nu kan du spørge") when a Lyt først question has been played 3 times; one stored open/closed choice.
+//    Runs on BOTH builds (question 2018s-A-1A has a question and a follow-up clip in both); voices are stubbed where it matters. ──
+{
+  const tagR = "rescue";
+  const errorsBefore = consoleErrors.length;
+  const RPKEY = "pd3-oral:rescue:v1", Q = "2018s-A-1A";
+  // (a no-break space keeps the "…" with the word before it on a phone)
+  const PHRASES = ["Undskyld, vil du gentage spørgsmålet?", "Mener du, at\u00a0…?", "Jeg er ikke sikker på, at jeg forstår ordet\u00a0…", "Kan du sige det på en anden måde?", "Må jeg lige tænke et øjeblik?"];
+  const AUDIO = `document.querySelector("body > audio")`;
+  const player = `(() => { const a = ${AUDIO}; return { paused: a.paused, src: a.getAttribute("src") || "", on: document.querySelectorAll(".au.on").length }; })()`;
+  const vis = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false;
+    const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && r.width > 0 && r.height > 0; })()`);
+  const text = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? e.textContent.trim() : null; })()`);
+  const num = sel => ev(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
+  const click = sel => ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+  const tap = async (sel, ms = 300) => { await click(sel); await sleep(ms); };
+  const rpKey = () => ev(`localStorage.getItem(${JSON.stringify(RPKEY)})`);
+  const setRp = v => ev(v === null ? `localStorage.removeItem(${JSON.stringify(RPKEY)}); 1` : `localStorage.setItem(${JSON.stringify(RPKEY)}, ${JSON.stringify(v)}); 1`);
+  const isOpen = sel => ev(`(() => { const d = document.querySelector(${JSON.stringify(sel)}); return d ? d.open : null; })()`);
+  const stub = async src => (await send("Page.addScriptToEvaluateOnNewDocument", { source: src })).result.identifier;
+  const unstub = id => send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
+  const setRead = v => ev(v === null ? `localStorage.removeItem("pd3.oral.samtale.read"); 1` : `localStorage.setItem("pd3.oral.samtale.read", ${JSON.stringify(v)}); 1`);
+  // AU's "ended" listener calls stop(), which fires the end-of-first-playback watcher on both builds (real recordings last many seconds)
+  const endPlay = () => ev('document.querySelector("body > audio").dispatchEvent(new Event("ended")); 1');
+  const sendKey = async (key, code, vk, txt) => {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode: vk, text: txt });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key, code, windowsVirtualKeyCode: vk }); await sleep(200);
+  };
+  const VOICE = `try { window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    window.__spoken = []; speechSynthesis.getVoices = () => [{ lang: "da-DK", name: "Fake" }];
+    speechSynthesis.speak = u => { window.__spoken.push({ text: u.text, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 50); }; } catch (e) {}`;
+  const startTest = async () => {
+    await open("#test");
+    await ev(`(async () => { document.querySelector("#tstart").click(); await new Promise(r => setTimeout(r, 250)); return 1; })()`);
+    await waitFor(`location.hash === "#test/q" && document.querySelector(".card.tq")`, 4000);
+  };
+  const startSam = async () => { await open("#samtale/2018s-A"); await click(".samstart"); await sleep(350); };
+  await setRp(null);
+
+  // ── R1 · Lær step 1, switch on: one open card right after the question card, five phrases with English, tips and the AI tag ──
+  await setViewport(1280, false, "da", undefined, "1");
+  await open("#q/" + Q);
+  const r1 = await ev(`(() => { const all = [...document.querySelectorAll("#s1 details.rp")], rp = all[0]; if (!rp) return { n: 0 };
+    const prev = rp.previousElementSibling, items = [...rp.querySelectorAll("li.rpi")], t = (li, s) => (li.querySelector(s) || {}).textContent || "";
+    return { n: all.length, open: rp.open, after: !!prev && prev.matches(".card") && rp.parentElement.parentElement.id === "s1",
+      head: rp.querySelector("summary.rphead").textContent.trim(), headEn: !!rp.querySelector("summary .en"), count: items.length,
+      das: items.map(li => t(li, ".rpda .da")), ens: items.map(li => t(li, ".rpda .en").length > 0), tipDa: items.map(li => t(li, ".rptip .da").length > 0),
+      tipEn: items.map(li => t(li, ".rptip .en").length > 0), ai: items.map(li => !!li.querySelector(".rptip .ai")), tip2: t(items[1], ".rptip .da"), nCard: document.querySelectorAll("#s1 .card .rp").length,
+      gap: Math.round(rp.querySelector(".rplist").getBoundingClientRect().top - rp.querySelector(":scope > .hint").getBoundingClientRect().bottom) }; })()`);
+  check(`${tagR} · R1: Lær step 1 (switch on): one open card directly after the question card, "Hvis du ikke forstår spørgsmålet" with an English line`,
+    r1.n === 1 && r1.open === true && r1.after === true && r1.nCard === 0 && r1.head.startsWith("Hvis du ikke forstår spørgsmålet") && r1.headEn === true, r1);
+  check(`${tagR} · R1: five phrases in order, each with English, a construction tip (Danish + English) and the AI tag`,
+    r1.count === 5 && JSON.stringify(r1.das) === JSON.stringify(PHRASES) && r1.ens.every(Boolean) && r1.tipDa.every(Boolean) && r1.tipEn.every(Boolean) && r1.ai.every(Boolean), r1);
+  check(`${tagR} · R1: the intro line and the first phrase are at least 12 px apart (the intro is a block, so its margin works)`, r1.gap >= 12, r1.gap);
+  check(`${tagR} · R1: the tip of "Mener du, at …?" starts "Mener du, at + subjekt + verbum"`, (r1.tip2 || "").startsWith("Mener du, at + subjekt + verbum"), r1.tip2);
+
+  // ── R2 · the card in every Lær state: switch off, and a stage past 1 ──
+  await setViewport(1280, false, "da", undefined, "0");
+  await open("#q/" + Q);
+  check(`${tagR} · R2: Lær step 1 with the switch off: one card`, (await num("#s1 .rp")) === 1 && (await num("#s1 .card + details.rp")) === 1);
+  await setViewport(1280, false, "da", undefined, "1");
+  await open("#q/" + Q + "/4");
+  check(`${tagR} · R2: #q/<id>/4 with the switch on: one card`, (await num("#s1 .rp")) === 1);
+
+  // ── R3 · Fri samtale: one card, in the current step after its button; none in done steps, none on the start screen ──
+  await setViewport(1280, false, "da", undefined, "0");
+  await setRead("0");
+  await open("#samtale/2018s-A");
+  check(`${tagR} · R3: Fri samtale start screen: no card`, (await num(".rp")) === 0);
+  await click(".samstart"); await sleep(350);
+  check(`${tagR} · R3: after Start: one card, inside the current step, right after its button`,
+    (await num(".rp")) === 1 && await ev(`(() => { const rp = document.querySelector(".sam-step.now .rp"); return !!rp && !!rp.previousElementSibling && rp.previousElementSibling.classList.contains("samact"); })()`) === true);
+  await tap(".samgo", 350); await tap(".samgo", 350);
+  check(`${tagR} · R3: two steps later: still exactly one card, in the new current step, none in done steps`,
+    (await num(".sam-step.done")) >= 1 && (await num(".rp")) === 1 && (await num(".sam-step.now .rp")) === 1 && (await num(".sam-step.done .rp")) === 0, { done: await num(".sam-step.done") });
+
+  // ── R4 · Test: the card on the question screen after the question card, not on the feedback ──
+  await startTest();
+  check(`${tagR} · R4: Test question screen: one card right after the question card`, (await num(".rp")) === 1 && await ev(`(() => { const rp = document.querySelector(".rp"); return rp.previousElementSibling.matches(".card.tq"); })()`) === true);
+  await typeAnswer(SAMPLE.clean);
+  await goBtn(); await sleep(300);
+  check(`${tagR} · R4: "Tjek mit svar" reaches #test/fb as before, with no card there`, (await hashNow()) === "#test/fb" && (await num(".rp")) === 0, await hashNow());
+
+  // ── R5 · the speakers: Danish browser voice, "computervoice" mark, nothing on load, the examples for the two "…" phrases, a second tap stops ──
+  let sid = await stub(VOICE);
+  await setViewport(1280, false, "da", undefined, "0");
+  await open("#q/" + Q);
+  const r5 = await ev(`(() => { const bs = [...document.querySelectorAll("#s1 .rp .rpau")]; return { n: bs.length, vis: bs.every(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }),
+    mark: bs.every(b => /computervoice/.test((b.querySelector(".au-mark") || {}).textContent || "")), spoken: window.__spoken.length,
+    labels: bs.map(b => b.getAttribute("aria-label")) }; })()`);
+  check(`${tagR} · R5: five speaker buttons with the "computervoice" mark, nothing spoken on load`, r5.n === 5 && r5.vis && r5.mark && r5.spoken === 0, r5);
+  check(`${tagR} · R5: each speaker has its own accessible name "Hør: <phrase> · Listen: …"`,
+    new Set(r5.labels).size === 5 && r5.labels.every((l, i) => l.startsWith("Hør: " + PHRASES[i] + " · Listen: ") && l.endsWith("(computer voice)")), r5.labels);
+  const lastSpoken = () => ev(`window.__spoken[window.__spoken.length - 1] || null`);
+  await tap('.rpi[data-i="2"] .rpau', 250);
+  let ls = await lastSpoken();
+  check(`${tagR} · R5: "Mener du, at …?" reads its example sentence in da-DK`, ls && ls.text === "Mener du, at jeg skal fortælle om mig selv?" && ls.lang === "da-DK", ls);
+  await tap('.rpi[data-i="1"] .rpau', 250); ls = await lastSpoken();
+  check(`${tagR} · R5: "Undskyld, vil du gentage spørgsmålet?" reads the phrase`, ls && ls.text === "Undskyld, vil du gentage spørgsmålet?" && ls.lang === "da-DK", ls);
+  await tap('.rpi[data-i="3"] .rpau', 250); ls = await lastSpoken();
+  check(`${tagR} · R5: "Jeg er ikke sikker på …" reads its example sentence`, ls && ls.text === "Jeg er ikke sikker på, at jeg forstår ordet bæredygtig." && ls.lang === "da-DK", ls);
+  const p5 = await ev(player);
+  check(`${tagR} · R5: the recording player stays paused`, p5.paused === true && p5.src === "", p5);
+  await unstub(sid);
+  // a voice that never ends: a second tap on the same button stops it
+  sid = await stub(`try { window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    window.__spoken = []; window.__cancels = 0; speechSynthesis.getVoices = () => [{ lang: "da-DK", name: "Fake" }];
+    speechSynthesis.speak = u => { window.__spoken.push({ text: u.text, lang: u.lang }); }; speechSynthesis.cancel = () => { window.__cancels++; }; } catch (e) {}`);
+  await open("#q/" + Q);
+  await tap('.rpi[data-i="1"] .rpau', 200);
+  const on1 = await ev(`(() => { const b = document.querySelector('.rpi[data-i="1"] .rpau'); return { on: b.classList.contains("on"), pressed: b.getAttribute("aria-pressed"), spoken: window.__spoken.length, cancels: window.__cancels }; })()`);
+  await tap('.rpi[data-i="1"] .rpau', 200);
+  const on2 = await ev(`(() => { const b = document.querySelector('.rpi[data-i="1"] .rpau'); return { on: b.classList.contains("on"), pressed: b.getAttribute("aria-pressed"), spoken: window.__spoken.length, cancels: window.__cancels }; })()`);
+  check(`${tagR} · R5: a tap sets .on and aria-pressed="true"; the second tap stops it (cancel called, nothing new spoken)`,
+    on1.on === true && on1.pressed === "true" && on1.spoken === 1 && on2.on === false && on2.pressed === "false" && on2.spoken === 1 && on2.cancels > on1.cancels, { on1, on2 });
+  await unstub(sid);   // the never-ending stub must not reach R6 and later
+
+  // ── R6 · no Danish voice: the phrases stay, the speakers are hidden; the no-sound state still has the card ──
+  sid = await stub(`try { speechSynthesis.getVoices = () => [{ lang: "en-US", name: "X" }]; } catch (e) {}`);
+  const errBefore6 = consoleErrors.length;
+  await setViewport(1280, false, "da", undefined, "0");
+  await open("#q/" + Q);
+  const r6 = await ev(`(() => ({ phr: document.querySelectorAll("#s1 .rp .rpda").length, rows: [...document.querySelectorAll("#s1 .rp .au-row")].length,
+    rowsHidden: [...document.querySelectorAll("#s1 .rp .au-row")].every(r => getComputedStyle(r).display === "none"),
+    btnsHidden: [...document.querySelectorAll("#s1 .rp .rpau")].every(b => getComputedStyle(b).display === "none" || getComputedStyle(b.parentElement).display === "none") }))()`);
+  check(`${tagR} · R6: without a Danish voice the five phrases stay and every speaker row is hidden, no console errors`,
+    r6.phr === 5 && r6.rows === 5 && r6.rowsHidden && r6.btnsHidden && consoleErrors.length === errBefore6, r6);
+  await setViewport(1280, false, "da", undefined, "1");
+  await open("#q/2019v-A-1A");
+  check(`${tagR} · R6: Lyt først on, a question with no clip in the fixture build (no-sound state there): the card is on the page`, (await num("#s1 .rp")) === 1);
+  await unstub(sid);
+
+  // ── R7 · Lyt først: the card lights up at the third play, opens (without saving) and counts ──
+  await setViewport(1280, false, "da", undefined, "1");
+  await setRp("0");
+  await open("#q/" + Q);
+  check(`${tagR} · R7: key "0": the card starts closed`, (await isOpen("#s1 .rp")) === false && (await num("#s1 .rp.hot")) === 0);
+  await tap("#s1 .lfplay"); await tap("#s1 .lfplay");
+  check(`${tagR} · R7: after 2 plays: no highlight, still closed (count only: no choices checked yet)`,
+    (await num("#s1 .rp.hot")) === 0 && (await isOpen("#s1 .rp")) === false && /^Afspillet 2 gange/.test(await text(".lfcount")), await text(".lfcount"));
+  await tap("#s1 .lfplay", 400);
+  const r7 = await ev(`(() => { const rp = document.querySelector("#s1 .rp"); const n = rp.querySelector(".rpnow"); const r = n.getBoundingClientRect();
+    return { hot: rp.classList.contains("hot"), open: rp.open, vis: r.width > 0 && r.height > 0, txt: n.textContent.trim(), key: localStorage.getItem(${JSON.stringify(RPKEY)}) }; })()`);
+  check(`${tagR} · R7: the 3rd play: the card is hot, open, shows "Nu kan du spørge" and "3 gange"; the stored choice stays "0"`,
+    r7.hot && r7.open && r7.vis && r7.txt.startsWith("Nu kan du spørge") && r7.txt.includes("Du har hørt spørgsmålet 3 gange") && r7.key === "0", r7);
+  await tap("#s1 .lfplay", 400);
+  check(`${tagR} · R7: the 4th play: "4 gange", still hot`, (await text("#s1 .rp .rpnow")).includes("4 gange") && (await num("#s1 .rp.hot")) === 1);
+
+  // ── R8 · the highlight survives a Lær re-render (the pick, then "Vis modelsvar" → #q/<id>/2) ──
+  await endPlay(); await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+  await tap(`.lfopt[data-key="${Q}"]`, 250);
+  await tap(".actionbar button.go", 400);
+  check(`${tagR} · R8: after the pick and "Vis modelsvar" (#q/<id>/2) the card is still hot`, (await hashNow()) === "#q/" + Q + "/2" && (await num("#s1 .rp.hot")) === 1 && (await isOpen("#s1 .rp")) === true, await hashNow());
+
+  // ── R9 · the follow-up (Lær step 3) has its own card that lights up ──
+  await setRp("1");
+  await open("#q/" + Q + "/3");
+  check(`${tagR} · R9: step 3 with the Lyt først follow-up: a card in the follow-up card, not hot`, (await num("#s3 .fu .rp")) === 1 && (await num("#s3 .rp.hot")) === 0);
+  await tap("#s3 .lfplay"); await tap("#s3 .lfplay"); await tap("#s3 .lfplay", 400);
+  check(`${tagR} · R9: three plays of the follow-up light its card, not the one of step 1`, (await num("#s3 .rp.hot")) === 1 && (await num("#s1 .rp.hot")) === 0 && /3 gange/.test(await text("#s3 .rpnow")));
+
+  // ── R10 · Fri samtale: the automatic read-aloud is play 1, "R" twice makes 3 ──
+  await setViewport(1280, false, "da", undefined, "1");
+  await setRead("1");
+  await startSam();
+  check(`${tagR} · R10: Fri samtale step after Start: one card, not hot`, (await num(".sam-step.now .rp")) === 1 && (await num(".rp.hot")) === 0 && /^Afspillet 1 gang/.test(await text(".sam-step.now .lfcount")), await text(".sam-step.now .lfcount"));
+  await ev(`document.activeElement && document.activeElement.blur(); 1`);
+  await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(300);
+  check(`${tagR} · R10: after one "R" (2 plays): no highlight`, (await num(".sam-step.now .rp.hot")) === 0 && /^Afspillet 2 gange/.test(await text(".sam-step.now .lfcount")));
+  await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(400);
+  check(`${tagR} · R10: after the second "R" (3 plays): the current step's card is hot with "3 gange"`, (await num(".sam-step.now .rp.hot")) === 1 && (await text(".sam-step.now .rpnow")).includes("3 gange"), await text(".sam-step.now .rpnow"));
+  await endPlay(); await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+  await tap(`.lfopt[data-key="${Q}"]`, 250);
+  await tap(".samgo", 400);
+  check(`${tagR} · R10: the next step (the follow-up) has a card that is not hot`, (await num(".sam-step.now .rp")) === 1 && (await num(".sam-step.now .rp.hot")) === 0 && (await num(".sam-step.done .rp")) === 0);
+  await setRead("0");
+
+  // ── R11 · no highlight without Lyt først, and none in Test ──
+  await setViewport(1280, false, "da", undefined, "0");
+  await open("#q/" + Q);
+  await tap("#s1 .card .au", 250); await tap("#s1 .card .au", 250); await tap("#s1 .card .au", 250);
+  check(`${tagR} · R11: switch off, three plays of the old button: no highlight`, (await num(".rp.hot")) === 0 && (await num("#s1 .rp")) === 1);
+  await startTest();
+  check(`${tagR} · R11: Test question screen: a card, never hot`, (await num(".rp")) === 1 && (await num(".rp.hot")) === 0);
+
+  // ── R12 · one stored choice for every card ──
+  await setViewport(1280, false, "da", undefined, "0");
+  await setRp(null);
+  await open("#q/" + Q);
+  check(`${tagR} · R12: key removed: the card is open`, (await isOpen("#s1 .rp")) === true);
+  await tap("#s1 .rp summary", 200);
+  check(`${tagR} · R12: a tap on the summary closes it and stores "0"`, (await isOpen("#s1 .rp")) === false && (await rpKey()) === "0", await rpKey());
+  await open("#q/" + Q);
+  check(`${tagR} · R12: after a reload (Lær) it is still closed`, (await isOpen("#s1 .rp")) === false);
+  await startSam();
+  check(`${tagR} · R12: Fri samtale card starts closed`, (await num(".sam-step.now .rp")) === 1 && (await isOpen(".sam-step.now .rp")) === false);
+  await startTest();
+  check(`${tagR} · R12: a fresh Test question card starts closed`, (await num(".rp")) === 1 && (await isOpen(".rp")) === false);
+  await tap(".rp summary", 200);
+  check(`${tagR} · R12: a tap opens it and stores "1"`, (await isOpen(".rp")) === true && (await rpKey()) === "1", await rpKey());
+  await open("#q/" + Q);
+  check(`${tagR} · R12: after a reload it is open`, (await isOpen("#s1 .rp")) === true);
+  await setRp("x");
+  await open("#q/" + Q);
+  check(`${tagR} · R12: any other stored value means open`, (await isOpen("#s1 .rp")) === true);
+
+  // ── R13 · Fri samtale: Space on the summary toggles the card, it does not advance the step; "R" there does not replay ──
+  await setRp("1");
+  await setRead("0");
+  await startSam();
+  await ev(`document.querySelector(".sam-step.now .rp summary").focus(); 1`);
+  const stepsBefore = await num(".sam-step"), hadFocus = await ev(`document.activeElement.tagName === "SUMMARY"`);
+  await sendKey(" ", "Space", 32, " ");
+  const afterSpace = await isOpen(".sam-step.now .rp");
+  await sendKey("Enter", "Enter", 13, "\r");
+  const afterEnter = await isOpen(".sam-step.now .rp");
+  check(`${tagR} · R13: Space then Enter on the focused summary close and reopen the card, the step count stays`, hadFocus && afterSpace === false && afterEnter === true && (await num(".sam-step")) === stepsBefore, { hadFocus, afterSpace, afterEnter, steps: await num(".sam-step") });
+  const p13a = await ev(player);
+  await sendKey("r", "KeyR", 82, "r");
+  const p13b = await ev(player);
+  check(`${tagR} · R13: "R" on the summary does not replay: the player state is unchanged`, JSON.stringify(p13a) === JSON.stringify(p13b) && p13b.paused === true, { p13a, p13b });
+
+  // ── R14 · language button and "Skjul engelsk" change the card in place ──
+  await setViewport(1280, false, "da", undefined, "1");
+  await setRp("0");
+  await open("#q/" + Q);
+  await tap("#s1 .lfplay"); await tap("#s1 .lfplay"); await tap("#s1 .lfplay", 400);
+  const s14 = { h: await hashNow(), c: await text(".lfcount"), hot: await num("#s1 .rp.hot"), open: await isOpen("#s1 .rp") };
+  await tap(".langbtn", 300);
+  const a14 = { h: await hashNow(), c: await text(".lfcount"), hot: await num("#s1 .rp.hot"), open: await isOpen("#s1 .rp"), headEn: await vis("#s1 .rphead .en") };
+  check(`${tagR} · R14: the language button keeps hash, open state, highlight and play count; the summary keeps its two lines`,
+    a14.h === s14.h && a14.c === s14.c && a14.hot === 1 && a14.open === true && a14.headEn === true && s14.hot === 1, { s14, a14 });
+  await tap(".langbtn", 300);
+  await tap("#enToggle", 200);
+  const hidden14 = await ev(`[...document.querySelectorAll("#s1 .rp .en")].filter(e => getComputedStyle(e).display !== "none").length`);
+  check(`${tagR} · R14: "Skjul engelsk": no English line of the card is visible, the card stays hot and open`, hidden14 === 0 && (await num("#s1 .rp.hot")) === 1 && (await isOpen("#s1 .rp")) === true, hidden14);
+  await tap("#enToggle", 200);
+  check(`${tagR} · R14: English back on: the card's English lines show again`, (await ev(`[...document.querySelectorAll("#s1 .rp .en")].filter(e => getComputedStyle(e).display !== "none").length`)) > 5);
+
+  // ── R15 · layout at 375 and 1280 px, light and dark (a stubbed Danish voice, so the speakers show) ──
+  sid = await stub(VOICE);
+  for (const [width, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    const nm = `rp-${width}-${dark ? "dark" : "light"}`, w = `${tagR} · ${nm}`;
+    const sizes = () => ev(`(() => ({ head: Math.round(document.querySelector(".rp summary").getBoundingClientRect().height),
+      au: [...document.querySelectorAll(".rp .rpau")].filter(b => b.getBoundingClientRect().width > 0).map(b => Math.round(b.getBoundingClientRect().height)) }))()`);
+    await setViewport(width, dark, "da", undefined, "1");
+    await setRp("0");
+    await open("#q/" + Q);
+    let z = await sizes();
+    check(`${w}: Lær closed: summary at least 44 px, no horizontal scroll`, z.head >= 44 && await noHScroll(), z);
+    await shotFull(nm + "-laer-closed");
+    await setRp("1");
+    await open("#q/" + Q);
+    z = await sizes();
+    check(`${w}: Lær open: five speakers at least 44 px, summary at least 44 px, no horizontal scroll`, z.au.length === 5 && z.au.every(x => x >= 44) && z.head >= 44 && await noHScroll(), z);
+    await shotFull(nm + "-laer-open");
+    await tap("#s1 .lfplay"); await tap("#s1 .lfplay"); await tap("#s1 .lfplay", 400);
+    z = await sizes();
+    check(`${w}: Lær hot: the highlight shows, speakers at least 44 px, no horizontal scroll`, (await num("#s1 .rp.hot")) === 1 && (await vis("#s1 .rpnow")) && z.au.every(x => x >= 44) && await noHScroll(), z);
+    await shotFull(nm + "-laer-hot");
+    await setRead("0");
+    await setViewport(width, dark, "da", undefined, "0");
+    await startSam();
+    z = await sizes();
+    check(`${w}: Fri samtale step: card visible, sizes ok, no horizontal scroll`, (await vis(".sam-step.now .rp")) && z.au.every(x => x >= 44) && z.head >= 44 && await noHScroll(), z);
+    await shotFull(nm + "-sam-open");
+    await startTest();
+    z = await sizes();
+    check(`${w}: Test question: card visible, sizes ok, no horizontal scroll`, (await vis(".rp")) && z.au.every(x => x >= 44) && z.head >= 44 && await noHScroll(), z);
+    await shotFull(nm + "-test-open");
+    await setRp("0");
+    await open("#test"); await ev(`document.querySelector("#tstart").click(); 1`); await waitFor(`location.hash === "#test/q"`, 3000); await sleep(250);
+    await shotFull(nm + "-test-closed");
+  }
+  await unstub(sid);
+
+  // ── R17 · "Nu kan du spørge ↓": a link next to the play count once the card is hot; a tap brings the card into view and focuses its summary ──
+  const inView = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight; })()`);
+  const topIn = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= -2 && r.top < window.innerHeight - 40; })()`);
+  const focusOn = sel => ev(`document.activeElement === document.querySelector(${JSON.stringify(sel)})`);
+  const centre = sel => ev(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: "center" }); 1`);
+  for (const [width, keyState] of [[375, "0"], [1280, "1"]]) {
+    const w = `${tagR} · R17 ${width}px`;
+    await setViewport(width, false, "da", undefined, "1");
+    await setRp(keyState); await setRead("0");
+    // Lær step 1: the link appears at the 3rd play, beside the count and in view; a tap scrolls to the card and focuses its summary
+    await open("#q/" + Q);
+    await centre("#s1 .lfplay");
+    await tap("#s1 .lfplay"); await tap("#s1 .lfplay");
+    check(`${w}: Lær step 1: no link at 2 plays`, !(await vis("#s1 .rplink")));
+    await tap("#s1 .lfplay", 400);
+    const h1 = await ev(`Math.round(document.querySelector("#s1 .rplink").getBoundingClientRect().height)`);
+    check(`${w}: Lær step 1: after the 3rd play the link is in view, at least 44 px, "Nu kan du spørge ↓" with its English line`,
+      (await inView("#s1 .rplink")) && h1 >= 44 && (await text("#s1 .rplink .da")) === "Nu kan du spørge ↓" && (await text("#s1 .rplink .en")) === "Now you can ask ↓", { h1 });
+    const hashBefore = await hashNow();
+    await tap("#s1 .rplink", 1100);
+    check(`${w}: Lær step 1: a tap brings the hot card into view and focuses its summary, hash unchanged, card open`,
+      (await topIn("#s1 .rp.hot")) && (await focusOn("#s1 .rp summary")) && (await hashNow()) === hashBefore && (await isOpen("#s1 .rp")) === true, { top: await ev(`Math.round(document.querySelector("#s1 .rp").getBoundingClientRect().top)`) });
+    // the follow-up in step 3
+    await open("#q/" + Q + "/3");
+    await centre("#s3 .lfplay");
+    await tap("#s3 .lfplay"); await tap("#s3 .lfplay"); await tap("#s3 .lfplay", 400);
+    check(`${w}: follow-up: after the 3rd play the link is in view`, (await inView("#s3 .rplink")));
+    await tap("#s3 .rplink", 1100);
+    check(`${w}: follow-up: a tap brings its hot card into view and focuses its summary`, (await topIn("#s3 .rp.hot")) && (await focusOn("#s3 .rp summary")));
+    // Fri samtale: Start (play 1), the clip ends and the choices show, then "R" twice
+    await setRead("1");
+    await startSam();
+    await endPlay(); await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+    await centre(".sam-step.now .lfplay");
+    await ev(`document.activeElement && document.activeElement.blur(); 1`);
+    for (let i = 0; i < 2; i++) { await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(350); }
+    check(`${w}: Fri samtale: after "R" twice the link is in view`, (await num(".sam-step.now .rp.hot")) === 1 && (await inView(".sam-step.now .rplink")));
+    await tap(".sam-step.now .rplink", 1100);
+    check(`${w}: Fri samtale: a tap brings the hot card into view and focuses its summary; still one step`, (await topIn(".sam-step.now .rp.hot")) && (await focusOn(".sam-step.now .rp summary")) && (await num(".sam-step")) === 1);
+    await setRead("0");
+  }
+  // the link follows the language button in place
+  await setViewport(1280, false, "da", undefined, "1"); await setRp("1");
+  await open("#q/" + Q);
+  await tap("#s1 .lfplay"); await tap("#s1 .lfplay"); await tap("#s1 .lfplay", 400);
+  await tap(".langbtn", 300);
+  check(`${tagR} · R17: the language button keeps the link (in place) with both lines`, (await vis("#s1 .rplink")) && (await vis("#s1 .rplink .en")) && (await num("#s1 .rp.hot")) === 1);
+  await tap(".langbtn", 300);
+
+  // ── R16 · no console errors ──
+  await setViewport(1280, false);
+  await setRp(null); await setRead(null);
+  await ev(`sessionStorage.clear(); location.hash = "#laer"; 1`); await sleep(150);
+  check(`${tagR} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
 }
 
 await ev(`try { localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
