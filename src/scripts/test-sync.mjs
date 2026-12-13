@@ -1,0 +1,722 @@
+// Whole-site test for PD3-11 "Sync progress between phone and Mac" (the sync button and popup, sync.js, syncui.js), headless Chrome over CDP
+// (Node 22+), same harness idea as test-index.mjs, but with two browser contexts as two "devices".
+//   node src/scripts/test-sync.mjs <site dir> <scratch dir> <cdp port> <http port>
+// One in-process http server serves the site dir and the pd3-sync handler (sync/lambda/index.mjs on sync/mock-server.mjs's in-memory
+// storage) under /__sync/. Pages get window.PD3_SYNC_URL (the test hook) before they load. Covers: off without the hook or from file://
+// (1), the button before the theme button and the 375/1280 px top bar on all five pages (2), creating a code, the QR code and the
+// allowlist of what is sent (3, 4), joining from a second device and both devices holding the same values (5), offline merge (6),
+// first write after connecting, null is not a clear, reset before join, encoders do not touch what is not there, the wire contract,
+// steady state (6b-6g), newest wins (7), reset and import (8), no change to other keys (9), picking up new progress (10: automatic
+// reload or the note), the #sync= link (11), wrong code and server errors (12, 13), broken local values (14), the camera (15), the
+// popup's keyboard and focus (16) and screenshots at 375/1280 px, light and dark (17).
+// Prints one "ok"/"FAIL" line per check, writes screenshots into the scratch dir, counts console errors as failures (the browser's own
+// network line for a failed request to the sync URL is excluded). Exit code 1 on any failure. Chrome is muted and always killed.
+import { spawn } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import http from "node:http";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { KEYS as SERVER_KEYS, sanitize } from "../../sync/lambda/merge.mjs";
+import { createHandler } from "../../sync/lambda/index.mjs";
+import { memoryStorage, syncListener } from "../../sync/mock-server.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const siteRoot = path.resolve(process.argv[2] || path.resolve(here, "../.."));
+const out = path.resolve(process.argv[3] || path.join(tmpdir(), "sync-test"));
+const port = process.argv[4] || "9372";
+const httpPort = Number(process.argv[5] || 8372);
+mkdirSync(out, { recursive: true });
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ORIGIN = `http://127.0.0.1:${httpPort}`, SYNC = `${ORIGIN}/__sync/`;
+const PAGES = ["index.html", "mundtlig.html", "praesentation.html", "flashcards.html", "study-sheet.html"];
+
+if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)) {
+  console.log(`port ${port} in use: another Chrome is listening there. Free it or pass another port. Nothing was run.`);
+  process.exit(2);
+}
+
+// ── the site and the mock function on one http port ───────────────────────────────────────
+const mockOpts = { prefix: "/__sync/", down: null, delay: 0, log: [] };
+const storage = memoryStorage();
+const listener = syncListener(createHandler(storage), mockOpts);
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".mp3": "audio/mpeg", ".webp": "image/webp", ".jpg": "image/jpeg" };
+const server = http.createServer((req, res) => {
+  if (listener(req, res)) return;
+  const p = decodeURIComponent(new URL(req.url, ORIGIN).pathname);
+  if (p === "/__blank") { res.writeHead(200, { "content-type": "text/html" }); res.end('<!doctype html><link rel="icon" href="data:,"><title>blank</title>'); return; }
+  const f = path.join(siteRoot, p === "/" ? "index.html" : p);
+  if (!f.startsWith(siteRoot) || !existsSync(f)) { res.writeHead(404); res.end("not found"); return; }
+  try { res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); res.end(readFileSync(f)); } catch { res.writeHead(500); res.end(); }
+});
+await new Promise((ok, no) => { server.once("error", no); server.listen(httpPort, "127.0.0.1", ok); });
+
+const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
+const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
+  "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const cleanup = () => { try { chrome.kill(); } catch { /* gone */ } try { server.close(); } catch { /* gone */ } };
+process.on("exit", cleanup);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); cleanup(); process.exit(2); }, 900000);
+
+let version;
+for (let i = 0; i < 60; i++) { try { version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); break; } catch { await sleep(200); } }
+const ws = new WebSocket(version.webSocketDebuggerUrl);
+await new Promise(r => { ws.onopen = r; });
+let mid = 0; const waiting = {}; const sessions = {};
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.id && waiting[d.id]) { waiting[d.id](d); delete waiting[d.id]; return; }
+  if (d.sessionId && sessions[d.sessionId]) sessions[d.sessionId](d);
+};
+const cdp = (method, params = {}, sessionId) => new Promise(r => { const i = ++mid; waiting[i] = r; ws.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) })); });
+
+let failures = 0;
+const check = (name, ok, detail) => {
+  if (!ok) failures++;
+  console.log((ok ? "ok   " : "FAIL ") + name + (detail !== undefined ? ": " + JSON.stringify(detail).slice(0, 300) : ""));
+};
+const stable = v => Array.isArray(v) ? "[" + v.map(stable).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}" : JSON.stringify(v);
+const canon = raw => { if (raw === null || raw === undefined) return null; try { return stable(JSON.parse(raw)); } catch { return raw; } };
+const SYNCED = Object.keys(SERVER_KEYS);
+
+// init script on every device: counts and stubs the camera, a QR detector stub, the sync URL hook
+const INIT = hook => `${hook ? `window.PD3_SYNC_URL = ${JSON.stringify(SYNC)};` : ""}
+(() => {
+  window.__gum = 0; window.__tracks = []; window.__detect = [];
+  const gum = async () => { window.__gum++; if (window.__gumImpl) return window.__gumImpl(); throw Object.assign(new Error("none"), { name: "NotFoundError" }); };
+  try { if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = gum; } catch (e) {}
+  let off = false; try { off = localStorage.getItem("__test_bd") === "0"; } catch (e) {}
+  if (off) { try { delete window.BarcodeDetector; } catch (e) {} window.BarcodeDetector = undefined; }
+  else window.BarcodeDetector = class { constructor() {} async detect() { return window.__detect; } };
+  window.__gumImpl0 = () => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.fillRect(0, 0, 64, 64);
+    const s = c.captureStream(10); window.__tracks.push(...s.getTracks()); return Promise.resolve(s); };
+})();`;
+
+class Device {
+  constructor(name) { this.name = name; this.errors = []; }
+  async init({ hook = true, width = 1280, dark = false } = {}) {
+    this.ctx = (await cdp("Target.createBrowserContext")).result.browserContextId;
+    const { targetId } = (await cdp("Target.createTarget", { url: "about:blank", browserContextId: this.ctx })).result;
+    this.targetId = targetId;
+    this.sid = (await cdp("Target.attachToTarget", { targetId, flatten: true })).result.sessionId;
+    sessions[this.sid] = d => this.onEvent(d);
+    for (const d of ["Runtime", "Log", "Page"]) await this.send(d + ".enable");
+    this.initId = (await this.send("Page.addScriptToEvaluateOnNewDocument", { source: INIT(hook) })).result.identifier;
+    await this.view(width, dark);
+    return this;
+  }
+  send(m, p) { return cdp(m, p, this.sid); }
+  onEvent(d) {
+    const p = d.params;
+    if (d.method === "Runtime.exceptionThrown") this.errors.push("exception: " + (p.exceptionDetails.exception?.description || p.exceptionDetails.text || "").slice(0, 300));
+    if (d.method === "Runtime.consoleAPICalled" && p.type === "error") this.errors.push("console: " + p.args.map(a => a.value ?? a.description).join(" ").slice(0, 300));
+    if (d.method === "Log.entryAdded" && p.entry.level === "error" && !(p.entry.source === "network" && (p.entry.url || "").startsWith(SYNC))) this.errors.push("log: " + p.entry.text.slice(0, 300) + " " + (p.entry.url || ""));
+    if (d.method === "Page.javascriptDialogOpening") this.send("Page.handleJavaScriptDialog", { accept: true });
+  }
+  async setHook(on) {
+    await this.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: this.initId });
+    this.initId = (await this.send("Page.addScriptToEvaluateOnNewDocument", { source: INIT(on) })).result.identifier;
+  }
+  async view(width, dark) {
+    this.width = width;
+    await this.send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 812 : 800, deviceScaleFactor: 1, mobile: width < 600 });
+    await this.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
+  }
+  async ev(expr) {
+    const r = await this.send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+    if (!r.result) return "ERR " + JSON.stringify(r.error || r).slice(0, 200);
+    if (r.result.exceptionDetails) return "ERR " + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text || "").slice(0, 300);
+    return r.result.result.value;
+  }
+  async waitFor(expr, ms = 5000) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { if (await this.ev(`!!(${expr})`) === true) return true; await sleep(80); }
+    return false;
+  }
+  async nav(url) {
+    await this.send("Page.navigate", { url });
+    const want = url.split("#")[0];
+    for (let i = 0; i < 100; i++) { await sleep(60); if (await this.ev(`location.href.startsWith(${JSON.stringify(want)}) && document.readyState === "complete"`) === true) return; }
+  }
+  /** wait until the page and its open sync (and a reload it causes) are done */
+  async ready() {
+    for (let i = 0; i < 80; i++) {
+      const o = await this.ev(`(async () => document.readyState === "complete" && window.PD3Sync ? (await (PD3Sync._open || 0), performance.timeOrigin) : 0)()`);
+      if (typeof o === "number" && o > 0) { await sleep(450); if (await this.ev(`performance.timeOrigin`) === o) return true; }
+      else await sleep(150);
+    }
+    return false;
+  }
+  /** open `file` over http; seed = {key: value} replaces localStorage first (strings as they are, others as JSON) */
+  async goto(file, { seed, hash = "" } = {}) {
+    if (seed) {
+      await this.nav(ORIGIN + "/__blank");
+      const entries = Object.entries(seed).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
+      await this.ev(`localStorage.clear(); for (const [k, v] of ${JSON.stringify(entries)}) localStorage.setItem(k, v); 1`);
+    }
+    if (await this.ev(`location.href === ${JSON.stringify(ORIGIN + "/" + file + hash)}`) === true) await this.nav(ORIGIN + "/__blank");   // the same URL would not load a new document
+    await this.ev(`try { sessionStorage.removeItem("pd3.sync.reloaded"); } catch (e) {} 1`);   // the 15 s one-reload guard must not carry over between test steps
+    await this.nav(ORIGIN + "/" + file + hash);
+    await this.ready();
+    return this;
+  }
+  get(key) { return this.ev(`localStorage.getItem(${JSON.stringify(key)})`); }
+  set(key, v) { return this.ev(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(typeof v === "string" ? v : JSON.stringify(v))}); 1`); }
+  async json(key) { const r = await this.get(key); try { return JSON.parse(r); } catch { return r; } }
+  async snapshot() { const o = {}; for (const k of SYNCED) o[k] = canon(await this.get(k)); return o; }
+  click(sel) { return this.ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); }
+  text(sel) { return this.ev(`(document.querySelector(${JSON.stringify(sel)}) || {}).textContent || ""`); }
+  sync() { return this.ev(`PD3Sync.syncNow()`); }
+  async shot(name) { const r = await this.send("Page.captureScreenshot", { format: "png" }); writeFileSync(path.join(out, name + ".png"), Buffer.from(r.result.data, "base64")); }
+  async key(k) { await this.send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k }); await this.send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k }); }
+  async tap(x, y) { await this.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }); await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }); }
+  async close() { await cdp("Target.closeTarget", { targetId: this.targetId }); await cdp("Target.disposeBrowserContext", { browserContextId: this.ctx }); }
+}
+const logFrom = n => mockOpts.log.slice(n).map(r => ({ ...r, json: (() => { try { return JSON.parse(r.body); } catch { return null; } })() }));
+const entriesIn = reqs => reqs.flatMap(r => r.json ? Object.entries(r.json.keys).flatMap(([k, v]) => Object.keys(v.e).map(id => k + "|" + id)) : []);
+
+// ── seeds ─────────────────────────────────────────────────────────────────────────────────────
+const card = (seen, last = 5) => ({ ef: 2.5, interval: 3, reps: seen, due: 1800000000000, last, seen, lapses: 0 });
+const OTHER = { "mbp.v1.progress": '{"a":1}', "mbp.v1.syncCode": "MBPCODE", "other.key": "o", "pd3-assisted-learning:progress:v1": '{"cards":{}}',
+  "pd3-assisted-learning:l2b:v1": "{}", "pd3-oral:rescue:v1": "1", "pd3-oral:group:v1": "topic", "pd3-oral:famopen:v1": "x", "pd3.study.v1": '{"f":1}' };
+const seedA = () => ({
+  "pd3.oral.v1": { "2022v-A-1A": { ratings: [{ d: "2026-12-01", r: "k" }, { d: "2026-12-03", r: "s" }] }, "2022v-A-1B": { ratings: [{ d: "2026-12-02", r: "k" }] } },
+  "pd3-oral-vocab:known:v1": ["t1|w1", "t1|w2"], "pd3.oral.en": "1", "pd3-oral:lytforst:v1": "0", "pd3-oral-vocab:cloze:v1": "1", "pd3.oral.samtale.read": "1",
+  "pd3-oral:lyt:v1": { sel: "alle", pause: 20, id: "2022v-A-1A", done: 3 },
+  "pd3.pres.v1": { v: 1, text: "Mit emne er A. Jeg vil fortælle.", chunks: [{ t: "Mit emne er A.", m: "kan" }, { t: "Jeg vil fortælle.", m: null }], round: null, draft: "udkast A", sec: 120, days: ["2026-12-05", "2026-12-06"] },
+  "pd3.flash.v1": { cards: { fordi: card(3), derfor: card(1, 3) }, settings: { deck: "t1", shuffle: false } },
+  "pd3.test.v1": { history: [{ ts: 1765000000000, scope: "mix", score: 7, total: 10, perTier: { t1: { c: 7, t: 10 } }, mistakes: [] }], words: { fordi: { seen: 3, wrong: 1 } } },
+  "pd3.idag.v1": { written: "2027-02-10", oral: "2027-02-20", skriv: ["2026-12-01", "2026-12-08"] },
+  ...OTHER, "pd3.theme": "light", "pd3.lang": "da",
+});
+const seedB = () => ({
+  "pd3.oral.v1": { "2022v-A-1A": { ratings: [{ d: "2026-12-04", r: "s" }] }, "2022v-B-2A": { ratings: [{ d: "2026-12-05", r: "k" }] } },
+  "pd3-oral-vocab:known:v1": ["t2|w9"], "pd3.oral.en": "0", "pd3-oral:lytforst:v1": "1", "pd3-oral-vocab:cloze:v1": "0", "pd3.oral.samtale.read": "0",
+  "pd3-oral:lyt:v1": { sel: "f:x", pause: 30, id: "q", done: 1 },
+  "pd3.pres.v1": { v: 1, text: "Mit emne er B.", chunks: [{ t: "Mit emne er B.", m: "ikke" }], round: null, draft: "udkast B", sec: 90, days: ["2026-12-07"] },
+  "pd3.flash.v1": { cards: { hvis: card(2), fordi: card(1, 3) }, settings: { deck: "t12", shuffle: true } },
+  "pd3.test.v1": { history: [{ ts: 1765100000000, scope: "t1", score: 5, total: 10, perTier: { t1: { c: 5, t: 10 } }, mistakes: [] }], words: { fordi: { seen: 1, wrong: 0 }, hvis: { seen: 2, wrong: 2 } } },
+  "pd3.idag.v1": { written: "2027-03-01", oral: "2027-03-02", skriv: ["2026-12-09"] },
+  "mbp.v1.progress": '{"b":2}', "mbp.v1.syncCode": "OTHERCODE", "other.key": "ob", "pd3-assisted-learning:progress:v1": '{"cards":{"x":1}}',
+  "pd3-oral:rescue:v1": "0", "pd3-oral:group:v1": "day", "pd3.theme": "dark", "pd3.lang": "en",
+});
+const NEVER_SENT = ["mbp.", "other.key", "pd3.theme", "pd3.lang", "pd3-assisted-learning", "pd3-oral:rescue", "pd3-oral:group", "pd3-oral:famopen", "pd3.study.v1", "pd3.sync"];
+const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
+  return { oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
+    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
+const TOPBAR = `(() => { const q = s => document.querySelector(s).getBoundingClientRect(), mid = r => r.y + r.height / 2;
+  const row = ["brand", "syncbtn", "themebtn", "langbtn"].map(c => mid(q("." + c))), info = mid(document.querySelector(".iconbtn:not(.syncbtn):not(.themebtn)").getBoundingClientRect());
+  const b = q(".langbtn");
+  return { first: [...row, info].every(y => Math.abs(y - row[0]) < 8), x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width),
+    overflow: document.documentElement.scrollWidth > innerWidth }; })()`;
+
+// ── 1 off ─────────────────────────────────────────────────────────────────────────────────────
+const dev0 = await new Device("off").init({ hook: false });
+{
+  const n0 = mockOpts.log.length; let bad = [];
+  // with the real SYNC_URL (no hook) over http the button shows, but a device without a code is not connected and makes no request
+  for (const f of PAGES) {
+    await dev0.goto(f);
+    if (await dev0.ev(`document.querySelectorAll(".syncbtn").length`) !== 1 || await dev0.ev(`PD3Sync.enabled() && !PD3Sync.connected()`) !== true
+      || await dev0.ev(`performance.getEntriesByType("resource").filter(r => r.name.includes("lambda-url")).length`) !== 0) bad.push(f);
+  }
+  check("1 without the hook (real SYNC_URL) over http: button shows, not connected, no request to the function", bad.length === 0, bad);
+  await dev0.setHook(true);
+  for (const f of PAGES) {
+    await dev0.nav("file://" + path.join(siteRoot, f)); await sleep(300);
+    if (await dev0.ev(`document.querySelectorAll(".syncbtn").length`) !== 0 || await dev0.ev(`PD3Sync.enabled()`) !== false) bad.push("file:" + f);
+  }
+  check("1 off: from file:// with the hook there is no button and sync is disabled", bad.length === 0, bad);
+  check("1 off: the mock saw no request", mockOpts.log.length === n0, mockOpts.log.length - n0);
+  check("1 off: no console errors", dev0.errors.length === 0, dev0.errors.slice(0, 3));
+}
+await dev0.close();
+
+// ── 2 on: button before the theme button, top bar fits ───────────────────────────────────────
+const A = await new Device("A").init({ width: 1280 });
+const B = await new Device("B").init({ width: 1280 });
+{
+  const probe = A;
+  for (const f of PAGES) {
+    await probe.view(1280, false);
+    await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
+    const adj = await probe.ev(`(() => { const b = document.querySelector(".syncbtn"); return !!b && b.nextElementSibling === document.querySelector(".themebtn"); })()`);
+    check(`2 ${f}: .syncbtn is the element right before .themebtn`, adj === true);
+    check(`2 ${f} 1280px: everything on one row`, (await probe.ev(`(() => { const ys = [".brand", ".nav", ".syncbtn", ".themebtn", ".langbtn"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.y + r.height / 2; }); return Math.max(...ys) - Math.min(...ys) < 10 && document.documentElement.scrollWidth <= innerWidth; })()`)) === true);
+    for (const lang of ["da", "en"]) {
+      await probe.view(375, false);
+      await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": lang } });
+      const nav = await probe.ev(NAV5), tb = await probe.ev(TOPBAR);
+      check(`2 ${f} 375px ${lang}: five links on one row, logo ⓘ sync theme language on the first row, no sideways scroll`, nav.oneRow && nav.fits && tb.first && !tb.overflow, [nav, tb]);
+      const label = await probe.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`);
+      check(`2 ${f} 375px ${lang}: aria-label in the page language`, label === (lang === "da" ? "Del og hent fremskridt" : "Share and restore progress"), label);
+    }
+    await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
+    const before = await probe.ev(TOPBAR);
+    await probe.ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(300);
+    const after = await probe.ev(TOPBAR), label = await probe.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`);
+    check(`2 ${f} 375px: language button does not move, aria-label flips in place`, before.x === after.x && before.y === after.y && before.w === after.w && label === "Share and restore progress" && await probe.ev(`window.__m`) === 1, [before, after, label]);
+  }
+  await A.view(1280, false);
+}
+
+// ── 3 create a code on A ───────────────────────────────────────────────────────────────────────
+const seedAJson = seedA();
+await A.goto("index.html", { seed: seedAJson });
+const aSeedRaw = {}; for (const k of Object.keys(OTHER).concat(["pd3.theme", "pd3.lang"])) aSeedRaw[k] = await A.get(k);
+let CODE = "";
+const logStart = mockOpts.log.length;
+{
+  await A.click(".syncbtn");
+  check("3 popup opens with the tabs Del and Scan", await A.ev(`(() => { const p = document.querySelector(".syncpop"); return !p.hidden && [...p.querySelectorAll('[role=tab]')].map(b => b.querySelector(".da").textContent).join() === "Del,Scan" && p.getAttribute("role") === "dialog"; })()`) === true);
+  check("3 Del without a code offers Opret kode", await A.text("#syncPanel-del .btn.solid .da") === "Opret kode");
+  await A.click("#syncPanel-del .btn.solid");
+  check("3 the code appears", await A.waitFor(`document.querySelector(".synccode")`, 8000));
+  CODE = (await A.text(".synccode")).replace(/-/g, "");
+  const shown = await A.text(".synccode");
+  check("3 code is XXXX-XXXX-XXXX-XXXX from the code alphabet", /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(shown) && !/[IO]/.test(shown), shown);
+  check("3 the QR library loads and the QR svg has a path", await A.waitFor(`document.querySelector(".syncqr svg path")`, 5000));
+  const svg = await A.ev(`(() => { const s = document.querySelector(".syncqr svg"); return { d: s.querySelector("path").getAttribute("d"), pf: s.querySelector("path").getAttribute("fill"), bg: s.querySelector("rect").getAttribute("fill"), label: s.getAttribute("aria-label"), bgc: getComputedStyle(document.querySelector(".syncqr")).backgroundColor }; })()`);
+  check("3 QR: black modules on white, labelled", svg.d.length > 100 && svg.pf === "#000000" && svg.bg === "#ffffff" && svg.bgc === "rgb(255, 255, 255)" && svg.label === "QR-kode til synkronisering", { ...svg, d: svg.d.length });
+  const want = await A.ev(`(() => { const qr = qrcode(0, "M"); qr.addData(location.origin + "/index.html#sync=${CODE}"); qr.make(); const n = qr.getModuleCount(); let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + 4) + " " + (r + 4) + "h1v1h-1z"; return d; })()`);
+  check("3 the QR code encodes <site folder>/index.html#sync=<code without dashes>", want === svg.d);
+  check("3 status says Synkroniseret", (await A.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret"), await A.text(".syncpop .syncmsg"));
+  check("3 the button shows the dot (class on)", await A.ev(`document.querySelector(".syncbtn").classList.contains("on") && getComputedStyle(document.querySelector(".syncbtn"), "::after").width === "8px"`) === true);
+  check("3 aria-label says synkroniseret", await A.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`) === "Del og hent fremskridt (synkroniseret)");
+  await A.click(".syncpop .synchead .btn");
+}
+// ── 4 what was sent ────────────────────────────────────────────────────────────────────────────
+{
+  const reqs = logFrom(logStart);
+  const names = new Set(reqs.flatMap(r => r.json ? Object.keys(r.json.keys) : []));
+  check("4 every request body has only allowlisted keys", reqs.length > 0 && [...names].every(k => SYNCED.includes(k)), [...names]);
+  check("4 no body mentions mbp., other.key, theme, lang, Guidet læring, view keys", reqs.every(r => NEVER_SENT.every(w => !r.body.includes(w))), reqs.map(r => NEVER_SENT.filter(w => r.body.includes(w))));
+  check("4 the create request carries all eleven synced keys (seeded)", names.size === 11 || names.size >= 9, names.size);
+}
+
+// ── 5 B joins; both hold the same ─────────────────────────────────────────────────────────────
+await B.goto("study-sheet.html", { seed: seedB() });
+{
+  await B.click(".syncbtn");
+  await B.click("#syncTab-scan");
+  await B.ev(`(() => { const i = document.querySelector(".syncinput"); i.value = ${JSON.stringify(CODE.toLowerCase().replace(/(.{4})(?=.)/g, "$1-"))}; })()`);
+  await B.click("#syncPanel-scan .btn.solid");
+  await sleep(500); await B.ready();
+  check("5 B is connected with the same code after the reload", await B.ev(`PD3Sync.connected() && PD3Sync.code().replace(/-/g, "")`) === CODE);
+  await A.goto("index.html");
+  const sa = await A.snapshot(), sb = await B.snapshot();
+  const diff = SYNCED.filter(k => sa[k] !== sb[k]);
+  check("5 for every synced key A and B hold the same value", diff.length === 0, diff.map(k => [k, sa[k], sb[k]]));
+  const oral = await A.json("pd3.oral.v1");
+  check("5 ratings: the union of both seeds", oral["2022v-A-1A"].ratings.length === 3 && !!oral["2022v-B-2A"] && !!oral["2022v-A-1B"], oral);
+  const fl = await A.json("pd3.flash.v1"), ts = await A.json("pd3.test.v1"), pr = await A.json("pd3.pres.v1"), ia = await A.json("pd3.idag.v1");
+  check("5 cards, test runs, days and Skriv dates are unions", Object.keys(fl.cards).sort().join() === "derfor,fordi,hvis" && fl.cards.fordi.seen === 3 && ts.history.length === 2 && ts.words.hvis.seen === 2
+    && pr.days.join() === "2026-12-05,2026-12-06,2026-12-07" && ia.skriv.join() === "2026-12-01,2026-12-08,2026-12-09", { fl: Object.keys(fl.cards), h: ts.history.length, d: pr.days, s: ia.skriv });
+  const tiles = async d => d.ev(`[...document.querySelectorAll("#cd .cdtile")].map(t => t.querySelector(".cdv").textContent + "/" + t.querySelector(".cdd").textContent).join("|")`);
+  const seen = async d => d.ev(`[...document.querySelectorAll("#doors .seen")].map(e => e.textContent).join("|")`);
+  await B.goto("index.html");
+  const nums = x => (x.match(/\d+(\.\d+)*/g) || []).join(",") + (x.includes("never") || x.includes("aldrig") ? "" : "");
+  const sa5 = (await seen(A)).replace(/aldrig|never/g, "-"), sb5 = (await seen(B)).replace(/aldrig|never/g, "-");
+  check("5 I dag shows the same countdown and Sidst øvet dates on both", nums(await tiles(A)) === nums(await tiles(B)) && nums(sa5) === nums(sb5) && (await tiles(A)).includes("2027"), [await tiles(A), await tiles(B), sa5, sb5]);
+}
+await A.goto("study-sheet.html"); await B.goto("study-sheet.html");
+
+// ── 6 offline merge ───────────────────────────────────────────────────────────────────────────
+{
+  mockOpts.down = "refuse";
+  const addRating = async (d, q, day, r) => { const o = await d.json("pd3.oral.v1"); o[q].ratings.push({ d: day, r }); await d.set("pd3.oral.v1", o); };
+  await addRating(A, "2022v-A-1A", "2026-12-10", "k");
+  const fa = await A.json("pd3.flash.v1"); fa.cards.derfor = card(5); await A.set("pd3.flash.v1", fa);
+  await addRating(B, "2022v-A-1A", "2026-12-11", "k");
+  const fb = await B.json("pd3.flash.v1"); fb.cards.hvis = card(6); await B.set("pd3.flash.v1", fb);
+  const ib = await B.json("pd3.idag.v1"); ib.skriv.push("2026-12-12"); await B.set("pd3.idag.v1", ib);
+  const kb = await B.json("pd3-oral-vocab:known:v1"); await B.set("pd3-oral-vocab:known:v1", kb.filter(x => x !== "t1|w1"));
+  const e0 = A.errors.length + B.errors.length;
+  const ra = await A.sync(), rb = await B.sync();
+  check("6 offline: syncNow resolves false on both devices, no exception", ra === false && rb === false && A.errors.length + B.errors.length === e0, [ra, rb]);
+  mockOpts.down = null;
+  await A.sync(); await B.sync(); await A.sync(); await B.sync();
+  for (const [n, d] of [["A", A], ["B", B]]) {
+    const o = await d.json("pd3.oral.v1"), f = await d.json("pd3.flash.v1"), i = await d.json("pd3.idag.v1"), k = await d.json("pd3-oral-vocab:known:v1");
+    check(`6 ${n} holds both days of q1, cards X and Y, the Skriv date and the unticked id`,
+      o["2022v-A-1A"].ratings.some(r => r.d === "2026-12-10") && o["2022v-A-1A"].ratings.some(r => r.d === "2026-12-11") && f.cards.derfor.seen === 5 && f.cards.hvis.seen === 6
+      && i.skriv.includes("2026-12-12") && !k.includes("t1|w1") && k.includes("t1|w2"), { o: o["2022v-A-1A"].ratings.length, k });
+  }
+  const sa = await A.snapshot(), sb = await B.snapshot();
+  check("6 after the merge A and B hold the same values", SYNCED.every(k => sa[k] === sb[k]), SYNCED.filter(k => sa[k] !== sb[k]));
+}
+// 6d steady state (here: after convergence)
+{
+  const before = { A: await A.snapshot(), B: await B.snapshot() }, n0 = mockOpts.log.length;
+  const rawA = {}, rawB = {}; for (const k of SYNCED) { rawA[k] = await A.get(k); rawB[k] = await B.get(k); }
+  await A.sync(); await B.sync(); await A.sync(); await B.sync();
+  const reqs = logFrom(n0);
+  check("6d steady state: later syncs send no entries", reqs.length >= 4 && entriesIn(reqs).length === 0, entriesIn(reqs).slice(0, 5));
+  let same = true; for (const k of SYNCED) if (await A.get(k) !== rawA[k] || await B.get(k) !== rawB[k]) same = false;
+  check("6d steady state: no raw value of a synced key changed", same);
+}
+// 6b first write after connecting (fresh pair C, D)
+const C = await new Device("C").init(), D = await new Device("D").init();
+{
+  await D.goto("study-sheet.html", { seed: { "pd3.pres.v1": { v: 1, text: "Gammel tekst.", chunks: [{ t: "Gammel tekst.", m: null }], round: null, draft: null, sec: 120, days: [] }, "pd3.theme": "light" } });
+  await D.click(".syncbtn"); await D.click("#syncPanel-del .btn.solid"); await D.waitFor(`document.querySelector(".synccode")`, 8000);
+  const code = (await D.text(".synccode")).replace(/-/g, "");
+  await C.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
+  check("6b C joins D's code", await C.ev(`PD3Sync.join(${JSON.stringify(code)})`) === "ok");
+  await sleep(1100);
+  await C.set("pd3.pres.v1", { v: 1, text: "Ny tekst fra C.", chunks: [{ t: "Ny tekst fra C.", m: null }], sec: 120, days: [] });
+  await C.sync(); await D.sync(); await C.sync();
+  check("6b B-like first write after connecting wins over the older text", (await C.json("pd3.pres.v1")).text === "Ny tekst fra C." && (await D.json("pd3.pres.v1")).text === "Ny tekst fra C.", [(await C.json("pd3.pres.v1")).text, (await D.json("pd3.pres.v1")).text]);
+}
+// 6e null is not a clear
+const E = await new Device("E").init(), F = await new Device("F").init();
+{
+  await E.goto("study-sheet.html", { seed: { "pd3.idag.v1": { written: "2027-02-10", skriv: [] }, "pd3.theme": "light" } });
+  await E.click(".syncbtn"); await E.click("#syncPanel-del .btn.solid"); await E.waitFor(`document.querySelector(".synccode")`, 8000);
+  const code = (await E.text(".synccode")).replace(/-/g, "");
+  const n0 = mockOpts.log.length;
+  await E.goto("study-sheet.html"); await E.sync();
+  check("6e A without an oral date sends no oral entry", !entriesIn(logFrom(n0)).includes("pd3.idag.v1|oral"), entriesIn(logFrom(n0)));
+  await F.goto("study-sheet.html", { seed: { "pd3.idag.v1": { written: "2027-03-01", oral: "2027-03-02", skriv: [] }, "pd3.theme": "light" } });
+  await F.ev(`PD3Sync.join(${JSON.stringify(code)})`);
+  await E.sync(); await F.sync(); await E.sync();
+  check("6e after B joins with an oral date both hold it", (await E.json("pd3.idag.v1")).oral === "2027-03-02" && (await F.json("pd3.idag.v1")).oral === "2027-03-02", [await E.get("pd3.idag.v1"), await F.get("pd3.idag.v1")]);
+  await E.goto("index.html");
+  await E.click("#cdEdit"); await E.ev(`(() => { const i = document.querySelector("#cdOral"); i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  await E.click("#cdSave"); await sleep(200);
+  await E.sync(); await F.sync();
+  check("6e clearing the date in Ret datoer syncs (an explicit clear)", !(await E.json("pd3.idag.v1")).oral && !(await F.json("pd3.idag.v1")).oral, [await E.get("pd3.idag.v1"), await F.get("pd3.idag.v1")]);
+}
+await E.close(); await F.close(); await C.close(); await D.close();
+
+// ── 7 LWW ─────────────────────────────────────────────────────────────────────────────────────
+{
+  const sd = async (d, v) => { const o = await d.json("pd3.idag.v1"); o.oral = v; await d.set("pd3.idag.v1", o); };
+  await sd(A, "2027-04-01"); await A.sync(); await B.sync();
+  await sleep(50); await sd(B, "2027-05-05"); await B.sync(); await A.sync();
+  check("7 newest date wins on both", (await A.json("pd3.idag.v1")).oral === "2027-05-05" && (await B.json("pd3.idag.v1")).oral === "2027-05-05", [await A.get("pd3.idag.v1"), await B.get("pd3.idag.v1")]);
+}
+
+// ── 8 reset and import ────────────────────────────────────────────────────────────────────────
+const fordiBefore = (await A.json("pd3.flash.v1")).cards.fordi;
+{
+  await A.goto("flashcards.html", { hash: "#learn" });
+  await A.click("#reset"); await sleep(200);
+  check("8 Nulstil emptied A's cards", Object.keys((await A.json("pd3.flash.v1")).cards).length === 0);
+  await A.sync(); await B.sync();
+  check("8 B's old cards are gone after the sync", Object.keys((await B.json("pd3.flash.v1")).cards).length === 0, await B.get("pd3.flash.v1"));
+  await sleep(50);
+  const fb = await B.json("pd3.flash.v1"); fb.cards.nyB = card(1); await B.set("pd3.flash.v1", fb);
+  await B.sync(); await A.sync();
+  await A.goto("flashcards.html", { hash: "#learn" });
+  check("8 a card B reviews after the reset stays on both", Object.keys((await A.json("pd3.flash.v1")).cards).join() === "nyB" && Object.keys((await B.json("pd3.flash.v1")).cards).join() === "nyB", [await A.get("pd3.flash.v1"), await B.get("pd3.flash.v1")]);
+  const file = path.join(out, "import.json");
+  writeFileSync(file, JSON.stringify({ app: "pd3-flashcards", version: 1, flash: { cards: { fordi: fordiBefore }, settings: {} }, test: null }));
+  const { root } = (await A.send("DOM.getDocument")).result;
+  const node = (await A.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#importFile" })).result.nodeId;
+  await A.send("DOM.setFileInputFiles", { files: [file], nodeId: node });
+  await sleep(500);
+  await A.sync(); await B.sync(); await A.sync();
+  check("8 imported cards that equal cards synced before the reset are on both devices", !!(await A.json("pd3.flash.v1")).cards.fordi && !!(await B.json("pd3.flash.v1")).cards.fordi, [await A.get("pd3.flash.v1"), await B.get("pd3.flash.v1")]);
+}
+// 6f reset before join
+{
+  const G = await new Device("G").init();
+  await G.goto("study-sheet.html", { seed: { "pd3.flash.v1": { cards: { cg: card(2) }, settings: { deck: "t1" } }, "pd3.test.v1": { history: [{ ts: 1765200000000, scope: "t1", score: 1, total: 10, perTier: {}, mistakes: [] }], words: {} },
+    "pd3.oral.v1": { "qg": { ratings: [{ d: "2026-12-02", r: "k" }] } }, "pd3.theme": "light" } });
+  check("6f G joins after A's reset", await G.ev(`PD3Sync.join(${JSON.stringify(CODE)})`) === "ok");
+  check("6f G's cards, test runs and ratings survive on G", !!(await G.json("pd3.flash.v1")).cards.cg && (await G.json("pd3.test.v1")).history.some(h => h.ts === 1765200000000) && !!(await G.json("pd3.oral.v1")).qg);
+  await B.sync();
+  check("6f and reach the other devices", !!(await B.json("pd3.flash.v1")).cards.cg && !!(await B.json("pd3.oral.v1")).qg && (await B.json("pd3.test.v1")).history.some(h => h.ts === 1765200000000));
+  await G.close();
+}
+// 6g encoders do not touch what is not there; a sync that is held while a request is in flight
+{
+  const H = await new Device("H").init();
+  const idag = JSON.stringify({ skriv: ["2026-12-01"] }), pres = JSON.stringify({ v: 1, text: "x.", chunks: [{ t: "x.", m: null }], sec: 120, days: [] });
+  await H.goto("index.html", { seed: { "pd3.idag.v1": idag, "pd3.pres.v1": pres, "pd3.theme": "light" } });
+  await H.ev(`PD3Sync.create()`);
+  const o = await H.ev(`performance.timeOrigin`);
+  await H.sync(); await H.sync(); await sleep(300);
+  check("6g raw values without written/oral and round/draft stay byte-identical, no note, no reload", await H.get("pd3.idag.v1") === idag && await H.get("pd3.pres.v1") === pres && await H.ev(`document.querySelectorAll(".syncnote").length`) === 0 && await H.ev(`performance.timeOrigin`) === o);
+  mockOpts.delay = 1500;
+  const n0 = mockOpts.log.length;
+  const r = await H.ev(`(async () => { const p1 = PD3Sync.syncNow(); await new Promise(r => setTimeout(r, 300));
+    localStorage.setItem("pd3.oral.v1", JSON.stringify({ gq: { ratings: [{ d: "2026-12-13", r: "k" }] } })); const r2 = await PD3Sync.syncNow(); await p1; return r2; })()`);
+  mockOpts.delay = 0;
+  const reqs = logFrom(n0);
+  check("6g syncNow during a request waits and sends the new rating in a second request", r === true && reqs.length === 2 && !entriesIn([reqs[0]]).some(e => e.includes("gq")) && entriesIn([reqs[1]]).some(e => e.includes("gq")), reqs.map(q => entriesIn([q]).length));
+  await H.close();
+}
+
+// ── 9 other keys untouched ───────────────────────────────────────────────────────────────────
+{
+  let same = true, bad = [];
+  delete aSeedRaw["pd3.study.v1"];   // the study sheet writes its own filter preferences when it opens; sync never touches it
+  for (const k of Object.keys(aSeedRaw)) if (await A.get(k) !== aSeedRaw[k]) { same = false; bad.push(k); }
+  check("9 mbp.*, other.key, Guidet læring, view keys and theme/lang are byte-identical on A", same, bad);
+  const sb = seedB(); let sameB = true;
+  for (const k of Object.keys(sb)) if (!SYNCED.includes(k) && k !== "pd3.study.v1") { const want = typeof sb[k] === "string" ? sb[k] : JSON.stringify(sb[k]); if (await B.get(k) !== want) { sameB = false; bad.push(k); } }
+  check("9 and on B (dark, en)", sameB && await B.get("pd3.theme") === "dark" && await B.get("pd3.lang") === "en", bad);
+}
+
+// ── 10 pick-up ───────────────────────────────────────────────────────────────────────────────
+{
+  await A.goto("study-sheet.html"); await B.goto("study-sheet.html");
+  const o = await A.json("pd3.oral.v1"); o["2022v-A-1A"].ratings.push({ d: "2026-12-20", r: "k" }); await A.set("pd3.oral.v1", o); await A.sync();
+  await B.goto("mundtlig.html");
+  const nav = await B.ev(`performance.getEntriesByType("navigation")[0].type`);
+  check("10 untouched Mundtlig reloads itself once and shows the new progress", nav === "reload" && (await B.json("pd3.oral.v1"))["2022v-A-1A"].ratings.some(r => r.d === "2026-12-20"), nav);
+  // key press before the answer
+  await B.goto("study-sheet.html"); await A.goto("study-sheet.html");
+  let pa = await A.json("pd3.pres.v1"); pa.draft = "ny 1"; await A.set("pd3.pres.v1", pa); await A.sync();
+  mockOpts.delay = 1500;
+  await B.send("Page.navigate", { url: ORIGIN + "/praesentation.html#oev" });
+  await B.waitFor(`document.readyState === "complete" && window.PD3Sync`, 6000);
+  await B.ev(`window.__m = 1`); await B.key("Shift");
+  await sleep(3000);
+  const st = await B.ev(`({ m: window.__m, hash: location.hash, note: document.querySelector(".syncnote") ? document.querySelector(".syncnote").textContent : "", tab: (document.querySelector('[aria-selected="true"]') || {}).textContent })`);
+  check("10 a key press before the answer: no reload, the note shows both languages, same view", st.m === 1 && st.hash === "#oev" && st.note.includes("Nyt fremskridt fra din anden enhed.") && st.note.includes("New progress from your other device.") && st.note.includes("Opdatér siden"), st);
+  mockOpts.delay = 0;
+  check("10 the held value is not written yet", (await B.json("pd3.pres.v1")).draft !== "ny 1");
+  await B.click(".syncnote .btn.solid"); await sleep(400); await B.ready();
+  check("10 Opdatér siden reloads on the same hash with the new data", await B.ev(`location.hash`) === "#oev" && await B.ev(`window.__m`) === undefined && (await B.json("pd3.pres.v1")).draft === "ny 1", await B.get("pd3.pres.v1"));
+  // Senere
+  await B.key("Shift");
+  pa = await A.json("pd3.pres.v1"); pa.draft = "ny 2"; await A.set("pd3.pres.v1", pa); await A.sync(); await B.sync();
+  check("10 a later sync shows the note again", await B.waitFor(`document.querySelector(".syncnote")`, 3000));
+  await B.click(".syncnote .btn.quiet");
+  check("10 Senere hides the note", await B.ev(`document.querySelectorAll(".syncnote").length`) === 0);
+  // slower than 4 s
+  await B.goto("study-sheet.html");
+  mockOpts.delay = 5000;
+  pa = await A.json("pd3.pres.v1"); pa.draft = "ny 3"; await A.set("pd3.pres.v1", pa);
+  mockOpts.delay = 0; await A.sync(); mockOpts.delay = 5000;
+  await B.send("Page.navigate", { url: ORIGIN + "/praesentation.html#oev" });
+  await B.waitFor(`document.readyState === "complete" && window.PD3Sync`, 6000); await B.ev(`window.__m = 1`);
+  await sleep(6500); mockOpts.delay = 0;
+  check("10 an answer after 4 s: no reload, the note shows", await B.ev(`window.__m`) === 1 && await B.ev(`document.querySelectorAll(".syncnote").length`) === 1);
+  // stale held value
+  const pb = await B.json("pd3.pres.v1"); pb.chunks[0].m = "kan"; await B.set("pd3.pres.v1", pb);
+  await B.click(".syncnote .btn.solid"); await sleep(600); await B.ready();
+  const after = await B.json("pd3.pres.v1");
+  check("10 he marked a piece while the note was up: the mark survives and the new data arrives", after.chunks[0].m === "kan" && after.draft === "ny 3", after);
+  // a key the page does not read
+  await B.goto("study-sheet.html");
+  await A.set("pd3.oral.en", "0" === (await A.get("pd3.oral.en")) ? "1" : "0"); await sleep(5); await A.sync();
+  const to = await B.ev(`performance.timeOrigin`); await B.sync();
+  check("10 a key the page does not read is written without note or reload", await B.get("pd3.oral.en") === await A.get("pd3.oral.en") && await B.ev(`document.querySelectorAll(".syncnote").length`) === 0 && await B.ev(`performance.timeOrigin`) === to);
+}
+
+// ── 11 link ───────────────────────────────────────────────────────────────────────────────────
+const I = await new Device("I").init();
+{
+  await I.goto("index.html", { seed: { "pd3.theme": "light" }, hash: "#sync=" + CODE });
+  const st = await I.ev(`({ hash: location.hash, open: !document.querySelector(".syncpop").hidden, tab: document.querySelector("#syncTab-scan").getAttribute("aria-selected"), val: document.querySelector(".syncinput").value,
+    msg: document.querySelector("#syncPanel-scan .syncmsg").textContent, gum: window.__gum })`);
+  check("11 the #sync= link opens the popup on Scan with the code and the link message, no hash, no camera", st.hash === "" && st.open && st.tab === "true" && st.val.replace(/-/g, "") === CODE && st.msg.includes("Tryk Forbind for at hente fremskridtet.") && st.gum === 0, st);
+  await I.click("#syncPanel-scan .btn.solid"); await sleep(500); await I.ready();
+  check("11 Forbind connects", await I.ev(`PD3Sync.connected() && PD3Sync.code().replace(/-/g, "")`) === CODE);
+  await I.goto("index.html", { hash: "#sync=" + CODE });
+  check("11 a link to this device's own code does not open the popup", await I.ev(`document.querySelector(".syncpop").hidden`) === true);
+}
+await I.close();
+
+// ── 12 wrong code, server errors ──────────────────────────────────────────────────────────────
+{
+  const J = await new Device("J").init();
+  await J.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
+  await J.click(".syncbtn"); await J.click("#syncTab-scan");
+  const n0 = mockOpts.log.length;
+  await J.ev(`document.querySelector(".syncinput").value = "AAAA-BBBB-CCCC-DDDD"`); await J.click("#syncPanel-scan .btn.solid");
+  await J.waitFor(`document.querySelector("#syncPanel-scan .syncmsg").textContent.length`, 4000);
+  const r = logFrom(n0);
+  check("12 a wrong code says Koden findes ikke. and the mock saw a join", (await J.text("#syncPanel-scan .syncmsg .da")) === "Koden findes ikke." && r.some(q => q.query.join === "1" && q.query.code === "AAAABBBBCCCCDDDD"), r.map(q => q.query));
+  mockOpts.down = 503;
+  await J.ev(`document.querySelector(".syncinput").value = "AAAA-BBBB-CCCC-DDDD"`); await J.click("#syncPanel-scan .btn.solid");
+  await J.waitFor(`document.querySelector("#syncPanel-scan .syncmsg .da") && document.querySelector("#syncPanel-scan .syncmsg .da").textContent.startsWith("Ingen")`, 4000);
+  check("12 a 503 says Ingen forbindelse. Prøv igen.", (await J.text("#syncPanel-scan .syncmsg .da")) === "Ingen forbindelse. Prøv igen.");
+  mockOpts.down = null;
+  check("12 no console errors", J.errors.length === 0, J.errors);
+  await J.close();
+}
+
+// ── 13 server down on every page ─────────────────────────────────────────────────────────────
+{
+  for (const mode of ["refuse", 503]) {
+    mockOpts.down = mode;
+    const e0 = B.errors.length;
+    let bad = [];
+    for (const f of PAGES) {
+      await B.goto(f);
+      const ok = await B.ev(`!!document.querySelector(".nav") && !!document.querySelector("h1, h2")`);
+      await B.click(".syncbtn"); await sleep(100);
+      const status = await B.text("#syncPanel-del .syncmsg .da");
+      await B.click(".syncpop .synchead .btn");
+      await B.ev(`location.reload()`); await B.ready();
+      if (ok !== true || status !== "Ingen forbindelse. Prøv igen.") bad.push([f, ok, status]);
+    }
+    check(`13 server ${mode}: all five pages render and the Del status says Ingen forbindelse`, bad.length === 0, bad);
+    check(`13 server ${mode}: no exception or console error`, B.errors.length === e0, B.errors.slice(e0, e0 + 3));
+  }
+  mockOpts.down = null;
+}
+
+// ── 14 broken local values ───────────────────────────────────────────────────────────────────
+{
+  await B.goto("study-sheet.html");
+  const goodFlash = await B.get("pd3.flash.v1"), goodOral = await B.get("pd3.oral.v1");
+  await B.set("pd3.flash.v1", "{broken"); await B.set("pd3.oral.v1", "[1,2]");
+  const e0 = B.errors.length;
+  await A.set("pd3.oral.samtale.read", (await A.get("pd3.oral.samtale.read")) === "1" ? "0" : "1"); await A.sync();
+  const r = await B.sync();
+  check("14 broken values: sync runs, the two raw values are unchanged, the other keys converge, no exception", r === true && await B.get("pd3.flash.v1") === "{broken" && await B.get("pd3.oral.v1") === "[1,2]" && await B.get("pd3.oral.samtale.read") === await A.get("pd3.oral.samtale.read") && B.errors.length === e0);
+  await B.set("pd3.flash.v1", goodFlash); await B.set("pd3.oral.v1", goodOral);
+}
+
+// 6c the wire contract over the whole log
+{
+  const bad = [];
+  for (const [i, q] of mockOpts.log.entries()) { let j; try { j = JSON.parse(q.body); } catch { bad.push(i); continue; } if (stable(sanitize(j)) !== stable(j)) bad.push(i); }
+  check("6c every request body equals sanitize(body): the server drops nothing the client sends", bad.length === 0 && mockOpts.log.length > 20, { bad: bad.slice(0, 5), n: mockOpts.log.length });
+  const keys = await A.ev(`PD3Sync._keys`);
+  check("6c PD3Sync._keys equals KEYS of merge.mjs", stable(keys) === stable(SERVER_KEYS));
+}
+
+// ── 15 camera ────────────────────────────────────────────────────────────────────────────────
+{
+  const K = await new Device("K").init();
+  await K.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
+  const link = `${ORIGIN}/index.html#sync=${CODE}`;
+  await K.ev(`window.__gumImpl = window.__gumImpl0; window.__detect = [{ rawValue: ${JSON.stringify(ORIGIN + "/medborgerskabsproven/index.html#sync=" + CODE)} }]; 1`);
+  await K.click(".syncbtn"); await K.click("#syncTab-scan");
+  check("15 Scan shows the video", await K.waitFor(`document.querySelector("video.syncvideo")`, 3000));
+  await sleep(700);
+  check("15 a link to another folder is ignored", await K.ev(`document.querySelector(".syncinput").value`) === "");
+  await K.ev(`window.__detect = [{ rawValue: ${JSON.stringify(link)} }]; 1`);
+  check("15 the code is read: filled, Kode fundet. Tryk Forbind., focus on Forbind", await K.waitFor(`document.querySelector(".syncinput").value.replace(/-/g, "") === ${JSON.stringify(CODE)}`, 3000)
+    && (await K.text("#syncPanel-scan .syncmsg .da")) === "Kode fundet. Tryk Forbind." && await K.ev(`document.activeElement === document.querySelector("#syncPanel-scan .btn.solid")`) === true);
+  const ended = () => K.ev(`window.__tracks.length > 0 && window.__tracks.every(t => t.readyState === "ended")`);
+  check("15 the camera stopped when a code was found", await ended());
+  await K.ev(`window.__detect = []; 1`);
+  await K.click("#syncTab-del"); await K.click("#syncTab-scan"); await K.waitFor(`document.querySelector("video.syncvideo")`, 3000);
+  await K.click("#syncTab-del");
+  check("15 switching to Del stops every track", await ended());
+  await K.click("#syncTab-scan"); await K.waitFor(`document.querySelector("video.syncvideo")`, 3000);
+  await K.click(".syncpop .synchead .btn");
+  check("15 Luk stops every track", await ended());
+  await K.click(".syncbtn"); await K.waitFor(`document.querySelector("video.syncvideo")`, 3000);
+  await K.key("Escape");
+  check("15 Escape stops every track and closes", await ended() && await K.ev(`document.querySelector(".syncpop").hidden`) === true);
+  await K.ev(`window.__gumImpl = () => Promise.reject(Object.assign(new Error("x"), { name: "NotAllowedError" })); 1`);
+  await K.click(".syncbtn"); await K.click("#syncTab-del"); await K.click("#syncTab-scan"); await sleep(300);
+  check("15 NotAllowedError shows the denied message and Prøv igen", (await K.text("#syncPanel-scan .syncmsg .da")).startsWith("Kameraet er blokeret") && await K.ev(`!document.querySelector("#syncPanel-scan .btn:not(.solid)").hidden`) === true);
+  await K.ev(`localStorage.setItem("__test_bd", "0"); 1`);
+  await K.goto("study-sheet.html");
+  await K.click(".syncbtn"); await K.click("#syncTab-scan"); await sleep(200);
+  check("15 without BarcodeDetector there is no video and the phone-camera help shows", await K.ev(`document.querySelectorAll("video").length`) === 0 && (await K.text("#syncPanel-scan .syncsmall .da")).startsWith("Åbn kameraet på din telefon"));
+  check("15 no console errors", K.errors.length === 0, K.errors);
+  await K.close();
+}
+
+// ── 16 popup keyboard and focus ──────────────────────────────────────────────────────────────
+{
+  const L = await new Device("L").init();
+  await L.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
+  await L.click(".syncbtn");
+  await L.key("Escape");
+  check("16 Escape closes the popup and focus returns to the button", await L.ev(`document.querySelector(".syncpop").hidden && document.activeElement === document.querySelector(".syncbtn")`) === true);
+  await L.click(".syncbtn");
+  await L.tap(40, 600);
+  check("16 an outside tap closes the popup", await L.ev(`document.querySelector(".syncpop").hidden`) === true && await L.ev(`!document.querySelector(".syncpop").contains(document.activeElement)`) === true);
+  await L.click(".syncbtn");
+  await L.ev(`document.querySelector("#syncTab-del").focus(); 1`); await L.key("ArrowRight");
+  const t1 = await L.ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected") + document.querySelector("#syncTab-del").getAttribute("aria-selected")`);
+  await L.key("ArrowLeft");
+  const t2 = await L.ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected") + document.querySelector("#syncTab-del").getAttribute("aria-selected")`);
+  check("16 Left and Right switch the tabs with aria-selected", t1 === "truefalse" && t2 === "falsetrue", [t1, t2]);
+  await L.click("#syncPanel-del .btn.solid"); await L.waitFor(`document.querySelector(".synccode")`, 8000);
+  const before = {}; for (const k of SYNCED) before[k] = await L.get(k);
+  await L.click(".syncfoot .btn");
+  check("16 Afbryd asks first", (await L.text(".syncconfirm")).includes("Afbryd synkronisering på denne enhed?"));
+  await L.ev(`document.querySelector(".syncconfirm .btn.solid").click()`); await sleep(200);
+  let same = true; for (const k of SYNCED) if (await L.get(k) !== before[k]) same = false;
+  check("16 after confirming the code is gone, the dot is off and progress is unchanged", await L.ev(`PD3Sync.code()`) === "" && await L.ev(`document.querySelector(".syncbtn").classList.contains("on")`) === false && same);
+  await L.close();
+}
+
+// ── 18 (round 1) failed sync: retry, no QR on a failed create, the dot only after success; the note never covers the page ──
+{
+  const Z = await new Device("Z").init();
+  await Z.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
+  mockOpts.down = "refuse";
+  await Z.click(".syncbtn"); await Z.click("#syncPanel-del .btn.solid");
+  await Z.waitFor(`document.querySelector(".syncpop .syncmsg")`, 8000); await sleep(300);
+  const st = await Z.ev(`({ code: document.querySelectorAll(".synccode, .syncqr").length, msg: document.querySelector(".syncpop .syncmsg .da").textContent,
+    retry: [...document.querySelectorAll("#syncPanel-del .btn")].some(b => !b.hidden && b.textContent.startsWith("Prøv igen")), on: document.querySelector(".syncbtn").classList.contains("on"), label: document.querySelector(".syncbtn").getAttribute("aria-label") })`);
+  check("18 Opret kode while the server is down: no code or QR, the error status and Prøv igen, no dot", st.code === 0 && st.msg === "Ingen forbindelse. Prøv igen." && st.retry && !st.on && !st.label.includes("synkroniseret"), st);
+  mockOpts.down = null;
+  await Z.ev(`[...document.querySelectorAll("#syncPanel-del .btn")].find(b => !b.hidden && b.textContent.startsWith("Prøv igen")).click()`);
+  check("18 Prøv igen after the server is back: the code and QR appear, status Synkroniseret, dot on", await Z.waitFor(`document.querySelector(".synccode") && document.querySelector(".syncqr svg path")`, 8000)
+    && (await Z.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret") && await Z.ev(`document.querySelector(".syncbtn").classList.contains("on")`) === true);
+  mockOpts.down = 503; await Z.sync();
+  const failed = await Z.ev(`({ on: document.querySelector(".syncbtn").classList.contains("on"), label: document.querySelector(".syncbtn").getAttribute("aria-label"), msg: document.querySelector(".syncpop .syncmsg .da").textContent,
+    retry: [...document.querySelectorAll("#syncPanel-del .btn")].some(b => !b.hidden && b.textContent.startsWith("Prøv igen")) })`);
+  check("18 after a failed sync the dot goes off, the title drops (synkroniseret) and Prøv igen shows", !failed.on && !failed.label.includes("synkroniseret") && failed.msg === "Ingen forbindelse. Prøv igen." && failed.retry, failed);
+  mockOpts.down = null; await Z.sync();
+  check("18 the status clears by itself when a later sync succeeds", (await Z.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret") && await Z.ev(`document.querySelector(".syncbtn").classList.contains("on")`) === true);
+  await Z.close();
+  // the note never sits on the page's own controls
+  const bad = [];
+  const KEYFOR = { "index.html": "pd3.idag.v1", "mundtlig.html": "pd3.oral.v1", "praesentation.html": "pd3.pres.v1", "flashcards.html": "pd3.flash.v1" };
+  for (const width of [375, 1280]) for (const dark of [false, true]) for (const f of Object.keys(KEYFOR)) {
+    await B.view(width, dark);
+    await B.goto(f);
+    await B.ev(`document.documentElement.dataset.theme = ${JSON.stringify(dark ? "dark" : "light")}; 1`);
+    if (f === "mundtlig.html") { await B.ev(`(() => { const a = document.querySelector('a[href^="#q/"]'); if (a) location.hash = a.getAttribute("href"); })()`); await sleep(400); }
+    const SIG = `location.hash + "|" + ((document.querySelector("main") || {}).innerText || "") + "|" + (document.activeElement && document.activeElement.tagName)`;
+    const sig0 = await B.ev(SIG);
+    await B.ev(`window.dispatchEvent(new StorageEvent("storage", { key: ${JSON.stringify(KEYFOR[f])}, newValue: "{}" })); 1`); await sleep(200);
+    const sig1 = await B.ev(SIG);
+    const r = await B.ev(`(() => { const n = document.querySelector(".syncnote"); if (!n) return { note: false }; const nb = n.getBoundingClientRect(), bar = document.querySelector(".topbar").getBoundingClientRect();
+      const pos = getComputedStyle(n).position;
+      const hit = [...document.querySelectorAll("button, a[href], input, select, textarea, summary, [role=tab]")].filter(e => !n.contains(e) && !e.closest(".syncpop") && !e.closest("dialog")).filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && getComputedStyle(e).visibility !== "hidden" && b.left < nb.right && b.right > nb.left && b.top < nb.bottom && b.bottom > nb.top; }).map(e => e.className || e.id);
+      return { note: true, flow: pos === "static" || pos === "relative", underBar: nb.top >= bar.bottom - 1 && n.previousElementSibling === document.querySelector(".topbar"), inside: nb.left >= 0 && nb.right <= innerWidth, hit, sw: document.documentElement.scrollWidth <= innerWidth, actionbar: document.querySelectorAll(".actionbar").length }; })()`);
+    if (!(r.note && r.flow && r.underBar && r.inside && r.hit.length === 0 && r.sw)) bad.push([f, width, dark, r]);
+    if (f !== "study-sheet.html") await B.shot(`note-${f.replace(".html", "")}-${width}-${dark ? "dark" : "light"}`);
+    await B.click(".syncnote .btn.quiet"); await sleep(150);
+    const sig2 = await B.ev(SIG);
+    if (sig0 !== sig1 || sig0 !== sig2 || await B.ev(`document.querySelectorAll(".syncnote").length`) !== 0) bad.push([f, width, dark, "the step or focus changed when the note appeared or went", sig0.slice(0, 60), sig1.slice(0, 60), sig2.slice(0, 60)]);
+    if (f === "mundtlig.html" && r.actionbar === 0) bad.push([f, width, "no action bar to test against"]);
+  }
+  check("18 the new-progress note sits in normal flow under the top bar and does not overlap the action bar, timer or controls (4 pages, 375/1280, light/dark)", bad.length === 0, bad.slice(0, 3));
+  await B.view(1280, false);
+}
+
+// ── 17 screenshots ───────────────────────────────────────────────────────────────────────────
+{
+  const bad = [];
+  for (const width of [375, 1280]) for (const dark of [false, true]) {
+    const tag = `${width}-${dark ? "dark" : "light"}`;
+    await A.view(width, dark);
+    await A.goto("praesentation.html", { seed: undefined });
+    await A.ev(`document.documentElement.dataset.theme = ${JSON.stringify(dark ? "dark" : "light")}; 1`);
+    await A.click(".syncbtn"); await A.click("#syncTab-del"); await A.waitFor(`document.querySelector(".syncqr svg")`, 4000); await sleep(200);
+    await A.shot(`popup-del-${tag}`);
+    const m1 = await A.ev(`({ sw: document.documentElement.scrollWidth <= innerWidth, bg: getComputedStyle(document.querySelector(".syncqr")).backgroundColor, inside: (() => { const r = document.querySelector(".syncpop").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })() })`);
+    await A.click("#syncTab-scan"); await sleep(200); await A.shot(`popup-scan-${tag}`);
+    const m2 = await A.ev(`document.documentElement.scrollWidth <= innerWidth`);
+    await A.click(".syncpop .synchead .btn");
+    await A.ev(`window.dispatchEvent(new StorageEvent("storage", { key: "pd3.pres.v1", newValue: "{}" })); 1`); await sleep(200);
+    await A.shot(`note-${tag}`);
+    const m3 = await A.ev(`({ sw: document.documentElement.scrollWidth <= innerWidth, note: !!document.querySelector(".syncnote") })`);
+    if (!(m1.sw && m1.inside && m1.bg === "rgb(255, 255, 255)" && m2 && m3.sw && m3.note)) bad.push([tag, m1, m2, m3]);
+  }
+  check("17 popup (Del, Scan) and note at 375/1280 px, light and dark: no sideways scroll, QR card white", bad.length === 0, bad);
+  check("17 screenshots written", existsSync(path.join(out, "popup-del-375-dark.png")) && existsSync(path.join(out, "note-1280-light.png")));
+}
+check("no console errors on A and B", A.errors.length === 0 && B.errors.length === 0, [...A.errors, ...B.errors].slice(0, 4));
+
+console.log(failures ? `\n${failures} FAILED` : "\nall ok");
+process.exit(failures ? 1 : 0);

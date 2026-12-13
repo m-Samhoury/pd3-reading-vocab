@@ -141,13 +141,20 @@ def main(private=False):
     data = data.replace("</", "<\\/")
     css = open(os.path.join(TPL, "common.css"), encoding="utf-8").read()
     js = open(os.path.join(TPL, "i18n.js"), encoding="utf-8").read() + "\n" + open(os.path.join(TPL, "common.js"), encoding="utf-8").read() \
-        + "\n" + open(os.path.join(TPL, "find.js"), encoding="utf-8").read()
+        + "\n" + open(os.path.join(TPL, "find.js"), encoding="utf-8").read() \
+        + "\n" + open(os.path.join(TPL, "sync.js"), encoding="utf-8").read() + "\n" + open(os.path.join(TPL, "syncui.js"), encoding="utf-8").read()
     out = os.path.join(ROOT, "private") if private else OUT
     assets = os.path.join(out, "assets")
     os.makedirs(assets, exist_ok=True)
-    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js"):      # drop the previous build's hashed files
+    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js"):      # drop the previous build's hashed files
         for old in glob.glob(os.path.join(assets, pat)):
             os.remove(old)
+    # the QR library (vendored, MIT) is a hashed file of its own; the bundle loads it only when the sync popup shows a code
+    qr = open(os.path.join(HERE, "..", "vendor", "qrcode.js"), encoding="utf-8").read()
+    qr_name = f"qrcode.{hashlib.sha1(qr.encode('utf-8')).hexdigest()[:10]}.js"
+    with open(os.path.join(assets, qr_name), "w", encoding="utf-8") as f:
+        f.write(qr)
+    js = js.replace("{{QR_SRC}}", "assets/" + qr_name)
     files = {"pd3-data": f"window.PD3_RAW={data};\n", "common-css": css, "common-js": js}
     names = {}
     for key, text in files.items():
@@ -164,7 +171,7 @@ def main(private=False):
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"])
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")
-    print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in names.values()))
+    print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in [*names.values(), qr_name]))
     mapped = sum(1 for i in meta["l3_items"] if i["word_id"])
     print(f"L3 items: {len(meta['l3_items'])}, mapped to words: {mapped}")
 

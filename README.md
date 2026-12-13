@@ -12,7 +12,7 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 
 Top bar on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Guidet læring). The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
 
-Progress is stored in the browser (localStorage). Use Export/Import on the flashcards page to move it.
+Progress is stored in the browser (localStorage). Use Export/Import on the flashcards page to move it, or link two devices with a sync code (see *Sync between devices*).
 
 ## Mundtlig (oral Delprøve 2)
 
@@ -146,6 +146,31 @@ The page is built by `python3 src/scripts/render.py` from `src/templates/praesen
 files as the other pages). Test (headless Chrome, port 9366 by default, never used if something already answers there):
 `node src/scripts/test-praesentation.mjs praesentation.html <scratch-dir> <port>`.
 
+## Sync between devices
+
+A sync code links a phone and a Mac. The button in the top bar (right before the light/dark button, on `index.html`, `mundtlig.html`,
+`praesentation.html`, `flashcards.html` and `study-sheet.html`) opens a popup with two tabs. *Del* creates this device's code and shows it as
+text (`XXXX-XXXX-XXXX-XXXX`) and as a QR code that encodes `<site folder>/index.html#sync=<code>`; *Scan* reads a QR code with the camera where
+the browser has `BarcodeDetector` (Chrome), otherwise it says to use the phone's camera app, and it always takes a typed code. Opening a
+`#sync=<code>` link opens the popup on *Scan* with the code filled in (the hash is removed from the address at once).
+
+The pd3-sync Lambda (`sync/`, see `sync/README.md`) keeps one merged snapshot per code in its own private S3 bucket. The client is
+`src/templates/sync.js` (what is synced, the entry codecs, the timers) and `src/templates/syncui.js` (button, popup, note); both are part of the shared
+`assets/common.<hash>.js`. `SYNC_URL` in `sync.js` is empty until the function is deployed: then there is no button and no request.
+
+- **Synced** (an allowlist, `KEYS` in `sync.js`): Mundtlig ratings (`pd3.oral.v1`), Emneord *Kan den* (`pd3-oral-vocab:known:v1`), the Mundtlig settings
+  (`pd3.oral.en`, `pd3-oral:lytforst:v1`, `pd3-oral-vocab:cloze:v1`, `pd3.oral.samtale.read`, `pd3-oral:lyt:v1`), Præsentation (`pd3.pres.v1`),
+  flashcards (`pd3.flash.v1`, `pd3.test.v1`) and I dag's dates (`pd3.idag.v1`).
+- **Never synced:** theme and language (`pd3.theme`, `pd3.lang`), view state (`pd3-oral:rescue:v1`, `:group:v1`, `:famopen:v1`, `:bilgroup:v1`,
+  `pd3.study.v1`), the Test session, Guidet læring (`pd3-assisted-learning:*`, a follow-up ticket) and every other key on the origin (`mbp.*`).
+- **New keys:** `pd3.sync.v1` (`{code, last, doc}`, per device) and `pd3.sync.reloaded` (sessionStorage, the one-reload guard).
+- New progress from the other device is picked up when a page opens: before any tap or key within 4 s the page reloads itself once (same hash);
+  otherwise a note *Nyt fremskridt fra din anden enhed.* offers *Opdatér siden* or *Senere*, and nothing on screen changes until he taps.
+- Vendored: `src/vendor/qrcode.js` = qrcode-generator by Kazuhiko Arase (MIT), copied unmodified from Medborgerskabsprøven (one comment line added at the top),
+  served as `assets/qrcode.<hash>.js` and loaded only when *Del* shows a code. No jsQR or other library.
+- Tests: `node sync/test-merge.mjs` (server) and `node src/scripts/test-sync.mjs . <scratch> <cdp port> <http port>` (two browser contexts as two devices
+  against the in-memory function); the page tests run with sync off.
+
 ## Assisted Learning
 
 **Open it: https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html**
@@ -235,6 +260,8 @@ under DDO's definitions is marked as Google Translate.
 | `*.html` | Generated site (served by GitHub Pages) |
 | `data/` | `words.json`, `groups.json` – the generated vocabulary |
 | `src/lexicon/` | Hand-written entries (senses, examples, word order), Tier 2/3 selection and groups |
+| `sync/` | The pd3-sync Lambda (merge rules, handler, mock server, deploy README, unit test) |
+| `src/vendor/` | `qrcode.js` (qrcode-generator, MIT) |
 | `src/templates/` | Page templates, CSS, JS, UI strings (`i18n.js`) |
 | `src/scripts/` | Extraction, segmentation, build, render and validation |
 | `reports/` | Scope, candidate list, frequency report, unverified entries |

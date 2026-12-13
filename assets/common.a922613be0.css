@@ -263,7 +263,7 @@ label.field { display: grid; gap: 4px; font-size: .82rem; color: var(--soft); fo
 .pick button { min-height: 38px; min-width: 44px; padding: 6px 14px; border: 0; background: transparent; cursor: pointer;
   font-weight: 600; font-size: .9rem; color: var(--soft); border-radius: 9px; }
 .pick button:hover { color: var(--ink); }
-.pick button[aria-pressed="true"] { color: var(--ink); background: var(--sheet); box-shadow: var(--shadow); }
+.pick button[aria-pressed="true"], .pick button[aria-selected="true"] { color: var(--ink); background: var(--sheet); box-shadow: var(--shadow); }
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 500; color: var(--soft); }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 
@@ -441,6 +441,38 @@ dl.keylist dd { margin: 0; }
 dialog.info.fentry { width: min(760px, calc(100vw - 32px)); }
 dialog.info.fentry .entry { padding: 8px 0 0; }
 @media print { .topbar, .findbar, dialog.info { display: none; } }
+
+/* sync popup (syncui.js): share and scan from the top bar; the note when the other device brought new progress */
+.syncbtn { position: relative; }
+.syncbtn.on::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.syncpop { position: fixed; z-index: 60; top: 72px; right: 16px; width: 360px; padding: 16px; overflow-y: auto; box-shadow: var(--shadow-lg); }
+@media (max-width: 640px) { .syncpop { left: var(--gutter); right: var(--gutter) !important; width: auto; } }
+.synchead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.synchead h2 { font-size: 1.2rem; }
+.syncpop .pick { display: flex; width: 100%; margin-bottom: 14px; }
+.syncpop .pick button { flex: 1 1 0; }
+.syncview { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.syncview p { margin: 0; }
+.syncpop .bi, .syncnote .bi { display: inline; }
+.syncpop .bi > .da, .syncnote .bi > .da { display: block; }
+.syncpop .bi > .en, .syncnote .bi > .en { display: block; margin-top: 1px; color: var(--soft); font-size: .8em; font-weight: 450; line-height: 1.35; }
+.syncpop .btn .bi, .syncnote .btn .bi, .syncpop .pick .bi { text-align: center; }
+.syncpop .btn .bi > .en, .syncnote .btn .bi > .en, .syncpop .pick .bi > .en { color: inherit; opacity: .8; font-weight: 450; }
+.syncsmall { color: var(--soft); font-size: .9rem; }
+.syncqr { background: #fff; padding: 12px; border-radius: 12px; line-height: 0; max-width: 100%; min-height: 224px; min-width: 224px; }
+.syncqr svg { display: block; width: 200px; max-width: 100%; height: auto; }
+.synccode { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.15rem; font-weight: 600; letter-spacing: .06em; overflow-wrap: anywhere; }
+.syncinput { width: 100%; text-align: center; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; }
+.syncmsg { min-height: 1.3em; font-size: .92rem; }
+.syncrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.syncfoot, .syncconfirm { width: 100%; display: grid; justify-items: center; gap: 8px; }
+.syncvideo { width: 100%; border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; background: #000; display: block; }
+.scanslot { width: 100%; }
+.scanslot:empty { display: none; }
+.syncnote { position: relative; width: calc(100% - 2 * var(--gutter)); max-width: 1088px; margin: 8px auto; padding: 12px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.syncnote p { margin: 0; }
+@media print { .syncpop, .syncnote { display: none; } }
 
 .bar { height: 8px; background: var(--rule); border-radius: 999px; overflow: hidden; }
 .bar > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
