@@ -84,6 +84,17 @@ the device the text is shown at once with the note *Ingen lyd på denne enhed �
 --vocab src/fixtures/oral-vocab.sample.json --vocab-images src/fixtures/oral-vocab-images.sample.json --qwords src/fixtures/oral-question-words.sample.json`
 in a copy of the site (never commit that build), then `node src/scripts/test-oral.mjs <copy>/mundtlig.html <scratch> <port>`.
 
+**Hvis du ikke forstår spørgsmålet** (a card under the question in Lær step 1 and in the Lyt først follow-up of step 3, in the current step
+of Fri samtale, and on the Test question screen, never in feedback or done steps): five phrases to say to the examiner (*Undskyld, vil du
+gentage spørgsmålet?*, *Mener du, at …?*, *Jeg er ikke sikker på, at jeg forstår ordet …*, *Kan du sige det på en anden måde?*, *Må jeg lige
+tænke et øjeblik?*), Danish first with small English, a one-line construction tip each (AI-written, so it carries the AI tag), and a speaker
+button each that reads the phrase (for the two phrases ending in "…": the example sentence of their tip) with the browser's Danish voice, never
+by itself; without a Danish voice the speakers are hidden and the phrases stay. In Lyt først, when a question has been played 3 times (the first
+play plus two replays, counted as on the line *Afspillet 3 gange*), the card gets a highlight, opens and says *Nu kan du spørge*; the highlight
+is not saved. The card is a `<details>`: a tap on its summary opens or closes it (Space/Enter on the focused summary in Fri samtale do the same
+and do not advance the step), one setting for every card, `pd3-oral:rescue:v1` (`"1"` open, `"0"` closed, no key = open). The test (block
+"rescue" in `test-oral.mjs`) runs on both builds, so the real build is its smoke test too.
+
 **Billeder** (the fourth tab, `#bil`, with `#bil/<topic key>` per topic): the December 2024 board, the same content as the
 picture PDF. *Efter dag* (the default) lists the 10 exam days with their 3 topics, and an *Ekstra* card for the 2 extra
 topics; *Efter emne* lists every topic once, grouped by family, with the days it was drawn. The choice is kept in the

@@ -553,6 +553,42 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .lfverdict .lfwhy { font-size: .95rem; }
 .lfverdict .lfwhy .en { font-size: .82rem; }
 .lfnote { margin: 0; }
+/* Hvis du ikke forstår spørgsmålet (PD3-2): a collapsible card of five phrases. Tokens only, so light and dark both work. */
+.rp { padding: 0 18px; border-radius: 22px; background: var(--sheet); border: 1px solid var(--rule); box-shadow: 0 0 0 2px transparent; }
+.rp[open] { padding-bottom: 18px; }
+.card .rp, .sam-step .rp { background: var(--paper); }
+.main > .rp { margin-top: 14px; }
+.rphead { display: flex; align-items: center; gap: 2px 10px; min-height: 48px; padding: 8px 0; cursor: pointer; list-style: none; }
+.rphead::-webkit-details-marker { display: none; }
+.rphead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.rphead > .bi { flex: 1 1 auto; min-width: 0; font: 700 1rem var(--head); }
+.rphead .en { font: 500 .8rem var(--body); }
+.rpchev { flex: none; margin-left: auto; color: var(--faint); transition: transform .15s; }
+.rp[open] > .rphead .rpchev { transform: rotate(90deg); }
+.rp > .hint { display: block; margin: 2px 0 16px; }   /* (.bi is inline, which ignores vertical margins) */
+.rpnow { display: grid; gap: 2px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); }
+.rpnow[hidden] { display: none; }
+.rpnow p { margin: 0; }
+.rpnow .rpnowh { font-weight: 700; }
+.rpnow .hint { color: var(--accent-text); }
+.rpnow .en { color: inherit; opacity: .85; }
+.rplist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rpi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 14px; align-items: start; padding-top: 12px; border-top: 1px solid var(--rule); }
+.rpi:first-child { padding-top: 0; border-top: 0; }
+.rpi p { margin: 0; }
+.rpi .rpda { font-size: 1rem; font-weight: 600; }
+.rpi .rpda .en { font-size: .82rem; font-weight: 450; }
+.rpi .rptip { font-size: .86rem; margin-top: 4px; }
+.rpi .rptip .en { font-size: .78rem; }
+.rpi .au-row { margin: 0; }
+.rpau { min-height: 44px; }
+@media (min-width: 560px) { .rpi { grid-template-columns: minmax(0, 1fr) auto; } .rpi .au-row { grid-column: 2; grid-row: 1; justify-content: flex-end; } }
+.rp.hot { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* "Nu kan du spørge ↓": next to the play count, once the card is hot; jumps to the card (the page never scrolls by itself while he listens) */
+.rplink { display: inline-flex; flex-direction: column; align-items: flex-start; min-height: 44px; padding: 6px 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 .9rem var(--body); text-align: left; cursor: pointer; }
+.rplink[hidden] { display: none; }
+.rplink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rplink .en { margin: 0; font-size: .72rem; font-weight: 500; color: inherit; opacity: .85; }
 </style>
 </head>
 <body>
@@ -1302,14 +1338,14 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const key = `${q.id}#fu${i}`, picked = !!(LF.get(key) || {}).pick;
     // Lyt først: only on step 3 itself (or when this follow-up was already picked during this page load); step 4 and a fresh #q/<id>/4 show the text
     if (lfOn() && i >= 0 && (stage === 3 || picked)) {
-      const wrap = el("div", { class: "fu" });
-      const blk = lfBlock({ key, kind: "fu", clip, text: a.followup.q, choices: lfChoices(q.id, i), focusVerdict: true,
+      const wrap = el("div", { class: "fu" }), rpf = rescueCard();
+      const blk = lfBlock({ key, kind: "fu", clip, text: a.followup.q, choices: lfChoices(q.id, i), focusVerdict: true, onPlays: n => rpf.hot(n), after: rpf.link,
         onReveal: words => { const nf = fuqLine(a.followup.q, dIdx(e.followups, i), words); fuq.replaceWith(nf); fuq = nf; fua.hidden = false; },
         onFallback: () => { fuq.hidden = false; fua.hidden = false; fuq.after(lfNote()); } });
       if (blk && !blk.picked) { fuq.hidden = true; fuq.classList.add("lfh"); fua.hidden = true; fua.classList.add("lfh"); }
       else if (blk) fuq = fuqLine(a.followup.q, dIdx(e.followups, i), blk.words);
       wrap.append(...[blk ? blk.el : null, fuq, blk ? null : auRow(AU.btn("fu", clip, a.followup.q)),
-        blk ? null : (lfHear(clip) === "no" ? lfNote() : null), fua].filter(Boolean));
+        blk ? null : (lfHear(clip) === "no" ? lfNote() : null), fua, blk ? rpf.el : null].filter(Boolean));
       return wrap;
     }
     return el("div", { class: "fu" }, fuq, auRow(AU.btn("fu", clip, a.followup.q)), fua);
@@ -1488,6 +1524,25 @@ a.bitem:hover { border-color: var(--rule-strong); }
     "lf.none": ["Ingen lyd på denne enhed – læs spørgsmålet i stedet.", "No sound on this device – read the question instead."],
     "lf.next": ["Lyt først: du ser spørgsmålet, når du har hørt det.", "Listen first: you see the question once you have heard it."],
   });
+  // Hvis du ikke forstår spørgsmålet (PD3-2): five phrases to say to the examiner, with a construction tip each
+  Object.assign(I18N, {
+    "rp.h": ["Hvis du ikke forstår spørgsmålet", "If you do not understand the question"],
+    "rp.p": ["Det er helt i orden at spørge til prøven. Sig en af sætningerne.", "It is fine to ask in the exam. Say one of the phrases."],
+    "rp.go": ["Nu kan du spørge ↓", "Now you can ask ↓"],
+    "rp.now": ["Nu kan du spørge", "Now you can ask"],
+    "rp.now.p": ["Du har hørt spørgsmålet {0} gange. Brug en af sætningerne.", "You have heard the question {0} times. Use one of the phrases."],
+    "rp.play": ["Hør", "Listen"],
+    "rp.1": ["Undskyld, vil du gentage spørgsmålet?", "Sorry, could you repeat the question?"],
+    "rp.1.tip": ["Spørgsmål: verbum + subjekt + navneform – vil du gentage …?", "A question: verb + subject + infinitive – vil du gentage …?"],
+    "rp.2": ["Mener du, at\u00a0…?", "Do you mean that\u00a0…?"],
+    "rp.2.tip": ["Mener du, at + subjekt + verbum: Mener du, at jeg skal fortælle om mig selv? (ikke: at skal jeg)", "Mener du, at + subject + verb: Do you mean that I should talk about myself? (not: at skal jeg)"],
+    "rp.3": ["Jeg er ikke sikker på, at jeg forstår ordet\u00a0…", "I am not sure that I understand the word\u00a0…"],
+    "rp.3.tip": ["sikker på, at + subjekt + verbum: … at jeg forstår ordet bæredygtig (ikke: at forstår jeg)", "sure that + subject + verb: … that I understand the word bæredygtig (not: at forstår jeg)"],
+    "rp.4": ["Kan du sige det på en anden måde?", "Can you say it in another way?"],
+    "rp.4.tip": ["sige noget på en anden måde – med “på”", "say something in another way – Danish uses “på”"],
+    "rp.5": ["Må jeg lige tænke et øjeblik?", "May I just think for a moment?"],
+    "rp.5.tip": ["Må jeg + navneform · et øjeblik – uden præposition (engelsk: for a moment)", "Må jeg + infinitive · et øjeblik – no preposition (English: for a moment)"],
+  });
   const AU = (() => {
     const audio = document.createElement("audio");
     audio.preload = "none"; document.body.append(audio);
@@ -1612,7 +1667,9 @@ a.bitem:hover { border-color: var(--rule-strong); }
     return own.length ? own : [...new Set(mine.filter(ok))].sort((a, b) => b.length - a.length).slice(0, 2);
   }
   // The block: play button + count, then (after the first play) the three choices, then the verdict.
-  // o = { key, kind: "q" | "fu", clip, text, choices (right first), onReveal(words), onFallback(), focusVerdict, map, pickHint }
+  // o = { key, kind: "q" | "fu", clip, text, choices (right first), onReveal(words), onFallback(), focusVerdict, map, pickHint,
+  //       onPlays(n) (PD3-2: called with the play count after every start, and once at construction when a restored state has plays),
+  //       after (PD3-2: an element shown next to the play count) }
   // Returns { el, btn, play, words, picked, pending } or null when there is no way to play it (the caller shows the text at once).
   // onFallback() is the way to "no sound" after render: the block is removed, the caller shows what onReveal would show (no marks) and the note.
   function lfBlock(o) {
@@ -1626,7 +1683,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const count = el("p", { class: "lfcount", "aria-live": "polite" });
     const first = tb("lf.first", [], [], "p", "hint lffirst");
     const verdict = el("div", { class: "lfverdict lfh", tabindex: "-1", "aria-live": "polite", hidden: true });
-    const root = el("div", { class: "lf", "data-key": o.key }, el("div", { class: "lfctl" }, btn, count), first, verdict);
+    const root = el("div", { class: "lf", "data-key": o.key }, el("div", { class: "lfctl" }, btn, count, o.after || null), first, verdict);
     const relabel = () => {
       const l = I18N["lf.again"];
       btn.querySelector(":scope > .bi").replaceWith(tb("lf.again"));
@@ -1668,10 +1725,11 @@ a.bitem:hover { border-color: var(--rule-strong); }
       if (!o.clip && !AU.voice()) { fallback(); return; }   // no recording and no Danish voice: show the text instead
       AU.unwatch(btn); AU.stop(); AU.play(o.clip || null, btn, o.text);   // always from the start (a restart is not an end)
       st.n++; paintCount();   // (the button turns into "Hør igen" with the choices, when the first playback ends)
+      if (o.onPlays) o.onPlays(st.n);
       // the choices come when the first playback ends (or is stopped): never while the voice still reads the question
       if (!ask) AU.whenDone(btn, () => { if (!dead && !ask) showChoices(); });
     }
-    if (st.n) { paintCount(); showChoices(); }
+    if (st.n) { paintCount(); showChoices(); if (o.onPlays) o.onPlays(st.n); }
     if (st.pick) paintPick();
     else if (!o.clip && lfHear(o.clip) === "wait") {
       // Chrome loads its voices late: wait for them (a 'voiceschanged' listener, never onvoiceschanged, which AU owns) for 2 s
@@ -1680,6 +1738,45 @@ a.bitem:hover { border-color: var(--rule-strong); }
       timer = setTimeout(() => { if (!dead && root.isConnected && !st.pick && !AU.voice()) fallback(); }, 2000);
     }
     return { el: root, btn, play, words, get picked() { return !!st.pick; }, get pending() { return !dead && !st.pick; } };
+  }
+
+  // ── Hvis du ikke forstår spørgsmålet (PD3-2): a collapsible card of five phrases to say to the examiner. One stored choice
+  //    (localStorage pd3-oral:rescue:v1: "1" open, "0" closed, missing or anything else = open) for every card. In Lyt først the card
+  //    lights up when the play count reaches RP_HOT (the first play plus two replays): hot(n) is called through lfBlock's onPlays. ──
+  const RP_KEY = "pd3-oral:rescue:v1", RP_HOT = 3;
+  const rpOpen = () => { try { return localStorage.getItem(RP_KEY) !== "0"; } catch (e) { return true; } };
+  const setRpOpen = on => { try { localStorage.setItem(RP_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ } };
+  // [string key, what the browser voice reads]: the two phrases that end in "…" read the example sentence of their tip
+  const RP = [["rp.1"], ["rp.2", "Mener du, at jeg skal fortælle om mig selv?"], ["rp.3", "Jeg er ikke sikker på, at jeg forstår ordet bæredygtig."],
+    ["rp.4"], ["rp.5"]];
+  // Returns { el, link, hot(n) }; link is the "Nu kan du spørge ↓" button the caller puts next to the play count (lfBlock's after). A new card is built for every render; hot() lights it up (and opens it, without saving that) from RP_HOT plays.
+  function rescueCard() {
+    let auto = false;   // set while hot() opens the card: that is not the learner's choice, so it is not saved
+    const now = el("div", { class: "rpnow", "aria-live": "polite", hidden: true });
+    const list = el("ul", { class: "rplist" }, RP.map(([k, say], i) => {
+      const spoken = say || I18N[k][0], tip = tb(k + ".tip", [], [], "p", "hint rptip");
+      tip.querySelector(".da").append(PD3.ai());
+      const b = AU.btn("q", null, spoken, { label: "rp.play", cls: "rpau" });
+      b.setAttribute("aria-label", "Hør: " + I18N[k][0] + " · Listen: " + I18N[k][1] + " (" + I18N["o3.au.tts"][1] + ")");
+      return el("li", { class: "rpi", "data-i": String(i + 1) }, tb(k, [], [], "p", "rpda"), tip, auRow(b));
+    }));
+    const sum = el("summary", { class: "rphead" }, tb("rp.h"), icon("right", "rpchev"));
+    // a tap jumps to the card and moves focus to its summary (no scroll by itself: he is still listening)
+    const link = el("button", { type: "button", class: "rplink", hidden: true, onclick: () => {
+      d.scrollIntoView({ block: "start", behavior: smooth() }); sum.focus({ preventScroll: true });
+    } }, tb("rp.go"));
+    const d = el("details", { class: "rp", open: rpOpen(), ontoggle: () => {
+      if (auto) { auto = false; if (d.open) return; }
+      setRpOpen(d.open);
+    } }, sum, now, tb("rp.p", [], [], "p", "hint"), list);
+    return { el: d, link, hot(n) {
+      if (n < RP_HOT) return;
+      const first = !d.classList.contains("hot");
+      d.classList.add("hot");
+      now.replaceChildren(tb("rp.now", [], [], "p", "rpnowh"), tb("rp.now.p", [n], [n], "p", "hint"));
+      now.hidden = false; link.hidden = false;
+      if (first && !d.open) { auto = true; d.open = true; }
+    } };
   }
 
   // ── one question in four steps ──
@@ -1710,11 +1807,12 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const say = el("p", { class: "say" }, icon("mic"), tb("o3.say"));
     const goBtn = el("button", { type: "button", class: "go", onclick: primary[1] }, primary[0], icon("right"));
     let qt = qText(q), blk = null, h1 = "o3.s1", note = null;
+    const rp1 = rescueCard();
     const lfBarEl = lfBar(cb => { AU.stop(); viewQuestion(id, stage, false); const n = document.querySelector(".lfcb"); if (n) n.focus({ preventScroll: true }); });
     const card1 = el("div", { class: "card" }, lfBarEl);
     const hideLf = x => { if (x) { x.hidden = true; x.classList.add("lfh"); } };
     if (lfOn() && (stage === 1 || (LF.get(id) || {}).pick)) {
-      blk = lfBlock({ key: id, kind: "q", clip: clip1, text: text1, choices: lfChoices(id, null), focusVerdict: true,
+      blk = lfBlock({ key: id, kind: "q", clip: clip1, text: text1, choices: lfChoices(id, null), focusVerdict: true, onPlays: n => rp1.hot(n), after: rp1.link,
         onReveal: words => { const nt = qText(q, "h2", words); qt.replaceWith(nt); qt = nt; [typecard, say, goBtn].forEach(x => { if (x) x.hidden = false; }); },
         onFallback: () => {
           [qt, typecard, say, goBtn].forEach(x => { if (x) x.hidden = false; });
@@ -1739,7 +1837,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
               el("a", { href: `#q/${x}`, "aria-current": String(x === id) }, statusDot(qStatus(x)), t("o3.qpill", i + 1))))),
           srcLabel(q)),
         el("ol", { class: "steps" },
-          step(1, h1, card1),
+          step(1, h1, card1, rp1.el),
           step(2, "o3.s2", a ? modelCard(q) : soon()),
           step(3, "o3.s3", a ? el("div", { class: "more" },
             card("o3.kw.h", keywords(q)), card("or.tips", qTips(q)),
@@ -1775,6 +1873,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     app.replaceChildren(el("div", { class: "flow" }, el("aside", { class: "side" }, picture(key)),
       el("div", { class: "main" }, el("div", { class: "qhead" }, tbar(s), srcLabel(q)),
         el("div", { class: "card tq" }, qText(q), tb("o3.t.say", [], [], "p", "hint"), ta, el("div", { class: "tbar" }, el("span", { class: "timer" }, icon("clock"), tt))),
+        rescueCard().el,
         el("div", { class: "actionbar" }, el("button", { type: "button", class: "go", onclick: () => {
           s.answers[q.id] = ta.value; TEST.save(s); location.hash = "#test/fb"; } }, t("o3.t.check"), icon("right"))))));
     timer = setInterval(() => { tt.textContent = t("o3.t.time", mmss(Date.now() - t0)); }, 1000);
@@ -2172,11 +2271,12 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const line = words => step.fu === null ? qText(q, "p", words)
       : fuqLine(p.text, dIdx(e.followups, step.fu), words);
     let prompt = line(null), act = null, blk = null;
+    const rp = done ? null : rescueCard();
     const goBtn = el("button", { type: "button", class: "go samgo", onclick: () => samAdvance() });
     // Lyt først: the question plays first; the prompt and the step button wait for the pick (Fri samtale keeps its own state in SAM.lf)
     if (!done && SAM.lfOn) {
       blk = lfBlock({ key: step.fu === null ? step.id : `${step.id}#fu${step.fu}`, kind: p.kind, clip: p.clip, text: p.text,
-        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false, pickHint: true,
+        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false, pickHint: true, onPlays: n => rp.hot(n), after: rp.link,
         onReveal: words => { const np = line(words); prompt.replaceWith(np); prompt = np; act.hidden = false; goBtn.focus({ preventScroll: true }); },
         onFallback: () => { prompt.hidden = false; act.hidden = false; prompt.after(lfNote()); goBtn.focus({ preventScroll: true }); } });
     }
@@ -2190,7 +2290,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
       el("div", { class: "sh" }, el("h3", null, el("span", { class: "da", lang: "da" }, slot + " · " + kind.querySelector(".da").textContent)),
         done ? el("span", { class: "hint" }, mmss(SAM.times[n] || 0)) : el("span", { class: "hint sam-clock" }, mmss(0))),
       blk ? blk.el : null, prompt, blk ? null : auRow(btn), !done && !blk && SAM.lfOn && lfHear(p.clip) === "no" ? lfNote() : null, done ? rev : null);
-    if (!done) { goBtn.append(tb(primary), icon("right")); sec.append(act); }
+    if (!done) { goBtn.append(tb(primary), icon("right")); sec.append(act, rp.el); }
     return { el: sec, btn, p, lf: blk };
   }
   function samEnd(key) {
@@ -2280,7 +2380,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     if (!SAM || e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector("dialog[open]")) return;
     if (!location.hash.startsWith("#samtale/")) return;
     const tg = e.target;
-    if (tg && tg.closest && tg.closest("button, a, input, select, textarea, [contenteditable]")) return;
+    if (tg && tg.closest && tg.closest("button, a, input, select, textarea, summary, [contenteditable]")) return;
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); samAdvance(); }
     else if (e.key === "r" || e.key === "R") { e.preventDefault(); samReplay(); }
   });
