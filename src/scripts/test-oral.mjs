@@ -1475,7 +1475,8 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   const tagR = "rescue";
   const errorsBefore = consoleErrors.length;
   const RPKEY = "pd3-oral:rescue:v1", Q = "2018s-A-1A";
-  const PHRASES = ["Undskyld, vil du gentage spørgsmålet?", "Mener du, at …?", "Jeg er ikke sikker på, at jeg forstår ordet …", "Kan du sige det på en anden måde?", "Må jeg lige tænke et øjeblik?"];
+  // (a no-break space keeps the "…" with the word before it on a phone)
+  const PHRASES = ["Undskyld, vil du gentage spørgsmålet?", "Mener du, at\u00a0…?", "Jeg er ikke sikker på, at jeg forstår ordet\u00a0…", "Kan du sige det på en anden måde?", "Må jeg lige tænke et øjeblik?"];
   const AUDIO = `document.querySelector("body > audio")`;
   const player = `(() => { const a = ${AUDIO}; return { paused: a.paused, src: a.getAttribute("src") || "", on: document.querySelectorAll(".au.on").length }; })()`;
   const vis = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false;
@@ -1515,11 +1516,13 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
     return { n: all.length, open: rp.open, after: !!prev && prev.matches(".card") && rp.parentElement.parentElement.id === "s1",
       head: rp.querySelector("summary.rphead").textContent.trim(), headEn: !!rp.querySelector("summary .en"), count: items.length,
       das: items.map(li => t(li, ".rpda .da")), ens: items.map(li => t(li, ".rpda .en").length > 0), tipDa: items.map(li => t(li, ".rptip .da").length > 0),
-      tipEn: items.map(li => t(li, ".rptip .en").length > 0), ai: items.map(li => !!li.querySelector(".rptip .ai")), tip2: t(items[1], ".rptip .da"), nCard: document.querySelectorAll("#s1 .card .rp").length }; })()`);
+      tipEn: items.map(li => t(li, ".rptip .en").length > 0), ai: items.map(li => !!li.querySelector(".rptip .ai")), tip2: t(items[1], ".rptip .da"), nCard: document.querySelectorAll("#s1 .card .rp").length,
+      gap: Math.round(rp.querySelector(".rplist").getBoundingClientRect().top - rp.querySelector(":scope > .hint").getBoundingClientRect().bottom) }; })()`);
   check(`${tagR} · R1: Lær step 1 (switch on): one open card directly after the question card, "Hvis du ikke forstår spørgsmålet" with an English line`,
     r1.n === 1 && r1.open === true && r1.after === true && r1.nCard === 0 && r1.head.startsWith("Hvis du ikke forstår spørgsmålet") && r1.headEn === true, r1);
   check(`${tagR} · R1: five phrases in order, each with English, a construction tip (Danish + English) and the AI tag`,
     r1.count === 5 && JSON.stringify(r1.das) === JSON.stringify(PHRASES) && r1.ens.every(Boolean) && r1.tipDa.every(Boolean) && r1.tipEn.every(Boolean) && r1.ai.every(Boolean), r1);
+  check(`${tagR} · R1: the intro line and the first phrase are at least 12 px apart (the intro is a block, so its margin works)`, r1.gap >= 12, r1.gap);
   check(`${tagR} · R1: the tip of "Mener du, at …?" starts "Mener du, at + subjekt + verbum"`, (r1.tip2 || "").startsWith("Mener du, at + subjekt + verbum"), r1.tip2);
 
   // ── R2 · the card in every Lær state: switch off, and a stage past 1 ──
@@ -1741,6 +1744,55 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
     await shotFull(nm + "-test-closed");
   }
   await unstub(sid);
+
+  // ── R17 · "Nu kan du spørge ↓": a link next to the play count once the card is hot; a tap brings the card into view and focuses its summary ──
+  const inView = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight; })()`);
+  const topIn = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); return r.top >= -2 && r.top < window.innerHeight - 40; })()`);
+  const focusOn = sel => ev(`document.activeElement === document.querySelector(${JSON.stringify(sel)})`);
+  const centre = sel => ev(`document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: "center" }); 1`);
+  for (const [width, keyState] of [[375, "0"], [1280, "1"]]) {
+    const w = `${tagR} · R17 ${width}px`;
+    await setViewport(width, false, "da", undefined, "1");
+    await setRp(keyState); await setRead("0");
+    // Lær step 1: the link appears at the 3rd play, beside the count and in view; a tap scrolls to the card and focuses its summary
+    await open("#q/" + Q);
+    await centre("#s1 .lfplay");
+    await tap("#s1 .lfplay"); await tap("#s1 .lfplay");
+    check(`${w}: Lær step 1: no link at 2 plays`, !(await vis("#s1 .rplink")));
+    await tap("#s1 .lfplay", 400);
+    const h1 = await ev(`Math.round(document.querySelector("#s1 .rplink").getBoundingClientRect().height)`);
+    check(`${w}: Lær step 1: after the 3rd play the link is in view, at least 44 px, "Nu kan du spørge ↓" with its English line`,
+      (await inView("#s1 .rplink")) && h1 >= 44 && (await text("#s1 .rplink .da")) === "Nu kan du spørge ↓" && (await text("#s1 .rplink .en")) === "Now you can ask ↓", { h1 });
+    const hashBefore = await hashNow();
+    await tap("#s1 .rplink", 1100);
+    check(`${w}: Lær step 1: a tap brings the hot card into view and focuses its summary, hash unchanged, card open`,
+      (await topIn("#s1 .rp.hot")) && (await focusOn("#s1 .rp summary")) && (await hashNow()) === hashBefore && (await isOpen("#s1 .rp")) === true, { top: await ev(`Math.round(document.querySelector("#s1 .rp").getBoundingClientRect().top)`) });
+    // the follow-up in step 3
+    await open("#q/" + Q + "/3");
+    await centre("#s3 .lfplay");
+    await tap("#s3 .lfplay"); await tap("#s3 .lfplay"); await tap("#s3 .lfplay", 400);
+    check(`${w}: follow-up: after the 3rd play the link is in view`, (await inView("#s3 .rplink")));
+    await tap("#s3 .rplink", 1100);
+    check(`${w}: follow-up: a tap brings its hot card into view and focuses its summary`, (await topIn("#s3 .rp.hot")) && (await focusOn("#s3 .rp summary")));
+    // Fri samtale: Start (play 1), the clip ends and the choices show, then "R" twice
+    await setRead("1");
+    await startSam();
+    await endPlay(); await waitFor(`!!document.querySelector(".lfopt")`, 5000); await sleep(100);
+    await centre(".sam-step.now .lfplay");
+    await ev(`document.activeElement && document.activeElement.blur(); 1`);
+    for (let i = 0; i < 2; i++) { await ev(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true })); 1`); await sleep(350); }
+    check(`${w}: Fri samtale: after "R" twice the link is in view`, (await num(".sam-step.now .rp.hot")) === 1 && (await inView(".sam-step.now .rplink")));
+    await tap(".sam-step.now .rplink", 1100);
+    check(`${w}: Fri samtale: a tap brings the hot card into view and focuses its summary; still one step`, (await topIn(".sam-step.now .rp.hot")) && (await focusOn(".sam-step.now .rp summary")) && (await num(".sam-step")) === 1);
+    await setRead("0");
+  }
+  // the link follows the language button in place
+  await setViewport(1280, false, "da", undefined, "1"); await setRp("1");
+  await open("#q/" + Q);
+  await tap("#s1 .lfplay"); await tap("#s1 .lfplay"); await tap("#s1 .lfplay", 400);
+  await tap(".langbtn", 300);
+  check(`${tagR} · R17: the language button keeps the link (in place) with both lines`, (await vis("#s1 .rplink")) && (await vis("#s1 .rplink .en")) && (await num("#s1 .rp.hot")) === 1);
+  await tap(".langbtn", 300);
 
   // ── R16 · no console errors ──
   await setViewport(1280, false);

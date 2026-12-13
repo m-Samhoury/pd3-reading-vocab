@@ -565,7 +565,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .rphead .en { font: 500 .8rem var(--body); }
 .rpchev { flex: none; margin-left: auto; color: var(--faint); transition: transform .15s; }
 .rp[open] > .rphead .rpchev { transform: rotate(90deg); }
-.rp > .hint { margin: 2px 0 16px; }
+.rp > .hint { display: block; margin: 2px 0 16px; }   /* (.bi is inline, which ignores vertical margins) */
 .rpnow { display: grid; gap: 2px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); }
 .rpnow[hidden] { display: none; }
 .rpnow p { margin: 0; }
@@ -584,6 +584,11 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .rpau { min-height: 44px; }
 @media (min-width: 560px) { .rpi { grid-template-columns: minmax(0, 1fr) auto; } .rpi .au-row { grid-column: 2; grid-row: 1; justify-content: flex-end; } }
 .rp.hot { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* "Nu kan du spørge ↓": next to the play count, once the card is hot; jumps to the card (the page never scrolls by itself while he listens) */
+.rplink { display: inline-flex; flex-direction: column; align-items: flex-start; min-height: 44px; padding: 6px 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 .9rem var(--body); text-align: left; cursor: pointer; }
+.rplink[hidden] { display: none; }
+.rplink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rplink .en { margin: 0; font-size: .72rem; font-weight: 500; color: inherit; opacity: .85; }
 </style>
 </head>
 <body>
@@ -1334,7 +1339,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     // Lyt først: only on step 3 itself (or when this follow-up was already picked during this page load); step 4 and a fresh #q/<id>/4 show the text
     if (lfOn() && i >= 0 && (stage === 3 || picked)) {
       const wrap = el("div", { class: "fu" }), rpf = rescueCard();
-      const blk = lfBlock({ key, kind: "fu", clip, text: a.followup.q, choices: lfChoices(q.id, i), focusVerdict: true, onPlays: n => rpf.hot(n),
+      const blk = lfBlock({ key, kind: "fu", clip, text: a.followup.q, choices: lfChoices(q.id, i), focusVerdict: true, onPlays: n => rpf.hot(n), after: rpf.link,
         onReveal: words => { const nf = fuqLine(a.followup.q, dIdx(e.followups, i), words); fuq.replaceWith(nf); fuq = nf; fua.hidden = false; },
         onFallback: () => { fuq.hidden = false; fua.hidden = false; fuq.after(lfNote()); } });
       if (blk && !blk.picked) { fuq.hidden = true; fuq.classList.add("lfh"); fua.hidden = true; fua.classList.add("lfh"); }
@@ -1523,14 +1528,15 @@ a.bitem:hover { border-color: var(--rule-strong); }
   Object.assign(I18N, {
     "rp.h": ["Hvis du ikke forstår spørgsmålet", "If you do not understand the question"],
     "rp.p": ["Det er helt i orden at spørge til prøven. Sig en af sætningerne.", "It is fine to ask in the exam. Say one of the phrases."],
+    "rp.go": ["Nu kan du spørge ↓", "Now you can ask ↓"],
     "rp.now": ["Nu kan du spørge", "Now you can ask"],
     "rp.now.p": ["Du har hørt spørgsmålet {0} gange. Brug en af sætningerne.", "You have heard the question {0} times. Use one of the phrases."],
     "rp.play": ["Hør", "Listen"],
     "rp.1": ["Undskyld, vil du gentage spørgsmålet?", "Sorry, could you repeat the question?"],
     "rp.1.tip": ["Spørgsmål: verbum + subjekt + navneform – vil du gentage …?", "A question: verb + subject + infinitive – vil du gentage …?"],
-    "rp.2": ["Mener du, at …?", "Do you mean that …?"],
+    "rp.2": ["Mener du, at\u00a0…?", "Do you mean that\u00a0…?"],
     "rp.2.tip": ["Mener du, at + subjekt + verbum: Mener du, at jeg skal fortælle om mig selv? (ikke: at skal jeg)", "Mener du, at + subject + verb: Do you mean that I should talk about myself? (not: at skal jeg)"],
-    "rp.3": ["Jeg er ikke sikker på, at jeg forstår ordet …", "I am not sure that I understand the word …"],
+    "rp.3": ["Jeg er ikke sikker på, at jeg forstår ordet\u00a0…", "I am not sure that I understand the word\u00a0…"],
     "rp.3.tip": ["sikker på, at + subjekt + verbum: … at jeg forstår ordet bæredygtig (ikke: at forstår jeg)", "sure that + subject + verb: … that I understand the word bæredygtig (not: at forstår jeg)"],
     "rp.4": ["Kan du sige det på en anden måde?", "Can you say it in another way?"],
     "rp.4.tip": ["sige noget på en anden måde – med “på”", "say something in another way – Danish uses “på”"],
@@ -1662,7 +1668,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
   }
   // The block: play button + count, then (after the first play) the three choices, then the verdict.
   // o = { key, kind: "q" | "fu", clip, text, choices (right first), onReveal(words), onFallback(), focusVerdict, map, pickHint,
-  //       onPlays(n) (PD3-2: called with the play count after every start, and once at construction when a restored state has plays) }
+  //       onPlays(n) (PD3-2: called with the play count after every start, and once at construction when a restored state has plays),
+  //       after (PD3-2: an element shown next to the play count) }
   // Returns { el, btn, play, words, picked, pending } or null when there is no way to play it (the caller shows the text at once).
   // onFallback() is the way to "no sound" after render: the block is removed, the caller shows what onReveal would show (no marks) and the note.
   function lfBlock(o) {
@@ -1676,7 +1683,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const count = el("p", { class: "lfcount", "aria-live": "polite" });
     const first = tb("lf.first", [], [], "p", "hint lffirst");
     const verdict = el("div", { class: "lfverdict lfh", tabindex: "-1", "aria-live": "polite", hidden: true });
-    const root = el("div", { class: "lf", "data-key": o.key }, el("div", { class: "lfctl" }, btn, count), first, verdict);
+    const root = el("div", { class: "lf", "data-key": o.key }, el("div", { class: "lfctl" }, btn, count, o.after || null), first, verdict);
     const relabel = () => {
       const l = I18N["lf.again"];
       btn.querySelector(":scope > .bi").replaceWith(tb("lf.again"));
@@ -1742,7 +1749,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
   // [string key, what the browser voice reads]: the two phrases that end in "…" read the example sentence of their tip
   const RP = [["rp.1"], ["rp.2", "Mener du, at jeg skal fortælle om mig selv?"], ["rp.3", "Jeg er ikke sikker på, at jeg forstår ordet bæredygtig."],
     ["rp.4"], ["rp.5"]];
-  // Returns { el, hot(n) }. A new card is built for every render; hot() lights it up (and opens it, without saving that) from RP_HOT plays.
+  // Returns { el, link, hot(n) }; link is the "Nu kan du spørge ↓" button the caller puts next to the play count (lfBlock's after). A new card is built for every render; hot() lights it up (and opens it, without saving that) from RP_HOT plays.
   function rescueCard() {
     let auto = false;   // set while hot() opens the card: that is not the learner's choice, so it is not saved
     const now = el("div", { class: "rpnow", "aria-live": "polite", hidden: true });
@@ -1753,16 +1760,21 @@ a.bitem:hover { border-color: var(--rule-strong); }
       b.setAttribute("aria-label", "Hør: " + I18N[k][0] + " · Listen: " + I18N[k][1] + " (" + I18N["o3.au.tts"][1] + ")");
       return el("li", { class: "rpi", "data-i": String(i + 1) }, tb(k, [], [], "p", "rpda"), tip, auRow(b));
     }));
+    const sum = el("summary", { class: "rphead" }, tb("rp.h"), icon("right", "rpchev"));
+    // a tap jumps to the card and moves focus to its summary (no scroll by itself: he is still listening)
+    const link = el("button", { type: "button", class: "rplink", hidden: true, onclick: () => {
+      d.scrollIntoView({ block: "start", behavior: smooth() }); sum.focus({ preventScroll: true });
+    } }, tb("rp.go"));
     const d = el("details", { class: "rp", open: rpOpen(), ontoggle: () => {
       if (auto) { auto = false; if (d.open) return; }
       setRpOpen(d.open);
-    } }, el("summary", { class: "rphead" }, tb("rp.h"), icon("right", "rpchev")), now, tb("rp.p", [], [], "p", "hint"), list);
-    return { el: d, hot(n) {
+    } }, sum, now, tb("rp.p", [], [], "p", "hint"), list);
+    return { el: d, link, hot(n) {
       if (n < RP_HOT) return;
       const first = !d.classList.contains("hot");
       d.classList.add("hot");
       now.replaceChildren(tb("rp.now", [], [], "p", "rpnowh"), tb("rp.now.p", [n], [n], "p", "hint"));
-      now.hidden = false;
+      now.hidden = false; link.hidden = false;
       if (first && !d.open) { auto = true; d.open = true; }
     } };
   }
@@ -1800,7 +1812,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const card1 = el("div", { class: "card" }, lfBarEl);
     const hideLf = x => { if (x) { x.hidden = true; x.classList.add("lfh"); } };
     if (lfOn() && (stage === 1 || (LF.get(id) || {}).pick)) {
-      blk = lfBlock({ key: id, kind: "q", clip: clip1, text: text1, choices: lfChoices(id, null), focusVerdict: true, onPlays: n => rp1.hot(n),
+      blk = lfBlock({ key: id, kind: "q", clip: clip1, text: text1, choices: lfChoices(id, null), focusVerdict: true, onPlays: n => rp1.hot(n), after: rp1.link,
         onReveal: words => { const nt = qText(q, "h2", words); qt.replaceWith(nt); qt = nt; [typecard, say, goBtn].forEach(x => { if (x) x.hidden = false; }); },
         onFallback: () => {
           [qt, typecard, say, goBtn].forEach(x => { if (x) x.hidden = false; });
@@ -2264,7 +2276,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
     // Lyt først: the question plays first; the prompt and the step button wait for the pick (Fri samtale keeps its own state in SAM.lf)
     if (!done && SAM.lfOn) {
       blk = lfBlock({ key: step.fu === null ? step.id : `${step.id}#fu${step.fu}`, kind: p.kind, clip: p.clip, text: p.text,
-        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false, pickHint: true, onPlays: n => rp.hot(n),
+        choices: lfChoices(step.id, step.fu), map: SAM.lf, focusVerdict: false, pickHint: true, onPlays: n => rp.hot(n), after: rp.link,
         onReveal: words => { const np = line(words); prompt.replaceWith(np); prompt = np; act.hidden = false; goBtn.focus({ preventScroll: true }); },
         onFallback: () => { prompt.hidden = false; act.hidden = false; prompt.after(lfNote()); goBtn.focus({ preventScroll: true }); } });
     }
