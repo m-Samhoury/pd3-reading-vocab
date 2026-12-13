@@ -97,6 +97,19 @@ is not saved. The card is a `<details>`: a tap on its summary opens or closes it
 and do not advance the step), one setting for every card, `pd3-oral:rescue:v1` (`"1"` open, `"0"` closed, no key = open). The test (block
 "rescue" in `test-oral.mjs`) runs on both builds, so the real build is its smoke test too.
 
+**Lyt** (the second tab, `#lyt`; any `#lyt/<x>` goes back to `#lyt`): a listen playlist for the phone. One tap on *Afspil* plays each question's
+recording, then a pause for your own answer (10, 20, 30, 45 or 60 s, default 20 s, a short soft tone at its start, the counter *{s} s tilbage*),
+then the answer from the recording, then the next question by itself, until *Færdig – du har hørt alle {n} spørgsmål.* and *Start forfra*. Only
+main questions with both a question and an answer recording are in it (follow-ups have no answer recordings), in Lær's order (newest sitting first,
+topics A, B, C, then 1A, 1B, 2). *Hvad vil du høre?* offers *Alle*, *Efter prøve* (one chip per sitting) and *Efter emne* (per family an *Alle i
+gruppen* chip and one chip per topic), each with its count. The choice, the pause length and the item he reached are one key,
+`pd3-oral:lyt:v1` (`{sel, pause, id, done}`; a missing or broken value gives Alle, 20 s, item 1); resume is per item, from its question, and
+nothing plays on opening or returning. The pause is a silent WAV of exactly that length made in the page (`blob:` URL) and played on the page's one
+`<audio>` (`AU.own`): a hidden or locked page freezes timers but keeps playing audio, so the list goes on with the screen off. With Media Session the
+lock screen shows the topic and slot, the phase and "PD3 Lyt · i af n" with the picture sheet, and play, pause, next and previous work there. Leaving
+the view, a speaker button or a new choice stops it. The test (block "lyt" in `test-oral.mjs`) runs on both builds (one check needs the fixture);
+the fixture `src/fixtures/oral-audio.sample.json` has four more entries with both clips (`2022v-A-1A`, `2022v-A-1B`, `2022v-A-2`, `2021v-A-1A`).
+
 **Billeder** (the fourth tab, `#bil`, with `#bil/<topic key>` per topic): the December 2024 board, the same content as the
 picture PDF. *Efter dag* (the default) lists the 10 exam days with their 3 topics, and an *Ekstra* card for the 2 extra
 topics; *Efter emne* lists every topic once, grouped by family, with the days it was drawn. The choice is kept in the

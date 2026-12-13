@@ -6,6 +6,9 @@
 // Lyt først switch off (setViewport seeds "0"), the Lyt først block passes "1" or null. On the real build that block prints one "skip" line.
 // The rescue block (PD3-2, card "Hvis du ikke forstår spørgsmålet": five phrases with speakers, the highlight after 3 Lyt først plays, one stored open/closed
 // choice) runs on BOTH builds: it needs only question 2018s-A-1A and stubs the browser voice where it matters.
+// The Lyt block (PD3-6, tab "Lyt" = #lyt: question → pause → recorded answer, on the one <audio>, Media Session) also runs on BOTH builds: it computes the list it
+// expects from ORAL.audio, seeks every clip to its last 50 ms, and stubs navigator.mediaSession.setActionHandler to read the lock-screen handlers. Only its check Y3
+// (the exact fixture list) needs the fixture build and prints one "skip" line on the real one.
 // Topbar at 375, 768, 1024 and 1280 px; the page (v3, "Trin for trin") at 375 and 1280 px in light and dark, the Emneord tab (PLAN-3) at 375 and 1280, a layout pass at 768 and 1024, and an English-UI pass. Prints one "ok"/"FAIL" line per check, the
 // console errors, and writes screenshots of the main views into the scratch dir. Exit code 1 on any failure.
 import { spawn } from "node:child_process";
@@ -203,7 +206,7 @@ async function danishRun(tag, width, dark) {
   check(`${tag} · start: progress line and 3-item legend with English`, /^0 af 126 spørgsmål er sikre/.test(start.line) && start.legend === 3 && start.legendEn, start);
   check(`${tag} · start: 16 sitting chips, newest first, 2025v chosen, its 1 topic row`, start.chips.length === 16 && start.chips[0] === "2025v" && start.chips[15] === "2017v" && start.pressed === "2025v" && start.rows === 1, start);
   check(`${tag} · 2022s sits between 2022v and 2021v (newest first), 9 questions`, await ev(`(() => { const o = [...document.querySelectorAll(".years .chipbtn")].map(b => b.dataset.sit); const i = o.indexOf("2022s"); const c = document.querySelector('.years .chipbtn[data-sit="2022s"]'); return i > 0 && o[i - 1] === "2022v" && o[i + 1] === "2021v" && c && c.textContent.includes("/9"); })()`));
-  check(`${tag} · tabs are Lær, Emneord, Billeder and Test`, start.tabs === "Lær|Emneord|Billeder|Test", start.tabs);
+  check(`${tag} · tabs are Lær, Lyt, Emneord, Billeder and Test`, start.tabs === "Lær|Lyt|Emneord|Billeder|Test", start.tabs);
   const theme = await ev(`[document.documentElement.dataset.theme, localStorage.getItem("pd3.theme")]`);
   check(`${tag} · theme applied`, theme[0] === (dark ? "dark" : "light"), theme);
   check(`${tag} · no horizontal scroll (Lær start)`, await noHScroll(), await ev(`[document.documentElement.scrollWidth, window.innerWidth]`));
@@ -311,7 +314,7 @@ async function danishRun(tag, width, dark) {
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
   const ui = await ev(`[[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|"), document.querySelector(".next a.go").textContent.trim(),
     document.querySelector(".next .lab .da").textContent, document.querySelector("#enToggle").textContent.trim()]`);
-  check(`${tag} · language button: UI in English, Danish content unchanged`, ui[0] === "Study|Topic words|Pictures|Test" && ui[1] === "Start the question" && ui[2] === "Dit næste spørgsmål" && /Hide English/.test(ui[3]), ui);
+  check(`${tag} · language button: UI in English, Danish content unchanged`, ui[0] === "Study|Listen|Topic words|Pictures|Test" && ui[1] === "Start the question" && ui[2] === "Dit næste spørgsmål" && /Hide English/.test(ui[3]), ui);
   await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
   await open("#test");
   await ev(`(async () => { document.querySelector('.chipbtn[data-sit="2024s"]').click(); await new Promise(r => setTimeout(r, 80)); document.querySelector("#tstart").click(); return 1; })()`);
@@ -712,7 +715,7 @@ async function teacherRun(tag, width, dark) {
 async function englishRun(tag, width, dark) {
   await open("#laer");
   check(`${tag} · no horizontal scroll`, await noHScroll());
-  check(`${tag} · UI in English: tabs Study|Topic words|Pictures|Test`, await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|")`) === "Study|Topic words|Pictures|Test");
+  check(`${tag} · UI in English: tabs Study|Listen|Topic words|Pictures|Test`, await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|")`) === "Study|Listen|Topic words|Pictures|Test");
   check(`${tag} · next-question button "Start the question", label still Danish first`, await ev(`document.querySelector(".next a.go").textContent.trim() === "Start the question" && document.querySelector(".next .lab .da").textContent === "Dit næste spørgsmål"`));
   check(`${tag} · English switch label in English`, await ev(`/Hide English|Show English/.test(document.querySelector("#enToggle").textContent)`));
   check(`${tag} · English lines on the page`, await ev(`document.querySelectorAll("#app .en").length > 0`));
@@ -979,7 +982,8 @@ for (const [width, height, dark, lang] of VIEWS) {
 }
 
 // ── recordings (PLAN-8 step 6): buttons from the fixture, the browser-voice fallback, one shared player, pause / switch / leave,
-//    and nothing plays by itself. Fixture: src/fixtures/oral-audio.sample.json (2018s-A-1A, 2018s-A-1B, 2018s-B-1A, 2019v-B-2) ──
+//    and nothing plays by itself. Fixture: src/fixtures/oral-audio.sample.json (2018s-A-1A, 2018s-A-1B, 2018s-B-1A, 2019v-B-2; the Lyt block adds
+//    2022v-A-1A, 2022v-A-1B, 2022v-A-2 and 2021v-A-1A with a question and an answer clip, which no check here uses) ──
 {
   const tagA = "recordings";
   const errorsBefore = consoleErrors.length;
@@ -1168,7 +1172,7 @@ for (const [width, height, dark, lang] of VIEWS) {
 }
 
 // ── Lyt først (PD3-1): the question plays first with its text hidden; three choices; right / wrong with key words; then the text.
-//    Runs on the fixture build (clips: 2018s-A-1A q+fu, 2018s-A-1B q only, 2018s-B-1A none, 2019v-A-* nothing; Billeder words for 2018s-A-1A).
+//    Runs on the fixture build (clips: 2018s-A-1A q+fu+a, 2018s-A-1B q only, 2018s-B-1A a only, 2019v-A-* nothing, 2022v-A-* and 2021v-A-1A q+a for Lyt; Billeder words for 2018s-A-1A).
 //    On the real build the block prints one "skip" line and does not run (its timing and clips are the fixture's), so the real build shows only the older known failures. ──
 if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/tone-q.m4a"`) !== true) {
   console.log("skip lyt først: needs the fixture build (README, Mundtlig)");
@@ -1810,6 +1814,318 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await setRp(null); await setRead(null);
   await ev(`sessionStorage.clear(); location.hash = "#laer"; 1`); await sleep(150);
   check(`${tagR} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+}
+
+// ── Lyt (PD3-6): the listen playlist (#lyt): question → pause (a silent clip) → the recording's answer → the next question, on the page's one <audio>.
+//    Runs on BOTH builds (it computes the expected list itself from ORAL.audio); only Y3 (the exact fixture list) needs the fixture build and prints one "skip" line on the real one.
+//    Clips are seeked to their last 0.6 s, so the long real recordings take no time. ──
+{
+  const tagY = "lyt";
+  const errorsBefore = consoleErrors.length;
+  const LKEY = "pd3-oral:lyt:v1";
+  const AUDIO = `document.querySelector("body > audio")`;
+  const vis = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false;
+    const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && r.width > 0 && r.height > 0; })()`);
+  const text = sel => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? e.textContent.trim() : null; })()`);
+  const click = sel => ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+  const tap = async (sel, ms = 250) => { const ok = await click(sel); await sleep(ms); return ok; };
+  const player = () => ev(`(() => { const a = ${AUDIO}; return { paused: a.paused, src: a.getAttribute("src") || "", time: a.currentTime, dur: a.duration, audios: document.querySelectorAll("audio").length }; })()`);
+  const ly = () => ev(`(() => { const r = document.querySelector(".lytplayer"); return r ? { ...r.dataset } : null; })()`);
+  const lab = () => text(".lytplay .da"), phl = () => text(".lytph .da");
+  const stored = () => ev(`localStorage.getItem(${JSON.stringify(LKEY)})`).then(v => { try { return JSON.parse(v); } catch { return v; } });
+  const setKey = v => ev(v === null ? `localStorage.removeItem(${JSON.stringify(LKEY)}); 1` : `localStorage.setItem(${JSON.stringify(LKEY)}, ${JSON.stringify(typeof v === "string" ? v : JSON.stringify(v))}); 1`);
+  const ms = expr => ev(`(() => { try { return ${expr}; } catch (e) { return "ERR"; } })()`);
+  const hasMS = await ev(`"mediaSession" in navigator`);
+  const metaNull = () => ms(`navigator.mediaSession ? navigator.mediaSession.metadata === null : true`);
+  const pbState = () => ms(`navigator.mediaSession.playbackState`);
+  // seek the playing clip to its last 50 ms (waits until this clip's own duration is known); the "ended" event does the rest
+  const toEnd = () => ev('(async () => { const a = document.querySelector("body > audio"); for (let k = 0; k < 80 && !(a.duration > 0 && a.readyState >= 1); k++) await new Promise(r => setTimeout(r, 100)); a.currentTime = Math.max(0, a.duration - 0.6); return a.duration; })()');
+  // seek to 0.6 s before the end and let the clip end by itself, then wait for `cond` (a seek into the very last frame made headless Chrome freeze now and then)
+  const advance = async cond => { await toEnd(); return waitFor(cond, 8000); };
+  const phaseIs = ph => `document.querySelector(".lytplayer") && document.querySelector(".lytplayer").dataset.phase === ${JSON.stringify(ph)}`;
+  const nextPhase = (ph, ms2 = 5000) => waitFor(`document.querySelector(".lytplayer") && document.querySelector(".lytplayer").dataset.phase === ${JSON.stringify(ph)}`, ms2);
+  const stub = async src => (await send("Page.addScriptToEvaluateOnNewDocument", { source: src })).result.identifier;
+  const unstub = id => send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
+  const stubId = await stub(`window.__msh = {}; window.__pbs = []; try { const m = navigator.mediaSession, o = m.setActionHandler.bind(m); m.setActionHandler = (a, h) => { window.__msh[a] = h; return o(a, h); };
+    const d = Object.getOwnPropertyDescriptor(MediaSession.prototype, "playbackState");
+    Object.defineProperty(m, "playbackState", { configurable: true, get() { return d.get.call(this); }, set(v) { window.__pbs.push(v); d.set.call(this, v); } }); } catch (e) {}`);
+  await setViewport(1280, false); await open("#laer");
+  // the expected list, worked out here and not by the page: sittings newest first × topics A B C × 1A 1B 2, only ids with a question and an answer clip
+  const EXP = await ev(`(() => { const A = ORAL.audio || {}, out = [];
+    for (const s of [...ORAL.sittings].reverse()) for (const L of ["A", "B", "C"]) for (const sl of ["1A", "1B", "2"]) {
+      const id = s.id + "-" + L + "-" + sl, c = A[id]; if (ORAL.questions.some(q => q.id === id) && c && c.q && c.a) out.push(id); } return out; })()`);
+  if (!Array.isArray(EXP)) throw new Error("lyt block: cannot read ORAL: " + EXP);
+  const N = EXP.length;
+  const clip = (id, k) => ev(`ORAL.audio[${JSON.stringify(id)}][${JSON.stringify(k)}]`);
+  const keyOf = id => id.split("-").slice(0, 2).join("-");
+  const topicOf = key => ev(`ORAL.topics[${JSON.stringify(key)}].title`);
+  const FAMS = ["arbejde", "uddannelse", "klima", "sundhed", "unge_born", "medier", "samfund"];
+  const famOfKey = key => ev(`ORAL.topics[${JSON.stringify(key)}].family`).then(f => FAMS.includes(f) ? f : "");
+  const SLOTPH = { q: "Hør spørgsmålet", pause: "Din tur – svar højt", a: "Svaret fra optagelsen" };
+  const clearAll = async () => { await setKey(null); await ev(`localStorage.removeItem("pd3.oral.en"); 1`); };
+  await setViewport(1280, false);
+  await clearAll();
+
+  // ── Y1 · the tab: five tabs, "Lyt" second, #lyt, #lyt/x → #lyt ──
+  await open("#laer");
+  const y1tabs = await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|")`);
+  await tap('#tabs button[data-go="#lyt"]', 400);
+  const y1 = await ev(`({ hash: location.hash, pressed: document.querySelector('#tabs button[data-go="#lyt"]').getAttribute("aria-pressed"),
+    others: [...document.querySelectorAll("#tabs button")].filter(b => b.getAttribute("aria-pressed") === "true").length, card: !!document.querySelector(".lytplayer") })`);
+  await ev(`location.hash = "#lyt/x"; 1`); await sleep(300);
+  const y1b = await ev(`({ hash: location.hash, card: !!document.querySelector(".lytplayer"), pressed: document.querySelector('#tabs button[data-go="#lyt"]').getAttribute("aria-pressed") })`);
+  check(`${tagY} · Y1: tabs Lær|Lyt|Emneord|Billeder|Test; a tap on Lyt opens #lyt with that tab pressed; #lyt/x goes back to #lyt`,
+    y1tabs === "Lær|Lyt|Emneord|Billeder|Test" && y1.hash === "#lyt" && y1.pressed === "true" && y1.others === 1 && y1.card && y1b.hash === "#lyt" && y1b.card && y1b.pressed === "true", { y1tabs, y1, y1b });
+
+  // ── Y2 · fresh #lyt: nothing plays, the defaults, the count ──
+  await clearAll(); await open("#lyt");
+  const y2 = await ev(`(() => { const a = ${AUDIO}, d = document.querySelector(".lytplayer").dataset;
+    return { paused: a.paused, src: a.getAttribute("src") || "", audios: document.querySelectorAll("audio").length, ...d,
+      label: document.querySelector(".lytplay .da").textContent.trim(), allMode: document.querySelector('.lytchoose .gbtn[data-mode="all"]').getAttribute("aria-pressed"),
+      chip: document.querySelector('.lytopts .chipbtn[data-sel="alle"]').getAttribute("aria-pressed"), count: document.querySelector(".lytsel .hint").textContent,
+      pause20: document.querySelector('.lytpause .pick button[data-s="20"]').getAttribute("aria-pressed"), ph: document.querySelector(".lytph .da").textContent.trim() }; })()`);
+  check(`${tagY} · Y2: fresh #lyt: nothing plays, one <audio>, Alle, 20 s, item 1 of ${N}, button "Afspil", count line, no media metadata`,
+    N > 0 && y2.paused === true && y2.src === "" && y2.audios === 1 && y2.phase === "ready" && y2.i === "0" && +y2.n === N && y2.id === EXP[0] && y2.sel === "alle" && y2.playing === "0"
+    && y2.label === "Afspil" && y2.allMode === "true" && y2.chip === "true" && y2.pause20 === "true" && y2.count.includes(`${N} spørgsmål med optagelse`) && y2.ph === "Klar – tryk Afspil" && (await metaNull()), { N, y2 });
+
+  // ── Y4 (before Y3, which reuses the walk) · order: Afspil, then Næste up to min(n, 12) − 1 times; then Forrige ──
+  const steps = Math.min(N, 12) - 1, seq = [];
+  await tap(".lytplay", 300); seq.push((await ly()).id);
+  for (let k = 0; k < steps; k++) { await tap(".lytnext", 200); seq.push((await ly()).id); }
+  const afterWalk = await ly();
+  await tap(".lytprev", 250);
+  const back = await ly();
+  check(`${tagY} · Y4: Afspil then Næste ×${steps} walks the list in Lær's order (newest sitting first, topics A–C, then 1A 1B 2); Forrige goes back and plays`,
+    seq.join() === EXP.slice(0, steps + 1).join() && afterWalk.phase === "q" && back.id === EXP[Math.max(0, steps - 1)] && back.phase === "q" && (await player()).paused === false, { seq, exp: EXP.slice(0, steps + 1), back });
+  // ── Y3 · fixture only: the exact list (the walk above is the page's own list when n ≤ 12) ──
+  if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/tone-q.m4a"`) !== true) console.log("skip lyt Y3: needs the fixture build (README, Mundtlig)");
+  else check(`${tagY} · Y3: fixture: the list is exactly 2022v-A-1A, 2022v-A-1B, 2022v-A-2, 2021v-A-1A, 2018s-A-1A; 2018s-A-1B, 2018s-B-1A and 2019v-B-2 are not in it`,
+    EXP.join() === "2022v-A-1A,2022v-A-1B,2022v-A-2,2021v-A-1A,2018s-A-1A" && seq.join() === EXP.join() && !seq.includes("2018s-A-1B") && !seq.includes("2018s-B-1A") && !seq.includes("2019v-B-2"), { EXP, seq });
+
+  // ── Y5 · the cycle with a 10 s pause: question → pause (silent clip) → answer → next question ──
+  await clearAll(); await open("#lyt");
+  await tap('.lytpause .pick button[data-s="10"]', 150);
+  const y5a = await ev(`document.querySelector('.lytpause .pick button[data-s="10"]').getAttribute("aria-pressed")`);
+  const key10 = await stored();
+  await tap(".lytplay", 350);
+  const y5q = await player(), y5qd = await ly();
+  check(`${tagY} · Y5: the 10 s button is pressed and saved; Afspil plays item 1's question clip`, y5a === "true" && key10 && key10.pause === 10 && y5qd.phase === "q" && y5q.src === await clip(EXP[0], "q") && !y5q.paused, { key10, y5qd, y5q });
+  await advance(phaseIs("pause")); await waitFor(`${AUDIO}.duration > 0`);
+  const y5p = await player(), y5pd = await ly();
+  check(`${tagY} · Y5: then the pause: a generated clip of 10 s (playing, "Din tur – svar højt", "{s} s tilbage")`,
+    y5pd.phase === "pause" && /^(blob:|data:audio\/wav)/.test(y5p.src) && !y5p.paused && Math.abs(y5p.dur - 10) <= 0.2 && (await vis(".lytleft")) && /s tilbage/.test(await text(".lytleft .da") || "") && (await phl()) === SLOTPH.pause, { y5p, y5pd, left: await text(".lytleft") });
+  await ev(`window.__pbs = []; 1`);
+  await advance(phaseIs("a"));
+  const y5a2 = await player(), pbs = await ev(`window.__pbs`);
+  if (hasMS) check(`${tagY} · Y5: the change from the pause to the answer never sets playbackState to "paused" (no flash on the lock screen)`, Array.isArray(pbs) && !pbs.includes("paused"), pbs);
+  check(`${tagY} · Y5: then the answer from the recording (item 1's answer clip)`, (await ly()).phase === "a" && y5a2.src === await clip(EXP[0], "a") && !y5a2.paused && (await phl()) === SLOTPH.a, y5a2);
+  await advance(`document.querySelector(".lytplayer").dataset.i === "1" && document.querySelector(".lytplayer").dataset.phase === "q"`);
+  const y5n = await ly(), y5np = await player(), y5s = await stored();
+  check(`${tagY} · Y5: and on to item 2's question by itself, saved as the current item`, y5n.i === "1" && y5n.phase === "q" && y5np.src === await clip(EXP[1], "q") && !y5np.paused && y5s.id === EXP[1] && y5s.done === false, { y5n, y5np, y5s });
+
+  // ── Y6 · the default pause is 20 s ──
+  await clearAll(); await open("#lyt");
+  await tap(".lytplay", 300); await advance(phaseIs("pause")); await waitFor(`${AUDIO}.duration > 0`);
+  const y6 = await player();
+  check(`${tagY} · Y6: default pause 20 s: the pause clip lasts 20 s`, Math.abs(y6.dur - 20) <= 0.2 && /^(blob:|data:audio\/wav)/.test(y6.src), y6);
+
+  // ── Y7 · play button pauses and resumes at the same point; the OS pausing the element is followed ──
+  await tap(".lytplay", 250);
+  const y7p = await player(), y7d = await ly();
+  check(`${tagY} · Y7: the play button pauses: paused, data-playing 0, "Fortsæt", "Sat på pause", playbackState paused, phase still the pause`,
+    y7p.paused && y7d.playing === "0" && y7d.phase === "pause" && (await lab()) === "Fortsæt" && (await phl()) === "Sat på pause" && (!hasMS || (await pbState()) === "paused"), { y7p, y7d, lab: await lab(), phl: await phl() });
+  await tap(".lytplay", 350);
+  const y7r = await player();
+  check(`${tagY} · Y7: a second tap resumes the same clip at or after the same point`, !y7r.paused && y7r.src === y7p.src && y7r.time >= y7p.time && (await ly()).playing === "1" && (await lab()) === "Pause", { y7p, y7r });
+  await ev(`${AUDIO}.pause(); 1`); await waitFor(`document.querySelector(".lytplayer").dataset.playing === "0"`);
+  const y7o = await ly();
+  check(`${tagY} · Y7: the element paused from outside (a call, Siri, Chrome's media controls): data-playing 0, "Fortsæt", playbackState paused`,
+    y7o.playing === "0" && (await lab()) === "Fortsæt" && (await phl()) === "Sat på pause" && (!hasMS || (await pbState()) === "paused"), { y7o, lab: await lab() });
+  await tap(".lytplay", 350);
+  check(`${tagY} · Y7: one tap is enough to play again (data-playing 1, "Pause")`, !(await player()).paused && (await ly()).playing === "1" && (await lab()) === "Pause");
+
+  // ── Y8 · Media Session: metadata and the four handlers ──
+  if (!hasMS) check(`${tagY} · Y8: navigator.mediaSession exists in this browser`, false, "no mediaSession (the lock-screen controls cannot be checked here)");
+  else {
+    const y8d = await ly(), y8 = await ev(`(() => { const m = navigator.mediaSession.metadata, h = window.__msh;
+      return m ? { title: m.title, artist: m.artist, album: m.album, art: m.artwork.length, play: typeof h.play, pause: typeof h.pause, next: typeof h.nexttrack, prev: typeof h.previoustrack } : null; })()`);
+    const tt = await topicOf(keyOf(y8d.id));
+    check(`${tagY} · Y8: lock screen: title "<topic> · <slot>", artist the phase line, album "PD3 Lyt · i af n"; four handlers set`,
+      !!y8 && y8.title === `${tt} · ${y8d.id.split("-")[2]}` && y8.artist === SLOTPH[y8d.phase] && y8.album === `PD3 Lyt · ${+y8d.i + 1} af ${y8d.n}` && y8.play === "function" && y8.pause === "function" && y8.next === "function" && y8.prev === "function", { y8, y8d, tt });
+    await ev(`window.__msh.nexttrack(); 1`); await sleep(250);
+    const y8n = await ly();
+    check(`${tagY} · Y8: nexttrack goes to the next item's question`, y8n.id === EXP[1] && y8n.phase === "q" && (await player()).src === await clip(EXP[1], "q"), y8n);
+    await ev(`window.__msh.pause(); 1`); await sleep(250);
+    const y8p = await ly();
+    check(`${tagY} · Y8: pause (lock screen) pauses; the page follows; playbackState paused`, (await player()).paused && y8p.playing === "0" && (await pbState()) === "paused" && (await lab()) === "Fortsæt", y8p);
+    await ev(`window.__msh.play(); 1`); await sleep(250);
+    check(`${tagY} · Y8: play (lock screen) plays again; playbackState playing`, !(await player()).paused && (await ly()).playing === "1" && (await pbState()) === "playing");
+    await ev(`window.__msh.previoustrack(); 1`); await sleep(250);
+    check(`${tagY} · Y8: previoustrack goes back to item 1's question`, (await ly()).id === EXP[0] && (await ly()).phase === "q");
+  }
+
+  // ── Y9 · leaving stops it and clears the lock screen; coming back shows the same item, plays nothing, a tap plays that question ──
+  const y9id = (await ly()).id;
+  await ev(`location.hash = "#laer"; 1`); await sleep(300);
+  const y9p = await player();
+  check(`${tagY} · Y9: leaving #lyt stops the audio, clears the metadata and the handlers`, y9p.paused && (await metaNull()) && (await ev(`window.__msh.nexttrack == null && window.__msh.play == null`)) === true, y9p);
+  await ev(`location.hash = "#lyt"; 1`); await sleep(350);
+  const y9d = await ly(), y9b = await player();
+  check(`${tagY} · Y9: back on #lyt: the same item, "Fortsæt", "Spørgsmål i af n", nothing playing`,
+    y9d.id === y9id && y9d.phase === "ready" && (await lab()) === "Fortsæt" && (await phl()) === "Klar – tryk Fortsæt" && (await text(".lytpos .da")) === `Spørgsmål ${+y9d.i + 1} af ${y9d.n}` && y9b.paused, { y9d, y9b });
+  await tap(".lytplay", 350);
+  check(`${tagY} · Y9: a tap plays that item from its question`, (await player()).src === await clip(y9id, "q") && !(await player()).paused && (await ly()).phase === "q");
+
+  // ── Y10 · reload: the saved item; a missing, broken or old value gives the defaults ──
+  const at = Math.min(2, N - 1);
+  await setKey({ sel: "alle", pause: 30, id: EXP[at], done: false }); await open("#lyt");
+  const y10 = await ly(), y10p = await player();
+  check(`${tagY} · Y10: reload: item ${at + 1} again, "Fortsæt", paused, nothing loaded, the saved 30 s pause pressed`,
+    y10.id === EXP[at] && y10.i === String(at) && (await lab()) === "Fortsæt" && y10p.paused && y10p.src === "" && (await ev(`document.querySelector('.lytpause .pick button[data-s="30"]').getAttribute("aria-pressed")`)) === "true", { y10, y10p });
+  const errs10 = consoleErrors.length;
+  for (const bad of ["{bad", "5", { sel: "t:nope", pause: 7, id: "x" }]) {
+    await setKey(bad); await open("#lyt");
+    const d = await ly();
+    check(`${tagY} · Y10: stored ${JSON.stringify(bad)} gives Alle, 20 s, item 1, no error`, !!d && d.sel === "alle" && d.i === "0" && d.id === EXP[0] && (await lab()) === "Afspil"
+      && (await ev(`document.querySelector('.lytpause .pick button[data-s="20"]').getAttribute("aria-pressed")`)) === "true" && consoleErrors.length === errs10, d);
+  }
+
+  // ── Y11 · the choice: Efter prøve, Efter emne, Alle ──
+  await clearAll(); await open("#lyt");
+  const sitsExp = [];
+  for (const s of await ev(`[...ORAL.sittings].reverse().map(s => s.id)`)) { const n = EXP.filter(id => id.startsWith(s + "-")).length; if (n) sitsExp.push(`s:${s}=${n}`); }
+  await tap('.lytchoose .gbtn[data-mode="exam"]', 200);
+  const chipsNow = sel => ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(b => b.dataset.sel + "=" + parseInt(b.querySelector(".n").textContent))`);
+  const sitsGot = await chipsNow('.lytopts .chipbtn[data-sel^="s:"]');
+  check(`${tagY} · Y11: Efter prøve: one chip per sitting that has a recorded question, newest first, each with its count`, sitsGot.join() === sitsExp.join() && sitsExp.length > 0, { sitsGot, sitsExp });
+  await tap(".lytplay", 300);                                            // playing, then a new choice must stop it
+  const sit0 = sitsExp[0].split("=");
+  await tap(`.lytopts .chipbtn[data-sel="${sit0[0]}"]`, 300);
+  const y11 = await ly(), y11k = await stored(), y11p = await player();
+  check(`${tagY} · Y11: a sitting chip: pressed, ${sit0[1]} questions, the count line says so, item 1, saved, playback stopped`,
+    (await ev(`document.querySelector('.lytopts .chipbtn[data-sel="${sit0[0]}"]').getAttribute("aria-pressed")`)) === "true" && y11.n === sit0[1] && (await text(".lytsel .hint .da")).includes(`${sit0[1]} spørgsmål med optagelse`)
+    && y11.i === "0" && y11k.sel === sit0[0] && y11k.id === null && y11p.paused && y11.phase === "ready", { y11, y11k, y11p });
+  await tap('.lytchoose .gbtn[data-mode="topic"]', 250);
+  const famsExp = {};
+  for (const id of EXP) { const f = await famOfKey(keyOf(id)); famsExp[f] = (famsExp[f] || 0) + 1; }
+  const famsGot = await ev(`[...document.querySelectorAll(".lytfam")].map(f => ({ f: f.dataset.fam, all: parseInt(f.querySelector('.chipbtn[data-sel^="f:"] .n').textContent), topics: [...f.querySelectorAll('.chipbtn[data-sel^="t:"]')].map(b => parseInt(b.querySelector(".n").textContent)) }))`);
+  check(`${tagY} · Y11: Efter emne: one block per family that has ids; its "Alle i gruppen" count is the family's; topic chips add up to it`,
+    famsGot.length === Object.keys(famsExp).length && famsGot.every(g => g.all === famsExp[g.f] && g.topics.reduce((a, b) => a + b, 0) === g.all), { famsGot, famsExp });
+  await tap('.lytfam .chipbtn[data-sel^="f:"]', 300);
+  const fam0 = famsGot[0], y11f = await ly(), y11fk = await stored();
+  check(`${tagY} · Y11: "Alle i gruppen": ${fam0.all} questions, saved as f:<family>`, +y11f.n === fam0.all && y11fk.sel === "f:" + fam0.f && y11f.i === "0", { y11f, y11fk });
+  await tap('.lytfam .chipbtn[data-sel^="t:"]', 300);
+  const y11t = await ly(), y11tk = await stored();
+  check(`${tagY} · Y11: a topic chip: ${fam0.topics[0]} questions (at most 3), saved as t:<topic>`, +y11t.n === fam0.topics[0] && +y11t.n <= 3 && /^t:/.test(y11tk.sel), { y11t, y11tk });
+  await tap('.lytchoose .gbtn[data-mode="all"]', 300);
+  const y11a = await ly();
+  check(`${tagY} · Y11: Alle: the full list of ${N} again`, +y11a.n === N && y11a.sel === "alle" && (await stored()).sel === "alle", y11a);
+
+  // ── Y12 · the end: Færdig, Start forfra; Næste on the last item ──
+  await clearAll(); await open("#lyt");
+  const lastKey = keyOf(EXP[N - 1]), inTopic = EXP.filter(id => keyOf(id) === lastKey);
+  await tap('.lytchoose .gbtn[data-mode="topic"]', 200);
+  await tap(`.lytopts .chipbtn[data-sel="t:${lastKey}"]`, 300);
+  await tap(".lytplay", 300);
+  for (let k = 0; k < inTopic.length - 1; k++) await tap(".lytnext", 200);
+  check(`${tagY} · Y12: the last topic's last item is playing`, (await ly()).id === EXP[N - 1] && +(await ly()).n === inTopic.length, await ly());
+  for (const ph of ["pause", "a", "done"]) await advance(phaseIs(ph));
+  const y12 = await ly(), y12k = await stored(), y12p = await player();
+  check(`${tagY} · Y12: after the last answer: "Færdig – du har hørt alle {n} spørgsmål.", paused, no lock-screen metadata, "Start forfra", done saved`,
+    y12.phase === "done" && (await phl()).startsWith("Færdig – du har hørt alle") && (await phl()).includes(String(inTopic.length)) && y12p.paused && (await metaNull()) && (await lab()) === "Start forfra" && y12k.done === true && y12.i === "0", { y12, y12k, y12p, phl: await phl() });
+  await tap(".lytplay", 350);
+  const y12r = await ly();
+  check(`${tagY} · Y12: Start forfra plays item 1 from its question`, y12r.i === "0" && y12r.phase === "q" && !(await player()).paused && (await stored()).done === false, y12r);
+  for (let k = 0; k < inTopic.length - 1; k++) await tap(".lytnext", 200);
+  await tap(".lytnext", 300);
+  const y12n = await ly();
+  check(`${tagY} · Y12: Næste on the last item goes straight to the end`, y12n.phase === "done" && (await player()).paused && (await lab()) === "Start forfra", y12n);
+
+  // ── Y13 · the language buttons change the view in place ──
+  await clearAll(); await open("#lyt");
+  await tap(".lytplay", 300); await tap(".lytplay", 250);   // playing, then paused mid-item
+  const before13 = await ev(`({ hash: location.hash, ...document.querySelector(".lytplayer").dataset })`);
+  await tap(".langbtn", 300);
+  const after13 = await ev(`({ hash: location.hash, ...document.querySelector(".lytplayer").dataset })`);
+  const tab13 = await text('#tabs button[data-go="#lyt"]'), tabs13 = await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.textContent.trim()).join("|")`);
+  check(`${tagY} · Y13: the language button keeps the hash, item, phase and paused state; the Lyt tab reads "Listen"`, JSON.stringify(before13) === JSON.stringify(after13) && tab13 === "Listen" && tabs13 === "Study|Listen|Topic words|Pictures|Test" && before13.playing === "0", { before13, after13, tabs13 });
+  await tap(".langbtn", 300);
+  check(`${tagY} · Y13: and back to Danish`, (await text('#tabs button[data-go="#lyt"]')) === "Lyt");
+  const en0 = await ev(visibleEn);
+  await tap("#enToggle", 250);
+  const en1 = await ev(visibleEn), hash13 = await hashNow();
+  await tap("#enToggle", 250);
+  check(`${tagY} · Y13: "Skjul engelsk" hides every English line in place, and shows them again`, en0 > 0 && en1 === 0 && hash13 === "#lyt" && (await ev(visibleEn)) === en0, { en0, en1 });
+
+  // ── Y14 · layout at 375 and 1280, light and dark ──
+  for (const [width, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    const w = `${tagY} · Y14 ${width}px ${dark ? "dark" : "light"}`, nm = `lyt-${width}-${dark ? "dark" : "light"}`;
+    await setViewport(width, dark); await clearAll(); await open("#lyt");
+    const m = await ev(`(() => { const tabs = document.querySelector("#tabs"), bs = [...tabs.querySelectorAll("button")], h = s => [...document.querySelectorAll(s)].map(b => Math.round(b.getBoundingClientRect().height));
+      return { hscroll: document.documentElement.scrollWidth > window.innerWidth, tabTops: [...new Set(bs.map(b => b.offsetTop))], tabOver: tabs.scrollWidth > tabs.clientWidth,
+        first: document.querySelector("#app > .hello").nextElementSibling.classList.contains("lytplayer"), hello: document.querySelectorAll("#app > .hello").length,
+        ctl: h(".lytctl button"), chips: h(".lytopts .chipbtn"), pause: h(".lytpause .pick button"), gseg: h(".lytchoose .gbtn") }; })()`);
+    check(`${w}: no horizontal scroll; the five tabs on one row, none overflowing; the player card is right under the title`, !m.hscroll && m.tabTops.length === 1 && !m.tabOver && m.first, m);
+    check(`${w}: controls, chips and pause buttons are at least 44 px tall`, [m.ctl, m.chips, m.pause, m.gseg].every(a => a.length > 0 && a.every(v => v >= 44)), m);
+    await shotFull(`${nm}-ready`);
+    await setKey({ sel: "alle", pause: 10, id: null, done: false }); await open("#lyt");
+    await tap(".lytplay", 300); await advance(phaseIs("pause")); await tap(".lytplay", 250);
+    check(`${w}: the pause phase (paused) shows the counter and the paused label`, (await ly()).phase === "pause" && (await vis(".lytleft")) && (await phl()) === "Sat på pause", await ly());
+    await shotFull(`${nm}-pause`);
+    await setKey({ sel: "alle", pause: 10, id: null, done: true }); await open("#lyt");
+    check(`${w}: a finished list shows Færdig and "Start forfra", no current item (no position, topic or source); no horizontal scroll`, (await ly()).phase === "done" && (await lab()) === "Start forfra" && await noHScroll()
+      && !(await vis(".lytpos")) && !(await vis(".lyttitle")) && !(await vis(".lytsrc")) && (await phl()).startsWith("Færdig"));
+    await shotFull(`${nm}-done`);
+    if (width === 375) {   // the same five tabs in English
+      await setViewport(width, dark, "en"); await clearAll(); await open("#lyt");
+      const e = await ev(`(() => { const tabs = document.querySelector("#tabs"), bs = [...tabs.querySelectorAll("button")];
+        return { texts: bs.map(b => b.textContent.trim()).join("|"), tops: [...new Set(bs.map(b => b.offsetTop))], over: tabs.scrollWidth > tabs.clientWidth, hscroll: document.documentElement.scrollWidth > window.innerWidth,
+          fs: parseFloat(getComputedStyle(bs[0]).fontSize) }; })()`);
+      check(`${w} (English UI): Study|Listen|Topic words|Pictures|Test on one row, no overflow, no horizontal scroll`, e.texts === "Study|Listen|Topic words|Pictures|Test" && e.tops.length === 1 && !e.over && !e.hscroll, e);
+      await shotFull(`${nm}-ready-en`);
+    }
+  }
+  await setViewport(1280, false);
+
+  // ── Y16 · on a phone Afspil is on the first screen (375×812 and 375×635, Danish and English UI, English lines shown) ──
+  for (const [h, lg] of [[812, "da"], [635, "da"], [812, "en"], [635, "en"]]) {
+    await setViewport(375, false, lg, h); await clearAll(); await open("#lyt");
+    const b = await ev(`(() => { const r = document.querySelector(".lytplay").getBoundingClientRect(); return { bottom: Math.round(r.bottom), top: Math.round(r.top), h: window.innerHeight, sy: window.scrollY }; })()`);
+    check(`${tagY} · Y16: 375×${h} (${lg} UI): the Afspil button is fully on the first screen`, b.bottom <= b.h && b.top >= 0 && b.sy === 0, b);
+  }
+  // after a choice far down the page the player comes back into view and Afspil has focus; nothing plays
+  await setViewport(375, false, "da", 635); await clearAll(); await open("#lyt");
+  await tap('.lytchoose .gbtn[data-mode="topic"]', 250);
+  await ev(`(() => { const c = [...document.querySelectorAll('.lytopts .chipbtn[data-sel^="t:"]')].pop(); c.scrollIntoView({ block: "center" }); return 1; })()`); await sleep(200);
+  const y2far = await ev(`window.scrollY`);
+  await ev(`[...document.querySelectorAll('.lytopts .chipbtn[data-sel^="t:"]')].pop().click(); 1`);
+  const inView = await waitFor(`(() => { const r = document.querySelector(".lytplay").getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; })()`, 4000);
+  const y2f = await ev(`({ focused: document.activeElement === document.querySelector(".lytplay"), paused: ${AUDIO}.paused, src: ${AUDIO}.getAttribute("src") || "", phase: document.querySelector(".lytplayer").dataset.phase })`);
+  check(`${tagY} · Y16: after a topic chip (page scrolled to ${y2far} px) the player is in view, Afspil has focus, nothing plays`, inView && y2f.focused && y2f.paused && y2f.src === "" && y2f.phase === "ready", { inView, y2far, y2f });
+  await tap('.lytchoose .gbtn[data-mode="exam"]', 250);
+  await ev(`(() => { const c = [...document.querySelectorAll('.lytopts .chipbtn[data-sel^="s:"]')].pop(); c.scrollIntoView({ block: "center" }); return 1; })()`); await sleep(600);
+  await ev(`[...document.querySelectorAll('.lytopts .chipbtn[data-sel^="s:"]')].pop().click(); 1`);
+  const y16s = await waitFor(`(() => { const r = document.querySelector(".lytplay").getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight && document.activeElement === document.querySelector(".lytplay"); })()`, 4000);
+  check(`${tagY} · Y16: the same after a sitting chip`, y16s && (await player()).paused, { y16s, st: await ev(`(() => { const r = document.querySelector(".lytplay").getBoundingClientRect(); return { top: r.top, bottom: r.bottom, sy: scrollY, h: innerHeight, act: document.activeElement.className, hash: location.hash, mode: document.querySelector(".gbtn[aria-pressed=true]").dataset.mode }; })()`) });
+  await setViewport(1280, false);
+
+  // ── Y15 · the rest is unaffected: a Lær speaker button still plays and pauses after the playlist has played ──
+  await clearAll(); await open("#lyt");
+  await tap(".lytplay", 300);
+  await ev(`location.hash = "#q/${EXP[0]}"; 1`); await sleep(400);
+  const y15a = await player();
+  await tap("#s1 .card .au", 300);
+  const y15b = await player(), y15on = await ev(`document.querySelectorAll(".au.on").length`);
+  await tap("#s1 .card .au", 250);
+  const y15c = await player();
+  check(`${tagY} · Y15: after the playlist, the Lær speaker button plays the question clip and a second tap pauses; one <audio>`,
+    y15a.paused && y15b.src === await clip(EXP[0], "q") && !y15b.paused && y15on === 1 && y15c.paused && y15c.audios === 1 && (await metaNull()), { y15a, y15b, y15on, y15c });
+
+  // ── done ──
+  await unstub(stubId);
+  await clearAll();
+  await ev(`location.hash = "#laer"; 1`); await sleep(150);
+  check(`${tagY} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
 }
 
 await ev(`try { localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
