@@ -1,0 +1,279 @@
+/* Share and scan from the top bar (PD3-11): a button right before the light/dark button opens a popup with two tabs,
+   Del (this device's code and QR code) and Scan (the camera, or a typed code). Also the note "Nyt fremskridt fra din anden enhed."
+   Sync logic is in sync.js; this file only builds the interface. Mounts only when PD3Sync.enabled(). */
+(() => {
+  "use strict";
+  if (!window.PD3Sync || !PD3Sync.enabled()) return;
+  const themeBtn = document.querySelector(".themebtn");
+  if (!themeBtn) return;
+  const el = PD3.el;
+  const QR_SRC = "{{QR_SRC}}";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const bi = (da, en, tag = "span") => el(tag, { class: "bi" }, el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
+  Object.assign(I18N, {
+    "sync.btn": ["Del og hent fremskridt", "Share and restore progress"],
+    "sync.btn.on": ["Del og hent fremskridt (synkroniseret)", "Share and restore progress (synced)"],
+  });
+
+  let btn, pop, tab = "del", scanner = null, qrLoading = null, noteEl = null, copyTimer = null;
+  const tabs = {}, panels = {};
+  let delPanel, scanSlot, scanInput, scanConnect, scanRetry, scanMsg, switchLine, delStatus, linkMsg = false;
+
+  const format = c => c.replace(/(.{4})(?=.)/g, "$1-");
+  const clock = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const folder = p => p.replace(/[^/]*$/, "");
+  const syncLink = c => location.origin + folder(location.pathname) + "index.html#sync=" + c.replace(/-/g, "");
+
+  // ── camera: BarcodeDetector only (no library); other browsers use the phone's camera app ──
+  const camOk = () => !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.BarcodeDetector);
+  /** a decoded text counts when it is a bare code, or a link into this site's folder with #sync=<code> */
+  function codeFrom(text) {
+    const s = String(text || "").trim(), RE = /^[A-Z2-9]{16}$/;
+    const bare = s.toUpperCase().replace(/-/g, "");
+    if (/^[A-Za-z0-9-]+$/.test(s) && RE.test(bare)) return bare;
+    try {
+      const u = new URL(s), m = /^#sync=([A-Za-z0-9-]+)$/.exec(u.hash);
+      if (m && folder(u.pathname) === folder(location.pathname) && RE.test(m[1].toUpperCase().replace(/-/g, ""))) return m[1].toUpperCase().replace(/-/g, "");
+    } catch (e) { /* not a link */ }
+    return null;
+  }
+  function errKind(e) {
+    const n = e && e.name;
+    if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return "denied";
+    if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") return "nocamera";
+    if (n === "NotReadableError" || n === "TrackStartError" || n === "AbortError") return "busy";
+    return "other";
+  }
+  function startCamera(slot, onCode, onError) {
+    const video = el("video", { class: "syncvideo", playsinline: "", muted: "", autoplay: "" });
+    video.muted = true;
+    slot.replaceChildren(video);
+    let stopped = false, stream = null, iv = null;
+    const stop = () => {
+      stopped = true; clearInterval(iv);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = null; video.srcObject = null; slot.replaceChildren();
+    };
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }).then(s => {
+      if (stopped) { s.getTracks().forEach(t => t.stop()); return; }
+      stream = s; video.srcObject = s;
+      const p = video.play(); if (p && p.catch) p.catch(() => {});
+      let det; try { det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { stop(); onError("other"); return; }
+      let busy = false;
+      iv = setInterval(async () => {
+        if (busy || stopped) return;
+        busy = true;
+        try {
+          for (const b of await det.detect(video)) { const c = codeFrom(b.rawValue); if (c && !stopped) { stop(); onCode(c); break; } }
+        } catch (e) { /* a frame that cannot be read: try the next */ }
+        busy = false;
+      }, 150);
+    }, e => { if (!stopped) { stop(); onError(errKind(e)); } });
+    return { stop };
+  }
+  function stopScan() { if (scanner) { const s = scanner; scanner = null; s.stop(); } }
+
+  // ── QR code ──────────────────────────────────────────────────────────────────────────
+  function loadQr() {
+    if (window.qrcode) return Promise.resolve();
+    if (!qrLoading) qrLoading = new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = QR_SRC;
+      s.onload = () => (window.qrcode ? ok() : no(new Error("qrcode")));
+      s.onerror = () => { qrLoading = null; no(new Error("qrcode")); };
+      document.head.appendChild(s);
+    });
+    return qrLoading;
+  }
+  function qrSvg(text) {
+    const qr = qrcode(0, "M"); qr.addData(text); qr.make();
+    const n = qr.getModuleCount(), quiet = 4, size = n + quiet * 2;
+    let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + quiet} ${r + quiet}h1v1h-1z`;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    for (const [k, v] of [["viewBox", `0 0 ${size} ${size}`], ["width", "200"], ["height", "200"], ["role", "img"], ["aria-label", "QR-kode til synkronisering"]]) svg.setAttribute(k, v);
+    const bg = document.createElementNS(SVG_NS, "rect");
+    bg.setAttribute("width", String(size)); bg.setAttribute("height", String(size)); bg.setAttribute("fill", "#ffffff");
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d); path.setAttribute("fill", "#000000"); path.setAttribute("shape-rendering", "crispEdges");
+    svg.append(bg, path);
+    return svg;
+  }
+
+  // ── button ────────────────────────────────────────────────────────────────────────────
+  function updateButton() {
+    const on = PD3Sync.connected(), label = t(on ? "sync.btn.on" : "sync.btn");
+    btn.title = label; btn.setAttribute("aria-label", label);
+    btn.classList.toggle("on", on);
+  }
+  function statusNode() {
+    const last = PD3Sync.lastSync();
+    if (PD3Sync.failed()) return bi("Ingen forbindelse. Prøv igen.", "No connection. Try again.");
+    return last ? bi("Synkroniseret · sidst " + clock(last), "Synced · last " + clock(last)) : bi("Ikke synkroniseret endnu", "Not synced yet");
+  }
+  function refreshStatus() { if (delStatus && delStatus.isConnected) delStatus.replaceChildren(statusNode()); }
+
+  // ── Del ──────────────────────────────────────────────────────────────────────────────
+  function createView() {
+    const make = el("button", { type: "button", class: "btn solid" }, bi("Opret kode", "Create code"));
+    make.addEventListener("click", () => { make.disabled = true; PD3Sync.create().then(() => { updateButton(); renderDel(); }); });
+    return el("div", { class: "syncview" },
+      bi("Del dit fremskridt med din anden enhed. Den anden enhed scanner QR-koden.", "Share your progress with your other device. The other device scans the QR code.", "p"),
+      make,
+      el("p", { class: "syncsmall" }, bi("Fremskridtet gemmes også på en server under koden. Kun den, der har koden, kan hente det.", "Your progress is also stored on a server under the code. Only someone with the code can fetch it.")));
+  }
+  function connectedView() {
+    const code = PD3Sync.code();
+    const card = el("div", { class: "syncqr" });
+    loadQr().then(() => card.append(qrSvg(syncLink(code))), () => {});
+    delStatus = el("p", { class: "syncmsg", role: "status" }, statusNode());
+    const copy = el("button", { type: "button", class: "btn" }, bi("Kopiér kode", "Copy code"));
+    copy.addEventListener("click", () => {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(PD3Sync.code()).then(() => {
+        delStatus.replaceChildren(bi("Koden er kopieret.", "Code copied."));
+        clearTimeout(copyTimer); copyTimer = setTimeout(refreshStatus, 2500);
+      }, () => {});
+    });
+    const foot = el("div", { class: "syncfoot" });
+    const dis = el("button", { type: "button", class: "btn quiet" }, bi("Afbryd", "Disconnect"));
+    dis.addEventListener("click", () => {
+      const yes = el("button", { type: "button", class: "btn solid" }, bi("Afbryd", "Disconnect"));
+      const no = el("button", { type: "button", class: "btn quiet" }, bi("Annullér", "Cancel"));
+      const box = el("div", { class: "syncconfirm", role: "group" },
+        bi("Afbryd synkronisering på denne enhed? Dit fremskridt bliver her.", "Disconnect sync on this device? Your progress stays here.", "p"),
+        el("div", { class: "syncrow" }, yes, no));
+      const back = () => { box.replaceWith(dis); dis.focus(); };
+      no.addEventListener("click", back);
+      yes.addEventListener("click", () => { PD3Sync.disconnect(); updateButton(); renderDel(); });
+      box.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); back(); } });
+      dis.replaceWith(box); no.focus();
+    });
+    foot.append(dis);
+    return el("div", { class: "syncview" },
+      bi("Scan QR-koden med kameraet på din anden enhed.", "Scan the QR code with the camera on your other device.", "p"),
+      card, el("code", { class: "synccode" }, code), delStatus, el("div", { class: "syncrow" }, copy), foot);
+  }
+  function renderDel() { delPanel.replaceChildren(PD3Sync.connected() ? connectedView() : createView()); }
+
+  // ── Scan ─────────────────────────────────────────────────────────────────────────────
+  const joinMsg = r => r === "notfound" ? bi("Koden findes ikke.", "That code doesn't exist.") : bi("Ingen forbindelse. Prøv igen.", "No connection. Try again.");
+  function camMsg(kind) {
+    if (kind === "denied") return bi("Kameraet er blokeret. Giv adgang i browserens indstillinger, eller skriv koden.", "The camera is blocked. Allow it in the browser settings, or type the code.");
+    if (kind === "nocamera") return bi("Der er intet kamera. Skriv koden.", "No camera found. Type the code.");
+    if (kind === "busy") return bi("Kameraet bruges af en anden app.", "Another app is using the camera.");
+    return bi("Kameraet kunne ikke startes. Skriv koden.", "The camera couldn't start. Type the code.");
+  }
+  const setMsg = node => { scanMsg.replaceChildren(...(node ? [node] : [])); };
+  function buildScan() {
+    scanSlot = el("div", { class: "scanslot" });
+    switchLine = el("p", { class: "syncsmall", hidden: true }, bi("Denne enhed skifter fra sin nuværende kode.", "This device switches from its current code."));
+    scanInput = el("input", { type: "text", class: "syncinput", placeholder: "XXXX-XXXX-XXXX-XXXX", autocapitalize: "characters", autocomplete: "off", spellcheck: "false", "aria-label": "Synkode · Sync code" });
+    scanConnect = el("button", { type: "button", class: "btn solid" }, bi("Forbind", "Connect"));
+    scanRetry = el("button", { type: "button", class: "btn", hidden: true }, bi("Prøv igen", "Try again"));
+    scanMsg = el("p", { class: "syncmsg", role: "status" });
+    scanInput.addEventListener("keydown", e => { if (e.key === "Enter") scanConnect.click(); });
+    scanConnect.addEventListener("click", () => {
+      stopScan(); scanConnect.disabled = true; setMsg(null);
+      PD3Sync.join(scanInput.value).then(r => {
+        if (r === "ok") { setMsg(bi("Forbundet. Siden genindlæses …", "Connected. Reloading the page …")); location.reload(); return; }
+        scanConnect.disabled = false; scanRetry.hidden = !camOk(); setMsg(joinMsg(r));
+      });
+    });
+    scanRetry.addEventListener("click", startScan);
+    return el("div", { class: "syncview" }, scanSlot,
+      el("p", { class: "syncsmall" }, camOk()
+        ? bi("Ret kameraet mod QR-koden på din anden enhed, eller skriv koden.", "Point the camera at the QR code on your other device, or type the code.")
+        : bi("Åbn kameraet på din telefon, og ret det mod QR-koden. Eller skriv koden her.", "Open the camera on your phone and point it at the QR code. Or type the code here.")),
+      switchLine, scanInput, el("div", { class: "syncrow" }, scanConnect, scanRetry), scanMsg);
+  }
+  function startScan() {
+    stopScan(); setMsg(null); scanRetry.hidden = true;
+    if (!camOk()) return;
+    scanner = startCamera(scanSlot, code => {
+      scanner = null; scanInput.value = format(code);
+      setMsg(bi("Kode fundet. Tryk Forbind.", "Code found. Press Connect.")); scanConnect.focus();
+    }, kind => { scanner = null; setMsg(camMsg(kind)); scanRetry.hidden = false; });
+  }
+
+  // ── popup ────────────────────────────────────────────────────────────────────────────
+  const TABS = ["del", "scan"];
+  function select(name, quiet) {
+    tab = name;
+    for (const n of TABS) { const on = n === name; tabs[n].setAttribute("aria-selected", String(on)); tabs[n].tabIndex = on ? 0 : -1; panels[n].hidden = !on; }
+    if (name === "del") { stopScan(); renderDel(); return; }
+    switchLine.hidden = !PD3Sync.connected();
+    if (!quiet && !scanner) startScan();
+  }
+  function place() {
+    const wide = matchMedia("(min-width: 641px)").matches, r = btn.getBoundingClientRect();
+    const bar = document.querySelector(".topbar"), top = Math.max(8, (wide || !bar ? r.bottom : bar.getBoundingClientRect().bottom) + 8);
+    pop.style.top = top + "px";
+    pop.style.maxHeight = Math.max(160, innerHeight - top - 16) + "px";
+    pop.style.right = wide ? Math.max(8, Math.round(innerWidth - r.right)) + "px" : "";
+  }
+  function open(name, preset) {
+    if (preset) { scanInput.value = format(preset); setMsg(bi("Tryk Forbind for at hente fremskridtet.", "Press Connect to fetch the progress.")); }
+    pop.hidden = false; place();
+    btn.setAttribute("aria-expanded", "true");
+    document.addEventListener("keydown", onKey); document.addEventListener("pointerdown", onDown); addEventListener("resize", place);
+    select(name, !!preset);
+    tabs[name].focus();
+  }
+  function close(refocus) {
+    if (pop.hidden) return;
+    stopScan(); pop.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); removeEventListener("resize", place);
+    if (refocus) btn.focus();
+  }
+  const onKey = e => { if (e.key === "Escape" && !e.defaultPrevented) close(true); };
+  const onDown = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) close(false); };
+  function onTabKey(e) {
+    let next = null;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") next = tab === "del" ? "scan" : "del";
+    else if (e.key === "Home") next = "del"; else if (e.key === "End") next = "scan";
+    if (!next) return;
+    e.preventDefault(); select(next, false); tabs[next].focus();
+  }
+  function build() {
+    const x = el("button", { type: "button", class: "btn quiet" }, bi("Luk", "Close"));
+    x.addEventListener("click", () => close(true));
+    for (const n of TABS) {
+      tabs[n] = el("button", { type: "button", role: "tab", id: "syncTab-" + n, "aria-controls": "syncPanel-" + n }, n === "del" ? bi("Del", "Share") : bi("Scan", "Scan"));
+      tabs[n].addEventListener("click", () => select(n, false));
+    }
+    const list = el("div", { class: "pick", role: "tablist", "aria-label": "Synkronisering · Sync" }, tabs.del, tabs.scan);
+    list.addEventListener("keydown", onTabKey);
+    delPanel = panels.del = el("div", { role: "tabpanel", id: "syncPanel-del", "aria-labelledby": "syncTab-del" });
+    panels.scan = el("div", { role: "tabpanel", id: "syncPanel-scan", "aria-labelledby": "syncTab-scan", hidden: true }, buildScan());
+    pop = el("div", { class: "syncpop sheet", role: "dialog", "aria-labelledby": "syncTitle", hidden: true },
+      el("div", { class: "synchead" }, el("h2", { id: "syncTitle" }, bi("Synkronisering", "Sync")), x), list, delPanel, panels.scan);
+    document.body.append(pop);
+  }
+
+  // ── note: new progress from the other device ────────────────────────────────────────
+  function showNote() {
+    const want = PD3Sync.pending();
+    if (!want) { if (noteEl) { noteEl.remove(); noteEl = null; } return; }
+    if (noteEl) return;
+    const go = el("button", { type: "button", class: "btn solid" }, bi("Opdatér siden", "Reload page"));
+    const later = el("button", { type: "button", class: "btn quiet" }, bi("Senere", "Later"));
+    go.addEventListener("click", () => { go.disabled = true; PD3Sync.applyPending(); });
+    later.addEventListener("click", () => PD3Sync.dismissPending());
+    noteEl = el("div", { class: "syncnote sheet", role: "status" }, bi("Nyt fremskridt fra din anden enhed.", "New progress from your other device.", "p"), el("div", { class: "syncrow" }, go, later));
+    document.body.append(noteEl);
+  }
+
+  // ── mount ────────────────────────────────────────────────────────────────────────────
+  build();
+  btn = el("button", { type: "button", class: "iconbtn syncbtn", "aria-haspopup": "dialog", "aria-expanded": "false" });
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 9A8.5 8.5 0 0 0 5.2 6.2L3 8.5"/><path d="M3 3.5v5h5"/><path d="M3.5 15a8.5 8.5 0 0 0 15.3 2.8L21 15.5"/><path d="M21 20.5v-5h-5"/></svg>';
+  themeBtn.before(btn);
+  updateButton();
+  btn.addEventListener("click", () => { if (pop.hidden) open(tab, null); else close(true); });
+  addEventListener("pagehide", stopScan);
+  PD3Sync.onState(() => { updateButton(); refreshStatus(); showNote(); });
+  const link = PD3Sync.pendingLink();
+  if (link) open("scan", link);
+})();
