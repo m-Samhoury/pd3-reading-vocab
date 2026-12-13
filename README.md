@@ -27,6 +27,7 @@ notes, and rate yourself. The picture sheet stays on the right on a wide screen.
 structure (with what to say for a missing part), keywords, spelling (not counted), then your answer next to the
 model answer and a self-rating. Danish first, English under every line (switch: Skjul engelsk). Progress is kept in
 the browser. No AI examiner and no speech: everything runs from the static files.
+The start screen also has a link to the Præsentation page (*Delprøve 1: præsentation*), under the title.
 
 Step 2 shows every answer part twice: **A**, the model answer, and **B**, the same content in the teacher's template
 (fixed sentences marked yellow, from `teacher_templates` in `pd3-data/oral-answers.json`; each question's fillers are

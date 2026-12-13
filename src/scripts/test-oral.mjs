@@ -9,6 +9,7 @@
 // The Lyt block (PD3-6, tab "Lyt" = #lyt: question → pause → recorded answer, on the one <audio>, Media Session) also runs on BOTH builds: it computes the list it
 // expects from ORAL.audio, seeks every clip to its last 50 ms, and stubs navigator.mediaSession.setActionHandler to read the lock-screen handlers. Only its check Y3
 // (the exact fixture list) needs the fixture build and prints one "skip" line on the real one.
+// The Præsentation link block (PD3-10: the "Delprøve 1: præsentation" link on the Lær start screen) also runs on BOTH builds: it uses only the start screen.
 // Topbar at 375, 768, 1024 and 1280 px; the page (v3, "Trin for trin") at 375 and 1280 px in light and dark, the Emneord tab (PLAN-3) at 375 and 1280, a layout pass at 768 and 1024, and an English-UI pass. Prints one "ok"/"FAIL" line per check, the
 // console errors, and writes screenshots of the main views into the scratch dir. Exit code 1 on any failure.
 import { spawn } from "node:child_process";
@@ -2126,6 +2127,66 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await clearAll();
   await ev(`location.hash = "#laer"; 1`); await sleep(150);
   check(`${tagY} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+}
+
+// ── Præsentation link (PD3-10): the Lær start screen links to praesentation.html (Delprøve 1). Uses only the start screen, so it runs on BOTH builds. ──
+{
+  const tagP = "PD3-10";
+  const errorsBefore = consoleErrors.length;
+  const PRES = "#app > .hello a.preslink";
+  const num = sel => ev(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
+  const click = sel => ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+  const tap = async (sel, ms = 300) => { await click(sel); await sleep(ms); };
+  const linkState = () => ev(`(() => { const l = document.querySelector(${JSON.stringify(PRES)}); if (!l) return null;
+    const da = l.querySelector(".da"), en = l.querySelector(".en"), cs = e => e ? getComputedStyle(e).display : null;
+    return { n: document.querySelectorAll(${JSON.stringify(PRES)}).length, href: l.getAttribute("href"), target: l.hasAttribute("target"), da: da ? da.textContent.trim() : null, en: en ? en.textContent.trim() : null,
+      daDisplay: cs(da), enDisplay: cs(en), icon: !!l.querySelector("svg"), hash: location.hash }; })()`);
+  await ev(`localStorage.removeItem("pd3.oral.en"); 1`);
+
+  // P1 · the link on the start screen, in the first screen, at 375 and 1280 px, light and dark
+  for (const [width, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    const w = `${tagP} · P1 ${width}px ${dark ? "dark" : "light"}`;
+    await setViewport(width, dark, "da", width < 600 ? 812 : 800); await open("#laer");
+    const m = await ev(`(() => { const ls = document.querySelectorAll(${JSON.stringify(PRES)}), l = ls[0];
+      if (!l) return { n: ls.length };
+      const r = l.getBoundingClientRect(), da = l.querySelector(".da"), en = l.querySelector(".en");
+      return { n: ls.length, href: l.getAttribute("href"), target: l.hasAttribute("target"), da: da && da.textContent.trim(), en: en && en.textContent.trim(), icon: !!l.querySelector("svg"),
+        h: Math.round(r.height), bottom: Math.round(r.bottom), innerH: innerHeight, hscroll: document.documentElement.scrollWidth > innerWidth }; })()`);
+    check(`${w}: one link a.preslink in the title block to praesentation.html (same tab), "Delprøve 1: præsentation" over "Part 1: presentation" and an arrow, at least 40 px tall, inside the first screen, no horizontal scroll`,
+      m.n === 1 && m.href === "praesentation.html" && m.target === false && m.da === "Delprøve 1: præsentation" && m.en === "Part 1: presentation" && m.icon && m.h >= 40 && m.bottom <= m.innerH && !m.hscroll, m);
+    await shot(`pres-link-${width}-${dark ? "dark" : "light"}`);
+  }
+
+  // P2 · only on the Lær start screen
+  const none = {};
+  for (const h of ["#lyt", "#test", "#q/2018s-A-1A"]) { await open(h); none[h] = await num("a.preslink"); }
+  check(`${tagP} · P2: no Præsentation link on #lyt, #test or a question view`, Object.values(none).every(v => v === 0), none);
+
+  // P3 · the language button and "Skjul engelsk" work in place
+  await setViewport(375, false, "da", 812); await open("#laer");
+  const p3a = await linkState();
+  await tap(".langbtn", 300);
+  const p3b = await linkState();
+  await tap(".langbtn", 300);
+  check(`${tagP} · P3: the language button keeps #laer and the link (same href, same Danish and English lines)`,
+    !!p3a && !!p3b && p3b.hash === "#laer" && p3b.n === 1 && p3b.href === "praesentation.html" && p3b.da === p3a.da && p3b.en === p3a.en && (await linkState()).hash === "#laer", { p3a, p3b });
+  await tap("#enToggle", 300);
+  const p3c = await linkState();
+  await tap("#enToggle", 300);
+  const p3d = await linkState();
+  check(`${tagP} · P3: "Skjul engelsk" hides only the English line of the link (Danish stays), and shows it again`,
+    !!p3c && !!p3d && p3c.enDisplay === "none" && p3c.daDisplay !== "none" && p3c.hash === "#laer" && p3d.enDisplay !== "none" && p3d.daDisplay !== "none" && p3d.hash === "#laer", { p3c, p3d });
+
+  // P4 · a tap opens praesentation.html in the same tab
+  await tap("a.preslink", 100);
+  const p4 = await waitFor(`location.pathname.endsWith("/praesentation.html")`, 6000);
+  await sleep(300);
+  check(`${tagP} · P4: a tap on the link opens praesentation.html in the same tab`, p4, await ev(`location.href`));
+  await open("#laer");
+
+  // P5 · no console errors in the block (this includes the praesentation.html load of P4)
+  check(`${tagP} · P5: no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+  await setViewport(1280, false);
 }
 
 await ev(`try { localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
