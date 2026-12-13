@@ -215,8 +215,13 @@ const TOPBAR = `(() => { const q = s => document.querySelector(s).getBoundingCli
 const dev0 = await new Device("off").init({ hook: false });
 {
   const n0 = mockOpts.log.length; let bad = [];
-  for (const f of PAGES) { await dev0.goto(f); if (await dev0.ev(`document.querySelectorAll(".syncbtn, .syncpop").length`) !== 0 || await dev0.ev(`typeof PD3Sync === "object" && PD3Sync.enabled()`) !== false) bad.push(f); }
-  check("1 off: without the hook no page has a sync button, popup or enabled sync", bad.length === 0, bad);
+  // with the real SYNC_URL (no hook) over http the button shows, but a device without a code is not connected and makes no request
+  for (const f of PAGES) {
+    await dev0.goto(f);
+    if (await dev0.ev(`document.querySelectorAll(".syncbtn").length`) !== 1 || await dev0.ev(`PD3Sync.enabled() && !PD3Sync.connected()`) !== true
+      || await dev0.ev(`performance.getEntriesByType("resource").filter(r => r.name.includes("lambda-url")).length`) !== 0) bad.push(f);
+  }
+  check("1 without the hook (real SYNC_URL) over http: button shows, not connected, no request to the function", bad.length === 0, bad);
   await dev0.setHook(true);
   for (const f of PAGES) {
     await dev0.nav("file://" + path.join(siteRoot, f)); await sleep(300);
