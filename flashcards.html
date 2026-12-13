@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.6e6ac0cc8f.css">
+<link rel="stylesheet" href="assets/common.8046eb1a95.css">
 <style>
 main { padding-bottom: 40px; }
 .top { padding-top: 22px; }
@@ -179,7 +179,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
 <footer class="wrap foot" id="foot"></footer>
 
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="assets/common.42e215430f.js"></script>
+<script src="assets/common.eb4d22a84a.js"></script>
 <script>
 (() => {
   const { words, groups, byId, groupById, el, gstyle, groupName, metaLine, highlight, entry, wordOrderNote,
@@ -437,6 +437,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
       const d = JSON.parse(await f.text());
       if (d.app !== "pd3-flashcards" || !d.flash || typeof d.flash.cards !== "object") throw new Error(t("imp.notfile"));
       if (!confirm(t("imp.confirm"))) return;
+      window.PD3Sync && PD3Sync.reset && PD3Sync.reset("pd3.flash.v1", ["c:"]);
+      if (d.test) window.PD3Sync && PD3Sync.reset && PD3Sync.reset("pd3.test.v1", ["h:", "w:"]);
       F.cards = d.flash.cards; F.settings = Object.assign(F.settings, d.flash.settings || {}); saveF();
       if (d.test) store.set(TKEY, d.test);
       alert(t("imp.done", Object.keys(F.cards).length)); buildSession(); renderHistory();
@@ -445,6 +447,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
   });
   $("#reset").addEventListener("click", () => {
     if (!confirm(t("reset.confirm"))) return;
+    window.PD3Sync && PD3Sync.reset && PD3Sync.reset("pd3.flash.v1", ["c:"]);
     F.cards = {}; saveF(); buildSession();
   });
 
@@ -719,7 +722,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
         el("td", null, new Date(h.ts).toLocaleString(LANG === "en" ? "en-GB" : "da-DK")), el("td", null, h.scope), el("td", null, `${h.score}/${h.total}`),
         el("td", null, Object.entries(h.perTier).map(([tr, v]) => `T${tr} ${v.c}/${v.t}`).join(" · ")))))));
     box.append(el("button", { class: "btn quiet", type: "button", style: "margin-top:8px", onclick: () => {
-      if (confirm(t("hist.confirm"))) { T.history = []; T.words = {}; saveT(); renderHistory(); } } }, t("hist.clear")));
+      if (confirm(t("hist.confirm"))) { window.PD3Sync && PD3Sync.reset && PD3Sync.reset("pd3.test.v1", ["h:", "w:"]); T.history = []; T.words = {}; saveT(); renderHistory(); } } }, t("hist.clear")));
   }
   $("#newTest").addEventListener("click", () => startTest());
 
