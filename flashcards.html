@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.abcfe381a8.css">
+<link rel="stylesheet" href="assets/common.6e6ac0cc8f.css">
 <style>
 main { padding-bottom: 40px; }
 .top { padding-top: 22px; }
@@ -100,13 +100,11 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
   <div class="wrap topbar-in">
     <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
     <nav class="nav" aria-label="Pages">
-      <a href="index.html" data-i18n="nav.overview">Overblik</a>
-      <a href="study-sheet.html" data-i18n="nav.study">Studieark</a>
-      <a href="flashcards.html#learn" id="nav-learn" data-i18n="nav.flash">Flashcards</a>
-      <a href="flashcards.html#test" id="nav-test" data-i18n="nav.test">Test</a>
-      <a href="assisted-learning.html" data-i18n="nav.assisted">Guidet læring</a>
-      <a href="assisted-learning.html#find" data-i18n="nav.find">Find ord</a>
+      <a href="index.html" data-i18n="nav.overview">I dag</a>
       <a href="mundtlig.html" data-i18n="nav.oral">Mundtlig</a>
+      <a href="index.html#door-skriv" data-i18n="nav.write">Skriv</a>
+      <a href="index.html#door-laes" data-i18n="nav.read">Læs</a>
+      <a href="assisted-learning.html" data-i18n="nav.words">Ord</a>
     </nav>
   </div>
 </header>
@@ -181,7 +179,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
 <footer class="wrap foot" id="foot"></footer>
 
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="assets/common.d76a344dec.js"></script>
+<script src="assets/common.42e215430f.js"></script>
 <script>
 (() => {
   const { words, groups, byId, groupById, el, gstyle, groupName, metaLine, highlight, entry, wordOrderNote,
@@ -200,8 +198,6 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(i === j)); t.tabIndex = i === j ? 0 : -1;
       document.getElementById(t.getAttribute("aria-controls")).hidden = i !== j; });
     try { history.replaceState(null, "", i ? "#test" : "#learn"); } catch (e) { /* file:// */ }
-    $("#nav-learn").toggleAttribute("aria-current", i === 0); $("#nav-test").toggleAttribute("aria-current", i === 1);
-    if (i === 0) $("#nav-learn").setAttribute("aria-current", "page"); else $("#nav-test").setAttribute("aria-current", "page");
     if (i === 1) renderHistory();
     $("#picker").hidden = i === 1 && $("#setup").hidden;
   }

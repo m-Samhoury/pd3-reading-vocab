@@ -3,7 +3,7 @@
 //   node src/scripts/test-index.mjs [path-to-index.html] [scratch-dir] [port]
 // Covers: the page order and exact words, the countdown and its "Ret datoer" form (storage key pd3.idag.v1), "Sidst øvet" read
 // from pd3.oral.v1 and the Guidet læring keys, the "I dag" mark and its tie rule, broken or old stored data, Skriv opens, links,
-// the tier progress and word groups below the doors, the top-bar label on four pages, the language switch in place, English at
+// the tier progress and word groups below the doors, the five-link top bar on every page (marking, 375 px fit, Skriv/Læs into their doors, the dropped pages still load), the language switch in place, English at
 // load, and layout at 375/768/1024/1280 px in light and dark. Prints one "ok"/"FAIL" line per check, writes screenshots into the
 // scratch dir, counts console errors as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
@@ -338,17 +338,84 @@ const BARE_2B_HITS = `(()=>{ const out=[]; const w=document.createTreeWalker(doc
   check("T-11 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
-// ── T-12 nav label on four pages ─────────────────────────────────────────────────────
+// ── T-12 the five-link top bar on every page (T-I12) ────────────────────────────────
+const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
+  return { t: as.map(a => a.textContent.trim()).join("|"), h: as.map(a => a.getAttribute("href")).join("|"), cur: as.map(a => a.getAttribute("aria-current") || "").join("|"),
+    oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
+    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
+const NAV_DA = "I dag|Mundtlig|Skriv|Læs|Ord", NAV_EN = "Today|Oral|Write|Read|Words";
+const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|assisted-learning.html";
 {
   const e0 = consoleErrors.length;
-  for (const file of ["index.html", "study-sheet.html", "flashcards.html", "mundtlig.html"]) {
-    if (!existsSync(path.join(siteRoot, file))) { check(`T-12 ${file} exists`, false); continue; }
+  const pages = { "index.html": "page||||", "study-sheet.html": "||||", "flashcards.html#learn": "||||", "flashcards.html#test": "||||", "mundtlig.html": "|page|||", "praesentation.html": "|true|||" };
+  for (const [entry, cur] of Object.entries(pages)) {
+    const [f, h = ""] = entry.split("#"), file = f + (h ? "#" + h : "");
+    if (!existsSync(path.join(siteRoot, f))) { check(`T-12 ${entry} exists`, false); continue; }
     await load({}, { file });
-    check(`T-12 ${file}: first top-bar link reads I dag`, await ev(`document.querySelector(".nav a").textContent`) === "I dag");
+    const da = await ev(NAV5);
+    check(`T-12 ${entry}: first top-bar link reads I dag`, await ev(`document.querySelector(".nav a").textContent`) === "I dag");
+    check(`T-12 ${entry}: five links I dag · Mundtlig · Skriv · Læs · Ord with their targets and the right mark`, da.t === NAV_DA && da.h === NAV_HREFS && da.cur === cur, da);
+    check(`T-12 ${entry}: no Find ord link in the top bar and no find bar`, await ev(`document.querySelectorAll('.nav a[href*="#find"]').length + document.querySelectorAll("#findbar").length`) === 0);
     await load({}, { file, lang: "en" });
-    check(`T-12 ${file}: first top-bar link reads Today in English`, await ev(`document.querySelector(".nav a").textContent`) === "Today");
+    check(`T-12 ${entry}: first top-bar link reads Today in English`, await ev(`document.querySelector(".nav a").textContent`) === "Today");
+    check(`T-12 ${entry}: in English Today · Oral · Write · Read · Words`, (await ev(NAV5)).t === NAV_EN);
+    if (cur !== "||||") for (const dark of [false, true]) {
+      await load({}, { file, dark });
+      const st = await ev(`(() => { const m = document.querySelector('.nav a[aria-current]'), o = [...document.querySelectorAll('.nav a:not([aria-current])')][0], sm = getComputedStyle(m), so = getComputedStyle(o);
+        return { w: sm.fontWeight, bg: sm.backgroundColor, obg: so.backgroundColor, c: sm.color, oc: so.color }; })()`);
+      check(`T-12 ${entry} ${dark ? "dark" : "light"}: the marked link is weight 600 on a different background`, st.w === "600" && st.bg !== st.obg, st);
+    }
+    for (const lang of ["da", "en"]) {
+      await load({}, { file, width: 375, lang });
+      const m = await ev(NAV5);
+      check(`T-12 ${entry} 375px ${lang}: the five links fit in one row, no sideways scroll`, m.oneRow && m.fits && await ev(`document.documentElement.scrollWidth <= window.innerWidth`) === true, m);
+    }
+  }
+  // the language button switches the five links in place (no reload: a window marker survives)
+  for (const file of ["study-sheet.html", "mundtlig.html"]) {
+    await load({}, { file });
+    await ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(300);
+    check(`T-12 ${file}: language button switches the links to English in place`, (await ev(NAV5)).t === NAV_EN && await ev(`window.__m`) === 1);
+    await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(300);
+    check(`T-12 ${file}: and back to Danish`, (await ev(NAV5)).t === NAV_DA && await ev(`window.__m`) === 1);
   }
   check("T-12 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-17 Skriv and Læs open their door on I dag ─────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const doorState = k => ev(`({ path: location.pathname.split("/").pop(), hash: location.hash, top: Math.round(document.getElementById("door-${k}").getBoundingClientRect().top), focus: document.activeElement.id })`);
+  const fromPage = async (file, key, width) => {
+    await load({}, { file, width });
+    await ev(`setTimeout(() => document.querySelector('.nav a[href="index.html#door-${key}"]').click(), 0); 1`); await sleep(300);
+    await waitFor(`document.querySelectorAll("#doors .door").length === 4`, 6000); await sleep(600);
+    const r = await doorState(key);
+    check(`T-17 ${width}px ${file} → ${key}: I dag opens with the door heading in view and focused`, r.path === "index.html" && r.hash === "#door-" + key && r.top >= 0 && r.top < 400 && r.focus === "door-" + key, r);
+  };
+  for (const width of [375, 1280]) {
+    await fromPage("study-sheet.html", "laes", width);
+    await fromPage("mundtlig.html", "skriv", width);
+    await load({}, { width });
+    await ev(`setTimeout(() => document.querySelector('.nav a[href="index.html#door-skriv"]').click(), 0); 1`); await sleep(600);
+    const r = await doorState("skriv");
+    check(`T-17 ${width}px index.html: Skriv scrolls to its door heading and focuses it`, r.top >= 0 && r.top < 400 && r.focus === "door-skriv", r);
+  }
+  check("T-17 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-18 the dropped pages still load ──────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await load({}, { file: "study-sheet.html" });
+  check("T-18 study-sheet.html: the sheet is there", await ev(`document.querySelectorAll("section.group").length`) > 10 && await ev(`document.querySelector("h1").textContent.trim()`) === "Studieark");
+  await load({}, { file: "flashcards.html#learn" });
+  check("T-18 flashcards.html#learn: the Learn tab is selected", await ev(`document.querySelector("#tab-learn").getAttribute("aria-selected")`) === "true" && await ev(`document.querySelector("#learn").hidden`) === false);
+  await load({}, { file: "flashcards.html#test" });
+  check("T-18 flashcards.html#test: the Test tab is selected", await ev(`document.querySelector("#tab-test").getAttribute("aria-selected")`) === "true" && await ev(`document.querySelector("#test").hidden`) === false);
+  await ev(`document.querySelector("#tab-learn").click(); 1`); await sleep(200);
+  check("T-18 flashcards.html: switching tabs works without the old nav links", await ev(`document.querySelector("#learn").hidden`) === false && await ev(`document.querySelector("#tab-learn").getAttribute("aria-selected")`) === "true");
+  check("T-18 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
 // ── T-13 language switch in place ────────────────────────────────────────────────────
