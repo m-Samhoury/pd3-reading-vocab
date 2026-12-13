@@ -3,8 +3,9 @@
 const I18N = {
   // shared
   "nav.overview": ["I dag", "Today"], "nav.study": ["Studieark", "Study sheet"],
-  "nav.flash": ["Flashcards", "Flashcards"], "nav.test": ["Test", "Test"],
+  "nav.flash": ["Flashcards", "Flashcards"],
   "nav.assisted": ["Guidet læring", "Assisted learning"], "nav.find": ["Find ord", "Find a word"], "nav.oral": ["Mundtlig", "Oral"],
+  "nav.write": ["Skriv", "Write"], "nav.read": ["Læs", "Read"], "nav.words": ["Ord", "Words"],
   "lang.button": ["English", "Dansk"], "lang.title": ["Skift sprog til engelsk", "Switch language to Danish"],
   "freq.one": ["{0} prøve · {1}×", "{0} exam · {1}×"], "freq.many": ["{0} prøver · {1}×", "{0} exams · {1}×"],
   "freq.guide": ["fra guiden", "from the guide"],

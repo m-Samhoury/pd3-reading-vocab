@@ -105,6 +105,10 @@ const topbarMetrics = `(() => { const b = document.querySelector(".langbtn").get
   return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), label: document.querySelector(".langbtn").textContent.trim(),
     rowOK: desktop ? Math.abs(b.y + b.height / 2 - (n.y + n.height / 2)) < 8 : Math.abs(b.y + b.height / 2 - (br.y + br.height / 2)) < 8,
     overflow: document.documentElement.scrollWidth > window.innerWidth }; })()`;
+const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
+  return { t: as.map(a => a.textContent.trim()).join("|"), h: as.map(a => a.getAttribute("href")).join("|"), cur: as.map(a => a.getAttribute("aria-current") || "").join("|"),
+    oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
+    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
 for (const file of ["index.html", "mundtlig.html"]) {
   for (const width of [375, 768, 1024, 1280]) {
     await setViewport(width, false);
@@ -112,12 +116,19 @@ for (const file of ["index.html", "mundtlig.html"]) {
     await send("Page.navigate", { url: "file://" + path.join(siteRoot, file) });
     await waitFor(`!!document.querySelector(".langbtn")`, 6000); await sleep(200);
     const before = await ev(topbarMetrics);
+    const nav5 = await ev(NAV5);
     await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(300);
     const after = await ev(topbarMetrics);
+    const nav5en = await ev(NAV5);
     check(`topbar · ${file} ${width}px: lang button on the nav row`, before.rowOK && after.rowOK, [before, after]);
     check(`topbar · ${file} ${width}px: lang button does not move or change size when switching`,
       before.x === after.x && before.y === after.y && before.w === after.w, [before, after]);
     check(`topbar · ${file} ${width}px: no horizontal scroll`, !before.overflow && !after.overflow);
+    check(`topbar · ${file} ${width}px: five links I dag · Mundtlig · Skriv · Læs · Ord, the page marked`,
+      nav5.t === "I dag|Mundtlig|Skriv|Læs|Ord" && nav5.h === "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|assisted-learning.html"
+      && nav5.cur === (file === "index.html" ? "page||||" : "|page|||"), nav5);
+    check(`topbar · ${file} ${width}px: in English Today · Oral · Write · Read · Words`, nav5en.t === "Today|Oral|Write|Read|Words", nav5en);
+    if (width === 375) check(`topbar · ${file} 375px: the five links fit in one row, no sideways scroll`, nav5.oneRow && nav5.fits && nav5en.oneRow && nav5en.fits, [nav5, nav5en]);
   }
 }
 

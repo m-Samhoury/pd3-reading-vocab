@@ -10,6 +10,8 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 - `praesentation.html` – *Præsentation*, oral Delprøve 1: your text in pieces to learn by heart, the timer and the four follow-up question types (test: `node src/scripts/test-praesentation.mjs praesentation.html <scratch> <port>`)
 - `assisted-learning.html` – guided teach → test → review for the PD3 coach deck ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html)), plus *Find ord*, a word → group lookup ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find))
 
+Top bar on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Guidet læring). The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
+
 Progress is stored in the browser (localStorage). Use Export/Import on the flashcards page to move it.
 
 ## Mundtlig (oral Delprøve 2)
@@ -97,7 +99,7 @@ that is not built on the site is listed as *Kommer snart*. Fixture for building 
 ## Præsentation (oral Delprøve 1)
 
 **Open it: https://m-samhoury.github.io/pd3-reading-vocab/praesentation.html**
-(linked from the Mundtlig door on I dag, button *Delprøve 1: præsentation*; there is no top-bar link).
+(linked from the Mundtlig door on I dag, button *Delprøve 1: præsentation*; in the top bar Mundtlig is marked while it is open).
 
 Delprøve 1 is the prepared presentation: about 2 minutes on your own topic, then about 2½ minutes of follow-up questions
 from the examiner. The page has four tabs (`#tekst`, `#oev`, `#tid`, `#spm`):
@@ -123,7 +125,7 @@ files as the other pages). Test (headless Chrome, port 9366 by default, never us
 
 **Open it: https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html**
 
-It is also in the top bar of every page (*Guidet læring*) and has a card on the overview.
+It is *Ord* in the top bar of every page, and the Ord door on I dag opens it.
 
 A guided page in the same design (and the same Dansk/English switch) for the PD3 coach's 174-card deck (connectors first). New words come in batches of five from
 one relation group and are taught before they're tested: word-order rule (SUB/ADV/KOO/PRÆP), example,
@@ -138,7 +140,7 @@ after a fronted adverb or clause, ikke/også/altid in subordinate vs main clause
 sin/sit/sine vs hans/hendes/deres, fixed prepositions, da/når and hvis/om, and *Find fejlen*. The answer is always what
 the exam says; after each answer the page shows the rule and a translate button.
 
-**Find ord** (top bar, https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find) looks up a word
+**Find ord** (in Guidet læring: the first link under *Mere* on its home screen, or https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find) looks up a word
 and shows its group in Guidet læring and on the study sheet (`data/words.json`). It accepts bent forms
 (*medfører*), abbreviations (*bl.a.*, *pga*), English meanings, and suggests the closest word for a typo.
 

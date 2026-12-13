@@ -222,7 +222,8 @@ const clock = () => txt("#prClock");
   check("P-1 every asset it loads exists", mine.every(a => existsSync(path.join(siteRoot, a))), mine);
   const nav = await ev(`[...document.querySelectorAll(".nav a")].map(a => [a.getAttribute("href"), a.textContent.trim()])`);
   check("P-1 top bar links equal index.html's (no new link)", JSON.stringify(nav) === JSON.stringify(indexNav), { nav, indexNav });
-  check("P-1 first link reads I dag, no link has aria-current", nav[0] && nav[0][1] === "I dag" && await ev(`document.querySelectorAll(".nav [aria-current]").length`) === 0);
+  check("P-1 first link reads I dag, only Mundtlig is marked (aria-current=true)", nav[0] && nav[0][1] === "I dag"
+    && await ev(`[...document.querySelectorAll(".nav a")].map(a => a.getAttribute("aria-current") || "").join("|")`) === "|true|||");
   const tabs = await ev(`[...document.querySelectorAll("#tabs button")].map(b => [b.dataset.go, b.textContent.trim()])`);
   check("P-1 four tabs with the Danish labels", JSON.stringify(tabs) === JSON.stringify([["#tekst", "Din tekst"], ["#oev", "Øv udenad"], ["#tid", "Hele talen"], ["#spm", "Spørgsmål"]]), tabs);
   check("P-1 the current tab is aria-pressed", await ev(`[...document.querySelectorAll("#tabs button")].map(b => b.getAttribute("aria-pressed")).join(",")`) === "true,false,false,false");

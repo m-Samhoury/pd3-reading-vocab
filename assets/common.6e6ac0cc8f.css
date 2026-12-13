@@ -213,7 +213,7 @@ button, input, select { font: inherit; color: inherit; }
   .nav a { padding: 0 9px; }
 }
 .nav a:hover { color: var(--ink); background: var(--paper); }
-.nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--paper); }
+.nav a[aria-current="page"], .nav a[aria-current="true"] { color: var(--ink); font-weight: 600; background: var(--paper); }
 .langbtn { order: 2; flex: 0 0 auto; min-width: 96px; min-height: 38px; padding: 6px 16px; border-radius: 10px; border: 1px solid var(--rule-strong);
   background: var(--sheet); color: var(--ink); font-weight: 600; font-size: .9rem; text-align: center; white-space: nowrap; cursor: pointer; }
 .langbtn:hover { border-color: var(--ink); }
