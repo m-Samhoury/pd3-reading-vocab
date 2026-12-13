@@ -951,7 +951,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 </div>
 <main class="wrap" id="app"><p class="soft">…</p></main>
 <footer class="wrap foot" id="foot"></footer>
-<script src="assisted-learning-core.b1a2cf7bdc.js" data-extra="assisted-learning-extra.8ff82691f3.js"></script>
+<script src="assisted-learning-core.2360a1a74d.js" data-extra="assisted-learning-extra.8ff82691f3.js"></script>
 <script>
 "use strict";
 // ---------- interface language (shared with the other pages via localStorage "pd3.lang") ----------
@@ -1312,14 +1312,14 @@ const I18N = {
   "mk.opts": ["Svarmulighederne:", "The options:"],
   "mk.sel": ["Kun ord fra de {0} valgte emner", "Only words from the {0} selected topics"], "mk.fill": ["{0} af hullerne er fra andre emner, fordi de valgte emner ikke har sætninger nok.", "{0} of the gaps are from other topics because the selected topics don't have enough sentences."],
   "mk.review": ["Gennemgang", "Review"], "mk.few": ["Der er ikke sætninger nok til en mock endnu (kør pd3.py mockpool).", "Not enough sentences for a mock yet (run pd3.py mockpool)."],
-  "lb.pill": ["2B", "2B"], "lb.title": ["Læsning 2B · Indsæt tekststykket", "Reading 2B · Insert the text piece"],
+  "lb.pill": ["LÆSNING 2B", "READING 2B"], "lb.title": ["Læsning 2B · Indsæt tekststykket", "Reading 2B · Insert the text piece"],
   "lb.s": ["Fem tekststykker ud af syv. Tjek sætningen før og efter hullet.", "Five pieces out of seven. Check the sentence before and after the gap."],
-  "lb.go": ["Åbn 2B", "Open 2B"], "lb.last": ["Sidst: {0}", "Last: {0}"], "lb.lastn": ["Sidst: {0}/{1}", "Last: {0}/{1}"], "lb.none": ["Ingen endnu", "None yet"],
+  "lb.go": ["Åbn Læsning 2B", "Open Reading 2B"], "lb.last": ["Sidst: {0}", "Last: {0}"], "lb.lastn": ["Sidst: {0}/{1}", "Last: {0}/{1}"], "lb.none": ["Ingen endnu", "None yet"],
   "lb.intro": ["Her øver du sammenhængen: hvilket stykke passer præcis her, og hvorfor?", "Practise the cohesion: which piece fits exactly here, and why?"],
   "lb.method": ["Metoden", "The method"],
   "lb.lv1": ["Niveau 1 · Før og efter", "Level 1 · Before and after"], "lb.lv1.d": ["Vælg stykket til hullet, og begrund valget med en af tre grunde.", "Pick the piece for the gap, then the reason from three options."],
   "lb.lv2": ["Niveau 2 · Krogene", "Level 2 · The hooks"], "lb.lv2.d": ["Tryk på de ord i stykket, der peger tilbage eller binder det sammen.", "Tap the words in the piece that point back or link it."],
-  "lb.lv3": ["Niveau 3 · Mini-2B og 2B", "Level 3 · Mini 2B and 2B"], "lb.lv3.d": ["Udfyld skemaet som til eksamen: hvert bogstav kun én gang.", "Fill in the table as in the exam: each letter only once."],
+  "lb.lv3": ["Niveau 3 · Mini-sæt og fulde sæt", "Level 3 · Mini sets and full sets"], "lb.lv3.d": ["Udfyld skemaet som til eksamen: hvert bogstav kun én gang.", "Fill in the table as in the exam: each letter only once."],
   "lb.start": ["Start", "Start"],
   "lb.traps": ["Dine fælder", "Your traps"], "lb.traps.s": ["Hvor tit du har valgt hver type forkert.", "How often you chose each wrong type."], "lb.trap.n": ["{0} gange", "{0} times"],
   "lb.held": ["Sluttest: {0} (2022v)", "Final test: {0} (2022v)"], "lb.held.s": ["Holdes for sig selv. Den bruges ikke i de andre øvelser.", "Kept apart. It is not used in the other drills."],
@@ -3996,7 +3996,7 @@ document.addEventListener("keydown", e => {
   MT.sel = null; mtRender(key);
 });
 
-// ---------- Mock Læsning 3: 8 gaps in real sentences from Læsning 1, 2A and 2B (pd3-data/mock-pool.json) ----------
+// ---------- Mock Læsning 3: 8 gaps in real sentences from Læsning 1, 2A and Læsning 2B (pd3-data/mock-pool.json) ----------
 // Built like the real Delprøve 3: a gap, four options A–D, an answer table with an example row 0. It is a mock, not a real
 // exam: the sentences come from different texts. Practice only (no SM-2); the score and the sentences used are kept per browser.
 const MK_KEY = "pd3-assisted-learning:mock:v1";
@@ -4229,7 +4229,7 @@ function startMineMock(gid) {
 // Level 1 = one gap (the piece, then the reason). Level 2 = the hook words. Level 3 = a whole set (full or mini).
 // Practice only, no SM-2. Progress is kept per browser: misses come back, trap counts, scores.
 const L2_KEY = "pd3-assisted-learning:l2b:v1";
-let LBV = null, LB = null, LBT = null;   // the 2B screen on show; the round or set in progress; the set clock
+let LBV = null, LB = null, LBT = null;   // the Læsning 2B screen on show; the round or set in progress; the set clock
 function l2Store() { try { return JSON.parse(localStorage.getItem(L2_KEY) || "{}"); } catch (e) { return {}; } }
 function l2Write(st) { try { localStorage.setItem(L2_KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } }
 function l2Put(fn) { const st = l2Store(); fn(st); l2Write(st); return st; }
@@ -4490,7 +4490,7 @@ function lbSets() {
   document.querySelectorAll("[data-set]").forEach(b => b.onclick = () => lbSetStart(b.dataset.set, false));
   $("#lbback").onclick = e => { e.preventDefault(); l2bHome(); };
 }
-// the 2B home: the method (Danish, English small), three levels, the trap counts, the held final test
+// the Læsning 2B home: the method (Danish, English small), three levels, the trap counts, the held final test
 const LB_METHOD = [
   ["Læs sætningen før og sætningen efter hullet.", "Read the sentence before and the sentence after the gap."],
   ["Læs stykkets første ord. Et bindeord («derfor», «men», «til gengæld») skal passe til sammenhængen.", "Read the piece's first words. A linking word («derfor», «men», «til gengæld») must match the relation."],

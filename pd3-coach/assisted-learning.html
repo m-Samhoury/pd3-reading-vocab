@@ -208,30 +208,40 @@ button, input { font: inherit; color: inherit; }
 .narrow { max-width: 780px; margin: 0 auto; }
 
 /* top bar: logo · links · help · language (as on the other pages) */
+/* top bar: one row (logo · links · help · theme · language). The links scroll sideways when they do not fit;
+   the buttons never wrap, and the language button has a fixed width, so it stays put when the language changes. */
 .topbar { background: var(--sheet); border-bottom: 1px solid var(--rule); }
-.topbar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 64px; }
-.brand { order: 0; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; text-decoration: none; color: var(--ink); font-weight: 700; letter-spacing: -.01em; }
+.topbar-in { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 16px; min-height: 64px; }
+.brand { order: 0; display: inline-flex; flex: 0 0 auto; white-space: nowrap; align-items: center; gap: 10px; min-height: 56px; text-decoration: none; color: var(--ink); font-weight: 700; letter-spacing: -.01em; }
 .logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft);
   color: var(--accent); font-weight: 800; font-size: .95rem; letter-spacing: -.04em; }
-.nav { display: flex; align-items: center; gap: 2px 4px; flex: 1 1 auto; flex-wrap: wrap; order: 1; }
-.nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; text-decoration: none;
+.nav { display: flex; align-items: center; gap: 2px 4px; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; order: 1; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { display: inline-flex; flex: 0 0 auto; white-space: nowrap; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; text-decoration: none;
   color: var(--soft); font-weight: 500; font-size: .95rem; }
 .nav a:hover { color: var(--ink); background: var(--paper); }
 .nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--paper); }
-.iconbtn { order: 2; margin-left: auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+@media (max-width: 1100px) {
+  .brand > span:not(.logo) { display: none; }
+  .nav a { padding: 0 9px; }
+}
+.iconbtn { order: 2; flex: 0 0 auto; margin-left: auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--soft); cursor: pointer; }
 .iconbtn:hover { color: var(--ink); border-color: var(--ink); }
 .themebtn { margin-left: 8px; }
 .themebtn svg { display: block; }
-.langbtn { order: 2; margin-left: 8px; min-height: 38px; padding: 6px 16px; border-radius: 10px; border: 1px solid var(--rule-strong);
-  background: var(--sheet); color: var(--ink); font-weight: 600; font-size: .9rem; cursor: pointer; }
+.langbtn { order: 2; flex: 0 0 auto; min-width: 96px; margin-left: 8px; min-height: 38px; padding: 6px 16px; border-radius: 10px; border: 1px solid var(--rule-strong);
+  background: var(--sheet); color: var(--ink); font-weight: 600; font-size: .9rem; text-align: center; white-space: nowrap; cursor: pointer; }
 .langbtn:hover { border-color: var(--ink); }
 @media (max-width: 640px) {
-  .topbar-in { padding-bottom: 8px; column-gap: 8px; }
+  /* phones: logo and buttons on the first row, the links on a second row that scrolls sideways */
+  .topbar-in { flex-wrap: wrap; padding-bottom: 8px; column-gap: 8px; }
   .brand { margin-right: auto; }
+  .brand > span:not(.logo) { display: none; }
   .iconbtn { margin-left: 0; }
-  .langbtn { padding: 6px 12px; }
-  .nav { order: 3; flex-basis: 100%; margin-left: -10px; }
+  .langbtn { padding: 6px 12px; min-width: 92px; }
+  .nav { order: 3; flex: 0 0 100%; width: 100%; margin-left: -10px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
   .nav a { padding: 0 10px; }
 }
 dialog.info { border: 0; border-radius: 18px; padding: 0; width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
@@ -924,6 +934,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
       <a href="flashcards.html#test" data-site data-i18n="nav.test">Test</a>
       <a href="assisted-learning.html" aria-current="page" data-i18n="nav.assisted" id="navAL">Guidet læring</a>
       <a href="assisted-learning.html#find" data-i18n="nav.find" id="navFind" role="button" aria-controls="findbar" aria-expanded="false">Find ord</a>
+      <a href="mundtlig.html" data-site data-i18n="nav.oral">Mundtlig</a>
     </nav>
   </div>
 </header>
@@ -940,7 +951,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 </div>
 <main class="wrap" id="app"><p class="soft">…</p></main>
 <footer class="wrap foot" id="foot"></footer>
-<script src="assisted-learning-core.02eee8ed1c.js" data-extra="assisted-learning-extra.8ff82691f3.js"></script>
+<script src="assisted-learning-core.2360a1a74d.js" data-extra="assisted-learning-extra.8ff82691f3.js"></script>
 <script>
 "use strict";
 // ---------- interface language (shared with the other pages via localStorage "pd3.lang") ----------
@@ -1008,6 +1019,7 @@ const I18N = {
   "h.review.t": ["Kun ord, der skal gentages i dag – ingen nye ord.", "Only words due today, no new words."],
   "h.review.off": ["Intet skal gentages i dag. Ord, du har lært, kommer tilbage her, når de skal gentages.", "Nothing is due today. Words you've learnt come back here when they're due."],
   "nav.find": ["Find ord", "Find a word"],
+  "nav.oral": ["Mundtlig", "Oral"],
   "f.close": ["Luk søgningen", "Close the search"],
   "f.ph": ["fx fordi, blandt andet, medføre …", "e.g. fordi, blandt andet, medføre …"],
   "f.al": ["Guidet læring", "Assisted learning"], "f.site": ["Studiearket", "Study sheet"],
@@ -1300,14 +1312,14 @@ const I18N = {
   "mk.opts": ["Svarmulighederne:", "The options:"],
   "mk.sel": ["Kun ord fra de {0} valgte emner", "Only words from the {0} selected topics"], "mk.fill": ["{0} af hullerne er fra andre emner, fordi de valgte emner ikke har sætninger nok.", "{0} of the gaps are from other topics because the selected topics don't have enough sentences."],
   "mk.review": ["Gennemgang", "Review"], "mk.few": ["Der er ikke sætninger nok til en mock endnu (kør pd3.py mockpool).", "Not enough sentences for a mock yet (run pd3.py mockpool)."],
-  "lb.pill": ["2B", "2B"], "lb.title": ["Læsning 2B · Indsæt tekststykket", "Reading 2B · Insert the text piece"],
+  "lb.pill": ["LÆSNING 2B", "READING 2B"], "lb.title": ["Læsning 2B · Indsæt tekststykket", "Reading 2B · Insert the text piece"],
   "lb.s": ["Fem tekststykker ud af syv. Tjek sætningen før og efter hullet.", "Five pieces out of seven. Check the sentence before and after the gap."],
-  "lb.go": ["Åbn 2B", "Open 2B"], "lb.last": ["Sidst: {0}", "Last: {0}"], "lb.lastn": ["Sidst: {0}/{1}", "Last: {0}/{1}"], "lb.none": ["Ingen endnu", "None yet"],
+  "lb.go": ["Åbn Læsning 2B", "Open Reading 2B"], "lb.last": ["Sidst: {0}", "Last: {0}"], "lb.lastn": ["Sidst: {0}/{1}", "Last: {0}/{1}"], "lb.none": ["Ingen endnu", "None yet"],
   "lb.intro": ["Her øver du sammenhængen: hvilket stykke passer præcis her, og hvorfor?", "Practise the cohesion: which piece fits exactly here, and why?"],
   "lb.method": ["Metoden", "The method"],
   "lb.lv1": ["Niveau 1 · Før og efter", "Level 1 · Before and after"], "lb.lv1.d": ["Vælg stykket til hullet, og begrund valget med en af tre grunde.", "Pick the piece for the gap, then the reason from three options."],
   "lb.lv2": ["Niveau 2 · Krogene", "Level 2 · The hooks"], "lb.lv2.d": ["Tryk på de ord i stykket, der peger tilbage eller binder det sammen.", "Tap the words in the piece that point back or link it."],
-  "lb.lv3": ["Niveau 3 · Mini-2B og 2B", "Level 3 · Mini 2B and 2B"], "lb.lv3.d": ["Udfyld skemaet som til eksamen: hvert bogstav kun én gang.", "Fill in the table as in the exam: each letter only once."],
+  "lb.lv3": ["Niveau 3 · Mini-sæt og fulde sæt", "Level 3 · Mini sets and full sets"], "lb.lv3.d": ["Udfyld skemaet som til eksamen: hvert bogstav kun én gang.", "Fill in the table as in the exam: each letter only once."],
   "lb.start": ["Start", "Start"],
   "lb.traps": ["Dine fælder", "Your traps"], "lb.traps.s": ["Hvor tit du har valgt hver type forkert.", "How often you chose each wrong type."], "lb.trap.n": ["{0} gange", "{0} times"],
   "lb.held": ["Sluttest: {0} (2022v)", "Final test: {0} (2022v)"], "lb.held.s": ["Holdes for sig selv. Den bruges ikke i de andre øvelser.", "Kept apart. It is not used in the other drills."],
@@ -3984,7 +3996,7 @@ document.addEventListener("keydown", e => {
   MT.sel = null; mtRender(key);
 });
 
-// ---------- Mock Læsning 3: 8 gaps in real sentences from Læsning 1, 2A and 2B (pd3-data/mock-pool.json) ----------
+// ---------- Mock Læsning 3: 8 gaps in real sentences from Læsning 1, 2A and Læsning 2B (pd3-data/mock-pool.json) ----------
 // Built like the real Delprøve 3: a gap, four options A–D, an answer table with an example row 0. It is a mock, not a real
 // exam: the sentences come from different texts. Practice only (no SM-2); the score and the sentences used are kept per browser.
 const MK_KEY = "pd3-assisted-learning:mock:v1";
@@ -4217,7 +4229,7 @@ function startMineMock(gid) {
 // Level 1 = one gap (the piece, then the reason). Level 2 = the hook words. Level 3 = a whole set (full or mini).
 // Practice only, no SM-2. Progress is kept per browser: misses come back, trap counts, scores.
 const L2_KEY = "pd3-assisted-learning:l2b:v1";
-let LBV = null, LB = null, LBT = null;   // the 2B screen on show; the round or set in progress; the set clock
+let LBV = null, LB = null, LBT = null;   // the Læsning 2B screen on show; the round or set in progress; the set clock
 function l2Store() { try { return JSON.parse(localStorage.getItem(L2_KEY) || "{}"); } catch (e) { return {}; } }
 function l2Write(st) { try { localStorage.setItem(L2_KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } }
 function l2Put(fn) { const st = l2Store(); fn(st); l2Write(st); return st; }
@@ -4478,7 +4490,7 @@ function lbSets() {
   document.querySelectorAll("[data-set]").forEach(b => b.onclick = () => lbSetStart(b.dataset.set, false));
   $("#lbback").onclick = e => { e.preventDefault(); l2bHome(); };
 }
-// the 2B home: the method (Danish, English small), three levels, the trap counts, the held final test
+// the Læsning 2B home: the method (Danish, English small), three levels, the trap counts, the held final test
 const LB_METHOD = [
   ["Læs sætningen før og sætningen efter hullet.", "Read the sentence before and the sentence after the gap."],
   ["Læs stykkets første ord. Et bindeord («derfor», «men», «til gengæld») skal passe til sammenhængen.", "Read the piece's first words. A linking word («derfor», «men», «til gengæld») must match the relation."],

@@ -2,15 +2,16 @@
 //   node .claude/skills/pd3-coach/app/test-page.mjs "file:///…/assisted-learning.html" <scratch-dir> [port]
 // Prints one "ok"/"FAIL" line per check and "errors: [...]" with any uncaught page exception.
 // Covers Find ord, Forklar mere + translate, lesson cards (tips, pairs, "Med:"), all exercise types,
-// the confusables drill, Øvelse, random sessions, sentence lengths and the translate-after-answer row.
+// the confusables drill, Øvelse, random sessions, sentence lengths and the translate-after-answer row, the Læsning 2B labels.
+// Exit code 0 only if no check printed FAIL and the page threw no uncaught exception. Chrome runs muted.
 // Run it after every change to the page: a past edit silently deleted Find ord / Forklar mere.
 import { spawn } from "node:child_process";
 import { writeFileSync, rmSync } from "node:fs";
-setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 110000);
 const [, , url, out, port = "9363"] = process.argv;
 const profile = out + "/profr8"; rmSync(profile, { recursive: true, force: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--mute-audio", "about:blank"], { stdio: "ignore" });
+setTimeout(() => { console.log("SAFETY TIMEOUT"); try { chrome.kill(); } catch {} process.exit(2); }, 110000);
 let tabs; for (let i = 0; i < 50; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
 const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pending = {}; const errs = [];
@@ -19,7 +20,9 @@ const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.s
 const ev = async e => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); return r.result.exceptionDetails ? "ERR " + r.result.exceptionDetails.exception?.description?.slice(0,200) : r.result.result.value; };
 await send("Runtime.enable"); await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url: url + "#find" }); await sleep(4000); await ev(`window.alert = () => {}`);
-const ok = (name, v) => console.log((typeof v === "string" && v.startsWith("ERR") ? "FAIL " : "ok   ") + name + ": " + JSON.stringify(v).slice(0, 260));
+let failed = 0;
+const ok = (name, v) => { const bad = typeof v === "string" && v.startsWith("ERR"); if (bad) failed++; console.log((bad ? "FAIL " : "ok   ") + name + ": " + JSON.stringify(v).slice(0, 260)); };
+const chk = (name, cond, detail) => { if (!cond) failed++; console.log((cond ? "ok   " : "FAIL ") + name + (cond ? "" : ": " + JSON.stringify(detail).slice(0, 400))); };
 ok("find view", await ev(`(()=>{ const i=$("#fq"); i.value="blandet andet"; i.oninput(); return [$("#fmeta").textContent, [...document.querySelectorAll(".hit .gname")].map(x=>x.textContent).slice(0,2)]; })()`));
 ok("find → explain", await ev(`(()=>{ const i=$("#fq"); i.value="imidlertid"; i.oninput(); $("[data-explain]").click(); return [$("#explain").open, $("#explain .big").textContent, !!$("#explain .tipbox"), [...document.querySelectorAll("#explain .warnbox")].map(x=>x.innerText.slice(0,60))]; })()`));
 ok("translate button", await ev(`(async()=>{ const b=$("#explain button.tr"); b.click(); await new Promise(r=>setTimeout(r,2500)); return b.parentElement.querySelector(".trl")?.textContent; })()`));
@@ -210,18 +213,47 @@ ok("l2b level 3", await ev(`(()=>{ localStorage.clear(); lbSetStart("s-2023s", f
   return [oneRow, document.querySelector(".lbresult .score")?.textContent, document.querySelectorAll(".lbrev").length, document.querySelectorAll("[data-x]").length]; })()`));
 await shot("l2b-level3-review.png");
 await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }); await sleep(300);
-ok("l2b 375px", await ev(`(()=>{ localStorage.clear(); lbSetStart("s-2023s", false); const a=[document.documentElement.scrollWidth <= document.documentElement.clientWidth, document.documentElement.scrollWidth];
-  document.querySelector('.lbcell[data-g="1"][data-l="A"]').click(); lbHand(); return a.concat([document.documentElement.scrollWidth <= document.documentElement.clientWidth, document.documentElement.scrollWidth, document.documentElement.clientWidth]); })()`));
+{ const r = await ev(`(()=>{ localStorage.clear(); lbSetStart("s-2023s", false); const a=[document.documentElement.scrollWidth <= document.documentElement.clientWidth, document.documentElement.scrollWidth];
+  document.querySelector('.lbcell[data-g="1"][data-l="A"]').click(); lbHand(); return a.concat([document.documentElement.scrollWidth <= document.documentElement.clientWidth, document.documentElement.scrollWidth, document.documentElement.clientWidth]); })()`);
+  chk("l2b 375px", Array.isArray(r) && r[0] === true && r[2] === true, r); }
 await shot("l2b-level3-375.png");
-ok("l2b home 375px", await ev(`(()=>{ l2bHome(); return [document.documentElement.scrollWidth <= document.documentElement.clientWidth, document.documentElement.scrollWidth, document.documentElement.clientWidth]; })()`));
+{ const r = await ev(`(()=>{ l2bHome(); return [document.documentElement.scrollWidth <= document.documentElement.clientWidth, document.documentElement.scrollWidth, document.documentElement.clientWidth]; })()`);
+  chk("l2b home 375px", Array.isArray(r) && r[0] === true, r); }
 await shot("l2b-home-375.png");
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
 ok("l2b home banner", await ev(`(()=>{ home(); return [!!$("#l2bGo"), document.querySelectorAll(".l2bbanner").length]; })()`));
 await ev(`$("#l2bGo").scrollIntoView({ block: "center" })`); await sleep(200); await shot("l2b-home-banner.png");
 await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }); await sleep(300);
-ok("l2b home banner 375px", await ev(`(()=>{ home(); return [!!$("#l2bGo"), document.documentElement.scrollWidth <= document.documentElement.clientWidth]; })()`));
+{ const r = await ev(`(()=>{ home(); return [!!$("#l2bGo"), document.documentElement.scrollWidth <= document.documentElement.clientWidth]; })()`);
+  chk("l2b home banner 375px", Array.isArray(r) && r[0] === true && r[1] === true, r); }
 await ev(`$("#l2bGo").scrollIntoView({ block: "center" })`); await sleep(200); await shot("l2b-home-banner-375.png");
+{ const r = await ev(`(()=>{ localStorage.clear(); lbStart(1); const c=document.querySelector(".lbcount"); return [document.documentElement.scrollWidth <= document.documentElement.clientWidth, Math.round(c.getBoundingClientRect().right), document.documentElement.clientWidth, Math.round(c.querySelector(".mkpill").getBoundingClientRect().right)]; })()`);
+  chk("l2b round counter 375px", Array.isArray(r) && r[0] === true && r[1] <= r[2], r); }
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+await ev(`home()`);
+
+// Læsning 2B labels (PD3-7): every screen that names the drill says which 2B, in Danish and in English (clicking the language button)
+const BARE2B = `/(?<![\\p{L}\\d])(?<!Læsning |LÆSNING |Reading |READING |Skriv |Writing |Delprøve |delprøve |Læseforståelse |part |Part |· )2B(?!\\d)/u`;
+const visText = `(()=>{ const out=[]; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); for(let n;(n=w.nextNode());){ const e=n.parentElement; if(!e||e.closest("script,style")) continue; out.push(n.nodeValue); } return out.join(" "); })()`;
+const l2bScreens = [
+  ["home", `localStorage.clear(); home()`, `[$(".l2bbanner .mkpill")?.textContent, $(".l2bbanner b")?.textContent, $("#l2bGo")?.textContent.trim()]`, ["LÆSNING 2B", "Læsning 2B · Indsæt tekststykket", "Åbn Læsning 2B"], ["READING 2B", "Reading 2B · Insert the text piece", "Open Reading 2B"]],
+  ["l2bHome", `localStorage.clear(); l2bHome()`, `[$$(".lbcard h3")[2]?.textContent]`, ["Niveau 3 · Mini-sæt og fulde sæt"], ["Level 3 · Mini sets and full sets"]],
+  ["round counter", `localStorage.clear(); lbStart(1)`, `[$(".lbcount .mkpill")?.textContent]`, ["LÆSNING 2B"], ["READING 2B"]],
+  ["round result", `localStorage.clear(); lbStart(1); LB.i = LB.queue.length; lbRender()`, `[$(".lbround .mkpill")?.textContent]`, ["LÆSNING 2B"], ["READING 2B"]],
+  ["set list", `localStorage.clear(); lbSets()`, `[]`, [], []],
+  ["set screen", `localStorage.clear(); lbSetStart("s-2023s", false)`, `[$(".mkpill")?.textContent]`, ["LÆSNING 2B"], ["READING 2B"]],
+];
+await ev(`window.$$ = window.$$ || (s => [...document.querySelectorAll(s)])`);
+for (const [name, setup, probe, da, en] of l2bScreens) {
+  await ev(setup); await sleep(120);
+  const gotDa = await ev(probe), bareDa = await ev(`${visText}.search(${BARE2B})`);
+  await ev(`$(".langbtn").click()`); await sleep(150);
+  const gotEn = await ev(probe), bareEn = await ev(`${visText}.search(${BARE2B})`);
+  await ev(`$(".langbtn").click()`); await sleep(120);
+  chk("l2b labels da: " + name, JSON.stringify(gotDa) === JSON.stringify(da), [gotDa, da]);
+  chk("l2b labels en: " + name, JSON.stringify(gotEn) === JSON.stringify(en), [gotEn, en]);
+  chk("l2b no bare 2B: " + name, bareDa === -1 && bareEn === -1, [bareDa, bareEn]);
+}
 await ev(`home()`);
 
 // language button: swaps texts in place, keeps the screen; "left" = interface texts still in the old language
@@ -252,7 +284,9 @@ for (const [name, setup, probe] of [
   const after = await ev(probe), left = await ev(leftover), lang = await ev(`[LANG, $(".langbtn").textContent]`);
   await ev(`$(".langbtn").click()`); await sleep(100);
   const back = await ev(leftover);
-  ok("lang " + name, [JSON.stringify(before) === JSON.stringify(after) ? "kept" : ["CHANGED", before, after], lang, "left:", left, "back:", back]);
+  const kept = JSON.stringify(before) === JSON.stringify(after);
+  ok("lang " + name, [kept ? "kept" : ["CHANGED", before, after], lang, "left:", left, "back:", back]);
+  if (["l2b home", "l2b level 1", "l2b level 3"].includes(name)) chk("lang " + name + " (in place, fully translated)", kept && Array.isArray(left) && left.length === 0 && Array.isArray(back) && back.length === 0, [kept, left, back]);
   await ev(`document.querySelector("dialog[open]")?.close(); if ($("#findbar").classList.contains("open")) findClose()`); await sleep(450);
 }
 ok("mine create", await ev(`(()=>{ localStorage.clear(); MINE=[]; mineIndex(); mineView(null); $("#mnName").value="Test ord"; $("#mnNew").requestSubmit(); return [MINE.length, !!$("#mnq"), GROUPS[MINE[0].id][2]]; })()`));
@@ -329,4 +363,4 @@ await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-sch
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
 await ev(`home()`);
 console.log("errors:", errs);
-await send("Browser.close").catch(() => {}); chrome.kill(); process.exit(0);
+await send("Browser.close").catch(() => {}); chrome.kill(); process.exit(failed || errs.length ? 1 : 0);
