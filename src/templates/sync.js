@@ -8,7 +8,7 @@
 (() => {
   "use strict";
   // The Lambda function URL (see sync/README.md, "Connect the site"). Empty = sync is off and its UI is hidden.
-  const SYNC_URL = "";
+  const SYNC_URL = "https://qrjy4yndrawnhkkxt7xsn2v5oq0qnosc.lambda-url.eu-north-1.on.aws/";
   const hook = window.PD3_SYNC_URL;       // test hook: only a local http address replaces SYNC_URL
   const URL_ = typeof hook === "string" && (hook.startsWith("http://127.0.0.1:") || hook.startsWith("http://localhost:")) ? hook : SYNC_URL;
   const STATE_KEY = "pd3.sync.v1", RELOAD_KEY = "pd3.sync.reloaded";
