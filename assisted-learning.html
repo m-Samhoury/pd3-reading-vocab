@@ -928,13 +928,11 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
   <div class="wrap topbar-in">
     <a class="brand" href="index.html" data-site><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
     <nav class="nav" aria-label="Pages">
-      <a href="index.html" data-site data-i18n="nav.overview">Overblik</a>
-      <a href="study-sheet.html" data-site data-i18n="nav.study">Studieark</a>
-      <a href="flashcards.html#learn" data-site data-i18n="nav.flash">Flashcards</a>
-      <a href="flashcards.html#test" data-site data-i18n="nav.test">Test</a>
-      <a href="assisted-learning.html" aria-current="page" data-i18n="nav.assisted" id="navAL">Guidet læring</a>
-      <a href="assisted-learning.html#find" data-i18n="nav.find" id="navFind" role="button" aria-controls="findbar" aria-expanded="false">Find ord</a>
+      <a href="index.html" data-site data-i18n="nav.overview">I dag</a>
       <a href="mundtlig.html" data-site data-i18n="nav.oral">Mundtlig</a>
+      <a href="index.html#door-skriv" data-site data-i18n="nav.write">Skriv</a>
+      <a href="index.html#door-laes" data-site data-i18n="nav.read">Læs</a>
+      <a href="assisted-learning.html" aria-current="page" data-i18n="nav.words" id="navAL">Ord</a>
     </nav>
   </div>
 </header>
@@ -958,8 +956,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 let LANG = (() => { try { return localStorage.getItem("pd3.lang") === "en" ? "en" : "da"; } catch (e) { return "da"; } })();
 const I18N = {
   "brand": ["PD3 ordforråd", "PD3 vocabulary"],
-  "nav.overview": ["Overblik", "Overview"], "nav.study": ["Studieark", "Study sheet"], "nav.flash": ["Flashcards", "Flashcards"],
-  "nav.test": ["Test", "Test"], "nav.assisted": ["Guidet læring", "Assisted learning"],
+  "nav.overview": ["I dag", "Today"], "nav.assisted": ["Guidet læring", "Assisted learning"],
   "lang.button": ["English", "Dansk"], "lang.title": ["Skift sprog til engelsk", "Switch language to Danish"],
   "th.dark": ["Skift til mørk tilstand", "Switch to dark mode"], "th.light": ["Skift til lys tilstand", "Switch to light mode"],
   "info.open": ["Hjælp", "Help"], "info.title": ["Hjælp", "Help"], "info.close": ["Luk", "Close"],
@@ -1019,7 +1016,9 @@ const I18N = {
   "h.review.t": ["Kun ord, der skal gentages i dag – ingen nye ord.", "Only words due today, no new words."],
   "h.review.off": ["Intet skal gentages i dag. Ord, du har lært, kommer tilbage her, når de skal gentages.", "Nothing is due today. Words you've learnt come back here when they're due."],
   "nav.find": ["Find ord", "Find a word"],
+  "f.link.s": ["Slå et ord op: gruppe, betydning og præposition", "Look up a word: its group, meaning and preposition"],
   "nav.oral": ["Mundtlig", "Oral"],
+  "nav.write": ["Skriv", "Write"], "nav.read": ["Læs", "Read"], "nav.words": ["Ord", "Words"],
   "f.close": ["Luk søgningen", "Close the search"],
   "f.ph": ["fx fordi, blandt andet, medføre …", "e.g. fordi, blandt andet, medføre …"],
   "f.al": ["Guidet læring", "Assisted learning"], "f.site": ["Studiearket", "Study sheet"],
@@ -1902,6 +1901,7 @@ function home() {
     ${gview || !mkReady() ? "" : `<section class="mkbanner"><span class="mkpill">${t("mk.pill")}</span><div><b>${t("mk.title")}</b><p>${t("mk.s")}${picked.length ? ` · ${t("mk.sel", picked.length)}` : ""}${mkLast() != null ? ` · ${t("mk.last", mkLast())}` : ""}</p></div><button type="button" class="btn solid" id="mockGo">${ICONS.pencil}${t("mk.go")}</button></section>`}
     ${gview || !l2Ready() ? "" : l2bBanner()}
     ${gview ? "" : `<nav class="tvlinks" aria-label="${esc(t("tv.more"))}">
+      <a href="#find" id="findLink" role="button" aria-controls="findbar" aria-expanded="${$("#findbar").classList.contains("open")}">${t("nav.find")} <span>${t("f.link.s")}</span></a>
       <a href="#emner" id="allTopics">${t("tv.topics")} <span>${t("tv.topics.s", gs.length)}</span></a>
       <a href="#mine" id="mineLink">${t("p.5")} <span>${t("mn.link.s", MINE.length)}</span></a>
       ${lgItems().length ? `<a href="#tankegang" id="tkLink">${t("lg.title")} <span>${t("lg.link.s")}</span></a>` : ""}
@@ -1916,6 +1916,7 @@ function home() {
   if ($("#mockGo")) $("#mockGo").onclick = startMock;
   if ($("#l2bGo")) $("#l2bGo").onclick = l2bHome;
   if ($("#tkLink")) $("#tkLink").onclick = e => { e.preventDefault(); tankegang(); };
+  if ($("#findLink")) $("#findLink").onclick = e => { e.preventDefault(); $("#findbar").classList.contains("open") ? findClose() : findOpen(); };
   document.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => groupActions(b.dataset.rev));
   document.querySelectorAll("[data-learn]").forEach(b => b.onclick = () => groupActions(b.dataset.learn));
   document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => groupActions(b.dataset.ex));
@@ -3206,20 +3207,21 @@ function hitCard(x) {
 }
 // the find bar lives under the top bar and opens over whatever screen is showing (home, a session, the summary)
 let findTimer;
+let findFrom = null;
 function finder() {
-  const bar = $("#findbar"), nav = $("#navFind"), input = $("#fq"), x = $("#fqClose");
+  const bar = $("#findbar"), input = $("#fq"), x = $("#fqClose");
   input.placeholder = t("f.ph"); input.setAttribute("aria-label", t("nav.find"));
   x.title = t("f.close"); x.setAttribute("aria-label", t("f.close"));
   bindLetters(input, bar);
-  nav.onclick = e => { e.preventDefault(); bar.classList.contains("open") ? findClose() : findOpen(); };
   x.onclick = findClose;
   input.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); findClose(); } };
 }
 function findOpen(q0) {
   const bar = $("#findbar"), input = $("#fq");
   clearTimeout(findTimer);
+  if (!bar.classList.contains("open")) findFrom = document.activeElement !== document.body ? document.activeElement : null;
   bar.inert = false; bar.classList.add("open");
-  $("#navFind").setAttribute("aria-expanded", "true");
+  $("#findLink")?.setAttribute("aria-expanded", "true");
   if (q0 !== undefined) input.value = q0;
   input.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3229,8 +3231,9 @@ function findClose() {
   const bar = $("#findbar");
   if (!bar.classList.contains("open")) return;
   bar.classList.remove("open");
-  $("#navFind").setAttribute("aria-expanded", "false");
-  $("#navFind").focus({ preventScroll: true });
+  $("#findLink")?.setAttribute("aria-expanded", "false");
+  const back = findFrom && findFrom.isConnected && !$("#findbar").contains(findFrom) ? findFrom : $("#findLink");
+  findFrom = null; back?.focus({ preventScroll: true });
   // empty it once the closing animation has run
   findTimer = setTimeout(() => { bar.inert = true; $("#fq").value = ""; $("#hits").innerHTML = ""; }, 420);
 }
