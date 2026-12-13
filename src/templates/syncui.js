@@ -276,16 +276,10 @@
     go.addEventListener("click", () => { go.disabled = true; PD3Sync.applyPending(); });
     later.addEventListener("click", () => PD3Sync.dismissPending());
     noteEl = el("div", { class: "syncnote sheet", role: "status" }, bi("Nyt fremskridt fra din anden enhed.", "New progress from your other device.", "p"), el("div", { class: "syncrow" }, go, later));
-    document.body.append(noteEl);
-    placeNote();
+    // in normal flow, directly under the top bar: it pushes the page down while it shows and covers nothing
+    const bar = document.querySelector(".topbar");
+    if (bar) bar.after(noteEl); else document.body.prepend(noteEl);
   }
-  // at the top, just under the top bar, so it never sits on the page's own bottom controls (Mundtlig's next-step button)
-  function placeNote() {
-    if (!noteEl) return;
-    const bar = document.querySelector(".topbar"), b = bar ? bar.getBoundingClientRect().bottom : 0;
-    noteEl.style.top = Math.max(8, b + 8) + "px";
-  }
-  addEventListener("scroll", placeNote, { passive: true }); addEventListener("resize", placeNote);
 
   // ── mount ────────────────────────────────────────────────────────────────────────────
   build();

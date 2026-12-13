@@ -670,15 +670,22 @@ await I.close();
     await B.goto(f);
     await B.ev(`document.documentElement.dataset.theme = ${JSON.stringify(dark ? "dark" : "light")}; 1`);
     if (f === "mundtlig.html") { await B.ev(`(() => { const a = document.querySelector('a[href^="#q/"]'); if (a) location.hash = a.getAttribute("href"); })()`); await sleep(400); }
+    const SIG = `location.hash + "|" + ((document.querySelector("main") || {}).innerText || "") + "|" + (document.activeElement && document.activeElement.tagName)`;
+    const sig0 = await B.ev(SIG);
     await B.ev(`window.dispatchEvent(new StorageEvent("storage", { key: ${JSON.stringify(KEYFOR[f])}, newValue: "{}" })); 1`); await sleep(200);
+    const sig1 = await B.ev(SIG);
     const r = await B.ev(`(() => { const n = document.querySelector(".syncnote"); if (!n) return { note: false }; const nb = n.getBoundingClientRect(), bar = document.querySelector(".topbar").getBoundingClientRect();
-      const hit = [...document.querySelectorAll(".actionbar, .actionbar *, #prTimer, .flcontrols, .tools")].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && b.left < nb.right && b.right > nb.left && b.top < nb.bottom && b.bottom > nb.top; }).map(e => e.className || e.id);
-      return { note: true, underBar: nb.top >= bar.bottom - 1, inside: nb.left >= 0 && nb.right <= innerWidth, hit, sw: document.documentElement.scrollWidth <= innerWidth, actionbar: document.querySelectorAll(".actionbar").length }; })()`);
-    if (!(r.note && r.underBar && r.inside && r.hit.length === 0 && r.sw)) bad.push([f, width, dark, r]);
+      const pos = getComputedStyle(n).position;
+      const hit = [...document.querySelectorAll("button, a[href], input, select, textarea, summary, [role=tab]")].filter(e => !n.contains(e) && !e.closest(".syncpop") && !e.closest("dialog")).filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && getComputedStyle(e).visibility !== "hidden" && b.left < nb.right && b.right > nb.left && b.top < nb.bottom && b.bottom > nb.top; }).map(e => e.className || e.id);
+      return { note: true, flow: pos === "static" || pos === "relative", underBar: nb.top >= bar.bottom - 1 && n.previousElementSibling === document.querySelector(".topbar"), inside: nb.left >= 0 && nb.right <= innerWidth, hit, sw: document.documentElement.scrollWidth <= innerWidth, actionbar: document.querySelectorAll(".actionbar").length }; })()`);
+    if (!(r.note && r.flow && r.underBar && r.inside && r.hit.length === 0 && r.sw)) bad.push([f, width, dark, r]);
+    if (f !== "study-sheet.html") await B.shot(`note-${f.replace(".html", "")}-${width}-${dark ? "dark" : "light"}`);
+    await B.click(".syncnote .btn.quiet"); await sleep(150);
+    const sig2 = await B.ev(SIG);
+    if (sig0 !== sig1 || sig0 !== sig2 || await B.ev(`document.querySelectorAll(".syncnote").length`) !== 0) bad.push([f, width, dark, "the step or focus changed when the note appeared or went", sig0.slice(0, 60), sig1.slice(0, 60), sig2.slice(0, 60)]);
     if (f === "mundtlig.html" && r.actionbar === 0) bad.push([f, width, "no action bar to test against"]);
-    if (f === "mundtlig.html") await B.shot(`note-mundtlig-${width}-${dark ? "dark" : "light"}`);
   }
-  check("18 the new-progress note sits under the top bar and does not overlap the action bar, timer or controls (4 pages, 375/1280, light/dark)", bad.length === 0, bad.slice(0, 3));
+  check("18 the new-progress note sits in normal flow under the top bar and does not overlap the action bar, timer or controls (4 pages, 375/1280, light/dark)", bad.length === 0, bad.slice(0, 3));
   await B.view(1280, false);
 }
 
