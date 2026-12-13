@@ -169,6 +169,7 @@ textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0
 .hello h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); letter-spacing: -.025em; }
 .hello h1 .en { font: 500 .95rem var(--body); letter-spacing: 0; margin-top: 4px; }
 .hello { display: grid; gap: 4px; margin-bottom: 18px; }
+.hello .preslink { margin-top: 8px; }
 .next { display: grid; gap: 0; overflow: hidden; border-radius: 28px; background: var(--sheet); border: 1px solid var(--rule); box-shadow: var(--shadow-lg); }
 @media (min-width: 760px) { .next { grid-template-columns: 300px 1fr; } }
 .next .thumb { background: #fff; border-bottom: 1px solid var(--rule); display: grid; place-items: center; max-height: 220px; overflow: hidden; }
@@ -934,6 +935,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
   // ── v3 page strings: Danish + English. Sentences use tb(key) (both lines); buttons and aria use t(key) (one language). ──
   Object.assign(I18N, {
     "o3.h1": ["Mundtlig · delprøve 2", "Oral exam · part 2"],
+    "o3.pres": ["Delprøve 1: præsentation", "Part 1: presentation"],
     "o3.lead": ["117 rigtige eksamensspørgsmål fra 2018–2024. Ét spørgsmål ad gangen: se billedet, sig dit svar, se modelsvaret.",
                 "117 real exam questions from 2018–2024. One question at a time: look at the picture, say your answer, see the model answer."],
     "o3.next": ["Dit næste spørgsmål", "Your next question"],
@@ -1466,7 +1468,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
     const c = progressCounts(), total = D.questions.length;
     const pct = n => (100 * n / total).toFixed(2) + "%";
     app.replaceChildren(
-      el("div", { class: "hello" }, tb("o3.h1", [], [], "h1"), tb("o3.lead", [], [], "p", "lead")),
+      el("div", { class: "hello" }, tb("o3.h1", [], [], "h1"), tb("o3.lead", [], [], "p", "lead"),
+        el("a", { class: "samlink preslink", href: "praesentation.html" }, tb("o3.pres"), icon("right"))),
       el("section", { class: "next", "aria-label": t("o3.next") },
         D.topics[key].pic === false ? null : el("div", { class: "thumb" }, el("img", { src: `oral/pics/${key}.jpg`, alt: "" })),
         el("div", { class: "body" },
