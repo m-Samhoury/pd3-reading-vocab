@@ -70,6 +70,20 @@ Pictures are copied to `oral/vocab/` (skipped with `--no-pics`). Fixtures for bu
 questions and follow-ups use the browser's Danish voice (no button without a Danish voice) and answers have no button.
 Fixture: `--audio-map src/fixtures/oral-audio.sample.json` (placeholder tones in `src/fixtures/audio/`).
 
+**Lyt først** (Lær step 1 and the follow-up in step 3, and every step of Fri samtale; on by default): the exam gives the question by
+voice only, so the page plays it first with its text hidden. *Afspil spørgsmålet* plays the recording (or, with none, the browser's
+Danish voice); the button then reads *Hør igen*, replays from the start and the line next to it counts the plays. After the first
+play *Hvad blev der spurgt om?* offers three questions of the same topic (for a follow-up: the topic's follow-ups); a pick says
+*Rigtigt* or *Ikke helt*, lists the key words that tell the question apart (the Billeder words of the question that the other two
+choices do not have, else up to four words that only this question has) and only then shows the question text with those words
+marked, the question type, the order of the answer and *Vis modelsvar*. In Fri samtale the step button and Space/Enter wait for the
+pick, and *Læs spørgsmål højt* counts as the first play. The switch *Lyt først* sits in Lær step 1 and on the Fri samtale start screen;
+it is one setting, `pd3-oral:lytforst:v1` (`"0"` = off = the page as before; no key = on). With no recording and no Danish voice on
+the device the text is shown at once with the note *Ingen lyd på denne enhed – læs spørgsmålet i stedet.* Picks are not saved. The test
+(`test-oral.mjs`, block "lyt først") runs on the fixture build: render, then `build_oral.py --audio-map src/fixtures/oral-audio.sample.json
+--vocab src/fixtures/oral-vocab.sample.json --vocab-images src/fixtures/oral-vocab-images.sample.json --qwords src/fixtures/oral-question-words.sample.json`
+in a copy of the site (never commit that build), then `node src/scripts/test-oral.mjs <copy>/mundtlig.html <scratch> <port>`.
+
 **Billeder** (the fourth tab, `#bil`, with `#bil/<topic key>` per topic): the December 2024 board, the same content as the
 picture PDF. *Efter dag* (the default) lists the 10 exam days with their 3 topics, and an *Ekstra* card for the 2 extra
 topics; *Efter emne* lists every topic once, grouped by family, with the days it was drawn. The choice is kept in the
