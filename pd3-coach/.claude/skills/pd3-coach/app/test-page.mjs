@@ -2,7 +2,8 @@
 //   node .claude/skills/pd3-coach/app/test-page.mjs "file:///…/assisted-learning.html" <scratch-dir> [port]
 // Prints one "ok"/"FAIL" line per check and "errors: [...]" with any uncaught page exception.
 // Covers Find ord, Forklar mere + translate, lesson cards (tips, pairs, "Med:"), all exercise types,
-// the confusables drill, Øvelse, random sessions, sentence lengths and the translate-after-answer row, the Læsning 2B labels.
+// the confusables drill, Øvelse, random sessions, sentence lengths and the translate-after-answer row, the Læsning 2B labels,
+// the five-link top bar, Find ord under Mere, the dropped drills' URLs.
 // Exit code 0 only if no check printed FAIL and the page threw no uncaught exception. Chrome runs muted.
 // Run it after every change to the page: a past edit silently deleted Find ord / Forklar mere.
 import { spawn } from "node:child_process";
@@ -29,12 +30,27 @@ ok("translate button", await ev(`(async()=>{ const b=$("#explain button.tr"); b.
 await ev(`$("#exClose").click(); location.hash=""`); await sleep(300);
 ok("find bar from #find", await ev(`[$("#findbar").classList.contains("open"), location.hash, !!$("#go")]`));
 ok("find bar close/open", await ev(`(async()=>{ $("#fqClose").click(); await new Promise(r=>setTimeout(r,500)); const shut=[$("#findbar").classList.contains("open"), $("#findbar").inert, $("#fq").value];
-  S={queue:[{kind:"teach",id:"fordi"}],i:0,results:[],graded:new Set(),title:"t"}; step(); const before=$("#app").innerHTML; $("#navFind").click(); const i=$("#fq"); i.value="fordi"; i.oninput();
-  const open=[$("#findbar").classList.contains("open"), $("#navFind").getAttribute("aria-expanded"), document.querySelectorAll("#hits .hit").length, $("#app").innerHTML===before];
+  S={queue:[{kind:"teach",id:"fordi"}],i:0,results:[],graded:new Set(),title:"t"}; step(); const before=$("#app").innerHTML; findOpen(); const i=$("#fq"); i.value="fordi"; i.oninput();
+  const open=[$("#findbar").classList.contains("open"), !$("#findbar").inert, document.querySelectorAll("#hits .hit").length, $("#app").innerHTML===before];
   i.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})); await new Promise(r=>setTimeout(r,500)); const r=[shut, open, $("#findbar").classList.contains("open"), !!S]; home(); return r; })()`));
-await ev(`$("#navFind").click(); $("#fq").value="medføre"; $("#fq").oninput()`); await sleep(700); writeFileSync(`${out}/findbar.png`, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64"));
+await ev(`$("#findLink").click(); $("#fq").value="medføre"; $("#fq").oninput()`); await sleep(700); writeFileSync(`${out}/findbar.png`, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64"));
 await ev(`$("#fqClose").click()`); await sleep(600);
 ok("home", await ev(`[$("#go").textContent, $("#conf").textContent, document.querySelectorAll(".pchip").length]`));
+// PD3-4 T-P1: the top bar has five links, I dag · Mundtlig · Skriv · Læs · Ord (hrefs, marking, language switch in place)
+const S0 = "https://m-samhoury.github.io/pd3-reading-vocab/";
+const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
+  return { t: as.map(a => a.textContent.trim()).join("|"), h: as.map(a => (a.getAttribute("href") || "").split(${JSON.stringify(S0)}).join("")).join("|"), cur: as.map(a => a.getAttribute("aria-current") || "").join("|"),
+    oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
+    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28,
+    page: document.documentElement.scrollWidth <= window.innerWidth,
+    nofind: !document.querySelector("#navFind") && !document.querySelector('.nav a[href*="#find"]') }; })()`;
+{ await ev(`home()`);
+  const da = await ev(NAV5); await ev(`$(".langbtn").click()`); await sleep(150);
+  const en = await ev(NAV5), findEn = await ev(`$("#findLink")?.textContent`); await ev(`$(".langbtn").click()`); await sleep(150);
+  const da2 = await ev(NAV5), findDa = await ev(`$("#findLink")?.textContent`);
+  chk("top bar: five links I dag · Mundtlig · Skriv · Læs · Ord", da.t === "I dag|Mundtlig|Skriv|Læs|Ord" && da.h === "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|assisted-learning.html" && da.cur === "||||page" && da.nofind, da);
+  chk("top bar: in English Today · Oral · Write · Read · Words, Find ord link follows", en.t === "Today|Oral|Write|Read|Words" && String(findEn).startsWith("Find a word"), [en, findEn]);
+  chk("top bar: back in Danish", da2.t === "I dag|Mundtlig|Skriv|Læs|Ord" && String(findDa).startsWith("Find ord"), [da2, findDa]); }
 const teach = id => `(()=>{ S={queue:[{kind:"teach",id:${JSON.stringify(id)}}],i:0,results:[],graded:new Set(),title:"t"}; step(); return [$(".q .prepline")?.innerText||null, $(".q .tipbox")?.innerText.replace(/\\n+/g," | ").slice(0,170)||null, document.querySelectorAll(".q .warnbox").length]; })()`;
 for (const id of ["at_skyldes", "imidlertid", "at_resultere_i", "et_ansvar", "da", "fordi"]) ok("teach " + id, await ev(teach(id)));
 await ev(teach("imidlertid")); writeFileSync(`${out}/tip.png`, Buffer.from((await send("Page.captureScreenshot")).result.data, "base64"));
@@ -229,6 +245,10 @@ await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, devi
 await ev(`$("#l2bGo").scrollIntoView({ block: "center" })`); await sleep(200); await shot("l2b-home-banner-375.png");
 { const r = await ev(`(()=>{ localStorage.clear(); lbStart(1); const c=document.querySelector(".lbcount"); return [document.documentElement.scrollWidth <= document.documentElement.clientWidth, Math.round(c.getBoundingClientRect().right), document.documentElement.clientWidth, Math.round(c.querySelector(".mkpill").getBoundingClientRect().right)]; })()`);
   chk("l2b round counter 375px", Array.isArray(r) && r[0] === true && r[1] <= r[2], r); }
+// PD3-4 T-P2: the five links sit in one row on a phone, in Danish and in English, with no sideways scroll
+{ await ev(`localStorage.clear(); home()`); const da = await ev(NAV5); await ev(`$(".langbtn").click()`); await sleep(150); const en = await ev(NAV5); await ev(`$(".langbtn").click()`); await sleep(150);
+  chk("top bar 375px: five links fit in one row, no sideways scroll (Danish)", da.fits === true && da.oneRow === true && da.page === true, da);
+  chk("top bar 375px: five links fit in one row, no sideways scroll (English)", en.fits === true && en.oneRow === true && en.page === true && en.t === "Today|Oral|Write|Read|Words", en); }
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
 await ev(`home()`);
 
@@ -268,7 +288,7 @@ for (const [name, setup, probe] of [
   ["flash wrong pile", `startFlash(["årsag"]); fcEnter(0); const id = fcIds(0)[0]; FC.phase = "first"; FC.queue = []; FC.first = { [id]: false }; fcAdvance()`, `[FC.screen, FC.pile.length]`],
   ["flash batch done", `FC.screen = "batchDone"; FC.st.score[0] = { ok: 1, n: 2, wrong: [] }; fcRender()`, `[FC.screen, $("#fcdone .score")?.textContent]`],
   ["flash all done", `FC.screen = "allDone"; fcRender()`, `[FC.screen, !!$("#fcalldone")]`],
-  ["find", `home(); $("#navFind").click(); $("#fq").value="fordi"; $("#fq").oninput()`, `[$("#findbar").classList.contains("open"), $("#fq").value, document.querySelectorAll("#hits .hit").length]`],
+  ["find", `home(); $("#findLink").click(); $("#fq").value="fordi"; $("#fq").oninput()`, `[$("#findbar").classList.contains("open"), $("#fq").value, document.querySelectorAll("#hits .hit").length]`],
   ["explain", `explain(DB.cards.imidlertid)`, `[$("#explain").open]`],
   ["tankegang", `home(); tankegang()`, `[document.querySelectorAll(".lgchip").length, !!$("#lgboard")]`],
   ["logic drill", `startLogic(); $(".lgcat").click()`, `[GS.i, document.querySelectorAll(".lgopt").length]`],
@@ -361,6 +381,56 @@ await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-sch
 await shot("match-375-dark.png");
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+await ev(`home()`);
+// PD3-4 T-P3: Find ord is the first link under "Mere": opens the bar with the cursor in the field, Esc brings focus back to the link
+{ const a = await ev(`(()=>{ localStorage.clear(); home(); const l = document.querySelector(".tvlinks a"); return [l?.id, l?.getAttribute("href"), l?.textContent.startsWith("Find ord"), l?.getAttribute("aria-expanded")]; })()`);
+  chk("Find ord is the first link under Mere", a[0] === "findLink" && a[1] === "#find" && a[2] === true && a[3] === "false", a);
+  const b = await ev(`(async()=>{ $("#findLink").focus(); $("#findLink").click(); await new Promise(r=>setTimeout(r,50)); const r={ open: $("#findbar").classList.contains("open"), inert: $("#findbar").inert, exp: $("#findLink").getAttribute("aria-expanded"), focus: document.activeElement.id };
+    $("#fq").value="fordi"; $("#fq").oninput(); await new Promise(r=>setTimeout(r,300)); r.hits = document.querySelectorAll("#hits .hit").length; return r; })()`);
+  chk("Find ord link opens the find bar with the cursor in the search field", b.open === true && b.inert === false && b.exp === "true" && b.focus === "fq" && b.hits > 0, b);
+  const c = await ev(`(async()=>{ $("#fq").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})); await new Promise(r=>setTimeout(r,500)); return { open: $("#findbar").classList.contains("open"), focus: document.activeElement.id, exp: $("#findLink").getAttribute("aria-expanded") }; })()`);
+  chk("Esc closes the find bar and puts focus back on Find ord", c.open === false && c.focus === "findLink" && c.exp === "false", c);
+  await ev(`document.activeElement.blur(); location.hash = "#find=fordi"`); await sleep(300);
+  const d = await ev(`[$("#findbar").classList.contains("open"), $("#fq").value, location.hash]`);
+  chk("#find=fordi still opens the find bar with the word", d[0] === true && d[1] === "fordi" && d[2] === "", d);
+  const e0 = await ev(`[document.activeElement.id, $("#fq").value]`);
+  const e = await ev(`(async()=>{ findClose(); await new Promise(r=>setTimeout(r,500)); return [$("#findbar").classList.contains("open"), document.activeElement.id]; })()`);
+  chk("closing a bar opened by URL (no opener focused) puts focus on Find ord", e0[0] === "fq" && e[0] === false && e[1] === "findLink", [e0, e]);
+  // the ✕ button closes it the same way, and the link is scrolled into view (it sits at the bottom of the home screen)
+  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 600, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+  const f = await ev(`(async()=>{ window.scrollTo(0, 0); await new Promise(r=>setTimeout(r,50)); $("#findLink").focus(); $("#findLink").click(); await new Promise(r=>setTimeout(r,100)); window.scrollTo(0, 0); await new Promise(r=>setTimeout(r,300)); $("#fqClose").click(); await new Promise(r=>setTimeout(r,600));
+    const b = $("#findLink").getBoundingClientRect(); return { open: $("#findbar").classList.contains("open"), focus: document.activeElement.id, exp: $("#findLink").getAttribute("aria-expanded"), inView: b.top >= 0 && b.bottom <= innerHeight + 1, top: Math.round(b.top), h: innerHeight }; })()`);
+  chk("✕ closes the find bar, focus back on Find ord, link scrolled into view", f.open === false && f.focus === "findLink" && f.exp === "false" && f.inView === true, f);
+  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+  // Space opens it too (role="button"), with a real key event
+  await ev(`$("#findLink").focus()`); await send("Input.dispatchKeyEvent", { type: "keyDown", key: " ", code: "Space", windowsVirtualKeyCode: 32, text: " " }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: " ", code: "Space", windowsVirtualKeyCode: 32 }); await sleep(200);
+  const g = await ev(`[$("#findbar").classList.contains("open"), $("#findLink").getAttribute("aria-expanded"), document.activeElement.id]`);
+  chk("Space on Find ord opens the find bar", g[0] === true && g[1] === "true" && g[2] === "fq", g);
+  await ev(`findClose()`); await sleep(500); }
+// the label does not wrap onto two lines on a phone, in Danish and in English
+{ await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }); await sleep(300);
+  const LINES = `(()=>{ localStorage.clear(); home(); const out=[]; for (const a of document.querySelectorAll(".tvlinks a")) { const r=document.createRange(); r.selectNodeContents(a.firstChild); out.push(r.getClientRects().length); } return out; })()`;
+  const da = await ev(LINES); await ev(`$(".langbtn").click()`); await sleep(150); const en = await ev(LINES); await ev(`$(".langbtn").click()`); await sleep(150);
+  chk("Mere row 375px: link labels (Find ord first) stay on one line, Danish and English", Array.isArray(da) && da.length >= 3 && da.every(n => n === 1) && Array.isArray(en) && en.every(n => n === 1), [da, en]);
+  await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false }); await sleep(200); }
+// PD3-4 T-P4: the drills dropped from the top bar still open by URL and stay on the home screen
+{ await ev(`home(); location.hash = "#match"`); await sleep(300);
+  const m = await ev(`[typeof MT !== "undefined" && !!MT, document.querySelectorAll(".mtt").length]`);
+  chk("#match opens Match ord", m[0] === true && m[1] > 0, m);
+  await ev(`home(); location.hash = "#tankegang"`); await sleep(300);
+  const t = await ev(`[!!$("#lgboard"), $("#lgGo")?.textContent.trim()]`);
+  chk("#tankegang opens Tankegang with its Hvilken slags? button", t[0] === true && String(t[1]).includes("Hvilken slags?"), t);
+  const h = await ev(`(()=>{ home(); return [!!$("#logic"), !!$("#match")]; })()`);
+  chk("home still has the Hvilken slags? row and the Match ord button", h[0] === true && h[1] === true, h); }
+await ev(`home()`);
+// PD3-4 T-P5: the Grammatik view remembers itself across a reload and Find ord is still there
+{ await ev(`localStorage.clear(); setHomeView("grammar")`); await send("Page.reload"); await sleep(4000);
+  const a = await ev(`[homeView, document.querySelector('.tvseg [data-hv="grammar"]')?.getAttribute("aria-pressed"), !!document.querySelector(".tvlinks.tvfind #findLink"), !$("#go"), (() => { const l = $("#findLink"); if (!l) return null; const b = l.getBoundingClientRect(); return [Math.round(b.top), b.height > 0 && b.width > 0, b.bottom <= innerHeight]; })(), $("#findLink")?.textContent.startsWith("Find ord")]`);
+  chk("Grammatik view after reload: Find ord is visible", Array.isArray(a) && a[0] === "grammar" && a[1] === "true" && a[2] === true && a[3] === true && Array.isArray(a[4]) && a[4][1] === true && a[4][2] === true && a[5] === true, a);
+  const b = await ev(`(async()=>{ $("#findLink").click(); await new Promise(r=>setTimeout(r,100)); const r={ open: $("#findbar").classList.contains("open"), exp: $("#findLink").getAttribute("aria-expanded"), focus: document.activeElement.id }; $("#fq").value="fordi"; $("#fq").oninput(); await new Promise(r=>setTimeout(r,300)); r.hits=document.querySelectorAll("#hits .hit").length;
+    $("#fq").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})); await new Promise(r=>setTimeout(r,500)); r.back=document.activeElement.id; return r; })()`);
+  chk("Grammatik view: Find ord opens the find bar, finds a word, Esc returns focus", b.open === true && b.exp === "true" && b.focus === "fq" && b.hits > 0 && b.back === "findLink", b);
+  await ev(`setHomeView("words"); localStorage.clear(); home()`); }
 await ev(`home()`);
 console.log("errors:", errs);
 await send("Browser.close").catch(() => {}); chrome.kill(); process.exit(failed || errs.length ? 1 : 0);
