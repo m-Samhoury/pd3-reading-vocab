@@ -641,6 +641,47 @@ await I.close();
   await L.close();
 }
 
+// ── 18 (round 1) failed sync: retry, no QR on a failed create, the dot only after success; the note never covers the page ──
+{
+  const Z = await new Device("Z").init();
+  await Z.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
+  mockOpts.down = "refuse";
+  await Z.click(".syncbtn"); await Z.click("#syncPanel-del .btn.solid");
+  await Z.waitFor(`document.querySelector(".syncpop .syncmsg")`, 8000); await sleep(300);
+  const st = await Z.ev(`({ code: document.querySelectorAll(".synccode, .syncqr").length, msg: document.querySelector(".syncpop .syncmsg .da").textContent,
+    retry: [...document.querySelectorAll("#syncPanel-del .btn")].some(b => !b.hidden && b.textContent.startsWith("Prøv igen")), on: document.querySelector(".syncbtn").classList.contains("on"), label: document.querySelector(".syncbtn").getAttribute("aria-label") })`);
+  check("18 Opret kode while the server is down: no code or QR, the error status and Prøv igen, no dot", st.code === 0 && st.msg === "Ingen forbindelse. Prøv igen." && st.retry && !st.on && !st.label.includes("synkroniseret"), st);
+  mockOpts.down = null;
+  await Z.ev(`[...document.querySelectorAll("#syncPanel-del .btn")].find(b => !b.hidden && b.textContent.startsWith("Prøv igen")).click()`);
+  check("18 Prøv igen after the server is back: the code and QR appear, status Synkroniseret, dot on", await Z.waitFor(`document.querySelector(".synccode") && document.querySelector(".syncqr svg path")`, 8000)
+    && (await Z.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret") && await Z.ev(`document.querySelector(".syncbtn").classList.contains("on")`) === true);
+  mockOpts.down = 503; await Z.sync();
+  const failed = await Z.ev(`({ on: document.querySelector(".syncbtn").classList.contains("on"), label: document.querySelector(".syncbtn").getAttribute("aria-label"), msg: document.querySelector(".syncpop .syncmsg .da").textContent,
+    retry: [...document.querySelectorAll("#syncPanel-del .btn")].some(b => !b.hidden && b.textContent.startsWith("Prøv igen")) })`);
+  check("18 after a failed sync the dot goes off, the title drops (synkroniseret) and Prøv igen shows", !failed.on && !failed.label.includes("synkroniseret") && failed.msg === "Ingen forbindelse. Prøv igen." && failed.retry, failed);
+  mockOpts.down = null; await Z.sync();
+  check("18 the status clears by itself when a later sync succeeds", (await Z.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret") && await Z.ev(`document.querySelector(".syncbtn").classList.contains("on")`) === true);
+  await Z.close();
+  // the note never sits on the page's own controls
+  const bad = [];
+  const KEYFOR = { "index.html": "pd3.idag.v1", "mundtlig.html": "pd3.oral.v1", "praesentation.html": "pd3.pres.v1", "flashcards.html": "pd3.flash.v1" };
+  for (const width of [375, 1280]) for (const dark of [false, true]) for (const f of Object.keys(KEYFOR)) {
+    await B.view(width, dark);
+    await B.goto(f);
+    await B.ev(`document.documentElement.dataset.theme = ${JSON.stringify(dark ? "dark" : "light")}; 1`);
+    if (f === "mundtlig.html") { await B.ev(`(() => { const a = document.querySelector('a[href^="#q/"]'); if (a) location.hash = a.getAttribute("href"); })()`); await sleep(400); }
+    await B.ev(`window.dispatchEvent(new StorageEvent("storage", { key: ${JSON.stringify(KEYFOR[f])}, newValue: "{}" })); 1`); await sleep(200);
+    const r = await B.ev(`(() => { const n = document.querySelector(".syncnote"); if (!n) return { note: false }; const nb = n.getBoundingClientRect(), bar = document.querySelector(".topbar").getBoundingClientRect();
+      const hit = [...document.querySelectorAll(".actionbar, .actionbar *, #prTimer, .flcontrols, .tools")].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.height && b.left < nb.right && b.right > nb.left && b.top < nb.bottom && b.bottom > nb.top; }).map(e => e.className || e.id);
+      return { note: true, underBar: nb.top >= bar.bottom - 1, inside: nb.left >= 0 && nb.right <= innerWidth, hit, sw: document.documentElement.scrollWidth <= innerWidth, actionbar: document.querySelectorAll(".actionbar").length }; })()`);
+    if (!(r.note && r.underBar && r.inside && r.hit.length === 0 && r.sw)) bad.push([f, width, dark, r]);
+    if (f === "mundtlig.html" && r.actionbar === 0) bad.push([f, width, "no action bar to test against"]);
+    if (f === "mundtlig.html") await B.shot(`note-mundtlig-${width}-${dark ? "dark" : "light"}`);
+  }
+  check("18 the new-progress note sits under the top bar and does not overlap the action bar, timer or controls (4 pages, 375/1280, light/dark)", bad.length === 0, bad.slice(0, 3));
+  await B.view(1280, false);
+}
+
 // ── 17 screenshots ───────────────────────────────────────────────────────────────────────────
 {
   const bad = [];

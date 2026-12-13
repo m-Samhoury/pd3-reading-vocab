@@ -101,8 +101,10 @@
   }
 
   // ── button ────────────────────────────────────────────────────────────────────────────
+  // "synced" = the last attempt succeeded and this code has been synced at least once (a code alone is not enough)
+  const syncedOk = () => PD3Sync.connected() && PD3Sync.lastSync() > 0 && !PD3Sync.failed();
   function updateButton() {
-    const on = PD3Sync.connected(), label = t(on ? "sync.btn.on" : "sync.btn");
+    const on = syncedOk(), label = t(on ? "sync.btn.on" : "sync.btn");
     btn.title = label; btn.setAttribute("aria-label", label);
     btn.classList.toggle("on", on);
   }
@@ -111,7 +113,11 @@
     if (PD3Sync.failed()) return bi("Ingen forbindelse. Prøv igen.", "No connection. Try again.");
     return last ? bi("Synkroniseret · sidst " + clock(last), "Synced · last " + clock(last)) : bi("Ikke synkroniseret endnu", "Not synced yet");
   }
-  function refreshStatus() { if (delStatus && delStatus.isConnected) delStatus.replaceChildren(statusNode()); }
+  let retryBtn = null, shownSynced = false;
+  function refreshStatus() {
+    if (delStatus && delStatus.isConnected) delStatus.replaceChildren(statusNode());
+    if (retryBtn && retryBtn.isConnected) retryBtn.hidden = !(PD3Sync.failed() || !PD3Sync.lastSync());
+  }
 
   // ── Del ──────────────────────────────────────────────────────────────────────────────
   function createView() {
@@ -124,9 +130,16 @@
   }
   function connectedView() {
     const code = PD3Sync.code();
+    shownSynced = PD3Sync.lastSync() > 0;
+    delStatus = el("p", { class: "syncmsg", role: "status" }, statusNode());
+    retryBtn = el("button", { type: "button", class: "btn", hidden: !(PD3Sync.failed() || !shownSynced) }, bi("Prøv igen", "Try again"));
+    retryBtn.addEventListener("click", () => { retryBtn.disabled = true; PD3Sync.syncNow().then(() => { retryBtn.disabled = false; updateButton(); refreshStatus(); }); });
+    if (!shownSynced) {   // the code is shown only after the first sync for it succeeded
+      return el("div", { class: "syncview" }, bi("Koden er oprettet, men er ikke synkroniseret endnu.", "The code is created, but not synced yet.", "p"), delStatus, el("div", { class: "syncrow" }, retryBtn),
+        el("div", { class: "syncfoot" }, disconnectButton()));
+    }
     const card = el("div", { class: "syncqr" });
     loadQr().then(() => card.append(qrSvg(syncLink(code))), () => {});
-    delStatus = el("p", { class: "syncmsg", role: "status" }, statusNode());
     const copy = el("button", { type: "button", class: "btn" }, bi("Kopiér kode", "Copy code"));
     copy.addEventListener("click", () => {
       if (!navigator.clipboard) return;
@@ -135,7 +148,11 @@
         clearTimeout(copyTimer); copyTimer = setTimeout(refreshStatus, 2500);
       }, () => {});
     });
-    const foot = el("div", { class: "syncfoot" });
+    return el("div", { class: "syncview" },
+      bi("Scan QR-koden med kameraet på din anden enhed.", "Scan the QR code with the camera on your other device.", "p"),
+      card, el("code", { class: "synccode" }, code), delStatus, el("div", { class: "syncrow" }, copy, retryBtn), el("div", { class: "syncfoot" }, disconnectButton()));
+  }
+  function disconnectButton() {
     const dis = el("button", { type: "button", class: "btn quiet" }, bi("Afbryd", "Disconnect"));
     dis.addEventListener("click", () => {
       const yes = el("button", { type: "button", class: "btn solid" }, bi("Afbryd", "Disconnect"));
@@ -149,10 +166,7 @@
       box.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); back(); } });
       dis.replaceWith(box); no.focus();
     });
-    foot.append(dis);
-    return el("div", { class: "syncview" },
-      bi("Scan QR-koden med kameraet på din anden enhed.", "Scan the QR code with the camera on your other device.", "p"),
-      card, el("code", { class: "synccode" }, code), delStatus, el("div", { class: "syncrow" }, copy), foot);
+    return dis;
   }
   function renderDel() { delPanel.replaceChildren(PD3Sync.connected() ? connectedView() : createView()); }
 
@@ -263,7 +277,15 @@
     later.addEventListener("click", () => PD3Sync.dismissPending());
     noteEl = el("div", { class: "syncnote sheet", role: "status" }, bi("Nyt fremskridt fra din anden enhed.", "New progress from your other device.", "p"), el("div", { class: "syncrow" }, go, later));
     document.body.append(noteEl);
+    placeNote();
   }
+  // at the top, just under the top bar, so it never sits on the page's own bottom controls (Mundtlig's next-step button)
+  function placeNote() {
+    if (!noteEl) return;
+    const bar = document.querySelector(".topbar"), b = bar ? bar.getBoundingClientRect().bottom : 0;
+    noteEl.style.top = Math.max(8, b + 8) + "px";
+  }
+  addEventListener("scroll", placeNote, { passive: true }); addEventListener("resize", placeNote);
 
   // ── mount ────────────────────────────────────────────────────────────────────────────
   build();
@@ -273,7 +295,10 @@
   updateButton();
   btn.addEventListener("click", () => { if (pop.hidden) open(tab, null); else close(true); });
   addEventListener("pagehide", stopScan);
-  PD3Sync.onState(() => { updateButton(); refreshStatus(); showNote(); });
+  PD3Sync.onState(() => {
+    updateButton(); refreshStatus(); showNote();
+    if (!pop.hidden && tab === "del" && PD3Sync.connected() && shownSynced !== (PD3Sync.lastSync() > 0)) renderDel();
+  });
   const link = PD3Sync.pendingLink();
   if (link) open("scan", link);
 })();
