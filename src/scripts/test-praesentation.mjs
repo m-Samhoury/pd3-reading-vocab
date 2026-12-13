@@ -145,29 +145,61 @@ const setField = async v => { await ev(`(() => { const t = document.querySelecto
 const errsFrom = n => consoleErrors.slice(n);
 const today = () => ev(`(() => { const d = new Date(), p = x => String(x).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); })()`);
 const ready = (file) => file === pageFile ? `document.querySelector("[data-view]")` : `document.querySelector(".nav")`;
-const reload = async () => {
-  await ev(`window.__marker = 1; 1`);
-  await send("Page.reload");
-  await waitFor(`window.__marker === undefined`, 6000);
-  await waitFor(`document.querySelector("[data-view]")`, 6000);
-  await sleep(200);
+const rawStore = () => ev(`(() => { try { return localStorage.getItem(${J(KEY)}); } catch (e) { return "ERR"; } })()`);
+/** the stored state that a reload must give back: text, draft, pieces, sec, days, and the round if there was one (the page starts a
+    round by itself when it opens #oev, so a stored round of null may legitimately become a round) */
+const sameState = (a, b) => {
+  if (a === b) return true;
+  try {
+    const x = JSON.parse(a), y = JSON.parse(b), pick = o => ({ text: o.text, draft: o.draft, chunks: o.chunks, sec: o.sec, days: o.days, round: x.round === null ? undefined : o.round });
+    return JSON.stringify(pick(x)) === JSON.stringify(pick(y));
+  } catch (e) { return false; }
 };
-let seedN = 0, scriptId = null;
+/** Reload and wait until the new document sees what the old one stored. On a busy machine Chrome can hand the new document an older
+    copy of localStorage than the one the old document wrote (seen with a load average of 20+: the values come back as they were
+    several steps earlier), and the checks after the reload would then fail for a reason that is not the page's. The page's own
+    writes are checked before the reload (store()); this checks what it does with what is stored. So: take the stored value before
+    (or the value the caller expects, as a function of the raw string); after the reload wait up to 3 s for it; if it is not there,
+    put the snapshot back from the new document and reload again (3 attempts, 15 s timeouts). Anything that still fails is reported as
+    a harness failure, not as a page failure. */
+const reload = async (expect) => {
+  const snap = expect ? null : await rawStore();
+  const want = expect || (raw => sameState(snap, raw));
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await ev(`window.__marker = 1; 1`);
+    await send("Page.reload");
+    const gone = await waitFor(`window.__marker === undefined`, 15000), up = await waitFor(`document.querySelector("[data-view]")`, 15000);
+    if (gone && up) {
+      for (const end = Date.now() + 3000; Date.now() < end;) {
+        if (want(await rawStore())) { if (attempt > 1) console.log(`#    (reload needed ${attempt} attempts: the machine is busy)`); await sleep(200); return true; }
+        await sleep(100);
+      }
+      console.log(`#    reload attempt ${attempt}: the new document saw an older state than the old one stored`);
+      if (!expect) await ev(`(() => { try { ${snap === null ? `localStorage.removeItem(${J(KEY)})` : `localStorage.setItem(${J(KEY)}, ${J(snap)})`}; } catch (e) {} })()`);
+      await sleep(500);
+    }
+  }
+  check("harness: the page did not reload with its stored state", false, await rawStore());
+  return false;
+};
+let scriptId = null;
 /** open a page with localStorage replaced by `seed` (key → value; strings are stored as they are, anything else as JSON), in a
-    viewport, a colour scheme, a language and at a hash. The seeding runs as a new-document script (once per load, not again on
-    reloads), so a page that writes on pagehide cannot overwrite it. */
+    viewport, a colour scheme, a language and at a hash. The seed is written by a new-document script that runs for this one load
+    only: once the page is up the script is replaced by one that installs only the speech and Date stub, so a reload (or the page's
+    own pagehide write) can never be overwritten by the seed again, however slow the machine is. */
 async function load(seed = {}, { width = 1280, dark = false, lang = "da", hash = "", file = pageFile } = {}) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 812 : 900, deviceScaleFactor: 1, mobile: width < 600 });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, ...seed })
     .map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
-  const n = ++seedN;
-  const source = `(() => { try { if (sessionStorage.getItem("__seed") !== "${n}") { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); sessionStorage.setItem("__seed", "${n}"); } } catch (e) {} })();` + STUB;
+  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + STUB;
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, file) + hash });
-  await waitFor(ready(file), 6000);
+  if (!await waitFor(ready(file), 15000)) check("harness: the page did not load " + file, false);
+  await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
+  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB })).result.identifier;
   await sleep(200);
 }
 const useExample = async () => { await click(".useex", 150); await waitFor(`document.querySelectorAll("#prChunks li.chunk").length > 0 || document.querySelector("[data-view=oev]") || document.querySelector("[data-view=tid]")`); };
@@ -241,6 +273,10 @@ const clock = () => txt("#prClock");
   check("P-3 numbered list and heading", await ev(`document.querySelector("#prChunks").tagName`) === "OL" && /12 stykker/.test(await txt("#prPieces .n")) && await exists("a#prToOev"), await txt("#prPieces .n"));
   check("P-3 each piece has its own mark span, hidden when empty", await ev(`[...document.querySelectorAll("#prChunks .cmark")].every(m => !(${V})(m))`) === true);
   check("P-3 the pieces are in a lang=da element", await ev(`[...document.querySelectorAll("#prChunks .ctext")].every(p => p.closest("[lang]").getAttribute("lang") === "da")`) === true);
+  // the cues (hidden step, missed list, outline) must tell the pieces apart: the example has two pieces that begin "For det"
+  await go("#tid");
+  const cuesTid = await txts("#prCues li");
+  check("P-3 the 12 cues on #tid are all different, the two 'For det' pieces get more words", cuesTid.length === 12 && new Set(cuesTid).size === 12 && cuesTid.filter(c => /^For det/.test(c)).length === 2 && cuesTid.every(c => /…( \(\d+\))?$/.test(c) && !/,\s…/.test(c)), cuesTid);
   check("P-3 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
@@ -258,6 +294,11 @@ const clock = () => txt("#prClock");
   check("P-4 the note is gone after saving and focus stays on the button", await vis("#prChanged") === false && await ev(`document.activeElement.id`) === "prSave", [await vis("#prChanged"), await ev(`document.activeElement.id`)]);
   let s = await store();
   check("P-4 stored text and chunks", s && s.text === F && s.chunks.length === 4 && s.round === null, s && [s.text === F, s.chunks.length]);
+  // the line "Gemt · n stykker" follows a split and a join
+  await click('.chunk[data-i="1"] .split', 100);
+  check("P-4 after a split the status line counts 5 pieces", await txt("#prStatus") === "Gemt · 5 stykker" && await count("#prChunks li.chunk") === 5, await txt("#prStatus"));
+  await click('.chunk[data-i="1"] .merge', 100);
+  check("P-4 after the join the status line counts 4 pieces again, the pieces are F's", await txt("#prStatus") === "Gemt · 4 stykker" && JSON.stringify(await pieces()) === JSON.stringify(FP), [await txt("#prStatus"), await pieces()]);
   await reload();
   check("P-4 after reload the field is F and 4 pieces are there", await ev(`document.querySelector("#prText").value`) === F && JSON.stringify(await pieces()) === JSON.stringify(FP) && await vis("#prChanged") === false);
   await setField(F + " Og mere.");
@@ -267,7 +308,7 @@ const clock = () => txt("#prClock");
   check("P-4 after 400 ms and a reload the draft is in the field and the note is visible", await ev(`document.querySelector("#prText").value`) === F + " Og mere." && await vis("#prChanged") === true);
   check("P-4 the saved pieces are unchanged by the draft", JSON.stringify(await pieces()) === JSON.stringify(FP) && (await store()).text === F);
   // a very quick reload must not lose the typing (flush on pagehide)
-  await setField(F + " Hurtigt."); await reload();
+  await setField(F + " Hurtigt."); await reload(raw => { try { return JSON.parse(raw).draft === F + " Hurtigt."; } catch (e) { return false; } });
   check("P-4 typing right before a reload is kept (flush on pagehide)", await ev(`document.querySelector("#prText").value`) === F + " Hurtigt.");
   // unchanged text does not touch marks
   await setField(F); await click("#prSave", 100);
@@ -362,12 +403,12 @@ const clock = () => txt("#prClock");
   await load(stored({ chunks: marks, round: { n: 1, order: [0, 1, 2, 3], pos: 4 } }), { hash: "#oev" });
   check("P-7 seeded done screen", await exists("#prDone") && await txt("#prDoneLine") === "2 af 4 kan du.");
   await click("#prNewRound", 100);
-  check("P-7 'Ny runde' → Runde 2 · stykke 1 af 4 on piece index 1, with the 'missed last time' badge", await head() === "Runde 2 · stykke 1 af 4" && await cardI() === "1" && await txt("#prMissedBadge") === "Ikke endnu sidst", [await head(), await cardI(), await txt("#prMissedBadge")]);
+  check("P-7 'Ny runde' → Runde 2 · stykke 1 af 4 on piece index 1, with the 'missed last time' badge", await head() === "Runde 2 · stykke 1 af 4" && await cardI() === "1" && await txt("#prMissedBadge") === "Ikke endnu sidste gang", [await head(), await cardI(), await txt("#prMissedBadge")]);
   check("P-7 the stored round is { n: 2, order: [1, 3, 0, 2], pos: 0 }", JSON.stringify((await store()).round) === JSON.stringify({ n: 2, order: [1, 3, 0, 2], pos: 0 }), (await store()).round);
   await doPiece("kan");
   await reload();
   check("P-7 after reload: Runde 2 · stykke 2 af 4 on piece index 3, at the read step", await head() === "Runde 2 · stykke 2 af 4" && await cardI() === "3" && await attr("#prCard", "data-step") === "read", [await head(), await cardI()]);
-  check("P-7 piece 4 is still marked missed last time", await txt("#prMissedBadge") === "Ikke endnu sidst");
+  check("P-7 piece 4 is still marked missed last time", await txt("#prMissedBadge") === "Ikke endnu sidste gang");
   await doPiece("kan"); await doPiece("kan"); await doPiece("kan");
   check("P-7 all kan → 4 af 4 kan du., no missed list, button 'Ny runde'", await txt("#prDoneLine") === "4 af 4 kan du." && !await exists("#prMissed") && await txt("#prNewRound") === "Ny runde", [await txt("#prDoneLine"), await txt("#prNewRound")]);
   await click("#prNewRound", 100);
@@ -383,8 +424,9 @@ const clock = () => txt("#prClock");
   check("P-8 four lengths 1:30 2:00 2:30 3:00", JSON.stringify(await txts("#prLen button")) === JSON.stringify(["1:30", "2:00", "2:30", "3:00"]), await txts("#prLen button"));
   check("P-8 the length buttons are outside the sticky timer", await ev(`!document.querySelector("#prTimer").contains(document.querySelector("#prLen"))`) === true);
   await click("#prGo"); await sleep(1300);
+  await waitFor(`document.querySelector("#prClock").textContent.trim() !== "2:00"`, 4000);
   const c1 = await clock();
-  check("P-8 after 1.3 s the clock reads 1:59 or 1:58", c1 === "1:59" || c1 === "1:58", c1);
+  check("P-8 after 1.3 s the clock reads 1:59 or 1:58 (a slow machine may show a second or two more)", /^1:5\d$/.test(c1), c1);
   check("P-8 running: length buttons disabled, button Pause", await ev(`[...document.querySelectorAll("#prLen button")].every(b => b.disabled)`) === true && await txt("#prGo") === "Pause" && await txt("#prState") === "Tiden løber …", [await txt("#prGo"), await txt("#prState")]);
   await ev(`window.__shift += 130000; 1`);
   await waitFor(`/^\\+0:1\\d$/.test(document.querySelector("#prClock").textContent.trim())`, 2500);
@@ -401,6 +443,8 @@ const clock = () => txt("#prClock");
   check("P-8 pausing after 30 s or more adds today to days", days.includes(await today()), days);
   await click("#prGo", 100); await sleep(300);
   check("P-8 Fortsæt → running again", await attr("#prTimer", "data-state") === "running");
+  await click('#tabs [data-go="#tid"]', 150);
+  check("P-8 a tap on the tab you are on leaves a running timer running", await attr("#prTimer", "data-state") === "running" && await exists("#prClock"), await attr("#prTimer", "data-state"));
   await click("#prReset", 100);
   check("P-8 Nulstil → 2:00, idle, button Start, lengths enabled", await clock() === "2:00" && await attr("#prTimer", "data-state") === "idle" && await txt("#prGo") === "Start" && await attr("#prClock", "data-over") !== "1" && await ev(`[...document.querySelectorAll("#prLen button")].every(b => !b.disabled)`) === true, [await clock(), await txt("#prGo")]);
   await click('#prLen [data-sec="180"]', 100);
@@ -451,6 +495,9 @@ const clock = () => txt("#prClock");
   const speakers = `[...document.querySelectorAll(".au.tts")].filter(${V})`;
   check("P-9 8 visible speaker buttons", await ev(`${speakers}.length`) === 8);
   check("P-9 the speaker has a label and the 'computer voice' mark", /Hør spørgsmålet/.test(await txt(".au.tts")) && /computerstemme/.test(await txt(".au.tts .au-mark")), await txt(".au.tts"));
+  check("P-9 the 8 speaker buttons have 8 different names for a screen reader", await ev(`new Set([...document.querySelectorAll(".au.tts")].map(b => b.textContent.trim())).size`) === 8);
+  check("P-9 the word-order note marks at, fordi, Fx and Derfor as words, in both languages", JSON.stringify(await ev(`[...document.querySelectorAll("#prFrame p.note .da em")].map(e => e.textContent)`)) === JSON.stringify(["at", "fordi", "fordi", "Fx", "Derfor", "Derfor"]) && JSON.stringify(await ev(`[...document.querySelectorAll("#prFrame p.note .en em")].map(e => e.textContent)`)) === JSON.stringify(["at", "fordi", "Fx", "Derfor"]));
+  check("P-9 the frame does not say Fx Fx: label, colon, then the starter in quotes", await ev(`document.querySelectorAll("#prFrame ol li")[2].textContent`) === "Fx: «Fx kender jeg en, der …»For example, I know someone who …", await ev(`document.querySelectorAll("#prFrame ol li")[2].textContent`));
   check("P-9 still nothing spoken after load", await ev(`window.__spoken.length`) === 0);
   await click('.qtype[data-type="opklarende"] .au.tts');
   let sp = await ev(`window.__spoken`);
@@ -522,6 +569,18 @@ const clock = () => txt("#prClock");
   await click(".langbtn", 400);
   check("P-10 switching back: Danish, still running", await txt("#prState") === "Tiden løber …" && await attr("#prTimer", "data-state") === "running");
   check("P-10 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── P-10b the AI tag's tooltip follows the language ────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await load({}, { hash: "#spm" });
+  const tip = () => ev(`[...document.querySelectorAll("#prFrame .ai, .qtype .starter .ai")].map(a => a.title)`);
+  const da = await tip();
+  await click(".langbtn", 300);
+  const en = await tip();
+  check("P-10 the AI tags' tooltips switch language with the button (also inside Danish text)", da.length >= 5 && da.every(x => /^Skrevet af AI/.test(x)) && en.length === da.length && en.every(x => /^Written by AI/.test(x)), [da[0], en[0]]);
+  check("P-10 no console errors (AI tooltips)", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
 // ── P-11 layout, errors, requests, broken data ─────────────────────────────────────────────

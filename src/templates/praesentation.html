@@ -119,7 +119,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
 #prFull p { margin: 0; }
 
 /* Spørgsmål */
-#spm { display: grid; gap: 16px; }
+#prSpm { display: grid; gap: 16px; }
 #prFrame { padding: 18px 20px; display: grid; gap: 12px; }
 #prFrame h3 { font-size: 1.15rem; }
 #prFrame ol { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
@@ -137,6 +137,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
 .qtype ol.ex li { display: grid; gap: 2px; justify-items: start; }
 .qtype .q { font-size: 1.02rem; }
 .qtype .starter .en { margin-top: 0; }
+em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
 
 /* speaker button (copied from mundtlig.html): a pill with a play/pause icon */
 .au { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 6px 16px 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); color: var(--accent-text); font: 600 .9rem var(--body); text-align: left; cursor: pointer; }
@@ -208,7 +209,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
     "pr.m.kan": ["Kan den", "Know it"], "pr.m.ikke": ["Ikke endnu", "Not yet"],
     "pr.tooev": ["Øv stykkerne", "Practise the pieces"], "pr.totekst": ["Til din tekst", "To your text"],
     "pr.round": ["Runde {0} · stykke {1} af {2}", "Round {0} · piece {1} of {2}"],
-    "pr.missed": ["Ikke endnu sidst", "Not yet last time"],
+    "pr.missed": ["Ikke endnu sidste gang", "Not yet last time"],
     "pr.cue": ["Begynder med", "Starts with"],
     "pr.hide": ["Skjul teksten", "Hide the text"], "pr.show": ["Vis teksten", "Show the text"],
     "pr.done": ["Runde {0} er færdig", "Round {0} is done"],
@@ -255,6 +256,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
   }
   // Danish line (content, never swapped by the language button) + small English line under it
   const en = s => s ? el("span", { class: "en", lang: "en" }, s) : null;
+  const dw = x => el("em", { class: "w", lang: "da" }, x);   // a Danish word named in a sentence
   const bi = (da, enT, tag = "span", cls = "") => el(tag, { class: ((tag === "span" ? "bi " : "bib ") + cls).trim() }, el("span", { class: "da", lang: "da" }, da), en(enT));
 
   // ── chunking (exact rules in the spec) ──────────────────────────────────────────────
@@ -303,7 +305,19 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
     return [w.slice(0, j).join(" "), w.slice(j).join(" ")];
   }
   const canSplit = t0 => sentences(t0).length >= 2 || nWords(t0) >= 4;
-  const cueOf = t0 => { const w = words(t0), head = w.slice(0, Math.min(2, w.length - 1)).join(" "); return head ? head + " …" : "…"; };
+  /** how a piece starts: its first 2 words; more words (up to 4) while another piece starts the same way, then the piece number.
+      One cue per piece, no two alike, so the hidden step, the missed list and the outline always say which piece is meant. */
+  function cuesOf(chunks) {
+    const ws = chunks.map(c => words(c.t)), key = (w, k) => w.slice(0, k).join(" ").toLowerCase().replace(/[.,;:!?]+$/, "");
+    return ws.map((w, i) => {
+      const max = Math.max(0, w.length - 1);          // never the whole piece
+      for (let k = Math.min(2, max); k <= Math.min(4, max); k++) {
+        if (k > 0 && ws.every((o, j) => j === i || key(o, k) !== key(w, k))) return w.slice(0, k).join(" ").replace(/[,;:]+$/, "") + " …";
+      }
+      const head = w.slice(0, Math.min(4, max)).join(" ").replace(/[,;:]+$/, "");
+      return (head ? head + " … " : "… ") + `(${i + 1})`;
+    });
+  }
   const mkChunks = text => chunkText(text).map(t0 => ({ t: t0, m: null }));
 
   // ── storage pd3.pres.v1 (read defensively, never throws) ─────────────────────────────
@@ -405,9 +419,10 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
         speechSynthesis.speak(u);
       } catch (e) { stop(); }
     }
-    function btn(text) {
+    function btn(text, shown) {
       const b = el("button", { type: "button", class: "au tts", "aria-pressed": "false", onclick: e => tap(e.currentTarget, text) },
-        icon("play", "i-play"), icon("pause", "i-pause"), el("span", null, t("pr.au")), el("span", { class: "au-mark" }, t("pr.au.tts")));
+        icon("play", "i-play"), icon("pause", "i-pause"), el("span", null, t("pr.au")), el("span", { class: "au-mark" }, t("pr.au.tts")),
+        el("span", { class: "sr-only", lang: "da" }, " – " + words(shown || text).slice(0, 6).join(" ") + " …"));   // tells the eight buttons apart for a screen reader
       b.hidden = !voice();
       return b;
     }
@@ -471,7 +486,9 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("#tabs [data-go]").forEach(b => b.addEventListener("click", () => {
-    if (location.hash === b.dataset.go) route(); else location.hash = b.dataset.go;
+    if (location.hash !== b.dataset.go) { location.hash = b.dataset.go; return; }
+    // the tab you are on: draw it again, but leave a running timer alone (a stray tap must not stop the talk)
+    flushDraft(); Speech.stop(); step = "read"; renderView(current); window.scrollTo(0, 0);
   }));
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => { flushDraft(); Speech.stop(); });
@@ -565,6 +582,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
       save({ chunks: cs, round: null });
       step = "read";
       renderLower();
+      if (status.textContent) status.textContent = t("pr.saved", S.chunks.length);
       const li = document.querySelector(`#prChunks li[data-i="${i}"]`);
       const f = li && (li.querySelector(kind === "split" ? ".split" : ".merge") || li.querySelector(".split"));
       if (f) f.focus();
@@ -593,7 +611,8 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
     if (!S.round) save({ round: { n: 1, order: missedFirst(), pos: 0 }, chunks: S.chunks });
     const R = S.round, N = R.order.length;
     if (R.pos >= N) {
-      const kan = S.chunks.filter(c => c.m === "kan").length, missed = S.chunks.filter(c => c.m === "ikke");
+      const kan = S.chunks.filter(c => c.m === "kan").length, cues = cuesOf(S.chunks);
+      const missedIdx = S.chunks.map((c, i) => c.m === "ikke" ? i : -1).filter(i => i >= 0), missed = missedIdx;
       const newBtn = el("button", { type: "button", id: "prNewRound", class: "go", onclick: () => {
         save({ round: { n: S.round.n + 1, order: missedFirst(), pos: 0 }, chunks: S.chunks });
         step = "read"; renderOev("prStep");
@@ -602,7 +621,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
         el("h2", null, t("pr.done", R.n)),
         el("p", { id: "prDoneLine" }, t("pr.doneline", kan, S.chunks.length)),
         missed.length ? el("h3", null, t("pr.missedh")) : null,
-        missed.length ? el("ul", { id: "prMissed" }, ...missed.map(c => el("li", { lang: "da" }, cueOf(c.t)))) : null,
+        missed.length ? el("ul", { id: "prMissed" }, ...missedIdx.map(i => el("li", { lang: "da" }, cues[i]))) : null,
         el("div", { class: "acts" }, newBtn, el("a", { class: "go ghost", href: "#tid" }, t("pr.totid")))));
       if (focusId) { const f = document.getElementById(focusId === "prStep" ? "prNewRound" : focusId); if (f) f.focus(); }
       return;
@@ -619,7 +638,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
                     check: ["Kunne du sige det hele?", "Could you say all of it?"] }[step];
     const card = el("section", { id: "prCard", class: "sheet", "data-i": idx, "data-step": step });
     if (step === "read" && c.m === "ikke") card.append(el("span", { id: "prMissedBadge", class: "badge miss" }, t("pr.missed")));
-    if (step === "hidden") card.append(el("p", { class: "cue" }, el("span", { class: "lbl" }, t("pr.cue")), el("span", { lang: "da" }, cueOf(c.t))));
+    if (step === "hidden") card.append(el("p", { class: "cue" }, el("span", { class: "lbl" }, t("pr.cue")), el("span", { lang: "da" }, cuesOf(S.chunks)[idx])));
     else card.append(el("p", { class: "ctext", lang: "da" }, c.t));
     card.append(bi(instr[0], instr[1], "p", "") );
     card.lastChild.id = "prInstr"; card.lastChild.setAttribute("aria-live", "polite");
@@ -644,7 +663,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
       if (show) {
         lower.replaceChildren(el("div", { id: "prFull", lang: "da" }, ...S.text.replace(/\r\n?/g, "\n").split(/\n\s*\n/).map(p => p.replace(/\s+/g, " ").trim()).filter(Boolean).map(p => el("p", null, p))));
       } else {
-        lower.replaceChildren(el("h3", null, t("pr.cues")), el("ol", { id: "prCues" }, ...S.chunks.map(c => el("li", { lang: "da" }, cueOf(c.t)))));
+        lower.replaceChildren(el("h3", null, t("pr.cues")), el("ol", { id: "prCues" }, ...cuesOf(S.chunks).map(c => el("li", { lang: "da" }, c))));
       }
     };
     fillLower(false);
@@ -674,9 +693,9 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
   function renderSpm() {
     const frame = el("section", { id: "prFrame", class: "sheet" },
       el("h3", null, bi(["Svar højt: årsag → fordi → fx → derfor", ai()], "Answer aloud: reason → because → for example → so")),
-      el("ol", null, ...FRAME.map(f => el("li", null, el("b", { lang: "da" }, f.b), " ", el("span", { lang: "da" }, f.da), el("span", { class: "en", lang: "en" }, f.en)))),
-      bi("Ordstilling: Efter at og fordi kommer subjektet før verbet: «…, fordi man ikke skal køre». Står Fx eller Derfor først, kommer verbet før subjektet: «Derfor mener jeg, at …».",
-         "Word order: after at and fordi the subject comes before the verb. When Fx or Derfor comes first, the verb comes before the subject.", "p", "note"));
+      el("ol", null, ...FRAME.map(f => el("li", null, el("b", { lang: "da" }, f.b), ": ", el("span", { lang: "da" }, "«" + f.da + "»"), el("span", { class: "en", lang: "en" }, f.en)))),
+      bi(["Ordstilling: Efter ", dw("at"), " og ", dw("fordi"), " kommer subjektet før verbet: «…, ", dw("fordi"), " man ikke skal køre». Står ", dw("Fx"), " eller ", dw("Derfor"), " først, kommer verbet før subjektet: «", dw("Derfor"), " mener jeg, at …»."],
+         ["Word order: after ", dw("at"), " and ", dw("fordi"), " the subject comes before the verb. When ", dw("Fx"), " or ", dw("Derfor"), " comes first, the verb comes before the subject."], "p", "note"));
     const starter = q => {
       const das = [].concat(q.sda), ens = [].concat(q.sen);
       return el("div", { class: "starter" }, ...das.map((d, i) => bi(i ? [d] : [d, ai()], ens[i], "p")));
@@ -686,13 +705,17 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
       bi(q.whatDa, q.whatEn, "p", "what"),
       el("span", { class: "lbl" }, t("pr.tpl")), el("p", { class: "tpl", lang: "da" }, q.tpl),
       el("span", { class: "lbl" }, t("pr.examples"), ai()),
-      el("ol", { class: "ex" }, ...q.ex.map(x => el("li", null, el("p", { class: "q", lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en), Speech.btn(x.say || x.da)))),
+      el("ol", { class: "ex" }, ...q.ex.map(x => el("li", null, el("p", { class: "q", lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en), Speech.btn(x.say || x.da, x.da)))),
       el("span", { class: "lbl" }, t("pr.starter")), starter(q)));
-    mount(el("div", { id: "spm", "data-view": "spm" },
+    mount(el("div", { id: "prSpm", "data-view": "spm" },
       el("div", { class: "narrow v" }, el("h2", null, bi("Spørgsmål efter præsentationen", "Questions after the presentation")),
         bi("Eksaminator stiller spørgsmål i ca. 2½ minut. Spørgsmålene bygger på det, du har sagt. Der er fire typer.", "The examiner asks questions for about 2½ minutes. The questions build on what you said. There are four types.", "p")),
       frame, el("div", { class: "qgrid" }, ...cards)));
   }
+
+  // the AI tags sit inside Danish content, which the language button leaves alone: refresh their tooltip after it has run
+  const langBtn = document.querySelector(".langbtn");
+  if (langBtn) langBtn.addEventListener("click", () => document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }));
 
   document.title = t("pr.doctitle");
   route();
