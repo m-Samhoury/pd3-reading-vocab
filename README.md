@@ -7,6 +7,7 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 - `study-sheet.html` – every word with meanings, examples, collocations and word order; search, filter, print
 - `flashcards.html` – spaced-repetition flashcards (`#learn`; the card front shows the word, the word in a real exam sentence, or its meaning) and a 10-question exam-style test (`#test`)
 - `mundtlig.html` – oral Delprøve 2: every 2018–2024 question with picture, model answer, structure and a test with offline feedback
+- `praesentation.html` – *Præsentation*, oral Delprøve 1: your text in pieces to learn by heart, the timer and the four follow-up question types (test: `node src/scripts/test-praesentation.mjs praesentation.html <scratch> <port>`)
 - `assisted-learning.html` – guided teach → test → review for the PD3 coach deck ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html)), plus *Find ord*, a word → group lookup ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find))
 
 Progress is stored in the browser (localStorage). Use Export/Import on the flashcards page to move it.
@@ -103,6 +104,31 @@ form, English). Desktop: picture on the left, questions on the right; phone: pic
 `pd3-data/oral-question-words.json` (`--qwords`, the PD3 project); without it the tab says it is coming. A topic from a sitting
 that is not built on the site is listed as *Kommer snart*. Fixture for building without the real file:
 `--qwords src/fixtures/oral-question-words.sample.json`.
+
+## Præsentation (oral Delprøve 1)
+
+**Open it: https://m-samhoury.github.io/pd3-reading-vocab/praesentation.html**
+(linked from the Mundtlig door on I dag, button *Delprøve 1: præsentation*; there is no top-bar link).
+
+Delprøve 1 is the prepared presentation: about 2 minutes on your own topic, then about 2½ minutes of follow-up questions
+from the examiner. The page has four tabs (`#tekst`, `#oev`, `#tid`, `#spm`):
+
+- **Din tekst**: type or paste your presentation, press *Gem og del op*, and it is cut into short pieces. Each piece can be split in two (*Del i to*) or joined with the next one (*Sæt sammen med næste*). Without a text there is a 3-step start guide and an AI-written example presentation (*Brug eksemplet*).
+- **Øv udenad**: one piece at a time: read it aloud, hide it (only its first words show), say it from memory, show it again and mark *Kan den* or *Ikke endnu*. *Ny runde* starts the next round with the missed pieces first, then the rest.
+- **Hele talen**: a countdown for the whole talk (1:30, 2:00, 2:30 or 3:00; 2:00 is the default), counting up as "+m:ss" in the error colour when time is over. It stays on screen while the text below scrolls. Leaving the tab pauses it.
+- **Spørgsmål**: the four follow-up question types from the examiner's booklet (Opklarende, Uddybende, Forklaring og begrundelse, Stillingtagen og argumentation) with the booklet's template, two AI-written example questions each with a speaker button, a "Start dit svar" line, and an answer frame (årsag → fordi → fx → derfor) with a word-order note.
+
+A text is cut into pieces by these rules: a paragraph break ends a piece; a piece has at most 2 sentences and 30 words; abbreviations
+such as *f.eks.* and *kl.* do not end a sentence.
+
+Everything is stored in the browser under the localStorage key `pd3.pres.v1` (text, unsaved draft, pieces with their marks, the round in
+progress, the timer length, the days practised). Nothing is sent anywhere. The format comes from the examiner's booklet for the
+oral part (`PD3 - Censor- og eksaminatorhæfte, mundtlig.pdf`, May–June 2024). The speaker button speaks the example question only
+when tapped, with the browser's Danish voice; without a Danish voice there is no button.
+
+The page is built by `python3 src/scripts/render.py` from `src/templates/praesentation.html` (the same shared CSS, JS and data
+files as the other pages). Test (headless Chrome, port 9366 by default, never used if something already answers there):
+`node src/scripts/test-praesentation.mjs praesentation.html <scratch-dir> <port>`.
 
 ## Assisted Learning
 

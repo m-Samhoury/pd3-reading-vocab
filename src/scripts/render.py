@@ -157,7 +157,8 @@ def main(private=False):
         names[key] = f"{stem}.{h}.{ext}"
         with open(os.path.join(assets, names[key]), "w", encoding="utf-8") as f:
             f.write(text)
-    for src, dst in (("study.html", "study-sheet.html"), ("flash.html", "flashcards.html"), ("index.html", "index.html")):
+    for src, dst in (("study.html", "study-sheet.html"), ("flash.html", "flashcards.html"), ("index.html", "index.html"),
+                     ("praesentation.html", "praesentation.html")):
         html = open(os.path.join(TPL, src), encoding="utf-8").read()
         html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"])
