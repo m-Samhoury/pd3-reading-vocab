@@ -150,7 +150,7 @@ const I18N = {
   "idx.cd.hint": ["Gemmes kun i denne browser. Tøm et felt for at fjerne datoen.", "Saved only in this browser. Empty a field to remove the date."],
   "idx.seen.on": ["Sidst øvet: {0}", "Last practised: {0}"], "idx.seen.never": ["Sidst øvet: aldrig", "Last practised: never"],
   "idx.mark": ["I dag", "Today"], "idx.mark.t": ["Det er længst siden, du har øvet her – start her i dag.", "You practised here longest ago – start here today."],
-  "idx.go.oral": ["Øv mundtlig", "Practise oral"], "idx.go.ord": ["Gentag i Guidet læring", "Review words"], "idx.newtab": [" (åbner i en ny fane)", " (opens in a new tab)"],
+  "idx.go.oral": ["Øv mundtlig", "Practise oral"], "idx.go.pres": ["Delprøve 1: præsentation", "Part 1: presentation"], "idx.go.ord": ["Gentag i Guidet læring", "Review words"], "idx.newtab": [" (åbner i en ny fane)", " (opens in a new tab)"],
   "idx.skriv.count": ["Tæller, når du åbner en træner herfra.", "Counts when you open a drill from here."],
   "idx.more": ["Flere sider", "More pages"],
   // find bar (find.js)
