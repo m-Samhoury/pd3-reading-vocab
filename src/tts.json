@@ -1,0 +1,16 @@
+{
+ "order": ["fish", "cartesia"],
+ "kinds": {"word": null, "sentence": null},
+ "providers": {
+  "fish": {
+   "model": "s3-pro", "voice": "", "speed": 1, "bitrate": 64,
+   "budget": 8000, "unit": "bytes",
+   "key_env": "FISH_API_KEY", "key_file": "~/.config/fish-audio/key"
+  },
+  "cartesia": {
+   "model": "sonic-3.6", "voice": "", "speed": 1, "bitrate": 64,
+   "budget": 20000, "unit": "chars",
+   "key_env": "CARTESIA_API_KEY", "key_file": "~/.config/cartesia/key"
+  }
+ }
+}
