@@ -31,6 +31,7 @@ const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ORIGIN = `http://127.0.0.1:${httpPort}`, SYNC = `${ORIGIN}/__sync/`;
 const PAGES = ["index.html", "mundtlig.html", "praesentation.html", "flashcards.html", "study-sheet.html"];
+const TOPBAR_PAGES = [...PAGES, "ord-fraser.html"];   // checks 1 and 2 (button, top bar); every other check keeps PAGES
 
 if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)) {
   console.log(`port ${port} in use: another Chrome is listening there. Free it or pass another port. Nothing was run.`);
@@ -216,14 +217,14 @@ const dev0 = await new Device("off").init({ hook: false });
 {
   const n0 = mockOpts.log.length; let bad = [];
   // with the real SYNC_URL (no hook) over http the button shows, but a device without a code is not connected and makes no request
-  for (const f of PAGES) {
+  for (const f of TOPBAR_PAGES) {
     await dev0.goto(f);
     if (await dev0.ev(`document.querySelectorAll(".syncbtn").length`) !== 1 || await dev0.ev(`PD3Sync.enabled() && !PD3Sync.connected()`) !== true
       || await dev0.ev(`performance.getEntriesByType("resource").filter(r => r.name.includes("lambda-url")).length`) !== 0) bad.push(f);
   }
   check("1 without the hook (real SYNC_URL) over http: button shows, not connected, no request to the function", bad.length === 0, bad);
   await dev0.setHook(true);
-  for (const f of PAGES) {
+  for (const f of TOPBAR_PAGES) {
     await dev0.nav("file://" + path.join(siteRoot, f)); await sleep(300);
     if (await dev0.ev(`document.querySelectorAll(".syncbtn").length`) !== 0 || await dev0.ev(`PD3Sync.enabled()`) !== false) bad.push("file:" + f);
   }
@@ -238,7 +239,7 @@ const A = await new Device("A").init({ width: 1280 });
 const B = await new Device("B").init({ width: 1280 });
 {
   const probe = A;
-  for (const f of PAGES) {
+  for (const f of TOPBAR_PAGES) {
     await probe.view(1280, false);
     await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
     const adj = await probe.ev(`(() => { const b = document.querySelector(".syncbtn"); return !!b && b.nextElementSibling === document.querySelector(".themebtn"); })()`);
@@ -507,6 +508,16 @@ const fordiBefore = (await A.json("pd3.flash.v1")).cards.fordi;
   await A.set("pd3.oral.en", "0" === (await A.get("pd3.oral.en")) ? "1" : "0"); await sleep(5); await A.sync();
   const to = await B.ev(`performance.timeOrigin`); await B.sync();
   check("10 a key the page does not read is written without note or reload", await B.get("pd3.oral.en") === await A.get("pd3.oral.en") && await B.ev(`document.querySelectorAll(".syncnote").length`) === 0 && await B.ev(`performance.timeOrigin`) === to);
+  // Ord & Fraser: its progress key is only in PAGE_KEYS (not synced), so an answer that changes another page's key neither reloads it nor shows the note
+  await A.goto("study-sheet.html"); await B.goto("study-sheet.html");
+  await A.set("pd3.oral.samtale.read", (await A.get("pd3.oral.samtale.read")) === "1" ? "0" : "1"); await sleep(5); await A.sync();
+  mockOpts.delay = 1500;
+  await B.send("Page.navigate", { url: ORIGIN + "/ord-fraser.html" });
+  await B.waitFor(`document.readyState === "complete" && window.PD3Sync`, 6000);
+  await B.ev(`window.__m = 1`);
+  await sleep(3500);
+  mockOpts.delay = 0;
+  check("10 ord-fraser.html: another page's key is written within 4 s, no reload, no note", await B.ev(`window.__m`) === 1 && await B.get("pd3.oral.samtale.read") === await A.get("pd3.oral.samtale.read") && await B.ev(`document.querySelectorAll(".syncnote").length`) === 0);
 }
 
 // ── 11 link ───────────────────────────────────────────────────────────────────────────────────

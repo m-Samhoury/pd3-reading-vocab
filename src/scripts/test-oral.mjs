@@ -131,7 +131,7 @@ for (const file of ["index.html", "mundtlig.html"]) {
       before.x === after.x && before.y === after.y && before.w === after.w, [before, after]);
     check(`topbar · ${file} ${width}px: no horizontal scroll`, !before.overflow && !after.overflow);
     check(`topbar · ${file} ${width}px: five links I dag · Mundtlig · Skriv · Læs · Ord, the page marked`,
-      nav5.t === "I dag|Mundtlig|Skriv|Læs|Ord" && nav5.h === "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|assisted-learning.html"
+      nav5.t === "I dag|Mundtlig|Skriv|Læs|Ord" && nav5.h === "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|ord-fraser.html"
       && nav5.cur === (file === "index.html" ? "page||||" : "|page|||"), nav5);
     check(`topbar · ${file} ${width}px: in English Today · Oral · Write · Read · Words`, nav5en.t === "Today|Oral|Write|Read|Words", nav5en);
     if (width === 375) check(`topbar · ${file} 375px: the five links fit in one row, no sideways scroll`, nav5.oneRow && nav5.fits && nav5en.oneRow && nav5en.fits, [nav5, nav5en]);

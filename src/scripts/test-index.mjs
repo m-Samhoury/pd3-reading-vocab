@@ -344,10 +344,10 @@ const NAV5 = `(async () => { await document.fonts.ready; const n = document.quer
     oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
     fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
 const NAV_DA = "I dag|Mundtlig|Skriv|Læs|Ord", NAV_EN = "Today|Oral|Write|Read|Words";
-const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|assisted-learning.html";
+const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|ord-fraser.html";
 {
   const e0 = consoleErrors.length;
-  const pages = { "index.html": "page||||", "study-sheet.html": "||||", "flashcards.html#learn": "||||", "flashcards.html#test": "||||", "mundtlig.html": "|page|||", "praesentation.html": "|true|||" };
+  const pages = { "index.html": "page||||", "study-sheet.html": "||||", "flashcards.html#learn": "||||", "flashcards.html#test": "||||", "mundtlig.html": "|page|||", "praesentation.html": "|true|||", "ord-fraser.html": "||||page" };
   for (const [entry, cur] of Object.entries(pages)) {
     const [f, h = ""] = entry.split("#"), file = f + (h ? "#" + h : "");
     if (!existsSync(path.join(siteRoot, f))) { check(`T-12 ${entry} exists`, false); continue; }
