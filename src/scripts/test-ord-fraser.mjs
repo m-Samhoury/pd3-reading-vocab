@@ -78,15 +78,17 @@ await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable"
 // ── the stub installed before any page script ─────────────────────────────────────────────
 const STUB = `(() => {
   window.__spoken = []; window.__cancel = 0; window.__cancelFires = false; let kept = null;
-  const none = () => window.__voices ? window.__voices === "none" : (() => { try { return localStorage.getItem("test.voices") === "none"; } catch (e) { return false; } })();
+  const mode = () => window.__voices || (() => { try { return localStorage.getItem("test.voices") || "da"; } catch (e) { return "da"; } })();
+  const listeners = [];
   const stub = {
-    getVoices() { return [{ lang: none() ? "en-US" : "da-DK", name: "Test", voiceURI: "t" }]; },
-    speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate }); kept = u; },
+    getVoices() { const m = mode(); return m === "empty" ? [] : [{ lang: m === "none" ? "en-US" : "da-DK", name: "Test", voiceURI: "t" }]; },
+    speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate, voice: u.voice ? u.voice.lang : null }); kept = u; },
     cancel() {
       window.__cancel++; const u = kept; kept = null;
       if (window.__cancelFires && u) setTimeout(() => { if (typeof u.onerror === "function") u.onerror({ error: "interrupted" }); }, 0);
     },
-    pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, speaking: false, pending: false, paused: false, onvoiceschanged: null };
+    pause() {}, resume() {}, addEventListener(t, f) { if (t === "voiceschanged") listeners.push(f); }, removeEventListener() {}, speaking: false, pending: false, paused: false, onvoiceschanged: null };
+  window.__setVoices = m => { window.__voices = m; listeners.forEach(f => f({ type: "voiceschanged" })); if (typeof stub.onvoiceschanged === "function") stub.onvoiceschanged({}); };
   window.__endSpeech = () => { const u = kept; kept = null; if (u && typeof u.onend === "function") u.onend({}); };
   Object.defineProperty(window, "speechSynthesis", { value: stub, configurable: true });
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ""; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } };
@@ -305,6 +307,7 @@ let cleanLog;
     hear: (c, i) => ({ right: true, via: i === 0 ? "key" : "tap" }),
     onCard: async (c, log) => {
       if (c.kind === "meet") {
+        if (log.cards.length >= 2) { const sp = await spokenAll(); check(`O-3 card ${log.cards.length}'s word is spoken automatically (not only card 1)`, sp.length > 0 && sp[sp.length - 1].text === ORD.words.find(w => w.id === c.word).da, sp.slice(-2).map(x => x.text)); }
         marks.push(await txt("p.ord-ex mark.hl"));
         if (log.cards.length === 1) {
           const sp = await spokenAll();
@@ -359,6 +362,7 @@ let cleanLog;
         /Færdig!/.test(await txt("#ordEnd")) && await txt(".ord-fig-words b") === "5" && await txt(".ord-fig-clean b") === "5" && /10/.test(await txt(".ord-fig-best b")), [await txt(".ord-fig-words b"), await txt(".ord-fig-clean b"), await txt(".ord-fig-best b")]);
       check("O-8 the tiles carry role img and one accessible name with the whole sentence", await attr(".ord-end-figs", "role") === "img" && await attr(".ord-end-figs", "aria-label") === "5 ord · 5 uden fejl · bedste stime 🔥 10", await attr(".ord-end-figs", "aria-label"));
       check("O-8 no missed words: Alle ord rigtige i første forsøg., Øv igen and Til I dag", /Alle ord rigtige i første forsøg\./.test(await txt("#ordEnd")) && !await exists("ul.ord-end-miss") && await txt("#ordAgain") === "Øv igen" && await ev(`!!document.querySelector('#ordEnd a[href="index.html"]')`) && /Til I dag/.test(await txt('#ordEnd a[href="index.html"]')));
+      check("O-8 the end screen text has no null, undefined or NaN", !/null|undefined|NaN/.test(await txt("#ordEnd")), await txt("#ordEnd"));
       check("O-8 the bar stays at 100 % on the end screen, the one-row bar is still shown", await progress() === 100 && await vis("#ordTop"), await progress());
       check("O-8 the retry-free session never moves the bar back and ends at 100", monotone(log.prog), log.prog);
     },
@@ -419,6 +423,7 @@ let cleanLog;
   check("O-7 the progress never moves backwards", monotone(log.prog), log.prog);
   check("O-8 the miss is listed on the end screen, the clean tile shows 4",
     await ev(`[...document.querySelectorAll("ul.ord-end-miss li")].length`) === 1 && (await txt("ul.ord-end-miss")).includes(ORD.words.find(w => w.id === missWord).da) && await txt(".ord-fig-clean b") === "4" && !/Alle ord rigtige/.test(await txt("#ordEnd")), [await txt("ul.ord-end-miss"), await txt(".ord-fig-clean b")]);
+  check("O-8 the one-miss end screen text has no null, undefined or NaN", !/null|undefined|NaN/.test(await txt("#ordEnd")), await txt("#ordEnd"));
   check("O-8 the accessible name follows: 5 ord · 4 uden fejl", /^5 ord · 4 uden fejl · bedste stime 🔥 \d+$/.test(await attr(".ord-end-figs", "aria-label")), await attr(".ord-end-figs", "aria-label"));
   check("O-11 after the wrong pick the counter is 0 and counts up again", log.streaks[0] === 0 && log.streaks[1] === 1 && log.streaks[2] === 2, log.streaks);
   const names = await fxNames();
@@ -522,6 +527,25 @@ let cleanLog;
   });
   check("O-12 the session can still be completed", log.cards.length === 11 && await vis("#ordEnd"), kindSeq(log));
   check("O-12 no console errors without a Danish voice", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── voice list states: empty list, late list with and without a Danish voice (O-12 a, b, c) ──
+{
+  const e0 = consoleErrors.length;
+  await load({ "test.voices": "empty" });
+  await goTap();
+  const sp = await ev(`window.__spoken.map(s => ({ text: s.text, lang: s.lang, voice: s.voice }))`);
+  check("O-12a an empty voice list means unknown: speaker buttons shown, no no-voice note", await vis("#ordSay") && await vis("#ordSlow") && !await vis("p.ord-novoice"), [await vis("#ordSay"), await vis("p.ord-novoice")]);
+  check("O-12a say() still speaks with lang da-DK and no voice object", sp.length >= 1 && sp[0].text === "længe" && sp[0].lang === "da-DK" && sp[0].voice === null, sp[0]);
+  await ev(`window.__setVoices("da"); 1`); await sleep(150);
+  await tap("#ordSay", 120);
+  const sp2 = await ev(`window.__spoken.map(s => s.voice)`);
+  check("O-12b a Danish voice that arrives late (voiceschanged) is used", sp2[sp2.length - 1] === "da-DK" && await vis("#ordSay") && !await vis("p.ord-novoice"), sp2);
+  await load({ "test.voices": "empty" });
+  await goTap();
+  await ev(`window.__setVoices("none"); 1`); await sleep(150);
+  check("O-12c a late list without a Danish voice shows the note and hides the speaker buttons", await vis("p.ord-novoice") && !await vis("#ordSay") && !await vis("#ordSlow"), [await vis("p.ord-novoice"), await vis("#ordSay")]);
+  check("O-12 no console errors with the late voice lists", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── language and theme in place: O-13 ────────────────────────────────────────────────────────
