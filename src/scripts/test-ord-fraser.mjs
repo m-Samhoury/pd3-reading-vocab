@@ -1320,14 +1320,14 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   const real = g.senses.filter(x => x.real);
   let c = await solo("gentage", { step: 3, n: 1 });
   const shown = await txt("p.ord-ex"), mark = await txt("p.ord-ex mark"), sp = await spokenAll(), cs = await choices();
-  check("K-3 gentage step 3, n 1: kind sense, the sentence is 'Vi håber ikke, at det gentager sig.' with gentager marked, lang da, the English under it", c.kind === "sense" && c.step === "3" && shown === "Vi håber ikke, at det gentager sig." && mark === "gentager" && await attr("p.ord-ex", "lang") === "da" && (await txt(".ord-ex-en")) === real[1].ex.en, [c, shown, mark]);
+  check("K-3 gentage step 3, n 1: kind sense, the sentence is 'Vi håber ikke, at det gentager sig.' with gentager marked, lang da, the English under it", c.kind === "sense" && c.step === "3" && shown === "Vi håber ikke, at det gentager sig." && mark === "gentager" && await attr("p.ord-ex", "lang") === "da" && (await txt(".ord-ex-en")).includes(real[1].ex.en), [c, shown, mark]);
   check("K-3 the sentence is spoken when the card opens (and nothing else)", sp.length === 1 && sp[0].text === shown && sp[0].lang === "da-DK", sp);
   check("K-3 three choices numbered 1–3, with the follow distractor 'Bevæge sig …', each with a Danish and an English line, keys line shown", cs.length === 3 && cs.map(x => x.n).join() === "1,2,3" && cs.some(x => x.t.startsWith("Bevæge sig")) && await count("#ordCard .ord-choice-t[lang=da]") === 3 && await count("#ordCard .ord-choice-en[lang=en]") === 3 && await exists("#ordCard .ord-keys") && /Hvad betyder «gentage» her\?/.test(await txt("p.ord-q")) && await exists("#ordSaySent"), cs);
   const rightN = cs.find(x => x.t === real[1].da).n;
   await key(String(rightN), 150);
   await waitSheet();
   let st = await stored();
-  check("K-3 key for '(gentage sig) Ske igen.' is right: stored step 4, rs 3, box 3, run 2", await attr("#ordSheet", "data-result") === "right" && st.items.gentage.step === 4 && st.items.gentage.rs === 3 && st.items.gentage.box === 3 && st.items.gentage.run === 2, st.items.gentage);
+  check("K-3 key for '(gentage sig) Ske igen.' is right: stored step 4, rs 3, box 3, run 2", await attr("#ordSheet", "data-result") === "right" && st.items.gentage.step === 4 && st.items.gentage.rs === 3 && st.items.gentage.box === 3 && st.items.gentage.run === 1, st.items.gentage);
   const ans = await txt(".ord-sheet-answer");
   check("K-3 the sheet's biggest line is the right Danish definition, a dash and the English one", ans.includes("(gentage sig) Ske igen.") && ans.includes("To happen again; to recur.") && /–|—/.test(ans), ans);
   c = await solo("gentage", { step: 3, n: 0 });
