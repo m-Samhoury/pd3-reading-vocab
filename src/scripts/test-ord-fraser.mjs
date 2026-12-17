@@ -792,6 +792,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-2 the first sheet shows 3 dots, 1 filled, and 1 af 3 rigtige i træk", firstSheet && firstSheet.dots === 3 && firstSheet.on === 1 && firstSheet.t === "1 af 3 rigtige i træk" && firstSheet.hidden, firstSheet);
   check("L-2 the all-right final Match par sheet shows no dots", matchDots === 0, matchDots);
   check("L-2 after a clean round the 5 words are stored {box 1, due T+1, run 1, seen T, last T, fejl null, n 1, w 0}", st && st.v === 1 && IDS.every(id => st.items[id] && JSON.stringify(sub(st.items[id], ["box", "due", "run", "seen", "last", "fejl", "n", "w"])) === JSON.stringify({ box: 1, due: T1, run: 1, seen: T, last: T, fejl: null, n: 1, w: 0 })) && Object.keys(st.items).length === 5, st);
+  await toStart();
   check("L-2 the list now shows Kasse 1 and i morgen for those words, Ny for the rest", await ev(`(() => { const r = id => document.querySelector('#ordList li[data-word="' + id + '"]'); return r("laenge").querySelector(".ord-li-box").textContent.trim() === "Kasse 1" && r("laenge").querySelector(".ord-li-due").textContent.trim() === "i morgen" && r("sidst").querySelector(".ord-li-box").textContent.trim() === "Ny"; })()`) === true);
   void log;
   // second run: hyggelig right on Hør og vælg, then a wrong pair with its Danish tile in the final Match par
