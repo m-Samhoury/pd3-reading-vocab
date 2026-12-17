@@ -288,8 +288,10 @@ The sound effects (tap, right, wrong, streak, done) are made with WebAudio, no a
 plays. The mute button turns the effects off, not the speech; its state is kept in `localStorage` key `pd3-ord:mute:v1`
 (`"1"` = muted, any other value = not muted).
 
-**Voice files** (made, not yet used by the page): `audio/ord/` holds a natural Danish recording of each word, each example sentence and each other
-phrase of `phrases.json` (44 texts, mp3 64 kbps, 6–17 KB each, 0.5 MB in all), made with the fish.audio API (free model `s3-pro-free`, voice *Klar Dansk Stemme*).
+**Voice files** (made, not yet used by the page): `audio/ord/` holds a natural Danish recording (mp3 64 kbps) of every text the page has or will get, in the
+order of the plan's daily queue: the Unit 1 words and example sentences, the other phrases of `phrases.json`, the oral-topic words of `oral-vocab.json`
+with their model-answer sentences (topic by topic), and the reading words of `data/words.json` (word only). Made with the fish.audio API (free model
+`s3-pro-free`, voice *Klar Dansk Stemme*). Fraser Units 2–14 are not written yet: run the script again once they are in `phrases.json`.
 `audio/ord/manifest.json` maps the exact Danish text to its file: `{"v": 2, "items": {"<text>": {"id", "kind": "word"|"sentence", "provider", "model", "voice", "file", "hash", "cost"}}}`
 (`file` relative to the site root). `src/scripts/build_tts.py` makes them; settings in `src/tts.json`; spending per provider and month in `audio/ord/usage.json`.
 
@@ -299,7 +301,7 @@ PD3_EXAMS=... python3 src/scripts/build_tts.py             # voice new or change
 ```
 
 - A text is sent again only when it, the provider, the model, the voice or the speed changes (the hash); files of texts that are gone are removed.
-- Providers are tried in `order` (fish.audio, then Cartesia `sonic-3.6`); one whose monthly budget would be overdrawn is skipped. `kinds` can give all words
+- Providers are tried in `order` (fish.audio, then Cartesia `sonic-3.6`); one whose monthly budget would be overdrawn is skipped (fish.audio's 100 000 bytes is our own fair-use cap for the free model; the web app's 8 000 credits cannot be spent through the API). `kinds` can give all words
   one provider and all sentences another, so one kind never mixes two voices. Cartesia has no voice set yet (`--list-voices cartesia`, `--samples cartesia:<id>`).
 - Keys: `FISH_API_KEY` or `~/.config/fish-audio/key`, `CARTESIA_API_KEY` or `~/.config/cartesia/key` (never in the repo). The fish.audio API is billed
   apart from the web app's monthly credits; the `-free` models cost $0 under fair use, the paid ones need API credit.
@@ -332,7 +334,7 @@ input is missing or a word has no example sentence or highlight. `render.py` wri
 |---|---|
 | `*.html` | Generated site (served by GitHub Pages) |
 | `ord/` | `data.<hash>.js` – the data of `ord-fraser.html` (`build_ord.py`) |
-| `audio/ord/` | Voice files of the Ord & Fraser words and phrases, `manifest.json`, `usage.json` (`build_tts.py`) |
+| `audio/ord/` | Voice files of the Ord & Fraser words, phrases, oral-topic words and sentences, reading words; `manifest.json`, `usage.json` (`build_tts.py`) |
 | `data/` | `words.json`, `groups.json` – the generated vocabulary |
 | `src/lexicon/` | Hand-written entries (senses, examples, word order), Tier 2/3 selection and groups |
 | `sync/` | The pd3-sync Lambda (merge rules, handler, mock server, deploy README, unit test) |

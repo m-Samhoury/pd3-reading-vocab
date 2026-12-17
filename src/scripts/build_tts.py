@@ -1,8 +1,10 @@
 """Natural Danish voice files for the Ord & Fraser page, made with text-to-speech APIs (fish.audio, then Cartesia).
 
-Texts (in this order, the priority order):
+Texts (in this order, the priority order, which follows the Ord & Fraser plan's daily queue):
   1. every word of ord/data.*.js (its "da", e.g. "en weekend", kind "word") and its example sentence (ex.da, kind "sentence")
   2. every other phrase of pd3-data/phrases.json in the PD3 project (PD3_EXAMS, or --phrases; kind "sentence")
+  3. the oral-topic words of pd3-data/oral-vocab.json, topic by topic: each word ("da") and its model-answer sentence (--oral)
+  4. the reading words of data/words.json ("display"; --no-reading leaves them out)
 Each text is voiced once, even when several words share it.
 
 Settings: src/tts.json
@@ -27,7 +29,7 @@ CARTESIA_API_KEY / ~/.config/cartesia/key) and are never printed.
   python3 src/scripts/build_tts.py --list-voices fish            # Danish voices of a provider
   python3 src/scripts/build_tts.py --samples fish:ID1,cartesia:ID2 [--text T]   # work/tts-samples/ (not committed)
 """
-import argparse, datetime, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import argparse, concurrent.futures, datetime, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -125,7 +127,7 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.encode("ascii", "ignore").decode()).strip("_")[:40] or "x"
 
 
-def texts(phrases_path):
+def texts(phrases_path, oral_path=None, reading=False):
     """[(id, kind, text)] in priority order, each text once."""
     f = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
     if len(f) != 1:
@@ -147,6 +149,17 @@ def texts(phrases_path):
             sys.exit(f"phrases not found: {phrases_path} (set PD3_EXAMS or --phrases, or pass --phrases '')")
         for pid, p in json.load(open(phrases_path, encoding="utf-8"))["phrases"].items():
             add("p-" + pid, "sentence", p["da"])
+    if oral_path:       # the oral-topic words (Mundtlig-ord), topic by topic: each word, then its sentence
+        if not os.path.exists(oral_path):
+            sys.exit(f"oral vocab not found: {oral_path} (set PD3_EXAMS or --oral, or pass --oral '')")
+        for t in json.load(open(oral_path, encoding="utf-8"))["topics"]:
+            for w in t["words"]:
+                add(f"o-{t['key']}-{w['id']}", "word", w["da"])
+                if w.get("sentence"):
+                    add(f"o-{t['key']}-{w['id']}-s", "sentence", w["sentence"])
+    if reading:         # the reading words (Læse-ord), the word only
+        for w in json.load(open(os.path.join(REPO, "data", "words.json"), encoding="utf-8")):
+            add("r-" + w["id"], "word", w["display"])
     return out
 
 
@@ -189,6 +202,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--phrases", default=os.path.join(EXAMS, "pd3-data", "phrases.json"),
                     help="phrases.json; '' to voice only the Ord words and their examples")
+    ap.add_argument("--oral", default=os.path.join(EXAMS, "pd3-data", "oral-vocab.json"),
+                    help="oral-vocab.json (Mundtlig-ord); '' to leave them out")
+    ap.add_argument("--no-reading", action="store_true", help="leave out the reading words (data/words.json)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="generate at most this many texts (in priority order)")
     ap.add_argument("--keep", action="store_true", help="do not remove files whose text is gone")
@@ -222,7 +238,7 @@ def main():
             print("  " + os.path.relpath(out, REPO))
         return
 
-    items = texts(a.phrases)
+    items = texts(a.phrases, a.oral, not a.no_reading)
     old = load(MANIFEST, {"items": {}})["items"]
     keep, todo, stuck = {}, [], []
     for i, kind, t in items:
@@ -258,19 +274,25 @@ def main():
         return
 
     new = dict(keep)
-    for k, (i, kind, t, n) in enumerate(plan, 1):
+
+    def run(job):
+        i, kind, t, n = job
         p = cfg["providers"][n]
-        h = digest(n, p, t)
-        data = TTS[n](p, t, p["voice"])
-        if len(data) < 1000:
-            sys.exit(f"suspiciously small audio for {t!r}: {len(data)} bytes")
-        spend(usage, n, cost(p, t))
-        name = f"{slug(i)}.{h}.mp3"
-        open(os.path.join(OUT, name), "wb").write(data)
-        new[t] = {"id": i, "kind": kind, "provider": n, "model": p["model"], "voice": p["voice"],
-                  "file": f"audio/ord/{name}", "hash": h, "cost": cost(p, t)}
-        print(f"  {k}/{len(plan)}  {n:9} {len(data) // 1024:3} KB  {t}")
-        save(MANIFEST, {"v": 2, "items": {**old, **new}})      # a stopped run keeps what it paid for
+        return job, TTS[n](p, t, p["voice"])
+    workers = min(cfg.get("concurrency", 2), max(1, len(plan)))
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        for k, ((i, kind, t, n), data) in enumerate(pool.map(run, plan), 1):
+            p = cfg["providers"][n]
+            h = digest(n, p, t)
+            if len(data) < 1000:
+                sys.exit(f"suspiciously small audio for {t!r}: {len(data)} bytes")
+            spend(usage, n, cost(p, t))
+            name = f"{slug(i)}.{h}.mp3"
+            open(os.path.join(OUT, name), "wb").write(data)
+            new[t] = {"id": i, "kind": kind, "provider": n, "model": p["model"], "voice": p["voice"],
+                      "file": f"audio/ord/{name}", "hash": h, "cost": cost(p, t)}
+            print(f"  {k}/{len(plan)}  {n:9} {len(data) // 1024:3} KB  {t}", flush=True)
+            save(MANIFEST, {"v": 2, "items": {**old, **new}})      # a stopped run keeps what it paid for
 
     # texts not handled this run (--limit, or no budget) keep their old item while its file is there
     for _, _, t in items:
