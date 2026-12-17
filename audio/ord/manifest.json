@@ -1,0 +1,445 @@
+{
+ "items": {
+  "Det er længe siden!": {
+   "cost": 20,
+   "file": "audio/ord/p_laenge_siden.7491fac3d6.mp3",
+   "hash": "7491fac3d6",
+   "id": "p-laenge_siden",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det går fint, tak. Hvad med dig?": {
+   "cost": 33,
+   "file": "audio/ord/p_det_gaar_fint.33b43928db.mp3",
+   "hash": "33b43928db",
+   "id": "p-det_gaar_fint",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det har jeg ikke tænkt over.": {
+   "cost": 29,
+   "file": "audio/ord/p_ikke_taenkt_over.b1fb658ca9.mp3",
+   "hash": "b1fb658ca9",
+   "id": "p-ikke_taenkt_over",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det kommer an på vejret.": {
+   "cost": 25,
+   "file": "audio/ord/p_kommer_an_paa_vejret.f37fea21ac.mp3",
+   "hash": "f37fea21ac",
+   "id": "p-kommer_an_paa_vejret",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det lyder godt.": {
+   "cost": 15,
+   "file": "audio/ord/p_lyder_godt.a71e56bc92.mp3",
+   "hash": "a71e56bc92",
+   "id": "p-lyder_godt",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det var hyggeligt at se dig.": {
+   "cost": 28,
+   "file": "audio/ord/p_hyggeligt_at_se.2405769442.mp3",
+   "hash": "2405769442",
+   "id": "p-hyggeligt_at_se",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det var så lidt.": {
+   "cost": 17,
+   "file": "audio/ord/p_det_var_saa_lidt.fc43a5c5b6.mp3",
+   "hash": "fc43a5c5b6",
+   "id": "p-det_var_saa_lidt",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det ved jeg ikke rigtig.": {
+   "cost": 24,
+   "file": "audio/ord/p_ved_ikke_rigtig.154c46e68f.mp3",
+   "hash": "154c46e68f",
+   "id": "p-ved_ikke_rigtig",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hav en god weekend!": {
+   "cost": 19,
+   "file": "audio/ord/p_god_weekend.c817ff7cf0.mp3",
+   "hash": "c817ff7cf0",
+   "id": "p-god_weekend",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvad betyder det?": {
+   "cost": 17,
+   "file": "audio/ord/p_hvad_betyder_det.0fafb9e1aa.mp3",
+   "hash": "0fafb9e1aa",
+   "id": "p-hvad_betyder_det",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvad lavede du i weekenden?": {
+   "cost": 27,
+   "file": "audio/ord/p_hvad_lavede_du.bec38f3f60.mp3",
+   "hash": "bec38f3f60",
+   "id": "p-hvad_lavede_du",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvad mener du med det?": {
+   "cost": 22,
+   "file": "audio/ord/p_hvad_mener_du_med.5ecb0798e3.mp3",
+   "hash": "5ecb0798e3",
+   "id": "p-hvad_mener_du_med",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvad skal du i aften?": {
+   "cost": 21,
+   "file": "audio/ord/p_hvad_skal_du.b2be371eb9.mp3",
+   "hash": "b2be371eb9",
+   "id": "p-hvad_skal_du",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvordan går det?": {
+   "cost": 17,
+   "file": "audio/ord/p_hvordan_gaar_det.fe14aee3eb.mp3",
+   "hash": "fe14aee3eb",
+   "id": "p-hvordan_gaar_det",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "I lige måde!": {
+   "cost": 13,
+   "file": "audio/ord/p_i_lige_maade.6eeab7d862.mp3",
+   "hash": "6eeab7d862",
+   "id": "p-i_lige_maade",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg er lidt forkølet.": {
+   "cost": 22,
+   "file": "audio/ord/p_lidt_forkoelet.c3be271502.mp3",
+   "hash": "c3be271502",
+   "id": "p-lidt_forkoelet",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg glæder mig til ferien.": {
+   "cost": 27,
+   "file": "audio/ord/p_glaeder_mig_ferien.abd033a1e9.mp3",
+   "hash": "abd033a1e9",
+   "id": "p-glaeder_mig_ferien",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Kan du sige det lidt langsommere?": {
+   "cost": 33,
+   "file": "audio/ord/p_lidt_langsommere.3689c7ae65.mp3",
+   "hash": "3689c7ae65",
+   "id": "p-lidt_langsommere",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Pas godt på dig selv.": {
+   "cost": 22,
+   "file": "audio/ord/p_pas_godt_paa.877bab11ef.mp3",
+   "hash": "877bab11ef",
+   "id": "p-pas_godt_paa",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Selv tak.": {
+   "cost": 9,
+   "file": "audio/ord/p_selv_tak.92bfa65ce0.mp3",
+   "hash": "92bfa65ce0",
+   "id": "p-selv_tak",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Tak for i dag.": {
+   "cost": 14,
+   "file": "audio/ord/p_tak_for_i_dag.77cda31f68.mp3",
+   "hash": "77cda31f68",
+   "id": "p-tak_for_i_dag",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Tak for mad.": {
+   "cost": 12,
+   "file": "audio/ord/p_tak_for_mad.00633cef81.mp3",
+   "hash": "00633cef81",
+   "id": "p-tak_for_mad",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Tak for sidst.": {
+   "cost": 14,
+   "file": "audio/ord/p_tak_for_sidst.f790ed4553.mp3",
+   "hash": "f790ed4553",
+   "id": "p-tak_for_sidst",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Undskyld, jeg forstod det ikke.": {
+   "cost": 31,
+   "file": "audio/ord/p_forstod_det_ikke.80faab99e1.mp3",
+   "hash": "80faab99e1",
+   "id": "p-forstod_det_ikke",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Undskyld, vil du gentage spørgsmålet?": {
+   "cost": 39,
+   "file": "audio/ord/p_gentage_spoergsmaalet.0aa757600c.mp3",
+   "hash": "0aa757600c",
+   "id": "p-gentage_spoergsmaalet",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Velbekomme.": {
+   "cost": 11,
+   "file": "audio/ord/p_velbekomme.ff8abc2a2b.mp3",
+   "hash": "ff8abc2a2b",
+   "id": "p-velbekomme",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi ses i morgen.": {
+   "cost": 16,
+   "file": "audio/ord/p_vi_ses.e4e1e7cb8a.mp3",
+   "hash": "e4e1e7cb8a",
+   "id": "p-vi_ses",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at forstå": {
+   "cost": 10,
+   "file": "audio/ord/w_forstaa.a2b99c5b3b.mp3",
+   "hash": "a2b99c5b3b",
+   "id": "w-forstaa",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at gentage": {
+   "cost": 10,
+   "file": "audio/ord/w_gentage.6cd489b93c.mp3",
+   "hash": "6cd489b93c",
+   "id": "w-gentage",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at glæde sig til": {
+   "cost": 17,
+   "file": "audio/ord/w_glaede_sig_til.e8d1e3a926.mp3",
+   "hash": "e8d1e3a926",
+   "id": "w-glaede_sig_til",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at komme an på": {
+   "cost": 15,
+   "file": "audio/ord/w_komme_an_paa.cf583bd4cc.mp3",
+   "hash": "cf583bd4cc",
+   "id": "w-komme_an_paa",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at lyde": {
+   "cost": 7,
+   "file": "audio/ord/w_lyde.8c5f720b88.mp3",
+   "hash": "8c5f720b88",
+   "id": "w-lyde",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at mene": {
+   "cost": 7,
+   "file": "audio/ord/w_mene.c99415f575.mp3",
+   "hash": "c99415f575",
+   "id": "w-mene",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at passe på": {
+   "cost": 12,
+   "file": "audio/ord/w_passe_paa.aa8c3516ba.mp3",
+   "hash": "aa8c3516ba",
+   "id": "w-passe_paa",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at tænke over": {
+   "cost": 14,
+   "file": "audio/ord/w_taenke_over.83db7e5a59.mp3",
+   "hash": "83db7e5a59",
+   "id": "w-taenke_over",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "en ferie": {
+   "cost": 8,
+   "file": "audio/ord/w_ferie.f15c422f9c.mp3",
+   "hash": "f15c422f9c",
+   "id": "w-ferie",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "en weekend": {
+   "cost": 10,
+   "file": "audio/ord/w_weekend.20701117cf.mp3",
+   "hash": "20701117cf",
+   "id": "w-weekend",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "et spørgsmål": {
+   "cost": 14,
+   "file": "audio/ord/w_spoergsmaal.880b1b9177.mp3",
+   "hash": "880b1b9177",
+   "id": "w-spoergsmaal",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "et vejr": {
+   "cost": 7,
+   "file": "audio/ord/w_vejr.0123571251.mp3",
+   "hash": "0123571251",
+   "id": "w-vejr",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "forkølet": {
+   "cost": 9,
+   "file": "audio/ord/w_forkoelet.f7472fef6a.mp3",
+   "hash": "f7472fef6a",
+   "id": "w-forkoelet",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "hyggelig": {
+   "cost": 8,
+   "file": "audio/ord/w_hyggelig.f5fe28d2b5.mp3",
+   "hash": "f5fe28d2b5",
+   "id": "w-hyggelig",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "langsom": {
+   "cost": 7,
+   "file": "audio/ord/w_langsom.67ad5ae8d2.mp3",
+   "hash": "67ad5ae8d2",
+   "id": "w-langsom",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "længe": {
+   "cost": 6,
+   "file": "audio/ord/w_laenge.b26d13b2f3.mp3",
+   "hash": "b26d13b2f3",
+   "id": "w-laenge",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "sidst": {
+   "cost": 5,
+   "file": "audio/ord/w_sidst.7df2f8c62a.mp3",
+   "hash": "7df2f8c62a",
+   "id": "w-sidst",
+   "kind": "word",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  }
+ },
+ "v": 2
+}

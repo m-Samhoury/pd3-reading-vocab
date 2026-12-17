@@ -3,7 +3,7 @@
  "kinds": {"word": null, "sentence": null},
  "providers": {
   "fish": {
-   "model": "s3-pro", "voice": "", "speed": 1, "bitrate": 64,
+   "model": "s3-pro-free", "voice": "a5d54c35b3ed4d50a4350f743f4f0193", "speed": 1, "bitrate": 64,
    "budget": 8000, "unit": "bytes",
    "key_env": "FISH_API_KEY", "key_file": "~/.config/fish-audio/key"
   },
