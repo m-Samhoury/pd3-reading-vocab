@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ord &amp; Fraser · PD3</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Ord &amp; Fraser: øv hverdagsord og fraser fra Fraser Unit 1 – hør ordet, mød det i en sætning, vælg betydningen og match par.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
+<link rel="stylesheet" href="assets/common.a922613be0.css">
+<style>
+/* Ord & Fraser (prototype lesson page). Tokens come from common.css; the look is bolder than the other pages but stays in the token system. */
+::selection { background: var(--accent-soft); color: var(--accent-text); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+body { background: var(--paper); }
+.en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
+.foot { padding-top: 40px; padding-bottom: 48px; color: var(--faint); font-size: .82rem; max-width: 560px; }
+body.ord-focus .foot { display: none; }
+
+/* pressable buttons and tiles: 2px border, 4px bottom edge, 2px push on :active */
+.ord-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; box-sizing: border-box;
+  border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px; background: var(--sheet); color: var(--ink);
+  font: 600 1rem/1.2 var(--body); text-decoration: none; cursor: pointer; transition: transform .15s, background .15s, border-color .15s, box-shadow .15s; }
+.ord-btn:hover:not(:disabled) { border-color: var(--ink); }
+.ord-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.ord-btn:disabled { cursor: default; }
+.ord-btn.solid { background: var(--accent); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 70%, black); }
+.ord-btn.solid:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 90%, black); border-color: color-mix(in srgb, var(--accent) 70%, black); }
+.ord-btn.big { min-height: 56px; font-size: 1.1rem; width: 100%; }
+.ord-btn.link { border: 0; background: none; min-height: 48px; padding: 0 6px; color: var(--accent); border-radius: 12px; }
+.ord-btn.link:active:not(:disabled) { transform: none; }
+.ord-btn .e { font-size: 1.25em; line-height: 1; }
+
+/* start screen */
+#ordStart { max-width: 560px; margin: 0 auto; padding: 26px var(--gutter) 0; display: grid; gap: 14px; }
+.ord-title { font-size: clamp(2.2rem, 11vw, 3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.02; }
+.ord-title .da { display: block; }
+.ord-title .en { font: 500 1rem var(--body); letter-spacing: 0; margin-top: 6px; }
+.ord-sub { margin: 0; color: var(--soft); font-size: 1.02rem; line-height: 1.45; }
+.ord-fan { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; padding: 10px 0 6px; }
+.ord-fan span { display: inline-flex; align-items: center; min-height: 48px; padding: 4px 16px; border-radius: 16px; border: 2px solid var(--rule-strong); border-bottom-width: 4px;
+  background: var(--sheet); font: 700 1.3rem var(--head); }
+.ord-fan span:nth-child(1) { transform: rotate(-5deg); background: var(--hl); color: var(--hl-ink); }
+.ord-fan span:nth-child(2) { transform: rotate(3deg); }
+.ord-fan span:nth-child(3) { transform: rotate(-2deg); font-size: 1.55rem; background: var(--accent-soft); color: var(--accent-text); }
+.ord-fan span:nth-child(4) { transform: rotate(4deg); }
+.ord-fan span:nth-child(5) { transform: rotate(-4deg); }
+#ordGo { min-height: 64px; font-size: 1.35rem; }
+.ord-golines { margin: -4px 0 0; text-align: center; font: 600 1rem var(--head); color: var(--ink); }
+.ord-soundnote { margin: 0; text-align: center; color: var(--soft); font-size: .9rem; }
+
+/* one-row top bar in a lesson */
+#ordTop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 64px; box-sizing: border-box;
+  padding: 0 max(var(--gutter), calc((100% - 560px) / 2)); background: var(--paper); border-bottom: 1px solid var(--rule); }
+.ord-ibtn { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px;
+  background: var(--sheet); color: var(--soft); font: 700 1.2rem/1 var(--body); cursor: pointer; transition: transform .15s, border-color .15s; }
+.ord-ibtn:hover { border-color: var(--ink); color: var(--ink); }
+.ord-ibtn:active { transform: translateY(2px); border-bottom-width: 2px; }
+#ordTop #ordMute { margin: 0; width: 48px; height: 48px; border-radius: 16px; font-size: 1.25rem; line-height: 1; }
+#ordMute[aria-pressed="true"] { background: var(--rule); border-color: var(--soft); }
+#ordProg { position: relative; flex: 1 1 auto; height: 10px; border-radius: 999px; background: var(--rule); overflow: hidden; }
+#ordProg .ord-prog-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .25s ease-out; }
+#ordStreak { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; min-width: 48px; justify-content: center; font: 800 1.15rem var(--head); color: var(--ink); }
+#ordStreak.on { color: var(--warn); }
+#ordStreak.pop { animation: ordPop .25s ease-out; }
+#ordStreak .f { font-size: 1.3rem; line-height: 1; }
+
+/* the card */
+#ordCard { display: flex; flex-direction: column; max-width: 560px; min-height: calc(100vh - 65px); min-height: calc(100dvh - 65px); margin: 0 auto; animation: ordIn .15s ease-out; }
+.ord-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; padding: 16px var(--gutter) 24px; }
+body.ord-sheet-open #ordCard { padding-bottom: var(--sheet-h, 0px); }
+.ord-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ord-kind { margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 .85rem/1 var(--head); letter-spacing: .01em; }
+.ord-kind:focus { outline: none; }
+.ord-again { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .85rem/1 var(--head); }
+.ord-word { margin: 0; font: 800 clamp(2.6rem, 11vw, 4rem)/1.02 var(--head); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.ord-wordrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.ord-forms { margin: 0; color: var(--soft); font-size: .95rem; }
+.ord-chunk { display: grid; gap: 6px; justify-items: start; }
+.ord-use { display: block; padding: 4px 10px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
+.ord-chunk > span[lang] { display: block; font: 600 1.15rem/1.35 var(--body); }
+.ord-sent { display: grid; gap: 6px; justify-items: start; padding: 16px 16px 10px; border-radius: 20px; background: var(--sheet); border: 2px solid var(--rule-strong); }
+p.ord-ex { margin: 0; font: 600 clamp(1.35rem, 6vw, 1.6rem)/1.3 var(--head); }
+.ord-ex-en { display: block; color: var(--soft); font-size: .9rem; line-height: 1.4; }
+.ord-novoice { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: .92rem; }
+.ord-bar { position: sticky; bottom: 0; z-index: 5; padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+
+/* Hør og vælg */
+.ord-hearrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 0; }
+.ord-hearrow .ord-word { flex: 1 1 100%; text-align: center; }
+#ordSay.big { width: 96px; height: 96px; padding: 0; border-radius: 30px; font-size: 2.6rem; }
+#ordSlow.sq { width: 64px; height: 64px; padding: 0; border-radius: 22px; font-size: 1.7rem; }
+p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
+.ord-choices { display: grid; gap: 10px; }
+.ord-choice { width: 100%; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 6px 12px 6px 12px; text-align: left; }
+.ord-nb { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--rule-strong); font: 700 .9rem var(--head); color: var(--soft); }
+.ord-choice-t { flex: 1 1 auto; min-width: 0; }
+.ord-ico { flex: 0 0 auto; display: inline-block; width: 24px; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 1; }
+.ord-keys { display: none; margin: 0; text-align: center; color: var(--faint); font-size: .85rem; }
+@media (min-width: 768px) { .ord-keys { display: block; } }
+.ord-choice[data-state="right"], .ord-tile[data-state="done"] { border-color: var(--ok); background: var(--ok-bg); }
+.ord-choice[data-state="right"] .ord-ico, .ord-tile[data-state="done"] .ord-ico, .ord-choice[data-state="right"] .ord-nb { color: var(--ok); border-color: var(--ok); }
+.ord-choice[data-state="wrong"], .ord-tile[data-state="miss"] { border-color: var(--bad); background: var(--bad-bg); }
+.ord-choice[data-state="wrong"] .ord-ico, .ord-tile[data-state="miss"] .ord-ico, .ord-choice[data-state="wrong"] .ord-nb { color: var(--bad); border-color: var(--bad); }
+.ord-choice:disabled:not([data-state]) { opacity: .6; }
+.ord-choice:disabled[data-state], .ord-tile:disabled { opacity: 1; color: var(--ink); }
+#ordCard.answered .ord-choices { gap: 8px; }
+#ordCard.answered .ord-choice { height: 48px; min-height: 48px; padding-top: 0; padding-bottom: 0; font-size: .95rem; line-height: 1.15; }
+#ordCard.answered .ord-choice-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#ordCard.answered .ord-hearrow { justify-content: flex-start; flex-wrap: nowrap; gap: 10px; padding-top: 0; }
+#ordCard.answered .ord-hearrow .ord-word { flex: 1 1 auto; min-width: 0; text-align: left; font-size: clamp(2rem, 9vw, 2.6rem); order: -1; }
+#ordCard.answered #ordSay.big { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; font-size: 1.4rem; }
+#ordCard.answered #ordSlow.sq { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; font-size: 1.3rem; }
+#ordCard.answered .ord-body { gap: 10px; }
+@media (min-width: 1024px) { .ord-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Match par */
+.ord-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ord-col { display: grid; gap: 10px; align-content: start; }
+.ord-tile { position: relative; width: 100%; justify-content: flex-start; text-align: left; min-height: 56px; padding: 6px 38px 6px 12px; font-size: 1rem; overflow-wrap: anywhere; }
+.ord-tile[data-side="da"] { font: 700 1.05rem/1.2 var(--head); }
+.ord-tile .ord-ico { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.ord-tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft); color: var(--accent-text); }
+.ord-tile.shake { animation: ordShake .2s linear; }
+#ordMatchMsg { margin: 0; min-height: 1.4em; font-size: .98rem; color: var(--ink); }
+#ordMatchMsg:not(:empty) { padding: 8px 12px; border-radius: 12px; background: var(--bad-bg); }
+
+/* the sheet */
+#ordSheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; padding: 16px var(--gutter) max(16px, env(safe-area-inset-bottom));
+  background: var(--sheet); border-top: 3px solid var(--rule-strong); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 28px rgba(0, 0, 0, .14); animation: ordSheetIn .2s ease-out; }
+#ordSheet[data-result="right"] { background: var(--ok-bg); border-top-color: var(--ok); }
+#ordSheet[data-result="wrong"] { background: var(--bad-bg); border-top-color: var(--bad); }
+.ord-sheet-in { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+.ord-sheet-txt { display: grid; gap: 6px; min-width: 0; align-content: start; }
+#ordSheetH { margin: 0; display: flex; align-items: center; gap: 10px; font: 800 1.15rem var(--head); }
+#ordSheet[data-result="right"] #ordSheetH { color: var(--ok); }
+#ordSheet[data-result="wrong"] #ordSheetH { color: var(--bad); }
+.ord-hico { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; color: var(--ok-bg); background: var(--ok); }
+#ordSheet[data-result="wrong"] .ord-hico { background: var(--bad); color: var(--bad-bg); }
+.ord-hico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.ord-sheet-answer { margin: 6px 0 0; font: 800 1.6rem/1.2 var(--head); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.ord-sheet-why { display: grid; gap: 4px; font-size: .95rem; line-height: 1.4; color: var(--ink); }
+.ord-sheet-why p { margin: 0; }
+.ord-exrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.ord-ex-lbl { font-weight: 700; }
+.ord-sheet-why p.ord-ex { font: 500 1rem/1.35 var(--body); }
+.ord-exrow .ord-ex-en { flex: 1 1 100%; }
+#ordCont { width: 100%; }
+@media (min-width: 1024px) {
+  .ord-sheet-in { max-width: 960px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 40px; }
+  #ordCont { width: auto; min-width: 220px; }
+}
+
+/* end screen */
+#ordEnd { max-width: 560px; margin: 0 auto; padding: 8px var(--gutter) 40px; display: grid; gap: 16px; }
+.ord-donehead { position: relative; height: 150px; display: grid; place-items: center; }
+.ord-donehead svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ord-done { position: relative; margin: 0; font: 900 clamp(2.8rem, 15vw, 3.8rem)/1 var(--head); letter-spacing: -.03em; transform: rotate(-3deg); }
+.ord-done:focus { outline: none; }
+.ord-end-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ord-fig { display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 84px; padding: 10px 4px; border-radius: 16px; border: 2px solid var(--rule-strong); border-bottom-width: 4px; background: var(--sheet); text-align: center; }
+.ord-fig b { font: 800 2rem/1 var(--head); display: flex; align-items: center; gap: 2px; }
+.ord-fig span { font-size: .85rem; color: var(--soft); font-weight: 600; }
+.ord-fig-clean { border-color: var(--ok); background: var(--ok-bg); }
+.ord-fig-clean b, .ord-fig-clean span { color: var(--ok); }
+.ord-fig-best { border-color: var(--warn); background: var(--warn-bg); }
+.ord-fig-best b, .ord-fig-best span { color: var(--warn); }
+.ord-end-h { margin: 6px 0 0; font: 700 1.25rem var(--head); }
+.ord-end-miss { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ord-end-miss li { padding: 10px 14px; border-radius: 16px; background: var(--sheet); border: 2px solid var(--rule-strong); font-size: 1.05rem; }
+.ord-end-miss li b { font: 700 1.25rem var(--head); }
+.ord-allright { margin: 0; font-size: 1.05rem; color: var(--ok); font-weight: 600; }
+.ord-end-acts { display: grid; gap: 10px; margin-top: 6px; }
+.ord-end-acts .ord-btn { width: 100%; min-height: 56px; font-size: 1.1rem; }
+
+@keyframes ordIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ordSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes ordShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes ordPop { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
+    <nav class="nav" aria-label="Pages">
+      <a href="index.html" data-i18n="nav.overview">I dag</a>
+      <a href="mundtlig.html" data-i18n="nav.oral">Mundtlig</a>
+      <a href="index.html#door-skriv" data-i18n="nav.write">Skriv</a>
+      <a href="index.html#door-laes" data-i18n="nav.read">Læs</a>
+      <a href="assisted-learning.html" aria-current="true" data-i18n="nav.words">Ord</a>
+    </nav>
+  </div>
+</header>
+<header id="ordTop" hidden>
+  <button type="button" id="ordExit" class="ord-ibtn">✕</button>
+  <div id="ordProg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="of.prog"><span class="ord-prog-fill"></span></div>
+  <span id="ordStreak" role="img"><span class="f" aria-hidden="true">🔥</span><b>0</b></span>
+</header>
+<main>
+  <section id="ordStart">
+    <h1 class="ord-title"><span class="da" lang="da">Ord &amp; Fraser</span><span class="en" lang="en">Words &amp; Phrases</span></h1>
+    <p class="ord-sub" id="ordSub"></p>
+    <div class="ord-fan" id="ordFan" aria-hidden="true"></div>
+    <button type="button" id="ordGo" class="ord-btn solid big" data-i18n="of.go">Øv nu</button>
+    <p class="ord-golines" data-i18n="of.golines">5 nye ord · ca. 4 min.</p>
+    <p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p>
+  </section>
+  <div id="ordCard" hidden tabindex="-1"></div>
+  <section id="ordEnd" hidden></section>
+</main>
+<section id="ordSheet" role="region" aria-live="polite" hidden>
+  <div class="ord-sheet-in">
+    <div class="ord-sheet-txt" id="ordSheetTxt"></div>
+    <button type="button" id="ordCont" class="ord-btn solid big" aria-describedby="ordSheetTxt" data-i18n="of.cont">Fortsæt</button>
+  </div>
+</section>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: browserens danske stemme. Lydindstillingen gemmes kun i denne browser.</footer>
+<script src="assets/pd3-data.b6a1b401e8.js"></script>
+<script src="ord/data.66437a5587.js"></script>
+<script src="assets/common.60722c7579.js"></script>
+<script>
+(() => {
+  const { el, ai, shuffle } = PD3;
+  const $ = s => document.querySelector(s);
+  const MUTE_KEY = "pd3-ord:mute:v1";
+
+  Object.assign(I18N, {
+    "of.doctitle": ["Ord & Fraser · PD3", "Words & Phrases · PD3"],
+    "of.sub": ["Prøveversion · 5 hverdagsord fra {0}", "Prototype · 5 everyday words from {0}"],
+    "of.go": ["Øv nu", "Practise now"],
+    "of.golines": ["5 nye ord · ca. 4 min.", "5 new words · about 4 min"],
+    "of.soundnote": ["Ordene bliver læst op, når du trykker på Øv nu.", "The words are read aloud once you tap Practise now."],
+    "of.mute.off": ["Slå lydeffekter fra", "Turn sound effects off"],
+    "of.mute.on": ["Slå lydeffekter til", "Turn sound effects on"],
+    "of.exit.aria": ["Afslut øvelsen", "End the session"],
+    "of.prog": ["Fremskridt", "Progress"],
+    "of.streak": ["{0} rigtige i træk", "{0} right in a row"],
+    "of.k.meet": ["Mød ordet", "Meet the word"],
+    "of.k.hear": ["Hør og vælg", "Hear and choose"],
+    "of.k.match": ["Match par", "Match pairs"],
+    "of.again": ["Igen", "Again"],
+    "of.use": ["Brug", "Use"],
+    "of.say": ["Hør ordet", "Hear the word"],
+    "of.slow": ["Langsomt", "Slowly"],
+    "of.saysent": ["Hør sætningen", "Hear the sentence"],
+    "of.next": ["Videre", "Next"],
+    "of.hear.q": ["Hvad betyder ordet?", "What does the word mean?"],
+    "of.match.q": ["Find parrene: tryk på et dansk ord og så på betydningen.", "Find the pairs: tap a Danish word, then its meaning."],
+    "of.match.no": ["Ikke helt: {0} betyder ikke «{1}».", "Not quite: {0} does not mean “{1}”."],
+    "of.right": ["Rigtigt!", "Correct!"],
+    "of.wrong": ["Ikke helt", "Not quite"],
+    "of.chose": ["Du valgte «{0}» – det er {1}.", "You chose “{0}” – that is {1}."],
+    "of.ex": ["Fx", "E.g."],
+    "of.match.all": ["Alle par passer.", "All pairs match."],
+    "of.cont": ["Fortsæt", "Continue"],
+    "of.novoice": ["Ingen dansk stemme på denne enhed – læs ordet i stedet.", "No Danish voice on this device – read the word instead."],
+    "of.keys": ["Taster: 1–4 vælger · Enter går videre", "Keys: 1–4 choose · Enter continues"],
+    "of.done": ["Færdig!", "Done!"],
+    "of.doneline": ["{0} ord · {1} uden fejl · bedste stime 🔥 {2}", "{0} words · {1} without a mistake · best run 🔥 {2}"],
+    "of.fig.words": ["ord", "words"],
+    "of.fig.clean": ["uden fejl", "without a mistake"],
+    "of.fig.best": ["bedste stime", "best run"],
+    "of.lookagain": ["Se på dem her igen", "Look at these again"],
+    "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
+    "of.restart": ["Øv igen", "Practise again"],
+    "of.home": ["Til I dag", "To Today"],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: browserens danske stemme. Lydindstillingen gemmes kun i denne browser.",
+                  "Words and sentences: Fraser Unit 1, written by AI (Claude) for this tool. Pronunciation: the browser's Danish voice. The sound setting is stored only in this browser."],
+  });
+
+  const ORD = window.ORD;
+  if (!ORD || !Array.isArray(ORD.words) || !ORD.words.length) { $("#ordGo").disabled = true; return; }
+  const W = ORD.words, POOL = Array.isArray(ORD.pool) && ORD.pool.length ? ORD.pool : W;
+  const byId = {}; W.forEach(w => { byId[w.id] = w; });
+  const poolById = {}; POOL.forEach(p => { poolById[p.id] = p; });
+  const pickN = (a, n) => shuffle(a.slice()).slice(0, n);
+
+  window.__ordFx = [];
+
+  // ── speech: the browser's Danish voice, only after a tap ─────────────────────────────
+  const Speech = (() => {
+    let utt = null, active = false, gen = 0, timer = 0;
+    const synth = () => { try { return window.speechSynthesis || null; } catch (e) { return null; } };
+    const voices = () => { try { const s = synth(); return s ? (s.getVoices() || []) : []; } catch (e) { return []; } };
+    const isDa = v => /^da([-_]|$)/i.test(v.lang || "");
+    // "unknown" while the list is empty (iOS can fill it late), "ok" with a Danish voice, "none" when the list has voices but no Danish one
+    const state = () => { const l = voices(); return l.length ? (l.some(isDa) ? "ok" : "none") : "unknown"; };
+    const clear = () => { active = false; clearTimeout(timer); timer = 0; };
+    function stop() {
+      gen++; utt = null; clear();
+      try { const s = synth(); if (s) s.cancel(); } catch (e) { /* no speech support */ }
+    }
+    // card change: cancel only when something may be playing (Safari can drop a speak() that follows a needless cancel())
+    function halt() {
+      const s = synth(), busy = active || !!(s && (s.speaking || s.pending));
+      gen++; utt = null; clear();
+      if (busy) { try { s.cancel(); } catch (e) { /* no speech support */ } }
+    }
+    function reset() { gen++; utt = null; clear(); }   // new session: nothing is playing, so no cancel() (Safari can drop the speak() after it)
+    function say(text, o = {}) {
+      const s = synth();
+      if (!s || state() === "none") return false;
+      try {
+        if (!o.chain && (active || s.speaking || s.pending)) s.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "da-DK"; u.rate = o.slow ? 0.55 : 0.9;
+        const v = voices().find(isDa); if (v) u.voice = v;
+        const my = gen;
+        utt = u; clear(); active = true;
+        u.onend = () => { if (utt !== u || gen !== my) return; clear(); if (o.then) o.then(); };
+        u.onerror = () => { if (utt !== u || gen !== my) return; clear(); };
+        timer = setTimeout(() => { if (utt === u && gen === my) active = false; }, (400 + 90 * text.length) * (o.slow ? 1.6 : 1));
+        s.speak(u);
+        return true;
+      } catch (e) { clear(); return false; }
+    }
+    return { say, stop, halt, reset, state, isActive: () => active, prime: voices };
+  })();
+
+  // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
+  let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) { muted = false; }
+  const Sound = (() => {
+    let ctx = null, master = null;
+    function init() {
+      if (!ctx) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) { ctx = new AC(); master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination); }
+        } catch (e) { ctx = null; }
+      }
+      resume();
+    }
+    function resume() { try { if (ctx && ctx.state !== "running") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* ignore */ } }
+    function tone(f, at, dur, peak, type, att, duck) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + at;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak * duck, t0 + att);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.03);
+    }
+    const FX = {
+      tap: d => tone(660 * (1 + (Math.random() * 2 - 1) * 0.06), 0, 0.04, 0.08, "triangle", 0.004, d),
+      right: d => { tone(523, 0, 0.09, 0.12, "sine", 0.006, d); tone(784, 0.09, 0.09, 0.12, "sine", 0.006, d); },
+      wrong: d => tone(196, 0, 0.22, 0.06, "sine", 0.05, d),
+      streak: d => { [784, 988, 1319].forEach((f, i) => tone(f, i * 0.09, 0.2, 0.12 - i * 0.025, "sine", 0.006, d)); },
+      done: d => { [523, 659, 784].forEach((f, i) => tone(f, i * 0.11, 0.14, 0.12, "sine", 0.006, d)); tone(1047, 0.33, 0.35, 0.12, "sine", 0.01, d); },
+    };
+    function play(name, delay = 0) {
+      if (muted) return;
+      const ducked = Speech.isActive();
+      window.__ordFx.push({ name, ducked });
+      if (!ctx) return;
+      const run = () => { try { FX[name](ducked ? 0.3 : 1); } catch (e) { /* a failing effect never breaks the session */ } };
+      if (delay) setTimeout(run, delay * 1000); else run();
+    }
+    return { init, resume, play };
+  })();
+  // every tap or key may be the one that lets the browser start audio
+  document.addEventListener("click", () => Sound.resume(), true);
+  document.addEventListener("keydown", () => Sound.resume(), true);
+
+  // ── mute button ──────────────────────────────────────────────────────────────────────
+  const topbarIn = $(".topbar-in"), topbar = $("header.topbar"), ordTop = $("#ordTop");
+  const muteBtn = el("button", { type: "button", id: "ordMute", class: "iconbtn" }, el("span", { "aria-hidden": "true" }));
+  function muteUI() {
+    const l = t(muted ? "of.mute.on" : "of.mute.off");
+    muteBtn.setAttribute("aria-pressed", String(muted)); muteBtn.title = l; muteBtn.setAttribute("aria-label", l);
+    muteBtn.firstChild.textContent = muted ? "🔇" : "🔊";
+  }
+  topbarIn.insertBefore(muteBtn, $(".themebtn") || null);
+  muteBtn.addEventListener("click", () => {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) { /* ignore */ }
+    muteUI(); Sound.resume();
+  });
+  muteUI();
+
+  // ── elements ─────────────────────────────────────────────────────────────────────────
+  const startEl = $("#ordStart"), card = $("#ordCard"), endEl = $("#ordEnd"), sheet = $("#ordSheet"), sheetTxt = $("#ordSheetTxt"), cont = $("#ordCont");
+  const prog = $("#ordProg"), fill = prog.firstElementChild, streakEl = $("#ordStreak"), exitBtn = $("#ordExit");
+
+  const icoText = (txt) => el("span", { class: "ord-ico", "aria-hidden": "true" }, txt || "");
+  const hlNodes = ex => {
+    const [a, b] = Array.isArray(ex.hl) ? ex.hl : [0, 0];
+    return (b > a && b <= ex.da.length) ? [ex.da.slice(0, a), el("mark", { class: "hl" }, ex.da.slice(a, b)), ex.da.slice(b)] : [ex.da];
+  };
+  const exEn = ex => el("span", { class: "ord-ex-en", lang: "en" }, ex.en, ai());
+  const speakBtn = (id, emoji, key, cls, fn) => {
+    const b = el("button", { type: "button", id, class: "ord-btn " + (cls || ""), "data-voice": "1" }, el("span", { class: "e", "aria-hidden": "true" }, emoji), key ? t(key) : null);
+    b.addEventListener("click", fn);
+    return b;
+  };
+
+  // ── start screen ─────────────────────────────────────────────────────────────────────
+  $("#ordSub").textContent = t("of.sub", ORD.unit && ORD.unit.title ? ORD.unit.title : "");
+  $("#ordFan").append(...W.map(w => el("span", { lang: "da" }, w.da)));
+
+  // ── session state ────────────────────────────────────────────────────────────────────
+  let S = null, shown = 0;
+
+  function setProg(p) {
+    shown = Math.max(shown, Math.round(p));
+    fill.style.width = shown + "%";
+    prog.setAttribute("aria-valuenow", String(shown));
+  }
+  function setStreak(n, pop) {
+    streakEl.lastElementChild.textContent = String(n);
+    const l = t("of.streak", n);
+    streakEl.setAttribute("aria-label", l); streakEl.title = l;
+    streakEl.classList.toggle("on", n > 0);
+    if (pop) { streakEl.classList.remove("pop"); void streakEl.offsetWidth; streakEl.classList.add("pop"); }
+  }
+  function staticLabels() {
+    exitBtn.setAttribute("aria-label", t("of.exit.aria")); exitBtn.title = t("of.exit.aria");
+    prog.setAttribute("aria-label", t("of.prog"));
+    muteUI();
+  }
+
+  function enterFocus() {
+    document.body.classList.add("ord-focus");
+    topbar.hidden = true; ordTop.hidden = false;
+    ordTop.append(muteBtn);
+    staticLabels();
+  }
+  function showStart() {
+    S = null; Speech.stop(); closeSheet();
+    document.body.classList.remove("ord-focus");
+    card.hidden = true; endEl.hidden = true; startEl.hidden = false;
+    ordTop.hidden = true; topbar.hidden = false;
+    topbarIn.insertBefore(muteBtn, $(".themebtn") || null);
+    muteUI();
+    window.scrollTo(0, 0);
+    const go = $("#ordGo"); if (go) go.focus({ preventScroll: true });
+  }
+
+  function newSession() {
+    const ids = W.map(w => w.id), meet = id => ({ kind: "meet", word: id }), hear = id => ({ kind: "hear", word: id });
+    const a = ids.slice(0, 3), b = ids.slice(3, 5);
+    return {
+      q: [...a.map(meet), ...shuffle(a.slice()).map(hear), ...b.map(meet), ...shuffle(b.slice()).map(hear), { kind: "match", word: "", words: ids.slice() }],
+      done: 0, streak: 0, best: 0, missed: [], met: new Set(), cur: null,
+    };
+  }
+  function startSession() {
+    Sound.init();
+    Speech.prime();
+    if (Speech.isActive()) Speech.stop(); else Speech.reset();
+    S = newSession(); shown = 0;
+    setProg(0); setStreak(0, false);
+    startEl.hidden = true; endEl.hidden = true;
+    enterFocus();
+    showCard(true);
+  }
+
+  function showCard(first) {
+    if (!S.q.length) return showEnd();
+    if (!first) Speech.halt();
+    closeSheet();
+    const c = S.cur = S.q.shift();
+    c.answered = false;
+    if (c.kind === "meet") S.met.add(c.word);
+    endEl.hidden = true; card.hidden = false;
+    card.className = "";
+    card.dataset.kind = c.kind;
+    card.dataset.word = c.kind === "match" ? (c.retry ? c.word : "") : c.word;
+    if (c.retry) card.dataset.retry = "1"; else card.removeAttribute("data-retry");
+    card.replaceChildren(...[c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : matchCard(c)].flat());
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    setProg(100 * S.done / (S.done + 1 + S.q.length));
+    window.scrollTo(0, 0);
+    applyVoiceUI();
+    const h = card.querySelector(".ord-kind"); if (h) h.focus({ preventScroll: true });
+    // autoplay inside the tap that brought the card (iOS needs it)
+    if (c.kind === "meet") { const w = byId[c.word]; Speech.say(w.da, { then: () => Speech.say(w.ex.da, { chain: true }) }); }
+    else if (c.kind === "hear") Speech.say(byId[c.word].da);
+  }
+
+  function finishCard() { S.done++; setProg(100 * S.done / (S.done + S.q.length)); }
+  function advance() { Sound.resume(); showCard(false); }
+
+  function head(c) {
+    return el("div", { class: "ord-head" }, el("h2", { class: "ord-kind", tabindex: "-1" }, t("of.k." + c.kind)), c.retry ? el("span", { class: "ord-again" }, t("of.again")) : null);
+  }
+  const novoice = () => el("p", { class: "ord-novoice", hidden: true }, t("of.novoice"));
+
+  // ── Mød ordet ────────────────────────────────────────────────────────────────────────
+  function meetCard(c) {
+    const w = byId[c.word];
+    const say = speakBtn("ordSay", "🔊", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); });
+    const slow = speakBtn("ordSlow", "🐢", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); });
+    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(w.ex.da); Sound.play("tap"); });
+    const next = el("button", { type: "button", id: "ordNext", class: "ord-btn solid big" }, t("of.next"));
+    next.addEventListener("click", () => { Sound.play("tap"); finishCard(); advance(); });
+    return [
+      el("div", { class: "ord-body" },
+        head(c),
+        el("h3", { class: "ord-word", lang: "da" }, w.da),
+        el("div", { class: "ord-wordrow" }, say, slow),
+        novoice(),
+        el("p", { class: "ord-forms", lang: "da" }, w.forms),
+        el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
+        el("div", { class: "ord-sent" },
+          el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
+          exEn(w.ex),
+          sent)),
+      el("div", { class: "ord-bar" }, next),
+    ];
+  }
+
+  // ── Hør og vælg ──────────────────────────────────────────────────────────────────────
+  function hearCard(c) {
+    const w = byId[c.word];
+    const others = POOL.filter(p => p.id !== w.id && p.en !== w.en);
+    const seen = new Set([w.en]), ds = [];
+    for (const p of shuffle(others.slice())) { if (!seen.has(p.en)) { seen.add(p.en); ds.push(p); } if (ds.length === 3) break; }
+    c.choices = shuffle([{ id: w.id, en: w.en }, ...ds.map(p => ({ id: p.id, en: p.en }))]);
+    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.da); Sound.play("tap"); });
+    say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
+    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); });
+    slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
+    const choices = el("div", { class: "ord-choices" }, ...c.choices.map((ch, i) => {
+      const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
+        el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "ord-choice-t", lang: "en" }, ch.en), icoText(""));
+      b.addEventListener("click", () => pick(i + 1));
+      return b;
+    }));
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("div", { class: "ord-hearrow" }, el("h3", { class: "ord-word", lang: "da", hidden: true }, w.da), say, slow),
+      novoice(),
+      el("p", { class: "ord-q" }, t("of.hear.q")),
+      choices,
+      el("p", { class: "ord-keys" }, t("of.keys")));
+  }
+
+  function grade(right) {
+    if (right) {
+      S.streak++; S.best = Math.max(S.best, S.streak);
+      Sound.play("right", 0.07);
+      const five = S.streak % 5 === 0;
+      if (five) Sound.play("streak", 0.28);
+      setStreak(S.streak, five);
+    } else {
+      S.streak = 0; Sound.play("wrong", 0.07); setStreak(0, false);
+    }
+  }
+  const markMissed = id => { if (!S.missed.includes(id)) S.missed.push(id); };
+
+  function pick(n) {
+    const c = S && S.cur;
+    if (!c || c.kind !== "hear" || c.answered) return;
+    const ch = c.choices[n - 1]; if (!ch) return;
+    c.answered = true;
+    Sound.play("tap");
+    const w = byId[c.word], right = ch.id === w.id;
+    const btns = [...card.querySelectorAll(".ord-choice")];
+    btns.forEach((b, i) => {
+      b.disabled = true;
+      if (c.choices[i].id === w.id) { b.dataset.state = "right"; b.lastElementChild.textContent = "✓"; }
+      else if (i === n - 1) { b.dataset.state = "wrong"; b.lastElementChild.textContent = "✕"; }
+    });
+    card.classList.add("answered");
+    card.querySelector(".ord-word").hidden = false;
+    card.querySelector("p.ord-q").hidden = true;
+    card.querySelector(".ord-keys").hidden = true;
+    grade(right);
+    if (!right) {
+      markMissed(w.id);
+      const others = pickN([...S.met].filter(id => id !== w.id), 2);
+      S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: [w.id, ...others], retry: true });
+    }
+    finishCard();
+    const item = { w };
+    if (!right) item.chose = t("of.chose", ch.en, (poolById[ch.id] || {}).da || "");
+    openSheet(right, [item], btns);
+  }
+
+  // ── Match par ────────────────────────────────────────────────────────────────────────
+  function matchCard(c) {
+    const ids = c.words, ens = shuffle(ids.slice());
+    if (ids.length > 1) for (let k = 0; k < 6 && ens.every((id, i) => id === ids[i]); k++) shuffle(ens);
+    c.found = 0; c.miss = []; c.selDa = null; c.selEn = null;
+    const msg = el("p", { id: "ordMatchMsg", "aria-live": "polite" });
+    const tile = (side, id) => {
+      const w = byId[id];
+      const b = el("button", { type: "button", class: "ord-btn ord-tile", "data-side": side, "data-word": id, lang: side === "da" ? "da" : "en", "aria-pressed": "false" },
+        side === "da" ? w.da : w.en, icoText(""));
+      b.addEventListener("click", () => tapTile(c, b, msg));
+      return b;
+    };
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("p", { class: "ord-q" }, t("of.match.q")),
+      el("div", { class: "ord-cols" },
+        el("div", { class: "ord-col" }, ...ids.map(id => tile("da", id))),
+        el("div", { class: "ord-col" }, ...ens.map(id => tile("en", id)))),
+      msg);
+  }
+  const setSel = (b, on) => { b.setAttribute("aria-pressed", String(on)); };
+  function tapTile(c, b, msg) {
+    if (!S || S.cur !== c || b.disabled) return;
+    const side = b.dataset.side;
+    if (side === "da") { Speech.say(byId[b.dataset.word].da); }
+    Sound.play("tap");
+    const key = side === "da" ? "selDa" : "selEn";
+    if (c[key] === b) { setSel(b, false); c[key] = null; return; }
+    if (c[key]) setSel(c[key], false);
+    c[key] = b; setSel(b, true);
+    if (!(c.selDa && c.selEn)) return;
+    const da = c.selDa, en = c.selEn;
+    c.selDa = c.selEn = null; setSel(da, false); setSel(en, false);
+    if (da.dataset.word === en.dataset.word) {
+      [da, en].forEach(x => { x.dataset.state = "done"; x.disabled = true; x.removeAttribute("aria-pressed"); x.lastElementChild.textContent = "✓"; });
+      msg.textContent = "";
+      grade(true);
+      if (++c.found === c.words.length) completeMatch(c);
+    } else {
+      const w = byId[da.dataset.word];
+      msg.textContent = t("of.match.no", w.da, byId[en.dataset.word].en);
+      if (!c.miss.includes(w.id)) c.miss.push(w.id);
+      markMissed(w.id);
+      grade(false);
+      [da, en].forEach(x => { x.dataset.state = "miss"; x.lastElementChild.textContent = "✕"; x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake"); });
+      setTimeout(() => [da, en].forEach(x => {
+        if (x.dataset.state !== "miss") return;
+        x.removeAttribute("data-state"); x.lastElementChild.textContent = ""; x.classList.remove("shake");
+      }), 200);
+    }
+  }
+  function completeMatch(c) {
+    c.answered = true;
+    c.miss.forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: "hear", word: id, retry: true }));
+    finishCard();
+    openSheet(!c.miss.length, c.miss.length ? c.miss.map(id => ({ w: byId[id] })) : [{ all: c.words.map(id => byId[id]) }], null);
+  }
+
+  // ── the sheet ────────────────────────────────────────────────────────────────────────
+  const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const crossSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function exRow(w) {
+    return el("div", { class: "ord-exrow" }, el("span", { class: "ord-ex-lbl" }, t("of.ex")), el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)), exEn(w.ex));
+  }
+  function openSheet(right, items, lift) {
+    const h = el("p", { id: "ordSheetH" });
+    const ic = el("span", { class: "ord-hico", "aria-hidden": "true" }); ic.innerHTML = right ? checkSvg : crossSvg;   // fixed markup, no data
+    h.append(ic, t(right ? "of.right" : "of.wrong"));
+    const kids = [h];
+    for (const it of items) {
+      if (it.all) {
+        kids.push(el("p", { class: "ord-sheet-answer", lang: "da" }, it.all.map(w => w.da).join(" · ")), el("div", { class: "ord-sheet-why" }, el("p", null, t("of.match.all"))));
+      } else {
+        kids.push(
+          el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + it.w.da + "»"), " — ", el("span", { lang: "en" }, it.w.en)),
+          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w)));
+      }
+    }
+    sheetTxt.replaceChildren(...kids);
+    sheet.dataset.result = right ? "right" : "wrong";
+    sheet.hidden = false;
+    sheet.style.animation = "none"; void sheet.offsetWidth; sheet.style.animation = "";
+    document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
+    document.body.classList.add("ord-sheet-open");
+    cont.focus({ preventScroll: true });
+    if (lift) {
+      // keep both the ✓ and the ✕ choice fully above the sheet
+      const edge = innerHeight - sheet.offsetHeight - 8;
+      const low = Math.max(...lift.filter(b => b.dataset.state).map(b => b.getBoundingClientRect().bottom));
+      if (low > edge) window.scrollBy(0, low - edge);
+    }
+  }
+  function closeSheet() {
+    sheet.hidden = true; document.body.classList.remove("ord-sheet-open");
+  }
+  cont.addEventListener("click", () => { if (!S) return; Sound.play("tap"); closeSheet(); advance(); });
+
+  // ── end screen ───────────────────────────────────────────────────────────────────────
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function confetti() {
+    const s = document.createElementNS(SVGNS, "svg");
+    s.setAttribute("viewBox", "0 0 335 150"); s.setAttribute("aria-hidden", "true"); s.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    const add = (tag, a) => { const n = document.createElementNS(SVGNS, tag); for (const k in a) n.setAttribute(k, a[k]); s.append(n); };
+    add("circle", { cx: 40, cy: 38, r: 9, fill: "var(--accent)" }); add("circle", { cx: 300, cy: 30, r: 7, fill: "var(--hl-ink)" });
+    add("circle", { cx: 285, cy: 122, r: 10, fill: "var(--hl)", stroke: "var(--hl-ink)", "stroke-width": 2 }); add("circle", { cx: 58, cy: 118, r: 6, fill: "var(--hl-ink)" });
+    const ln = (d, c) => add("path", { d, fill: "none", stroke: c, "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    ln("M90 20l10 14 8-16", "var(--hl-ink)"); ln("M240 132l12-10 4 14", "var(--accent)"); ln("M18 80q10-12 20 0t20 0", "var(--hl-ink)"); ln("M268 72q10-12 20 0t20 0", "var(--accent)");
+    add("rect", { x: 236, y: 10, width: 14, height: 14, rx: 3, transform: "rotate(20 243 17)", fill: "var(--accent-soft)", stroke: "var(--accent-text)", "stroke-width": 2 });
+    add("rect", { x: 96, y: 118, width: 14, height: 14, rx: 3, transform: "rotate(-15 103 125)", fill: "var(--hl)", stroke: "var(--hl-ink)", "stroke-width": 2 });
+    return s;
+  }
+  function showEnd() {
+    Speech.stop(); closeSheet(); setProg(100);
+    S.cur = null;
+    const n = W.length, clean = n - S.missed.length;
+    const fig = (cls, b, key) => el("div", { class: "ord-fig " + cls }, el("b", null, b), el("span", null, t(key)));
+    const miss = S.missed.map(id => byId[id]);
+    endEl.replaceChildren(...[
+      el("div", { class: "ord-donehead" }, confetti(), el("h2", { class: "ord-done", tabindex: "-1" }, t("of.done"))),
+      el("div", { class: "ord-end-figs", role: "img", "aria-label": t("of.doneline", n, clean, "" + S.best) },
+        fig("ord-fig-words", String(n), "of.fig.words"), fig("ord-fig-clean", String(clean), "of.fig.clean"), fig("ord-fig-best", "🔥 " + S.best, "of.fig.best")),
+      miss.length ? el("h3", { class: "ord-end-h" }, t("of.lookagain")) : null,
+      miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
+      el("div", { class: "ord-end-acts" },
+        el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.restart")),
+        el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
+    $("#ordAgain").addEventListener("click", startSession);
+    card.hidden = true; endEl.hidden = false;
+    Sound.play("done");
+    window.scrollTo(0, 0);
+    endEl.querySelector(".ord-done").focus({ preventScroll: true });
+  }
+
+  // ── voices: show or hide the speaker buttons and the note ────────────────────────────
+  function applyVoiceUI() {
+    const none = Speech.state() === "none";
+    card.querySelectorAll("[data-voice]").forEach(b => { b.hidden = none; });
+    card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !none; });
+    const w = card.querySelector(".ord-hearrow .ord-word");
+    if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(none || S.cur.answered);
+  }
+  try {
+    const s = window.speechSynthesis;
+    if (s) { if (typeof s.addEventListener === "function") s.addEventListener("voiceschanged", applyVoiceUI); else s.onvoiceschanged = applyVoiceUI; }
+  } catch (e) { /* no speech support */ }
+
+  // ── wiring: start, exit, keys ────────────────────────────────────────────────────────
+  $("#ordGo").addEventListener("click", startSession);
+  exitBtn.addEventListener("click", showStart);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) Speech.stop(); });
+  document.addEventListener("keydown", e => {
+    if (!S || e.ctrlKey || e.metaKey || e.altKey) return;
+    const c = S.cur;
+    if (e.key >= "1" && e.key <= "4") {
+      if (c && c.kind === "hear" && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
+      return;
+    }
+    if (e.key === "Enter") {
+      if (e.repeat) return;
+      if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select")) return;
+      if (!sheet.hidden) { e.preventDefault(); cont.click(); }
+      else if (c && c.kind === "meet") { e.preventDefault(); $("#ordNext").click(); }
+    }
+  });
+
+  // the AI tags sit inside Danish content, which the language button leaves alone: refresh their tooltip after it has run
+  const langBtn = $(".langbtn");
+  if (langBtn) langBtn.addEventListener("click", () => { document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }); muteUI(); });
+
+  document.title = t("of.doctitle");
+  applyTexts(document);
+})();
+</script>
+</body>
+</html>

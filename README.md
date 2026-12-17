@@ -8,6 +8,7 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 - `flashcards.html` – spaced-repetition flashcards (`#learn`; the card front shows the word, the word in a real exam sentence, or its meaning) and a 10-question exam-style test (`#test`)
 - `mundtlig.html` – oral Delprøve 2: every 2018–2024 question with picture, model answer, structure and a test with offline feedback
 - `praesentation.html` – *Præsentation*, oral Delprøve 1: your text in pieces to learn by heart, the timer and the four follow-up question types (test: `node src/scripts/test-praesentation.mjs praesentation.html <scratch> <port>`)
+- `ord-fraser.html` – *Ord & Fraser*, prototype lesson page: *Øv nu* runs one short session (about 4 minutes) with the first 5 everyday words of Fraser Unit 1, each heard, met in a sentence, chosen from 4 meanings and matched in pairs ([open](https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html); test: `node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>`)
 - `assisted-learning.html` – guided teach → test → review for the PD3 coach deck ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html)), plus *Find ord*, a word → group lookup ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find))
 
 Top bar on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Guidet læring). The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
@@ -253,11 +254,41 @@ under DDO's definitions is marked as Google Translate.
 - Gap-fill questions for connectors without a real L3 item use distractors from other logical relations.
 - Senses cover the meanings relevant at B2 level, not every specialist sense DDO lists.
 
+## Ord & Fraser (prototype)
+
+**Open it: https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html** (not linked from the top bar yet: reach it by its URL).
+
+One short session (about 4 minutes) with the first 5 words of Fraser Unit 1 (*længe, hyggelig, en weekend, at glæde sig til, en ferie*).
+*Øv nu* starts focus mode: the site's top bar is replaced by one row (✕, progress bar, 🔥 in a row, mute). A session without
+mistakes has 11 cards: Mød ordet 1–3, Hør og vælg for words 1–3, Mød ordet 4–5, Hør og vælg for words 4–5, then Match par with all 5 words.
+After every answer a bottom sheet says why. **Retry rule:** a wrong answer comes back as a card marked *Igen* exactly two cards
+later (or last, if fewer than two cards are left), in a different exercise: a Hør og vælg miss returns as a Match par with 3 pairs,
+a Match par miss returns as Hør og vælg. Nothing about a session is stored.
+
+**Sound:** the words are spoken with the browser's Danish voice only after a tap (the first speech is inside the *Øv nu* tap).
+The sound effects (tap, right, wrong, streak, done) are made with WebAudio, no audio files; they are ducked to 30 % while speech
+plays. The mute button turns the effects off, not the speech; its state is kept in `localStorage` key `pd3-ord:mute:v1`
+(`"1"` = muted, any other value = not muted).
+
+**Build:** the page's data comes from `pd3-data/phrases.json` in the PD3 project (`PD3_EXAMS`, or `--phrases`):
+
+```bash
+python3 src/scripts/build_ord.py && python3 src/scripts/render.py
+node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>
+```
+
+`build_ord.py` writes `ord/data.<hash>.js` (the same input gives the same file) and stops without touching the committed file when the
+input is missing or a word has no example sentence or highlight. `render.py` writes `ord-fraser.html` from
+`src/templates/ord-fraser.html` with the current hashed common files and that data file (it prints a note and skips the page when
+`ord/data.*.js` is missing). The test (Chrome, default port 9368) walks full sessions with real taps and keys, with a stubbed
+`speechSynthesis`. The old Ord tab in `assisted-learning.html` is unchanged.
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `*.html` | Generated site (served by GitHub Pages) |
+| `ord/` | `data.<hash>.js` – the data of `ord-fraser.html` (`build_ord.py`) |
 | `data/` | `words.json`, `groups.json` – the generated vocabulary |
 | `src/lexicon/` | Hand-written entries (senses, examples, word order), Tier 2/3 selection and groups |
 | `sync/` | The pd3-sync Lambda (merge rules, handler, mock server, deploy README, unit test) |

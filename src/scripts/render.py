@@ -171,6 +171,19 @@ def main(private=False):
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"])
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")
+    if not private:      # Ord & Fraser: needs ord/data.<hash>.js from build_ord.py
+        hits = glob.glob(os.path.join(out, "ord", "data.*.js"))
+        if len(hits) > 1:
+            raise SystemExit("more than one ord/data.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        if hits:
+            html = open(os.path.join(TPL, "ord-fraser.html"), encoding="utf-8").read()
+            html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
+                .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
+                .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0]))
+            open(os.path.join(out, "ord-fraser.html"), "w", encoding="utf-8").write(html)
+            print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
+        else:
+            print("note: ord/data.*.js missing: run src/scripts/build_ord.py (ord-fraser.html not written)")
     print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in [*names.values(), qr_name]))
     mapped = sum(1 for i in meta["l3_items"] if i["word_id"])
     print(f"L3 items: {len(meta['l3_items'])}, mapped to words: {mapped}")
