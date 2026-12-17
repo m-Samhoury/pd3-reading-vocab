@@ -780,6 +780,31 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-1 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
+// ── P-1, P-2, P-6, P-7 (review round 1) ──────────────────────────────────────────────────────────────────
+{
+  await load(seedP({ laenge: mk({ box: 2, run: 1, due: T3, last: T1 }), hyggelig: mk({ box: 0, run: 0, due: T1, fejl: T }) }));
+  await tap("#ordList summary", 150);
+  const note = await txt("#ordListNote");
+  check("P-1 the open list explains the boxes in one line (Kasse 0 = fejl, højere = sjældnere)", await vis("#ordListNote") && /højere kasse/i.test(note) && /Kasse 0/.test(note), note);
+  check("P-1 each seen word shows x af 3 rigtige i træk in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList li[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 rigtige i træk" && r("hyggelig").textContent.trim() === "0 af 3 rigtige i træk" && !r("weekend"); })()`));
+  await tap(".langbtn", 250);
+  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList li[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 right in a row");
+  await tap(".langbtn", 250);
+  check("P-6 the sound note keeps Øv nu together (no lone nu. on a line)", (await txt(".ord-soundnote")).includes("Øv\u00a0nu."), await txt(".ord-soundnote"));
+  await exec7();
+  async function exec7() {
+    await load(seedP(Object.fromEntries(ALL_IDS.slice(0, 15).map(id => [id, mk({ box: 1, due: T1, run: 1, seen: T, last: T })]))));
+    check("P-2 in the rest state the sound note about Øv nu is hidden, the mute button is still there", !await vis(".ord-soundnote") && await vis("#ordMute") && await vis("#ordRest"), [await vis(".ord-soundnote"), await vis("#ordMute")]);
+    await load();
+    check("P-2 with Øv nu offered the sound note is shown", await vis(".ord-soundnote"));
+  }
+  const ex = await exportNow();
+  check("P-7 the export message is marked ok (✓ from CSS), the text stays Filen er gemt.", await attr("#ordIoMsg", "data-kind") === "ok" && await txt("#ordIoMsg") === "Filen er gemt." && await ev(`getComputedStyle(document.querySelector("#ordIoMsg"), "::before").content`) === '"✓ "' && !!ex, [await attr("#ordIoMsg", "data-kind"), await ev(`getComputedStyle(document.querySelector("#ordIoMsg"), "::before").content`)]);
+  writeFileSync(path.join(impDir, "bad2.json"), "nope");
+  await setFile("#ordImportFile", path.join(impDir, "bad2.json"));
+  check("P-7 the error message is marked bad (⚠ from CSS, a different colour from the ok message)", await attr("#ordIoMsg", "data-kind") === "bad" && await ev(`getComputedStyle(document.querySelector("#ordIoMsg"), "::before").content`) === '"⚠ "' && await ev(`getComputedStyle(document.querySelector("#ordIoMsg")).color`) !== await ev(`getComputedStyle(document.querySelector("#ordList summary")).color`) , await ev(`getComputedStyle(document.querySelector("#ordIoMsg")).color`));
+}
+
 // ── L-2 a clean round and a wrong pair in the final Match par (AC-2, AC-11) ───────────────────────────────
 {
   await load(); await goTap();
@@ -950,7 +975,7 @@ const rightAll = () => ({ right: true, via: "tap" });
     await playSession({ onSheet: async (c, info) => { if (c.kind === "hear") { word = c.word; return "stop"; } } });
     const st = await stored(), it = st && st.items;
     let ok = rendered && it && !Object.prototype.hasOwnProperty.call(it, "__proto__") && !Object.keys(it).includes("constructor") && !!it[word];
-    if (name === "mixed bad items") ok = ok && it.zzz && it.zzz.box === 2 && it.zzz.x === 1 && !it.laenge && (word === "hyggelig" || (it.hyggelig.box === 3 && it.hyggelig.due === null)) && (word === "weekend" || (it.weekend.box === 6 && it.weekend.due === null));
+    if (name === "mixed bad items") ok = ok && it.zzz && it.zzz.box === 2 && it.zzz.x === 1 && !it.laenge && it.hyggelig && it.weekend && (word === "hyggelig" ? it.hyggelig.box === 3 || it.hyggelig.box === 4 || it.hyggelig.box === 0 : it.hyggelig.box === 3 && it.hyggelig.due === null) && (word === "weekend" ? it.weekend.box === 6 || it.weekend.box === 0 : it.weekend.box === 6 && it.weekend.due === null);
     if (name === "future v2") ok = ok && it.laenge.foo === 1;
     check(`L-9 ${name}: no console error, the start screen renders, a session starts and the first answer is saved`, ok && consoleErrors.length === e0, [rendered, word, consoleErrors.slice(e0, e0 + 2), it && Object.keys(it)]);
     if (name === "garbage") {
@@ -1092,6 +1117,29 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-17 after the retry Match par: only weekend changed ({box 0, due T+1, fejl T}, seen still T−10)", !!snap && w && w.box === 0 && w.due === T1 && w.fejl === T && w.seen === addDays(T, -10)
     && JSON.stringify(Object.keys(snap.items).sort()) === JSON.stringify(["forstaa", "sidst", "weekend"]) && deq(snap.items.sidst, seedItems.sidst) && deq(snap.items.forstaa, seedItems.forstaa)
     && Object.values(snap.items).filter(x => x.seen === T).length === 0, snap);
+}
+
+// ── L-17b a wrong tap on an extra word of a retry Match par stores nothing and queues no retry (T-1) ──────
+{
+  const seedItems = { weekend: mk({ box: 3, due: T }), sidst: mk({ box: 2, due: addDays(T, 5) }), forstaa: mk({ box: 2, due: addDays(T, 5) }) };
+  await load(seedP(seedItems)); await goTap();
+  let snap = null, extra = null;
+  const log = await playSession({
+    hear: c => ({ right: c.word !== "weekend", via: "tap", pick: "first" }),
+    onMatch: async (c, lg, t) => {
+      if (!c.retry || extra) return;
+      extra = t.da.find(x => x.w !== "weekend").w;
+      const other = t.en.find(x => x.w !== extra && x.w !== "weekend").w;
+      await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${extra}"]`, 80);
+      await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${other}"]`, 80);
+      await sleep(350);
+    },
+    onSheet: async (c) => { if (c.kind === "match" && c.retry) snap = await stored(); },
+  });
+  const st = await stored();
+  check("L-17b a wrong tap on an extra word of the retry Match par: its record is unchanged (or still absent), it is not counted as new", !!snap && !!extra && extra !== "weekend"
+    && (seedItems[extra] ? deq(snap.items[extra], seedItems[extra]) : !snap.items[extra]) && snap.items.weekend.w === 1 && snap.items.weekend.n === 2, [extra, snap && snap.items[extra]]);
+  check("L-17b and no retry card is queued for it (the only retry Hør og vælg/Match par belongs to weekend)", log.cards.filter(c => c.retry).every(c => c.kind === "match" || c.word === "weekend") && log.cards.filter(c => c.retry && c.kind === "hear" && c.word === extra).length === 0 && !!st, log.cards.filter(c => c.retry));
 }
 
 // ── L-18 the date: DST and the local calendar day (AC-2, AC-13) ────────────────────────────────────────────

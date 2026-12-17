@@ -61,6 +61,8 @@ body.ord-focus .foot { display: none; }
 .ord-soundrow .ord-soundnote { flex: 1 1 200px; min-width: 0; text-align: left; }
 .ord-listbox { border: 2px solid var(--rule-strong); border-radius: 16px; background: var(--sheet); }
 .ord-listbox summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
+.ord-listnote { margin: 0; padding: 0 16px 10px; color: var(--soft); font-size: .88rem; }
+.ord-li-run { font-size: .82rem; color: var(--soft); }
 .ord-list { margin: 0; padding: 0 16px 8px; list-style: none; display: grid; }
 .ord-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
 .ord-list li b { font: 700 1rem var(--head); }
@@ -72,6 +74,9 @@ body.ord-focus .foot { display: none; }
 .ord-io label.ord-btn { position: relative; overflow: hidden; }
 .ord-io input[type="file"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 .ord-io label.ord-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ord-iomsg[data-kind="ok"]::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.ord-iomsg[data-kind="bad"] { color: var(--bad); font-weight: 600; }
+.ord-iomsg[data-kind="bad"]::before { content: "⚠ "; }
 .ord-iomsg { margin: 0; min-height: 1.3em; text-align: center; color: var(--soft); font-size: .92rem; }
 #ordOld { justify-self: center; text-align: center; }
 
@@ -246,8 +251,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <p class="ord-golines" id="ordGoLine"></p>
     <p class="ord-round" id="ordRound" hidden></p>
     <div class="ord-rest" id="ordRest" hidden></div>
-    <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
-    <details id="ordList" class="ord-listbox"><summary></summary><ol class="ord-list"></ol></details>
+    <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
+    <details id="ordList" class="ord-listbox"><summary></summary><p class="ord-listnote" id="ordListNote"></p><ol class="ord-list"></ol></details>
     <div class="ord-io">
       <button type="button" id="ordExport" class="ord-btn" data-i18n="of.export">Eksportér fremskridt</button>
       <label class="ord-btn"><span data-i18n="of.import">Importér fremskridt</span><input type="file" id="ordImportFile" accept=".json,application/json"></label>
@@ -291,6 +296,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.rest": ["Godt gået – du er færdig for i dag.", "Well done – you are done for today."],
     "of.restnext": ["Næste gentagelse: {0}.", "Next review: {0}."],
     "of.list": ["Ordliste ({0} ord)", "Word list ({0} words)"],
+    "of.listnote": ["Jo højere kasse, jo sjældnere gentager du ordet. Kasse 0 = du har lige lavet en fejl. Tre rigtige i træk på tre forskellige dage = Kan udenad.", "The higher the box, the less often you repeat the word. Box 0 = you just made a mistake. Three right in a row on three different days = Known by heart."],
     "of.new": ["Ny", "New"],
     "of.box": ["Kasse {0}", "Box {0}"],
     "of.known": ["Kan udenad", "Known by heart"],
@@ -311,7 +317,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.confirm.stop": ["Stop", "Stop"],
     "of.nextround": ["Næste runde · {0} nye", "Next round · {0} new"],
     "of.old": ["Den gamle Ord-side (Guidet læring)", "The old Words page (Guided learning)"],
-    "of.soundnote": ["Ordene bliver læst op, når du trykker på Øv nu.", "The words are read aloud once you tap Practise now."],
+    "of.soundnote": ["Ordene bliver læst op, når du trykker på Øv\u00a0nu.", "The words are read aloud once you tap Practise\u00a0now."],
     "of.mute.off": ["Slå lydeffekter fra", "Turn sound effects off"],
     "of.mute.on": ["Slå lydeffekter til", "Turn sound effects on"],
     "of.exit.aria": ["Afslut øvelsen", "End the session"],
@@ -582,7 +588,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return t("of.d.date", d, t("of.mon").split("|")[m - 1] || "");
   }
   let ioKey = null;
-  function setIoMsg(key, ...args) { ioKey = key ? [key, ...args] : null; ioMsg.textContent = ioKey ? t(...ioKey) : ""; }
+  function setIoMsg(key, ...args) {
+    ioKey = key ? [key, ...args] : null; ioMsg.textContent = ioKey ? t(...ioKey) : "";
+    if (ioKey) ioMsg.dataset.kind = key === "of.io.bad" ? "bad" : "ok"; else delete ioMsg.dataset.kind;   // ✓ / ⚠ come from CSS, the text stays as is
+  }
   function renderStart() {
     const y = window.scrollY, T = today(), P = load().p, pl = plan(P, T);
     const next = [...pl.reviews, ...pl.fresh], empty = !next.length;
@@ -597,12 +606,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const rest = $("#ordRest"); rest.hidden = !empty;
     rest.replaceChildren(...(empty ? [el("p", null, t("of.rest")), pl.nextDue ? el("p", null, t("of.restnext", fmtDay(pl.nextDue))) : null].filter(Boolean) : []));
     listEl.firstElementChild.textContent = t("of.list", W.length);
+    $("#ordListNote").textContent = t("of.listnote");
+    $(".ord-soundnote").hidden = empty;      // no Øv nu button in the rest state: the note about it would point at nothing
     listEl.querySelector("ol").replaceChildren(...W.map(w => {
       const it = P.items[w.id];
       return el("li", { "data-word": w.id },
         el("b", { lang: "da" }, w.da), el("span", { class: "ord-li-en", lang: "en" }, w.en),
         el("span", { class: "ord-li-box" }, it ? t("of.box", it.box) : t("of.new")),
         el("span", { class: "ord-li-due" }, it ? fmtDay(it.due) : ""),
+        it && it.run < 3 ? el("span", { class: "ord-li-run" }, t("of.run", it.run)) : null,
         it && it.run >= 3 ? el("span", { class: "ord-li-known" }, t("of.known")) : null);
     }));
     setIoMsg(...(ioKey || [null]));
@@ -883,10 +895,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     } else {
       const w = byId[da.dataset.word];
       msg.textContent = t("of.match.no", w.da, byId[en.dataset.word].en);
-      if (!c.miss.includes(w.id)) c.miss.push(w.id);
-      markMissed(w.id);
       grade(false);
-      if (S.graded.has(w.id)) gradeItem(w.id, "wrong");
+      if (S.graded.has(w.id)) {          // an extra word of a retry Match par has no grade yet: never queued, never stored
+        if (!c.miss.includes(w.id)) c.miss.push(w.id);
+        markMissed(w.id);
+        gradeItem(w.id, "wrong");
+      }
       [da, en].forEach(x => { x.dataset.state = "miss"; x.lastElementChild.textContent = "✕"; x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake"); });
       setTimeout(() => [da, en].forEach(x => {
         if (x.dataset.state !== "miss") return;
