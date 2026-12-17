@@ -100,7 +100,7 @@ body.ord-focus .foot { display: none; }
 /* the card */
 #ordCard { display: flex; flex-direction: column; max-width: 560px; min-height: calc(100vh - 65px); min-height: calc(100dvh - 65px); margin: 0 auto; animation: ordIn .15s ease-out; }
 .ord-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; padding: 16px var(--gutter) 24px; }
-body.ord-sheet-open #ordCard { padding-bottom: var(--sheet-h, 0px); }
+body.ord-sheet-open #ordCard { padding-bottom: calc(var(--sheet-h, 0px) + var(--kb, 0px)); }
 .ord-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ord-kind { margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 .85rem/1 var(--head); letter-spacing: .01em; }
 .ord-kind:focus { outline: none; }
@@ -127,6 +127,11 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 .ord-choice { width: 100%; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 6px 12px 6px 12px; text-align: left; }
 .ord-nb { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--rule-strong); font: 700 .9rem var(--head); color: var(--soft); }
 .ord-choice-t { flex: 1 1 auto; min-width: 0; }
+.ord-choice-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.ord-choice-body .ord-choice-t { display: block; }
+.ord-choice-en { display: block; color: var(--soft); font-size: .82rem; font-weight: 450; line-height: 1.3; }
+#ordCard.answered .ord-choice-en { display: none; }
+.ord-choice[data-state] .ord-choice-en { color: var(--soft); }
 .ord-ico { flex: 0 0 auto; display: inline-block; width: 24px; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 1; }
 .ord-keys { display: none; margin: 0; text-align: center; color: var(--faint); font-size: .85rem; }
 @media (min-width: 768px) { .ord-keys { display: block; } }
@@ -146,6 +151,35 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 #ordCard.answered .ord-body { gap: 10px; }
 @media (min-width: 1024px) { .ord-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+
+/* Byg sætningen */
+p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-size: .98rem; line-height: 1.4; }
+#ordBuilt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 56px; box-sizing: border-box; padding: 8px 10px; border-radius: 16px;
+  background: var(--sheet); border: 2px solid var(--rule-strong); }
+#ordBuilt[data-empty="1"] { border-style: dashed; }
+#ordBuilt[data-state="right"] { border-color: var(--ok); background: var(--ok-bg); }
+#ordBuilt[data-state="wrong"] { border-color: var(--bad); background: var(--bad-bg); }
+.ord-built-empty { color: var(--soft); font-size: .95rem; }
+.ord-endmark { font: 800 1.4rem/1 var(--head); color: var(--ink); }
+#ordBank { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
+.ord-wt { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 14px; flex: 0 0 auto; max-width: 100%; text-align: left;
+  font: 700 1.1rem/1.2 var(--head); overflow-wrap: anywhere; }
+.ord-wt.moved { animation: ordTile .18s ease-out; }
+.ord-wt:disabled { opacity: 1; color: var(--ink); }
+.ord-wt-slot { display: inline-block; flex: 0 0 auto; box-sizing: border-box; min-height: 48px; border-radius: 16px; border: 2px dashed var(--rule); }
+#ordCard.answered .ord-wt-slot { visibility: hidden; }
+
+/* typed answers */
+.ord-gap { display: inline-block; min-width: 2.4ch; padding: 0 6px; margin: 0 2px; border-radius: 8px; border-bottom: 3px solid var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.ord-answer { display: grid; gap: 10px; }
+.ord-answer input { box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px;
+  background: var(--sheet); color: var(--ink); font: 600 1.1rem/1.3 var(--body); }
+.ord-answer input:focus { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+#ordType:disabled, #ordType[data-state] { opacity: 1; -webkit-text-fill-color: currentColor; color: var(--ink); }
+#ordType[data-state="right"] { border-color: var(--ok); background: var(--ok-bg); }
+#ordType[data-state="almost"] { border-color: var(--warn); background: var(--warn-bg); }
+#ordType[data-state="wrong"] { border-color: var(--bad); background: var(--bad-bg); }
+#ordCard.answered .ord-hearrow { padding-top: 0; }
 /* Match par */
 .ord-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ord-col { display: grid; gap: 10px; align-content: start; }
@@ -158,17 +192,21 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 #ordMatchMsg:not(:empty) { padding: 8px 12px; border-radius: 12px; background: var(--bad-bg); }
 
 /* the sheet */
-#ordSheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box; padding: 16px var(--gutter) max(16px, env(safe-area-inset-bottom));
+#ordSheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; box-sizing: border-box; padding: 16px var(--gutter) max(16px, env(safe-area-inset-bottom));
   background: var(--sheet); border-top: 3px solid var(--rule-strong); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 28px rgba(0, 0, 0, .14); animation: ordSheetIn .2s ease-out; }
 #ordSheet[data-result="right"] { background: var(--ok-bg); border-top-color: var(--ok); }
 #ordSheet[data-result="wrong"] { background: var(--bad-bg); border-top-color: var(--bad); }
+#ordSheet[data-result="almost"] { background: var(--warn-bg); border-top-color: var(--warn); }
 .ord-sheet-in { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
 .ord-sheet-txt { display: grid; gap: 6px; min-width: 0; align-content: start; }
 #ordSheetH { margin: 0; display: flex; align-items: center; gap: 10px; font: 800 1.15rem var(--head); }
 #ordSheet[data-result="right"] #ordSheetH { color: var(--ok); }
 #ordSheet[data-result="wrong"] #ordSheetH { color: var(--bad); }
+#ordSheet[data-result="almost"] #ordSheetH { color: var(--warn); }
 .ord-hico { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; color: var(--ok-bg); background: var(--ok); }
 #ordSheet[data-result="wrong"] .ord-hico { background: var(--bad); color: var(--bad-bg); }
+#ordSheet[data-result="almost"] .ord-hico { background: var(--warn); color: var(--warn-bg); }
+.ord-hico svg.wave { stroke-width: 2.6; }
 .ord-hico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .ord-sheet-answer { margin: 6px 0 0; font: 800 1.6rem/1.2 var(--head); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
 .ord-sheet-why { display: grid; gap: 4px; font-size: .95rem; line-height: 1.4; color: var(--ink); }
@@ -178,7 +216,10 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 .ord-sheet-why p.ord-ex { font: 500 1rem/1.35 var(--body); }
 .ord-exrow .ord-ex-en { flex: 1 1 100%; }
 #ordCont { width: 100%; }
-.ord-slow { margin: 0; font-size: .92rem; font-weight: 600; color: var(--ink); }
+.ord-slow, .ord-almost { margin: 0; font-size: .92rem; font-weight: 600; color: var(--ink); }
+.ord-typed, .ord-rule { font-weight: 600; }
+.ord-trapwhy .en { margin-top: 0; }
+.ord-ph-en { color: var(--soft); }
 .ord-dots { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .ord-dot { flex: 0 0 auto; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--rule-strong); background: transparent; }
 .ord-dot.on { background: var(--ok); border-color: var(--ok); }
@@ -220,6 +261,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 @keyframes ordIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes ordSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes ordShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes ordTile { from { transform: scale(.92); } to { transform: none; } }
 @keyframes ordPop { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -296,7 +338,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.rest": ["Godt gået – du er færdig for i dag.", "Well done – you are done for today."],
     "of.restnext": ["Næste gentagelse: {0}.", "Next review: {0}."],
     "of.list": ["Ordliste ({0} ord)", "Word list ({0} words)"],
-    "of.listnote": ["Jo højere kasse, jo sjældnere gentager du ordet. Kasse 0 = du har lige lavet en fejl. Tre rigtige i træk på tre forskellige dage = Kan udenad.", "The higher the box, the less often you repeat the word. Box 0 = you just made a mistake. Three right in a row on three different days = Known by heart."],
+    "of.listnote": ["Jo højere kasse, jo sjældnere gentager du ordet. Kasse 0 = du har lige lavet en fejl. Tre rigtige i træk på tre forskellige dage, det sidste i en skriveøvelse = Kan udenad.", "The higher the box, the less often you repeat the word. Box 0 = you just made a mistake. Three right in a row on three different days, the last one in a typing exercise = Known by heart."],
     "of.new": ["Ny", "New"],
     "of.box": ["Kasse {0}", "Box {0}"],
     "of.known": ["Kan udenad", "Known by heart"],
@@ -326,6 +368,34 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.meet": ["Mød ordet", "Meet the word"],
     "of.k.hear": ["Hør og vælg", "Hear and choose"],
     "of.k.match": ["Match par", "Match pairs"],
+    "of.k.sense": ["Hvilken betydning?", "Which meaning?"],
+    "of.k.build": ["Byg sætningen", "Build the sentence"],
+    "of.k.fill": ["Udfyld", "Fill in"],
+    "of.k.dict": ["Hør og skriv", "Hear and write"],
+    "of.k.recall": ["Sig det / skriv det", "Say it / write it"],
+    "of.sense.q": ["Hvad betyder «{0}» her?", "What does “{0}” mean here?"],
+    "of.build.q": ["Byg den danske sætning:", "Build the Danish sentence:"],
+    "of.build.empty": ["Tryk på ordene i den rigtige rækkefølge.", "Tap the words in the right order."],
+    "of.fill.q": ["Skriv det manglende ord.", "Type the missing word."],
+    "of.dict.q": ["Skriv det ord, du hører.", "Type the word you hear."],
+    "of.recall.q": ["Skriv det på dansk:", "Write it in Danish:"],
+    "of.check": ["Tjek", "Check"],
+    "of.dunno": ["Jeg ved det ikke", "I don't know"],
+    "of.input": ["Dit svar", "Your answer"],
+    "of.almost": ["Næsten", "Almost"],
+    "of.almostnote": ["Næsten rigtigt: ordet rykker ikke op i dag.", "Almost right: the word does not move up today."],
+    "of.typed": ["Du skrev «{0}».", "You wrote “{0}”."],
+    "of.built": ["Du byggede: «{0}»", "You built: “{0}”"],
+    "of.trap": ["«{0}» hører ikke til her.", "“{0}” does not belong here."],
+    "of.run.typing": ["3 af 3 – nu mangler en skriveøvelse", "3 of 3 – a typing exercise is still to come"],
+    "of.rule.v2": ["Ordstilling: subjektet først, så verbet på plads 2.", "Word order: the subject first, then the verb in second place."],
+    "of.rule.inversion": ["Inversion: står et andet led først, kommer verbet før subjektet.", "Inversion: when another part comes first, the verb comes before the subject."],
+    "of.rule.question_wh": ["Spørgsmål: spørgeord, så verbum, så subjekt.", "Question: question word, then verb, then subject."],
+    "of.rule.question_yn": ["Ja/nej-spørgsmål: verbet først, så subjektet.", "Yes/no question: the verb first, then the subject."],
+    "of.rule.ikke_main": ["I en hovedsætning står ikke efter verbet – og efter et lille pronomen (det, mig, dig).", "In a main clause ikke comes after the verb – and after a small pronoun (det, mig, dig)."],
+    "of.rule.at_subj": ["Efter at kommer subjektet først: …, at du skal.", "After at the subject comes first: …, at du skal."],
+    "of.rule.sub_ikke": ["I en ledsætning står ikke før verbet: …, fordi han ikke har.", "In a subordinate clause ikke comes before the verb: …, fordi han ikke har."],
+    "of.rule.fixed": ["Fast udtryk: lær ordene i netop denne rækkefølge.", "Fixed phrase: learn the words in exactly this order."],
     "of.again": ["Igen", "Again"],
     "of.use": ["Brug", "Use"],
     "of.say": ["Hør ordet", "Hear the word"],
@@ -390,6 +460,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const emptyP = () => ({ v: 1, items: Object.create(null) });
   const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
   const isoOrNull = x => (validIso(x) ? x : null);
+  const validStep = x => Number.isInteger(x) && x >= 0 && x <= 7;
   function normalizeObj(x) {
     try {
       if (!isObj(x)) return { p: emptyP(), bad: true };
@@ -402,9 +473,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           if (BADKEY.has(id) || !isObj(it)) continue;
           const c = {};
           for (const k of Object.keys(it)) if (!BADKEY.has(k)) c[k] = it[k];
-          const b = Math.floor(Number(it.box));
-          p.items[id] = { ...c, box: Number.isFinite(b) ? Math.min(6, Math.max(0, b)) : 0, due: isoOrNull(it.due), run: nat(it.run),
-            seen: isoOrNull(it.seen), last: isoOrNull(it.last), fejl: isoOrNull(it.fejl), n: nat(it.n), w: nat(it.w) };
+          const b = Math.floor(Number(it.box)), box = Number.isFinite(b) ? Math.min(6, Math.max(0, b)) : 0;
+          p.items[id] = { ...c, box, due: isoOrNull(it.due), run: nat(it.run),
+            seen: isoOrNull(it.seen), last: isoOrNull(it.last), fejl: isoOrNull(it.fejl), n: nat(it.n), w: nat(it.w),
+            step: validStep(it.step) ? it.step : Math.min(3, box), rs: validStep(it.rs) ? it.rs : null };   // step 0–7 (derived from box when missing), rs = step of the last typed-or-not right answer
         }
       }
       return { p, bad: false };
@@ -461,6 +533,46 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   window.__ordPlan = (progress, day, ids) => plan(progress, day, ids);
 
   window.__ordFx = [];
+
+  // ── the ladder (spec "Ladder"): step 0–2 the PD3-13 trio, 3 sense, 4 build, 5 fill, 6 dict, 7 recall ──
+  const has = (w, s) => (s === 3 ? !!(w.senses && w.senses.length) : s === 4 ? !!(w.build && w.build.length) : true);
+  const effStep = (s, w) => { for (let x = Math.min(7, Math.max(0, s | 0)); x <= 7; x++) if (has(w, x)) return x; return 7; };
+  const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
+  const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
+  const known = it => !!it && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5;   // run 3 and the last right answer typed (step 5 or higher)
+  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "match" ? 10000 : 25000));
+
+  // ── typed answers: typ() / fold() / OSA distance / judge() ───────────────────────────────
+  const typ = s => String(s == null ? "" : s).normalize("NFC").toLocaleLowerCase("da").trim().replace(/\s+/g, " ").replace(/[.!?]$/, "").trim();
+  const fold = s => s.replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa");
+  function osa(a, b) {   // optimal string alignment: insert, delete, substitute, swap of two neighbours = 1
+    const A = Array.from(a), B = Array.from(b), d = [];
+    for (let i = 0; i <= A.length; i++) { d.push(new Array(B.length + 1).fill(0)); d[i][0] = i; }
+    for (let j = 0; j <= B.length; j++) d[0][j] = j;
+    for (let i = 1; i <= A.length; i++) for (let j = 1; j <= B.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && A[i - 1] === B[j - 2] && A[i - 2] === B[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[A.length][B.length];
+  }
+  function judge(typed, answers) {
+    const x = typ(typed), as = answers.map(typ);
+    if (as.some(a => a === x)) return "right";
+    if (as.some(a => fold(a) === fold(x) || (Array.from(a).length >= 4 && osa(x, a) <= 1))) return "almost";
+    return "wrong";
+  }
+  const fillSpan = w => (Array.isArray(w.ex.hl) ? w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]) : "");
+  const answersFor = (w, kind) => {
+    if (kind === "fill") { const sp = fillSpan(w); return [sp, typ(sp).slice(1)]; }
+    return [w.bare || w.da, w.da];
+  };
+  window.__ordEff = (id, step) => (byId[id] ? effStep(Number.isInteger(step) ? step : 0, byId[id]) : null);
+  window.__ordCardKind = (id, item) => {
+    const w = byId[id]; if (!w) return null;
+    const it = item ? normalizeObj({ items: { [id]: item } }).p.items[id] : null;
+    return cardOf(effStep(it ? it.step : 0, w));
+  };
+  window.__ordJudge = (id, kind, typed) => (byId[id] ? judge(typed, answersFor(byId[id], kind)) : null);
 
   // ── speech: the browser's Danish voice, only after a tap ─────────────────────────────
   const Speech = (() => {
@@ -615,7 +727,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         el("span", { class: "ord-li-box" }, it ? t("of.box", it.box) : t("of.new")),
         el("span", { class: "ord-li-due" }, it ? fmtDay(it.due) : ""),
         it && it.run < 3 ? el("span", { class: "ord-li-run" }, t("of.run", it.run)) : null,
-        it && it.run >= 3 ? el("span", { class: "ord-li-known" }, t("of.known")) : null);
+        known(it) ? el("span", { class: "ord-li-known" }, t("of.known")) : null);
     }));
     setIoMsg(...(ioKey || [null]));
     if (window.scrollY !== y) window.scrollTo(0, y);
@@ -663,12 +775,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // the session: review chunks first, then the new round (spec "Session layout")
   function layout(pl, P) {
-    const q = [], meet = id => ({ kind: "meet", word: id }), hear = id => ({ kind: "hear", word: id });
+    const q = [], meet = id => ({ kind: "meet", word: id, step: 0 }), hear = id => ({ kind: "hear", word: id, step: 0 });
+    const effOf = id => effStep(P.items[id] ? P.items[id].step : 0, byId[id]);
     for (let i = 0; i < pl.reviews.length; i += 5) {
       const ch = pl.reviews.slice(i, i + 5);
-      ch.filter(id => (P.items[id] ? P.items[id].box : 0) <= 1).forEach(id => q.push(meet(id)));
-      shuffle(ch.slice()).forEach(id => q.push(hear(id)));
-      if (ch.length >= 3) q.push({ kind: "match", word: "", words: ch.slice() });
+      ch.filter(id => (P.items[id] ? P.items[id].box : 0) <= 1).forEach(id => q.push({ kind: "meet", word: id, step: effOf(id) }));
+      shuffle(ch.slice()).forEach(id => { const e = effOf(id); q.push({ kind: cardOf(e), word: id, step: e }); });
+      const low = ch.filter(id => effOf(id) <= 2);
+      if (low.length >= 3) q.push({ kind: "match", word: "", words: low, step: 2 });
     }
     const f = pl.fresh;
     if (f.length) {
@@ -681,7 +795,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function newSession(pl, P) {
     return {
       q: layout(pl, P), words: new Set([...pl.reviews, ...pl.fresh]),
-      done: 0, streak: 0, best: 0, missed: [], shown: new Set(), graded: new Set(), cur: null,
+      done: 0, streak: 0, best: 0, missed: [], shown: new Set(), graded: new Set(), start: Object.create(null), cur: null, lift: null,
     };
   }
   function startSession() {
@@ -703,22 +817,34 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     closeSheet();
     const c = S.cur = S.q.shift();
     c.answered = false;
-    if (c.kind === "meet" || c.kind === "hear") S.shown.add(c.word);
+    S.lift = null;
+    if (c.kind === "dict" && Speech.state() === "none") c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
+    if (c.kind !== "match") S.shown.add(c.word);
     c.t0 = performance.now();
     endEl.hidden = true; card.hidden = false;
     card.className = "";
     card.dataset.kind = c.kind;
     card.dataset.word = c.kind === "match" ? (c.retry ? c.word : "") : c.word;
+    card.dataset.step = String(c.step == null ? 2 : c.step);
     if (c.retry) card.dataset.retry = "1"; else card.removeAttribute("data-retry");
-    card.replaceChildren(...[c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : matchCard(c)].flat());
+    card.replaceChildren(...[cardNodes(c)].flat());
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     setProg(100 * S.done / (S.done + 1 + S.q.length));
     window.scrollTo(0, 0);
     applyVoiceUI();
-    const h = card.querySelector(".ord-kind"); if (h) h.focus({ preventScroll: true });
+    // the input gets focus inside the tap that brought the card (iOS opens the keyboard only then)
+    const inp = card.querySelector("#ordType"), h = card.querySelector(".ord-kind");
+    if (inp) inp.focus({ preventScroll: true }); else if (h) h.focus({ preventScroll: true });
     // autoplay inside the tap that brought the card (iOS needs it)
-    if (c.kind === "meet") { const w = byId[c.word]; Speech.say(w.da, { then: () => Speech.say(w.ex.da, { chain: true }) }); }
-    else if (c.kind === "hear") Speech.say(byId[c.word].da);
+    const w = c.word ? byId[c.word] : null;
+    if (c.kind === "meet") Speech.say(w.da, { then: () => Speech.say(w.ex.da, { chain: true }) });
+    else if (c.kind === "hear") Speech.say(w.da);
+    else if (c.kind === "sense") Speech.say(c.sense.ex.da);
+    else if (c.kind === "dict") Speech.say(w.bare || w.da);
+  }
+  function cardNodes(c) {
+    return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
+      : c.kind === "fill" ? fillCard(c) : c.kind === "dict" ? dictCard(c) : c.kind === "recall" ? recallCard(c) : matchCard(c);
   }
 
   function finishCard() { S.done++; setProg(100 * S.done / (S.done + S.q.length)); }
@@ -779,7 +905,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       el("p", { class: "ord-keys" }, t("of.keys")));
   }
 
-  function grade(right) {
+  function grade(res) {   // true / "right", "almost", false / "wrong"
+    const right = res === true || res === "right";
+    if (res === "almost") { Sound.play("tap"); return; }          // a typo: no sound of success or failure, the streak stays
     if (right) {
       S.streak++; S.best = Math.max(S.best, S.streak);
       Sound.play("right", 0.07);
@@ -800,12 +928,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!first && kind !== "wrong") return load().p.items[id] || null;
     return mutate(P => {
       let it = P.items[id];
-      if (!it) it = P.items[id] = { box: 0, due: null, run: 0, seen: null, last: null, fejl: null, n: 0, w: 0 };
+      if (!it) it = P.items[id] = { box: 0, due: null, run: 0, seen: null, last: null, fejl: null, n: 0, w: 0, step: 0, rs: null };
+      if (first) S.start[id] = effStep(it.step, byId[id]);       // the step the word had when the session met it
+      const e = S.start[id];
       if (kind === "wrong") {
         it.box = 0; it.run = 0; it.due = addDays(T, 1); it.fejl = T; it.w = nat(it.w) + 1;
+        it.step = Math.max(0, e - 2); it.rs = null;                // lowered from the session-start step, never twice
       } else {
-        if (kind === "right") { it.box = Math.min(6, it.box + 1); it.run = nat(it.run) + 1; it.due = addDays(T, INT[it.box]); }
-        else it.due = addDays(T, Math.max(1, INT[it.box]));
+        if (kind === "right") { it.box = Math.min(6, it.box + 1); it.run = nat(it.run) + 1; it.due = addDays(T, INT[it.box]); it.step = Math.min(7, e + 1); it.rs = e; }
+        else it.due = addDays(T, Math.max(1, INT[it.box]));        // slow and almost: the step stays
         if (it.fejl !== null && it.fejl < T) it.fejl = null;
       }
       it.last = T;
@@ -813,7 +944,6 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       return { ...it };
     });
   }
-  const slowMs = () => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : 10000);
   const retryPartners = id => {
     const out = pickN([...S.shown].filter(x => x !== id), 2);
     const fill = ids => { for (const x of pickN(ids.filter(k => k !== id && !out.includes(k)), 2 - out.length)) out.push(x); };
@@ -840,16 +970,212 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     card.querySelector("p.ord-q").hidden = true;
     card.querySelector(".ord-keys").hidden = true;
     grade(right);
-    const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs();
+    const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs("hear");
     gradeItem(w.id, right ? (slow ? "slow" : "right") : "wrong");
     if (!right) {
       markMissed(w.id);
-      S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: [w.id, ...retryPartners(w.id)], retry: true });
+      if (!c.noRetry) S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: [w.id, ...retryPartners(w.id)], retry: true, step: 2 });
     }
     finishCard();
     const item = { w, dots: w.id, slow };
     if (!right) item.chose = t("of.chose", ch.en, (poolById[ch.id] || {}).da || "");
-    openSheet(right, [item], btns);
+    openSheet(right ? "right" : "wrong", [item], btns);
+  }
+
+
+  // ── the new exercises (steps 3–7) ────────────────────────────────────────────────────
+  const storedItem = id => load().p.items[id] || null;
+  // grade a step 3–7 card: res "right" | "almost" | "wrong"; returns true when the right answer was slow
+  function gradeNew(c, res) {
+    const w = byId[c.word];
+    const slow = res === "right" && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
+    grade(res);
+    gradeItem(w.id, res === "right" ? (slow ? "slow" : "right") : res);
+    if (res === "wrong") {
+      markMissed(w.id);
+      if (!c.retry) {          // a retry of a different kind comes as the third card after this one
+        const st = Math.max(0, S.start[w.id] - 2), e = effStep(st, w), k = cardOf(e);
+        S.q.splice(Math.min(2, S.q.length), 0, k === "hear" ? { kind: "hear", word: w.id, retry: true, noRetry: true, step: e } : { kind: k, word: w.id, retry: true, step: e });
+      }
+    }
+    finishCard();
+    return slow;
+  }
+  const sheetItem = (c, res, extra) => Object.assign({ k: c.kind, w: byId[c.word], dots: c.word, c }, extra);
+
+  // Hvilken betydning?
+  function senseCard(c) {
+    const w = byId[c.word], it = storedItem(w.id), real = w.senses.filter(x => x.real);
+    c.sense = real[(it ? it.n : 0) % real.length];
+    c.choices = shuffle(w.senses.slice());
+    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(c.sense.ex.da); Sound.play("tap"); });
+    const choices = el("div", { class: "ord-choices" }, ...c.choices.map((ch, i) => {
+      const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
+        el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)),
+        el("span", { class: "ord-choice-body" }, el("span", { class: "ord-choice-t", lang: "da" }, ch.da), el("span", { class: "ord-choice-en", lang: "en" }, ch.en)), icoText(""));
+      b.addEventListener("click", () => pickSense(i + 1));
+      return b;
+    }));
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("div", { class: "ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), exEn(c.sense.ex), sent),
+      novoice(),
+      el("p", { class: "ord-q" }, t("of.sense.q", w.bare || w.da)),
+      choices,
+      el("p", { class: "ord-keys" }, t("of.keys")));
+  }
+  function pickSense(n) {
+    const c = S && S.cur;
+    if (!c || c.kind !== "sense" || c.answered) return;
+    const ch = c.choices[n - 1]; if (!ch) return;
+    c.answered = true;
+    Sound.play("tap");
+    const right = ch === c.sense, btns = [...card.querySelectorAll(".ord-choice")];
+    btns.forEach((b, i) => {
+      b.disabled = true;
+      if (c.choices[i] === c.sense) { b.dataset.state = "right"; b.lastElementChild.textContent = "✓"; }
+      else if (i === n - 1) { b.dataset.state = "wrong"; b.lastElementChild.textContent = "✕"; }
+    });
+    card.classList.add("answered");
+    card.querySelector(".ord-keys").hidden = true;
+    const slow = gradeNew(c, right ? "right" : "wrong");
+    openSheet(right ? "right" : "wrong", [sheetItem(c, null, { slow })], btns);
+  }
+
+  // Byg sætningen
+  function buildCard(c) {
+    const w = byId[c.word], it = storedItem(w.id), ph = w.build[(it ? it.n : 0) % w.build.length];
+    c.ph = ph; c.placed = [];
+    const items = [...ph.tiles.map((x, i) => ({ txt: x, trap: false, i })), ...ph.traps.map((x, i) => ({ txt: x, trap: true, i: ph.tiles.length + i }))];
+    const inOrder = b => b.slice(0, ph.tiles.length).every((x, i) => x.i === i);
+    let bank = shuffle(items.slice());
+    for (let k = 0; k < 6 && inOrder(bank); k++) bank = shuffle(items.slice());
+    items.forEach(x => {
+      x.btn = el("button", { type: "button", class: "ord-btn ord-wt", lang: "da" }, x.txt);
+      x.slot = el("span", { class: "ord-wt-slot", "aria-hidden": "true" });
+      x.btn.addEventListener("click", () => tapWord(c, x));
+    });
+    c.items = items;
+    const empty = el("span", { class: "ord-built-empty" }, t("of.build.empty"));
+    const endmark = el("span", { class: "ord-endmark", "aria-hidden": "true" }, ph.end || "");
+    const built = el("div", { id: "ordBuilt", role: "group", "aria-label": t("of.build.q"), "data-empty": "1" }, empty, endmark);
+    const chk = el("button", { type: "button", id: "ordCheck", class: "ord-btn solid big", disabled: true }, t("of.check"));
+    chk.addEventListener("click", () => checkBuild(c));
+    c.ui = { built, empty, endmark, chk };
+    return [
+      el("div", { class: "ord-body" },
+        head(c),
+        el("p", { class: "ord-q" }, t("of.build.q")),
+        el("p", { class: "ord-prompt", lang: "en" }, ph.en),
+        built,
+        el("div", { id: "ordBank" }, ...bank.map(x => x.btn))),
+      el("div", { class: "ord-bar" }, chk),
+    ];
+  }
+  function tapWord(c, x) {
+    if (!S || S.cur !== c || c.answered) return;
+    Sound.play("tap");
+    const b = x.btn, i = c.placed.indexOf(x), ui = c.ui;
+    if (i < 0) {
+      const r = b.getBoundingClientRect();
+      x.slot.style.width = r.width + "px"; x.slot.style.height = r.height + "px";   // the bank keeps a gap of the same size
+      b.replaceWith(x.slot);
+      ui.built.insertBefore(b, ui.endmark); c.placed.push(x);
+    } else {
+      c.placed.splice(i, 1); x.slot.replaceWith(b);
+    }
+    b.classList.remove("moved"); void b.offsetWidth; b.classList.add("moved");
+    ui.empty.hidden = c.placed.length > 0;
+    if (c.placed.length) ui.built.removeAttribute("data-empty"); else ui.built.dataset.empty = "1";
+    ui.chk.disabled = !c.placed.length;
+    b.focus({ preventScroll: true });
+  }
+  function checkBuild(c) {
+    if (!S || S.cur !== c || c.answered || !c.placed.length) return;
+    c.answered = true;
+    const ph = c.ph, w = byId[c.word], got = c.placed.map(x => x.txt.toLowerCase()), key = ph.tiles.map(x => x.toLowerCase());
+    const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+    const right = same(got, key) || (ph.accept || []).some(a => same(got, a.map(x => x.toLowerCase())));
+    card.classList.add("answered");
+    c.items.forEach(x => { x.btn.disabled = true; });
+    c.ui.chk.disabled = true;
+    c.ui.built.dataset.state = right ? "right" : "wrong";
+    Sound.play("tap");
+    Speech.say(ph.da);   // inside the tap that checked, right or wrong
+    const slow = gradeNew(c, right ? "right" : "wrong");
+    const it = sheetItem(c, null, { slow, ph });
+    if (!right) {
+      const trap = c.placed.find(x => x.trap);
+      it.built = c.placed.map(x => x.txt).join(" ") + (ph.end || "");
+      if (trap) it.trap = trap.txt;
+      else if (same(got.slice().sort(), key.slice().sort())) it.rule = ph.rule;
+    }
+    openSheet(right ? "right" : "wrong", [it], [c.ui.built]);
+  }
+
+  // the typed cards: Udfyld, Hør og skriv, Sig det / skriv det
+  function answerBlock(c) {
+    const inp = el("input", { id: "ordType", type: "text", lang: "da", autocapitalize: "off", autocorrect: "off", autocomplete: "off", spellcheck: "false",
+      enterkeyhint: "done", inputmode: "text", "aria-label": t("of.input") });
+    const chk = el("button", { type: "button", id: "ordCheck", class: "ord-btn solid big", disabled: true }, t("of.check"));
+    const dk = el("button", { type: "button", id: "ordDunno", class: "ord-btn link" }, t("of.dunno"));
+    inp.addEventListener("input", () => { chk.disabled = !typ(inp.value); });
+    inp.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+      if (!typ(inp.value)) return;
+      e.preventDefault(); checkTyped(c, false);
+    });
+    chk.addEventListener("click", () => checkTyped(c, false));
+    dk.addEventListener("click", () => checkTyped(c, true));
+    return el("div", { class: "ord-answer" }, inp, chk, dk);
+  }
+  function checkTyped(c, dunno) {
+    if (!S || S.cur !== c || c.answered) return;
+    const inp = card.querySelector("#ordType"), chk = card.querySelector("#ordCheck"), dk = card.querySelector("#ordDunno");
+    const v = inp.value;
+    if (!dunno && !typ(v)) return;
+    c.answered = true;
+    inp.readOnly = true; inp.disabled = true; inp.blur();
+    const w = byId[c.word], res = dunno ? "wrong" : judge(v, answersFor(w, c.kind));
+    Sound.play("tap");
+    if (c.kind === "recall") Speech.say(w.da);     // fill says nothing, dict has already said the word
+    const slow = gradeNew(c, res);
+    inp.dataset.state = res;
+    chk.hidden = true; dk.hidden = true;
+    card.classList.add("answered");
+    openSheet(res, [sheetItem(c, null, { slow, typed: dunno ? null : v.trim() })], [inp]);
+  }
+  function fillCard(c) {
+    const w = byId[c.word], ex = w.ex, [a, b] = ex.hl;
+    const span = ex.da.slice(a, b);
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("p", { class: "ord-q" }, t("of.fill.q")),
+      el("div", { class: "ord-sent" },
+        el("p", { class: "ord-ex", lang: "da" }, ex.da.slice(0, a), el("span", { class: "ord-gap" }, span.charAt(0) + "…"), ex.da.slice(b)),
+        exEn(ex)),
+      answerBlock(c));
+  }
+  function dictCard(c) {
+    const w = byId[c.word];
+    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.bare || w.da); Sound.play("tap"); });
+    say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
+    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.bare || w.da, { slow: true }); Sound.play("tap"); });
+    slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("div", { class: "ord-hearrow" }, say, slow),
+      novoice(),
+      el("p", { class: "ord-q" }, t("of.dict.q")),
+      answerBlock(c));
+  }
+  function recallCard(c) {
+    const w = byId[c.word];
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("p", { class: "ord-q" }, t("of.recall.q")),
+      el("p", { class: "ord-prompt", lang: "en" }, w.en),
+      answerBlock(c));
   }
 
   // ── Match par ────────────────────────────────────────────────────────────────────────
@@ -910,9 +1236,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function completeMatch(c) {
     c.answered = true;
-    c.miss.forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: "hear", word: id, retry: true }));
+    c.miss.forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: "hear", word: id, retry: true, step: Math.min(2, effStep(S.start[id] != null ? S.start[id] : 0, byId[id])) }));
     finishCard();
-    openSheet(!c.miss.length, c.miss.length ? c.miss.map(id => ({ w: byId[id], dots: S.graded.has(id) ? id : null })) : [{ all: c.words.map(id => byId[id]) }], null);
+    openSheet(c.miss.length ? "wrong" : "right", c.miss.length ? c.miss.map(id => ({ w: byId[id], dots: S.graded.has(id) ? id : null })) : [{ all: c.words.map(id => byId[id]) }], null);
   }
 
   // ── the sheet ────────────────────────────────────────────────────────────────────────
@@ -925,40 +1251,88 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const it = load().p.items[id], run = it ? it.run : 0, k = Math.min(run, 3);
     return el("div", { class: "ord-dots", "data-word": id },
       ...[0, 1, 2].map(i => el("span", { class: "ord-dot" + (i < k ? " on" : ""), "aria-hidden": "true" })),
-      el("span", { class: "ord-dots-t" }, run >= 3 ? t("of.known") : t("of.run", k)));
+      el("span", { class: "ord-dots-t" }, known(it) ? t("of.known") : run >= 3 ? t("of.run.typing") : t("of.run", k)));
   }
-  function openSheet(right, items, lift) {
+  const waveSvg = '<svg class="wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9q3-3.5 6 0t6 0 6 0M3 15q3-3.5 6 0t6 0 6 0"/></svg>';
+  // what one sheet entry shows, by card kind (spec "Sheet")
+  function sheetEntry(it) {
+    const w = it.w, c = it.c, k = it.k, kids = [];
+    let answer, why = [];
+    if (k === "sense") {
+      answer = el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, c.sense.da), " — ", el("span", { lang: "en" }, c.sense.en));
+      why.push(exEn(c.sense.ex));
+    } else if (k === "build") {
+      answer = el("p", { class: "ord-sheet-answer", lang: "da" }, it.ph.da);
+      if (it.built) why.push(el("p", { class: "ord-typed" }, t("of.built", it.built)));
+      if (it.rule) why.push(el("p", { class: "ord-rule" }, t("of.rule." + it.rule)));
+      if (it.trap) {
+        why.push(el("p", { class: "ord-trap" }, t("of.trap", it.trap)));
+        const tw = it.ph.trap_why && it.ph.trap_why[it.trap];
+        if (tw) why.push(el("p", { class: "ord-trapwhy", lang: "da" }, tw.da, el("span", { class: "en", lang: "en" }, tw.en), ai()));
+      }
+      why.push(el("p", { class: "ord-ph-en", lang: "en" }, it.ph.en));
+    } else if (k === "fill") {
+      answer = el("p", { class: "ord-sheet-answer", lang: "da" }, ...hlNodes(w.ex));
+      if (it.typed) why.push(el("p", { class: "ord-typed" }, t("of.typed", it.typed)));
+      why.push(exEn(w.ex));
+    } else if (k === "dict" || k === "recall") {
+      answer = el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + w.da + "»"), " — ", el("span", { lang: "en" }, w.en));
+      if (it.typed) why.push(el("p", { class: "ord-typed" }, t("of.typed", it.typed)));
+      why.push(exRow(w));
+    } else {
+      answer = el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + w.da + "»"), " — ", el("span", { lang: "en" }, w.en));
+      why.push(...[it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(w)]);
+    }
+    kids.push(answer, el("div", { class: "ord-sheet-why" }, ...why.filter(Boolean)));
+    return kids;
+  }
+  function openSheet(result, items, lift) {
+    if (result === true) result = "right"; else if (result === false) result = "wrong";
     const h = el("p", { id: "ordSheetH" });
-    const ic = el("span", { class: "ord-hico", "aria-hidden": "true" }); ic.innerHTML = right ? checkSvg : crossSvg;   // fixed markup, no data
-    h.append(ic, t(right ? "of.right" : "of.wrong"));
+    const ic = el("span", { class: "ord-hico", "aria-hidden": "true" }); ic.innerHTML = result === "right" ? checkSvg : result === "almost" ? waveSvg : crossSvg;   // fixed markup, no data
+    h.append(ic, t(result === "right" ? "of.right" : result === "almost" ? "of.almost" : "of.wrong"));
     const kids = [h];
     for (const it of items) {
       if (it.all) {
         kids.push(el("p", { class: "ord-sheet-answer", lang: "da" }, it.all.map(w => w.da).join(" · ")), el("div", { class: "ord-sheet-why" }, el("p", null, t("of.match.all"))));
       } else {
-        kids.push(
+        if (it.k) kids.push(...sheetEntry(it));
+        else kids.push(
           el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + it.w.da + "»"), " — ", el("span", { lang: "en" }, it.w.en)),
-          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w)),
+          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w)));
+        kids.push(result === "almost" ? el("p", { class: "ord-almost" }, t("of.almostnote")) : null,
           it.slow ? el("p", { class: "ord-slow" }, t("of.slownote")) : null,
           it.dots ? dotsFor(it.dots) : null);
       }
     }
     sheetTxt.replaceChildren(...kids.filter(Boolean));
-    sheet.dataset.result = right ? "right" : "wrong";
+    sheet.dataset.result = result;
     sheet.hidden = false;
     sheet.style.animation = "none"; void sheet.offsetWidth; sheet.style.animation = "";
     document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
     document.body.classList.add("ord-sheet-open");
     cont.focus({ preventScroll: true });
-    if (lift) {
-      // keep both the ✓ and the ✕ choice fully above the sheet
-      const edge = innerHeight - sheet.offsetHeight - 8;
-      const low = Math.max(...lift.filter(b => b.dataset.state).map(b => b.getBoundingClientRect().bottom));
-      if (low > edge) window.scrollBy(0, low - edge);
-    }
+    S.lift = lift && lift.length ? lift : null;
+    liftNow();
   }
+  // keep the answered choices (or the typed answer) fully above the sheet, measured from the sheet's own top edge
+  function liftNow() {
+    if (!S || !S.lift || sheet.hidden) return;
+    const edge = sheet.getBoundingClientRect().top - 8;
+    const low = Math.max(...S.lift.filter(b => b.dataset.state).map(b => b.getBoundingClientRect().bottom));
+    if (low > edge) window.scrollBy(0, low - edge);
+  }
+  // the on-screen keyboard (iOS): --kb is how much of the layout viewport it covers; the sheet rides above it
+  const vv = window.visualViewport;
+  function syncKb() {
+    const kb = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+    document.documentElement.style.setProperty("--kb", kb + "px");
+    if (!sheet.hidden) { document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
+  }
+  if (vv && vv.addEventListener) { vv.addEventListener("resize", syncKb); vv.addEventListener("scroll", syncKb); }
   function closeSheet() {
     sheet.hidden = true; document.body.classList.remove("ord-sheet-open");
+    if (S) S.lift = null;
   }
   cont.addEventListener("click", () => { if (!S) return; Sound.play("tap"); closeSheet(); advance(); });
 
@@ -1006,6 +1380,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !none; });
     const w = card.querySelector(".ord-hearrow .ord-word");
     if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(none || S.cur.answered);
+    // the voice list arrived late and holds no Danish voice: an unanswered Hør og skriv becomes Sig det / skriv det
+    const c = S && S.cur;
+    if (none && c && c.kind === "dict" && !c.answered) {
+      const old = card.querySelector("#ordType"), v = old ? old.value : "";
+      c.kind = "recall"; card.dataset.kind = "recall";
+      card.replaceChildren(...[recallCard(c)].flat());
+      const inp = card.querySelector("#ordType");
+      if (inp) { inp.value = v; card.querySelector("#ordCheck").disabled = !typ(v); inp.focus({ preventScroll: true }); }
+      applyVoiceUI();
+    }
   }
   try {
     const s = window.speechSynthesis;
@@ -1018,12 +1402,19 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!S || !endEl.hidden) { showStart(); return; }
     confirmEl.returnValue = ""; confirmEl.showModal(); $("#ordConfirmStay").focus();
   });
-  $("#ordConfirmStay").addEventListener("click", () => confirmEl.close("stay"));
+  $("#ordConfirmStay").addEventListener("click", () => {
+    confirmEl.close("stay");
+    const inp = S && S.cur && !S.cur.answered ? card.querySelector("#ordType") : null;
+    if (inp && !inp.disabled) inp.focus({ preventScroll: true });     // inside the tap, so iOS brings the keyboard back
+  });
   $("#ordConfirmStop").addEventListener("click", () => { confirmEl.close("stop"); showStart(); });
   confirmEl.addEventListener("close", () => {
     if (confirmEl.returnValue === "stop" || !S) return;
     if (!sheet.hidden) cont.focus({ preventScroll: true });
-    else { const h = card.querySelector(".ord-kind"); if (h) h.focus({ preventScroll: true }); }
+    else {
+      const inp = S.cur && !S.cur.answered ? card.querySelector("#ordType") : null, h = card.querySelector(".ord-kind");
+      if (inp && !inp.disabled) inp.focus({ preventScroll: true }); else if (h) h.focus({ preventScroll: true });
+    }
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { Speech.stop(); return; }
@@ -1080,7 +1471,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!S || confirmEl.open || e.ctrlKey || e.metaKey || e.altKey) return;
     const c = S.cur;
     if (e.key >= "1" && e.key <= "4") {
+      if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;      // digits typed into a field stay there
       if (c && c.kind === "hear" && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
+      else if (c && c.kind === "sense" && !c.answered) { e.preventDefault(); pickSense(Number(e.key)); }
       return;
     }
     if (e.key === "Enter") {
