@@ -217,7 +217,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 <section id="ordSheet" role="region" aria-live="polite" hidden>
   <div class="ord-sheet-in">
     <div class="ord-sheet-txt" id="ordSheetTxt"></div>
-    <button type="button" id="ordCont" class="ord-btn solid big" data-i18n="of.cont">Fortsæt</button>
+    <button type="button" id="ordCont" class="ord-btn solid big" aria-describedby="ordSheetTxt" data-i18n="of.cont">Fortsæt</button>
   </div>
 </section>
 <footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: browserens danske stemme. Lydindstillingen gemmes kun i denne browser.</footer>
@@ -296,12 +296,18 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
       gen++; utt = null; clear();
       try { const s = synth(); if (s) s.cancel(); } catch (e) { /* no speech support */ }
     }
+    // card change: cancel only when something may be playing (Safari can drop a speak() that follows a needless cancel())
+    function halt() {
+      const s = synth(), busy = active || !!(s && (s.speaking || s.pending));
+      gen++; utt = null; clear();
+      if (busy) { try { s.cancel(); } catch (e) { /* no speech support */ } }
+    }
     function reset() { gen++; utt = null; clear(); }   // new session: nothing is playing, so no cancel() (Safari can drop the speak() after it)
     function say(text, o = {}) {
       const s = synth();
       if (!s || state() === "none") return false;
       try {
-        if (active || s.speaking || s.pending) s.cancel();
+        if (!o.chain && (active || s.speaking || s.pending)) s.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = "da-DK"; u.rate = o.slow ? 0.55 : 0.9;
         const v = voices().find(isDa); if (v) u.voice = v;
@@ -314,7 +320,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
         return true;
       } catch (e) { clear(); return false; }
     }
-    return { say, stop, reset, state, isActive: () => active, prime: voices };
+    return { say, stop, halt, reset, state, isActive: () => active, prime: voices };
   })();
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
@@ -331,7 +337,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
       }
       resume();
     }
-    function resume() { try { if (ctx && ctx.state !== "running") ctx.resume(); } catch (e) { /* ignore */ } }
+    function resume() { try { if (ctx && ctx.state !== "running") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* ignore */ } }
     function tone(f, at, dur, peak, type, att, duck) {
       const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + at;
       o.type = type; o.frequency.value = f;
@@ -432,6 +438,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
     topbarIn.insertBefore(muteBtn, $(".themebtn") || null);
     muteUI();
     window.scrollTo(0, 0);
+    const go = $("#ordGo"); if (go) go.focus({ preventScroll: true });
   }
 
   function newSession() {
@@ -455,7 +462,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 
   function showCard(first) {
     if (!S.q.length) return showEnd();
-    if (!first) Speech.stop();
+    if (!first) Speech.halt();
     closeSheet();
     const c = S.cur = S.q.shift();
     c.answered = false;
@@ -472,7 +479,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
     applyVoiceUI();
     const h = card.querySelector(".ord-kind"); if (h) h.focus({ preventScroll: true });
     // autoplay inside the tap that brought the card (iOS needs it)
-    if (c.kind === "meet") { const w = byId[c.word]; Speech.say(w.da, { then: () => Speech.say(w.ex.da) }); }
+    if (c.kind === "meet") { const w = byId[c.word]; Speech.say(w.da, { then: () => Speech.say(w.ex.da, { chain: true }) }); }
     else if (c.kind === "hear") Speech.say(byId[c.word].da);
   }
 
@@ -694,7 +701,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
     const n = W.length, clean = n - S.missed.length;
     const fig = (cls, b, key) => el("div", { class: "ord-fig " + cls }, el("b", null, b), el("span", null, t(key)));
     const miss = S.missed.map(id => byId[id]);
-    endEl.replaceChildren(
+    endEl.replaceChildren(...[
       el("div", { class: "ord-donehead" }, confetti(), el("h2", { class: "ord-done", tabindex: "-1" }, t("of.done"))),
       el("div", { class: "ord-end-figs", role: "img", "aria-label": t("of.doneline", n, clean, "" + S.best) },
         fig("ord-fig-words", String(n), "of.fig.words"), fig("ord-fig-clean", String(clean), "of.fig.clean"), fig("ord-fig-best", "🔥 " + S.best, "of.fig.best")),
@@ -702,7 +709,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
       miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
         el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.restart")),
-        el("a", { class: "ord-btn", href: "index.html" }, t("of.home"))));
+        el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
     $("#ordAgain").addEventListener("click", startSession);
     card.hidden = true; endEl.hidden = false;
     Sound.play("done");
@@ -735,6 +742,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
       return;
     }
     if (e.key === "Enter") {
+      if (e.repeat) return;
       if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select")) return;
       if (!sheet.hidden) { e.preventDefault(); cont.click(); }
       else if (c && c.kind === "meet") { e.preventDefault(); $("#ordNext").click(); }
