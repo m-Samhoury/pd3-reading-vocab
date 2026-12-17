@@ -308,7 +308,8 @@ How the page should use them (a later ticket; `say(text)` in the Speech module):
 1. render.py (or build_ord.py) puts the manifest into the page as `ORD.audio = {text: file}`; no fetch at speak time.
 2. `say(text, o)`: when `ORD.audio[text]` exists, play it with one shared `<audio>` element created on the first tap (`a.src = file; a.play()` called
    synchronously inside the tap handler, so iOS allows it; Mød ordet's auto-speak on card change counts because the card change comes from a tap).
-   *slow* (🐢) plays the same file with `playbackRate = 0.7` (`preservesPitch` is on by default). Chain `o.then` on `ended`.
+   *slow* (🐢) plays the same file with `playbackRate = 0.7` (`preservesPitch` is on by default); no slow files are made. Chain `o.then` on `ended`.
+   The owner wants a 🐢 for the example sentence too (now only the word has one): add it next to the sentence's 🔊.
    When the file is missing, `play()` rejects or the element fires `error`, fall back to `speechSynthesis` da-DK as now.
 3. `stop`/`halt` pause the element too; the effects ducking keys off "file playing or speech active".
 
