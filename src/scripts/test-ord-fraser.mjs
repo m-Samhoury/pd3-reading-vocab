@@ -13,6 +13,9 @@
 // PD3-13 adds the Leitner scheduler checks L-1 .. L-18 (progress key, plan, export/import, confirm, DST). They use the test hooks
 // window.__ordToday (load(seed, { today }), default 2027-01-04), window.__ordSlowMs (load(seed, { slowMs })), window.__ordPlan, a
 // Blob recorder (window.__blobs) and Browser.setDownloadBehavior for the export file.
+// PD3-14 adds the ladder checks K-1 … K-14 (steps 3–7: Hvilken betydning?, Byg sætningen, Udfyld, Hør og skriv, Sig det / skriv det;
+// Næsten, Kan udenad, keyboard and sheet) and the hooks __ordEff, __ordCardKind and __ordJudge. load(…, { fakeVV: true }) replaces
+// window.visualViewport by an EventTarget the test sets (K-10b).
 // Prints one "ok"/"FAIL" line per check, writes screenshots (<width>-<theme>-<view>.png) into the scratch dir, counts console errors
 // as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
@@ -140,21 +143,24 @@ let scriptId = null, ORD = null;
 /** open the page with localStorage replaced by `seed` (strings stored as they are, anything else as JSON), in a viewport, colour scheme and language */
 const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
+let fakeVVOn = false;
+const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
 const hooks = (today, slowMs) => `(() => { ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; })();`;
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false } = {}) {
+  fakeVVOn = fakeVV;
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
   if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
-  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hooks(today, slowMs) + STUB;
+  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hooks(today, slowMs) + STUB + (fakeVVOn ? FAKEVV : "");
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, pageFile) });
   if (!await waitFor(`document.querySelector("#ordStart") && window.ORD`, 15000)) check("harness: the page did not load " + pageFile, false);
   // the seed script runs for this load only; reloads and later loads keep just the stub
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
-  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hooks(today, slowMs) + STUB })).result.identifier;
+  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hooks(today, slowMs) + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
   if (!ORD) ORD = await ev(`window.ORD`);
   await sleep(200);
 }
@@ -165,7 +171,7 @@ async function reload() {
   if (!await waitFor(`document.querySelector("#ordStart") && window.ORD`, 15000)) check("harness: the page did not reload", false);
   await sleep(200);
 }
-const card = () => ev(`(() => { const c = document.querySelector("#ordCard"); if (!c || c.hidden) return null; const h = c.querySelector("h2.ord-kind"); return { kind: c.dataset.kind || "", word: c.dataset.word || "", retry: c.dataset.retry === "1", h: h ? h.textContent.trim() : null }; })()`);
+const card = () => ev(`(() => { const c = document.querySelector("#ordCard"); if (!c || c.hidden) return null; const h = c.querySelector("h2.ord-kind"); return { kind: c.dataset.kind || "", word: c.dataset.word || "", step: c.dataset.step ?? null, retry: c.dataset.retry === "1", h: h ? h.textContent.trim() : null }; })()`);
 const progress = () => ev(`(() => { const p = document.querySelector("#ordProg"); return p ? Number(p.getAttribute("aria-valuenow")) : null; })()`);
 const streakNow = async () => { const t = await txt("#ordStreak"); const m = /\d+/.exec(t || ""); return m ? Number(m[0]) : null; };
 const enOf = wid => ORD.pool.find(p => p.id === wid)?.en;
@@ -187,12 +193,51 @@ const seedP = items => ({ [KEY]: { v: 1, items } });
 const goLine = () => txt("#ordGoLine");
 const deq = (a, b) => { try { deepStrictEqual(a, b); return true; } catch { return false; } };
 const sub = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
+// PD3-14 helpers: typing, the Byg sætningen tiles, the ladder words
+const INT = [0, 1, 3, 7, 14, 30, 60];
+const KINDS_NEW = ["sense", "build", "fill", "dict", "recall"];
+const wd = id => ORD.words.find(w => w.id === id);
+const typedAnswer = (kind, wid) => { const w = wd(wid); return kind === "fill" ? w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]) : w.bare; };
+async function typeIn(text) {
+  await ev(`(() => { const i = document.querySelector("#ordType"); i.focus(); return document.activeElement === i; })()`);
+  await send("Input.insertText", { text });
+  await sleep(60);
+}
+const clearType = () => ev(`(() => { const i = document.querySelector("#ordType"); i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); return 1; })()`);
+const bankTexts = () => ev(`[...document.querySelectorAll("#ordBank button.ord-wt")].map(b => b.textContent.trim())`);
+const builtTexts = () => ev(`[...document.querySelectorAll("#ordBuilt button.ord-wt")].map(b => b.textContent.trim())`);
+async function tapBank(text) {
+  const ok = await ev(`(() => { const b = [...document.querySelectorAll("#ordBank button.ord-wt")].find(x => x.textContent.trim() === ${J(text)} && !x.disabled); if (!b) return false; b.setAttribute("data-tt", "1"); return true; })()`);
+  if (!ok) return false;
+  await tap('#ordBank button[data-tt="1"]', 70);
+  await ev(`document.querySelectorAll("[data-tt]").forEach(e => e.removeAttribute("data-tt")); 1`);
+  return true;
+}
+const curPhrase = async c => { const pr = await txt("p.ord-prompt"); const w = wd(c.word); return w.build.find(b => b.en === pr) || w.build[0]; };
+const swap01 = tl => [tl[1], tl[0], ...tl.slice(2)];
+const RULE = {
+  v2: ["Ordstilling: subjektet først, så verbet på plads 2.", "Word order: the subject first, then the verb in second place."],
+  inversion: ["Inversion: står et andet led først, kommer verbet før subjektet.", "Inversion: when another part comes first, the verb comes before the subject."],
+  question_wh: ["Spørgsmål: spørgeord, så verbum, så subjekt.", "Question: question word, then verb, then subject."],
+  question_yn: ["Ja/nej-spørgsmål: verbet først, så subjektet.", "Yes/no question: the verb first, then the subject."],
+  ikke_main: ["I en hovedsætning står ikke efter verbet – og efter et lille pronomen (det, mig, dig).", "In a main clause ikke comes after the verb – and after a small pronoun (det, mig, dig)."],
+  at_subj: ["Efter at kommer subjektet først: …, at du skal.", "After at the subject comes first: …, at du skal."],
+  sub_ikke: ["I en ledsætning står ikke før verbet: …, fordi han ikke har.", "In a subordinate clause ikke comes before the verb: …, fordi han ikke har."],
+  fixed: ["Fast udtryk: lær ordene i netop denne rækkefølge.", "Fixed phrase: learn the words in exactly this order."],
+};
+const KIND_H = { sense: ["Hvilken betydning?", "Which meaning?"], build: ["Byg sætningen", "Build the sentence"], fill: ["Udfyld", "Fill in"], dict: ["Hør og skriv", "Hear and write"], recall: ["Sig det / skriv det", "Say it / write it"] };
+/** one word alone at a ladder step (box 2, due T): its first card is the one under test */
+const solo = async (id, o = {}, ld = {}) => { await load(seedP({ [id]: mk({ box: 2, due: T, step: 2, ...o }) }), ld); await goTap(); return card(); };
+const sheetRead = async () => ({ result: await attr("#ordSheet", "data-result"), h: await txt("#ordSheetH"), answer: await txt(".ord-sheet-answer"), typed: await txt(".ord-typed"), rule: await txt(".ord-rule"), trap: await txt(".ord-trap"), trapwhy: await txt(".ord-trapwhy"), almost: await txt(".ord-almost") });
+const waitSheet = async () => { const ok = await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000); await sleep(450); return ok; };
 
 /** Play one session with real taps and keys.
     opt.hear(c, i): { right: bool, via: "tap"|"key", pick: "first"|"high"|"key2" (which wrong choice) }, default right by tap
     opt.matchMiss: on the first base match card do one wrong pair before the right ones (word index to miss, default none)
     opt.onCard(c, log) (before the action), opt.onSheet(c, info, log) (sheet open, after the slide), opt.onMatch(c, log), opt.onEnd(log)
     opt.contVia: "tap" | "enter" for the sheet's Fortsæt; opt.meetEnter(i): use Enter on the i-th meet card
+    PD3-14: opt.sense(c, i): { right, via }, opt.build(c, i): { right, order? } (order = the tile texts to tap; default the key, or the key with the first two
+    swapped when wrong), opt.typed(c, i): { right?, text?, via: "tap"|"enter", dunno? } for fill, dict and recall (default the right answer from window.ORD).
     A hook may return "stop" to end the run early. */
 async function playSession(opt = {}) {
   const log = { cards: [], prog: [], streaks: [], sheets: [], stopped: false, meets: 0, hears: 0, bad: null };
@@ -265,6 +310,40 @@ async function playSession(opt = {}) {
       if (!await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000)) { check("driver: the sheet opens after the last pair", false); log.bad = "no sheet"; break; }
       await sleep(450);
       const info = { match: true, missWord };
+      log.sheets.push(info);
+      if (opt.onSheet && await opt.onSheet(c, info, log) === "stop") { log.stopped = true; break; }
+      if (opt.contVia === "enter") await key("Enter", 160); else await tap("#ordCont", 160);
+    } else if (KINDS_NEW.includes(c.kind)) {
+      const i = (log.news = (log.news || 0) + 1) - 1;
+      const w = wd(c.word);
+      const info = { kind: c.kind, word: c.word, retry: c.retry };
+      if (c.kind === "sense") {
+        const want = (opt.sense && opt.sense(c, i)) || { right: true, via: "tap" };
+        const shown = await txt("p.ord-ex");
+        const real = w.senses.find(x => x.real && x.ex.da === shown);
+        const cs = await choices();
+        const rightN = cs.find(x => x.t === (real && real.da))?.n;
+        const n = want.right ? rightN : cs.find(x => x.n !== rightN).n;
+        Object.assign(info, { n, rightN });
+        if (want.via === "key") await key(String(n), 120); else await tap(`#ordCard button.ord-choice[data-n="${n}"]`, 120);
+      } else if (c.kind === "build") {
+        const want = (opt.build && opt.build(c, i)) || { right: true };
+        const b = await curPhrase(c);
+        const order = want.order || (want.right === false ? swap01(b.tiles) : b.tiles);
+        for (const t of order) await tapBank(t);
+        await tap("#ordCheck", 120);
+      } else {
+        const want = (opt.typed && opt.typed(c, i)) || { right: true };
+        if (want.dunno) await tap("#ordDunno", 120);
+        else {
+          await typeIn(want.text ?? (want.right === false ? "qqqq xxx" : typedAnswer(c.kind, c.word)));
+          if (want.via === "enter") await key("Enter", 120); else await tap("#ordCheck", 120);
+        }
+      }
+      if (!await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000)) { check("driver: the sheet opens after a " + c.kind + " answer", false, c); log.bad = "no sheet"; break; }
+      await sleep(450);
+      info.result = await attr("#ordSheet", "data-result");
+      info.right = info.result === "right";
       log.sheets.push(info);
       if (opt.onSheet && await opt.onSheet(c, info, log) === "stop") { log.stopped = true; break; }
       if (opt.contVia === "enter") await key("Enter", 160); else await tap("#ordCont", 160);
@@ -753,14 +832,14 @@ async function exportNow() {
   if (d) { const f = readdirSync(dlDir).filter(x => x.startsWith(d.name.replace(/\.json$/, ""))).sort().pop(); if (f) file = path.join(dlDir, f); }
   return { name: d && d.name, file, json: file ? JSON.parse(readFileSync(file, "utf8")) : null };
 }
-/** one session from a seed; the first Hør og vælg is answered (right by default) and the sheet is read, then the run stops */
-async function firstAnswer(items, { slowMs = 600000, today = T, hear = null } = {}) {
-  await load(seedP(items), { slowMs, today });
+/** one session from a seed; the first graded card of any kind (not Mød ordet, not Match par) is answered (right by default) and the sheet is read, then the run stops */
+async function firstAnswer(items, { slowMs = 600000, today = T, hear = null, play = {}, ld = {} } = {}) {
+  await load(seedP(items), { slowMs, today, ...ld });
   await goTap();
   const o = {};
-  await playSession({ hear, onSheet: async (c, info) => {
-    if (c.kind !== "hear") return;
-    Object.assign(o, { word: c.word, dotsT: await txt(`.ord-dots[data-word="${c.word}"] .ord-dots-t`), on: await count(`.ord-dots[data-word="${c.word}"] .ord-dot.on`), dots: await count(`.ord-dots[data-word="${c.word}"] .ord-dot`), slow: await txt("p.ord-slow"), st: await stored() });
+  await playSession({ hear, ...play, onSheet: async (c, info) => {
+    if (c.kind === "meet" || c.kind === "match") return;
+    Object.assign(o, { word: c.word, kind: c.kind, retry: c.retry, result: await attr("#ordSheet", "data-result"), dotsT: await txt(`.ord-dots[data-word="${c.word}"] .ord-dots-t`), on: await count(`.ord-dots[data-word="${c.word}"] .ord-dot.on`), dots: await count(`.ord-dots[data-word="${c.word}"] .ord-dot`), slow: await txt("p.ord-slow"), st: await stored() });
     return "stop";
   } });
   return o;
@@ -903,30 +982,34 @@ const rightAll = () => ({ right: true, via: "tap" });
 
 // ── L-6 boxes, slow answers, Kan udenad (AC-2, AC-11, AC-12) ──────────────────────────────────────────────
 {
-  let o = await firstAnswer({ laenge: mk({ box: 3, run: 1 }) });
+  let o = await firstAnswer({ laenge: mk({ box: 3, run: 1, step: 1 }) });
   check("L-6 box 3 right: box 4, due T+14, run + 1", o.word === "laenge" && o.st.items.laenge.box === 4 && o.st.items.laenge.due === addDays(T, 14) && o.st.items.laenge.run === 2 && !o.slow, o.st && o.st.items.laenge);
-  o = await firstAnswer({ laenge: mk({ box: 6 }) });
+  o = await firstAnswer({ laenge: mk({ box: 6, step: 1 }) });
   check("L-6 box 6 right: stays 6, due T+60", o.st.items.laenge.box === 6 && o.st.items.laenge.due === addDays(T, 60), o.st && o.st.items.laenge);
-  o = await firstAnswer({ laenge: mk({ box: 3, run: 1 }) }, { slowMs: 0 });
+  o = await firstAnswer({ laenge: mk({ box: 3, run: 1, step: 1 }) }, { slowMs: 0 });
   check("L-6 box 3 right but slow: box 3, due T+7, run unchanged, the slow note on the sheet", o.st.items.laenge.box === 3 && o.st.items.laenge.due === addDays(T, 7) && o.st.items.laenge.run === 1 && /^Rigtigt, men langsomt/.test(o.slow || ""), [o.st && o.st.items.laenge, o.slow]);
-  o = await firstAnswer({ laenge: mk({ box: 2, run: 2 }) });
-  check("L-6 run 2 right: the sheet says Kan udenad and shows 3 filled dots", o.dotsT === "Kan udenad" && o.on === 3, o);
+  o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 5, rs: 5 }) });
+  check("L-6 run 2 right, typed (step 5): the sheet says Kan udenad and shows 3 filled dots", o.kind === "fill" && o.dotsT === "Kan udenad" && o.on === 3, o);
   await toStart();
   await tap("#ordList summary", 150);
-  check("L-6 the list marks it Kan udenad (box 3)", await ev(`(() => { const l = document.querySelector('#ordList li[data-word="laenge"]'); return !!l.querySelector(".ord-li-known") && l.querySelector(".ord-li-known").textContent.trim() === "Kan udenad" && l.querySelector(".ord-li-box").textContent.trim() === "Kasse 3"; })()`));
+  check("L-6 the list marks it Kan udenad (box 3, typed right)", await ev(`(() => { const l = document.querySelector('#ordList li[data-word="laenge"]'); return !!l.querySelector(".ord-li-known") && l.querySelector(".ord-li-known").textContent.trim() === "Kan udenad" && l.querySelector(".ord-li-box").textContent.trim() === "Kasse 3"; })()`));
+  o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 1 }) });
+  check("L-6 twin: run 2 right on step 1 (a pick, not typed): 3 filled dots and 3 af 3 – nu mangler en skriveøvelse, not Kan udenad", o.kind === "hear" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse", o);
 }
 
-// ── L-7 exercises by box (AC-8) ─────────────────────────────────────────────────────────────────────────
+// ── L-7 exercises by box (AC-8; PD3-14: box-3 words with no step derive step 3 and get Byg sætningen) ──────────────
 {
   const five = ["laenge", "hyggelig", "weekend", "glaede_sig_til", "ferie"];
   await load(seedP({ laenge: mk({ box: 1 }), hyggelig: mk({ box: 1 }), weekend: mk({ box: 3 }), glaede_sig_til: mk({ box: 3 }), ferie: mk({ box: 3 }) }));
   check("L-7 start line: 5 at gentage · 5 nye", /^5 at gentage · 5 nye · ca\. \d+ min\.$/.test(await goLine()), await goLine());
   await goTap();
-  let matchSet = null;
-  const l = await playSession({ onCard: async (c, log) => { if (log.cards.length === 9) return "stop"; }, onMatch: async (c, log, t) => { matchSet = t.da.map(x => x.w).sort(); } });
-  check("L-7 two Mød ordet cards (the box-1 words), then 5 Hør og vælg (any order), then a Match par of the five, then the new round", JSON.stringify(l.cards.slice(0, 2).map(c => c.kind + ":" + c.word)) === JSON.stringify(["meet:laenge", "meet:hyggelig"])
-    && l.cards.slice(2, 7).every(c => c.kind === "hear") && JSON.stringify(l.cards.slice(2, 7).map(c => c.word).sort()) === JSON.stringify(five.slice().sort()) && l.cards[7].kind === "match" && l.cards[8].kind === "meet" && l.cards[8].word === ALL_IDS[5], kindSeq(l));
-  check("L-7 the review Match par holds exactly those five words", JSON.stringify(matchSet) === JSON.stringify(five.slice().sort()), matchSet);
+  const l = await playSession({ onCard: async (c, log) => { if (log.cards.length === 8) return "stop"; } });
+  const mid = l.cards.slice(2, 7);
+  check("L-7 two Mød ordet cards (the box-1 words), then 2 Hør og vælg (box 1) and 3 Byg sætningen (box 3, derived step 3, no senses) in any order, no Match par (only 2 words have eff ≤ 2), then the new round",
+    JSON.stringify(l.cards.slice(0, 2).map(c => c.kind + ":" + c.word)) === JSON.stringify(["meet:laenge", "meet:hyggelig"])
+    && JSON.stringify(mid.map(c => c.word).sort()) === JSON.stringify(five.slice().sort())
+    && mid.filter(c => c.kind === "hear").map(c => c.word).sort().join() === "hyggelig,laenge" && mid.filter(c => c.kind === "build").map(c => c.word).sort().join() === "ferie,glaede_sig_til,weekend"
+    && !l.cards.some(c => c.kind === "match") && l.cards[7].kind === "meet" && l.cards[7].word === ALL_IDS[5], kindSeq(l));
 }
 
 // ── L-8 caps, the safety valve, start line, plan edges (AC-5, AC-6, AC-7, AC-9) ───────────────────────────
@@ -972,7 +1055,7 @@ const rightAll = () => ({ right: true, via: "tap" });
     const rendered = await vis("#ordGo") && /^\d+ at gentage · \d+ nye · ca\. \d+ min\.$/.test(await goLine());
     await goTap();
     let word = null;
-    await playSession({ onSheet: async (c, info) => { if (c.kind === "hear") { word = c.word; return "stop"; } } });
+    await playSession({ onSheet: async (c, info) => { if (c.kind !== "meet" && c.kind !== "match") { word = c.word; return "stop"; } } });
     const st = await stored(), it = st && st.items;
     let ok = rendered && it && !Object.prototype.hasOwnProperty.call(it, "__proto__") && !Object.keys(it).includes("constructor") && !!it[word];
     if (name === "mixed bad items") ok = ok && it.zzz && it.zzz.box === 2 && it.zzz.x === 1 && !it.laenge && it.hyggelig && it.weekend && (word === "hyggelig" ? it.hyggelig.box === 3 || it.hyggelig.box === 4 || it.hyggelig.box === 0 : it.hyggelig.box === 3 && it.hyggelig.due === null) && (word === "weekend" ? it.weekend.box === 6 || it.weekend.box === 0 : it.weekend.box === 6 && it.weekend.due === null);
@@ -1041,7 +1124,7 @@ const rightAll = () => ({ right: true, via: "tap" });
 // ── L-12 data v2 and the Brug line (AC-14, AC-15) ──────────────────────────────────────────────────────────
 {
   await load();
-  check("L-12 ORD.v is 2; the 17 highlights read as in the spec", ORD.v === 2 && JSON.stringify(ORD.words.map(w => w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]))) === JSON.stringify(ALL_MARKS) && ORD.words.map(w => w.lesson).join() === "1,1,2,2,2,3,4,4,4,4,5,5,5,6,6,6,6", ORD.words.map(w => w.lesson).join());
+  check("L-12 ORD.v is 3; the 17 highlights read as in the spec", ORD.v === 3 && JSON.stringify(ORD.words.map(w => w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]))) === JSON.stringify(ALL_MARKS) && ORD.words.map(w => w.lesson).join() === "1,1,2,2,2,3,4,4,4,4,5,5,5,6,6,6,6", ORD.words.map(w => w.lesson).join());
   await goTap();
   const first = { chunk: await exists(".ord-chunk"), use: await vis(".ord-use"), word: (await card()).word };
   await tap("#ordNext", 200);
@@ -1106,7 +1189,7 @@ const rightAll = () => ({ right: true, via: "tap" });
 
 // ── L-17 the extra words of a retry Match par are never changed (AC-2, AC-3, AC-6) ─────────────────────────
 {
-  const seedItems = { weekend: mk({ box: 3, due: T }), sidst: mk({ box: 2, due: addDays(T, 5) }), forstaa: mk({ box: 2, due: addDays(T, 5) }) };
+  const seedItems = { weekend: mk({ box: 3, due: T, step: 1 }), sidst: mk({ box: 2, due: addDays(T, 5), step: 2, rs: null }), forstaa: mk({ box: 2, due: addDays(T, 5), step: 2, rs: null }) };
   await load(seedP(seedItems)); await goTap();
   let snap = null;
   await playSession({
@@ -1121,7 +1204,7 @@ const rightAll = () => ({ right: true, via: "tap" });
 
 // ── L-17b a wrong tap on an extra word of a retry Match par stores nothing and queues no retry (T-1) ──────
 {
-  const seedItems = { weekend: mk({ box: 3, due: T }), sidst: mk({ box: 2, due: addDays(T, 5) }), forstaa: mk({ box: 2, due: addDays(T, 5) }) };
+  const seedItems = { weekend: mk({ box: 3, due: T, step: 1 }), sidst: mk({ box: 2, due: addDays(T, 5), step: 2, rs: null }), forstaa: mk({ box: 2, due: addDays(T, 5), step: 2, rs: null }) };
   await load(seedP(seedItems)); await goTap();
   let snap = null, extra = null;
   const log = await playSession({
@@ -1165,6 +1248,445 @@ const rightAll = () => ({ right: true, via: "tap" });
   const ex = await exportNow();
   check(`L-18b ${tz} (no hook): stored last and the export's exported are the page's local date (${local}, UTC ${utc})`, st && st.items[word] && st.items[word].last === local && ex.json && ex.json.exported === local, [st && st.items[word], ex.json && ex.json.exported, local]);
   await send("Emulation.setTimezoneOverride", { timezoneId: "" });
+}
+
+// ═══ PD3-14 ladder checks K-1 … K-14 ═══════════════════════════════════════════════════════════════════
+const omit = (o, ks) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks.includes(k)));
+const derivedStep = box => box >= 3 ? 3 : box;
+const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.innerWidth`);
+
+// ── K-1 PD3-13 progress with no step or rs (AC-9) ───────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const items = {
+    laenge: mk({ box: 0, due: T3, z: "keep" }), hyggelig: mk({ box: 1, due: T3 }), weekend: mk({ box: 2, due: T3, z: { k: 1 } }),
+    glaede_sig_til: mk({ box: 3, due: T3, run: 3 }), ferie: mk({ box: 5, due: T3, run: 3 }),
+  };
+  const o = await firstAnswer(items);
+  const st = o.st && o.st.items;
+  const lines = [];
+  for (const [id, it] of Object.entries(items)) {
+    const got = st && st[id];
+    if (!got) { lines.push(id + ": missing"); continue; }
+    if (got.step !== derivedStep(it.box)) lines.push(`${id}: step ${got.step}`);
+    if (got.rs !== null) lines.push(`${id}: rs ${got.rs}`);
+    if (!deq(omit(got, ["step", "rs"]), it)) lines.push(`${id}: other fields changed`);
+  }
+  check("K-1 after one answer every stored PD3-13 item has the derived step (box 0→0, 1→1, 2→2, 3+→3) and rs null, all other fields equal, z kept", !!st && lines.length === 0 && st.laenge.z === "keep" && deq(st.weekend.z, { k: 1 }) && Number.isInteger(st[o.word] && st[o.word].step), lines.concat([o.word]));
+  await toStart();
+  await tap("#ordList summary", 150);
+  check("K-1 the list shows no Kan udenad for the two run-3 words (no typed right answer yet)", await count("#ordList .ord-li-known") === 0 && await count("#ordList li[data-word]") === 17, await count("#ordList .ord-li-known"));
+  check("K-1 the list note carries the new rule: the last right answer in a typing exercise", (await txt("#ordListNote")).includes("det sidste i en skriveøvelse = Kan udenad."), await txt("#ordListNote"));
+  const ex = await exportNow();
+  const exItems = ex.json && ex.json.progress && ex.json.progress.items;
+  check("K-1 the export JSON carries step and rs on every item", !!exItems && Object.values(exItems).every(x => Number.isInteger(x.step) && "rs" in x) && exItems.laenge.step === 0 && exItems.ferie.step === 3, exItems && exItems.laenge);
+  if (ex.json) {
+    const bare = { ...ex.json, progress: { v: 1, items: Object.fromEntries(Object.entries(exItems).map(([k, v]) => [k, omit(v, ["step", "rs"])])) } };
+    writeFileSync(path.join(impDir, "nostep.json"), JSON.stringify(bare));
+    await load({});
+    await setFile("#ordImportFile", path.join(impDir, "nostep.json"));
+    const after = await stored();
+    check("K-1 importing a PD3-13 file without step works: Importeret message, the words are stored and plan", await attr("#ordIoMsg", "data-kind") === "ok" && /^Importeret: \d+ ord/.test(await txt("#ordIoMsg")) && !!after && Object.keys(after.items).length === Object.keys(exItems).length && /^\d+ at gentage/.test(await goLine()), [await txt("#ordIoMsg"), await goLine()]);
+  }
+  check("K-1 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── K-2 the card by effective step (AC-1) ───────────────────────────────────────────────────────────────
+{
+  await load();
+  const bad = [];
+  for (const id of ALL_IDS) for (let step = 0; step <= 7; step++) {
+    const want = step <= 2 ? "hear" : step === 3 ? (id === "gentage" ? "sense" : "build") : ["build", "fill", "dict", "recall"][step - 4];
+    const got = await ev(`window.__ordCardKind(${J(id)}, ${J(mk({ box: 2, step }))})`);
+    if (got !== want) bad.push(`${id}@${step}: ${got} ≠ ${want}`);
+  }
+  check("K-2 __ordCardKind over all 17 ids × steps 0–7: 0–2 hear, 3 sense (gentage) or build, 4 build, 5 fill, 6 dict, 7 recall", bad.length === 0, bad.slice(0, 4));
+  check("K-2 __ordEff skips the steps without content: laenge 3→4, gentage 3→3, laenge 7→7, laenge 0→0", await ev(`[window.__ordEff("laenge", 3), window.__ordEff("gentage", 3), window.__ordEff("laenge", 7), window.__ordEff("laenge", 0)].join()`) === "4,3,7,0");
+  await load(seedP({ laenge: mk({ box: 2, due: T, step: 4 }), hyggelig: mk({ box: 2, due: T, step: 5 }), weekend: mk({ box: 2, due: T, step: 6 }), ferie: mk({ box: 2, due: T, step: 7 }), gentage: mk({ box: 2, due: T, step: 3 }) }));
+  await goTap();
+  const l = await playSession({ onCard: async (c, log) => { if (log.cards.length === 6) return "stop"; } });
+  const first5 = l.cards.slice(0, 5);
+  check("K-2 five words at steps 4, 5, 6, 7, 3 (box 2): the first five cards are exactly build, fill, dict, recall, sense, with no Mød ordet and no Match par before the new round",
+    JSON.stringify(first5.map(c => c.kind).sort()) === JSON.stringify(["build", "dict", "fill", "recall", "sense"]) && l.cards[5].kind === "meet" && !l.cards.some(c => c.kind === "match")
+    && first5.every(c => ({ laenge: "build", hyggelig: "fill", weekend: "dict", ferie: "recall", gentage: "sense" })[c.word] === c.kind) && first5.every(c => !c.retry), kindSeq(l));
+  check("K-2 every card has data-step = its effective step (laenge 4, hyggelig 5, weekend 6, ferie 7, gentage 3)", first5.every(c => c.step === ({ laenge: "4", hyggelig: "5", weekend: "6", ferie: "7", gentage: "3" })[c.word]), first5.map(c => c.word + ":" + c.step));
+  await toStart();
+}
+
+// ── K-3 Hvilken betydning? (AC-4) ───────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const g = wd("gentage");
+  const real = g.senses.filter(x => x.real);
+  let c = await solo("gentage", { step: 3, n: 1 });
+  const shown = await txt("p.ord-ex"), mark = await txt("p.ord-ex mark"), sp = await spokenAll(), cs = await choices();
+  check("K-3 gentage step 3, n 1: kind sense, the sentence is 'Vi håber ikke, at det gentager sig.' with gentager marked, lang da, the English under it", c.kind === "sense" && c.step === "3" && shown === "Vi håber ikke, at det gentager sig." && mark === "gentager" && await attr("p.ord-ex", "lang") === "da" && (await txt(".ord-ex-en")) === real[1].ex.en, [c, shown, mark]);
+  check("K-3 the sentence is spoken when the card opens (and nothing else)", sp.length === 1 && sp[0].text === shown && sp[0].lang === "da-DK", sp);
+  check("K-3 three choices numbered 1–3, with the follow distractor 'Bevæge sig …', each with a Danish and an English line, keys line shown", cs.length === 3 && cs.map(x => x.n).join() === "1,2,3" && cs.some(x => x.t.startsWith("Bevæge sig")) && await count("#ordCard .ord-choice-t[lang=da]") === 3 && await count("#ordCard .ord-choice-en[lang=en]") === 3 && await exists("#ordCard .ord-keys") && /Hvad betyder «gentage» her\?/.test(await txt("p.ord-q")) && await exists("#ordSaySent"), cs);
+  const rightN = cs.find(x => x.t === real[1].da).n;
+  await key(String(rightN), 150);
+  await waitSheet();
+  let st = await stored();
+  check("K-3 key for '(gentage sig) Ske igen.' is right: stored step 4, rs 3, box 3, run 2", await attr("#ordSheet", "data-result") === "right" && st.items.gentage.step === 4 && st.items.gentage.rs === 3 && st.items.gentage.box === 3 && st.items.gentage.run === 2, st.items.gentage);
+  const ans = await txt(".ord-sheet-answer");
+  check("K-3 the sheet's biggest line is the right Danish definition, a dash and the English one", ans.includes("(gentage sig) Ske igen.") && ans.includes("To happen again; to recur.") && /–|—/.test(ans), ans);
+  c = await solo("gentage", { step: 3, n: 0 });
+  const cs0 = await choices();
+  check("K-3 with n 0 the sentence is 'Hun gentog spørgsmålet.'", await txt("p.ord-ex") === "Hun gentog spørgsmålet." && await txt("p.ord-ex mark") === "gentog", await txt("p.ord-ex"));
+  await tap(`#ordCard button.ord-choice[data-n="${cs0.find(x => x.t === real[0].da).n}"]`, 150);
+  await waitSheet();
+  check("K-3 a tap on 'Gøre eller sige noget igen.' is right too", await attr("#ordSheet", "data-result") === "right", await attr("#ordSheet", "data-result"));
+  c = await solo("gentage", { step: 3, n: 1 });
+  const cs2 = await choices(); const wrongN = cs2.find(x => x.t !== real[1].da).n;
+  await tap(`#ordCard button.ord-choice[data-n="${wrongN}"]`, 150);
+  await waitSheet();
+  st = await stored();
+  check("K-3 a wrong meaning is wrong: stored box 0, step 1, rs null; the right choice is shown ✓ and the wrong one ✕, all disabled", await attr("#ordSheet", "data-result") === "wrong" && st.items.gentage.box === 0 && st.items.gentage.step === 1 && st.items.gentage.rs === null
+    && (await choices()).every(x => x.disabled) && await ev(`document.querySelectorAll('#ordCard button.ord-choice[data-state="right"]').length === 1 && document.querySelectorAll('#ordCard button.ord-choice[data-state="wrong"]').length === 1`), st.items.gentage);
+  check("K-3 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── K-4 Byg sætningen (AC-5) ────────────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const bad = { card: [], tiles: [], right: [], spoken: [], wrong: [], wrongEn: [] };
+  for (const id of ALL_IDS) {
+    const w = wd(id), b = w.build[1 % w.build.length];
+    const c = await solo(id, { step: 4 }, { width: 375 });
+    const bank = await bankTexts(), hs = await ev(`[...document.querySelectorAll("#ordBank button.ord-wt")].map(x => x.getBoundingClientRect().height)`);
+    if (!(c.kind === "build" && c.step === "4" && c.word === id)) bad.card.push(id + ":" + JSON.stringify(c));
+    if (!(bank.length === b.tiles.length + 2 && JSON.stringify(bank.slice().sort()) === JSON.stringify([...b.tiles, ...b.traps].sort()) && await txt("p.ord-prompt") === b.en && await attr("p.ord-prompt", "lang") === "en"
+      && await count("#ordBuilt button.ord-wt") === 0 && await ev(`document.querySelector("#ordCheck").disabled`) === true)) bad.tiles.push(id + ":" + bank.join("|"));
+    if (!hs.every(h => h >= 47.99)) bad.tiles.push(id + ": tile heights " + hs.join());
+    if ((await spokenAll()).length !== 0) bad.spoken.push(id + ": spoken before Check");
+    for (const t of b.tiles) await tapBank(t);
+    const built = await builtTexts();
+    const en = await ev(`document.querySelector("#ordCheck").disabled`);
+    if (built.join() !== b.tiles.join() || en) bad.right.push(id + ": built " + built.join("|"));
+    if ((await spokenAll()).length !== 0) bad.spoken.push(id + ": spoken while building");
+    await tap("#ordCheck", 120); await waitSheet();
+    const sp = await spokenAll();
+    if (await attr("#ordSheet", "data-result") !== "right") bad.right.push(id + ": not right");
+    if (!(sp.length === 1 && sp[0].text === b.da)) bad.spoken.push(id + ": " + JSON.stringify(sp.map(x => x.text)));
+  }
+  check("K-4 each of the 17 words at step 4: a build card, tiles = tokens + 2 traps (the bank's text multiset), the prompt is the phrase's English, the line empty with Tjek disabled", bad.card.length === 0 && bad.tiles.length === 0, bad.card.concat(bad.tiles).slice(0, 3));
+  check("K-4 the tiles in key order are right (all 17), and nothing was spoken before Tjek, the phrase after it", bad.right.length === 0 && bad.spoken.length === 0, bad.right.concat(bad.spoken).slice(0, 3));
+  // wrong order of the right tiles: the rule line, in Danish and in English
+  for (const [lang, li] of [["da", 0], ["en", 1]]) {
+    const badW = [];
+    for (const id of ALL_IDS) {
+      const w = wd(id), b = w.build[1 % w.build.length];
+      if (lang === "en" && !["taenke_over", "weekend", "forstaa", "laenge", "mene"].includes(id)) continue;
+      await solo(id, { step: 4 }, { width: 375, lang });
+      for (const t of swap01(b.tiles)) await tapBank(t);
+      await tap("#ordCheck", 120); await waitSheet();
+      const r = await sheetRead(), sp = await spokenAll();
+      const typed = swap01(b.tiles).join(" ");
+      if (!(r.result === "wrong" && r.answer === b.da && r.rule === RULE[b.rule][li] && r.trap === null && r.typed && r.typed.includes(typed) && sp.length === 1 && sp[0].text === b.da)) badW.push(id + ": " + JSON.stringify(r));
+    }
+    check(`K-4 swapped first two tiles → wrong${lang === "en" ? " (English mode: the rule line is English)" : ""}: the sheet shows the right sentence, 'Du byggede …', the rule line of the key's rule, no trap line, and speaks the phrase`, badW.length === 0, badW.slice(0, 2));
+  }
+  // taking tiles back
+  await solo("laenge", { step: 4 }, { width: 375 });
+  const b0 = wd("laenge").build[0];
+  await tapBank(b0.tiles[0]); await tapBank(b0.tiles[1]);
+  const mid = [await builtTexts(), (await bankTexts()).length];
+  await tap("#ordBuilt button.ord-wt", 100);
+  const back = [await builtTexts(), await bankTexts()];
+  check("K-4 a tap on a placed tile sends it back to the bank", mid[0].join() === b0.tiles.slice(0, 2).join() && mid[1] === b0.tiles.length && back[0].join() === b0.tiles[1] && back[1].length === b0.tiles.length + 1 && back[1].includes(b0.tiles[0]), { mid, back });
+  // accept order
+  await solo("taenke_over", { step: 4 }, { width: 375 });
+  const acc = wd("taenke_over").build[0].accept[0];
+  for (const t of acc) await tapBank(t === "jeg" ? "jeg" : t);
+  await tap("#ordCheck", 120); await waitSheet();
+  check("K-4 taenke_over with the accept order 'Jeg har ikke tænkt over det' is right", await attr("#ordSheet", "data-result") === "right", [acc, await builtTexts()]);
+  // traps
+  await solo("langsom", { step: 4 }, { width: 375 });
+  let b = wd("langsom").build[0];
+  for (const t of b.tiles) await tapBank(t);
+  await tapBank("mere");
+  await tap("#ordCheck", 120); await waitSheet();
+  let r = await sheetRead();
+  check("K-4 langsom, the right order plus the trap 'mere': wrong, .ord-trap names «mere», .ord-trapwhy reads 'Ikke mere langsom.', no rule line", r.result === "wrong" && r.trap === "«mere» hører ikke til her." && (r.trapwhy || "").includes("Ikke mere langsom.") && r.rule === null && r.answer === b.da, r);
+  await solo("forstaa", { step: 4 }, { width: 375 });
+  b = wd("forstaa").build[0];
+  for (const t of b.tiles) await tapBank(t);
+  await tapBank("har");
+  await tap("#ordCheck", 120); await waitSheet();
+  r = await sheetRead();
+  check("K-4 forstaa with the trap 'har': .ord-trap shows, no .ord-trapwhy, no rule line", r.result === "wrong" && r.trap === "«har» hører ikke til her." && r.trapwhy === null && r.rule === null, r);
+  await solo("langsom", { step: 4 }, { width: 375, lang: "en" });
+  b = wd("langsom").build[0];
+  for (const t of b.tiles) await tapBank(t);
+  await tapBank("langsom");
+  await tap("#ordCheck", 120); await waitSheet();
+  r = await sheetRead();
+  check("K-4 English mode: the trap line and the tip are English", r.trap === "“langsom” does not belong here." && (r.trapwhy || "").includes("Not mere langsom."), r);
+  // too few tiles: neither rule nor trap
+  await solo("laenge", { step: 4 }, { width: 375 });
+  await tapBank(wd("laenge").build[0].tiles[0]);
+  await tap("#ordCheck", 120); await waitSheet();
+  r = await sheetRead();
+  check("K-4 too few tiles: wrong, the right sentence and 'Du byggede', neither rule nor trap line", r.result === "wrong" && r.rule === null && r.trap === null && !!r.typed && r.answer === wd("laenge").build[0].da, r);
+  // the retry
+  await solo("laenge", { step: 4 }, { width: 375 });
+  const l = await playSession({ build: () => ({ right: false }), onCard: async (c, log) => { if (log.cards.length === 4) return "stop"; } });
+  const r3 = l.cards[3];
+  check("K-4 wrong build → the retry card is hear (step 4 → 2) as the third card after it, marked Igen", !!r3 && r3.kind === "hear" && r3.word === "laenge" && r3.retry === true && r3.step === "2" && l.cards[0].kind === "build" && l.cards.slice(1, 3).every(c => c.kind === "meet") && await exists("#ordCard .ord-again"), kindSeq(l));
+  await toStart();
+  check("K-4 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── K-5 Udfyld (AC-6) ───────────────────────────────────────────────────────────────────────────────────
+{
+  const cases = [["  FERIEN ", "right"], ["erien", "right"], ["ferein", "almost"], ["ferie", "almost"], ["sommer", "wrong"]];
+  const got = [];
+  let gap = null, spokenAfter = [], fillOk = true;
+  for (const [text, want] of cases) {
+    const c = await solo("ferie", { step: 5 });
+    if (!gap) { gap = await txt(".ord-gap"); fillOk = c.kind === "fill" && c.step === "5" && await exists("#ordCard .ord-ex-en") && /Skriv det manglende ord\./.test(await txt("p.ord-q")); }
+    await typeIn(text);
+    await tap("#ordCheck", 120); await waitSheet();
+    got.push([text, await attr("#ordSheet", "data-result")]);
+    spokenAfter.push((await spokenAll()).length);
+  }
+  check("K-5 ferie step 5: a fill card, the gap shows 'f…', the English sentence follows", fillOk && gap === "f…", gap);
+  check("K-5 '  FERIEN ' and 'erien' are right, 'ferein' and 'ferie' are almost, 'sommer' is wrong", JSON.stringify(got) === JSON.stringify(cases), got);
+  check("K-5 nothing is spoken on the fill card, before or after Tjek", spokenAfter.every(n => n === 0), spokenAfter);
+  const sheet = await sheetRead();
+  check("K-5 the fill sheet: the biggest line is the sentence with the answer in mark, then 'Du skrev «sommer».'", /ferien/.test(sheet.answer) && await exists(".ord-sheet-answer mark") && sheet.typed === "Du skrev «sommer».", sheet);
+}
+
+// ── K-6 Hør og skriv (AC-6, AC-2) ───────────────────────────────────────────────────────────────────────
+{
+  const seed = { step: 6, rs: 4, run: 1 };
+  let c = await solo("glaede_sig_til", seed);
+  const sp0 = await spokenAll();
+  check("K-6 glaede_sig_til step 6: a dict card that speaks 'glæde sig til' when it opens, with the speaker and slow buttons", c.kind === "dict" && c.step === "6" && sp0.length === 1 && sp0[0].text === "glæde sig til" && await vis("#ordSay") && await vis("#ordSlow") && /Skriv det ord, du hører\./.test(await txt("p.ord-q")), [c, sp0]);
+  await typeIn("glaede sig til");
+  await tap("#ordCheck", 120); await waitSheet();
+  const r = await sheetRead(), st = await stored(), it = st.items.glaede_sig_til;
+  check("K-6 'glaede sig til' is almost: data-result almost, the header Næsten, the typed line and the almost note shown", r.result === "almost" && /Næsten/.test(r.h) && r.typed === "Du skrev «glaede sig til»." && /Næsten rigtigt/.test(r.almost || "") && /glæde sig til/.test(r.answer), r);
+  check("K-6 almost stores no move: box, run, step and rs unchanged, due T + max(1, INT[box])", it.box === 2 && it.run === 1 && it.step === 6 && it.rs === 4 && it.due === addDays(T, Math.max(1, INT[2])) && it.fejl === null, it);
+  const cases = [["at glæde sig til", "right"], ["glæd sig til", "almost"], ["glæde sig", "wrong"]];
+  const got = [];
+  for (const [text] of cases) { await solo("glaede_sig_til", seed); await typeIn(text); await tap("#ordCheck", 120); await waitSheet(); got.push([text, await attr("#ordSheet", "data-result")]); }
+  check("K-6 'at glæde sig til' is right, 'glæd sig til' is almost, 'glæde sig' is wrong", JSON.stringify(got) === JSON.stringify(cases), got);
+}
+
+// ── K-7 Sig det / skriv det (AC-6) ──────────────────────────────────────────────────────────────────────
+{
+  const mene = wd("mene");
+  let c = await solo("mene", { step: 7 });
+  check("K-7 mene step 7: a recall card whose prompt is the English, nothing spoken, no sentence, no forms", c.kind === "recall" && c.step === "7" && await txt("p.ord-prompt") === mene.en && await attr("p.ord-prompt", "lang") === "en" && (await spokenAll()).length === 0 && !await exists("#ordCard .ord-ex") && !await exists("#ordCard .ord-forms") && /Skriv det på dansk:/.test(await txt("p.ord-q")), [c, await txt("p.ord-prompt")]);
+  await typeIn("Mene.");
+  await tap("#ordCheck", 120); await waitSheet();
+  const sp = await spokenAll();
+  check("K-7 'Mene.' is right, and 'at mene' is spoken only after Tjek", await attr("#ordSheet", "data-result") === "right" && sp.length === 1 && sp[0].text === "at mene", sp);
+  await solo("mene", { step: 7 });
+  await tap("#ordDunno", 120); await waitSheet();
+  const r = await sheetRead(), spd = await spokenAll();
+  check("K-7 Jeg ved det ikke is wrong, with no 'Du skrev' line, and speaks the word like Tjek", r.result === "wrong" && r.typed === null && /mene/.test(r.answer) && spd.length === 1 && spd[0].text === "at mene", [r, spd]);
+}
+
+// ── K-8 ladder moves (AC-2, AC-3) ───────────────────────────────────────────────────────────────────────
+{
+  let o = await firstAnswer({ laenge: mk({ box: 2, due: T, step: 2 }) });
+  const stl = o.st.items.laenge;
+  check("K-8 laenge at step 2, right: stored step 3 and rs 2, __ordEff 4, so its next card is build (step 3 is skipped: no senses)", o.kind === "hear" && stl.step === 3 && stl.rs === 2 && await ev(`window.__ordEff("laenge", 3)`) === 4 && await ev(`window.__ordCardKind("laenge", ${J(stl)})`) === "build", stl);
+  o = await firstAnswer({ laenge: mk({ box: 2, due: T, step: 7, rs: 7 }) });
+  check("K-8 step 7, right: stays 7", o.kind === "recall" && o.st.items.laenge.step === 7 && o.st.items.laenge.rs === 7, o.st && o.st.items.laenge);
+  // step 5 wrong: step 3, the retry is build at +3, and a right retry stores nothing
+  await load(seedP({ laenge: mk({ box: 2, due: T, step: 5, rs: 4 }) })); await goTap();
+  let snap1 = null, snap2 = null;
+  const l = await playSession({
+    typed: c => ({ right: false }),
+    onSheet: async (c, info) => { if (!c.retry && !snap1) snap1 = await stored(); else if (c.retry) { snap2 = await stored(); return "stop"; } },
+    onCard: async (c, log) => { if (c.retry) log.retryCard = c; },
+  });
+  check("K-8 step 5 wrong: stored step 3, rs null, box 0; the retry card is build, at +3, marked Igen", !!snap1 && snap1.items.laenge.step === 3 && snap1.items.laenge.rs === null && snap1.items.laenge.box === 0 && l.cards[0].kind === "fill" && l.cards[3] && l.cards[3].kind === "build" && l.cards[3].retry === true && l.cards[3].word === "laenge", kindSeq(l));
+  check("K-8 a right answer on the retry leaves the stored item byte-equal to after the first grade", !!snap2 && JSON.stringify(snap2.items.laenge) === JSON.stringify(snap1.items.laenge), [snap1 && snap1.items.laenge, snap2 && snap2.items.laenge]);
+  // step 1 wrong: step 0 and the retry Match par as before
+  await load(seedP({ laenge: mk({ box: 2, due: T, step: 1 }) })); await goTap();
+  const l2 = await playSession({ hear: c => c.word === "laenge" && !c.retry ? { right: false, via: "tap", pick: "first" } : { right: true, via: "tap" } });
+  const st2 = await stored();
+  check("K-8 step 1 wrong: step 0 (never below), box 0; a step 0–2 wrong still gets the retry Match par three cards later", st2.items.laenge.step === 0 && st2.items.laenge.box === 0 && l2.cards[3] && l2.cards[3].kind === "match" && l2.cards[3].retry === true, [st2.items.laenge, kindSeq(l2).slice(0, 5)]);
+  o = await firstAnswer({ laenge: mk({ box: 2, due: T, step: 5, rs: 4 }) }, { slowMs: 0 });
+  check("K-8 step 5 right but slow: the step stays 5 and rs stays 4, box stays", o.kind === "fill" && o.st.items.laenge.step === 5 && o.st.items.laenge.rs === 4 && o.st.items.laenge.box === 2 && /^Rigtigt, men langsomt/.test(o.slow || ""), [o.st && o.st.items.laenge, o.slow]);
+  await toStart();
+}
+
+// ── K-9 Kan udenad needs a typed right answer (AC-8) ────────────────────────────────────────────────────
+{
+  let o = await firstAnswer({ laenge: mk({ box: 2, due: T, run: 2, step: 5 }) });
+  check("K-9 run 2, step 5 (fill) right: the dots read Kan udenad", o.kind === "fill" && o.dotsT === "Kan udenad" && o.on === 3 && o.st.items.laenge.rs === 5, o);
+  await toStart(); await tap("#ordList summary", 150);
+  check("K-9 and the list badge shows", await exists('#ordList li[data-word="laenge"] .ord-li-known'));
+  o = await firstAnswer({ laenge: mk({ box: 2, due: T, run: 2, step: 4 }) });
+  const it = o.st.items.laenge;
+  check("K-9 run 2, step 4 (build) right: 3 dots and the typing line, no Kan udenad", o.kind === "build" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse" && it.run === 3 && it.rs === 4 && it.step === 5, [o.dotsT, it]);
+  await toStart(); await tap("#ordList summary", 150);
+  check("K-9 and the list shows no badge", !await exists('#ordList li[data-word="laenge"] .ord-li-known'));
+  o = await firstAnswer({ laenge: { ...it, due: T1 } }, { today: T1 });
+  check("K-9 the next day at step 5 right: Kan udenad", o.kind === "fill" && o.dotsT === "Kan udenad" && o.st.items.laenge.rs === 5 && o.st.items.laenge.run === 4, [o.kind, o.dotsT, o.st && o.st.items.laenge]);
+  await toStart();
+}
+
+// ── K-10 the typed input, the keyboard and the sheet (AC-7) ─────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  for (const [kind, id, step] of [["fill", "ferie", 5], ["dict", "glaede_sig_til", 6], ["recall", "mene", 7]]) for (const h of [667, 812]) {
+    const P = `K-10 ${kind} 375×${h}`;
+    const c = await solo(id, { step }, { width: 375, height: h });
+    const a = await ev(`(() => { const i = document.querySelector("#ordType"); const cs = getComputedStyle(i); return { lang: i.getAttribute("lang"), ac: i.getAttribute("autocapitalize"), acr: i.getAttribute("autocorrect"), sp: i.getAttribute("spellcheck"), auto: i.getAttribute("autocomplete"), ekh: i.getAttribute("enterkeyhint"), type: i.type, fs: parseFloat(cs.fontSize), focused: document.activeElement === i, label: i.getAttribute("aria-label") }; })()`);
+    check(`${P}: the input has lang da, autocapitalize off, autocorrect off, spellcheck false, autocomplete off, enterkeyhint done, a font of at least 16 px, an aria-label, and the focus`, c.kind === kind && a.lang === "da" && a.ac === "off" && a.acr === "off" && a.sp === "false" && a.auto === "off" && a.ekh === "done" && a.fs >= 16 && a.focused && a.type === "text" && a.label === "Dit svar", a);
+    await key("Enter", 200);
+    check(`${P}: Enter on an empty input does nothing`, !await vis("#ordSheet") && await ev(`document.querySelector("#ordCheck").disabled`) === true, null);
+    await key("1", 60); await key("2", 60); await key("3", 60); await key("4", 60);
+    check(`${P}: keys 1–4 go into the field and pick nothing`, await ev(`document.querySelector("#ordType").value`) === "1234" && !await vis("#ordSheet"), await ev(`document.querySelector("#ordType").value`));
+    await clearType(); await typeIn("   ");
+    check(`${P}: spaces alone leave Tjek disabled`, await ev(`document.querySelector("#ordCheck").disabled`) === true);
+    await clearType(); await typeIn(typedAnswer(kind, id));
+    check(`${P}: a typed answer enables Tjek`, await ev(`document.querySelector("#ordCheck").disabled`) === false);
+    await key("Enter", 150); await waitSheet();
+    const r = await ev(`(() => { const rc = s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom }; }; const i = document.querySelector("#ordType"); const cs = getComputedStyle(i); return { active: document.activeElement && document.activeElement.id, dis: i.disabled, st: i.dataset.state, val: i.value, op: cs.opacity, fill: cs.webkitTextFillColor, color: cs.color, type: rc("#ordType"), top: rc("#ordTop"), sheet: rc("#ordSheet") }; })()`);
+    check(`${P}: after Enter the focus is on #ordCont, the input is disabled and shows the answer with data-state right`, r.active === "ordCont" && r.dis === true && r.st === "right" && r.val.length > 0, r);
+    check(`${P}: #ordCheck and #ordDunno are hidden`, !await vis("#ordCheck") && !await vis("#ordDunno"));
+    check(`${P}: #ordType sits fully between the bottom of #ordTop and the top of #ordSheet`, r.type.t >= r.top.b - 0.5 && r.type.b <= r.sheet.t + 0.5, r);
+    check(`${P}: the disabled input stays readable: opacity 1 and the text fill is the text colour`, r.op === "1" && r.fill === r.color, [r.op, r.fill, r.color]);
+  }
+  await solo("ferie", { step: 5 }, { width: 375, height: 667 });
+  await tap("#ordExit", 250);
+  check("K-10 ✕ on an unanswered fill card opens the confirm", await confirmOpen());
+  await tap("#ordConfirmStay", 250);
+  check("K-10 Fortsæt øvelsen on an unanswered fill card puts the focus back on #ordType", !await confirmOpen() && await ev(`document.activeElement && document.activeElement.id`) === "ordType", await ev(`document.activeElement && document.activeElement.id`));
+  check("K-10 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── K-10b a keyboard reported by visualViewport (AC-7) ─────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const setVV = (h, top = 0, type = "resize") => ev(`(() => { const v = window.visualViewport; v.height = ${h}; v.offsetTop = ${top}; v.dispatchEvent(new Event(${J(type)})); return 1; })()`);
+  await solo("ferie", { step: 5 }, { width: 375, height: 812, fakeVV: true });
+  await typeIn("ferien");
+  await key("Enter", 150); await waitSheet();
+  const geo = () => ev(`(() => { const rc = s => { const r = document.querySelector(s).getBoundingClientRect(); return { t: r.top, b: r.bottom }; }; return { bottom: getComputedStyle(document.querySelector("#ordSheet")).bottom, kb: getComputedStyle(document.documentElement).getPropertyValue("--kb").trim(), type: rc("#ordType"), top: rc("#ordTop"), sheet: rc("#ordSheet") }; })()`);
+  const fits = g => g.type.t >= g.top.b - 0.5 && g.type.b <= g.sheet.t + 0.5;
+  let g = await geo();
+  check("K-10b with no keyboard the sheet's bottom is 0px and the input sits above it", g.bottom === "0px" && fits(g), g);
+  await setVV(512); await sleep(350); g = await geo();
+  check("K-10b a 300 px keyboard (height 512, resize): the sheet's bottom is 300px and #ordType sits between #ordTop and #ordSheet", g.bottom === "300px" && fits(g), g);
+  await setVV(812); await sleep(350); g = await geo();
+  check("K-10b the keyboard closes (height 812, resize): bottom 0px and the input still fits", g.bottom === "0px" && fits(g), g);
+  await setVV(512, 40, "scroll"); await sleep(350); g = await geo();
+  check("K-10b a scroll event with offsetTop 40 and height 512: --kb is 260px", g.kb === "260px", g);
+  await setVV(812); await sleep(200);
+  check("K-10b no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── K-11 the judge (AC-6) ───────────────────────────────────────────────────────────────────────────────
+{
+  const J2 = (id, kind, text) => ev(`window.__ordJudge(${J(id)}, ${J(kind)}, ${J(text)})`);
+  const table = [
+    ["ferie", "fill", "ferien", "right"], ["ferie", "fill", "  FERIEN. ", "right"], ["ferie", "fill", "Ferien!", "right"], ["ferie", "fill", "erien", "right"],
+    ["ferie", "fill", "ferein", "almost"], ["ferie", "fill", "feien", "almost"], ["ferie", "fill", "feriien", "almost"], ["ferie", "fill", "feruen", "almost"], ["ferie", "fill", "fe", "wrong"], ["ferie", "fill", "sommer", "wrong"],
+    ["glaede_sig_til", "dict", "glaede  sig til", "almost"], ["glaede_sig_til", "dict", "glæde  sig   til", "right"], ["glaede_sig_til", "dict", "glæde sig til?", "right"], ["glaede_sig_til", "dict", "at glæde sig til", "right"], ["glaede_sig_til", "dict", "glæd sig til", "almost"], ["glaede_sig_til", "dict", "glæde til", "wrong"],
+    ["forkoelet", "recall", "forkoelet", "almost"], ["forkoelet", "recall", "forkølet", "right"], ["passe_paa", "dict", "passe paa", "almost"], ["passe_paa", "recall", "passe på", "right"],
+    ["mene", "recall", "mene", "right"], ["mene", "recall", "mnee", "almost"], ["mene", "recall", "men", "almost"], ["mene", "recall", "at mene", "right"], ["mene", "recall", "mener", "almost"], ["mene", "recall", "mnnn", "wrong"], ["mene", "recall", "me", "wrong"],
+    ["vejr", "dict", "vejr", "right"], ["vejr", "dict", "veyr", "almost"], ["vejr", "dict", "ve", "wrong"],
+  ];
+  const bad = [];
+  for (const [id, kind, text, want] of table) { const got = await J2(id, kind, text); if (got !== want) bad.push(`${id}/${kind} ${JSON.stringify(text)}: ${got} ≠ ${want}`); }
+  check(`K-11 __ordJudge: ${table.length} cases (case, spaces, final mark, OSA swap and one edit, æ/ae ø/oe å/aa, too far)`, bad.length === 0, bad.slice(0, 4));
+  check("K-11 the shortest answers on the page are 4 letters, so 'one edit' always applies from 4 letters up (the under-4 rule has no Unit 1 case)", ORD.words.every(w => w.bare.length >= 4), ORD.words.filter(w => w.bare.length < 4).map(w => w.bare));
+}
+
+// ── K-13 no Danish voice: dict becomes recall (AC-1, AC-12) ─────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "none" });
+  await goTap();
+  const c = await card();
+  check("K-13 with no Danish voice a step 6 card is recall (data-kind recall, data-step 6), with no speaker buttons", c.kind === "recall" && c.step === "6" && c.word === "weekend" && !await vis("#ordSay"), c);
+  await typeIn("weekend");
+  await tap("#ordCheck", 120); await waitSheet();
+  const st = await stored();
+  check("K-13 'weekend' is graded right: stored step 7, rs 6, box 3", await attr("#ordSheet", "data-result") === "right" && st.items.weekend.step === 7 && st.items.weekend.rs === 6 && st.items.weekend.box === 3, st.items.weekend);
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "empty" });
+  await goTap();
+  const c1 = await card();
+  await ev(`window.__setVoices("none"); 1`); await sleep(250);
+  const c2 = await card();
+  check("K-13 a late voice list without a Danish voice turns the unanswered dict card into recall, same word, same step", c1.kind === "dict" && c2.kind === "recall" && c2.word === "weekend" && c2.step === "6" && c2.retry === false && await exists("#ordType") && !await vis("#ordSay"), [c1, c2]);
+  check("K-13 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── K-14 grading gaps (AC-3) ────────────────────────────────────────────────────────────────────────────
+{
+  await load(seedP({ laenge: mk({ box: 2, due: T, step: 4 }) })); await goTap();
+  const l = await playSession({ build: () => ({ right: false }), hear: c => ({ right: !c.retry, via: "tap", pick: "first" }) });
+  const retries = l.cards.filter(c => c.retry);
+  check("K-14 laenge wrong build → hear retry; wrong on it → no retry Match par is queued (the only retry card is that hear)", retries.length === 1 && retries[0].kind === "hear" && retries[0].word === "laenge", kindSeq(l));
+  const st = await stored();
+  check("K-14 the later wrong on the retry keeps box 0 and the step at max(0, start − 2) = 2", st.items.laenge.box === 0 && st.items.laenge.step === 2 && st.items.laenge.rs === null, st.items.laenge);
+  await load(seedP({ ferie: mk({ box: 2, due: T, step: 5 }), mene: mk({ box: 2, due: T, step: 7 }), glaede_sig_til: mk({ box: 2, due: T, step: 6 }) })); await goTap();
+  const l2 = await playSession({
+    typed: c => c.retry ? { right: true } : c.word === "ferie" ? { right: false } : c.word === "mene" ? { dunno: true } : { text: "glaede sig til", via: "enter" },
+    onEnd: async () => {
+      const miss = await txt("ul.ord-end-miss");
+      check("K-14 a wrong fill and a Jeg ved det ikke on recall are in the end screen's miss list, a Næsten word is not", !!miss && miss.includes(wd("ferie").da) && miss.includes(wd("mene").da) && !miss.includes(wd("glaede_sig_til").da), miss);
+    },
+  });
+  check("K-14 the Næsten dict card was almost and the session finished", l2.sheets.some(s => s.kind === "dict" && s.result === "almost") && l2.sheets.some(s => s.kind === "fill" && s.result === "wrong") && l2.sheets.some(s => s.kind === "recall" && s.result === "wrong"), l2.sheets.map(s => s.kind + ":" + s.result));
+  const stm = await stored();
+  check("K-14 the Næsten word kept its box (no fejl) and the two misses went to box 0 with fejl T", stm.items.glaede_sig_til.box === 2 && stm.items.glaede_sig_til.fejl === null && stm.items.ferie.box === 0 && stm.items.ferie.fejl === T && stm.items.mene.box === 0 && stm.items.mene.fejl === T, [stm.items.glaede_sig_til, stm.items.ferie]);
+}
+
+// ── K-12 screenshots of every new card and sheet, 375 and 1280, light and dark, and the headings (AC-13) ──
+{
+  const e0 = consoleErrors.length;
+  const bad = [];
+  for (const [width, height] of [[375, 812], [1280, 800]]) for (const dark of [false, true]) {
+    const T2 = dark ? "dark" : "light", P = `K-12-${width}-${T2}`;
+    const ld = { width, height, dark };
+    const scroll0 = async name => { if (!await noHScroll()) bad.push(name + " h-scroll"); await ev(`window.scrollTo(0, 0); 1`); await sleep(120); await shot(`${P}-${name}`); };
+    let c = await solo("gentage", { step: 3, n: 1 }, ld);
+    if (c.kind !== "sense") bad.push("sense card " + c.kind);
+    await scroll0("sense");
+    const cs = await choices(); const rn = cs.find(x => x.t === wd("gentage").senses[1].da).n;
+    await key(String(rn), 150); await waitSheet(); await scroll0("sheet-right");
+    c = await solo("taenke_over", { step: 4 }, ld);
+    await scroll0("build-empty");
+    const b = wd("taenke_over").build[0];
+    for (const t of swap01(b.tiles).slice(0, 4)) await tapBank(t);
+    await scroll0("build-filled");
+    for (const t of swap01(b.tiles).slice(4)) await tapBank(t);
+    await tap("#ordCheck", 120); await waitSheet(); await scroll0("sheet-wrong-rule");
+    await solo("langsom", { step: 4 }, ld);
+    const bl = wd("langsom").build[0];
+    for (const t of bl.tiles) await tapBank(t);
+    await tapBank("mere");
+    await tap("#ordCheck", 120); await waitSheet(); await scroll0("sheet-wrong-trap");
+    await solo("ferie", { step: 5 }, ld);
+    await scroll0("fill");
+    await typeIn("ferein"); await tap("#ordCheck", 120); await waitSheet(); await scroll0("sheet-almost");
+    c = await solo("glaede_sig_til", { step: 6 }, ld);
+    await scroll0("dict");
+    c = await solo("mene", { step: 7 }, ld);
+    await scroll0("recall");
+  }
+  check("K-12 screenshots of sense, build (empty, filled), fill, dict, recall and the right, almost, wrong-rule and wrong-trap sheets at 375×812 and 1280×800, light and dark: no horizontal scroll, no card of the wrong kind", bad.length === 0, bad.slice(0, 4));
+  const hb = [];
+  for (const [lang, li] of [["da", 0], ["en", 1]]) {
+    for (const [kind, id, step] of [["sense", "gentage", 3], ["build", "laenge", 4], ["fill", "ferie", 5], ["dict", "glaede_sig_til", 6], ["recall", "mene", 7]]) {
+      const c = await solo(id, { step }, { width: 375, lang });
+      if (c.kind !== kind || c.h !== KIND_H[kind][li]) hb.push(`${lang}/${kind}: ${c.kind} "${c.h}"`);
+    }
+    await ev(`document.querySelector("#ordCard") ? 1 : 0`);
+  }
+  check("K-12 the heading of each kind in Danish and in English (Hvilken betydning? / Which meaning?, Byg sætningen / Build the sentence, Udfyld / Fill in, Hør og skriv / Hear and write, Sig det / skriv det / Say it / write it)", hb.length === 0, hb);
+  check("K-12 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  await toStart();
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
