@@ -2440,6 +2440,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hun gentog spørgsmålet.": {
+   "cost": 25,
+   "file": "audio/ord/s_gentage_1.964f609e89.mp3",
+   "hash": "964f609e89",
+   "id": "s-gentage-1",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvad betyder det?": {
    "cost": 17,
    "file": "audio/ord/p_hvad_betyder_det.0fafb9e1aa.mp3",
@@ -5555,6 +5565,16 @@
    "file": "audio/ord/p_velbekomme.ff8abc2a2b.mp3",
    "hash": "ff8abc2a2b",
    "id": "p-velbekomme",
+   "kind": "sentence",
+   "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi håber ikke, at det gentager sig.": {
+   "cost": 36,
+   "file": "audio/ord/s_gentage_2.394823e45d.mp3",
+   "hash": "394823e45d",
+   "id": "s-gentage-2",
    "kind": "sentence",
    "model": "s3-pro-free",
    "provider": "fish",
