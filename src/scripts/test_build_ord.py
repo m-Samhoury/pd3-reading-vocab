@@ -109,4 +109,28 @@ eq(B.build_phrases("w1", fx)[0]["traps"], [], "no fallback left: build() stops o
 fx["p1"]["da"] = "Ja."
 eq(B.build_phrases("w1", fx), [], "a 1-token phrase is not a build phrase")
 
+# PD3-15a: ORD.audio from the voice manifest
+import tempfile
+MAN = os.path.join(REPO, "audio", "ord", "manifest.json")
+au, miss, total = B.load_audio(MAN, data["words"])
+texts = dict(B.spoken_texts(data["words"]))
+eq(set(au) <= set(texts), True, "audio holds only texts the page speaks")
+eq(all(isinstance(f, str) and f.startswith("audio/ord/") and f.endswith(".mp3") for f in au.values()), True, "audio values are files under audio/ord/")
+eq(len(au) + len(miss) >= total - len([1 for t, a in texts.items() if a]), True, "coverage adds up")
+eq(len(json.dumps(au)) < 20000, True, "the data does not carry the whole manifest")
+for w in data["words"]:
+    eq(w["da"] in au, True, f"Unit 1 word {w['id']} has a file")
+    eq(w["ex"]["da"] in au, True, f"example of {w['id']} has a file")
+    for b in w["build"]:
+        eq(b["da"] in au, True, f"build phrase {b['id']} has a file")
+eq(sorted(miss), ["Hun gentog spørgsmålet.", "Vi håber ikke, at det gentager sig."], "the only texts without a file are the two sense examples of gentage")
+eq(B.load_audio(MAN, data["words"]), (au, miss, total), "same input, same audio")
+a0, m0, t0 = B.load_audio(os.path.join(tempfile.gettempdir(), "no-such-manifest.json"), data["words"])
+eq((a0, len(m0), t0), ({}, total, total), "a missing manifest is not an error: no entries, every text listed")
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+    json.dump({"v": 2, "items": {data["words"][0]["da"]: {"file": "audio/ord/x.mp3"}, "other": {"file": "y"}}}, tf)
+a1, m1, _ = B.load_audio(tf.name, data["words"])
+os.unlink(tf.name)
+eq(a1, {data["words"][0]["da"]: "audio/ord/x.mp3"}, "a missing entry is simply absent, texts not in ORD are not copied")
+
 print(f"test_build_ord: {n} checks ok")
