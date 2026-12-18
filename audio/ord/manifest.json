@@ -50,6 +50,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Børnene glæder sig til jul.": {
+   "cost": 29,
+   "file": "audio/ord/x_glaede_sig_til_1.9505636346.mp3",
+   "hash": "9505636346",
+   "id": "x-glaede_sig_til-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "CO2-udledning": {
    "cost": 13,
    "file": "audio/ord/o_transportformer_co2_udledning.5f44035909.mp3",
@@ -107,6 +117,16 @@
    "id": "o-unge-under-18-og-kriminalitet-proeve_graenser-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "De forstod ikke altid, hvor jeg ville hen med mine ideer.": {
+   "cost": 57,
+   "file": "audio/ord/x_forstaa_1.21b373fb04.mp3",
+   "hash": "21b373fb04",
+   "id": "x-forstaa-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -280,6 +300,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Der lød musik fra gaden.": {
+   "cost": 25,
+   "file": "audio/ord/x_lyde_3.366621827e.mp3",
+   "hash": "366621827e",
+   "id": "x-lyde-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Der sker ofte tyverier i butikker og på tankstationer, og kameraerne kan hjælpe med at forebygge det.": {
    "cost": 103,
    "file": "audio/ord/o_overvaagning_tyveri_s.13eaa142a5.mp3",
@@ -287,6 +317,16 @@
    "id": "o-overvaagning-tyveri-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Derimod har jeg stadig svært ved, at vi må begrænse, hvilke lande vi holder ferie i.": {
+   "cost": 87,
+   "file": "audio/ord/x_ferie_1.d298bc7bc9.mp3",
+   "hash": "d298bc7bc9",
+   "id": "x-ferie-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -307,6 +347,16 @@
    "id": "p-laenge_siden",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er længe siden, jeg har været i Aarhus.": {
+   "cost": 45,
+   "file": "audio/ord/x_laenge_3.bd29f55f39.mp3",
+   "hash": "bd29f55f39",
+   "id": "x-laenge-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -420,11 +470,31 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Det kom an på vejret, om vi tog af sted.": {
+   "cost": 41,
+   "file": "audio/ord/x_komme_an_paa_3.ce62d16a16.mp3",
+   "hash": "ce62d16a16",
+   "id": "x-komme_an_paa-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Det kommer an på vejret.": {
    "cost": 25,
    "file": "audio/ord/p_kommer_an_paa_vejret.637da1e0bc.mp3",
    "hash": "637da1e0bc",
    "id": "p-kommer_an_paa_vejret",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det kommer an på, hvor meget det koster.": {
+   "cost": 41,
+   "file": "audio/ord/x_komme_an_paa_1.d5f7ae2429.mp3",
+   "hash": "d5f7ae2429",
+   "id": "x-komme_an_paa-1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -450,6 +520,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Det lyder som en dårlig idé.": {
+   "cost": 30,
+   "file": "audio/ord/x_lyde_2.9629dd058c.mp3",
+   "hash": "9629dd058c",
+   "id": "x-lyde-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det mener i hvert fald Dansk Erhverv.": {
+   "cost": 37,
+   "file": "audio/ord/x_mene_1.09b55a0dd0.mp3",
+   "hash": "09b55a0dd0",
+   "id": "x-mene-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Det skaber mulighed for en sund livsstil gennem aktiv transport": {
    "cost": 63,
    "file": "audio/ord/o_transportformer_en_sund_livsstil_s.06d8339b11.mp3",
@@ -457,6 +547,16 @@
    "id": "o-transportformer-en_sund_livsstil-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det var en super god oplevelse, for der er skønt og hyggeligt i bøgeskoven i Skanderborg.": {
+   "cost": 91,
+   "file": "audio/ord/x_hyggelig_1.016c2f4e9c.mp3",
+   "hash": "016c2f4e9c",
+   "id": "x-hyggelig-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -507,6 +607,16 @@
    "id": "o-brug-af-sociale-medier-gemme_minder-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Du skal passe på din telefon.": {
+   "cost": 30,
+   "file": "audio/ord/x_passe_paa_2.fddb990a5c.mp3",
+   "hash": "fddb990a5c",
+   "id": "x-passe_paa-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -1950,6 +2060,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Fx arbejder mange studerende i en bar eller en café i weekenden.": {
+   "cost": 65,
+   "file": "audio/ord/x_weekend_2.5b7fbe8801.mp3",
+   "hash": "5b7fbe8801",
+   "id": "x-weekend-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Fx arbejder mange unge på et lager, fordi man kan få et job der uden uddannelse.": {
    "cost": 82,
    "file": "audio/ord/o_arbejde_og_alder_uden_uddannelse_s.a7b68456ca.mp3",
@@ -1967,6 +2087,16 @@
    "id": "o-det-offentlige-sundhedsvaesen-betale_for-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Fx bliver en pædagog i en børnehave tit forkølet om vinteren.": {
+   "cost": 64,
+   "file": "audio/ord/x_forkoelet_1.4e374fd547.mp3",
+   "hash": "4e374fd547",
+   "id": "x-forkoelet-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2180,6 +2310,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Fx kan en udenlandsk læge forstå patienterne bedre, hvis hun taler dansk.": {
+   "cost": 75,
+   "file": "audio/ord/x_forstaa_2.7311441988.mp3",
+   "hash": "7311441988",
+   "id": "x-forstaa-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Fx kan en, som mister sit job, bruge tid på at finde det rigtige job.": {
    "cost": 70,
    "file": "audio/ord/o_jobsoegning_og_ledighed_miste_sit_job_.e7894d28ab.mp3",
@@ -2217,6 +2357,16 @@
    "id": "o-sygefravaer-paa-arbejdspladsen-opdage_noget_tidligt-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Fx kan man vente længe på en elektriker eller en tømrer, fordi der er for få.": {
+   "cost": 81,
+   "file": "audio/ord/x_laenge_1.693bc09c0d.mp3",
+   "hash": "693bc09c0d",
+   "id": "x-laenge-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2430,6 +2580,46 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Han gentog sit svar højt.": {
+   "cost": 26,
+   "file": "audio/ord/x_gentage_3.3c7799763f.mp3",
+   "hash": "3c7799763f",
+   "id": "x-gentage-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Han kom sidst til festen.": {
+   "cost": 25,
+   "file": "audio/ord/x_sidst_3.7bdd5f2382.mp3",
+   "hash": "7bdd5f2382",
+   "id": "x-sidst-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Han taler langsomt, så alle kan forstå ham.": {
+   "cost": 45,
+   "file": "audio/ord/x_langsom_2.6423adfae8.mp3",
+   "hash": "6423adfae8",
+   "id": "x-langsom-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Har du tænkt over, hvad du vil studere?": {
+   "cost": 40,
+   "file": "audio/ord/x_taenke_over_2.a845ca9cfa.mp3",
+   "hash": "a845ca9cfa",
+   "id": "x-taenke_over-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hav en god weekend!": {
    "cost": 19,
    "file": "audio/ord/p_god_weekend.c817ff7cf0.mp3",
@@ -2440,6 +2630,46 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hej Anna, hvordan går det med dig?": {
+   "cost": 35,
+   "file": "audio/ord/x_p_hvordan_gaar_det_1.11b22b8184.mp3",
+   "hash": "11b22b8184",
+   "id": "x-p_hvordan_gaar_det-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hendes forslag lyder rigtig godt.": {
+   "cost": 33,
+   "file": "audio/ord/x_lyde_1.7945477932.mp3",
+   "hash": "7945477932",
+   "id": "x-lyde-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Herunder finder du svar på de spørgsmål, vi oftest får stillet om sæsonarbejde i Universe.": {
+   "cost": 95,
+   "file": "audio/ord/x_spoergsmaal_1.e853d34b99.mp3",
+   "hash": "e853d34b99",
+   "id": "x-spoergsmaal-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hun blev forkølet efter turen.": {
+   "cost": 31,
+   "file": "audio/ord/x_forkoelet_3.2142336b46.mp3",
+   "hash": "2142336b46",
+   "id": "x-forkoelet-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hun gentog spørgsmålet.": {
    "cost": 25,
    "file": "audio/ord/s_gentage_1.964f609e89.mp3",
@@ -2447,6 +2677,26 @@
    "id": "s-gentage-1",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hun glæder sig til at starte på sit nye arbejde.": {
+   "cost": 50,
+   "file": "audio/ord/x_glaede_sig_til_2.e72e042e1d.mp3",
+   "hash": "e72e042e1d",
+   "id": "x-glaede_sig_til-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hun tænkte over spørgsmålet i lang tid.": {
+   "cost": 42,
+   "file": "audio/ord/x_taenke_over_3.07841fe059.mp3",
+   "hash": "07841fe059",
+   "id": "x-taenke_over-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2477,6 +2727,16 @@
    "id": "p-hvad_mener_du_med",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvad mener du om forslaget?": {
+   "cost": 27,
+   "file": "audio/ord/x_mene_3.3eca803bf1.mp3",
+   "hash": "3eca803bf1",
+   "id": "x-mene-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2860,6 +3120,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hvor længe har du boet i Danmark?": {
+   "cost": 34,
+   "file": "audio/ord/x_laenge_2.43c110f97f.mp3",
+   "hash": "43c110f97f",
+   "id": "x-laenge-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvor skal du holde ferie i år?": {
+   "cost": 31,
+   "file": "audio/ord/x_ferie_3.f7996fccb2.mp3",
+   "hash": "f7996fccb2",
+   "id": "x-ferie-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvordan går det?": {
    "cost": 17,
    "file": "audio/ord/p_hvordan_gaar_det.fe14aee3eb.mp3",
@@ -2870,6 +3150,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hvornår så du ham sidst?": {
+   "cost": 26,
+   "file": "audio/ord/x_sidst_2.712820bdce.mp3",
+   "hash": "712820bdce",
+   "id": "x-sidst-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hærvejsmarchen afholdes altid den sidste weekend i juni på de historiske og naturskønne ruter i og omkring Viborg.": {
+   "cost": 117,
+   "file": "audio/ord/x_sidst_1.b95bb94e93.mp3",
+   "hash": "b95bb94e93",
+   "id": "x-sidst-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Højere priser kan påvirke unges livsstil i en sundere retning.": {
    "cost": 64,
    "file": "audio/ord/o_unge_og_sundhed_paavirke_s.c36edb0289.mp3",
@@ -2877,6 +3177,16 @@
    "id": "o-unge-og-sundhed-paavirke-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "I alle weekender, på helligdage samt i udvalgte ferier serveres der brunchbuffet.": {
+   "cost": 82,
+   "file": "audio/ord/x_weekend_1.d1cb104145.mp3",
+   "hash": "d1cb104145",
+   "id": "x-weekend-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2920,11 +3230,31 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Internettet er meget langsomt i dag.": {
+   "cost": 36,
+   "file": "audio/ord/x_langsom_3.ab850fe1f6.mp3",
+   "hash": "ab850fe1f6",
+   "id": "x-langsom-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg er lidt forkølet.": {
    "cost": 22,
    "file": "audio/ord/p_lidt_forkoelet.6bb7dcdc55.mp3",
    "hash": "6bb7dcdc55",
    "id": "p-lidt_forkoelet",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg forstår dig godt.": {
+   "cost": 22,
+   "file": "audio/ord/x_forstaa_3.e875db2bbc.mp3",
+   "hash": "e875db2bbc",
+   "id": "x-forstaa-3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -2947,6 +3277,16 @@
    "id": "o-arbejde-og-alder-afhaengig_af-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg passer på børnene, mens du handler.": {
+   "cost": 41,
+   "file": "audio/ord/x_passe_paa_3.522376e40c.mp3",
+   "hash": "522376e40c",
+   "id": "x-passe_paa-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2990,6 +3330,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg vil gerne tænke over det i et par dage.": {
+   "cost": 44,
+   "file": "audio/ord/x_taenke_over_1.19739b45a6.mp3",
+   "hash": "19739b45a6",
+   "id": "x-taenke_over-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Job med børn har ofte en lav løn, og så vælger mange mænd et teknisk eller fysisk job i stedet.": {
    "cost": 100,
    "file": "audio/ord/o_koen_og_arbejde_lav_loen_s.9671eb0f43.mp3",
@@ -2997,6 +3347,16 @@
    "id": "o-koen-og-arbejde-lav_loen-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Kan du gentage det, tak?": {
+   "cost": 24,
+   "file": "audio/ord/x_gentage_1.1e7851def5.mp3",
+   "hash": "1e7851def5",
+   "id": "x-gentage-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -3120,6 +3480,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Læreren gentager reglen to gange.": {
+   "cost": 34,
+   "file": "audio/ord/x_gentage_2.f8dcc9599e.mp3",
+   "hash": "f8dcc9599e",
+   "id": "x-gentage-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Læreren har ikke tid til at hjælpe alle, og så begynder nogle at lave noget andet.": {
    "cost": 85,
    "file": "audio/ord/o_paedagogik_i_folkeskolen_have_tid_til_.fec4e4dfd3.mp3",
@@ -3147,6 +3517,16 @@
    "id": "o-at-soege-laege-tage_fri_fra-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Man har også mulighed for at stille sulten og slukke tørsten i den hyggelige Café Kridthuset.": {
+   "cost": 96,
+   "file": "audio/ord/x_hyggelig_2.4dd69caa1c.mp3",
+   "hash": "4dd69caa1c",
+   "id": "x-hyggelig-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -3880,6 +4260,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Min søn er forkølet og bliver hjemme i dag.": {
+   "cost": 45,
+   "file": "audio/ord/x_forkoelet_2.a3fbfb62d7.mp3",
+   "hash": "a3fbfb62d7",
+   "id": "x-forkoelet-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Mobilen distraherer eleverne, fordi de hele tiden får beskeder.": {
    "cost": 64,
    "file": "audio/ord/o_boerns_tid_online_distrahere_s.3e3f762e16.mp3",
@@ -3897,6 +4287,26 @@
    "id": "o-unge-og-sundhed-give_energi-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Museet har været nødt til at beskytte stenene mod vind og vejr.": {
+   "cost": 65,
+   "file": "audio/ord/x_vejr_1.1bb56f1593.mp3",
+   "hash": "1bb56f1593",
+   "id": "x-vejr-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Må jeg stille dig et spørgsmål?": {
+   "cost": 34,
+   "file": "audio/ord/x_spoergsmaal_3.a9db8918a7.mp3",
+   "hash": "a9db8918a7",
+   "id": "x-spoergsmaal-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -4050,6 +4460,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Pas på, der kommer en cykel!": {
+   "cost": 29,
+   "file": "audio/ord/x_passe_paa_1.5412a443b5.mp3",
+   "hash": "5412a443b5",
+   "id": "x-passe_paa-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Pensionsalderen bør ikke hæves for dem, der arbejder hårdt.": {
    "cost": 62,
    "file": "audio/ord/o_arbejde_og_alder_pensionsalder_s.6a485b4f45.mp3",
@@ -4077,6 +4497,16 @@
    "id": "o-arbejdsliv-og-familieliv-et_personligt_valg-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Prisen kommer an på størrelsen.": {
+   "cost": 33,
+   "file": "audio/ord/x_komme_an_paa_2.9aec548b62.mp3",
+   "hash": "9aec548b62",
+   "id": "x-komme_an_paa-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5040,6 +5470,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Så derfor tror jeg, at de mener, at kultur er for alle.": {
+   "cost": 56,
+   "file": "audio/ord/x_mene_2.c02feb5b68.mp3",
+   "hash": "c02feb5b68",
+   "id": "x-mene-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Så derfor tror jeg, at de skifter job for at udvikle sig.": {
    "cost": 58,
    "file": "audio/ord/o_at_skifte_job_skifte_job_s.cc2f854518.mp3",
@@ -5390,6 +5830,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Tilflytterguides tilbyder deres assistance omkring spørgsmål vedrørende flytning og bosætning.": {
+   "cost": 98,
+   "file": "audio/ord/x_spoergsmaal_2.566888deda.mp3",
+   "hash": "566888deda",
+   "id": "x-spoergsmaal-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Tog er et godt alternativ til bilen i de store byer.": {
    "cost": 52,
    "file": "audio/ord/o_klimabevidsthed_et_alternativ_til_s.e42a1a8ebb.mp3",
@@ -5560,6 +6010,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Vejret bliver pænt i morgen.": {
+   "cost": 29,
+   "file": "audio/ord/x_vejr_2.91dcb6b8ae.mp3",
+   "hash": "91dcb6b8ae",
+   "id": "x-vejr-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Velbekomme.": {
    "cost": 11,
    "file": "audio/ord/p_velbekomme.ff8abc2a2b.mp3",
@@ -5567,6 +6027,36 @@
    "id": "p-velbekomme",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi glædede os meget til festen.": {
+   "cost": 32,
+   "file": "audio/ord/x_glaede_sig_til_3.281b086381.mp3",
+   "hash": "281b086381",
+   "id": "x-glaede_sig_til-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi har haft dårligt vejr hele ugen.": {
+   "cost": 36,
+   "file": "audio/ord/x_vejr_3.6167f10aba.mp3",
+   "hash": "6167f10aba",
+   "id": "x-vejr-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi havde en hyggelig aften sammen.": {
+   "cost": 34,
+   "file": "audio/ord/x_hyggelig_3.b08e729787.mp3",
+   "hash": "b08e729787",
+   "id": "x-hyggelig-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5587,6 +6077,16 @@
    "id": "p-vi_ses",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi tager til Odense i weekenden.": {
+   "cost": 32,
+   "file": "audio/ord/x_weekend_3.edf222fb70.mp3",
+   "hash": "edf222fb70",
+   "id": "x-weekend-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
