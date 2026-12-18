@@ -520,12 +520,16 @@ const MORE = {
           (await ev(`document.querySelector("p.ord-mean").firstChild.textContent`)) === w.en && pos[0] >= 0 && pos[1] >= 0 && pos[3] >= 0 && present.every((x, k) => k === 0 || x > present[k - 1]), pos);
         check(`X-1 ${id}: the AI tag on the English only for Fraser words and phrases`, (await exists("p.ord-mean .ai")) === (id === "laenge" || id.startsWith("p:")), await exists("p.ord-mean .ai"));
         check(`X-2 ${id}: Forklar mere is a closed details with the summary text; no Andre betydninger`, await ev(`(() => { const d = document.querySelector("details.ord-explain#ordExplainD"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more"), await txt("details.ord-explain summary"));
+        check(`X-10 (P-6) ${id}: the summary has a chevron`, await ev(`getComputedStyle(document.querySelector("details.ord-explain summary"), "::after").content !== "none"`), null);
         check(`X-2 ${id}: the summary is at least 48 px high`, (await rect("details.ord-explain summary")).h >= 48, await rect("details.ord-explain summary"));
       }
       if (id === "laenge") {
         // X-3 a tap on the summary plays and stores nothing
         const before = { sp: (await spokenAll()).length, au: await ev(`window.__audios.length`), aev: await ev(`(window.__aev || []).length`), ls: await lsSnap(), fx: (await fxAll()).length };
+        const chev0 = await ev(`getComputedStyle(document.querySelector("details.ord-explain summary"), "::after").transform`);
         await tap("details.ord-explain summary", 150);
+        await sleep(300);
+        check("X-10 (P-6) the chevron turns when the section opens", await ev(`getComputedStyle(document.querySelector("details.ord-explain summary"), "::after").transform`) !== chev0, chev0);
         await waitFor(`document.querySelector("#ordCard .ord-x section")`, 4000);
         const fx = (await fxAll()).length;
         check("X-3 opening Forklar mere plays nothing: no utterance, no <audio> played or created", (await spokenAll()).length === before.sp && await ev(`window.__audios.length`) === before.au && await ev(`(window.__aev || []).length`) === before.aev, [before, (await spokenAll()).length]);
@@ -562,7 +566,8 @@ const MORE = {
       }
       if (id === "r:ellers") {
         await openX();
-        check("X-5 an entry with only gram shows only Grammatik", JSON.stringify(await secs()) === JSON.stringify(["ord-x-gram"]), await secs());
+        check("X-5 an entry with only gram shows only Grammatik (after the one line below)", JSON.stringify(await secs()) === JSON.stringify(["ord-x-gram"]), await secs());
+        check("X-10 (P-3) a grammar-only panel starts with Betydning og eksempler kommer senere.; a panel with a meaning has no such line", await txt("#ordCard .ord-x > p.ord-x-later") === "Betydning og eksempler kommer senere." && await ev(`document.querySelector("#ordCard .ord-x").firstElementChild.classList.contains("ord-x-later")`), await txt("#ordCard .ord-x"));
       }
       if (i === 0) await shot("X-1280-light-laenge-open");
       await tap("#ordNext", 200);
@@ -721,6 +726,14 @@ const MORE = {
     check("X-8 Luk returns focus to that row's button", await ev(`(() => { const a = document.activeElement; return !!a && a.classList.contains("ord-li-more") && a.closest("li").dataset.word === "laenge"; })()`), await ev(`document.activeElement.outerHTML.slice(0, 80)`));
   }
 
+  // ── X-10 (P-5) the Ordliste buttons sit in one place at 375 px: the same right edge on every row ──
+  {
+    await xLoad(seedP({ laenge: mk({ box: 1 }), hyggelig: mk({ box: 2, run: 1 }), "o:hjaelpe_andre": mk({ box: 1 }) }), { width: 375 });
+    await ev(`document.querySelector("#ordList").open = true; 1`);
+    const rights = await ev(`[...document.querySelectorAll("#ordList .ord-li-more")].map(b => Math.round(b.getBoundingClientRect().right))`);
+    check("X-10 (P-5) at 375 every Forklar button has the same right edge and the page does not scroll sideways", rights.length >= 3 && rights.every(r => Math.abs(r - rights[0]) <= 1) && await noScr(), rights);
+  }
+
   // ── X-9 the language switch with the details open, and with the dialog open ─────────────────────────
   {
     await xLoad(rev(["o:hjaelpe_andre"]), {});
@@ -729,7 +742,11 @@ const MORE = {
     await ev(`window.__marker9 = 1; 1`);
     const cardKey = async () => { const c = await card(); return c && c.kind + "|" + c.word; };
     const c0 = await cardKey(), nav0 = await ev(`performance.getEntriesByType("navigation").length`);
+    check("X-10 (P-3) a panel with a meaning has no later line", !await exists("#ordCard .ord-x-later"), null);
+    const tip0 = await ev(`[...document.querySelectorAll("#ordCard .ord-x .ai")].map(a => a.title)`);
     await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+    const tip1 = await ev(`[...document.querySelectorAll("#ordCard .ord-x .ai")].map(a => a.title)`);
+    check("X-10 (T-7) the AI tags in the open panel change their tooltip with the language", tip0.length >= 4 && tip1.length === tip0.length && tip0.every(x => x === tip0[0]) && tip1.every(x => x === tip1[0]) && tip0[0] !== tip1[0] && /AI|Claude/i.test(tip1[0]), [tip0[0], tip1[0]]);
     const labels = await ev(`(() => { const x = document.querySelector("#ordCard .ord-x"); return { sum: document.querySelector("details.ord-explain summary").textContent.trim(), h4: [...x.querySelectorAll("h4")].map(h => h.textContent), ddo: x.querySelector("a.ord-x-ddo").textContent.trim(), src: [...x.querySelectorAll(".ord-x-src")].map(e => e.firstChild.textContent), dt: [...x.querySelectorAll("dt")].map(e => e.textContent), open: document.querySelector("details.ord-explain").open, say: x.querySelector("#ordX1Say").textContent.trim() }; })()`);
     check("X-9 the language switch with the section open: every label is English in place, the section stays open", labels.sum === "Explain more" && labels.h4.join("|") === "Meaning|More examples|Grammar" && labels.ddo === "See the word in Den Danske Ordbog ↗" && labels.src.join("|") === "From an exam|From a model answer" && labels.dt.join("|") === "Word class|Forms|Construction|Use|Tips" && labels.open === true && /Hear the sentence/.test(labels.say), labels);
     check("X-9 no reload and the card is unchanged", await ev(`window.__marker9`) === 1 && await cardKey() === c0 && await ev(`performance.getEntriesByType("navigation").length`) === nav0, null);

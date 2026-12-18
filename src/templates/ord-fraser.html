@@ -62,7 +62,11 @@ body.ord-focus .foot { display: none; }
 .ord-listbox, .ord-explain { border: 2px solid var(--rule-strong); border-radius: 16px; background: var(--sheet); }
 .ord-morenote { margin: 0; text-align: center; color: var(--soft); font-size: .9rem; }
 #ordMore, #ordRepeat.big { min-height: 64px; font-size: 1.35rem; }
-.ord-explain summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
+.ord-explain summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
+.ord-explain summary::-webkit-details-marker { display: none; }
+.ord-explain summary::after { content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin-right: 4px; border-right: 2.5px solid var(--soft); border-bottom: 2.5px solid var(--soft); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.ord-explain[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.ord-x-later { margin: 0; color: var(--soft); font-size: .95rem; }
 /* Forklar mere: the panel on the card (details) and in the dialog */
 .ord-x { display: grid; gap: 16px; padding: 4px 16px 16px; min-width: 0; }
 .ord-x section { display: grid; gap: 6px; min-width: 0; }
@@ -90,7 +94,7 @@ body.ord-focus .foot { display: none; }
 .ord-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
 .ord-list li b { font: 700 1rem var(--head); }
 .ord-li-en { flex: 1 1 100px; color: var(--soft); font-size: .84rem; min-width: 0; }
-.ord-li-more { min-height: 44px; padding: 0 10px; font-size: .88rem; }
+.ord-li-more { order: 9; margin-left: auto; min-height: 44px; padding: 0 10px; font-size: .88rem; }
 .ord-li-box, .ord-li-due, .ord-li-known { font-size: .82rem; font-weight: 600; color: var(--soft); }
 .ord-li-box { padding: 1px 8px; border-radius: 999px; background: var(--rule); color: var(--ink); }
 .ord-li-known { padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
@@ -387,6 +391,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.x.aria": ["Forklar mere: {0}", "Explain more: {0}"],
     "of.x.wait": ["Henter …", "Loading …"],
     "of.x.err": ["Forklaringen kunne ikke hentes. Prøv igen, eller genindlæs siden.", "The explanation could not be loaded. Try again, or reload the page."],
+    "of.x.later": ["Betydning og eksempler kommer senere.", "Meaning and examples coming later."],
     "of.x.retry": ["Prøv igen", "Try again"],
     "of.x.mean": ["Betydning", "Meaning"],
     "of.x.ddo": ["Se ordet i Den Danske Ordbog", "See the word in Den Danske Ordbog"],
@@ -1203,7 +1208,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       ensureMore().then(() => {
         const e = window.ORD_MORE.items[w.id];
         if (!isObj(e)) throw new Error("no entry");
-        panel.replaceChildren(...[senseList(e), exampleList(e, inDialog), grammarList(e)].filter(Boolean));
+        const secs = [senseList(e), exampleList(e, inDialog), grammarList(e)];
+        if (!secs[0] && !secs[1]) secs.unshift(el("p", { class: "ord-x-later" }, t("of.x.later")));     // grammar only: say that the rest is still to come
+        panel.replaceChildren(...secs.filter(Boolean));
         applyVoiceUI();
       }).catch(() => {
         const rb = el("button", { type: "button", id: inDialog ? "ordXRetryD" : "ordXRetry", class: "ord-btn ord-x-retry" }, t("of.x.retry"));
