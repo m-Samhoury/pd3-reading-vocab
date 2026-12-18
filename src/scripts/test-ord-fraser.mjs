@@ -16,6 +16,10 @@
 // PD3-14 adds the ladder checks K-1 … K-14 (steps 3–7: Hvilken betydning?, Byg sætningen, Udfyld, Hør og skriv, Sig det / skriv det;
 // Næsten, Kan udenad, keyboard and sheet) and the hooks __ordEff, __ordCardKind and __ordJudge. load(…, { fakeVV: true }) replaces
 // window.visualViewport by an EventTarget the test sets (K-10b).
+// PD3-15 adds the mixed-source checks M-1 … M-9 (the 50/50 plan of Fraser words and phrases, oral words and reading words, Øv mere, the
+// new cards) and the hooks window.__ordSrc and window.__ordPlanMore. Every PD3-12/13/14 check runs on the Fraser words as before, because
+// load() sets window.__ordSrc = ["f"] unless the check passes { src: null }. When the built data is still v3 the test injects a hand-made v4
+// object through window.__ordData (load(…, { ordData })), built by makeV4() from the page's own words.
 // Prints one "ok"/"FAIL" line per check, writes screenshots (<width>-<theme>-<view>.png) into the scratch dir, counts console errors
 // as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
@@ -105,7 +109,7 @@ const STUB = `(() => {
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ""; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } };
   window.__blobs = [];
   // PD3-15a: the voice files. Existing checks run on the browser voice, so the data's ORD.audio is dropped unless the load asks for it.
-  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object" && !window.__keepAudio) delete v.audio; o = v; } }); }
+  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) delete v.audio; } o = v; } }); }
   window.__audios = [];
   { const RA = window.Audio; window.Audio = class extends RA { constructor(...a) { super(...a); window.__audios.push(this); window.__aev = window.__aev || []; for (const n of ["play", "pause", "ended", "error"]) this.addEventListener(n, () => window.__aev.push(n)); } }; }
   { const real = URL.createObjectURL.bind(URL); URL.createObjectURL = b => { window.__blobs.push(b); return real(b); }; }
@@ -149,23 +153,24 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio) => `(() => { ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} })();`;
-let keepAudio = false;
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false } = {}) {
+const hooks = (today, slowMs, audio, src, ordData) => `(() => { ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+let keepAudio = false, defaultOrd = null, hookStr = "";
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
   if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
-  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hooks(today, slowMs, keepAudio) + STUB + (fakeVVOn ? FAKEVV : "");
+  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hookStr + STUB + (fakeVVOn ? FAKEVV : "");
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, pageFile) });
   if (!await waitFor(`document.querySelector("#ordStart") && window.ORD`, 15000)) check("harness: the page did not load " + pageFile, false);
   // the seed script runs for this load only; reloads and later loads keep just the stub
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
-  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hooks(today, slowMs, keepAudio) + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
+  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hookStr + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
   if (!ORD) ORD = await ev(`window.ORD`);
   await sleep(200);
 }
@@ -179,7 +184,8 @@ async function reload() {
 const card = () => ev(`(() => { const c = document.querySelector("#ordCard"); if (!c || c.hidden) return null; const h = c.querySelector("h2.ord-kind"); return { kind: c.dataset.kind || "", word: c.dataset.word || "", step: c.dataset.step ?? null, retry: c.dataset.retry === "1", h: h ? h.textContent.trim() : null }; })()`);
 const progress = () => ev(`(() => { const p = document.querySelector("#ordProg"); return p ? Number(p.getAttribute("aria-valuenow")) : null; })()`);
 const streakNow = async () => { const t = await txt("#ordStreak"); const m = /\d+/.exec(t || ""); return m ? Number(m[0]) : null; };
-const enOf = wid => ORD.pool.find(p => p.id === wid)?.en;
+const allItems = () => [...ORD.words, ...(ORD.phrases || []), ...(ORD.oral || []), ...(ORD.reading || [])];
+const enOf = wid => allItems().find(p => p.id === wid)?.en;
 const sheetOpen = () => vis("#ordSheet");
 const markCard = () => ev(`window.__h2 = document.querySelector("#ordCard h2.ord-kind"); window.__sig = (document.querySelector("#ordCard") || {}).outerHTML ? (document.querySelector("#ordCard").dataset.kind + "|" + document.querySelector("#ordCard").dataset.word + "|" + document.querySelector("#ordCard").dataset.retry) : ""; 1`);
 /** wait for the next card (a new heading element or another kind/word/retry), or for the end screen */
@@ -201,7 +207,7 @@ const sub = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
 // PD3-14 helpers: typing, the Byg sætningen tiles, the ladder words
 const INT = [0, 1, 3, 7, 14, 30, 60];
 const KINDS_NEW = ["sense", "build", "fill", "dict", "recall"];
-const wd = id => ORD.words.find(w => w.id === id);
+const wd = id => allItems().find(w => w.id === id);
 const typedAnswer = (kind, wid) => { const w = wd(wid); return kind === "fill" ? w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]) : w.bare; };
 async function typeIn(text) {
   await ev(`(() => { const i = document.querySelector("#ordType"); i.focus(); return document.activeElement === i; })()`);
@@ -366,13 +372,73 @@ const kindSeq = log => log.cards.map(c => `${c.kind}${c.word ? ":" + c.word : ""
 const monotone = a => a.every((v, i) => i === 0 || v >= a[i - 1]);
 const goTap = async () => { await tap("#ordGo", 250); };
 
+// ── PD3-15: a hand-made v4 data object, used only while the built data is still v3 ─────────────────────────────
+// Shape and ids follow the spec's Shared contract: words keep their v3 fields and ids (+ src "f"); phrases are p:<key>; oral words
+// o:<id> in topic order; reading words r:<card key>, connectors first. The phrases are the 27 Unit 1 phrases.
+const PHR = [
+  ["hvordan_gaar_det", 1, "Hvordan går det?", "How are you?", []], ["det_gaar_fint", 1, "Det går fint, tak. Hvad med dig?", "I'm fine, thanks. And you?", ["Det går godt, tak. Hvad med dig?", "Fint, tak. Hvad med dig?"]],
+  ["laenge_siden", 1, "Det er længe siden!", "Long time no see!", ["Det er lang tid siden!"]], ["hyggeligt_at_se", 1, "Det var hyggeligt at se dig.", "It was nice to see you.", ["Det var dejligt at se dig."]],
+  ["hvad_lavede_du", 2, "Hvad lavede du i weekenden?", "What did you do at the weekend?", []], ["hvad_skal_du", 2, "Hvad skal du i aften?", "What are you doing tonight?", []],
+  ["glaeder_mig_ferien", 2, "Jeg glæder mig til ferien.", "I'm looking forward to the holiday.", []], ["god_weekend", 2, "Hav en god weekend!", "Have a nice weekend!", ["God weekend!"]],
+  ["i_lige_maade", 2, "I lige måde!", "Same to you!", ["Tak, i lige måde!"]], ["tak_for_i_dag", 3, "Tak for i dag.", "Thanks for today.", []],
+  ["tak_for_sidst", 3, "Tak for sidst.", "Thanks for last time.", []], ["tak_for_mad", 3, "Tak for mad.", "Thanks for the meal.", []],
+  ["velbekomme", 3, "Velbekomme.", "You're welcome (after a meal).", []], ["selv_tak", 3, "Selv tak.", "Thank you too / You're welcome.", []],
+  ["det_var_saa_lidt", 3, "Det var så lidt.", "Don't mention it.", []], ["forstod_det_ikke", 4, "Undskyld, jeg forstod det ikke.", "Sorry, I didn't understand.", ["Undskyld, jeg forstår det ikke."]],
+  ["gentage_spoergsmaalet", 4, "Undskyld, vil du gentage spørgsmålet?", "Sorry, could you repeat the question?", ["Undskyld, kan du gentage spørgsmålet?", "Vil du gentage spørgsmålet?"]],
+  ["lidt_langsommere", 4, "Kan du sige det lidt langsommere?", "Could you say it a bit more slowly?", ["Kan du tale lidt langsommere?"]], ["hvad_betyder_det", 4, "Hvad betyder det?", "What does that mean?", []],
+  ["hvad_mener_du_med", 5, "Hvad mener du med det?", "What do you mean by that?", []], ["lyder_godt", 5, "Det lyder godt.", "That sounds good.", ["Det lyder rigtig godt."]],
+  ["ikke_taenkt_over", 5, "Det har jeg ikke tænkt over.", "I haven't thought about that.", ["Jeg har ikke tænkt over det."]], ["ved_ikke_rigtig", 5, "Det ved jeg ikke rigtig.", "I don't really know.", ["Jeg ved det ikke rigtig.", "Det ved jeg ikke rigtigt."]],
+  ["kommer_an_paa_vejret", 6, "Det kommer an på vejret.", "It depends on the weather.", []], ["lidt_forkoelet", 6, "Jeg er lidt forkølet.", "I have a bit of a cold.", ["Jeg er forkølet."]],
+  ["pas_godt_paa", 6, "Pas godt på dig selv.", "Take good care of yourself.", ["Pas på dig selv."]], ["vi_ses", 6, "Vi ses i morgen.", "See you tomorrow.", []],
+];
+const buildOf = (id, da, en) => {
+  const toks = da.replace(/[.,!?]/g, "").split(" ").filter(Boolean);
+  if (toks.length < 3 || toks.length > 7) return [];
+  return [{ id, da, en, tiles: toks.map(x => x.toLowerCase()), traps: ["har", "du"], accept: [], end: /[.!?]$/.test(da) ? da.slice(-1) : "", rule: "fixed", trap_why: {} }];
+};
+function makeV4(base) {
+  const phrases = PHR.map(([key, lesson, da, en, accept]) => ({ id: "p:" + key, src: "p", da, en, forms: key === "hvordan_gaar_det" ? "Spørgeord, verbum, subjekt" : "", chunk: "", bare: da.replace(/[.?!]$/, ""), accept, lesson, unit: 1,
+    ex: { id: key, da, en, hl: key === "laenge_siden" ? [7, 12] : null }, build: buildOf(key, da, en), senses: [] }));
+  const TOPICS = ["t1", "t2", "t3", "t4", "t5"];
+  const oral = [];
+  TOPICS.forEach((tp, ti) => {
+    for (let i = 0; i < 12; i++) {
+      const first = ti === 0 && i < 3 ? [["hjaelpe_andre", "at hjælpe andre", "to help others", "Man kan hjælpe andre.", "hjælpe andre"], ["goere_noget_nyttigt_for", "at gøre noget nyttigt for", "to do something useful for", "Jeg vil gøre noget nyttigt for byen.", "gøre noget nyttigt for"], ["faa_erfaring_med", "at få erfaring med", "to gain experience of", "Jeg vil få erfaring med børn.", "få erfaring med"]][i] : null;
+      const [key, da, en, sent, span] = first || [`${tp}_ord${i}`, `at prøve${tp}${i}`, i === 5 && ti === 1 ? "to help others (again)" : `meaning ${tp}-${i}`, `Jeg vil gerne prøve${tp}${i} i dag.`, `prøve${tp}${i}`];
+      const a = sent.indexOf(span);
+      oral.push({ id: "o:" + key, src: "o", da, en, forms: "at gøre · gør · gjorde", chunk: "", bare: da.replace(/^at /, ""), accept: [], topic: tp,
+        ex: { id: "o:" + key, da: sent, en: i % 3 === 0 ? "" : "English of " + key, hl: [a, a + span.length] }, build: buildOf("o:" + key, sent, i % 3 === 0 ? "" : "English of " + key), senses: [] });
+    }
+  });
+  const reading = [];
+  const R0 = [["ellers", "ellers", "otherwise", "Gør det nu, ellers bliver du forsinket.", "ellers", "", "", []], ["om_hvorvidt", "om (hvorvidt)", "whether", "Han spurgte, om hun kom.", "om", "", "", ["hvorvidt", "om hvorvidt"]],
+    ["ikke_kun_men_også", "ikke kun … men også", "not only … but also", "Hun er ikke kun sød, men også klog.", "ikke kun", "", "", ["ikke kun men også"]], ["fordi", "fordi", "because", "Jeg bliver hjemme, fordi jeg er syg.", "fordi", "fordi · fordi", "fordi + ledsætning", []]];
+  for (let i = 0; i < 30; i++) { const k = i < 4 ? R0[i] : [`kort${i}`, `ord${i}`, `reading meaning ${i}`, `Her står ord${i} i en sætning nu.`, `ord${i}`, "", i % 4 === 0 ? "ord + noget" : "", []]; 
+    reading.push({ id: "r:" + k[0], src: "r", da: k[1], en: k[2], forms: k[5], chunk: k[6], bare: k[0] === "om_hvorvidt" ? "om" : k[0] === "ikke_kun_men_også" ? "ikke kun men også" : k[1], accept: k[7], group: i < 12 ? "g1" : "g2", pri: i < 12 ? 1 : 2,
+      ex: { id: "r:" + k[0], da: k[3], en: "", hl: [k[3].indexOf(k[4]), k[3].indexOf(k[4]) + k[4].length] }, build: i === 0 ? buildOf("r:ellers", k[3], "") : [], senses: [] }); }
+  const audio = { ...(base.audio || {}) };
+  const anyFile = Object.values(audio)[0];
+  audio["at hjælpe andre"] = anyFile; audio["Man kan hjælpe andre."] = anyFile;
+  return { v: 4, unit: base.unit, units: [base.unit], words: base.words.map(w => ({ ...w, src: "f", unit: 1 })), phrases, oral, reading, topics: TOPICS.map(k => ({ key: k, title: k, title_en: k, family: "arbejde", n: 12 })), pool: base.pool, audio };
+}
+
+// bootstrap: while the built data is v3, every check below runs on a hand-made v4 object (see the header)
+{
+  await load();
+  if (!(ORD.v >= 4)) { await load({}, { audio: true }); defaultOrd = makeV4(await ev(`window.ORD`)); await load(); ORD = await ev(`window.ORD`); }
+  else ORD = await ev(`window.ORD`);
+  check("M-0 the page has v4 data: words, phrases (27), oral and reading items, all with ids, `src` and an example", ORD.v === 4 && ORD.phrases.length === 27 && ORD.oral.length > 50 && ORD.reading.length > 20
+    && allItems().every(w => w.id && w.src && w.da && w.en && w.ex && w.ex.da) && new Set(allItems().map(w => w.id)).size === allItems().length, [ORD.v, ORD.phrases && ORD.phrases.length, ORD.oral && ORD.oral.length, ORD.reading && ORD.reading.length]);
+}
+
+
 // ── O-1 the start screen, and nothing before the first tap ──────────────────────────────────
 {
   const e0 = consoleErrors.length;
   await load();
   check("O-1 the data is on the page: 17 words in lesson order, a pool of at least 4 meanings", ORD && ORD.words.length === 17 && ORD.pool.length >= 4 && JSON.stringify(ORD.words.map(w => w.id)) === JSON.stringify(ALL_IDS), ORD && ORD.words.map(w => w.id));
   check("O-1 the first five marks are længe, hyggeligt, weekenden, glæder mig til, ferien", JSON.stringify(ORD.words.slice(0, 5).map(w => w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]))) === JSON.stringify(EXPECT_MARKS), ORD.words.map(w => w.ex.hl));
-  check("O-1 title Ord & Fraser, button Øv nu, line 0 at gentage · 5 nye · ca. 4 min., 17 hverdagsord", /Ord & Fraser/.test(await txt("h1")) && await txt("#ordGo") === "Øv nu" && await goLine() === "0 at gentage · 5 nye · ca. 4 min." && (await txt("#ordSub")).includes("17 hverdagsord fra Småsnak og høflighed"), [await txt("h1"), await txt("#ordGo"), await goLine(), await txt("#ordSub")]);
+  check("O-1 title Ord & Fraser, button Øv nu, line 0 at gentage · 5 nye · ca. 4 min., 17 hverdagsord og fraser", /Ord & Fraser/.test(await txt("h1")) && await txt("#ordGo") === "Øv nu" && await goLine() === "0 at gentage · 5 nye · ca. 4 min." && (await txt("#ordSub")).includes("17 hverdagsord og fraser fra Småsnak og høflighed"), [await txt("h1"), await txt("#ordGo"), await goLine(), await txt("#ordSub")]);
   check("O-1 the start screen is shown and nothing else", await vis("#ordStart") && !await vis("#ordCard") && !await vis("#ordEnd") && !await vis("#ordSheet") && !await vis("#ordTop") && await vis("header.topbar"));
   check("O-1 the unit title is shown and Ord is marked in the top bar", /Småsnak og høflighed/.test(await txt("#ordStart")) && await ev(`!!document.querySelector('header.topbar a[aria-current="page"]')`));
   await sleep(1500);
@@ -1129,7 +1195,7 @@ const rightAll = () => ({ right: true, via: "tap" });
 // ── L-12 data v2 and the Brug line (AC-14, AC-15) ──────────────────────────────────────────────────────────
 {
   await load();
-  check("L-12 ORD.v is 3; the 17 highlights read as in the spec", ORD.v === 3 && JSON.stringify(ORD.words.map(w => w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]))) === JSON.stringify(ALL_MARKS) && ORD.words.map(w => w.lesson).join() === "1,1,2,2,2,3,4,4,4,4,5,5,5,6,6,6,6", ORD.words.map(w => w.lesson).join());
+  check("L-12 ORD.v is 3 or more; the 17 highlights read as in the spec", ORD.v >= 3 && JSON.stringify(ORD.words.map(w => w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]))) === JSON.stringify(ALL_MARKS) && ORD.words.map(w => w.lesson).join() === "1,1,2,2,2,3,4,4,4,4,5,5,5,6,6,6,6", ORD.words.map(w => w.lesson).join());
   await goTap();
   const first = { chunk: await exists(".ord-chunk"), use: await vis(".ord-use"), word: (await card()).word };
   await tap("#ordNext", 200);
@@ -1964,6 +2030,366 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("G-4 the retry card comes next", (await card())?.kind === "match" && (await card()).retry === true, await card());
   check("G-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
   await toStart();
+}
+
+// ══ PD3-15: the mixed plan, new item cards, Øv mere (M-1 … M-9) ═══════════════════════════════════════════════════
+const loadM = (seed = {}, o = {}) => load(seed, { src: null, ...o });
+const SRCOF = id => (id.includes(":") ? id[0] : "f");
+const pat = ids => ids.map(id => ({ f: "F", p: "F", o: "O", r: "R" })[SRCOF(id)]).join("");
+const itemsOf = (ids, day, o = {}) => Object.fromEntries(ids.map(id => [id, mk({ box: 2, due: addDays(day, 30), seen: addDays(day, -5), last: addDays(day, -5), step: 2, ...o })]));
+const FP_IDS = () => [...ORD.words, ...ORD.phrases].map(w => w.id);
+/** plan round after round on `day`, storing each round's fresh ids as seen that day (nothing due), returns the rounds */
+async function walkDay(items, day, nRounds = 4) {
+  const rounds = [];
+  for (let r = 0; r < nRounds; r++) {
+    const pl = await plan({ v: 1, items }, day);
+    rounds.push(pl.fresh);
+    for (const id of pl.fresh) items[id] = mk({ box: 2, due: addDays(day, 30), seen: day, last: day, step: 2 });
+  }
+  return rounds;
+}
+const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).sort((a, b) => (a[0].lesson - b[0].lesson) || ((a[0].src === "p") - (b[0].src === "p")) || (a[1] - b[1])).map(x => x[0].id);
+
+// ── M-1 the first day (AC-4) and the picker fallbacks ────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length, D = "2026-12-20";
+  await loadM({}, { today: D });
+  const p0 = await plan({ v: 1, items: {} }, D);
+  check("M-1 on 2026-12-20 with empty progress the first round is laenge, o:hjaelpe_andre, hyggelig, o:goere_noget_nyttigt_for, p:hvordan_gaar_det", deq(p0.fresh, ["laenge", "o:hjaelpe_andre", "hyggelig", "o:goere_noget_nyttigt_for", "p:hvordan_gaar_det"]), p0.fresh);
+  const rounds = await walkDay({}, D);
+  const all = rounds.flat();
+  check("M-1 the day is FOFOF, OFOFO, FOFOF: 8 Fraser items, 7 oral items, no reading, and a 4th round of 0 (the 15 cap)", deq(rounds.slice(0, 3).map(pat), ["FOFOF", "OFOFO", "FOFOF"]) && all.filter(i => ["f", "p"].includes(SRCOF(i))).length === 8
+    && all.filter(i => SRCOF(i) === "o").length === 7 && !all.some(i => SRCOF(i) === "r") && rounds[3].length === 0 && all.length === 15, [rounds.map(pat), rounds[3]]);
+  // M-1b the picker falls back to the other stream when the chosen one is empty
+  await ev(`window.__ordSrc = ["o"]; 1`);
+  const po = await plan({ v: 1, items: {} }, D);
+  check("M-1b with only the oral source, an empty plan gives 5 oral items in round 1", po.fresh.length === 5 && po.fresh.every(i => SRCOF(i) === "o") && deq(po.fresh, ORD.oral.slice(0, 5).map(w => w.id)), po.fresh);
+  await ev(`window.__ordSrc = ["f", "r"]; 1`);
+  const pr = await plan({ v: 1, items: itemsOf(ORD.words.map(w => w.id), D) }, D);
+  check("M-1b with f and r and every f word started, the plan gives 5 reading items", pr.fresh.length === 5 && pr.fresh.every(i => SRCOF(i) === "r") && deq(pr.fresh, ORD.reading.slice(0, 5).map(w => w.id)), pr.fresh);
+  await ev(`window.__ordSrc = null; 1`);
+  check("M-1 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-2 oral items one topic at a time (AC-5) ────────────────────────────────────────────────────────────────────
+{
+  await loadM({}, { today: "2026-12-20" });
+  const items = {}, oralSeq = [];
+  for (let d = 0; d < 7; d++) { const day = addDays("2026-12-20", d); for (const r of await walkDay(items, day, 4)) oralSeq.push(...r.filter(i => SRCOF(i) === "o")); }
+  const order = ORD.oral.map(w => w.id), topicOf = Object.fromEntries(ORD.oral.map(w => [w.id, w.topic]));
+  const tseq = oralSeq.map(i => topicOf[i]), done = [];
+  for (const tp of tseq) if (done[done.length - 1] !== tp) done.push(tp);
+  check("M-2 over 7 fresh days the oral ids come in ORD.oral order and every topic is finished before the next starts", deq(oralSeq, order.slice(0, oralSeq.length)) && oralSeq.length >= 40 && new Set(done).size === done.length, [oralSeq.length, done]);
+}
+
+// ── M-3 reading words from 4 Jan (AC-6) and the fill-in mode (AC-6b) ────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await loadM({}, { today: "2027-01-03" });
+  const d3 = await walkDay({}, "2027-01-03");
+  check("M-3 on 2027-01-03 no reading item is in the plan while Fraser items remain", !d3.flat().some(i => SRCOF(i) === "r") && d3.flat().length === 15, d3.map(pat));
+  const d4items = {}, d4 = await walkDay(d4items, "2027-01-04");
+  check("M-3 on 2027-01-04 the rounds are FOFOR, FOFOR, FOFOF; the first r item is r:ellers; exactly 2 reading items in the 15", deq(d4.slice(0, 3).map(pat), ["FOFOR", "FOFOR", "FOFOF"]) && d4[0][4] === "r:ellers" && SRCOF(d4[1][4]) === "r"
+    && d4.flat().filter(i => SRCOF(i) === "r").length === 2 && d4.flat().length === 15 && d4[3].length === 0, [d4.map(pat), d4[0], d4[1]]);
+  const readIds = ORD.reading.map(w => w.id);
+  check("M-3 the 2 reading words of the day are the first two in reading order", deq(d4.flat().filter(i => SRCOF(i) === "r"), readIds.slice(0, 2)), d4.flat().filter(i => SRCOF(i) === "r"));
+  const d5 = await walkDay({ ...d4items }, "2027-01-05");
+  check("M-3 on 2027-01-05 two more reading items come, the next two in order", deq(d5.flat().filter(i => SRCOF(i) === "r"), readIds.slice(2, 4)), d5.flat().filter(i => SRCOF(i) === "r"));
+  check("M-3 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+{
+  // M-3b fill-in mode: no Fraser item left
+  const e0 = consoleErrors.length, fp = FP_IDS();
+  const readIds = ORD.reading.map(w => w.id);
+  for (const day of ["2026-12-27", "2027-01-04"]) {
+    await loadM({}, { today: day });
+    const r = await walkDay(itemsOf(fp, day), day);
+    check(`M-3b ${day}, all 44 Fraser items started: ROROR, ORORO, ROROR; 8 reading + 7 oral; the reading ids are the first 8 in order; no 2-a-day limit; the 4th round is empty`,
+      deq(r.slice(0, 3).map(pat), ["ROROR", "ORORO", "ROROR"]) && deq(r.flat().filter(i => SRCOF(i) === "r"), readIds.slice(0, 8)) && r.flat().filter(i => SRCOF(i) === "o").length === 7 && r[3].length === 0, [r.map(pat), r.flat().filter(i => SRCOF(i) === "r")]);
+  }
+  // transition: 2 Fraser items unstarted
+  await loadM({}, { today: "2026-12-27" });
+  const last2 = fraserOrder().slice(-2), rest = fp.filter(i => !last2.includes(i));
+  const tr = await walkDay(itemsOf(rest, "2026-12-27"), "2026-12-27");
+  check("M-3b transition day with 2 Fraser items unstarted: round 1 is F O F O R, then reading takes the everyday half", pat(tr[0]) === "FOFOR" && tr[0].slice(0, 1).concat(tr[0][2]).every(i => last2.includes(i)) && SRCOF(tr[0][4]) === "r" && tr.slice(1, 3).every(rd => !rd.some(i => last2.includes(i))), tr.map(pat));
+  // a reading item started in fill-in mode stays in the reviews on later days, also when Fraser items are unstarted again
+  const rItems = { "r:ellers": mk({ box: 1, due: "2026-12-28", seen: "2026-12-27", last: "2026-12-27", step: 0 }) };
+  const rv = await plan({ v: 1, items: rItems }, "2026-12-28");
+  const rv2 = await plan({ v: 1, items: { ...itemsOf(fp.slice(0, 40), "2026-12-28"), ...rItems } }, "2026-12-28");
+  check("M-3b a reading item started on 2026-12-27 and due on 2026-12-28 is in the reviews, with Fraser items unstarted too", rv.reviews.includes("r:ellers") && rv2.reviews.includes("r:ellers"), [rv.reviews, rv2.reviews]);
+  // the start screen
+  await loadM(seedP(itemsOf(fp, "2026-12-27")), { today: "2026-12-27" });
+  const sub1 = await txt("#ordSub");
+  check("M-3b the sub line shows the reading count", sub1.includes(`${ORD.reading.length} læse-ord`) && sub1.includes("44 hverdagsord og fraser fra Småsnak og høflighed") && sub1.includes(" mundtlig-ord i "), sub1);
+  check("M-3b Øv nu starts the fill-in round: its first card is the first reading item", await (async () => { await goTap(); const c = await card(); return c && c.kind === "meet" && c.word === readIds[0]; })(), await card());
+  check("M-3b no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-3c Øv nu runs plan(), not Øv mere ─────────────────────────────────────────────────────────────────────────────
+{
+  await loadM({}, { today: "2026-12-20" });
+  const p0 = await plan({ v: 1, items: {} }, "2026-12-20");
+  await goTap();
+  const got = [];
+  for (let i = 0; i < 3; i++) { const c = await card(); got.push(c.kind + ":" + c.word); await markCard(); await tap("#ordNext"); await nextCard(); }
+  check("M-3c a tap on Øv nu starts exactly plan()'s fresh ids as its first meet cards (a click Event never means Øv mere)", deq(got, p0.fresh.slice(0, 3).map(i => "meet:" + i)), got);
+}
+
+// ── M-4 every new item can be learnt (AC-7) ─────────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await loadM({}, { today: "2026-12-20" });
+  const kindsOf = async id => { const k = []; for (let st = 0; st <= 7; st++) k.push(await ev(`window.__ordCardKind(${J(id)}, ${J(mk({ box: 2, step: st }))})`)); return k; };
+  const okKinds = (id, ks) => { const w = wd(id); return ks.length === 8 && ks.every((k, i) => (k !== "sense" || w.senses.length) && (k !== "build" || w.build.length) && (k !== "fill" || Array.isArray(w.ex.hl))) && ks[7] === "recall" && ks.slice(0, 3).every(k => k === "hear"); };
+  const rid = ORD.reading[0].id;
+  for (const id of ["p:hvad_mener_du_med", "p:velbekomme", "o:hjaelpe_andre", rid]) {
+    const ks = await kindsOf(id);
+    check(`M-4 __ordCardKind for ${id}, steps 0–7, only gives cards whose content exists`, okKinds(id, ks), ks);
+  }
+  check("M-4 o:hjaelpe_andre has a Udfyld card (its span is the highlight); p:velbekomme has no Byg sætningen", (await kindsOf("o:hjaelpe_andre"))[5] === "fill" && !(await kindsOf("p:velbekomme")).includes("build") && wd("p:velbekomme").build.length === 0, await kindsOf("p:velbekomme"));
+  // a real session with one mixed fresh round
+  await loadM({}, { today: "2026-12-20" }); await goTap();
+  const log = await playSession({});
+  check("M-4 a real mixed round (3 Fraser, 2 oral) runs to the end screen, 5 words, no console error", !log.bad && await vis("#ordEnd") && await txt(".ord-fig-words b") === "5" && log.cards.some(c => c.word.startsWith("o:")) && log.cards.some(c => c.word.startsWith("p:")), [log.bad, log.cards.length]);
+  const answerSheet = async () => { await tap("#ordCheck", 150); await waitSheet(); return attr("#ordSheet", "data-result"); };
+  // a phrase Byg sætningen card built right
+  let c = await solo("p:hvad_mener_du_med", { step: 4 }, { src: null });
+  const ph = await curPhrase(c);
+  for (const t of ph.tiles) await tapBank(t);
+  check("M-4 a phrase Byg sætningen card can be built right", c.kind === "build" && await answerSheet() === "right", [c, await sheetRead()]);
+  // a phrase Sig det / skriv det: an `accept` sentence, and the text without commas
+  const dp = wd("p:det_gaar_fint");
+  c = await solo("p:det_gaar_fint", { step: 7 }, { src: null });
+  await typeIn(dp.accept[0]);
+  check("M-4 Sig det / skriv det on a phrase accepts one of its accept sentences", c.kind === "recall" && await answerSheet() === "right", [c, await sheetRead()]);
+  c = await solo("p:det_gaar_fint", { step: 7 }, { src: null });
+  await typeIn("det går fint tak hvad med dig");
+  check("M-4 and accepts the phrase without commas, full stops and the question mark", await answerSheet() === "right", await sheetRead());
+  // an oral Udfyld grades its span right
+  c = await solo("o:hjaelpe_andre", { step: 5 }, { src: null });
+  await typeIn(typedAnswer("fill", "o:hjaelpe_andre"));
+  check("M-4 an oral Udfyld card grades its span right", c.kind === "fill" && await answerSheet() === "right", [c, await sheetRead()]);
+  // Byg sætningen with no English: the prompt names the word and shows its English small, and there is no lone AI tag
+  const ow = ORD.oral.find(w => w.build.length && !w.build[0].en);       // an oral item whose Byg sætningen sentence has no English
+  c = await solo(ow.id, { step: 4 }, { src: null });
+  check("M-4 an oral build card with no sentence English says «Byg en sætning med «…»» and shows the word's English small; no AI tag", c.kind === "build" && ow.build[0].en === "" && (await txt("p.ord-q")) === `Byg en sætning med «${ow.da}»` && (await txt("p.ord-prompt")) === ow.en && await count("#ordCard .ai") === 0, [c, await txt("p.ord-q"), await txt("p.ord-prompt")]);
+  const bph = ow.build[0];
+  for (const t of bph.tiles) await tapBank(t);
+  check("M-4 and it can be built right; the sheet has no empty English line", await answerSheet() === "right" && await count("#ordSheet .ord-ph-en") === 0, await sheetRead());
+  // a wrong pick on an oral Hør og vælg names the chosen item in Danish
+  c = await solo("o:hjaelpe_andre", { step: 0, box: 2 }, { src: null });
+  const cs = await choices(), rightEn = enOf("o:hjaelpe_andre"), wrong = cs.find(x => x.t !== rightEn);
+  await tap(`#ordCard button.ord-choice[data-n="${wrong.n}"]`, 150); await waitSheet();
+  const chose = await txt(".ord-chose"), chosenItem = allItems().find(w => w.en === wrong.t);
+  check("M-4 a wrong pick on an oral Hør og vælg shows «Du valgte «…» – det er <the Danish of the chosen item>»", c.kind === "hear" && !!chosenItem && chose.includes(`«${wrong.t}»`) && chose.includes(chosenItem.da) && !/det er \.$/.test(chose), [chose, chosenItem && chosenItem.da]);
+  // reading typed answers
+  for (const [id, typed] of [["r:om_hvorvidt", "om"], ["r:om_hvorvidt", "hvorvidt"], ["r:ikke_kun_men_også", "ikke kun men også"]]) {
+    c = await solo(id, { step: 7 }, { src: null });
+    await typeIn(typed);
+    check(`M-4 reading ${id}: «${typed}» is right`, c.kind === "recall" && await answerSheet() === "right", [c, await sheetRead()]);
+  }
+  check("M-4 Hør og skriv on a phrase asks «Skriv det, du hører.»", await (async () => { c = await solo("p:hvordan_gaar_det", { step: 6 }, { src: null, audio: true }); return c.kind === "dict" && (await txt("p.ord-q")) === "Skriv det, du hører."; })(), await txt("p.ord-q"));
+  // a Match par never holds two items of equal English
+  const dupOral = ORD.oral.slice(0, 5).map((w, i) => ({ ...w, en: i === 1 || i === 3 ? "same meaning" : w.en }));
+  const mini = { ...ORD, phrases: [], reading: [], oral: dupOral };
+  const savedOrd = ORD; ORD = mini;
+  await load({}, { src: ["o"], ordData: mini, today: "2026-12-20" }); await goTap();
+  const matches = [];
+  const lg = await playSession({ onMatch: (cc, l, t) => { matches.push({ da: t.da.map(x => x.w), en: t.en.map(x => x.t) }); } });
+  ORD = savedOrd;
+  check("M-4 a Match par with two oral items of equal English is built without the second one (4 words, all English different)", !lg.bad && matches.length >= 1 && matches[0].da.length === 4 && !(matches[0].da.includes(dupOral[1].id) && matches[0].da.includes(dupOral[3].id)) && new Set(matches[0].en).size === 4, matches);
+  check("M-4 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-5 Mød ordet (AC-8) ────────────────────────────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const meet = async (id, ld = {}) => { await loadM(seedP({ [id]: mk({ box: 0, due: T, step: 0 }) }), ld); await goTap(); return card(); };
+  let c = await meet("p:hvordan_gaar_det");
+  const ph = wd("p:hvordan_gaar_det");
+  check("M-5 phrase Mød ordet: 🔊 🐢, the phrase, its construction line, the English (.ord-mean) with an AI tag, no sentence box, no Andre betydninger", c.kind === "meet" && c.word === ph.id && await vis("#ordSay") && await vis("#ordSlow") && await txt(".ord-word") === ph.da
+    && (await txt(".ord-forms")) === ph.forms && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more"), [c, await txt("p.ord-mean")]);
+  check("M-5 the phrase is spoken once by the auto-speak (the sentence is not chained after it)", await (async () => { await ev(`window.__endSpeech(); 1`); await sleep(150); return (await spokenAll()).filter(s => s.text === ph.da).length === 1 && (await spokenAll()).length === 1; })(), await spokenAll());
+  c = await meet("o:hjaelpe_andre");
+  const ow = wd("o:hjaelpe_andre");
+  check("M-5 oral Mød ordet: the word, its forms, the English, the sentence box with its 🔊 🐢; no AI tag on the English", c.word === ow.id && await txt(".ord-word") === ow.da && (await txt("p.ord-mean")) === ow.en && !await exists("p.ord-mean .ai") && await vis("#ordSaySent") && await vis("#ordSlowSent") && (await txt(".ord-forms")) === ow.forms, [await txt("p.ord-mean")]);
+  const rw = ORD.reading.find(w => w.chunk);
+  if (rw) { await meet(rw.id); check("M-5 a reading item with a construction shows the Brug chip with it", await txt(".ord-use") === "Brug" && (await txt(".ord-chunk")).includes(rw.chunk), await txt(".ord-chunk")); }
+  const rn = ORD.reading.find(w => !w.chunk && !w.forms);
+  if (rn) { await meet(rn.id); check("M-5 a reading item without forms or construction shows neither line", !await exists(".ord-forms") && !await exists(".ord-chunk"), null); }
+  await meet("gentage");
+  check("M-5 f gentage: Andre betydninger is a closed details with the real senses in Danish with small English", await ev(`(() => { const d = document.querySelector("details.ord-more"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Andre betydninger" && d.querySelectorAll("li").length >= 2 && [...d.querySelectorAll("li")].every(li => li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`), await txt("details.ord-more"));
+  await tap("details.ord-more summary", 150);
+  check("M-5 and it opens on a tap", await ev(`document.querySelector("details.ord-more").open`) === true && await vis("details.ord-more li"), null);
+  await meet("laenge");
+  check("M-5 f laenge has no Andre betydninger (one real sense), but the English line", !await exists("details.ord-more") && (await txt("p.ord-mean")).startsWith(wd("laenge").en), await txt("p.ord-mean"));
+  await load({});
+  check("M-5 #ordSub with only the Fraser source: 17 everyday words and phrases, no oral or reading part", await txt("#ordSub") === "17 hverdagsord og fraser fra Småsnak og høflighed", await txt("#ordSub"));
+  await loadM({}, { today: "2026-12-20" });
+  check("M-5 #ordSub with every source before the reading date: 44 Fraser items, the oral words and topics, no reading part", /^44 hverdagsord og fraser fra Småsnak og høflighed · \d+ mundtlig-ord i \d+ emner$/.test(await txt("#ordSub")), await txt("#ordSub"));
+  await loadM({});
+  check("M-5 from 2027-01-04 the sub line also has the reading count", /læse-ord$/.test(await txt("#ordSub")) && (await txt("#ordSub")).includes(`${ORD.reading.length} læse-ord`), await txt("#ordSub"));
+  const nrows = await count("#ordList li");
+  check("M-5 the word list holds the 44 Fraser rows (oral and reading items only once they have progress); its heading counts them", nrows === 44 && (await txt("#ordList summary")) === "Ordliste (44 ord)", [nrows, await txt("#ordList summary")]);
+  await loadM(seedP({ "o:hjaelpe_andre": mk({ box: 1 }), [ORD.reading[0].id]: mk({ box: 1 }) }));
+  check("M-5 an oral and a reading item with progress are listed after the Fraser items", await count("#ordList li") === 46 && await ev(`[...document.querySelectorAll("#ordList li")].slice(-2).map(l => l.dataset.word).join()`) === "o:hjaelpe_andre," + ORD.reading[0].id, await count("#ordList li"));
+  check("M-5 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-6 the voice files and the fallback (AC-9) ─────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const meetA = async (id, ld = {}) => { await loadM(seedP({ [id]: mk({ box: 0, due: T, step: 0 }) }), { audio: true, ...ld }); await goTap(); return card(); };
+  const au0 = x => ev(`(() => { const a = window.__audios[0]; return a ? (${x}) : null; })()`);
+  await loadM({}, { audio: true });
+  const aud = await ev(`window.ORD.audio`);
+  check("M-6 ORD.audio holds a file for a phrase text and for an oral word", typeof aud["Det er længe siden!"] === "string" && typeof aud[wd("o:hjaelpe_andre").da] === "string", Object.keys(aud).length);
+  await meetA("p:laenge_siden"); await waitFor(`window.__audios.length === 1`, 3000);
+  check("M-6 a phrase's Mød ordet 🔊 plays ORD.audio[text] on the one <audio>, not speechSynthesis", await au0(`a.src.endsWith(${J(aud["Det er længe siden!"])})`) === true && (await spokenAll()).length === 0, await au0(`a.src`));
+  await meetA("o:hjaelpe_andre"); await waitFor(`window.__audios.length === 1`, 3000);
+  check("M-6 an oral word's Mød ordet plays its file", await au0(`a.src.endsWith(${J(aud[wd("o:hjaelpe_andre").da])})`) === true, await au0(`a.src`));
+  const rd = ORD.reading.find(w => !aud[w.da]);
+  await meetA(rd.id);
+  check("M-6 a reading item whose text has no file is spoken by speechSynthesis", (await spokenAll()).some(s => s.text === rd.da) && await ev(`window.__audios.length`) === 0, await spokenAll());
+  // Hør og skriv: the bare text has no file, the da text has one (the data's bare equals da for some items, so the bare text is made different here)
+  const ow = wd("o:hjaelpe_andre");
+  const full = await ev(`window.ORD`);
+  const mod = { ...full, oral: full.oral.map(w => (w.id === ow.id ? { ...w, bare: "zzz hjælpe" } : w)) };
+  await load(seedP({ [ow.id]: mk({ box: 2, due: T, step: 6 }) }), { src: null, audio: true, ordData: mod }); await goTap();
+  await waitFor(`window.__audios.length === 1`, 3000);
+  check("M-6 Hør og skriv on an item whose bare text has no file but whose da text has one plays the da file", (await card()).kind === "dict" && !aud["zzz hjælpe"] && await au0(`a.src.endsWith(${J(aud[ow.da])})`) === true, [await card(), await au0(`a.src`)]);
+  check("M-6 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-7 Øv mere (AC-10) ─────────────────────────────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await loadM({});
+  const day15 = (await walkDay({}, T)).flat();
+  const rest15 = Object.fromEntries(day15.map(id => [id, mk({ box: 2, due: addDays(T, 30), seen: T, last: T, step: 2 })]));
+  await loadM(seedP(rest15));
+  check("M-7 rest state: the rest box, #ordMore «Øv mere», «5 nye ord mere», the honest line, and #ordRepeat «Gentag ord» below it; Øv nu is gone", await vis("#ordRest") && !await vis("#ordGo") && await txt("#ordMore") === "Øv mere" && await vis("#ordMore") && await txt("#ordMoreLine") === "5 nye ord mere"
+    && await txt("p.ord-morenote#ordMoreHonest") === "Flere nye ord i dag giver flere gentagelser i morgen." && await vis("#ordRepeat") && await ev(`!!(document.querySelector("#ordMore").compareDocumentPosition(document.querySelector("#ordRepeat")) & Node.DOCUMENT_POSITION_FOLLOWING)`)
+    && await ev(`!!(document.querySelector("#ordRest").compareDocumentPosition(document.querySelector("#ordMore")) & Node.DOCUMENT_POSITION_FOLLOWING)`), [await txt("#ordMore"), await txt("#ordMoreLine")]);
+  check("M-7 the .ord-soundnote stays hidden in the rest state (checks P-2 / P-6 depend on it)", !await vis(".ord-soundnote") && await ev(`document.querySelectorAll(".ord-soundnote").length`) === 1, null);
+  check("M-7 __ordPlanMore gives kind new with 5 ids, none of them already started", await (async () => { const pm = await ev(`window.__ordPlanMore(${J({ v: 1, items: rest15 })}, ${J(T)})`); return pm.kind === "new" && pm.fresh.length === 5 && pm.reviews.length === 0 && pm.fresh.every(i => !rest15[i]); })(), null);
+  // Gentag in the same state: a right answer changes nothing
+  await tap("#ordRepeat", 250);
+  const first = await card(), seedItem = rest15[first.word];
+  const chs = await choices();
+  const rightN = first.kind === "hear" ? chs.find(x => x.t === enOf(first.word))?.n : null;
+  if (rightN) { await tap(`#ordCard button.ord-choice[data-n="${rightN}"]`, 150); await waitSheet(); }
+  const after = (await stored()).items[first.word];
+  check("M-7 Gentag works over every active source and a right answer leaves box, due, step, run, last and seen unchanged", first.kind === "hear" && !!seedItem && deq(sub(after, ["box", "due", "step", "run", "last", "seen"]), sub(seedItem, ["box", "due", "step", "run", "last", "seen"])), [first, after]);
+  const gl = await ev(`window.__ordPlanRepeat(${J({ v: 1, items: rest15 })}, ${J(T)}, [], ${J(null)})`);
+  check("M-7 a Gentag round holds items from more than one source (f/p, o, r)", new Set(gl.reviews.map(SRCOF)).size >= 2, gl.reviews.map(SRCOF));
+  // Øv mere: 5 new items past the cap, normal grading, end screen
+  await loadM(seedP(rest15));
+  const pm = await ev(`window.__ordPlanMore(${J({ v: 1, items: rest15 })}, ${J(T)})`);
+  await tap("#ordMore", 250);
+  const got = [];
+  for (let i = 0; i < 3; i++) { const c = await card(); got.push(c.kind + ":" + c.word); await markCard(); await tap("#ordNext"); await nextCard(); }
+  check("M-7 a tap on Øv mere starts a round of the 5 new items __ordPlanMore names (its first 3 as meet cards)", deq(got, pm.fresh.slice(0, 3).map(i => "meet:" + i)), [got, pm.fresh]);
+  await toStart(); await loadM(seedP(rest15)); await tap("#ordMore", 250);
+  const lg = await playSession({});
+  const st = await stored(), seenToday = Object.values(st.items).filter(x => x.seen === T).length;
+  check("M-7 the round runs to the end: 20 words seen today (past the 15 cap), normal grading in the boxes", !lg.bad && await vis("#ordEnd") && seenToday === 20 && pm.fresh.every(i => st.items[i] && st.items[i].box >= 1), [seenToday, lg.bad]);
+  check("M-7 the end screen shows #ordMoreEnd «Øv mere» above #ordRepeatEnd (new items remain), and no Øv nu round", await vis("#ordMoreEnd") && await txt("#ordMoreEnd") === "Øv mere" && await vis("#ordRepeatEnd") && !await exists("#ordAgain")
+    && await ev(`!!(document.querySelector("#ordMoreEnd").compareDocumentPosition(document.querySelector("#ordRepeatEnd")) & Node.DOCUMENT_POSITION_FOLLOWING)`) && /5 nye ord mere/.test(await txt("#ordEnd")), await txt("#ordEnd .ord-end-acts"));
+  await tap("#ordMoreEnd", 250);
+  check("M-7 #ordMoreEnd starts another Øv mere round (offered again while new items remain)", (await card())?.kind === "meet" && !await vis("#ordEnd"), await card());
+  await toStart();
+  // no new items left in the active source: Øv mere is hidden, Gentag stays
+  const all17 = itemsOf(ORD.words.map(w => w.id), T, { seen: T, last: T });
+  await load(seedP(all17));
+  check("M-7 with every Fraser word started (only Fraser active): no #ordMore, #ordRepeat stays, __ordPlanMore is kind none", !await vis("#ordMore") && !await vis("#ordMoreLine") && !await vis("#ordMoreHonest") && await vis("#ordRepeat") && (await ev(`window.__ordPlanMore(${J({ v: 1, items: all17 })}, ${J(T)})`)).kind === "none", [await vis("#ordMore"), await vis("#ordRepeat")]);
+  const part = itemsOf(ORD.words.slice(0, 12).map(w => w.id), T);
+  await load(seedP(part)); await goTap();
+  const lg2 = await playSession({});
+  check("M-7 the end screen with no new item left hides #ordMoreEnd and still shows #ordRepeatEnd", !lg2.bad && await vis("#ordEnd") && !await exists("#ordMoreEnd") && await vis("#ordRepeatEnd"), await txt("#ordEnd .ord-end-acts"));
+  // due reviews: Øv nu, no Øv mere
+  await loadM(seedP({ ...rest15, [ORD.words[0].id]: mk({ box: 1, due: T, seen: addDays(T, -3), last: addDays(T, -3) }) }));
+  check("M-7 with a review due the start screen shows Øv nu and no Øv mere", await vis("#ordGo") && !await vis("#ordMore") && !await vis("#ordMoreHonest"), null);
+  // language switch in place on the rest state
+  await loadM(seedP(rest15));
+  await ev(`window.__m = 1; 1`);
+  await tap(".langbtn", 250);
+  check("M-7 the language switch changes Øv mere in place (no reload)", await txt("#ordMore") === "Practise more" && await txt("#ordMoreLine") === "5 more new words" && await txt("#ordMoreHonest") === "More new words today mean more reviews tomorrow." && await ev(`window.__m`) === 1, [await txt("#ordMore"), await txt("#ordMoreLine")]);
+  // T-9 practice mode: a slow right answer and an almost answer leave the item untouched
+  const seedF = { ferie: mk({ box: 2, due: addDays(T, 5), run: 2, step: 7, seen: addDays(T, -3), last: addDays(T, -3) }) };
+  const keep = ["box", "due", "step", "run", "last", "seen", "w", "fejl", "n"];
+  await load(seedP(seedF), { slowMs: 1 });
+  await tap("#ordRepeat", 250);
+  await typeIn("ferei"); await tap("#ordCheck", 150); await waitSheet();
+  check("T-9 Gentag: an almost answer (typo) leaves the stored item untouched", await attr("#ordSheet", "data-result") === "almost" && deq(sub((await stored()).items.ferie, keep), sub(seedF.ferie, keep)), (await stored()).items.ferie);
+  await load(seedP({ ferie: mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }) }), { slowMs: 1 });
+  await tap("#ordRepeat", 250);
+  { const w = (await card()).word, n = (await choices()).find(c => c.t === enOf(w)).n; await tap(`#ordCard button.ord-choice[data-n="${n}"]`, 150); await waitSheet(); }
+  check("T-9 Gentag: the slow right answer shows its sheet", await sheetOpen(), null);
+  check("T-9 and the item is unchanged (box, due, step, run, last, seen)", deq(sub((await stored()).items.ferie, keep), sub(mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }), keep)), (await stored()).items.ferie);
+  // T-8 an abandoned Gentag round does not count as practised
+  await load(seedP(seedF));
+  await tap("#ordRepeat", 250); await toStart();
+  check("T-8 a Gentag round left before any answer does not save the rotation", await lsGet("pd3-ord:repeat:v1") === null, await lsGet("pd3-ord:repeat:v1"));
+  // T-9 375 px: Øv mere and Gentag fit
+  await loadM(seedP(rest15), { width: 375 });
+  { const a = await rect("#ordMore"), b = await rect("#ordRepeat"); check("T-9 at 375 px #ordMore and #ordRepeat fit: inside the viewport, one or two lines, no overlap", a.l >= 0 && a.r <= 375 && b.l >= 0 && b.r <= 375 && a.h <= 100 && b.h <= 100 && a.b <= b.t && await noScroll(), [a, b]); }
+  check("M-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-8 old progress loads (AC-11) ──────────────────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const fi = Object.fromEntries(ORD.words.slice(0, 4).map((w, i) => [w.id, { box: i, due: i < 2 ? T : addDays(T, 5), run: i, seen: addDays(T, -3), last: addDays(T, -3), fejl: null, n: 2, w: i % 2, step: Math.min(i + 2, 5), rs: i ? i : null, legacy: "x" }]));
+  writeFileSync(path.join(impDir, "pd314.json"), JSON.stringify({ app: "pd3-ord-fraser", v: 1, exported: T, progress: { v: 1, items: fi } }));
+  await loadM({});
+  await setFile("#ordImportFile", path.join(impDir, "pd314.json"));
+  const st = await stored();
+  check("M-8 a PD3-14 export imports: 4 words stored with ids, step, rs and the unknown field unchanged", /^Importeret: 4 ord/.test(await txt("#ordIoMsg")) && ORD.words.slice(0, 4).every(w => st.items[w.id] && st.items[w.id].step === fi[w.id].step && st.items[w.id].rs === fi[w.id].rs && st.items[w.id].legacy === "x"), st && Object.keys(st.items));
+  const plAll = await plan(st, T);
+  await ev(`window.__ordSrc = ["f"]; 1`);
+  const plF = await plan(st, T);
+  await ev(`window.__ordSrc = null; 1`);
+  check("M-8 the reviews for those words are the same as with only the Fraser source (the PD3-14 plan)", deq(plAll.reviews, plF.reviews) && plAll.reviews.length === 2, [plAll.reviews, plF.reviews]);
+  const un = fraserOrder().filter(id => !fi[id]);
+  check("M-8 the first fresh Fraser item is the first Fraser item not started yet", plAll.fresh[0] === un[0], [plAll.fresh, un[0]]);
+  const keys0 = await ev(`Object.keys(localStorage).sort()`);
+  await goTap(); await playSession({});
+  const keys1 = await ev(`Object.keys(localStorage).sort()`);
+  check("M-8 a session adds no localStorage key (only the progress value changes)", deq(keys0, keys1) && keys1.includes("pd3-ord:progress:v1") && !keys1.some(k => /more|reading|v4|v2/i.test(k)), [keys0, keys1]);
+  check("M-8 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── M-9 screenshots and layout at 375 and 1280, light and dark (AC-13) ──────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  await loadM({});
+  const d15 = (await walkDay({}, T)).flat();
+  const rest15 = Object.fromEntries(d15.map(id => [id, mk({ box: 2, due: addDays(T, 30), seen: T, last: T, step: 2 })]));
+  const part12 = Object.fromEntries(d15.slice(0, 12).map(id => [id, mk({ box: 2, due: addDays(T, 30), seen: T, last: T, step: 2 })]));
+  const rc = ORD.reading.find(w => w.chunk);
+  for (const [width, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    const th = dark ? "dark" : "light", P = `M-9 ${width} ${th}`, nm = v => `M9-${width}-${th}-${v}`;
+    const view = async (name, seed, ld, act) => { await loadM(seed, { width, dark, ...ld }); if (act) await act(); await sleep(200); check(`${P} ${name}: no horizontal scroll`, await noScroll()); await shot(nm(name)); };
+    const review = (id, o = {}) => seedP({ [id]: mk({ box: 0, due: T, step: 0, ...o }) });
+    await view("phrase-meet", review("p:hvordan_gaar_det"), {}, goTap);
+    await view("oral-meet", review("o:hjaelpe_andre"), {}, goTap);
+    if (rc) await view("reading-meet-brug", review(rc.id), {}, goTap);
+    await view("oral-fill", seedP({ "o:hjaelpe_andre": mk({ box: 2, due: T, step: 5 }) }), {}, goTap);
+    await view("senses-open", review("gentage"), {}, async () => { await goTap(); await tap("details.ord-more summary", 150); });
+    await view("start-more", seedP(rest15), {});
+    check(`${P} start-more: Øv mere and Gentag are visible and at least 48 px high`, await vis("#ordMore") && await vis("#ordRepeat") && (await rect("#ordMore")).h >= 48 && (await rect("#ordRepeat")).h >= 48, [await rect("#ordMore"), await rect("#ordRepeat")]);
+    await loadM(seedP(part12), { width, dark }); await goTap();
+    await playSession({});
+    await sleep(200); check(`${P} end-more: #ordMoreEnd visible, no horizontal scroll`, await vis("#ordMoreEnd") && await noScroll()); await shot(nm("end-more"));
+    if (width === 375 && !dark) {
+      await view("build-7", seedP({ "p:det_gaar_fint": mk({ box: 2, due: T, step: 4 }) }), {}, goTap);
+      check(`${P} the 7-token phrase Byg sætningen fits: every tile inside the viewport`, await ev(`[...document.querySelectorAll("#ordBank button")].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })`) && await count("#ordBank button") === 9, await count("#ordBank button"));
+      await loadM({}, { width, today: "2026-12-20" }); await goTap();
+      await playSession({ onMatch: async () => { await sleep(100); await shot("M9-375-light-match-mixed"); check("M-9 375 mixed Match par (Fraser, phrase and oral tiles): no horizontal scroll, the tiles are mixed sources", await noScroll() && await ev(`new Set([...document.querySelectorAll("#ordCard button.ord-tile[data-side=da]")].map(b => (b.dataset.word.includes(":") ? b.dataset.word[0] : "f"))).size >= 3`)); return null; } });
+    }
+  }
+  check("M-9 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
