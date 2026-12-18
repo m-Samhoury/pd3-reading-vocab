@@ -29,6 +29,14 @@ def candidates_for(item, forms):
     return {"da": item["da"], "forms": forms}
 
 
+def word_spec(it, wordinfo, phrases):
+    """What find_highlight looks for: the item's lemma and its base forms (the same for the draft and for whoever merges it)."""
+    key = it["id"][2:] if it["src"] in ("r", "p") else it["id"]
+    info = (wordinfo.get(key) or {}) if it["src"] == "r" else {}
+    forms = " · ".join(F.gram_forms(it, {}, info, phrases))
+    return candidates_for(it, forms or (it["forms"] if "·" in it["forms"] else ""))
+
+
 def ddo_query(item):
     lemma = F.strip_article(item["da"])
     lemma = re.sub(r"\s*\([^)]*\)", "", lemma).split(" / ")[0].strip()
@@ -50,6 +58,43 @@ def print_ddo(query):
         print(f"      [{a['head']}, {a['pos']}]")
         for i, d in enumerate(a["defs"][:6], 1):
             print(f"        {i}. {d}")
+
+
+class Pools:
+    """The exam and model-answer sentences we hold, and the candidates for an item (stable order: the writers refer to them
+    as e1, e2 ... and a1, a2 ...)."""
+
+    def __init__(self, words_json, sources):
+        pool = []
+        for e in words_json:
+            for s in e.get("exam_sentences") or []:
+                if s.get("text"):
+                    pool.append((F.collapse(s["text"]), f"{s.get('exam', '')} {s.get('part', '')}".strip()))
+        for lst in sources["exam"].values():
+            for s in lst:
+                pool.append((F.collapse(s["s"]), s.get("src", "")))
+        seen, self.exam = set(), []
+        for t, r in pool:
+            if t not in seen and not re.search(r"\w- \w", t):       # a line-break artefact such as "verdens- krig"
+                seen.add(t)
+                self.exam.append((t, r))
+        self.answers = []
+        for qid, q in sorted(sources["answers"].items()):
+            for i, x in enumerate(q.get("answer") or []):
+                if x.get("text"):
+                    self.answers.append((x["text"], qid, F.answer_english(qid, x["text"], sources)))
+
+    def candidates(self, it, wd, n=6):
+        own = {F.norm(it["ex"]["da"]), F.norm(it["da"])}
+        ex = []
+        for t, r in self.exam:
+            k = len(F.toks(t))
+            if F.EXAM_MIN <= k <= F.EXAM_MAX and F.norm(t) not in own and B.find_highlight(t, wd):
+                ex.append((k, t, r))
+        ex.sort(key=lambda x: (x[0], x[1]))
+        an = [(t, q, en) for t, q, en in self.answers if F.norm(t) not in own and B.find_highlight(t, wd) and en]
+        an.sort(key=lambda x: (len(F.toks(x[0])), x[0], x[1]))
+        return ex[:n], an[:n]
 
 
 def main():
@@ -77,34 +122,13 @@ def main():
     phrases = F._read(os.path.join(EXAMS, "pd3-data", "phrases.json"), "phrases", dict)
     sources = F.load_sources()
     wordinfo = F._read(os.path.join(EXAMS, "pd3-data", "wordinfo.json"), "wordinfo", dict)
-    # sentence pools
-    pool = []
-    for e in words_json:
-        for s in e.get("exam_sentences") or []:
-            if s.get("text"):
-                pool.append((F.collapse(s["text"]), f"{s.get('exam', '')} {s.get('part', '')}".strip()))
-    for lst in sources["exam"].values():
-        for s in lst:
-            pool.append((F.collapse(s["s"]), s.get("src", "")))
-    seen, uniq = set(), []
-    for t, r in pool:
-        if t not in seen:
-            seen.add(t)
-            uniq.append((t, r))
-    answers = []
-    for qid, q in sources["answers"].items():
-        for i, x in enumerate(q.get("answer") or []):
-            if x.get("text"):
-                answers.append((x["text"], qid, F.answer_english(qid, x["text"], sources)))
+    pools = Pools(words_json, sources)
     for iid in ids:
         it = items.get(iid)
         if it is None:
             print(f"== {iid}: unknown id")
             continue
-        key = iid[2:] if it["src"] in ("r", "p") else iid
-        info = (wordinfo.get(key) or {}) if it["src"] == "r" else {}
-        forms = " · ".join(F.gram_forms(it, {}, info, phrases))
-        wd = candidates_for(it, forms or (it["forms"] if "·" in it["forms"] else ""))
+        wd = word_spec(it, wordinfo, phrases)
         print(f"== {iid}   {it['da']}  =  {it['en']}")
         print(f"   card: {it['ex']['da']}   [{it['ex']['en']}]   forms: {it['forms']}   brug: {it['chunk']}")
         if not a.no_ddo and it["src"] != "p":
@@ -116,19 +140,11 @@ def main():
         flagged = F.flagged_sources(it, words_json, phrases, sources["corpus"])
         for label, text, _ in flagged:
             print(f"    !! {label} text matches DDO, write own senses: {text}")
-        own = {F.norm(it["ex"]["da"]), F.norm(it["da"])}
-        ex = []
-        for t, r in uniq:
-            n = len(F.toks(t))
-            if F.EXAM_MIN <= n <= F.EXAM_MAX and F.norm(t) not in own and B.find_highlight(t, wd):
-                ex.append((n, t, r))
-        ex.sort(key=lambda x: (x[0], x[1]))
-        for n, t, r in ex[:a.max]:
-            print(f"    exam   [{r}] {t}")
-        an = [(t, q, en) for t, q, en in answers if F.norm(t) not in own and B.find_highlight(t, wd)]
-        an.sort(key=lambda x: (len(F.toks(x[0])), x[0]))
-        for t, q, en in an[:a.max]:
-            print(f"    answer [{q}] {t}   |  {en}")
+        ex, an = pools.candidates(it, wd, a.max)
+        for i, (n, t, r) in enumerate(ex, 1):
+            print(f"    e{i} exam   [{r}] {t}")
+        for i, (t, q, en) in enumerate(an, 1):
+            print(f"    a{i} answer [{q}] {t}   |  {en}")
 
 
 if __name__ == "__main__":
