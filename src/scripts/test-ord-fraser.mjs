@@ -1857,6 +1857,52 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await toStart();
 }
 
+// ── A-7: guards on stop and halt, ducking, OS pause, 404 without a voice (PD3-15a fixes) ────────────
+{
+  const e0 = consoleErrors.length;
+  const au = x => ev(`(() => { const a = window.__audios[0]; return a ? (${x}) : null; })()`);
+  const lenge = ORD.words[0];
+  const spoken = async () => (await spokenAll()).map(x => x.text);
+  const lastTap = async () => (await fxAll()).filter(f => f.name === "tap").slice(-1)[0];
+  await load({}, { audio: true });
+  const file0 = await ev(`window.ORD.audio[${J(lenge.da)}]`), fileEx = await ev(`window.ORD.audio[${J(lenge.ex.da)}]`);
+  // a halt (Næste) in the same turn as the start: the chained sentence must never start, and the file is paused
+  await ev(`document.querySelector("#ordGo").click(); Object.keys(window.ORD.audio).forEach(k => delete window.ORD.audio[k]); window.__c0 = window.__cancel; document.querySelector("#ordNext").click(); 1`);
+  await sleep(400);
+  await ev(`window.__audios[0].dispatchEvent(new Event("ended")); 1`);
+  await sleep(400);
+  check("A-7 a halt while the word file plays pauses the element (guard: pauseFile in halt)", await au(`a.paused`) === true, await au(`[a.paused, a.src]`));
+  check("A-7 a halt while the word file plays: the chained sentence never starts (not as file, not as speech), even when ended arrives late", await au(`a.src.endsWith(${J(file0)})`) === true && !(await spoken()).includes(lenge.ex.da), [await au(`a.src`), await spoken()]);
+  check("A-7 a halt while a file plays does not call speechSynthesis.cancel() (a file is no speech)", await ev(`window.__cancel === window.__c0`), await ev(`[window.__cancel, window.__c0]`));
+  // ducking ends after stop
+  await load({}, { audio: true });
+  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
+  await tap("#ordSlow", 150);
+  check("A-7 (setup) the file plays and the tap effect is ducked", (await lastTap())?.ducked === true && await au(`!a.paused`) === true, await lastTap());
+  await ev(`Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); delete document.hidden; 1`);
+  await sleep(100);
+  check("A-7 stop (page hidden) pauses the file", await au(`a.paused`) === true, await au(`a.paused`));
+  await tap("#ordNext", 150);
+  check("A-7 the effects are not ducked after stop", (await lastTap())?.ducked === false, await lastTap());
+  // the OS pauses the file: ducking ends, no ended needed
+  await load({}, { audio: true });
+  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
+  await tap("#ordSlow", 150);
+  await ev(`window.__audios[0].pause(); 1`); await sleep(100);
+  await tap("#ordNext", 150);
+  check("A-7 a file paused from outside (OS) ends the ducking", (await lastTap())?.ducked === false, await lastTap());
+  // 404 and no Danish voice: the existing note appears, nothing is silent
+  await load({ "test.voices": "none" }, { audio: true });
+  await ev(`window.ORD.audio[${J(lenge.da)}] = "audio/ord/does-not-exist.mp3"; 1`);
+  const n0 = consoleErrors.length;
+  await goTap(); await sleep(800);
+  consoleErrors.splice(n0).filter(x => /does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x));
+  check("A-7 a file that 404s on a device with no Danish voice shows the no-voice note (and the word stays readable)", await vis("p.ord-novoice") && await vis(".ord-word") && (await spoken()).length === 0, [await vis("p.ord-novoice"), await spoken()]);
+  void fileEx;
+  check("A-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  await toStart();
+}
+
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {
   check("O-15 no console errors in the whole run", consoleErrors.length === 0, consoleErrors.slice(0, 5));

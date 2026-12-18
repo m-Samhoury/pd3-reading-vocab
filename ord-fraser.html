@@ -320,7 +320,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <button type="button" id="ordConfirmStop" class="ord-btn" data-i18n="of.confirm.stop">Stop</button>
   </div>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="ord/data.77d0bcc3f7.js"></script>
 <script src="assets/common.ed0adbdf6e.js"></script>
@@ -425,8 +425,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1, written by AI (Claude) for this tool. Pronunciation: the browser's Danish voice. Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1, written by AI (Claude) for this tool. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
@@ -579,7 +579,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── speech: natural voice files (ORD.audio) first, else the browser's Danish voice; only after a tap ──────────
   const Speech = (() => {
-    let utt = null, active = false, gen = 0, timer = 0, au = null, cur = null;
+    let utt = null, active = false, gen = 0, timer = 0, au = null, cur = null, lost = null;
     const AUDIO = ORD.audio && typeof ORD.audio === "object" && !Array.isArray(ORD.audio) ? ORD.audio : {};
     const fileOf = (text, alt) => {
       const f = Object.prototype.hasOwnProperty.call(AUDIO, text) ? AUDIO[text] : (alt && Object.prototype.hasOwnProperty.call(AUDIO, alt) ? AUDIO[alt] : null);
@@ -598,7 +598,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     // card change: cancel only when something may be playing (Safari can drop a speak() that follows a needless cancel())
     function halt() {
-      const s = synth(), busy = active || !!(s && (s.speaking || s.pending));
+      const s = synth(), busy = (active && !cur) || !!(s && (s.speaking || s.pending));   // a playing file is no speech: pauseFile() stops it
       gen++; utt = null; clear(); pauseFile();
       if (busy) { try { s.cancel(); } catch (e) { /* no speech support */ } }
     }
@@ -615,12 +615,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         if (c.o.then) c.o.then();
       });
       au.addEventListener("error", () => fail(cur));
+      // the OS paused it (call, Siri, headphones out): no ended will come, so the effects must not stay ducked
+      au.addEventListener("pause", () => {
+        const c = cur;
+        if (c && c.my === gen && au.paused && !au.ended) { cur = null; clear(); }
+      });
       return au;
     }
     function fail(c) {          // a file that will not play: the browser voice takes over, once, for this call
       if (!c || cur !== c || c.my !== gen) return;
       cur = null; clear();
-      speak(c.text, c.o);
+      if (!speak(c.text, c.o) && lost) lost();   // no file and no Danish voice either: say so instead of staying silent
     }
     function playFile(file, text, o) {
       const s = synth();
@@ -660,8 +665,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       if (f && playFile(f, text, o)) return true;
       return speak(text, o);
     }
-    return { say, stop, halt, reset, state, has: (text, alt) => !!fileOf(text, alt), isActive: () => active, prime: voices };
+    return { say, stop, halt, reset, state, onLost: f => { lost = f; }, has: (text, alt) => !!fileOf(text, alt), isActive: () => active, prime: voices };
   })();
+
+  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice").forEach(p => { p.hidden = false; }); });
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
   let muted = false;
