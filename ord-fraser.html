@@ -294,6 +294,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <p class="ord-golines" id="ordGoLine"></p>
     <p class="ord-round" id="ordRound" hidden></p>
     <div class="ord-rest" id="ordRest" hidden></div>
+    <button type="button" id="ordRepeat" class="ord-btn" hidden></button>
+    <p class="ord-golines" id="ordRepeatLine" hidden></p>
     <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
     <details id="ordList" class="ord-listbox"><summary></summary><p class="ord-listnote" id="ordListNote"></p><ol class="ord-list"></ol></details>
     <div class="ord-io">
@@ -336,6 +338,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.go": ["Øv nu", "Practise now"],
     "of.golines": ["{0} at gentage · {1} nye · ca. {2} min.", "{0} to review · {1} new · about {2} min"],
     "of.round": ["Runde {0} af {1} med nye ord i dag", "Round {0} of {1} of new words today"],
+    "of.repeat": ["Gentag ord", "Repeat words"],
+    "of.repeat.line": ["{0} ord, du har lært – de svageste først", "{0} words you have learnt – weakest first"],
     "of.rest": ["Godt gået – du er færdig for i dag.", "Well done – you are done for today."],
     "of.restnext": ["Næste gentagelse: {0}.", "Next review: {0}."],
     "of.list": ["Ordliste ({0} ord)", "Word list ({0} words)"],
@@ -534,6 +538,23 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       minutes: Math.max(1, Math.round((15 * reviews.length + 48 * fr.length) / 60)), nextDue };
   }
   window.__ordPlan = (progress, day, ids) => plan(progress, day, ids);
+
+  // ── Gentag: a repeat round of the weakest learnt words (pure). Practice mode: see gradeItem ──
+  const REPEAT_N = 8, RKEY = "pd3-ord:repeat:v1";
+  const learnt = (P, ids) => ids.filter(id => P.items[id] && P.items[id].seen !== null);
+  // order: box asc, wrong count desc, due asc (never due first), source order; `recent` (ids of the previous repeat round) go last
+  function planRepeat(progress, T, ids, recent) {
+    ids = ids || W.map(w => w.id);
+    const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
+    const pos = new Map(ids.map((id, i) => [id, i])), rec = new Set(Array.isArray(recent) ? recent : []);
+    const cmp = (a, b) => { const x = P.items[a], y = P.items[b]; return (x.box - y.box) || (y.w - x.w) || ((x.due || "") < (y.due || "") ? -1 : (x.due || "") > (y.due || "") ? 1 : 0) || (pos.get(a) - pos.get(b)); };
+    const all = learnt(P, ids).sort(cmp);
+    const reviews = all.filter(id => !rec.has(id)).concat(all.filter(id => rec.has(id))).slice(0, REPEAT_N);
+    return { reviews, fresh: [], repeat: true, total: all.length };
+  }
+  window.__ordPlanRepeat = (progress, day, recent, ids) => planRepeat(progress, day, ids, recent);
+  const lastRepeat = () => { try { const r = JSON.parse(localStorage.getItem(RKEY)); return r && r.v === 1 && Array.isArray(r.last) ? r.last.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
+  const saveRepeat = ids => { try { localStorage.setItem(RKEY, JSON.stringify({ v: 1, last: ids })); } catch (e) { /* ignore */ } };
 
   window.__ordFx = [];
 
@@ -774,6 +795,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     gl.textContent = empty ? "" : t("of.golines", pl.reviews.length, pl.fresh.length, pl.minutes);
     const rd = $("#ordRound"); rd.hidden = !pl.fresh.length;
     rd.textContent = pl.fresh.length ? t("of.round", pl.round, pl.rounds) : "";
+    const nLearnt = learnt(P, W.map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
+    rb.hidden = rl.hidden = !nLearnt;
+    rb.className = "ord-btn" + (empty ? " solid big" : "");     // the main action in the rest state, a smaller second button under Øv nu otherwise
+    rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? t("of.repeat.line", nLearnt) : "";
     const rest = $("#ordRest"); rest.hidden = !empty;
     rest.replaceChildren(...(empty ? [el("p", null, t("of.rest")), pl.nextDue ? el("p", null, t("of.restnext", fmtDay(pl.nextDue))) : null].filter(Boolean) : []));
     listEl.firstElementChild.textContent = t("of.list", W.length);
@@ -857,13 +882,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       done: 0, streak: 0, best: 0, missed: [], shown: new Set(), graded: new Set(), start: Object.create(null), cur: null, lift: null,
     };
   }
-  function startSession() {
-    const P = load().p, pl = plan(P, today());
+  // opts.repeat === true starts a Gentag round; anything else (a click Event included) is the normal plan
+  function startSession(opts) {
+    const repeat = !!opts && opts.repeat === true;
+    const P = load().p, pl = repeat ? planRepeat(P, today(), null, lastRepeat()) : plan(P, today());
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
+    if (repeat) saveRepeat(pl.reviews);
     Sound.init();
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();
     S = newSession(pl, P); shown = 0;
+    S.practice = repeat;      // practice mode: a right answer leaves the schedule alone (gradeItem)
     setProg(0); setStreak(0, false);
     startEl.hidden = true; endEl.hidden = true;
     enterFocus();
@@ -991,6 +1020,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       if (!it) it = P.items[id] = { box: 0, due: null, run: 0, seen: null, last: null, fejl: null, n: 0, w: 0, step: 0, rs: null };
       if (first) S.start[id] = effStep(it.step, byId[id]);       // the step the word had when the session met it
       const e = S.start[id];
+      if (S.practice && kind !== "wrong") return { ...it };      // Gentag: right, slow and almost change nothing (box, due, step, run, last, seen)
       if (kind === "wrong") {
         it.box = 0; it.run = 0; it.due = addDays(T, 1); it.fejl = T; it.w = nat(it.w) + 1;
         it.step = Math.max(0, e - 2); it.rs = null;                // lowered from the session-start step, never twice
@@ -1435,8 +1465,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
         more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, t("of.rest")),
+        learnt(load().p, W.map(w => w.id)).length ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
         el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
-    const again = $("#ordAgain"); if (again) again.addEventListener("click", startSession);
+    const again = $("#ordAgain"); if (again) again.addEventListener("click", () => startSession());
+    const rpt = $("#ordRepeatEnd"); if (rpt) rpt.addEventListener("click", () => startSession({ repeat: true }));
     card.hidden = true; endEl.hidden = false;
     Sound.play("done");
     window.scrollTo(0, 0);
@@ -1472,7 +1504,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   } catch (e) { /* no speech support */ }
 
   // ── wiring: start, exit, keys ────────────────────────────────────────────────────────
-  $("#ordGo").addEventListener("click", startSession);
+  $("#ordGo").addEventListener("click", () => startSession());
+  $("#ordRepeat").addEventListener("click", () => startSession({ repeat: true }));
   exitBtn.addEventListener("click", () => {
     if (!S || !endEl.hidden) { showStart(); return; }
     confirmEl.returnValue = ""; confirmEl.showModal(); $("#ordConfirmStay").focus();
