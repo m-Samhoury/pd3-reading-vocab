@@ -8,7 +8,7 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 - `flashcards.html` – spaced-repetition flashcards (`#learn`; the card front shows the word, the word in a real exam sentence, or its meaning) and a 10-question exam-style test (`#test`)
 - `mundtlig.html` – oral Delprøve 2: every 2018–2024 question with picture, model answer, structure and a test with offline feedback
 - `praesentation.html` – *Præsentation*, oral Delprøve 1: your text in pieces to learn by heart, the timer and the four follow-up question types (test: `node src/scripts/test-praesentation.mjs praesentation.html <scratch> <port>`)
-- `ord-fraser.html` – *Ord & Fraser*, the Ord tab: the 17 everyday words of Fraser Unit 1 in Leitner boxes; *Øv nu* builds the day's session (due words, recent mistakes, then up to 15 new words a day in rounds of 5), with progress, export and import ([open](https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html); test: `node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>`)
+- `ord-fraser.html` – *Ord & Fraser*, the Ord tab: the 17 everyday words of Fraser Unit 1 in Leitner boxes; *Øv nu* builds the day's session (due words, recent mistakes, then up to 15 new words a day in rounds of 5); each word gets the exercise of its level on the ladder (Mød ordet, Hør og vælg, Match par, then Hvilken betydning?, Byg sætningen, Udfyld, Hør og skriv, Sig det / skriv det), with progress, export and import ([open](https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html); test: `node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>`)
 - `assisted-learning.html` – guided teach → test → review for the PD3 coach deck ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html)), plus *Find ord*, a word → group lookup ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find))
 
 Top bar on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Ord & Fraser; the old Ord page is linked from it). The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
@@ -263,16 +263,18 @@ with a closed *Ordliste* listing every word with its box and next review. *Øv n
 ✕ asks *Stop øvelsen?* first; the answers so far are already saved.
 
 **Scheduler (Leitner).** Boxes 0–6 with the intervals `0, 1, 3, 7, 14, 30, 60` days (due = today + interval). Every graded answer is saved at once.
-- Right on the first try (a Hør og vælg pick within 10 s): the word moves up one box (a new word goes to box 1), `run` + 1. Box 6 stays 6.
+- Right on the first try (within 10 s on Hør og vælg and Match par, within 25 s on the new exercises): the word moves up one box (a new word goes to box 1), `run` + 1. Box 6 stays 6.
 - Wrong at any time in the session: box 0, due tomorrow, the mistake is recorded (*Fejl*), `run` 0. A wrong answer comes back as a card marked *Igen* exactly two cards later (a Hør og vælg miss returns as a Match par with 3 pairs, a Match par miss as Hør og vælg).
-- Right but slow (more than 10 s of visible time), or right on a later card of the same word in the same session: the box stays. Slow also sets due to today + max(1, interval). Match par pairs only change words that already have a grade in the session.
-- *Kan udenad* = 3 right in a row on different days. Under every answer the sheet shows 3 dots (*{x} af 3 rigtige i træk*).
+- Right but slow (more than 10 s of visible time on Hør og vælg and Match par, 25 s on the other cards), or right on a later card of the same word in the same session: the box stays. Slow also sets due to today + max(1, interval). Match par pairs only change words that already have a grade in the session.
+- *Kan udenad* = `run ≥ 3` and the last right answer was a typed one (step 5 or higher). Under every answer the sheet shows 3 dots (*{x} af 3 rigtige i træk*); with 3 right but none typed yet it reads *3 af 3 – nu mangler en skriveøvelse*.
 - **Session order:** due words (earliest due first, then lesson order), then the *Fejl* pile (unfixed mistakes made 1–7 days ago, oldest first), then new words in lesson order. A word graded today is not offered again today.
 - **New words:** at most 15 a day, 5 per session (rounds 1–3); after round 3 the start screen shows *Godt gået – du er færdig for i dag.* and the next review day.
 - **Safety valve:** when the day's reviews (still due + already reviewed today) are more than 60, at most 5 new words are offered; more than 100, none. A session has at most 20 reviews, and new words are only added when all reviews fit.
-- **Exercises by box:** a review word in box 0–1 gets Mød ordet then Hør og vælg; box 2+ only Hør og vælg. A review chunk of 3+ words (up to 5, in session order) ends with a Match par. A new round of 5 is the 11 cards: Mød ordet 1–3, Hør og vælg 1–3, Mød ordet 4–5, Hør og vælg 4–5, Match par.
+- **Exercises by box:** a review word in box 0–1 gets Mød ordet first, then the card of its step. A review chunk of 3+ words with a step ≤ 2 (up to 5 in the chunk, in session order) ends with a Match par of those words. A new round of 5 is the 11 cards: Mød ordet 1–3, Hør og vælg 1–3, Mød ordet 4–5, Hør og vælg 4–5, Match par.
+- **The ladder (PD3-14).** Every word has a `step` 0–7: 0–2 Mød ordet, Hør og vælg, Match par (PD3-13); 3 *Hvilken betydning?* (a real sense sentence of the word with 3–4 meanings; only words with senses, in Unit 1 only *gentage*, others skip it); 4 *Byg sætningen* (tap the tiles of a 3–7 word sentence in order; 1–2 trap tiles; the sheet names the word-order rule, or the trap and why it does not belong); 5 *Udfyld* (type the missing word); 6 *Hør og skriv* (type the word you hear; without a Danish voice it is Sig det / skriv det); 7 *Sig det / skriv det* (type the Danish for the English). A right answer (not slow) moves the step up one, skipping steps without content; a wrong one moves it down two (never below 0). *Næsten* (one typo, or æ/ae ø/oe å/aa) shows the right spelling and leaves the step and box where they are. After a wrong answer on step 3–7 a card of an easier kind comes back as the third card after it, marked *Igen*; a right answer on it stores nothing.
 
-**Progress key** `pd3-ord:progress:v1`: `{ "v": 1, "items": { "<word id>": { "box": 0..6, "due": "YYYY-MM-DD", "run": n, "seen": "YYYY-MM-DD", "last": "YYYY-MM-DD", "fejl": "YYYY-MM-DD" | null, "n": n, "w": n } } }`.
+**Progress key** `pd3-ord:progress:v1`: `{ "v": 1, "items": { "<word id>": { "box": 0..6, "due": "YYYY-MM-DD", "run": n, "seen": "YYYY-MM-DD", "last": "YYYY-MM-DD", "fejl": "YYYY-MM-DD" | null, "n": n, "w": n, "step": 0..7, "rs": 0..7 | null } } }`.
+`step` is the ladder step and `rs` the effective step of the last right (not slow) first answer; PD3-13 progress without them loads (`step` from the box: 0→0, 1→1, 2→2, 3+→3; `rs` null), and the stored `v` stays 1 because the fields are additive.
 Dates are local calendar days. The page reads the key fresh before every grade and every render, clamps old or broken values (box 0–6, a bad due date means due now), keeps unknown ids and fields,
 and copies an unparsable value once to `pd3-ord:progress:v1.bak` before it first writes. The mute key `pd3-ord:mute:v1` is separate.
 
@@ -280,8 +282,8 @@ and copies an unparsable value once to `pd3-ord:progress:v1.bak` before it first
 and reports *Importeret: {n} ord opdateret.*; a file that cannot be read changes nothing. **Not synced yet:** the key is listed in `PAGE_KEYS` of `sync.js` only, so the sync code does not move Ord progress between devices
 (that needs a new codec in `sync.js` and `sync/lambda/merge.mjs` and a redeploy of the Lambda); use export/import.
 
-**Test hooks** (read at the moment of use, no effect for a real user): `window.__ordToday = "YYYY-MM-DD"` sets the page's today, `window.__ordSlowMs` replaces the 10 s slow limit,
-`window.__ordPlan(progress, day, ids?)` returns the plan (`reviews`, `fresh`, `cap`, `newToday`, `rounds`, `round`, `minutes`, `nextDue`); `window.__ordFx` logs the sound effects.
+**Test hooks** (read at the moment of use, no effect for a real user): `window.__ordToday = "YYYY-MM-DD"` sets the page's today, `window.__ordSlowMs` replaces both slow limits (10 s and 25 s),
+`window.__ordPlan(progress, day, ids?)` returns the plan (`reviews`, `fresh`, `cap`, `newToday`, `rounds`, `round`, `minutes`, `nextDue`); `window.__ordFx` logs the sound effects; PD3-14 adds the read-only `window.__ordEff(id, step)`, `window.__ordCardKind(id, item)` and `window.__ordJudge(id, kind, typed)`.
 
 **Sound:** the words are spoken with the browser's Danish voice only after a tap (the first speech is inside the *Øv nu* tap).
 The sound effects (tap, right, wrong, streak, done) are made with WebAudio, no audio files; they are ducked to 30 % while speech
@@ -319,11 +321,14 @@ How the page should use them (a later ticket; `say(text)` in the Speech module):
 
 ```bash
 python3 src/scripts/build_ord.py && python3 src/scripts/render.py
+python3 src/scripts/test_build_ord.py
 node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>
 ```
 
-`build_ord.py` writes `ord/data.<hash>.js` (`"v": 2`, all 17 Unit 1 words with their lesson, example sentence and highlight; the same input gives the same file) and stops without touching the committed file when the
-input is missing or a word has no example sentence or highlight. `render.py` writes `ord-fraser.html` from
+The data also reads the site's own `data/words.json` (`--words`) for the senses; it never reads DDO text.
+
+`build_ord.py` writes `ord/data.<hash>.js` (`"v": 3`, all 17 Unit 1 words with their lesson, example sentence and highlight, plus `bare` (the word without *at/en/et*), `build` (the Byg sætningen phrases of 3–7 words with tiles, 1–2 trap tiles, accepted orders, the word-order rule and `trap_why`) and `senses` (empty, or 2+ verified senses from `data/words.json` plus a same-class distractor); the same input gives the same file) and stops without touching the committed file when the
+input is missing or a word has no example sentence, highlight or Byg sætningen phrase. `test_build_ord.py` checks the Unit 1 build table, `trap_why`, the senses and the rule classifier. `render.py` writes `ord-fraser.html` from
 `src/templates/ord-fraser.html` with the current hashed common files and that data file (it prints a note and skips the page when
 `ord/data.*.js` is missing). The test (Chrome, default port 9368) walks full sessions with real taps and keys, with a stubbed
 `speechSynthesis`; it covers the scheduler (seeded days through `__ordToday`), the plan, bad stored values, export/import, the ✕ confirm and the date edge cases. `assisted-learning.html` is unchanged.
