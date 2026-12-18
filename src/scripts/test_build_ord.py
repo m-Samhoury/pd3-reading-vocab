@@ -1,6 +1,6 @@
-"""Checks of build_ord.py (PD3-14): the Unit 1 Byg sætningen table, trap_why, senses and the rule classifier.
+"""Checks of build_ord.py (PD3-14, PD3-15): the Unit 1 Byg sætningen table, trap_why, senses, the rule classifier and the v 4 sources.
 Plain asserts:  PD3_EXAMS=<PD3 project> python3 src/scripts/test_build_ord.py   (reads phrases from PD3_EXAMS like the build)."""
-import json, os, sys
+import copy, glob, hashlib, json, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -19,7 +19,7 @@ def eq(got, want, what):
 
 
 data, notes = B.build(PHRASES, WORDS)
-eq(data["v"], 3, "data version")
+eq(data["v"], 4, "data version")
 by = {w["id"]: w for w in data["words"]}
 eq(len(by), 17, "17 words")
 
@@ -133,4 +133,194 @@ a1, m1, _ = B.load_audio(tf.name, data["words"])
 os.unlink(tf.name)
 eq(a1, {data["words"][0]["da"]: "audio/ord/x.mp3"}, "a missing entry is simply absent, texts not in ORD are not copied")
 
+
+# ── PD3-15: v 4 sources ─────────────────────────────────────────────────────────────────────────────────────────
+ORAL = os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
+ANS = os.path.join(EXAMS, "pd3-data", "oral-answers.json")
+VOC = os.path.join(EXAMS, "pd3-data", "vocab.json")
+ph, ora, rd, topics = data["phrases"], data["oral"], data["reading"], data["topics"]
+eq((len(data["words"]), len(ph), len(ora), len(rd), len(topics)), (17, 27, 589, 408, 37), "counts per source")
+eq(all(w["src"] == "f" and w["accept"] == [] and w["unit"] == 1 for w in data["words"]), True, "f items: src f, accept [], unit 1")
+eq([x["src"] for x in ph[:1] + ora[:1] + rd[:1]], ["p", "o", "r"], "src letters")
+eq(data["units"], [data["unit"]], "one live unit")
+eq(data["unit"]["n"], 1, "unit stays Unit 1")
+ids = [x["id"] for x in B.all_items(data)]
+eq(len(ids), len(set(ids)), "no two items share an id")
+eq(all(x["id"].startswith(x["src"] + ":") for x in ph + ora + rd), True, "prefixed ids")
+eq(all(not w["id"].startswith(("p:", "o:", "r:")) for w in data["words"]), True, "f ids keep their v3 form")
+eq(len(data["pool"]), 17, "pool is Unit 1 words")
+import build_oral as BO  # noqa: E402
+eq(B.FAMILIES, BO.FAMILIES, "FAMILIES equal build_oral.FAMILIES")
+eq([t["key"] for t in topics[:3]], ["frivilligt-arbejde", "sygefravaer-paa-arbejdspladsen", "arbejdsmiljoe"], "first topics")
+eq([x["id"] for x in ora[:3]], ["o:hjaelpe_andre", "o:goere_noget_nyttigt_for", "o:faa_erfaring_med"], "first oral items")
+eq(sum(t["n"] for t in topics), 589, "topic counts add up")
+fam = [t["family"] for t in topics]
+eq(fam, sorted(fam, key=lambda f: B.FAMILIES.index(f) if f in B.FAMILIES else len(B.FAMILIES)), "topics in family order")
+eq(all(x["topic"] in {t["key"] for t in topics} for x in ora), True, "every oral item has a topic")
+eq([x["id"] for x in rd[:2]], ["r:ellers", "r:i_forhold_til"], "first reading items")
+pris = [x["pri"] for x in rd]
+eq(pris, sorted(pris), "reading in priority order")
+eq(pris.count(1), 89, "89 connector cards come first")
+
+# every item: required fields, hl, build sizes
+for x in B.all_items(data):
+    for k in ("id", "da", "en", "bare"):
+        eq(isinstance(x[k], str) and bool(x[k].strip()), True, f"{x['id']} has {k}")
+    eq(bool(x["ex"]["da"].strip()), True, f"{x['id']} has ex.da")
+    hl = x["ex"]["hl"]
+    eq(hl is None or (len(hl) == 2 and 0 <= hl[0] < hl[1] <= len(x["ex"]["da"])), True, f"{x['id']} hl is a range or null")
+    eq(isinstance(x["accept"], list), True, f"{x['id']} accept is a list")
+    for b in x["build"]:
+        eq(3 <= len(b["tiles"]) <= 7 and 1 <= len(b["traps"]) <= 2 and b["rule"] in B.RULES, True, f"{x['id']} build sizes")
+pm = {x["id"]: x for x in ph}
+eq(sum(1 for x in ph if x["build"]), 25, "25 phrases have a Byg sætningen sentence")
+eq([k for k, x in pm.items() if not x["build"]], ["p:velbekomme", "p:selv_tak"], "all but Velbekomme and Selv tak")
+eq(sum(1 for x in ph if isinstance(x["ex"]["hl"], list)), 15, "phrases with a highlight (fill)")
+_ov = json.load(open(ORAL, encoding="utf-8"))
+_by = {}
+for _t in sorted(_ov["topics"], key=lambda t: B.FAMILIES.index(t["family"]) if t.get("family") in B.FAMILIES else len(B.FAMILIES)):
+    for _w in _t["words"]:
+        _by.setdefault(_w["id"], _w)
+eq(len(_by), 589, "589 unique oral word ids")
+eq(all(x["ex"]["hl"] == _by[x["id"][2:]]["span"] and x["forms"] == _by[x["id"][2:]]["use"] and x["ex"]["da"] == _by[x["id"][2:]]["sentence"]
+       for x in ora), True, "oral: hl = span, forms = use, ex.da = sentence")
+_first = {}
+for _t in sorted(_ov["topics"], key=lambda t: B.FAMILIES.index(t["family"]) if t.get("family") in B.FAMILIES else len(B.FAMILIES)):
+    for _w in _t["words"]:
+        _first.setdefault(_w["id"], _t["key"])
+eq(all(x["topic"] == _first[x["id"][2:]] for x in ora), True, "a word in two topics belongs to the first topic in topic order")
+eq(sum(1 for x in ora if x["build"]), 58, "oral items with a build sentence")
+eq(sum(1 for x in ora if x["ex"]["en"]), 428, "oral items with a sentence English")
+eq(sum(1 for x in rd if x["forms"]), 366, "reading items with a form line")
+eq(sum(1 for x in rd if x["chunk"]), 215, "reading items with a Brug line")
+NOFM = ["en_forsvarsdag", "vanskelig", "muligvis", "acceptabel", "alene", "arbejdsmæssigt_set", "bekymrende", "dernæst", "forkert", "fysisk_set",
+        "kulturelt_set", "langt_fra", "mentalt_set", "næsten_aldrig", "primært", "problematisk", "risikabel", "uproblematisk", "urimelig",
+        "allerførst", "foreløbig", "imod", "lignende", "relevant", "rigtig", "tryg", "uforståelig", "væsentlig"]
+eq(sorted(x["id"][2:] for x in rd if not (x["forms"] or x["chunk"])), sorted(NOFM), "P-3: the 28 reading words with neither a form nor a Brug line (nothing in the sources)")
+eq(sum(1 for x in rd if x["forms"] or x["chunk"]), 380, "P-3: 380 of 408 reading words have a form or Brug line")
+eq(all(B.norm(x["forms"]) not in (B.norm(x["da"]), B.norm(x["bare"])) for x in rd if x["forms"]), True, "no form line only repeats the word")
+eq(all(x["forms"] or x["chunk"] for x in rd if x["pri"] == 1 and x["id"] not in ()), True, "all 89 connectors have a form or Brug line")
+eq(sum(1 for x in rd if x["senses"]), 82, "reading items with senses")
+eq(sum(1 for x in rd if isinstance(x["ex"]["hl"], list)), 318, "reading items with a highlight (fill)")
+eq(all(x["build"] == [] or [b["da"] for b in x["build"]] == [x["ex"]["da"]] for x in rd), True, "reading build is the example sentence or nothing")
+
+# per-source samples
+g = pm["p:det_gaar_fint"]
+eq((g["da"], g["en"], g["src"], g["lesson"], g["unit"]), ("Det går fint, tak. Hvad med dig?", "I'm fine, thanks. And you?", "p", 1, 1), "p:det_gaar_fint head")
+eq(g["accept"], ["Det går godt, tak. Hvad med dig?", "Fint, tak. Hvad med dig?"], "p:det_gaar_fint accept")
+eq(g["bare"], "Det går fint, tak. Hvad med dig", "p bare drops the final mark")
+eq(g["forms"], "Spørg altid tilbage med Hvad med dig?", "p forms = first tip without *")
+eq((g["chunk"], g["senses"], g["ex"]["id"], g["ex"]["da"]), ("", [], "det_gaar_fint", g["da"]), "p chunk, senses, ex")
+eq(len(g["build"]), 1, "det_gaar_fint has a build sentence")
+eq((len(g["build"][0]["tiles"]), g["build"][0]["traps"], g["build"][0]["en"]), (7, ["er", "og"], g["en"]), "7 tokens, tiles_extra traps, en = phrase en")
+eq(pm["p:velbekomme"]["build"], [], "p:velbekomme has no build")
+eq(pm["p:laenge_siden"]["ex"]["hl"] is not None, True, "linked phrase gets a highlight")
+eq(pm["p:hvordan_gaar_det"]["ex"]["hl"], None, "unlinked phrase has hl null")
+om = {x["id"]: x for x in ora}
+h = om["o:hjaelpe_andre"]
+eq((h["da"], h["en"], h["forms"], h["bare"], h["chunk"], h["accept"], h["senses"], h["topic"]),
+   ("hjælpe andre", "help others", "hjælpe + nogen (med noget)", "hjælpe andre", "", [], [], "frivilligt-arbejde"), "o:hjaelpe_andre fields")
+eq((h["ex"]["id"], h["ex"]["hl"], h["ex"]["da"][43:55]), ("o:hjaelpe_andre", [43, 55], "hjælpe andre"), "o ex hl is the span")
+eq(h["ex"]["en"], "One reason is that many students like to help other people.", "o ex en = sentence_en")
+own = next(x for x in ora if x["build"] and x["build"][0]["id"] == "o:" + x["id"][2:])
+eq(own["build"][0]["en"], own["ex"]["en"], "BuildPhrase.en of an own sentence is sentence_en")
+mod = [b for x in ora for b in x["build"] if b["id"].count("#")]
+eq(len(mod) > 0 and all(b["en"] == "" and b["trap_why"] == {} and b["accept"] == [] for b in mod), True, "model-answer build sentences: en empty")
+eq(all(len(x["build"]) <= 2 and len({b["da"] for b in x["build"]}) == len(x["build"]) for x in ora), True, "at most 2 distinct build sentences per oral item")
+rm = {x["id"]: x for x in rd}
+e = rm["r:ellers"]
+eq((e["da"], e["en"], e["bare"], e["accept"], e["ex"]["da"], e["ex"]["hl"], e["ex"]["en"], e["group"], e["pri"]),
+   ("ellers", "otherwise", "ellers", [], "Skynd dig, ellers kommer du for sent.", [11, 17], "", "betingelse", 1), "r:ellers fields")
+eq(e["build"][0]["en"], "", "r build en is empty")
+f_ = rm["r:fordi"]
+eq((f_["bare"], f_["forms"], f_["chunk"]), ("fordi", "konjunktion (underordnende)", "fordi + ledsætning: …, fordi han ikke har tid"), "r:fordi: word class label, construction from data/words.json")
+# Reading answers
+eq((rm["r:om_hvorvidt"]["bare"], "hvorvidt" in rm["r:om_hvorvidt"]["accept"]), ("om", True), "om / hvorvidt")
+eq("om hvorvidt" in rm["r:om_hvorvidt"]["accept"], True, "om / hvorvidt: slash-free whole string")
+eq((rm["r:ikke_kun_men_også"]["bare"], rm["r:ikke_kun_men_også"]["accept"]), ("ikke kun men også", []), "ikke kun … men også")
+a_ = rm["r:et_argument_for_imod"]
+eq((a_["bare"], "argument for" in a_["accept"], "argument imod" in a_["accept"]), ("argument", True, True), "et argument (for / imod)")
+eq((rm["r:at_ansøge_om"]["bare"], rm["r:at_ansøge_om"]["accept"]), ("ansøge", ["ansøge om"]), "at ansøge (om)")
+eq("på trods af" in rm["r:trods_på_trods_af"]["accept"] and "trods på trods af" in rm["r:trods_på_trods_af"]["accept"], True, "trods / på trods af")
+eq(all(x["bare"] not in x["accept"] and "/" not in "".join(x["accept"]) and "…" not in "".join(x["accept"]) and "(" not in "".join(x["accept"])
+       for x in rd), True, "reading accept is clean and never holds bare")
+eq(B.reading_answers("en konsekvens (af)"), ("konsekvens", ["konsekvens af"]), "reading_answers drops prefix and parentheses")
+
+# PD3-15 audio: the same collector over every array (AC-3)
+AUD = dict(data and B.load_audio(MAN, B.all_items(data))[0])
+eq(all(x["da"] in AUD for x in ph), True, "all 27 phrase texts have a file")
+eq(sum(1 for x in ph if x["da"] in AUD), 27, "27 phrase texts")
+eq(all(x["da"] in AUD for x in ora) and len(ora) == 589, True, "all 589 oral word texts have a file")
+eq(all(x["ex"]["da"] in AUD for x in ora), True, "every oral ex.da has a file")
+eq(sum(1 for x in rd if x["da"] in AUD) >= 82, True, "at least 82 reading word texts have a file")
+eq(all(x["ex"]["da"] in AUD for x in ph), True, "phrase ex.da has a file")
+eq(set(AUD) <= {t for t, _ in B.spoken_texts(B.all_items(data))}, True, "the full map holds only texts the page speaks")
+eq(B.spoken_texts(data["words"]) == B.spoken_texts(copy.deepcopy(data["words"])), True, "spoken_texts of f items is stable")
+for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral")):
+    for it in data[key]:
+        for t in (it["da"], it["ex"]["da"]) + tuple(b["da"] for b in it["build"]):
+            if src != "o" or t == it["da"] or t == it["ex"]["da"]:
+                eq(t in AUD, True, f"{it['id']}: {t[:30]} has a file")
+
+# determinism and size
+d2, _ = B.build(PHRASES, WORDS)
+js = lambda dd: json.dumps(dd, ensure_ascii=False, separators=(",", ":"))
+eq(js(d2), js(data), "two builds give an equal data object")
+full = dict(data)
+full["audio"] = AUD
+size = len(("window.ORD = " + js(full) + ";\n").encode("utf-8"))
+eq(size < 900 * 1024, True, f"data file under 900 KB (is {size // 1024} KB)")
+files = glob.glob(os.path.join(REPO, "ord", "data.*.js"))
+eq(len(files), 1, "one committed data file")
+eq(os.path.basename(files[0]), "data." + hashlib.sha1(open(files[0], "rb").read()).hexdigest()[:10] + ".js", "committed file name is its sha1")
+eq(open(files[0], encoding="utf-8").read().startswith('window.ORD = {"v":4,'), True, "committed file is v 4")
+
+# bad input: message, exit 1, nothing removed
+def stops(fn, what, frag):
+    global n
+    n += 1
+    try:
+        fn()
+    except SystemExit as ex:
+        assert isinstance(ex.code, str) and frag in ex.code, f"{what}: message {ex.code!r} lacks {frag!r}"
+        return
+    raise AssertionError(f"{what}: no SystemExit")
+tmp = tempfile.mkdtemp()
+def wj(name, obj):
+    pth = os.path.join(tmp, name)
+    json.dump(obj, open(pth, "w", encoding="utf-8"), ensure_ascii=False)
+    return pth
+nof = os.path.join(tmp, "missing.json")
+stops(lambda: B.build(PHRASES, WORDS, oral_path=nof), "missing --oral", "oral vocab file missing")
+stops(lambda: B.build(PHRASES, WORDS, answers_path=nof), "missing --answers", "oral answers file missing")
+stops(lambda: B.build(PHRASES, WORDS, vocab_path=nof), "missing --vocab", "vocab file missing")
+ov = json.load(open(ORAL, encoding="utf-8"))
+bad = copy.deepcopy(ov); bad["topics"][0]["words"][0]["span"] = [5, 500]
+stops(lambda: B.build(PHRASES, WORDS, oral_path=wj("badspan.json", bad)), "bad span", "bad span")
+bad = copy.deepcopy(ov); bad["topics"][0]["words"][0]["span"] = [7, 7]
+stops(lambda: B.build(PHRASES, WORDS, oral_path=wj("emptyspan.json", bad)), "empty span", "bad span")
+bad = copy.deepcopy(ov); bad["topics"][0]["words"][0]["en"] = ""
+stops(lambda: B.build(PHRASES, WORDS, oral_path=wj("noen.json", bad)), "empty en", "empty or missing en")
+stops(lambda: B.check_ids([{"id": "x", "src": "f"}, {"id": "x", "src": "o"}]), "id clash", "id clash: x")
+pj = json.load(open(PHRASES, encoding="utf-8"))
+bad = copy.deepcopy(pj); bad["units"] = []
+stops(lambda: B.build(wj("nounits.json", bad), WORDS), "empty unit list", "no live unit")
+bad = copy.deepcopy(pj); bad["units"][0]["status"] = "draft"
+stops(lambda: B.build(wj("draft1.json", bad), WORDS), "unit 1 is a draft", "no live unit")
+bad = copy.deepcopy(pj); bad["units"].append({"n": 2, "title": "t", "title_en": "t", "status": "draft", "lessons": []})
+eq(B.build(wj("draft2.json", bad), WORDS)[0]["units"], [data["unit"]], "a draft unit is skipped")
+bad = copy.deepcopy(pj); bad["units"][0]["lessons"] = bad["units"][0]["lessons"][:1]
+stops(lambda: B.build(wj("fewwords.json", bad), WORDS), "fewer than 5 words", "fewer than 5 words")
+import subprocess
+r = subprocess.run([sys.executable, os.path.join(HERE, "build_ord.py"), "--oral", nof], capture_output=True, text=True)
+eq((r.returncode, "oral vocab file missing" in r.stderr), (1, True), "the build script exits 1 with its message")
+before = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
+eq(before, files, "a failed run leaves the committed data file in place")
+
+ee = rm["r:ellers"]
+eq((ee["forms"], ee["chunk"]), ("adverbium", "ellers + verbum + subjekt: Ellers kommer vi for sent"), "r:ellers has a word class and its construction")
+eq(rm["r:afhængig_af"]["chunk"], "afhængig + af", "a preposition in the card's own parentheses becomes the Brug line")
+eq(rm["r:at_ansøge_om"]["forms"] != "", True, "r:at_ansøge_om has a form line")
+rd_en = [x for x in rd if x["ex"]["en"]]
+eq(rd_en, [], "reading sentences have no English (vocab.json has none; PD3-18)")
 print(f"test_build_ord: {n} checks ok")

@@ -8,7 +8,7 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 - `flashcards.html` – spaced-repetition flashcards (`#learn`; the card front shows the word, the word in a real exam sentence, or its meaning) and a 10-question exam-style test (`#test`)
 - `mundtlig.html` – oral Delprøve 2: every 2018–2024 question with picture, model answer, structure and a test with offline feedback
 - `praesentation.html` – *Præsentation*, oral Delprøve 1: your text in pieces to learn by heart, the timer and the four follow-up question types (test: `node src/scripts/test-praesentation.mjs praesentation.html <scratch> <port>`)
-- `ord-fraser.html` – *Ord & Fraser*, the Ord tab: the 17 everyday words of Fraser Unit 1 in Leitner boxes; *Øv nu* builds the day's session (due words, recent mistakes, then up to 15 new words a day in rounds of 5); each word gets the exercise of its level on the ladder (Mød ordet, Hør og vælg, Match par, then Hvilken betydning?, Byg sætningen, Udfyld, Hør og skriv, Sig det / skriv det), with progress, export and import ([open](https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html); test: `node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>`)
+- `ord-fraser.html` – *Ord & Fraser*, the Ord tab: the everyday Danish of Fraser Unit 1 (17 words and 27 phrases), the oral-topic words of Mundtlig (589, one topic at a time) and the reading words (408, connectors first) in Leitner boxes; *Øv nu* builds the day's session (due items, recent mistakes, then up to 15 new items a day in rounds of 5, half everyday Danish and half oral words, reading words from 4 Jan 2027); *Øv mere* gives 5 more new items when the day is done; each word gets the exercise of its level on the ladder (Mød ordet, Hør og vælg, Match par, then Hvilken betydning?, Byg sætningen, Udfyld, Hør og skriv, Sig det / skriv det), with progress, export and import ([open](https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html); test: `node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>`)
 - `assisted-learning.html` – guided teach → test → review for the PD3 coach deck ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html)), plus *Find ord*, a word → group lookup ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find))
 
 Top bar on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Ord & Fraser; the old Ord page is linked from it). The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
@@ -258,7 +258,7 @@ under DDO's definitions is marked as Google Translate.
 
 **Open it: https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html** (the *Ord* link in the top bar of every page; the old Ord page, Guidet læring, is one small link away on the start screen).
 
-The page remembers every Unit 1 word (17) and says on the start screen what *Øv nu* will do (*{N} at gentage · {M} nye · ca. {X} min.*, X = max(1, round((15·N + 48·M) / 60))),
+The page remembers every item it has taught (Fraser words and phrases, oral words, reading words) and says on the start screen what *Øv nu* will do (*{N} at gentage · {M} nye · ca. {X} min.*, X = max(1, round((15·N + 48·M) / 60))),
 with a closed *Ordliste* listing every word with its box and next review. *Øv nu* starts focus mode: the site's top bar is replaced by one row (✕, progress bar, 🔥 in a row, mute).
 ✕ asks *Stop øvelsen?* first; the answers so far are already saved.
 
@@ -318,7 +318,7 @@ How the page uses them (PD3-15a; `say(text, o)` in the Speech module of `src/tem
    Hør og skriv says the bare word: if only "at forstå" has a file, that file is played.
 3. `stop`/`halt`/`reset` pause the element too; the effects duck while a file plays. Mute still mutes only the effects.
 4. A text with a file needs no system voice: the "no Danish voice" note and Sig det / skriv det appear only for texts without a file.
-   Two sense examples of *gentage* (from `data/words.json`) have no file yet and still use the browser voice.
+   The two sense examples of *gentage* (from `data/words.json`) have files too (PR #17).
 
 **Build:** the page's data comes from `pd3-data/phrases.json` in the PD3 project (`PD3_EXAMS`, or `--phrases`):
 
@@ -328,10 +328,26 @@ python3 src/scripts/test_build_ord.py
 node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>
 ```
 
-The data also reads the site's own `data/words.json` (`--words`) for the senses; it never reads DDO text.
+The data also reads the site's own `data/words.json` (`--words`) for the senses, forms and constructions; it never reads DDO text.
 
-`build_ord.py` writes `ord/data.<hash>.js` (`"v": 3`, all 17 Unit 1 words with their lesson, example sentence and highlight, plus `bare` (the word without *at/en/et*), `build` (the Byg sætningen phrases of 3–7 words with tiles, 1–2 trap tiles, accepted orders, the word-order rule and `trap_why`) and `senses` (empty, or 2+ verified senses from `data/words.json` plus a same-class distractor); the same input gives the same file) and stops without touching the committed file when the
-input is missing or a word has no example sentence, highlight or Byg sætningen phrase. `test_build_ord.py` checks the Unit 1 build table, `trap_why`, the senses and the rule classifier. `render.py` writes `ord-fraser.html` from
+`build_ord.py` writes `ord/data.<hash>.js` (`"v": 4`), one line, the same input giving the same file name and sha1; it is about 0.64 MB (about 0.15 MB gzipped), the build prints the size and `test_build_ord.py` fails above 900 KB. It holds, besides `unit` (Unit 1), `units` (every live unit), `pool` (the Unit 1 words the wrong meanings are drawn from) and `audio`:
+
+| key | items | source | `src`, ids |
+|---|---|---|---|
+| `words` | 17 | Fraser Unit 1 words (the v 3 fields: lesson, example and highlight, `bare`, `build`, `senses`) | `f`, the v 3 ids (they are the stored progress keys) |
+| `phrases` | 27 | the Unit 1 phrases of `phrases.json` (the first tip is the `forms` line, `accept` = the phrase's other answers) | `p`, `p:<key>` |
+| `oral` | 589 | the unique words of `oral-vocab.json` (a word in two topics belongs to the first topic in the order below; `forms` = its `use`, `ex.hl` = its `span`) | `o`, `o:<id>` |
+| `reading` | 408 | the cards of `vocab.json` (word, meaning, example; forms, construction and senses from the site's own `data/words.json`; the word class and construction from `wordinfo.json` when `data/words.json` has none, plus the card's own `(af)`-style preposition and, for connectors, our own Danish word-order hint; never DDO text. 380 of 408 have a form or Brug line; the build prints the other 28. The sentences have no English: `vocab.json` has none) | `r`, `r:<card key>` |
+| `topics` | 37 | the oral topics in the order below, with `n` items each | |
+
+Every item has `id, src, da, en, forms, chunk, bare, accept, ex {id, da, en, hl}, build, senses`. `accept` holds whole alternative answers for typing (for reading words with `/`, `(...)` or `…`: `at ansøge (om)` has `bare` *ansøge* and `accept` *ansøge om*). `build` holds only whole existing sentences of 3–7 words (25 of the 27 phrases, 58 oral words, some reading words); a sentence's English is `""` when there is none. Bad input (a missing `--oral`, `--answers` or `--vocab` file, an id clash, a bad or empty span, an empty or unknown unit list) stops with a message and exit 1 before the committed `ord/data.*.js` is touched. A unit of `phrases.json` with `status: "draft"` is skipped (Unit 1 must be live), so an approved unit goes live with a rebuild and needs no page change.
+
+**The mix and the order.** The day's new items are half everyday Danish (Fraser words and phrases: units in file order, lessons in order, in each lesson its words then its phrases) and half oral words. Oral topics come one topic at a time: by Mundtlig's family order (`arbejde, uddannelse, klima, sundhed, unge_born, medier, samfund`, the same list as `build_oral.FAMILIES`), inside a family in `oral-vocab.json` order (first topics: *frivilligt-arbejde*, *sygefravaer-paa-arbejdspladsen*, *arbejdsmiljoe*). Reading words (`priority` 1 first, the 89 connector cards, then 2–4, each in file order; the first is *ellers*) join from 4 Jan 2027 at 2 a day, inside the 15. Once no Fraser item is left, reading words fill the everyday half on any date. *Øv mere* (start screen in the rest state and the end screen) starts a round of up to 5 more new items in the same mix, past the cap; it is never automatic and is hidden when no new item is left. *Gentag* stays next to it (below). The page's test hooks: `window.__ordSrc` (an array of src letters, default all; the old checks use `["f"]`), `__ordPlan`, `__ordPlanMore`, `__ordPlanRepeat`.
+
+**Gentag** (PD3-15a, cycle rotation from PD3-15 fix 1): `#ordRepeat` on the start screen and `#ordRepeatEnd` on the end screen start a repeat round of learnt items, never automatic and never blocked. In the rest state Gentag (first) and the new-words button `#ordMore` (*5 nye ord*, with the honest line under it) are equal in size; on the end screen `#ordRepeatEnd` comes first, then `#ordMoreEnd`. `planRepeat(P, T)` takes 8 learnt items per round over all active items (f, p, o, r): the items not yet met in the current cycle come first, weakest first (box ascending, wrong count descending, due ascending, source order); once every learnt item has been met a new cycle starts. Grading in repeat mode: a right answer leaves box, due, step and run unchanged; a wrong answer is graded as normal. The state is stored under `pd3-ord:repeat:v1` as `{v:1, last:[ids of the last round], cycle:[ids met in this cycle]}` (an older value with only `last`, or a plain array, still loads). Test hook: `window.__ordPlanRepeat(progress, day, recent, ids)`.
+
+**Build flags:** `--phrases`, `--words`, `--oral` (default `PD3_EXAMS/pd3-data/oral-vocab.json`), `--answers` (`oral-answers.json`), `--vocab` (`vocab.json`), `--wordinfo` (`wordinfo.json`), `--manifest`; all inputs are read only. The build prints the voice coverage per source (`audio: f 46/46 · p 54/54 · o 1109/1110 · r 189/1256`, counting each text and its bare form; most reading words have no file), lists the texts without a file for f, p and o, and one count line per source.
+`test_build_ord.py` checks the counts, the first ids in each order, the per-source fields, the reading answers, the audio coverage of every array, determinism, the size limit and the bad-input cases, besides the Unit 1 build table, `trap_why`, the senses and the rule classifier. `render.py` writes `ord-fraser.html` from
 `src/templates/ord-fraser.html` with the current hashed common files and that data file (it prints a note and skips the page when
 `ord/data.*.js` is missing). The test (Chrome, default port 9368) walks full sessions with real taps and keys, with a stubbed
 `speechSynthesis`; it covers the scheduler (seeded days through `__ordToday`), the plan, bad stored values, export/import, the ✕ confirm and the date edge cases. `assisted-learning.html` is unchanged.

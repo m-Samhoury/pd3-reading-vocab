@@ -43,6 +43,8 @@ HV = {"hvad", "hvordan", "hvor", "hvornår", "hvorfor", "hvem", "hvilken", "hvil
 INTERJ = {"undskyld", "ja", "nej", "tak", "jo", "okay", "hej"}
 SUB_ANY = {"fordi", "hvis", "når", "selvom", "mens"}
 MAX_REAL, MIN_CHOICES = 4, 3
+# Mundtlig's topic family order: copy of build_oral.FAMILIES (test_build_ord.py asserts they are equal)
+FAMILIES = ("arbejde", "uddannelse", "klima", "sundhed", "unge_born", "medier", "samfund")
 
 
 def strip_prefix(s):
@@ -145,6 +147,39 @@ def clean_tip(s):
     return s.replace("*", "")
 
 
+def build_phrase(pid, p):
+    """One Byg sætningen phrase from a phrase-shaped dict (da, en and optional tiles_extra, accept, tips), or None when it has
+    fewer than 3 or more than 7 tokens. It may come back with an empty traps list; the callers decide what that means."""
+    tiles = tokens(p["da"])
+    if not BUILD_MIN <= len(tiles) <= BUILD_MAX:
+        return None
+    key = [t.lower() for t in tiles]
+    traps = []
+    for extra in p.get("tiles_extra") or []:
+        tt = [x.lower() for x in TOKEN.findall(extra)]
+        if len(tt) == 1 and tt[0] not in key and tt[0] not in traps and len(traps) < MAX_TRAPS:
+            traps.append(tt[0])
+    if not traps:
+        fb = next((x for x in FALLBACK_TRAPS if x not in key), None)
+        if fb:
+            traps.append(fb)
+    accept = []
+    for a in p.get("accept") or []:
+        al = [x.lower() for x in TOKEN.findall(a)]
+        if al != key and sorted(al) == sorted(key) and al not in accept:
+            accept.append(al)
+    why = {}
+    for trap in traps:
+        for tip in p.get("tips") or []:
+            spans = [m.group(1) or m.group(2) for m in EMPH.finditer(tip.get("da", ""))]
+            if any(trap in [x.lower() for x in TOKEN.findall(sp)] for sp in spans):
+                why[trap] = {"da": clean_tip(tip["da"]), "en": clean_tip(tip.get("en", ""))}
+                break
+    end = p["da"].rstrip()[-1:] if p["da"].rstrip()[-1:] in (".", "?", "!") else ""
+    return {"id": pid, "da": p["da"], "en": p["en"], "tiles": tiles, "traps": traps, "accept": accept,
+            "end": end, "rule": rule_of(p["da"]), "trap_why": why}
+
+
 def build_phrases(wid, phrases):
     """Byg sætningen phrases of a word: its linked phrases (file order) with 3-7 tokens. A phrase may come back with an
     empty traps list; build() stops on that."""
@@ -152,34 +187,9 @@ def build_phrases(wid, phrases):
     for pid, p in phrases.items():
         if wid not in (p.get("words") or []):
             continue
-        tiles = tokens(p["da"])
-        if not BUILD_MIN <= len(tiles) <= BUILD_MAX:
-            continue
-        key = [t.lower() for t in tiles]
-        traps = []
-        for extra in p.get("tiles_extra") or []:
-            tt = [x.lower() for x in TOKEN.findall(extra)]
-            if len(tt) == 1 and tt[0] not in key and tt[0] not in traps and len(traps) < MAX_TRAPS:
-                traps.append(tt[0])
-        if not traps:
-            fb = next((x for x in FALLBACK_TRAPS if x not in key), None)
-            if fb:
-                traps.append(fb)
-        accept = []
-        for a in p.get("accept") or []:
-            al = [x.lower() for x in TOKEN.findall(a)]
-            if al != key and sorted(al) == sorted(key) and al not in accept:
-                accept.append(al)
-        why = {}
-        for trap in traps:
-            for tip in p.get("tips") or []:
-                spans = [m.group(1) or m.group(2) for m in EMPH.finditer(tip.get("da", ""))]
-                if any(trap in [x.lower() for x in TOKEN.findall(sp)] for sp in spans):
-                    why[trap] = {"da": clean_tip(tip["da"]), "en": clean_tip(tip.get("en", ""))}
-                    break
-        end = p["da"].rstrip()[-1:] if p["da"].rstrip()[-1:] in (".", "?", "!") else ""
-        out.append({"id": pid, "da": p["da"], "en": p["en"], "tiles": tiles, "traps": traps, "accept": accept,
-                    "end": end, "rule": rule_of(p["da"]), "trap_why": why})
+        b = build_phrase(pid, p)
+        if b:
+            out.append(b)
     return out
 
 
@@ -271,33 +281,274 @@ def load_audio(manifest_path, words):
     return audio, missing, len(texts)
 
 
-def build(path, words_path=None):
+def _read_json(path, what, flag, kind=None):
     if not os.path.isfile(path):
-        raise SystemExit(f"phrases file missing: {path} (set PD3_EXAMS or pass --phrases)")
-    words_path = words_path or os.path.join(ROOT, "data", "words.json")
-    if not os.path.isfile(words_path):
-        raise SystemExit(f"words file missing: {words_path} (pass --words)")
-    try:
-        words_json = json.load(open(words_path, encoding="utf-8"))
-        if not isinstance(words_json, list):
-            raise TypeError("not a list")
-    except (ValueError, TypeError) as e:
-        raise SystemExit(f"words file not readable ({type(e).__name__}: {e}): {words_path}")
+        raise SystemExit(f"{what} file missing: {path} (set PD3_EXAMS or pass {flag})")
     try:
         d = json.load(open(path, encoding="utf-8"))
-        unit = d["units"][0]
-        ids = [w for l in unit["lessons"] for w in l["words"]]
-        words, phrases = d["words"], d["phrases"]
-    except (ValueError, KeyError, IndexError, TypeError) as e:
+        if kind is not None and not isinstance(d, kind):
+            raise TypeError(f"not a {kind.__name__}")
+    except (ValueError, TypeError) as e:
+        raise SystemExit(f"{what} file not readable ({type(e).__name__}: {e}): {path}")
+    return d
+
+
+def live_units(d, path=""):
+    """The units of phrases.json that are live (status is not "draft"), file order. Unit 1 must be among them."""
+    try:
+        us = [u for u in d["units"] if str(u.get("status", "")).lower() != "draft"]
+        for u in us:
+            u["n"], u["title"], u["title_en"], u["lessons"]
+    except (KeyError, TypeError, AttributeError) as e:
         raise SystemExit(f"phrases file not readable ({type(e).__name__}: {e}): {path}")
-    if len(ids) < N_WORDS:
-        raise SystemExit(f"fewer than {N_WORDS} words in unit 1 ({len(ids)})")
-    lesson_of = {w: l["n"] for l in unit["lessons"] for w in l["words"]}
+    if not us:
+        raise SystemExit(f"no live unit in the phrases file (every unit is a draft or the list is empty): {path}")
+    if us[0]["n"] != 1:
+        raise SystemExit(f"unit 1 is not live in the phrases file: {path}")
+    return us
+
+
+def collapse(s):
+    return " ".join(s.split())
+
+
+def reading_answers(word):
+    """(bare, accept) of a reading card, spec 'Reading answers'. Examples: 'at ansøge (om)' -> ('ansøge', ['ansøge om']),
+    'om / hvorvidt' -> ('om', ['hvorvidt', 'om hvorvidt']), 'ikke kun … men også' -> ('ikke kun men også', []).
+    accept: the parentheses dropped with their content kept (once per / alternative inside them), every top-level / alternative,
+    the slash-free whole string and, for a card with …, the card without it; never bare itself."""
+    b = strip_prefix(word)
+    paren = re.compile(r"\(([^)]*)\)")
+    no_par = paren.sub(" ", b)
+    bare = collapse(no_par.split(" / ")[0].replace("…", " "))
+    groups = [[x.strip() for x in g.split("/") if x.strip()] for g in paren.findall(b)]
+    cands = []
+    for k, alts in enumerate(groups):
+        for a in alts:
+            it = iter(range(len(groups)))
+            cands.append(paren.sub(lambda m: a if next(it) == k else m.group(1).replace("/", " "), b))
+    if " / " in no_par:
+        cands += no_par.split(" / ")
+        cands.append(no_par.replace(" / ", " "))
+    if "…" in b:
+        cands.append(no_par)
+    accept = []
+    for c in cands:
+        c = collapse(c.replace("…", " "))
+        if c and c != bare and c not in accept:
+            accept.append(c)
+    return bare, accept
+
+
+def phrase_items(d, words, units):
+    """The Fraser phrases of the live units as items (src "p"), in lesson order."""
+    out = []
+    for u in units:
+        for l in u["lessons"]:
+            for key in l.get("phrases") or []:
+                p = d["phrases"].get(key)
+                if not p:
+                    raise SystemExit(f"phrase {key} is in unit {u['n']} lesson {l['n']} but missing from phrases")
+                tips = p.get("tips") or []
+                forms = clean_tip(tips[0].get("da", "")).strip() if tips else ""
+                hl = None
+                for wid in p.get("words") or []:
+                    w = words.get(wid)
+                    if w:
+                        hl = find_highlight(p["da"], w)
+                        if hl:
+                            break
+                b = build_phrase(key, p)
+                bld = []
+                if b:
+                    if not b["traps"]:
+                        raise SystemExit(f"no trap tile for Byg sætningen phrase {key}")
+                    if b["rule"] not in RULES:
+                        raise SystemExit(f"unknown rule {b['rule']} for phrase {key}")
+                    bld = [b]
+                out.append({"id": "p:" + key, "src": "p", "da": p["da"], "en": p["en"], "forms": forms, "chunk": "",
+                            "bare": p["da"].rstrip().rstrip(".?!").rstrip(), "accept": list(p.get("accept") or []),
+                            "ex": {"id": key, "da": p["da"], "en": p["en"], "hl": hl}, "build": bld, "senses": [],
+                            "lesson": l["n"], "unit": u["n"]})
+    return out
+
+
+def oral_items(path, answers_path):
+    """(items, topics): the oral words of oral-vocab.json (src "o"), topics in Mundtlig's family order, a word in two topics
+    belongs to the first one."""
+    ov = _read_json(path, "oral vocab", "--oral", dict)
+    answers = _read_json(answers_path, "oral answers", "--answers", dict)
+    try:
+        topics = list(ov["topics"])
+        order = sorted(range(len(topics)),
+                       key=lambda i: (FAMILIES.index(topics[i].get("family")) if topics[i].get("family") in FAMILIES else len(FAMILIES), i))
+        items, seen, tinfo = [], set(), []
+        for i in order:
+            t = topics[i]
+            n = 0
+            model = []
+            for q in t.get("qids") or []:
+                for a in (answers.get(q) or {}).get("answer") or []:
+                    if a.get("text"):
+                        model.append(a["text"])
+            for w in t["words"]:
+                for k in ("id", "da", "en", "sentence"):
+                    if not isinstance(w.get(k), str) or not w[k].strip():
+                        raise SystemExit(f"oral word {w.get('id')!r} in {t['key']}: empty or missing {k}")
+                sp = w.get("span")
+                if not (isinstance(sp, list) and len(sp) == 2 and all(isinstance(x, int) for x in sp)
+                        and 0 <= sp[0] < sp[1] <= len(w["sentence"])):
+                    raise SystemExit(f"oral word {w['id']} in {t['key']}: bad span {sp!r} for its sentence")
+                if w["id"] in seen:
+                    continue
+                seen.add(w["id"])
+                n += 1
+                span_text = w["sentence"][sp[0]:sp[1]].lower()
+                bld, used = [], set()
+                own = build_phrase("o:" + w["id"], {"da": w["sentence"], "en": w.get("sentence_en") or ""})
+                if own and own["traps"]:
+                    bld.append(own)
+                    used.add(norm(w["sentence"]))
+                for m in model:
+                    if len(bld) >= 2:
+                        break
+                    if norm(m) in used or span_text not in m.lower():
+                        continue
+                    b = build_phrase(f"o:{w['id']}#{len(bld) + 1}", {"da": m, "en": ""})
+                    if b and b["traps"]:
+                        bld.append(b)
+                        used.add(norm(m))
+                items.append({"id": "o:" + w["id"], "src": "o", "da": w["da"], "en": w["en"], "forms": w.get("use") or "",
+                              "chunk": "", "bare": strip_prefix(w["da"]), "accept": [],
+                              "ex": {"id": "o:" + w["id"], "da": w["sentence"], "en": w.get("sentence_en") or "", "hl": sp},
+                              "build": bld, "senses": [], "topic": t["key"]})
+            tinfo.append({"key": t["key"], "title": t["title"], "title_en": t.get("title_en", ""),
+                          "family": t.get("family", ""), "n": n})
+    except (KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"oral vocab file not readable ({type(e).__name__}: {e}): {path}")
+    return items, tinfo
+
+
+HINTS = {   # connector word class -> our own Danish word-order hint (never DDO wording)
+    "konjunktion (underordnende)": "{w} + ledsætning: subjekt, ikke, verbum",
+    "konjunktion (sideordnende)": "{w} + hovedsætning: ordstilling som normalt",
+}
+
+
+def class_label(card, info):
+    """The word class of a reading card: our wordinfo.json label, else the card's own dict.pos, else from its article (at/en/et)."""
+    lab = (info or {}).get("pos") or (card.get("dict") or {}).get("pos") or ""
+    if not lab:
+        first = card["word"].split(" ", 1)[0].lower()
+        lab = {"at": "verbum", "en": "substantiv, fælleskøn", "et": "substantiv, intetkøn"}.get(first, "")
+    return lab
+
+
+def reading_items(vocab_path, words_json, info_path=None):
+    """(items, notes): the reading cards of vocab.json (src "r"), priority 1 to 4 then file order. Only the card's word, meaning
+    and example, plus forms, construction and senses from the site's own data/words.json (never DDO text)."""
+    cards = _read_json(vocab_path, "vocab", "--vocab", dict).get("cards")
+    if not isinstance(cards, dict):
+        raise SystemExit(f"vocab file not readable (no cards): {vocab_path}")
+    infos = _read_json(info_path, "wordinfo", "--wordinfo", dict) if info_path else {}
+    order = sorted(enumerate(cards.items()), key=lambda e: (int(e[1][1].get("priority", 9)), e[0]))
+    notes, out, nohl, nofm = [], [], [], []
+    for _, (k, c) in order:
+        for f in ("word", "meaning", "example"):
+            if not isinstance(c.get(f), str) or not c[f].strip():
+                raise SystemExit(f"reading card {k}: empty or missing {f}")
+        bare, accept = reading_answers(c["word"])
+        lemma = collapse(re.sub(r"\([^)]*\)", " ", strip_prefix(c["word"])))
+        entry = next((e for e in words_json if str(e.get("lemma", "")).lower() == lemma.lower()), None)
+        forms = " · ".join(entry["forms"]) if entry and isinstance(entry.get("forms"), list) and entry["forms"] else ""
+        constr = entry.get("construction") if entry else None
+        chunk = constr[0] if isinstance(constr, list) and constr and isinstance(constr[0], str) else ""
+        info = infos.get(k) or {}
+        label = class_label(c, info)
+        shown = forms
+        if shown and norm(shown) in (norm(c["word"]), norm(bare), norm(strip_prefix(c["word"]))):
+            shown = ""                      # a form line that only repeats the word says nothing
+        if not chunk:
+            ic = info.get("construction")
+            chunk = ic[0] if isinstance(ic, list) and ic and isinstance(ic[0], str) else ""
+        if not chunk:                       # the preposition written in the card's own word: "afhængig (af)" -> "afhængig + af"
+            m = re.search(r"\(([^)]*)\)", c["word"])
+            alts = [x.strip() for x in m.group(1).split("/")] if m else []
+            if alts and all(x.replace(" ", "").isalpha() and x not in ("fx", "at") for x in alts):
+                chunk = f"{bare} + " + " / ".join(alts)
+        if not chunk and int(c.get("priority", 9)) == 1:
+            if label in HINTS:
+                chunk = HINTS[label].format(w=bare)
+            elif label == "adverbium":
+                chunk = f"står ofte først: {bare} + verbum + subjekt"
+        if not shown:
+            shown = label
+        if not (shown or chunk):
+            nofm.append(k)
+        core = collapse(re.sub(r"\([^)]*\)", " ", c["word"]).split(" / ")[0].replace("…", " "))
+        hl = None
+        for da in [core, bare] + accept:
+            hl = find_highlight(c["example"], {"da": da, "forms": forms})
+            if hl:
+                break
+        if hl is None:
+            nohl.append(k)
+        sn, note = ([], None)
+        if entry:
+            sn, note = senses_for({"id": "r:" + k, "da": core, "forms": forms}, words_json, lemma)
+        if note:
+            notes.append(note)
+        ex = {"id": "r:" + k, "da": c["example"], "en": "", "hl": hl}
+        bp = build_phrase("r:" + k, {"da": c["example"], "en": ""})
+        out.append({"id": "r:" + k, "src": "r", "da": c["word"], "en": c["meaning"], "forms": shown, "chunk": chunk,
+                    "bare": bare, "accept": accept, "ex": ex, "build": [bp] if bp and bp["traps"] else [], "senses": sn,
+                    "group": c.get("group", ""), "pri": int(c.get("priority", 9))})
+    if nofm:
+        notes.append(f"reading words without a form or Brug line ({len(nofm)}): " + ", ".join(nofm))
+    if nohl:
+        notes.append(f"reading words without a highlight ({len(nohl)}): " + ", ".join(nohl))
+    return out, notes
+
+
+def check_ids(items):
+    seen = {}
+    for it in items:
+        if it["id"] in seen:
+            raise SystemExit(f"id clash: {it['id']} is in {seen[it['id']]} and {it['src']}")
+        seen[it["id"]] = it["src"]
+
+
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None):
+    words_path = words_path or os.path.join(ROOT, "data", "words.json")
+    oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
+    answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
+    vocab_path = vocab_path or os.path.join(EXAMS, "pd3-data", "vocab.json")
+    info_path = info_path or os.path.join(EXAMS, "pd3-data", "wordinfo.json")
+    for p_, what, flag in ((path, "phrases", "--phrases"), (words_path, "words", "--words"), (oral_path, "oral vocab", "--oral"),
+                           (answers_path, "oral answers", "--answers"), (vocab_path, "vocab", "--vocab"),
+                           (info_path, "wordinfo", "--wordinfo")):
+        if not os.path.isfile(p_):
+            raise SystemExit(f"{what} file missing: {p_} (set PD3_EXAMS or pass {flag})")
+    words_json = _read_json(words_path, "words", "--words", list)
+    d = _read_json(path, "phrases", "--phrases", dict)
+    units = live_units(d, path)
+    try:
+        words, phrases = d["words"], d["phrases"]
+        per_unit = [[w for l in u["lessons"] for w in l["words"]] for u in units]
+        unit_of = {w: u["n"] for u, ids_ in zip(units, per_unit) for w in ids_}
+        lesson_of = {w: l["n"] for u in units for l in u["lessons"] for w in l["words"]}
+    except (KeyError, TypeError) as e:
+        raise SystemExit(f"phrases file not readable ({type(e).__name__}: {e}): {path}")
+    for u, ids_ in zip(units, per_unit):
+        if len(ids_) < N_WORDS:
+            raise SystemExit(f"fewer than {N_WORDS} words in unit {u['n']} ({len(ids_)})")
+    ids = [w for ids_ in per_unit for w in ids_]
+    unit = units[0]
     out, used, notes = [], set(), []
     for wid in ids:
         w = words.get(wid)
         if not w:
-            raise SystemExit(f"word {wid} is in unit 1 but missing from words")
+            raise SystemExit(f"word {wid} is in unit {unit_of[wid]} but missing from words")
         linked = [k for k, p in phrases.items() if wid in (p.get("words") or [])]
         if not linked:
             raise SystemExit(f"no example phrase for word {wid}")
@@ -322,31 +573,55 @@ def build(path, words_path=None):
             notes.append(note)
         out.append({"id": wid, "da": w["da"], "forms": w["forms"], "en": w["en"], "chunk": w["chunk"],
                     "lesson": lesson_of[wid], "ex": {"id": pid, "da": p["da"], "en": p["en"], "hl": hl},
-                    "bare": bare, "build": bld, "senses": sn})
+                    "bare": bare, "build": bld, "senses": sn, "src": "f", "unit": unit_of[wid], "accept": []})
+    pool_ids = per_unit[0] if len(units) == 1 else ids
     pool = []
-    for wid in ids:
-        if wid not in words:
-            raise SystemExit(f"word {wid} is in unit 1 but missing from words")
+    for wid in pool_ids:
         pool.append({"id": wid, "da": words[wid]["da"], "en": words[wid]["en"]})
     if len({p["en"] for p in pool}) < 4:
         raise SystemExit("the pool has fewer than 4 distinct English meanings")
-    return ({"v": 3, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]}, "words": out, "pool": pool},
-            notes)
+    ph = phrase_items(d, words, units)
+    oral, topics = oral_items(oral_path, answers_path)
+    reading, rnotes = reading_items(vocab_path, words_json, info_path)
+    notes += rnotes
+    check_ids(out + ph + oral + reading)
+    return ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
+             "units": [{"n": u["n"], "title": u["title"], "title_en": u["title_en"]} for u in units],
+             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool}, notes)
+
+
+def all_items(data):
+    return data["words"] + data["phrases"] + data["oral"] + data["reading"]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--phrases", default=os.path.join(EXAMS, "pd3-data", "phrases.json"))
     ap.add_argument("--words", default=os.path.join(ROOT, "data", "words.json"))
+    ap.add_argument("--oral", default=os.path.join(EXAMS, "pd3-data", "oral-vocab.json"))
+    ap.add_argument("--answers", default=os.path.join(EXAMS, "pd3-data", "oral-answers.json"))
+    ap.add_argument("--vocab", default=os.path.join(EXAMS, "pd3-data", "vocab.json"))
+    ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     a = ap.parse_args()
-    data, notes = build(a.phrases, a.words)
-    data["audio"], missing, total = load_audio(a.manifest, data["words"])
-    print(f"audio: {total - len(missing)} of {total} texts have a file")
-    for t in missing:
-        print("  no file: " + t)
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo)
+    data["audio"], missing, total = load_audio(a.manifest, all_items(data))
+    cov, miss_src = [], {}
+    for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading")):
+        _, m, t = load_audio(a.manifest, data[key])
+        cov.append(f"{src} {t - len(m)}/{t}")
+        miss_src[src] = m
+    print("audio: " + " · ".join(cov))
+    for src in "fpo":
+        for t in miss_src[src]:
+            print(f"  no file ({src}): {t}")
     for n in notes:
         print("note: " + n)
+    ph, ora, rd = data["phrases"], data["oral"], data["reading"]
+    print(f"phrases {len(ph)} (build {sum(1 for x in ph if x['build'])}, fill {sum(1 for x in ph if isinstance(x['ex']['hl'], list))}) · "
+          f"oral {len(ora)} (build {sum(1 for x in ora if x['build'])}, en {sum(1 for x in ora if x['ex']['en'])}) · "
+          f"reading {len(rd)} (forms {sum(1 for x in rd if x['forms'])}, brug {sum(1 for x in rd if x['chunk'])}, senses {sum(1 for x in rd if x['senses'])}, "
+          f"fill {sum(1 for x in rd if isinstance(x['ex']['hl'], list))})")
     js = "window.ORD = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
     out_dir = os.path.join(ROOT, "ord")
@@ -355,7 +630,8 @@ def main():
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
-    print(f"ord/{name}: {len(data['words'])} words, pool {len(data['pool'])}, senses for {sum(1 for w in data['words'] if w['senses'])} words")
+    print(f"ord/{name}: {len(data['words'])} words, {len(ph)} phrases, {len(ora)} oral, {len(rd)} reading, {len(data['topics'])} topics, "
+          f"{len(js.encode('utf-8')) / 1024:.0f} KB")
 
 
 if __name__ == "__main__":
