@@ -2170,8 +2170,8 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await typeIn(typedAnswer("fill", "o:hjaelpe_andre"));
   check("M-4 an oral Udfyld card grades its span right", c.kind === "fill" && await answerSheet() === "right", [c, await sheetRead()]);
   // Byg sætningen with no English: the prompt names the word and shows its English small, and there is no lone AI tag
-  c = await solo("o:hjaelpe_andre", { step: 4 }, { src: null });
-  const ow = wd("o:hjaelpe_andre");
+  const ow = ORD.oral.find(w => w.build.length && !w.build[0].en);       // an oral item whose Byg sætningen sentence has no English
+  c = await solo(ow.id, { step: 4 }, { src: null });
   check("M-4 an oral build card with no sentence English says «Byg en sætning med «…»» and shows the word's English small; no AI tag", c.kind === "build" && ow.build[0].en === "" && (await txt("p.ord-q")) === `Byg en sætning med «${ow.da}»` && (await txt("p.ord-prompt")) === ow.en && await count("#ordCard .ai") === 0, [c, await txt("p.ord-q"), await txt("p.ord-prompt")]);
   const bph = ow.build[0];
   for (const t of bph.tiles) await tapBank(t);
@@ -2251,11 +2251,13 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const rd = ORD.reading.find(w => !aud[w.da]);
   await meetA(rd.id);
   check("M-6 a reading item whose text has no file is spoken by speechSynthesis", (await spokenAll()).some(s => s.text === rd.da) && await ev(`window.__audios.length`) === 0, await spokenAll());
-  // Hør og skriv: the bare text has no file, the da text has one
+  // Hør og skriv: the bare text has no file, the da text has one (the data's bare equals da for some items, so the bare text is made different here)
   const ow = wd("o:hjaelpe_andre");
-  await loadM(seedP({ [ow.id]: mk({ box: 2, due: T, step: 6 }) }), { audio: true }); await goTap();
+  const full = await ev(`window.ORD`);
+  const mod = { ...full, oral: full.oral.map(w => (w.id === ow.id ? { ...w, bare: "zzz hjælpe" } : w)) };
+  await load(seedP({ [ow.id]: mk({ box: 2, due: T, step: 6 }) }), { src: null, audio: true, ordData: mod }); await goTap();
   await waitFor(`window.__audios.length === 1`, 3000);
-  check("M-6 Hør og skriv on an item whose bare text has no file but whose da text has one plays the da file", (await card()).kind === "dict" && !aud[ow.bare] && await au0(`a.src.endsWith(${J(aud[ow.da])})`) === true, [await card(), await au0(`a.src`)]);
+  check("M-6 Hør og skriv on an item whose bare text has no file but whose da text has one plays the da file", (await card()).kind === "dict" && !aud["zzz hjælpe"] && await au0(`a.src.endsWith(${J(aud[ow.da])})`) === true, [await card(), await au0(`a.src`)]);
   check("M-6 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
