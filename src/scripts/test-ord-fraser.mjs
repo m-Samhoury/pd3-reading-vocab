@@ -2208,7 +2208,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   let c = await meet("p:hvordan_gaar_det");
   const ph = wd("p:hvordan_gaar_det");
   check("M-5 phrase Mød ordet: 🔊 🐢, the phrase, its construction line, the English (.ord-mean) with an AI tag, no sentence box, no Andre betydninger", c.kind === "meet" && c.word === ph.id && await vis("#ordSay") && await vis("#ordSlow") && await txt(".ord-word") === ph.da
-    && (await txt(".ord-forms")) === ph.forms && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more"), [c, await txt("p.ord-mean")]);
+    && !(await txt(".ord-forms") || "").includes(ph.da) && !(await txt(".ord-forms") || "").includes(":") && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more"), [c, await txt("p.ord-mean")]);
   check("M-5 the phrase is spoken once by the auto-speak (the sentence is not chained after it)", await (async () => { await ev(`window.__endSpeech(); 1`); await sleep(150); return (await spokenAll()).filter(s => s.text === ph.da).length === 1 && (await spokenAll()).length === 1; })(), await spokenAll());
   c = await meet("o:hjaelpe_andre");
   const ow = wd("o:hjaelpe_andre");
@@ -2218,7 +2218,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const rn = ORD.reading.find(w => !w.chunk && !w.forms);
   if (rn) { await meet(rn.id); check("M-5 a reading item without forms or construction shows neither line", !await exists(".ord-forms") && !await exists(".ord-chunk"), null); }
   await meet("gentage");
-  check("M-5 f gentage: Andre betydninger is a closed details with the real senses in Danish with small English", await ev(`(() => { const d = document.querySelector("details.ord-more"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Andre betydninger" && d.querySelectorAll("li").length >= 2 && [...d.querySelectorAll("li")].every(li => li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`), await txt("details.ord-more"));
+  check("M-5 f gentage: Andre betydninger is a closed details with the real senses in Danish with small English", await ev(`(() => { const d = document.querySelector("details.ord-more"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Andre betydninger" && d.querySelectorAll("li").length >= 1 && [...d.querySelectorAll("li")].every(li => !/^to repeat/i.test(li.querySelector('span.en').textContent.trim()) && li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`), await txt("details.ord-more"));
   await tap("details.ord-more summary", 150);
   check("M-5 and it opens on a tap", await ev(`document.querySelector("details.ord-more").open`) === true && await vis("details.ord-more li"), null);
   await meet("laenge");
@@ -2268,9 +2268,9 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const day15 = (await walkDay({}, T)).flat();
   const rest15 = Object.fromEntries(day15.map(id => [id, mk({ box: 2, due: addDays(T, 30), seen: T, last: T, step: 2 })]));
   await loadM(seedP(rest15));
-  check("M-7 rest state: the rest box, #ordMore «Øv mere», «5 nye ord mere», the honest line, and #ordRepeat «Gentag ord» below it; Øv nu is gone", await vis("#ordRest") && !await vis("#ordGo") && await txt("#ordMore") === "Øv mere" && await vis("#ordMore") && await txt("#ordMoreLine") === "5 nye ord mere"
-    && await txt("p.ord-morenote#ordMoreHonest") === "Flere nye ord i dag giver flere gentagelser i morgen." && await vis("#ordRepeat") && await ev(`!!(document.querySelector("#ordMore").compareDocumentPosition(document.querySelector("#ordRepeat")) & Node.DOCUMENT_POSITION_FOLLOWING)`)
-    && await ev(`!!(document.querySelector("#ordRest").compareDocumentPosition(document.querySelector("#ordMore")) & Node.DOCUMENT_POSITION_FOLLOWING)`), [await txt("#ordMore"), await txt("#ordMoreLine")]);
+  check("M-7 rest state: the rest box, #ordRepeat «Gentag ord» first, then #ordMore «5 nye ord» (both solid big) with the honest line under it; Øv nu is gone", await vis("#ordRest") && !await vis("#ordGo") && await txt("#ordMore") === "5 nye ord" && await vis("#ordMore") && !await exists("#ordMoreLine") && /solid/.test(await attr("#ordMore", "class")) && /solid/.test(await attr("#ordRepeat", "class")) && /big/.test(await attr("#ordRepeat", "class")) && /big/.test(await attr("#ordMore", "class")) && await attr("#ordMore", "aria-describedby") === "ordMoreHonest" && await attr("#ordRepeat", "aria-describedby") === "ordRepeatLine"
+    && await txt("p.ord-morenote#ordMoreHonest") === "Flere nye ord i dag giver flere gentagelser i morgen." && await vis("#ordRepeat") && await ev(`!!(document.querySelector("#ordRepeat").compareDocumentPosition(document.querySelector("#ordMore")) & Node.DOCUMENT_POSITION_FOLLOWING)`)
+    && await ev(`!!(document.querySelector("#ordMore").compareDocumentPosition(document.querySelector("#ordMoreHonest")) & Node.DOCUMENT_POSITION_FOLLOWING)`) && await ev(`!!(document.querySelector("#ordRest").compareDocumentPosition(document.querySelector("#ordRepeat")) & Node.DOCUMENT_POSITION_FOLLOWING)`), [await txt("#ordMore"), await attr("#ordRepeat", "class")]);
   check("M-7 the .ord-soundnote stays hidden in the rest state (checks P-2 / P-6 depend on it)", !await vis(".ord-soundnote") && await ev(`document.querySelectorAll(".ord-soundnote").length`) === 1, null);
   check("M-7 __ordPlanMore gives kind new with 5 ids, none of them already started", await (async () => { const pm = await ev(`window.__ordPlanMore(${J({ v: 1, items: rest15 })}, ${J(T)})`); return pm.kind === "new" && pm.fresh.length === 5 && pm.reviews.length === 0 && pm.fresh.every(i => !rest15[i]); })(), null);
   // Gentag in the same state: a right answer changes nothing
@@ -2294,15 +2294,15 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const lg = await playSession({});
   const st = await stored(), seenToday = Object.values(st.items).filter(x => x.seen === T).length;
   check("M-7 the round runs to the end: 20 words seen today (past the 15 cap), normal grading in the boxes", !lg.bad && await vis("#ordEnd") && seenToday === 20 && pm.fresh.every(i => st.items[i] && st.items[i].box >= 1), [seenToday, lg.bad]);
-  check("M-7 the end screen shows #ordMoreEnd «Øv mere» above #ordRepeatEnd (new items remain), and no Øv nu round", await vis("#ordMoreEnd") && await txt("#ordMoreEnd") === "Øv mere" && await vis("#ordRepeatEnd") && !await exists("#ordAgain")
-    && await ev(`!!(document.querySelector("#ordMoreEnd").compareDocumentPosition(document.querySelector("#ordRepeatEnd")) & Node.DOCUMENT_POSITION_FOLLOWING)`) && /5 nye ord mere/.test(await txt("#ordEnd")), await txt("#ordEnd .ord-end-acts"));
+  check("M-7 the end screen shows #ordRepeatEnd first and #ordMoreEnd «5 nye ord» under it, both solid (new items remain), and no Øv nu round", await vis("#ordMoreEnd") && await txt("#ordMoreEnd") === "5 nye ord" && /solid/.test(await attr("#ordMoreEnd", "class")) && /solid/.test(await attr("#ordRepeatEnd", "class")) && await vis("#ordRepeatEnd") && !await exists("#ordAgain")
+    && await ev(`!!(document.querySelector("#ordRepeatEnd").compareDocumentPosition(document.querySelector("#ordMoreEnd")) & Node.DOCUMENT_POSITION_FOLLOWING)`) && /Flere nye ord i dag/.test(await txt("#ordEnd")), await txt("#ordEnd .ord-end-acts"));
   await tap("#ordMoreEnd", 250);
   check("M-7 #ordMoreEnd starts another Øv mere round (offered again while new items remain)", (await card())?.kind === "meet" && !await vis("#ordEnd"), await card());
   await toStart();
   // no new items left in the active source: Øv mere is hidden, Gentag stays
   const all17 = itemsOf(ORD.words.map(w => w.id), T, { seen: T, last: T });
   await load(seedP(all17));
-  check("M-7 with every Fraser word started (only Fraser active): no #ordMore, #ordRepeat stays, __ordPlanMore is kind none", !await vis("#ordMore") && !await vis("#ordMoreLine") && !await vis("#ordMoreHonest") && await vis("#ordRepeat") && (await ev(`window.__ordPlanMore(${J({ v: 1, items: all17 })}, ${J(T)})`)).kind === "none", [await vis("#ordMore"), await vis("#ordRepeat")]);
+  check("M-7 with every Fraser word started (only Fraser active): no #ordMore, #ordRepeat stays, __ordPlanMore is kind none", !await vis("#ordMore") && !await vis("#ordMoreHonest") && await vis("#ordRepeat") && (await ev(`window.__ordPlanMore(${J({ v: 1, items: all17 })}, ${J(T)})`)).kind === "none", [await vis("#ordMore"), await vis("#ordRepeat")]);
   const part = itemsOf(ORD.words.slice(0, 12).map(w => w.id), T);
   await load(seedP(part)); await goTap();
   const lg2 = await playSession({});
@@ -2314,7 +2314,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await loadM(seedP(rest15));
   await ev(`window.__m = 1; 1`);
   await tap(".langbtn", 250);
-  check("M-7 the language switch changes Øv mere in place (no reload)", await txt("#ordMore") === "Practise more" && await txt("#ordMoreLine") === "5 more new words" && await txt("#ordMoreHonest") === "More new words today mean more reviews tomorrow." && await ev(`window.__m`) === 1, [await txt("#ordMore"), await txt("#ordMoreLine")]);
+  check("M-7 the language switch changes Øv mere in place (no reload)", await txt("#ordMore") === "5 new words" && await txt("#ordMoreHonest") === "More new words today mean more reviews tomorrow." && await ev(`window.__m`) === 1, [await txt("#ordMore"), await txt("#ordMoreLine")]);
   // T-9 practice mode: a slow right answer and an almost answer leave the item untouched
   const seedF = { ferie: mk({ box: 2, due: addDays(T, 5), run: 2, step: 7, seen: addDays(T, -3), last: addDays(T, -3) }) };
   const keep = ["box", "due", "step", "run", "last", "seen", "w", "fejl", "n"];
@@ -2333,7 +2333,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("T-8 a Gentag round left before any answer does not save the rotation", await lsGet("pd3-ord:repeat:v1") === null, await lsGet("pd3-ord:repeat:v1"));
   // T-9 375 px: Øv mere and Gentag fit
   await loadM(seedP(rest15), { width: 375 });
-  { const a = await rect("#ordMore"), b = await rect("#ordRepeat"); check("T-9 at 375 px #ordMore and #ordRepeat fit: inside the viewport, one or two lines, no overlap", a.l >= 0 && a.r <= 375 && b.l >= 0 && b.r <= 375 && a.h <= 100 && b.h <= 100 && a.b <= b.t && await noScroll(), [a, b]); }
+  { const a = await rect("#ordMore"), b = await rect("#ordRepeat"); check("T-9 at 375 px #ordMore and #ordRepeat fit: inside the viewport, one or two lines, no overlap", a.l >= 0 && a.r <= 375 && b.l >= 0 && b.r <= 375 && a.h <= 100 && b.h <= 100 && b.b <= a.t && await noScroll(), [a, b]); }
   check("M-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -2390,6 +2390,62 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     }
   }
   check("M-9 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── N Gentag goes through every learnt item (T-1 / P-1), button weight (P-2), notes (P-5 / P-6 / P-7, T-4) ─────────────
+{
+  const e0 = consoleErrors.length;
+  await loadM({});
+  const pool = [...ORD.words, ...ORD.phrases, ...ORD.oral].map(w => w.id);
+  const rr = (items, state, ids) => ev(`window.__ordPlanRepeat(${J({ v: 1, items })}, ${J(T)}, ${J(state)}, ${J(ids)})`);
+  for (const N of [9, 17, 20, 44, 60]) {
+    const ids = pool.slice(0, N), items = Object.fromEntries(ids.map((id, i) => [id, mk({ box: i % 5, due: addDays(T, 3), seen: addDays(T, -3), last: addDays(T, -3), w: i % 3 })]));
+    const need = Math.ceil(N / 8), rounds = [], met = new Set();
+    let state = null;
+    for (let r = 0; r < need; r++) { const pl = await rr(items, state, ids); rounds.push(pl.reviews); pl.reviews.forEach(i => met.add(i)); state = { last: pl.reviews, cycle: [...new Set([...pl.cycle, ...pl.reviews])] }; }
+    const boxes = rounds.map(rd => rd.map(i => items[i].box)), full = Math.floor(N / 8);
+    const strongest = ids.filter(i => items[i].box === 4);
+    check(`N-1 N = ${N}: every learnt item is met within ceil(N/8) = ${need} rounds, the strongest too`, met.size === N && strongest.every(i => met.has(i)), [met.size, N, rounds.map(r => r.length)]);
+    const others = ids.filter(i => !rounds[0].includes(i)).map(i => items[i].box);
+    check(`N-1 N = ${N}: round 1 holds the weakest items, and inside every full round the box never goes down (weakest first)`, boxes.slice(0, full).every(b => b.every((x, i) => i === 0 || x >= b[i - 1])) && (!others.length || Math.max(...boxes[0]) <= Math.min(...others)), boxes[0]);
+    const nx = await rr(items, state, ids);
+    check(`N-1 N = ${N}: after the cycle a new one starts with the weakest items again`, deq(nx.reviews, rounds[0]) && nx.cycle.length === 0, nx.reviews);
+  }
+  { const ids = pool.slice(0, 17), items = Object.fromEntries(ids.map((id, i) => [id, mk({ box: i % 5, due: addDays(T, 3), seen: addDays(T, -3), last: addDays(T, -3) })]));
+    const a = await rr(items, ids.slice(0, 3), ids), b = await rr(items, { last: ids.slice(0, 3) }, ids), c = await rr(items, { last: "x", cycle: 5 }, ids), d = await rr(items, null, ids);
+    check("N-1 old saved shapes load: a plain array and {last} (no cycle) count as met; odd values are ignored", !a.reviews.some(i => ids.slice(0, 3).includes(i)) && deq(a.reviews, b.reviews) && c.reviews.length === 8 && d.reviews.length === 8, [a.reviews, c.reviews]); }
+  // the real page: two Gentag rounds, all answered, share no item while others remain; T-4: answering 3 saves exactly those 3
+  const ids17 = ORD.words.map(w => w.id);
+  const seed17 = seedP(Object.fromEntries(ids17.map((id, i) => [id, mk({ box: 2, due: addDays(T, 5), run: 1, step: 2, seen: addDays(T, -3), last: addDays(T, -3), w: i % 2 })])));
+  await load(seed17);
+  await tap("#ordRepeat", 250);
+  const answered = [];
+  for (let i = 0; i < 3; i++) {
+    const w = (await card()).word, n = (await choices()).find(x => x.t === enOf(w)).n;
+    await markCard(); await tap(`#ordCard button.ord-choice[data-n="${n}"]`, 150); await waitSheet(); answered.push(w); await tap("#ordCont", 200); await nextCard();
+  }
+  await toStart();
+  const rk = JSON.parse((await lsGet("pd3-ord:repeat:v1")) || "null");
+  check("N-2 (T-4) answering 3 of 8 Gentag words and leaving saves exactly those 3, in `last` and in `cycle`", !!rk && rk.v === 1 && deq(rk.last, answered) && deq([...rk.cycle].sort(), [...answered].sort()), rk);
+  await tap("#ordRepeat", 250);
+  const first2 = (await card()).word;
+  check("N-2 the next Gentag round starts with an item that was not met yet", !answered.includes(first2), [first2, answered]);
+  await load(seed17); await tap("#ordRepeat", 250);
+  const l1 = await playSession({});
+  const r1 = new Set(l1.cards.map(c => c.word));
+  await tap("#ordRepeatEnd", 250);
+  const l2 = await playSession({});
+  const r2 = new Set(l2.cards.map(c => c.word));
+  check("N-2 two Gentag rounds through the UI (17 learnt words, all answered): 8 + 8 different words, the second shares none with the first", !l1.bad && !l2.bad && r1.size === 8 && r2.size === 8 && ![...r2].some(w => r1.has(w)), [[...r1], [...r2]]);
+  // P-5: no phrase repeated in its own form line
+  const ph = ORD.phrases.find(p => /^Længere: /.test(p.forms || ""));
+  if (ph) { await loadM(seedP({ [ph.id]: mk({ box: 0, due: T, step: 0 }) })); await goTap(); check("N-3 (P-5) a phrase whose form line is «Længere: <phrase>» shows no form line", !await exists(".ord-forms"), await txt(".ord-forms")); }
+  // P-6: the main sense is not listed again
+  await loadM(seedP({ gentage: mk({ box: 0, due: T, step: 0 }) })); await goTap();
+  const lis = await ev(`[...document.querySelectorAll("details.ord-more li")].map(li => li.textContent)`);
+  check("N-3 (P-6) Andre betydninger does not list the main sense", lis.length >= 1 && !lis.some(x => /To repeat\.?$/i.test(x)), lis);
+  check("N-3 (P-7) #ordGo describes itself by its line", await attr("#ordGo", "aria-describedby") === "ordGoLine", null);
+  check("N-3 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────

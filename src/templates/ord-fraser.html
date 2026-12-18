@@ -61,7 +61,7 @@ body.ord-focus .foot { display: none; }
 .ord-soundrow .ord-soundnote { flex: 1 1 200px; min-width: 0; text-align: left; }
 .ord-listbox, .ord-more { border: 2px solid var(--rule-strong); border-radius: 16px; background: var(--sheet); }
 .ord-morenote { margin: 0; text-align: center; color: var(--soft); font-size: .9rem; }
-#ordMore { min-height: 64px; font-size: 1.35rem; }
+#ordMore, #ordRepeat.big { min-height: 64px; font-size: 1.35rem; }
 .ord-more summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
 .ord-more ul { margin: 0; padding: 0 16px 12px; list-style: none; display: grid; gap: 10px; }
 .ord-more li { display: grid; gap: 2px; font: 600 1.05rem/1.35 var(--body); }
@@ -297,15 +297,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <h1 class="ord-title"><span class="da" lang="da">Ord &amp; Fraser</span><span class="en" lang="en">Words &amp; Phrases</span></h1>
     <p class="ord-sub" id="ordSub"></p>
     <div class="ord-fan" id="ordFan" aria-hidden="true"></div>
-    <button type="button" id="ordGo" class="ord-btn solid big" data-i18n="of.go">Øv nu</button>
+    <button type="button" id="ordGo" class="ord-btn solid big" aria-describedby="ordGoLine" data-i18n="of.go">Øv nu</button>
     <p class="ord-golines" id="ordGoLine"></p>
     <p class="ord-round" id="ordRound" hidden></p>
     <div class="ord-rest" id="ordRest" hidden></div>
-    <button type="button" id="ordMore" class="ord-btn solid big" hidden></button>
-    <p class="ord-round" id="ordMoreLine" hidden></p>
-    <p class="ord-morenote" id="ordMoreHonest" hidden></p>
-    <button type="button" id="ordRepeat" class="ord-btn" hidden></button>
+    <button type="button" id="ordRepeat" class="ord-btn" aria-describedby="ordRepeatLine" hidden></button>
     <p class="ord-golines" id="ordRepeatLine" hidden></p>
+    <button type="button" id="ordMore" class="ord-btn solid big" aria-describedby="ordMoreHonest" hidden></button>
+    <p class="ord-morenote" id="ordMoreHonest" hidden></p>
     <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
     <details id="ordList" class="ord-listbox"><summary></summary><p class="ord-listnote" id="ordListNote"></p><ol class="ord-list"></ol></details>
     <div class="ord-io">
@@ -349,8 +348,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.sub.read": [" · {0} læse-ord", " · {0} reading words"],
     "of.dict.qp": ["Skriv det, du hører.", "Type what you hear."],
     "of.build.qw": ["Byg en sætning med «{0}»", "Build a sentence with “{0}”"],
-    "of.more": ["Øv mere", "Practise more"],
-    "of.more.new": ["{0} nye ord mere", "{0} more new words"],
+    "of.more": ["{0} nye ord", "{0} new words"],
     "of.more.honest": ["Flere nye ord i dag giver flere gentagelser i morgen.", "More new words today mean more reviews tomorrow."],
     "of.more.senses": ["Andre betydninger", "Other meanings"],
     "of.go": ["Øv nu", "Practise now"],
@@ -609,19 +607,31 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // ── Gentag: a repeat round of the weakest learnt words (pure). Practice mode: see gradeItem ──
   const REPEAT_N = 8, RKEY = "pd3-ord:repeat:v1";
   const learnt = (P, ids) => ids.filter(id => P.items[id] && P.items[id].seen !== null);
-  // order: box asc, wrong count desc, due asc (never due first), source order; `recent` (ids of the previous repeat round) go last
-  function planRepeat(progress, T, ids, recent) {
+  // order: box asc, wrong count desc, due asc (never due first), source order.
+  // The cycle (state.cycle = ids met since the cycle began) makes Gentag go through every learnt item before it repeats any:
+  // the items not in the cycle come first, weakest first; once every learnt item is in the cycle a new cycle starts.
+  // state: { last, cycle } (an old saved value has only `last`, and a plain array means the same: those ids were met)
+  const repState = st => {
+    const a = x => (Array.isArray(x) ? x.filter(v => typeof v === "string") : []);
+    if (Array.isArray(st)) return { last: a(st), cycle: a(st) };
+    if (!st || typeof st !== "object") return { last: [], cycle: [] };
+    const last = a(st.last);
+    return { last, cycle: Array.isArray(st.cycle) ? a(st.cycle) : last };
+  };
+  function planRepeat(progress, T, ids, state) {
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
     ids = ids || activeOf(P, T).map(w => w.id);
-    const pos = new Map(ids.map((id, i) => [id, i])), rec = new Set(Array.isArray(recent) ? recent : []);
+    const pos = new Map(ids.map((id, i) => [id, i])), st = repState(state);
     const cmp = (a, b) => { const x = P.items[a], y = P.items[b]; return (x.box - y.box) || (y.w - x.w) || ((x.due || "") < (y.due || "") ? -1 : (x.due || "") > (y.due || "") ? 1 : 0) || (pos.get(a) - pos.get(b)); };
     const all = learnt(P, ids).sort(cmp);
-    const reviews = all.filter(id => !rec.has(id)).concat(all.filter(id => rec.has(id))).slice(0, REPEAT_N);
-    return { reviews, fresh: [], repeat: true, total: all.length };
+    let inCycle = new Set(st.cycle.filter(id => all.includes(id)));
+    if (all.every(id => inCycle.has(id))) inCycle = new Set();            // everything met: a new cycle begins
+    const reviews = all.filter(id => !inCycle.has(id)).concat(all.filter(id => inCycle.has(id))).slice(0, REPEAT_N);
+    return { reviews, fresh: [], repeat: true, total: all.length, cycle: [...inCycle] };
   }
   window.__ordPlanRepeat = (progress, day, recent, ids) => planRepeat(progress, day, ids, recent);
-  const lastRepeat = () => { try { const r = JSON.parse(localStorage.getItem(RKEY)); return r && r.v === 1 && Array.isArray(r.last) ? r.last.filter(x => typeof x === "string") : []; } catch (e) { return []; } };
-  const saveRepeat = ids => { try { localStorage.setItem(RKEY, JSON.stringify({ v: 1, last: ids })); } catch (e) { /* ignore */ } };
+  const lastRepeat = () => { try { const r = JSON.parse(localStorage.getItem(RKEY)); return r && r.v === 1 ? repState(r) : repState(null); } catch (e) { return repState(null); } };
+  const saveRepeat = (last, cycle) => { try { localStorage.setItem(RKEY, JSON.stringify({ v: 1, last, cycle })); } catch (e) { /* ignore */ } };
 
   window.__ordFx = [];
 
@@ -873,12 +883,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     rd.textContent = pl.fresh.length ? t("of.round", pl.round, pl.rounds) : "";
     // Øv mere: only in the rest state, only while a source still has new items; never automatic
     const pm = empty ? planMore(P, T) : null, showMore = !!pm && pm.kind === "new";
-    const mb = $("#ordMore"), ml = $("#ordMoreLine"), mh = $("#ordMoreHonest");
-    mb.hidden = ml.hidden = mh.hidden = !showMore;
-    mb.textContent = t("of.more"); ml.textContent = showMore ? t("of.more.new", pm.fresh.length) : ""; mh.textContent = t("of.more.honest");
+    const mb = $("#ordMore"), mh = $("#ordMoreHonest");
+    mb.hidden = mh.hidden = !showMore;
+    mb.textContent = t("of.more", showMore ? pm.fresh.length : ROUND); mh.textContent = t("of.more.honest");
     const nLearnt = learnt(P, act.map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
     rb.hidden = rl.hidden = !nLearnt;
-    rb.className = "ord-btn" + (empty && !showMore ? " solid big" : "");     // the main action in the rest state when Øv mere is not offered, a smaller button otherwise
+    rb.className = "ord-btn" + (empty ? " solid big" : "");     // in the rest state Gentag and the new-words button weigh the same, Gentag first; otherwise a smaller button under Øv nu
     rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? t("of.repeat.line", nLearnt) : "";
     const rest = $("#ordRest"); rest.hidden = !empty;
     rest.replaceChildren(...(empty ? [el("p", null, t("of.rest")), pl.nextDue ? el("p", null, t("of.restnext", fmtDay(pl.nextDue))) : null].filter(Boolean) : []));
@@ -981,6 +991,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();
     S = newSession(pl, P); shown = 0;
+    S.rcycle = repeat ? pl.cycle.slice() : null;
     S.practice = repeat;      // practice mode: a right answer leaves the schedule alone (gradeItem)
     setProg(0); setStreak(0, false);
     startEl.hidden = true; endEl.hidden = true;
@@ -1033,8 +1044,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const novoice = () => el("p", { class: "ord-novoice", hidden: true }, t("of.novoice"));
 
   // ── Mød ordet ────────────────────────────────────────────────────────────────────────
+  // a phrase's form line is its first tip: keep the label before the colon (the construction), never the phrase repeated
+  const formsLine = w => { if (w.src !== "p") return w.forms; const m = String(w.forms || "").split(": ")[0]; return /[ ,]/.test(m) ? m : ""; };
   function meetCard(c) {
-    const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), real = w.senses.filter(x => x.real);
+    const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), nReal = w.senses.filter(x => x.real).length, real = w.senses.filter(x => x.real && norm(x.en) !== norm(w.en)), fl = formsLine(w);
     const say = speakBtn("ordSay", "🔊", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
     const slow = speakBtn("ordSlow", "🐢", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
     const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(w.ex.da); Sound.play("tap"); }, w.ex.da);
@@ -1047,14 +1060,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         el("h3", { class: "ord-word", lang: "da" }, w.da),
         el("div", { class: "ord-wordrow" }, say, slow),
         novoice(),
-        w.forms ? el("p", { class: "ord-forms", lang: "da" }, w.forms) : null,
+        fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
         !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
         el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) ? ai() : null),
         sentOn ? el("div", { class: "ord-sent" },
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),
           el("div", { class: "ord-sentrow" }, sent, sentSlow)) : null,
-        real.length >= 2 ? el("details", { class: "ord-more" }, el("summary", null, t("of.more.senses")),
+        nReal >= 2 && real.length ? el("details", { class: "ord-more" }, el("summary", null, t("of.more.senses")),
           el("ul", null, ...real.map(x => el("li", null, el("span", { lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en))))) : null),
       el("div", { class: "ord-bar" }, next),
     ];
@@ -1124,7 +1137,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function gradeItem(id, kind) {
     const T = today(), first = !S.graded.has(id);
     S.graded.add(id);
-    if (first && S.practice) { S.rep = (S.rep || []).concat(id); saveRepeat(S.rep); }   // Gentag: the rotation counts only words that were answered
+    if (first && S.practice) { S.rep = (S.rep || []).concat(id); if (!S.rcycle.includes(id)) S.rcycle.push(id); saveRepeat(S.rep, S.rcycle); }   // Gentag: the rotation counts only words that were answered
     if (!first && kind !== "wrong") return load().p.items[id] || null;
     return mutate(P => {
       let it = P.items[id];
@@ -1592,10 +1605,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
         more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, t("of.rest")),
-        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid" }, t("of.more")) : null,
-        moreEnd ? el("p", { class: "ord-round", id: "ordMoreEndLine" }, t("of.more.new", pm.fresh.length)) : null,
+        learnt(P1, activeOf(P1, T1).map(w => w.id)).length ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
+        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, t("of.more", pm.fresh.length)) : null,
         moreEnd ? el("p", { class: "ord-morenote", id: "ordMoreEndHonest" }, t("of.more.honest")) : null,
-        learnt(P1, activeOf(P1, T1).map(w => w.id)).length ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more || moreEnd ? "" : " solid") }, t("of.repeat")) : null,
         el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
     const again = $("#ordAgain"); if (again) again.addEventListener("click", () => startSession());
     const mre = $("#ordMoreEnd"); if (mre) mre.addEventListener("click", () => startSession(true));
