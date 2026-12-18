@@ -290,7 +290,7 @@ The sound effects (tap, right, wrong, streak, done) are made with WebAudio, no a
 plays. The mute button turns the effects off, not the speech; its state is kept in `localStorage` key `pd3-ord:mute:v1`
 (`"1"` = muted, any other value = not muted).
 
-**Voice files** (made, not yet used by the page): `audio/ord/` holds a natural Danish recording (mp3 64 kbps) of every text the page has or will get, in the
+**Voice files** (played by the page since PD3-15a): `audio/ord/` holds a natural Danish recording (mp3 64 kbps) of every text the page has or will get, in the
 order of the plan's daily queue: the Unit 1 words and example sentences, the other phrases of `phrases.json`, the oral-topic words of `oral-vocab.json`
 with their model-answer sentences (topic by topic), and the reading words of `data/words.json` (word only). Made with the fish.audio API (free model
 `s3-pro-free`, voice *Klar Dansk Stemme*). Fraser Units 2–14 are not written yet: run the script again once they are in `phrases.json`.
@@ -308,14 +308,17 @@ PD3_EXAMS=... python3 src/scripts/build_tts.py             # voice new or change
 - Keys: `FISH_API_KEY` or `~/.config/fish-audio/key`, `CARTESIA_API_KEY` or `~/.config/cartesia/key` (never in the repo). The fish.audio API is billed
   apart from the web app's monthly credits; the `-free` models cost $0 under fair use, the paid ones need API credit.
 
-How the page should use them (a later ticket; `say(text)` in the Speech module):
-1. render.py (or build_ord.py) puts the manifest into the page as `ORD.audio = {text: file}`; no fetch at speak time.
-2. `say(text, o)`: when `ORD.audio[text]` exists, play it with one shared `<audio>` element created on the first tap (`a.src = file; a.play()` called
-   synchronously inside the tap handler, so iOS allows it; Mød ordet's auto-speak on card change counts because the card change comes from a tap).
-   *slow* (🐢) plays the same file with `playbackRate = 0.7` (`preservesPitch` is on by default); no slow files are made. Chain `o.then` on `ended`.
-   The owner wants a 🐢 for the example sentence too (now only the word has one): add it next to the sentence's 🔊.
-   When the file is missing, `play()` rejects or the element fires `error`, fall back to `speechSynthesis` da-DK as now.
-3. `stop`/`halt` pause the element too; the effects ducking keys off "file playing or speech active".
+How the page uses them (PD3-15a; `say(text, o)` in the Speech module of `src/templates/ord-fraser.html`):
+1. `build_ord.py` puts the files of the texts the page speaks into the data file as `ORD.audio = {text: file}` (only texts of ORD, never the whole manifest;
+   data stays v3, the key is optional) and prints `audio: N of M texts have a file` with the texts that have none. No fetch at speak time.
+2. `say(text, o)`: when `ORD.audio[text]` exists it plays on one shared `<audio>` created on the first tap (`src` and `play()` in the tap's own call stack, so iOS
+   allows it; Mød ordet's auto-speak counts because the card change comes from a tap). *Slow* (🐢) plays the same file with `playbackRate = 0.7`
+   (`preservesPitch`); no slow files are made. `o.then` chains on `ended`. The example sentence has its own 🐢 next to its 🔊 (Mød ordet and Hvilken betydning?).
+   When there is no file, `play()` rejects or the element fires `error`, the page falls back to `speechSynthesis` da-DK, once for that call.
+   Hør og skriv says the bare word: if only "at forstå" has a file, that file is played.
+3. `stop`/`halt`/`reset` pause the element too; the effects duck while a file plays. Mute still mutes only the effects.
+4. A text with a file needs no system voice: the "no Danish voice" note and Sig det / skriv det appear only for texts without a file.
+   Two sense examples of *gentage* (from `data/words.json`) have no file yet and still use the browser voice.
 
 **Build:** the page's data comes from `pd3-data/phrases.json` in the PD3 project (`PD3_EXAMS`, or `--phrases`):
 

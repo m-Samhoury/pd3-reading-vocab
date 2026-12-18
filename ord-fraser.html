@@ -107,6 +107,7 @@ body.ord-sheet-open #ordCard { padding-bottom: calc(var(--sheet-h, 0px) + var(--
 .ord-again { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .85rem/1 var(--head); }
 .ord-word { margin: 0; font: 800 clamp(2.6rem, 11vw, 4rem)/1.02 var(--head); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .ord-wordrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.ord-sentrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .ord-forms { margin: 0; color: var(--soft); font-size: .95rem; }
 .ord-chunk { display: grid; gap: 6px; justify-items: start; }
 .ord-use { display: block; padding: 4px 10px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
@@ -321,7 +322,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 </dialog>
 <footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="ord/data.7fd12de6e3.js"></script>
+<script src="ord/data.a29e27dc3f.js"></script>
 <script src="assets/common.ed0adbdf6e.js"></script>
 <script>
 (() => {
@@ -576,27 +577,67 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   };
   window.__ordJudge = (id, kind, typed) => (byId[id] ? judge(typed, answersFor(byId[id], kind)) : null);
 
-  // ── speech: the browser's Danish voice, only after a tap ─────────────────────────────
+  // ── speech: natural voice files (ORD.audio) first, else the browser's Danish voice; only after a tap ──────────
   const Speech = (() => {
-    let utt = null, active = false, gen = 0, timer = 0;
+    let utt = null, active = false, gen = 0, timer = 0, au = null, cur = null;
+    const AUDIO = ORD.audio && typeof ORD.audio === "object" && !Array.isArray(ORD.audio) ? ORD.audio : {};
+    const fileOf = (text, alt) => {
+      const f = Object.prototype.hasOwnProperty.call(AUDIO, text) ? AUDIO[text] : (alt && Object.prototype.hasOwnProperty.call(AUDIO, alt) ? AUDIO[alt] : null);
+      return typeof f === "string" && f ? f : null;
+    };
     const synth = () => { try { return window.speechSynthesis || null; } catch (e) { return null; } };
     const voices = () => { try { const s = synth(); return s ? (s.getVoices() || []) : []; } catch (e) { return []; } };
     const isDa = v => /^da([-_]|$)/i.test(v.lang || "");
     // "unknown" while the list is empty (iOS can fill it late), "ok" with a Danish voice, "none" when the list has voices but no Danish one
     const state = () => { const l = voices(); return l.length ? (l.some(isDa) ? "ok" : "none") : "unknown"; };
     const clear = () => { active = false; clearTimeout(timer); timer = 0; };
+    const pauseFile = () => { cur = null; try { if (au && !au.paused) au.pause(); } catch (e) { /* ignore */ } };
     function stop() {
-      gen++; utt = null; clear();
+      gen++; utt = null; clear(); pauseFile();
       try { const s = synth(); if (s) s.cancel(); } catch (e) { /* no speech support */ }
     }
     // card change: cancel only when something may be playing (Safari can drop a speak() that follows a needless cancel())
     function halt() {
       const s = synth(), busy = active || !!(s && (s.speaking || s.pending));
-      gen++; utt = null; clear();
+      gen++; utt = null; clear(); pauseFile();
       if (busy) { try { s.cancel(); } catch (e) { /* no speech support */ } }
     }
-    function reset() { gen++; utt = null; clear(); }   // new session: nothing is playing, so no cancel() (Safari can drop the speak() after it)
-    function say(text, o = {}) {
+    function reset() { gen++; utt = null; clear(); pauseFile(); }   // new session: nothing is playing, so no cancel() (Safari can drop the speak() after it)
+    // the voice file of a text: one shared <audio>, src and play() in the same call stack as the tap
+    function audioEl() {
+      if (au) return au;
+      au = new Audio();
+      au.preload = "auto"; au.playsInline = true; au.setAttribute("playsinline", "");
+      au.addEventListener("ended", () => {
+        const c = cur;
+        if (!c || c.my !== gen) return;
+        cur = null; clear();
+        if (c.o.then) c.o.then();
+      });
+      au.addEventListener("error", () => fail(cur));
+      return au;
+    }
+    function fail(c) {          // a file that will not play: the browser voice takes over, once, for this call
+      if (!c || cur !== c || c.my !== gen) return;
+      cur = null; clear();
+      speak(c.text, c.o);
+    }
+    function playFile(file, text, o) {
+      const s = synth();
+      try {
+        if (!o.chain && s && (active || s.speaking || s.pending)) s.cancel();
+        const a = audioEl(), c = { my: gen, text, o };
+        cur = c; clear(); active = true;
+        a.src = file;
+        const rate = o.slow ? 0.7 : 1;
+        a.defaultPlaybackRate = rate; a.playbackRate = rate;
+        a.preservesPitch = true; a.webkitPreservesPitch = true;
+        const p = a.play();
+        if (p && p.catch) p.catch(() => fail(c));
+        return true;
+      } catch (e) { cur = null; clear(); return false; }
+    }
+    function speak(text, o) {
       const s = synth();
       if (!s || state() === "none") return false;
       try {
@@ -613,7 +654,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         return true;
       } catch (e) { clear(); return false; }
     }
-    return { say, stop, halt, reset, state, isActive: () => active, prime: voices };
+    // o.alt: a second text whose file may stand in (the dictation says the bare word, the file may only exist for "at forstå")
+    function say(text, o = {}) {
+      const f = fileOf(text, o.alt);
+      if (f && playFile(f, text, o)) return true;
+      return speak(text, o);
+    }
+    return { say, stop, halt, reset, state, has: (text, alt) => !!fileOf(text, alt), isActive: () => active, prime: voices };
   })();
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
@@ -687,8 +734,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return (b > a && b <= ex.da.length) ? [ex.da.slice(0, a), el("mark", { class: "hl" }, ex.da.slice(a, b)), ex.da.slice(b)] : [ex.da];
   };
   const exEn = ex => el("span", { class: "ord-ex-en", lang: "en" }, ex.en, ai());
-  const speakBtn = (id, emoji, key, cls, fn) => {
+  // text (and alt): what the button speaks, so the voice UI can keep it when a voice file exists but no Danish system voice does
+  const speakBtn = (id, emoji, key, cls, fn, text, alt) => {
     const b = el("button", { type: "button", id, class: "ord-btn " + (cls || ""), "data-voice": "1" }, el("span", { class: "e", "aria-hidden": "true" }, emoji), key ? t(key) : null);
+    if (text) b.dataset.say = text;
+    if (alt) b.dataset.alt = alt;
     b.addEventListener("click", fn);
     return b;
   };
@@ -820,7 +870,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const c = S.cur = S.q.shift();
     c.answered = false;
     S.lift = null;
-    if (c.kind === "dict" && Speech.state() === "none") c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
+    if (c.kind === "dict" && Speech.state() === "none" && !Speech.has(byId[c.word].bare || byId[c.word].da, byId[c.word].da)) c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
     if (c.kind !== "match") S.shown.add(c.word);
     c.t0 = performance.now();
     endEl.hidden = true; card.hidden = false;
@@ -842,7 +892,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (c.kind === "meet") Speech.say(w.da, { then: () => Speech.say(w.ex.da, { chain: true }) });
     else if (c.kind === "hear") Speech.say(w.da);
     else if (c.kind === "sense") Speech.say(c.sense.ex.da);
-    else if (c.kind === "dict") Speech.say(w.bare || w.da);
+    else if (c.kind === "dict") Speech.say(w.bare || w.da, { alt: w.da });
   }
   function cardNodes(c) {
     return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
@@ -860,9 +910,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // ── Mød ordet ────────────────────────────────────────────────────────────────────────
   function meetCard(c) {
     const w = byId[c.word];
-    const say = speakBtn("ordSay", "🔊", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); });
-    const slow = speakBtn("ordSlow", "🐢", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); });
-    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(w.ex.da); Sound.play("tap"); });
+    const say = speakBtn("ordSay", "🔊", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
+    const slow = speakBtn("ordSlow", "🐢", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
+    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(w.ex.da); Sound.play("tap"); }, w.ex.da);
+    const sentSlow = speakBtn("ordSlowSent", "🐢", "of.slow", "", () => { Speech.say(w.ex.da, { slow: true }); Sound.play("tap"); }, w.ex.da);
     const next = el("button", { type: "button", id: "ordNext", class: "ord-btn solid big" }, t("of.next"));
     next.addEventListener("click", () => { Sound.play("tap"); finishCard(); advance(); });
     return [
@@ -876,7 +927,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         el("div", { class: "ord-sent" },
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),
-          sent)),
+          el("div", { class: "ord-sentrow" }, sent, sentSlow))),
       el("div", { class: "ord-bar" }, next),
     ];
   }
@@ -888,9 +939,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const seen = new Set([w.en]), ds = [];
     for (const p of shuffle(others.slice())) { if (!seen.has(p.en)) { seen.add(p.en); ds.push(p); } if (ds.length === 3) break; }
     c.choices = shuffle([{ id: w.id, en: w.en }, ...ds.map(p => ({ id: p.id, en: p.en }))]);
-    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.da); Sound.play("tap"); });
+    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
-    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); });
+    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
     slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
     const choices = el("div", { class: "ord-choices" }, ...c.choices.map((ch, i) => {
       const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
@@ -1010,7 +1061,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const w = byId[c.word], it = storedItem(w.id), real = w.senses.filter(x => x.real);
     c.sense = real[(it ? it.n : 0) % real.length];
     c.choices = shuffle(w.senses.slice());
-    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(c.sense.ex.da); Sound.play("tap"); });
+    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(c.sense.ex.da); Sound.play("tap"); }, c.sense.ex.da);
+    const sentSlow = speakBtn("ordSlowSent", "🐢", "of.slow", "", () => { Speech.say(c.sense.ex.da, { slow: true }); Sound.play("tap"); }, c.sense.ex.da);
     const choices = el("div", { class: "ord-choices sense" }, ...c.choices.map((ch, i) => {
       const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
         el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)),
@@ -1020,7 +1072,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }));
     return el("div", { class: "ord-body" },
       head(c),
-      el("div", { class: "ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), c.exEn = Object.assign(exEn(c.sense.ex), { hidden: true }), sent),
+      el("div", { class: "ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), c.exEn = Object.assign(exEn(c.sense.ex), { hidden: true }), el("div", { class: "ord-sentrow" }, sent, sentSlow)),
       novoice(),
       el("p", { class: "ord-q" }, t("of.sense.q", w.bare || w.da)),
       choices,
@@ -1166,9 +1218,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function dictCard(c) {
     const w = byId[c.word];
-    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.bare || w.da); Sound.play("tap"); });
+    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.bare || w.da, { alt: w.da }); Sound.play("tap"); }, w.bare || w.da, w.da);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
-    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.bare || w.da, { slow: true }); Sound.play("tap"); });
+    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.bare || w.da, { slow: true, alt: w.da }); Sound.play("tap"); }, w.bare || w.da, w.da);
     slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
     return el("div", { class: "ord-body" },
       head(c),
@@ -1387,13 +1439,18 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // ── voices: show or hide the speaker buttons and the note ────────────────────────────
   function applyVoiceUI() {
     const none = Speech.state() === "none";
-    card.querySelectorAll("[data-voice]").forEach(b => { b.hidden = none; });
-    card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !none; });
+    // no Danish system voice: only the buttons whose text has no voice file go (a file plays without a system voice)
+    let lost = false;
+    card.querySelectorAll("[data-voice]").forEach(b => {
+      const gone = none && !Speech.has(b.dataset.say || "", b.dataset.alt || "");
+      b.hidden = gone; if (gone) lost = true;
+    });
+    card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !lost; });
     const w = card.querySelector(".ord-hearrow .ord-word");
-    if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(none || S.cur.answered);
+    if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(lost || S.cur.answered);
     // the voice list arrived late and holds no Danish voice: an unanswered Hør og skriv becomes Sig det / skriv det
     const c = S && S.cur;
-    if (none && c && c.kind === "dict" && !c.answered) {
+    if (none && c && c.kind === "dict" && !c.answered && !Speech.has(byId[c.word].bare || byId[c.word].da, byId[c.word].da)) {
       const old = card.querySelector("#ordType"), v = old ? old.value : "";
       c.kind = "recall"; card.dataset.kind = "recall";
       card.replaceChildren(...[recallCard(c)].flat());

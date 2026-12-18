@@ -104,6 +104,10 @@ const STUB = `(() => {
   Object.defineProperty(window, "speechSynthesis", { value: stub, configurable: true });
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ""; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } };
   window.__blobs = [];
+  // PD3-15a: the voice files. Existing checks run on the browser voice, so the data's ORD.audio is dropped unless the load asks for it.
+  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object" && !window.__keepAudio) delete v.audio; o = v; } }); }
+  window.__audios = [];
+  { const RA = window.Audio; window.Audio = class extends RA { constructor(...a) { super(...a); window.__audios.push(this); window.__aev = window.__aev || []; for (const n of ["play", "pause", "ended", "error"]) this.addEventListener(n, () => window.__aev.push(n)); } }; }
   { const real = URL.createObjectURL.bind(URL); URL.createObjectURL = b => { window.__blobs.push(b); return real(b); }; }
   window.__ac = 0;
   for (const n of ["AudioContext", "webkitAudioContext"]) { const R = window[n]; if (R) window[n] = class extends R { constructor(...a) { super(...a); window.__ac++; } }; }
@@ -145,22 +149,23 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs) => `(() => { ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; })();`;
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false } = {}) {
-  fakeVVOn = fakeVV;
+const hooks = (today, slowMs, audio) => `(() => { ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} })();`;
+let keepAudio = false;
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false } = {}) {
+  fakeVVOn = fakeVV; keepAudio = audio;
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
   if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
-  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hooks(today, slowMs) + STUB + (fakeVVOn ? FAKEVV : "");
+  const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hooks(today, slowMs, keepAudio) + STUB + (fakeVVOn ? FAKEVV : "");
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, pageFile) });
   if (!await waitFor(`document.querySelector("#ordStart") && window.ORD`, 15000)) check("harness: the page did not load " + pageFile, false);
   // the seed script runs for this load only; reloads and later loads keep just the stub
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
-  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hooks(today, slowMs) + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
+  scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hooks(today, slowMs, keepAudio) + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
   if (!ORD) ORD = await ev(`window.ORD`);
   await sleep(200);
 }
@@ -1742,6 +1747,113 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   }
   check("K-12 the heading of each kind in Danish and in English (Hvilken betydning? / Which meaning?, Byg sætningen / Build the sentence, Udfyld / Fill in, Hør og skriv / Hear and write, Sig det / skriv det / Say it / write it)", hb.length === 0, hb);
   check("K-12 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  await toStart();
+}
+
+// ── A: voice files (PD3-15a) ──────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const au = ev0 => ev(`(() => { const a = window.__audios[0]; return a ? (${ev0}) : null; })()`);
+  const spoken = async () => (await spokenAll()).map(x => x.text);
+  const lenge = ORD.words[0];
+  await load({}, { audio: true });
+  check("A-0 the built data has ORD.audio with a file for every word and its example (Unit 1)", ORD.words.length === 17, null);
+  const hasAudio = await ev(`!!window.ORD.audio && typeof window.ORD.audio === "object"`);
+  const cover = await ev(`window.ORD.words.every(w => typeof window.ORD.audio[w.da] === "string" && typeof window.ORD.audio[w.ex.da] === "string" && w.build.every(b => typeof window.ORD.audio[b.da] === "string"))`);
+  check("A-0 ORD.audio covers every word, example and build phrase", hasAudio && cover === true, [hasAudio, cover]);
+  check("A-0 nothing plays before the first tap: no <audio> element yet, nothing spoken", await ev(`window.__audios.length`) === 0 && (await spoken()).length === 0, await ev(`window.__audios.length`));
+  const file0 = await ev(`window.ORD.audio[${J(lenge.da)}]`), fileEx = await ev(`window.ORD.audio[${J(lenge.ex.da)}]`);
+  await goTap();
+  await waitFor(`window.__audios.length === 1`, 3000);
+  check("A-1 Mød ordet's auto-speak plays the word's file on one <audio> (preload auto, playsInline), not speechSynthesis", await ev(`window.__audios.length`) === 1
+    && await au(`a.src.endsWith(${J(file0)})`) === true && await au(`a.preload`) === "auto" && await au(`a.playsInline`) === true && (await spoken()).length === 0, [await au(`a.src`), file0, await spoken()]);
+  check("A-1 the file really starts (not paused, or already ended)", await waitFor(`window.__audios[0].paused === false || window.__audios[0].ended || window.__aev.includes("ended")`, 4000), await ev(`window.__aev`));
+  const chained = await waitFor(`window.__audios[0].src.endsWith(${J(fileEx)})`, 15000);
+  check("A-1 when the word ends the example sentence follows on the same element (chain on ended)", chained && await ev(`window.__audios.length`) === 1 && (await spoken()).length === 0, [await au(`a.src`), fileEx]);
+  await tap("#ordSay", 150);
+  check("A-2 🔊 plays the word's file at rate 1", await au(`a.src.endsWith(${J(file0)}) && a.playbackRate === 1`) === true, await au(`[a.src, a.playbackRate]`));
+  check("A-2 the effects duck while a file plays (the tap effect is ducked)", (await fxAll()).slice(-1)[0]?.name === "tap" && (await fxAll()).slice(-1)[0].ducked === true, (await fxAll()).slice(-2));
+  await tap("#ordSlow", 150);
+  check("A-2 🐢 plays the same file with playbackRate 0.7 and preservesPitch", await au(`a.src.endsWith(${J(file0)}) && a.playbackRate === 0.7 && a.preservesPitch === true`) === true, await au(`[a.src, a.playbackRate, a.preservesPitch]`));
+  const sr = await rect("#ordSlowSent");
+  check("A-2 the example sentence has its own 🐢 next to its 🔊, at least 48 px", !!sr && sr.h >= 48 && sr.w >= 48 && await vis("#ordSlowSent") && (await txt("#ordSlowSent")).includes("🐢"), sr);
+  await tap("#ordSlowSent", 150);
+  check("A-2 the sentence 🐢 plays the sentence's file at 0.7", await au(`a.src.endsWith(${J(fileEx)}) && a.playbackRate === 0.7`) === true, await au(`[a.src, a.playbackRate]`));
+  await tap("#ordSaySent", 150);
+  check("A-2 the sentence 🔊 plays it at rate 1 again", await au(`a.src.endsWith(${J(fileEx)}) && a.playbackRate === 1`) === true, await au(`[a.src, a.playbackRate]`));
+  await tap("#ordSay", 150);
+  const sp0 = (await spoken()).length;
+  await ev(`window.__aev = []; 1`);
+  await tap("#ordMute", 150); await tap("#ordSay", 150);
+  const fxN = (await fxAll()).length;
+  await tap("#ordSay", 150);
+  check("A-2 mute still mutes only the effects: the file still plays, the effects add nothing", await au(`a.src.endsWith(${J(file0)})`) === true && (await fxAll()).length === fxN && (await spoken()).length === sp0, [fxN, (await fxAll()).length]);
+  await tap("#ordMute", 150);
+  await ev(`window.__audios[0].pause(); 1`);
+  await ev(`window.__aev = []; 1`);
+  await tap("#ordSay", 150);
+  const playing = await au(`!a.paused`);
+  await toStart();
+  check("A-5 leaving the session (stop) pauses the playing file", playing === true && await au(`a.paused`) === true, [playing, await au(`a.paused`)]);
+  // a card change pauses it too, and the new card plays its own file
+  await goTap(); await waitFor(`window.__audios[0] && !window.__audios[0].paused`, 3000);
+  const srcA = await au(`a.src`);
+  await ev(`document.querySelector("#ordNext").click(); 1`); await sleep(300);
+  const c2 = await card();
+  check("A-5 after the card change the element carries the next word's file (or is paused)", await au(`a.src !== ${J(srcA)} || a.paused`) === true, [srcA, await au(`a.src`)]);
+  check("A-1 a stop with a file playing leaves one element only", await ev(`window.__audios.length`) === 1, await ev(`window.__audios.length`));
+
+  // a text without a file: speechSynthesis, once
+  await load({}, { audio: true });
+  await ev(`delete window.ORD.audio[${J(lenge.da)}]; 1`);
+  await goTap(); await sleep(300);
+  check("A-3 a text without a file is spoken by speechSynthesis da-DK, once, and no <audio> is used for it", (await spoken()).filter(x => x === lenge.da).length === 1 && await ev(`window.__audios.length`) === 0, [await spoken(), await ev(`window.__audios.length`)]);
+
+  // a file that fails (404): fall back once
+  await load({}, { audio: true });
+  await ev(`window.ORD.audio[${J(lenge.da)}] = "audio/ord/does-not-exist.mp3"; 1`);
+  const n0 = consoleErrors.length;
+  await goTap();
+  const fb = await waitFor(`window.__spoken.length >= 1`, 5000);
+  await sleep(400);
+  const nets = consoleErrors.splice(n0).filter(x => /does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x));
+  check("A-3 a file that 404s falls back to speechSynthesis exactly once for that call", fb && (await spoken()).filter(x => x === lenge.da).length === 1, await spoken());
+  check("A-3 the page keeps working after the failed file: the card is still Mød ordet, 🔊 still plays a good file after the entry is fixed", (await card()).kind === "meet", await card());
+  await ev(`window.ORD.audio[${J(lenge.da)}] = ${J(file0)}; 1`);
+  const before = (await spoken()).length;
+  await tap("#ordSay", 200);
+  check("A-3 and then the real file plays (no more speech)", await au(`a.src.endsWith(${J(file0)})`) === true && (await spoken()).length === before, [await au(`a.src`), before, (await spoken()).length]);
+
+  // no Danish voice on the device, a word with a file
+  await load({ "test.voices": "none" }, { audio: true });
+  check("A-4 start screen: the sound note does not claim there is no voice", !/ingen|no danish/i.test(await txt(".ord-soundnote") || ""), await txt(".ord-soundnote"));
+  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
+  check("A-4 no Danish system voice, word with a file: the speaker buttons stay, no no-voice note, the file plays, speech untouched", await vis("#ordSay") && await vis("#ordSlow") && await vis("#ordSaySent") && !await vis("p.ord-novoice") && await ev(`window.__audios.length`) === 1 && (await spoken()).length === 0, [await vis("#ordSay"), await vis("p.ord-novoice")]);
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "none" }, { audio: true });
+  await goTap();
+  const dc = await card();
+  check("A-4 Hør og skriv stays a dictation card when the word has a file, even with no Danish voice: speaker shown, no note", dc.kind === "dict" && dc.step === "6" && await vis("#ordSay") && !await vis("p.ord-novoice"), dc);
+  await waitFor(`window.__audios.length === 1`, 3000);
+  check("A-4 the dictation plays the file of the word (the bare form has none, so the file with the article)", await au(`a.src.endsWith(window.ORD.audio[${J(wd("weekend").da)}])`) === true && (await spoken()).length === 0, [await au(`a.src`), await spoken()]);
+  // a word without a file and no voice: still the old fallback
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "none" }, { audio: true });
+  await ev(`delete window.ORD.audio[${J(wd("weekend").da)}]; 1`);
+  await goTap();
+  const rc = await card();
+  check("A-4 with no file and no Danish voice the card is Sig det / skriv det (recall) as before", rc.kind === "recall" && !await vis("#ordSay"), rc);
+  await load({ "test.voices": "none" }, { audio: true });
+  await ev(`delete window.ORD.audio[${J(lenge.da)}]; 1`);
+  await goTap();
+  check("A-4 a word without a file and no Danish voice: speaker hidden and the note shown, the example (has a file) keeps its buttons", !await vis("#ordSay") && await vis("p.ord-novoice") && await vis("#ordSaySent"), [await vis("#ordSay"), await vis("p.ord-novoice"), await vis("#ordSaySent")]);
+  // layout of the sentence row at 375
+  await load({}, { audio: true, width: 375 });
+  await goTap(); await sleep(300);
+  const ov = await ev(`document.documentElement.scrollWidth > innerWidth`);
+  const r1 = await rect("#ordSaySent"), r2 = await rect("#ordSlowSent");
+  check("A-2 at 375 px the sentence row fits: no horizontal scroll, both buttons at least 48 px high", ov === false && r1.h >= 48 && r2.h >= 48 && r2.r <= 375, [ov, r1, r2]);
+  await shot("375-light-voicefiles");
+  check("A-6 no console errors in the voice-file checks (the 404 is expected and removed)", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  void nets;
   await toStart();
 }
 

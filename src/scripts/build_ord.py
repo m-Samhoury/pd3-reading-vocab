@@ -13,6 +13,11 @@ Since v 3 each word also has:
           and trap_why (the first tip that has the trap in emphasis, so the sheet can say why it does not belong);
   senses  for Hvilken betydning?: [] or the 2+ verified senses of the same lemma in data/words.json (the site's own,
           already public; never DDO text from pd3-data/vocab.json) plus fixed distractors (sense 1 of another verb).
+Since v 3 (optional key, no version bump: the page treats a missing key as no files) the data also has
+  audio   {text: file}: the voice file of every Danish text the page can speak (each word's da, each example, sense example and
+          Byg sætningen phrase, and the bare word when it has its own file), from audio/ord/manifest.json (v 2). Only texts of
+          ORD; a text without a file is simply left out (the page then uses the browser voice; the dictation falls back to the
+          file of the word with at/en/et), and a missing manifest gives {}. The build prints "audio: N of M texts have a file".
 Everything is checked first; only when all checks pass are the old ord/data.*.js files removed and the new file
 written, so a failed run leaves the committed file in place.
 
@@ -223,6 +228,49 @@ def senses_for(word, words_json, bare):
     return out, None
 
 
+def spoken_texts(words):
+    """Every Danish text the page can pass to Speech.say, as (text, alt) in first-seen order. alt is the text whose file stands
+    in when the text has none: the dictation says the bare word and falls back to the file of the word with at/en/et."""
+    seen, out = set(), []
+    def add(t, alt=None):
+        if t and t not in seen:
+            seen.add(t); out.append((t, alt))
+    for w in words:
+        add(w["da"]); add(w["bare"], w["da"]); add(w["ex"]["da"])
+        for b in w["build"]:
+            add(b["da"])
+        for s in w["senses"]:
+            if s.get("real"):
+                add(s["ex"]["da"])
+    return out
+
+
+def load_audio(manifest_path, words):
+    """({text: file}, [texts without a file]) for the spoken texts. A missing or unreadable manifest is not an error: every text
+    is then listed as without a file. A bare word whose word-with-article has a file counts as covered (the page plays that
+    file); it gets no entry of its own."""
+    items = {}
+    try:
+        m = json.load(open(manifest_path, encoding="utf-8"))
+        items = m.get("items") or {}
+        if not isinstance(items, dict):
+            items = {}
+    except (OSError, ValueError, AttributeError):
+        items = {}
+    def file_of(t):
+        e = items.get(t)
+        f = e.get("file") if isinstance(e, dict) else None
+        return f if isinstance(f, str) and f else None
+    audio, missing, texts = {}, [], spoken_texts(words)
+    for t, alt in texts:
+        f = file_of(t)
+        if f:
+            audio[t] = f
+        elif not (alt and file_of(alt)):
+            missing.append(t)
+    return audio, missing, len(texts)
+
+
 def build(path, words_path=None):
     if not os.path.isfile(path):
         raise SystemExit(f"phrases file missing: {path} (set PD3_EXAMS or pass --phrases)")
@@ -290,8 +338,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--phrases", default=os.path.join(EXAMS, "pd3-data", "phrases.json"))
     ap.add_argument("--words", default=os.path.join(ROOT, "data", "words.json"))
+    ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     a = ap.parse_args()
     data, notes = build(a.phrases, a.words)
+    data["audio"], missing, total = load_audio(a.manifest, data["words"])
+    print(f"audio: {total - len(missing)} of {total} texts have a file")
+    for t in missing:
+        print("  no file: " + t)
     for n in notes:
         print("note: " + n)
     js = "window.ORD = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
