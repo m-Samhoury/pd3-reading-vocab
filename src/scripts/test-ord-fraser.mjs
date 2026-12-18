@@ -1857,6 +1857,115 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await toStart();
 }
 
+// ── A-7: guards on stop and halt, ducking, OS pause, 404 without a voice (PD3-15a fixes) ────────────
+{
+  const e0 = consoleErrors.length;
+  const au = x => ev(`(() => { const a = window.__audios[0]; return a ? (${x}) : null; })()`);
+  const lenge = ORD.words[0];
+  const spoken = async () => (await spokenAll()).map(x => x.text);
+  const lastTap = async () => (await fxAll()).filter(f => f.name === "tap").slice(-1)[0];
+  await load({}, { audio: true });
+  const file0 = await ev(`window.ORD.audio[${J(lenge.da)}]`), fileEx = await ev(`window.ORD.audio[${J(lenge.ex.da)}]`);
+  // a halt (Næste) in the same turn as the start: the chained sentence must never start, and the file is paused
+  await ev(`document.querySelector("#ordGo").click(); Object.keys(window.ORD.audio).forEach(k => delete window.ORD.audio[k]); window.__c0 = window.__cancel; document.querySelector("#ordNext").click(); 1`);
+  await sleep(400);
+  await ev(`window.__audios[0].dispatchEvent(new Event("ended")); 1`);
+  await sleep(400);
+  check("A-7 a halt while the word file plays pauses the element (guard: pauseFile in halt)", await au(`a.paused`) === true, await au(`[a.paused, a.src]`));
+  check("A-7 a halt while the word file plays: the chained sentence never starts (not as file, not as speech), even when ended arrives late", await au(`a.src.endsWith(${J(file0)})`) === true && !(await spoken()).includes(lenge.ex.da), [await au(`a.src`), await spoken()]);
+  check("A-7 a halt while a file plays does not call speechSynthesis.cancel() (a file is no speech)", await ev(`window.__cancel === window.__c0`), await ev(`[window.__cancel, window.__c0]`));
+  // ducking ends after stop
+  await load({}, { audio: true });
+  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
+  await tap("#ordSlow", 150);
+  check("A-7 (setup) the file plays and the tap effect is ducked", (await lastTap())?.ducked === true && await au(`!a.paused`) === true, await lastTap());
+  await ev(`Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); delete document.hidden; 1`);
+  await sleep(100);
+  check("A-7 stop (page hidden) pauses the file", await au(`a.paused`) === true, await au(`a.paused`));
+  await tap("#ordNext", 150);
+  check("A-7 the effects are not ducked after stop", (await lastTap())?.ducked === false, await lastTap());
+  // the OS pauses the file: ducking ends, no ended needed
+  await load({}, { audio: true });
+  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
+  await tap("#ordSlow", 150);
+  await ev(`window.__audios[0].pause(); 1`); await sleep(100);
+  await tap("#ordNext", 150);
+  check("A-7 a file paused from outside (OS) ends the ducking", (await lastTap())?.ducked === false, await lastTap());
+  // 404 and no Danish voice: the existing note appears, nothing is silent
+  await load({ "test.voices": "none" }, { audio: true });
+  await ev(`window.ORD.audio[${J(lenge.da)}] = "audio/ord/does-not-exist.mp3"; 1`);
+  const n0 = consoleErrors.length;
+  await goTap(); await sleep(800);
+  consoleErrors.splice(n0).filter(x => /does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x));
+  check("A-7 a file that 404s on a device with no Danish voice shows the no-voice note (and the word stays readable)", await vis("p.ord-novoice") && await vis(".ord-word") && (await spoken()).length === 0, [await vis("p.ord-novoice"), await spoken()]);
+  void fileEx;
+  check("A-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  await toStart();
+}
+
+// ── G: Gentag, the repeat round (PD3-15a fixes) ───────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const allDone = Object.fromEntries(ALL_IDS.map(id => [id, mk({ box: 3, due: addDays(T, 3), last: T, seen: addDays(T, -4), step: 3 })]));
+  await load(seedP(allDone));
+  check("G-1 rest state: #ordRepeat (Gentag ord, solid big) and its line are shown below #ordRest", await vis("#ordRest") && await vis("#ordRepeat") && await txt("#ordRepeat") === "Gentag ord" && /solid/.test(await attr("#ordRepeat", "class")) && /big/.test(await attr("#ordRepeat", "class")) && await txt("#ordRepeatLine") === "17 ord, du har lært – de svageste først", [await txt("#ordRepeat"), await txt("#ordRepeatLine"), await attr("#ordRepeat", "class")]);
+  check("G-1 #ordRepeat comes after #ordRest in the page", await ev(`!!(document.querySelector("#ordRest").compareDocumentPosition(document.querySelector("#ordRepeat")) & Node.DOCUMENT_POSITION_FOLLOWING)`));
+  await tap(".langbtn", 250);
+  check("G-1 English: Repeat words, 17 words you have learnt – weakest first", await txt("#ordRepeat") === "Repeat words" && await txt("#ordRepeatLine") === "17 words you have learnt – weakest first", [await txt("#ordRepeat"), await txt("#ordRepeatLine")]);
+  await load({});
+  check("G-1 a brand new learner (nothing stored) has no Gentag button", !await vis("#ordRepeat") && !await vis("#ordRepeatLine"));
+  // the plan: box asc, w desc, due asc, source order; at most 8; the previous round goes last
+  const items = {
+    laenge: mk({ box: 4, seen: T }), hyggelig: mk({ box: 1, w: 0, due: addDays(T, 5), seen: T }), weekend: mk({ box: 1, w: 2, due: addDays(T, 5), seen: T }),
+    glaede_sig_til: mk({ box: 1, w: 2, due: addDays(T, 2), seen: T }), ferie: mk({ box: 0, seen: T }), sidst: mk({ box: 1, w: 0, due: addDays(T, 5), seen: T }),
+    forstaa: mk({ box: 2, seen: T }), gentage: mk({ box: 6, seen: T }), spoergsmaal: mk({ box: 3, seen: T }), langsom: mk({ box: 5, seen: T }), mene: mk({ box: 6, seen: null }),
+  };
+  const pr = await ev(`window.__ordPlanRepeat(${J({ v: 1, items })}, ${J(T)}, [])`);
+  check("G-2 __ordPlanRepeat: box asc, wrong count desc, due asc, source order; first 8; unseen items left out", deq(pr.reviews, ["ferie", "glaede_sig_til", "weekend", "hyggelig", "sidst", "forstaa", "spoergsmaal", "laenge"]) && pr.fresh.length === 0, pr.reviews);
+  const pr2 = await ev(`window.__ordPlanRepeat(${J({ v: 1, items })}, ${J(T)}, ["ferie", "glaede_sig_til", "weekend"])`);
+  check("G-2 the previous round's words go last (rotation)", deq(pr2.reviews, ["hyggelig", "sidst", "forstaa", "spoergsmaal", "laenge", "langsom", "gentage", "ferie"]), pr2.reviews);
+  // non-rest state: the smaller second button
+  await load(seedP({ ferie: mk({ box: 2, due: T, step: 2, seen: addDays(T, -3) }) }));
+  check("G-3 with a plan left, #ordRepeat is a smaller second button under Øv nu (not solid, not big)", await vis("#ordGo") && await vis("#ordRepeat") && !/solid|big/.test(await attr("#ordRepeat", "class")), await attr("#ordRepeat", "class"));
+  const answer = async right => {
+    const w = (await card()).word, want = enOf(w), ch = await choices();
+    const n = ch.find(c => (c.t === want) === right).n;
+    await tap(`#ordCard button.ord-choice[data-n="${n}"]`, 150); await waitSheet();
+  };
+  const seed1 = { ferie: mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }) };
+  // Øv nu runs the normal plan: a right answer moves the box
+  await load(seedP({ ferie: mk({ box: 2, due: T, run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }) }));
+  await goTap();
+  const c1 = await card();
+  await answer(true);
+  const s1 = (await stored()).items.ferie;
+  check("G-5 Øv nu still starts the normal plan: the due word comes up and a right answer moves it to box 3", c1.kind === "hear" && c1.word === "ferie" && s1.box === 3, [c1, sub(s1, ["box", "due", "step"])]);
+  // Gentag: right answer changes nothing
+  await load(seedP(seed1));
+  await tap("#ordRepeat", 250);
+  const c2 = await card();
+  await answer(true);
+  const s2 = (await stored()).items.ferie;
+  check("G-4 Gentag: the stored word comes up, a right answer leaves box, due, step, run, last and seen unchanged", c2 && c2.word === "ferie" && deq(sub(s2, ["box", "due", "step", "run", "last", "seen"]), sub(seed1.ferie, ["box", "due", "step", "run", "last", "seen"])), [c2, s2]);
+  await tap("#ordCont", 250);
+  check("G-6 the end screen shows #ordRepeatEnd above Til I dag", await vis("#ordEnd") && await vis("#ordRepeatEnd") && await ev(`!!(document.querySelector("#ordRepeatEnd").compareDocumentPosition(document.querySelector("#ordEnd a.ord-btn")) & Node.DOCUMENT_POSITION_FOLLOWING)`), await txt("#ordEnd .ord-end-acts"));
+  const rk = JSON.parse((await lsGet("pd3-ord:repeat:v1")) || "null");
+  check("G-2 the round is remembered for the rotation (new key, versioned)", rk && rk.v === 1 && deq(rk.last, ["ferie"]), rk);
+  await tap("#ordRepeatEnd", 250);
+  check("G-6 #ordRepeatEnd starts another round", (await card())?.word === "ferie" && !await vis("#ordEnd"), await card());
+  // Gentag: a wrong answer is graded as today
+  await load(seedP(seed1));
+  await tap("#ordRepeat", 250);
+  await answer(false);
+  const s3 = (await stored()).items.ferie;
+  check("G-4 Gentag: a wrong answer sets box 0, due tomorrow and fejl today", s3.box === 0 && s3.due === T1 && s3.fejl === T && s3.w === 1 && s3.step === 0, sub(s3, ["box", "due", "fejl", "w", "step"]));
+  check("G-4 and the in-session retry follows as in a normal session (a match card)", (await ev(`!!document.querySelector("#ordSheet")`)), null);
+  await tap("#ordCont", 250);
+  check("G-4 the retry card comes next", (await card())?.kind === "match" && (await card()).retry === true, await card());
+  check("G-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  await toStart();
+}
+
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {
   check("O-15 no console errors in the whole run", consoleErrors.length === 0, consoleErrors.slice(0, 5));
