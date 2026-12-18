@@ -509,7 +509,7 @@ let cleanLog;
         check("O-4 the word text is hidden before the answer", !await vis(".ord-word") && await vis("p.ord-q") && /Hvad betyder ordet\?/.test(await txt("p.ord-q")), await txt("p.ord-q"));
         check("O-4 four numbered choices, exactly one of them the word's meaning, no state yet",
           cs.length === 4 && JSON.stringify(cs.map(x => x.n)) === "[1,2,3,4]" && cs.filter(x => x.t === enOf(c.word)).length === 1 && new Set(cs.map(x => x.t)).size === 4 && cs.every(x => !x.state && !x.disabled), cs);
-        check("O-4 the word is spoken when the card appears", (await spokenAll()).slice(-1)[0].text === ORD.words.find(w => w.id === c.word).da);
+        check("O-4 the word is spoken when the card appears (the bare word when it has its own voice file, as spokenOf says)", (await spokenAll()).slice(-1)[0].text === (w4 => (ORD.audio && ORD.audio[w4.bare] ? w4.bare : w4.da))(ORD.words.find(w => w.id === c.word)));
         check("O-4 the big speaker button has the accessible name Hør ordet", await ev(`(() => { const b = document.querySelector("#ordSay"); return !!b && (b.getAttribute("aria-label") || b.textContent).includes("Hør ordet"); })()`));
       }
     },
