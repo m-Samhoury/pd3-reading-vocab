@@ -123,7 +123,7 @@ for w in data["words"]:
     eq(w["ex"]["da"] in au, True, f"example of {w['id']} has a file")
     for b in w["build"]:
         eq(b["da"] in au, True, f"build phrase {b['id']} has a file")
-eq(sorted(miss), ["Hun gentog spørgsmålet.", "Vi håber ikke, at det gentager sig."], "the only texts without a file are the two sense examples of gentage")
+eq(sorted(miss), [], "every text the page can speak has a file")
 eq(B.load_audio(MAN, data["words"]), (au, miss, total), "same input, same audio")
 a0, m0, t0 = B.load_audio(os.path.join(tempfile.gettempdir(), "no-such-manifest.json"), data["words"])
 eq((a0, len(m0), t0), ({}, total, total), "a missing manifest is not an error: no entries, every text listed")

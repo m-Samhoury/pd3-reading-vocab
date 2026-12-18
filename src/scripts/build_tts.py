@@ -1,7 +1,8 @@
 """Natural Danish voice files for the Ord & Fraser page, made with text-to-speech APIs (fish.audio, then Cartesia).
 
 Texts (in this order, the priority order, which follows the Ord & Fraser plan's daily queue):
-  1. every word of ord/data.*.js (its "da", e.g. "en weekend", kind "word") and its example sentence (ex.da, kind "sentence")
+  1. every word of ord/data.*.js (its "da", e.g. "en weekend", kind "word"), its example sentence (ex.da, kind "sentence"),
+     the example sentences of its real senses (Hvilken betydning?) and any other text build_ord.spoken_texts lists
   2. every other phrase of pd3-data/phrases.json in the PD3 project (PD3_EXAMS, or --phrases; kind "sentence")
   3. the oral-topic words of pd3-data/oral-vocab.json, topic by topic: each word ("da") and its model-answer sentence (--oral)
   4. the reading words of data/words.json ("display"; --no-reading leaves them out)
@@ -144,6 +145,14 @@ def texts(phrases_path, oral_path=None, reading=False):
     for w in ord_["words"]:
         add("w-" + w["id"], "word", w["da"])
         add("p-" + w["ex"]["id"], "sentence", w["ex"]["da"])
+        for k, s in enumerate(w.get("senses") or [], 1):     # Hvilken betydning?: the real senses' example sentences
+            if s.get("real") and s.get("ex", {}).get("da"):
+                add(f"s-{w['id']}-{k}", "sentence", s["ex"]["da"])
+    # anything else the page can speak (build_ord.spoken_texts), except bare words, which play their word-with-article file
+    from build_ord import spoken_texts
+    for t, alt in spoken_texts([{"bare": None, "build": [], "senses": [], **w} for w in ord_["words"]]):
+        if alt is None:
+            add("x-" + slug(t), "sentence", t)
     if phrases_path:
         if not os.path.exists(phrases_path):
             sys.exit(f"phrases not found: {phrases_path} (set PD3_EXAMS or --phrases, or pass --phrases '')")
