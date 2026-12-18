@@ -79,7 +79,35 @@
    "ex_en": "It is common to cycle to work in Denmark."
   },
   "r:alt_i_alt": {
-   "ex_en": "All in all, I think the advantages weigh the most."
+   "ddo": "alt",
+   "ex_en": "All in all, I think the advantages weigh the most.",
+   "examples": [
+    {
+     "da": "Alt i alt var ferien en succes.",
+     "en": "All in all the holiday was a success.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Alt i alt synes jeg, at planen er god.",
+     "en": "All in all I think the plan is good.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Alt i alt har vi løst problemet.",
+     "en": "All in all we have solved the problem.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man samler det hele i en kort konklusion: Alt i alt var det en god dag.",
+     "en": "You gather everything in a short conclusion: All in all it was a good day.",
+     "n": ""
+    }
+   ]
   },
   "r:altså": {
    "ex_en": "So it is not only a problem for the young."
@@ -115,7 +143,28 @@
    "ex_en": "You must analyse the text and find the main point."
   },
   "r:at_anbefale": {
-   "ex_en": "We recommend that you book in good time."
+   "ddo": "anbefale",
+   "ex_en": "We recommend that you book in good time.",
+   "examples": [
+    {
+     "da": "Vi anbefaler, at du ansøger tre måneder inden din afrejse.",
+     "en": "We recommend that you apply three months before your departure.",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Fx anbefaler de, at børn og unge undervises i iværksætteri i skolen.",
+     "en": "For example, they recommend that children and young people are taught entrepreneurship at school.",
+     "ref": "2022v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Jeg kan anbefale restauranten på hjørnet.",
+     "en": "I can recommend the restaurant on the corner.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_ansøge_om": {
    "ex_en": "You can apply for SU (the state education grant)."
@@ -148,7 +197,40 @@
    "ex_en": "Success depends on hard work."
   },
   "r:at_betyde": {
-   "ex_en": "It means a lot to me."
+   "ddo": "betyde",
+   "ex_en": "It means a lot to me.",
+   "examples": [
+    {
+     "da": "Det har betydet højere velstand for mange mennesker.",
+     "en": "It has meant higher prosperity for many people.",
+     "ref": "2021s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Det betød, at skibstransport mistede betydning, og landtransport vandt frem.",
+     "en": "It meant that shipping lost importance and land transport gained ground.",
+     "ref": "2021v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Det kan betyde meget for både samfundet og rekrutteringen.",
+     "en": "",
+     "ref": "2024v-A-1B",
+     "src": "answer"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Have en bestemt mening: Ordet betyder det samme som at begynde.",
+     "en": "Have a particular meaning: The word means the same as to begin.",
+     "n": ""
+    },
+    {
+     "da": "Være vigtigt for nogen: Familien betyder alt for ham.",
+     "en": "Be important to someone: His family means everything to him.",
+     "n": ""
+    }
+   ]
   },
   "r:at_bevise": {
    "ex_en": "The study proves that exercise helps."
@@ -546,7 +628,35 @@
    ]
   },
   "r:derefter": {
-   "ex_en": "After that we went home."
+   "ddo": "derefter",
+   "ex_en": "After that we went home.",
+   "examples": [
+    {
+     "da": "Uddannelsen starter med et praktikophold (ca. 6 måneder) og derefter et skoleophold på 11 uger.",
+     "en": "The education starts with a work placement (about 6 months) and then a school stay of 11 weeks.",
+     "ref": "2015v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Først spiser vi, og derefter går vi en tur.",
+     "en": "First we eat, and after that we go for a walk.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Han tog sin jakke og gik derefter ud.",
+     "en": "He took his jacket and then went out.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Efter det, der lige er nævnt, eller næste i rækkefølgen: Først bager jeg, derefter spiser vi.",
+     "en": "After what was just mentioned, or next in the order: First I bake, then we eat.",
+     "n": ""
+    }
+   ]
   },
   "r:derfor": {
    "ddo": "derfor",
@@ -727,7 +837,28 @@
    ]
   },
   "r:desværre": {
-   "ex_en": "Unfortunately, I cannot come."
+   "ddo": "desværre",
+   "ex_en": "Unfortunately, I cannot come.",
+   "examples": [
+    {
+     "da": "Rundvisningerne er desværre ikke egnede til gangbesværede.",
+     "en": "Unfortunately the guided tours are not suitable for people with walking difficulties.",
+     "ref": "2023s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Men det er desværre ikke tilladt, sådan som lovgivningen ser ud i dag.",
+     "en": "But unfortunately that is not allowed, the way the legislation looks today.",
+     "ref": "2022v L2B",
+     "src": "exam"
+    },
+    {
+     "da": "Vi har desværre ikke flere billetter.",
+     "en": "Unfortunately we have no more tickets.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:det_vil_sige_dvs": {
    "ddo": "sige",
@@ -781,10 +912,59 @@
    "ex_en": "The effect of the campaign was great."
   },
   "r:efter_at": {
-   "ex_en": "After she had moved, she got a new job."
+   "ddo": "efter",
+   "ex_en": "After she had moved, she got a new job.",
+   "examples": [
+    {
+     "da": "De fleste kender den friskhed, man føler efter at have brugt sin krop.",
+     "en": "Most people know the freshness you feel after using your body.",
+     "ref": "2018v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Fx er min kollega blevet veganer efter at have set en film om dyr.",
+     "en": "",
+     "ref": "2019v-B-1B",
+     "src": "answer"
+    },
+    {
+     "da": "Efter at jeg var kommet hjem, spiste jeg middag.",
+     "en": "After I had come home, I had dinner.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:efterhånden_som": {
-   "ex_en": "As you get older, you need more sleep."
+   "ddo": "efterhånden",
+   "ex_en": "As you get older, you need more sleep.",
+   "examples": [
+    {
+     "da": "Trine Sundsvald tog blot sine projekter med sig, og efterhånden som de bliver løst, overtager hun nye.",
+     "en": "Trine Sundsvald just took her projects with her, and as they are solved, she takes over new ones.",
+     "ref": "2020v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Efterhånden som tiden går, bliver det lettere.",
+     "en": "As time goes by, it gets easier.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Efterhånden som børnene voksede, fik vi mere tid.",
+     "en": "As the children grew up, we got more time.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Noget sker lidt efter lidt, mens noget andet sker: Efterhånden som det blev mørkt, gik vi hjem.",
+     "en": "Something happens little by little while something else happens: As it got dark, we went home.",
+     "n": ""
+    }
+   ]
   },
   "r:eftersom": {
    "ddo": "eftersom",
@@ -852,7 +1032,28 @@
    ]
   },
   "r:eller": {
-   "ex_en": "Would you like coffee or tea?"
+   "ddo": "eller",
+   "ex_en": "Would you like coffee or tea?",
+   "examples": [
+    {
+     "da": "Underviseren eller foredragsholderen har ofte også et personligt forhold til aktiviteten.",
+     "en": "The teacher or the lecturer often also has a personal relationship to the activity.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Chefen eller kunderne forventer måske et hurtigt svar.",
+     "en": "",
+     "ref": "2019s-B-1B",
+     "src": "answer"
+    },
+    {
+     "da": "Vil du have te, eller vil du hellere have kaffe?",
+     "en": "Would you like tea, or would you rather have coffee?",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:ellers": {
    "ddo": "ellers",
@@ -1200,7 +1401,28 @@
    "ex_en": "One of the reasons is a lack of time."
   },
   "r:endelig": {
-   "ex_en": "At last she got an answer."
+   "ddo": "endelig",
+   "ex_en": "At last she got an answer.",
+   "examples": [
+    {
+     "da": "Kontakt os derfor endelig og hør nærmere om anbefalingerne.",
+     "en": "So do contact us and hear more about the recommendations.",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Endelig er det også vigtigt altid at holde sine enheder opdaterede, gerne automatisk.",
+     "en": "Finally, it is also important always to keep your devices updated, preferably automatically.",
+     "ref": "2023v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Efter tre timer kom toget endelig.",
+     "en": "After three hours the train finally came.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:endvidere": {
    "ddo": "endvidere",
@@ -1335,7 +1557,28 @@
    "ex_en": "Many people have a wish to work less."
   },
   "r:faktisk": {
-   "ex_en": "It is actually quite cheap."
+   "ddo": "faktisk",
+   "ex_en": "It is actually quite cheap.",
+   "examples": [
+    {
+     "da": "For nogle danskere er vikingekulturen faktisk også blevet en hobby.",
+     "en": "For some Danes, Viking culture has actually also become a hobby.",
+     "ref": "2022v L1",
+     "src": "exam"
+    },
+    {
+     "da": "For mange unge mennesker er en verden uden internet faktisk helt utænkelig.",
+     "en": "For many young people a world without the internet is actually completely unthinkable.",
+     "ref": "2023v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Jeg bor faktisk lige ved siden af.",
+     "en": "I actually live right next door.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:fjerde": {
    "ex_en": "My daughter is in fourth grade at the local school."
@@ -1407,7 +1650,35 @@
    ]
   },
   "r:for_at_konkludere": {
-   "ex_en": "To conclude: I think that …"
+   "ddo": "konkludere",
+   "ex_en": "To conclude: I think that …",
+   "examples": [
+    {
+     "da": "For at konkludere vil jeg sige, at planen er god.",
+     "en": "To conclude, I would say that the plan is good.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "For at konkludere: Vi bør bruge mere tid på at lytte.",
+     "en": "To conclude: We should spend more time listening.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "For at konkludere har byen mange fordele.",
+     "en": "To conclude, the city has many advantages.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man siger det, før man giver sin samlede konklusion i en tekst eller en tale.",
+     "en": "You say it before you give your overall conclusion in a text or a speech.",
+     "n": ""
+    }
+   ]
   },
   "r:for_det_første": {
    "ex_en": "Firstly it is cheap, secondly it is healthy."
@@ -1588,7 +1859,28 @@
    "ex_en": "Exercise is good for both body and mind."
   },
   "r:heldigvis": {
-   "ex_en": "Fortunately, nobody was hurt."
+   "ddo": "heldigvis",
+   "ex_en": "Fortunately, nobody was hurt.",
+   "examples": [
+    {
+     "da": "Det er der heldigvis råd for!",
+     "en": "Fortunately there is a remedy for that!",
+     "ref": "2023s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Heldigvis hjalp Strynøs bosætningsgruppe os fra starten.",
+     "en": "Fortunately Strynø's settlement group helped us from the start.",
+     "ref": "2022s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Det regnede, men heldigvis havde jeg en paraply.",
+     "en": "It was raining, but fortunately I had an umbrella.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:heller_ikke": {
    "ddo": "heller",
@@ -1618,7 +1910,28 @@
    "ex_en": "It is not appropriate to wait."
   },
   "r:herefter": {
-   "ex_en": "After this you have to fill in a form."
+   "ddo": "herefter",
+   "ex_en": "After this you have to fill in a form.",
+   "examples": [
+    {
+     "da": "Herefter flyttede jeg hjem og startede på VUF.",
+     "en": "After this I moved home and started at VUF.",
+     "ref": "2016v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Herefter blev der indført entré, det medførte et fald i antallet af publikummer.",
+     "en": "After this an entrance fee was introduced, which led to a fall in the number of visitors.",
+     "ref": "2020s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Herefter skal du vente på svar.",
+     "en": "After this you have to wait for an answer.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:hermed": {
    "ex_en": "It is hereby decided that the school will close."
@@ -1627,7 +1940,40 @@
    "ex_en": "In addition, the company offers free lunch."
   },
   "r:herunder": {
-   "ex_en": "All citizens, including children, must be registered."
+   "ddo": "herunder",
+   "ex_en": "All citizens, including children, must be registered.",
+   "examples": [
+    {
+     "da": "Se beskrivelser og optagelseskrav på de enkelte uddannelser herunder.",
+     "en": "See descriptions and entry requirements for the individual programmes below.",
+     "ref": "2015s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Herunder finder du svar på de spørgsmål, vi oftest får stillet om sæsonarbejde i Universe.",
+     "en": "Below you will find answers to the questions we are most often asked about seasonal work in Universe.",
+     "ref": "2018s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Vi tager alle med, herunder hunden.",
+     "en": "We are taking everyone, including the dog.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Med i det, man lige har nævnt: Alle skal betale, herunder børn.",
+     "en": "Part of what you just mentioned: Everyone must pay, including children.",
+     "n": ""
+    },
+    {
+     "da": "Længere nede på siden: Se priserne herunder.",
+     "en": "Further down the page: See the prices below.",
+     "n": ""
+    }
+   ]
   },
   "r:hverken_eller": {
    "ddo": "hverken",
@@ -1955,7 +2301,40 @@
    "ex_en": "Many parents are against phones in school."
   },
   "r:inden": {
-   "ex_en": "Call before you come."
+   "ddo": "inden",
+   "ex_en": "Call before you come.",
+   "examples": [
+    {
+     "da": "Kan jeg deltage i et inspirationsmøde inden jeg ansøger?",
+     "en": "Can I take part in an inspiration meeting before I apply?",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Vi anbefaler, at du ansøger tre måneder inden din afrejse.",
+     "en": "We recommend that you apply three months before your departure.",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at de gerne vil have erfaring fra arbejdsmarkedet, inden de begynder at studere.",
+     "en": "",
+     "ref": "2018v-B-1B",
+     "src": "answer"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Før noget sker: Vi spiser, inden vi går.",
+     "en": "Before something happens: We eat before we go.",
+     "n": ""
+    },
+    {
+     "da": "Inden for = i løbet af eller i et område: inden for en uge, inden for sundhed.",
+     "en": "Inden for = within a time or in an area: within a week, within health.",
+     "n": ""
+    }
+   ]
   },
   "r:indflydelse_på": {
    "ex_en": "The media have an influence on the debate."
@@ -1994,13 +2373,72 @@
    "ex_en": "Many people think conscription should be gender-neutral."
   },
   "r:kort_sagt": {
-   "ex_en": "In short, it is not worth it."
+   "ddo": "kort",
+   "ex_en": "In short, it is not worth it.",
+   "examples": [
+    {
+     "da": "Kort sagt, vil du aldrig være isoleret i dit destinationsland.",
+     "en": "In short, you will never be isolated in your destination country.",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Kort sagt er det altså intet problem at få en hel dag til at gå her.",
+     "en": "In short, it is no problem to spend a whole day here.",
+     "ref": "2021v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Kort sagt: Vi har ikke råd.",
+     "en": "In short: we cannot afford it.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:kulturelt_set": {
    "ex_en": "Culturally, there is a big difference between the two countries."
   },
   "r:kunne": {
-   "ex_en": "You can buy tickets online."
+   "ddo": "kunne",
+   "ex_en": "You can buy tickets online.",
+   "examples": [
+    {
+     "da": "Det kan jeg slet ikke undvære.",
+     "en": "I cannot do without that at all.",
+     "ref": "2024s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Man kunne også helt lukke nogle uddannelser.",
+     "en": "You could also close some programmes altogether.",
+     "ref": "2023v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Der kan være flere årsager til det.",
+     "en": "",
+     "ref": "2017v-A-1A",
+     "src": "answer"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Der er en mulighed: Man kan købe billetter online.",
+     "en": "There is a possibility: You can buy tickets online.",
+     "n": ""
+    },
+    {
+     "da": "Have evnen til noget: Hun kan svømme.",
+     "en": "Have the ability to do something: She can swim.",
+     "n": ""
+    },
+    {
+     "da": "Måske ske: Det kan regne i morgen.",
+     "en": "Maybe happen: It could rain tomorrow.",
+     "n": ""
+    }
+   ]
   },
   "r:langt_fra": {
    "ex_en": "Far from all young people use social media every day."
@@ -2206,10 +2644,64 @@
    "ex_en": "The price may go up again next year."
   },
   "r:måtte": {
-   "ex_en": "You are not allowed to smoke in the area."
+   "ddo": "måtte",
+   "ex_en": "You are not allowed to smoke in the area.",
+   "examples": [
+    {
+     "da": "De nuværende ledelser må erkende, at der er brug for kvindernes kompetencer.",
+     "en": "The present managements must acknowledge that there is a need for women's skills.",
+     "ref": "2018s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Varer måtte fragtes over land til Hjarbæk ved Limfjorden, der benyttedes som byens havn.",
+     "en": "Goods had to be transported overland to Hjarbæk on the Limfjord, which was used as the town's harbour.",
+     "ref": "2024s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Må jeg låne din blyant?",
+     "en": "May I borrow your pencil?",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Have lov, især i nægtelse: Man må ikke ryge på området.",
+     "en": "Be allowed, especially in negation: You may not smoke in the area.",
+     "n": ""
+    },
+    {
+     "da": "Være nødt til: Jeg måtte gå tidligt.",
+     "en": "Have to: I had to leave early.",
+     "n": ""
+    }
+   ]
   },
   "r:naturligvis": {
-   "ex_en": "Of course you have to pay tax."
+   "ddo": "naturligvis",
+   "ex_en": "Of course you have to pay tax.",
+   "examples": [
+    {
+     "da": "Vi tilrettelægger naturligvis arrangementerne efter jeres ønsker og behov.",
+     "en": "We naturally plan the events according to your wishes and needs.",
+     "ref": "2017s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Du kan naturligvis også sende et brev med beskrivelse og billeder med posten.",
+     "en": "You can of course also send a letter with a description and pictures by post.",
+     "ref": "2017s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Naturligvis hjælper jeg dig med flytningen.",
+     "en": "Of course I will help you with the move.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:navnlig": {
    "ddo": "navnlig",
@@ -2267,16 +2759,98 @@
    ]
   },
   "r:når": {
-   "ex_en": "When I get home, I will call."
+   "ddo": "når",
+   "ex_en": "When I get home, I will call.",
+   "examples": [
+    {
+     "da": "Når man faster, vil kroppen forsøge at undgå vægttab.",
+     "en": "When you fast, the body will try to avoid weight loss.",
+     "ref": "2014v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Når uddannelsen er afsluttet, får du Det Blå Bevis, der er fiskeriets svendebrev.",
+     "en": "When the education is completed, you get the Blue Certificate, which is the fishing trade's journeyman's certificate.",
+     "ref": "2015v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Når man bliver ældre, har man ofte brug for mere hjælp.",
+     "en": "",
+     "ref": "2022v-B-1B",
+     "src": "answer"
+    }
+   ]
   },
   "r:næppe": {
-   "ex_en": "I hardly made it (by the skin of my teeth)."
+   "ddo": "næppe",
+   "ex_en": "I hardly made it (by the skin of my teeth).",
+   "examples": [
+    {
+     "da": "Det bliver næppe sol i morgen.",
+     "en": "It is unlikely to be sunny tomorrow.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hun har næppe set filmen.",
+     "en": "She has hardly seen the film.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Næppe var jeg kommet hjem, før telefonen ringede.",
+     "en": "I had barely got home before the phone rang.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Det er ikke sandsynligt: Han kommer næppe i dag.",
+     "en": "It is not likely: He is unlikely to come today.",
+     "n": ""
+    },
+    {
+     "da": "Kun lige akkurat: Næppe var jeg kommet hjem, før det regnede.",
+     "en": "Only just: I had barely got home before it rained.",
+     "n": ""
+    }
+   ]
   },
   "r:næsten_aldrig": {
    "ex_en": "We hardly ever watch television."
   },
   "r:næsten_ikke": {
-   "ex_en": "Hardly anyone comes."
+   "ddo": "næsten",
+   "ex_en": "Hardly anyone comes.",
+   "examples": [
+    {
+     "da": "Vi har næsten ikke tid i dag.",
+     "en": "We hardly have any time today.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Der er næsten ikke noget vand i floden.",
+     "en": "There is almost no water in the river.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Han spiser næsten ikke noget om morgenen.",
+     "en": "He hardly eats anything in the morning.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Meget lidt eller næsten ingenting: Jeg sov næsten ikke i nat.",
+     "en": "Very little, or almost nothing: I hardly slept last night.",
+     "n": ""
+    }
+   ]
   },
   "r:nødvendigt": {
    "ex_en": "It is necessary to act now."
@@ -2315,7 +2889,35 @@
    "ex_en": "It is surprising that so few people vote."
   },
   "r:overraskende_nok": {
-   "ex_en": "Surprisingly, there were few participants."
+   "ddo": "overraskende",
+   "ex_en": "Surprisingly, there were few participants.",
+   "examples": [
+    {
+     "da": "Overraskende nok kunne 15 ud af 18 fortælle, at deres handicap enten har lille eller slet ingen betydning for deres arbejdsliv.",
+     "en": "Surprisingly, 15 out of 18 could say that their disability has either little or no importance for their working life.",
+     "ref": "2023s L2B",
+     "src": "exam"
+    },
+    {
+     "da": "Overraskende nok var prisen lav.",
+     "en": "Surprisingly, the price was low.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Overraskende nok kom alle til tiden.",
+     "en": "Surprisingly, everyone came on time.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man siger, at noget er overraskende: Overraskende nok vandt det mindste hold.",
+     "en": "You say something is surprising: Surprisingly, the smallest team won.",
+     "n": ""
+    }
+   ]
   },
   "r:primært": {
    "ex_en": "The book is written mainly for young people."
@@ -2397,7 +2999,35 @@
    "ex_en": "It is risky to cycle without a helmet."
   },
   "r:samlet_set": {
-   "ex_en": "Overall, it is a good solution."
+   "ddo": "samlet",
+   "ex_en": "Overall, it is a good solution.",
+   "examples": [
+    {
+     "da": "Samlet set giver det en årsmiddeltemperatur, som ligger tæt på landsgennemsnittet.",
+     "en": "Overall this gives an annual mean temperature that is close to the national average.",
+     "ref": "2023v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Men samlet set er der flere kvinder, der donerer penge end mænd.",
+     "en": "But overall there are more women who donate money than men.",
+     "ref": "2019s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Behandling i hjemmet er altså samlet set både nemmere for borgerne og billigere for samfundet.",
+     "en": "Treatment at home is thus overall both easier for the citizens and cheaper for society.",
+     "ref": "2016s L2",
+     "src": "exam"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man ser på det hele samlet: Samlet set har vi tjent flere penge i år.",
+     "en": "You look at everything together: Overall we have earned more money this year.",
+     "n": ""
+    }
+   ]
   },
   "r:sammenlignet_med": {
    "ddo": "sammenligne",
@@ -2482,7 +3112,28 @@
    ]
   },
   "r:siden": {
-   "ex_en": "Since he moved, we have not seen him."
+   "ddo": "siden",
+   "ex_en": "Since he moved, we have not seen him.",
+   "examples": [
+    {
+     "da": "Lejren er siden blevet afholdt hvert år og varer 8 uger.",
+     "en": "The camp has been held every year since and lasts 8 weeks.",
+     "ref": "2022s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Peter er siden rykket til Sønderborg Kommune, hvor han nu fungerer som økonomikonsulent.",
+     "en": "Peter has since moved to Sønderborg Municipality, where he now works as an economic consultant.",
+     "ref": "2023s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Siden fagforeningernes opkomst i slutningen af det 19. århundrede har man diskuteret lønmodtagernes arbejdstid.",
+     "en": "Since the rise of the trade unions at the end of the 19th century, employees' working hours have been discussed.",
+     "ref": "2024s L2B",
+     "src": "exam"
+    }
+   ]
   },
   "r:sjældent": {
    "ex_en": "It rarely happens."
@@ -2491,7 +3142,45 @@
    "ex_en": "Many people are sceptical about the new technology."
   },
   "r:skulle": {
-   "ex_en": "You must sign up by 1 May at the latest."
+   "ddo": "skulle",
+   "ex_en": "You must sign up by 1 May at the latest.",
+   "examples": [
+    {
+     "da": "Alle events skal være åbne for alle.",
+     "en": "All events must be open to everyone.",
+     "ref": "2023v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hvorfor skal du betale for at være frivillig?",
+     "en": "Why do you have to pay to be a volunteer?",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "En anden årsag er, at forældrene arbejder, så børnene skal have pasning.",
+     "en": "",
+     "ref": "2022s-C-1A",
+     "src": "answer"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Nødvendighed eller pligt: Man skal tilmelde sig senest 1. maj.",
+     "en": "Necessity or duty: You must sign up by 1 May at the latest.",
+     "n": ""
+    },
+    {
+     "da": "Planer og aftaler: Jeg skal til lægen i morgen.",
+     "en": "Plans and appointments: I am going to the doctor tomorrow.",
+     "n": ""
+    },
+    {
+     "da": "Man har hørt det fra andre: Han skulle være meget rig.",
+     "en": "You have heard it from others: He is supposed to be very rich.",
+     "n": ""
+    }
+   ]
   },
   "r:skønt": {
    "ddo": "skønt",
@@ -2758,7 +3447,28 @@
    ]
   },
   "r:til_sidst": {
-   "ex_en": "In the end he gave up."
+   "ddo": "sidst",
+   "ex_en": "In the end he gave up.",
+   "examples": [
+    {
+     "da": "Vi ventede længe, og til sidst kom bussen.",
+     "en": "We waited a long time, and in the end the bus came.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Til sidst blev alle trætte og gik hjem.",
+     "en": "In the end everyone got tired and went home.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hun prøvede mange jobs og fandt til sidst det rigtige.",
+     "en": "She tried many jobs and finally found the right one.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:tilfældigvis": {
    "ex_en": "I happened to meet my old teacher on the bus."
@@ -2938,7 +3648,45 @@
    "ex_en": "I am not used to getting up so early."
   },
   "r:ville": {
-   "ex_en": "She would like to study medicine."
+   "ddo": "ville",
+   "ex_en": "She would like to study medicine.",
+   "examples": [
+    {
+     "da": "Det vil jeg slet ikke afvise.",
+     "en": "I will not rule that out at all.",
+     "ref": "2023s L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Når man faster, vil kroppen forsøge at undgå vægttab.",
+     "en": "When you fast, the body will try to avoid weight loss.",
+     "ref": "2014v L2",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at pensionister gerne vil være aktive.",
+     "en": "",
+     "ref": "2018s-A-1B",
+     "src": "answer"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Have lyst eller vilje: Hun vil gerne læse medicin.",
+     "en": "Want to: She would like to study medicine.",
+     "n": ""
+    },
+    {
+     "da": "Bruges om fremtiden: Det vil regne i morgen.",
+     "en": "Used about the future: It will rain tomorrow.",
+     "n": ""
+    },
+    {
+     "da": "Høflig bøn: Vil du hjælpe mig?",
+     "en": "Polite request: Will you help me?",
+     "n": ""
+    }
+   ]
   },
   "r:væsentlig": {
    "ex_en": "It is essential to get enough sleep."
