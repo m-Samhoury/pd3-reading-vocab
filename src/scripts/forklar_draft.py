@@ -50,7 +50,7 @@ def print_ddo(query):
     except Exception as e:             # network or parse problem: say so and go on
         print(f"    DDO: {query}: {type(e).__name__}: {e}")
         return
-    if not r["found"]:
+    if not r["articles"]:             # ddo.lookup()["found"] is always False (the page text holds "Ingen resultater"): use the articles
         print(f"    DDO: no article for {query!r}")
         return
     print(f"    DDO ({query}) {', '.join(r['pos'])}   <- read, do not paste")
