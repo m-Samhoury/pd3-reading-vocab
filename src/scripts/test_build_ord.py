@@ -191,7 +191,15 @@ for _t in sorted(_ov["topics"], key=lambda t: B.FAMILIES.index(t["family"]) if t
 eq(all(x["topic"] == _first[x["id"][2:]] for x in ora), True, "a word in two topics belongs to the first topic in topic order")
 eq(sum(1 for x in ora if x["build"]), 58, "oral items with a build sentence")
 eq(sum(1 for x in ora if x["ex"]["en"]), 428, "oral items with a sentence English")
-eq(sum(1 for x in rd if x["forms"]), 171, "reading items with forms")
+eq(sum(1 for x in rd if x["forms"]), 366, "reading items with a form line")
+eq(sum(1 for x in rd if x["chunk"]), 215, "reading items with a Brug line")
+NOFM = ["en_forsvarsdag", "vanskelig", "muligvis", "acceptabel", "alene", "arbejdsmæssigt_set", "bekymrende", "dernæst", "forkert", "fysisk_set",
+        "kulturelt_set", "langt_fra", "mentalt_set", "næsten_aldrig", "primært", "problematisk", "risikabel", "uproblematisk", "urimelig",
+        "allerførst", "foreløbig", "imod", "lignende", "relevant", "rigtig", "tryg", "uforståelig", "væsentlig"]
+eq(sorted(x["id"][2:] for x in rd if not (x["forms"] or x["chunk"])), sorted(NOFM), "P-3: the 28 reading words with neither a form nor a Brug line (nothing in the sources)")
+eq(sum(1 for x in rd if x["forms"] or x["chunk"]), 380, "P-3: 380 of 408 reading words have a form or Brug line")
+eq(all(B.norm(x["forms"]) not in (B.norm(x["da"]), B.norm(x["bare"])) for x in rd if x["forms"]), True, "no form line only repeats the word")
+eq(all(x["forms"] or x["chunk"] for x in rd if x["pri"] == 1 and x["id"] not in ()), True, "all 89 connectors have a form or Brug line")
 eq(sum(1 for x in rd if x["senses"]), 82, "reading items with senses")
 eq(sum(1 for x in rd if isinstance(x["ex"]["hl"], list)), 318, "reading items with a highlight (fill)")
 eq(all(x["build"] == [] or [b["da"] for b in x["build"]] == [x["ex"]["da"]] for x in rd), True, "reading build is the example sentence or nothing")
@@ -225,7 +233,7 @@ eq((e["da"], e["en"], e["bare"], e["accept"], e["ex"]["da"], e["ex"]["hl"], e["e
    ("ellers", "otherwise", "ellers", [], "Skynd dig, ellers kommer du for sent.", [11, 17], "", "betingelse", 1), "r:ellers fields")
 eq(e["build"][0]["en"], "", "r build en is empty")
 f_ = rm["r:fordi"]
-eq((f_["bare"], f_["forms"], f_["chunk"]), ("fordi", "fordi", "fordi + ledsætning: …, fordi han ikke har tid"), "r:fordi forms and construction from data/words.json")
+eq((f_["bare"], f_["forms"], f_["chunk"]), ("fordi", "konjunktion (underordnende)", "fordi + ledsætning: …, fordi han ikke har tid"), "r:fordi: word class label, construction from data/words.json")
 # Reading answers
 eq((rm["r:om_hvorvidt"]["bare"], "hvorvidt" in rm["r:om_hvorvidt"]["accept"]), ("om", True), "om / hvorvidt")
 eq("om hvorvidt" in rm["r:om_hvorvidt"]["accept"], True, "om / hvorvidt: slash-free whole string")
@@ -309,4 +317,10 @@ eq((r.returncode, "oral vocab file missing" in r.stderr), (1, True), "the build 
 before = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
 eq(before, files, "a failed run leaves the committed data file in place")
 
+ee = rm["r:ellers"]
+eq((ee["forms"], ee["chunk"]), ("adverbium", "ellers + verbum + subjekt: Ellers kommer vi for sent"), "r:ellers has a word class and its construction")
+eq(rm["r:afhængig_af"]["chunk"], "afhængig + af", "a preposition in the card's own parentheses becomes the Brug line")
+eq(rm["r:at_ansøge_om"]["forms"] != "", True, "r:at_ansøge_om has a form line")
+rd_en = [x for x in rd if x["ex"]["en"]]
+eq(rd_en, [], "reading sentences have no English (vocab.json has none; PD3-18)")
 print(f"test_build_ord: {n} checks ok")

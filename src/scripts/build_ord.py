@@ -429,18 +429,31 @@ def oral_items(path, answers_path):
     return items, tinfo
 
 
-def reading_items(vocab_path, words_json):
+HINTS = {   # connector word class -> our own Danish word-order hint (never DDO wording)
+    "konjunktion (underordnende)": "{w} + ledsætning: subjekt, ikke, verbum",
+    "konjunktion (sideordnende)": "{w} + hovedsætning: ordstilling som normalt",
+}
+
+
+def class_label(card, info):
+    """The word class of a reading card: our wordinfo.json label, else the card's own dict.pos, else from its article (at/en/et)."""
+    lab = (info or {}).get("pos") or (card.get("dict") or {}).get("pos") or ""
+    if not lab:
+        first = card["word"].split(" ", 1)[0].lower()
+        lab = {"at": "verbum", "en": "substantiv, fælleskøn", "et": "substantiv, intetkøn"}.get(first, "")
+    return lab
+
+
+def reading_items(vocab_path, words_json, info_path=None):
     """(items, notes): the reading cards of vocab.json (src "r"), priority 1 to 4 then file order. Only the card's word, meaning
     and example, plus forms, construction and senses from the site's own data/words.json (never DDO text)."""
     cards = _read_json(vocab_path, "vocab", "--vocab", dict).get("cards")
     if not isinstance(cards, dict):
         raise SystemExit(f"vocab file not readable (no cards): {vocab_path}")
-    order = sorted(range(len(cards)), key=lambda i: (int(list(cards.values())[i].get("priority", 9)), i))
-    keys = list(cards)
-    notes, out, nohl = [], [], []
-    for i in order:
-        k = keys[i]
-        c = cards[k]
+    infos = _read_json(info_path, "wordinfo", "--wordinfo", dict) if info_path else {}
+    order = sorted(enumerate(cards.items()), key=lambda e: (int(e[1][1].get("priority", 9)), e[0]))
+    notes, out, nohl, nofm = [], [], [], []
+    for _, (k, c) in order:
         for f in ("word", "meaning", "example"):
             if not isinstance(c.get(f), str) or not c[f].strip():
                 raise SystemExit(f"reading card {k}: empty or missing {f}")
@@ -450,6 +463,28 @@ def reading_items(vocab_path, words_json):
         forms = " · ".join(entry["forms"]) if entry and isinstance(entry.get("forms"), list) and entry["forms"] else ""
         constr = entry.get("construction") if entry else None
         chunk = constr[0] if isinstance(constr, list) and constr and isinstance(constr[0], str) else ""
+        info = infos.get(k) or {}
+        label = class_label(c, info)
+        shown = forms
+        if shown and norm(shown) in (norm(c["word"]), norm(bare), norm(strip_prefix(c["word"]))):
+            shown = ""                      # a form line that only repeats the word says nothing
+        if not chunk:
+            ic = info.get("construction")
+            chunk = ic[0] if isinstance(ic, list) and ic and isinstance(ic[0], str) else ""
+        if not chunk:                       # the preposition written in the card's own word: "afhængig (af)" -> "afhængig + af"
+            m = re.search(r"\(([^)]*)\)", c["word"])
+            alts = [x.strip() for x in m.group(1).split("/")] if m else []
+            if alts and all(x.replace(" ", "").isalpha() and x not in ("fx", "at") for x in alts):
+                chunk = f"{bare} + " + " / ".join(alts)
+        if not chunk and int(c.get("priority", 9)) == 1:
+            if label in HINTS:
+                chunk = HINTS[label].format(w=bare)
+            elif label == "adverbium":
+                chunk = f"står ofte først: {bare} + verbum + subjekt"
+        if not shown:
+            shown = label
+        if not (shown or chunk):
+            nofm.append(k)
         core = collapse(re.sub(r"\([^)]*\)", " ", c["word"]).split(" / ")[0].replace("…", " "))
         hl = None
         for da in [core, bare] + accept:
@@ -465,9 +500,11 @@ def reading_items(vocab_path, words_json):
             notes.append(note)
         ex = {"id": "r:" + k, "da": c["example"], "en": "", "hl": hl}
         bp = build_phrase("r:" + k, {"da": c["example"], "en": ""})
-        out.append({"id": "r:" + k, "src": "r", "da": c["word"], "en": c["meaning"], "forms": forms, "chunk": chunk,
+        out.append({"id": "r:" + k, "src": "r", "da": c["word"], "en": c["meaning"], "forms": shown, "chunk": chunk,
                     "bare": bare, "accept": accept, "ex": ex, "build": [bp] if bp and bp["traps"] else [], "senses": sn,
                     "group": c.get("group", ""), "pri": int(c.get("priority", 9))})
+    if nofm:
+        notes.append(f"reading words without a form or Brug line ({len(nofm)}): " + ", ".join(nofm))
     if nohl:
         notes.append(f"reading words without a highlight ({len(nohl)}): " + ", ".join(nohl))
     return out, notes
@@ -481,13 +518,15 @@ def check_ids(items):
         seen[it["id"]] = it["src"]
 
 
-def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None):
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None):
     words_path = words_path or os.path.join(ROOT, "data", "words.json")
     oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
     answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     vocab_path = vocab_path or os.path.join(EXAMS, "pd3-data", "vocab.json")
+    info_path = info_path or os.path.join(EXAMS, "pd3-data", "wordinfo.json")
     for p_, what, flag in ((path, "phrases", "--phrases"), (words_path, "words", "--words"), (oral_path, "oral vocab", "--oral"),
-                           (answers_path, "oral answers", "--answers"), (vocab_path, "vocab", "--vocab")):
+                           (answers_path, "oral answers", "--answers"), (vocab_path, "vocab", "--vocab"),
+                           (info_path, "wordinfo", "--wordinfo")):
         if not os.path.isfile(p_):
             raise SystemExit(f"{what} file missing: {p_} (set PD3_EXAMS or pass {flag})")
     words_json = _read_json(words_path, "words", "--words", list)
@@ -543,7 +582,7 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
         raise SystemExit("the pool has fewer than 4 distinct English meanings")
     ph = phrase_items(d, words, units)
     oral, topics = oral_items(oral_path, answers_path)
-    reading, rnotes = reading_items(vocab_path, words_json)
+    reading, rnotes = reading_items(vocab_path, words_json, info_path)
     notes += rnotes
     check_ids(out + ph + oral + reading)
     return ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
@@ -562,9 +601,10 @@ def main():
     ap.add_argument("--oral", default=os.path.join(EXAMS, "pd3-data", "oral-vocab.json"))
     ap.add_argument("--answers", default=os.path.join(EXAMS, "pd3-data", "oral-answers.json"))
     ap.add_argument("--vocab", default=os.path.join(EXAMS, "pd3-data", "vocab.json"))
+    ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     a = ap.parse_args()
-    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab)
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
     cov, miss_src = [], {}
     for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading")):
@@ -580,7 +620,7 @@ def main():
     ph, ora, rd = data["phrases"], data["oral"], data["reading"]
     print(f"phrases {len(ph)} (build {sum(1 for x in ph if x['build'])}, fill {sum(1 for x in ph if isinstance(x['ex']['hl'], list))}) · "
           f"oral {len(ora)} (build {sum(1 for x in ora if x['build'])}, en {sum(1 for x in ora if x['ex']['en'])}) · "
-          f"reading {len(rd)} (forms {sum(1 for x in rd if x['forms'])}, senses {sum(1 for x in rd if x['senses'])}, "
+          f"reading {len(rd)} (forms {sum(1 for x in rd if x['forms'])}, brug {sum(1 for x in rd if x['chunk'])}, senses {sum(1 for x in rd if x['senses'])}, "
           f"fill {sum(1 for x in rd if isinstance(x['ex']['hl'], list))})")
     js = "window.ORD = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
