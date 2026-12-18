@@ -1,7 +1,8 @@
 {
  "items": {
   "r:acceptabel": {
-   "ex_en": "It is not acceptable to be late every day."
+   "ex_en": "It is not acceptable to be late every day.",
+   "pos": "adjektiv"
   },
   "r:af_den_grund": {
    "ddo": "grund",
@@ -55,10 +56,12 @@
    "ex_en": "Many young people are dependent on their phones."
   },
   "r:alene": {
-   "ex_en": "Not only is it cheap, but it is also healthy."
+   "ex_en": "Not only is it cheap, but it is also healthy.",
+   "pos": "adverbium"
   },
   "r:allerførst": {
-   "ex_en": "First of all, I would like to thank you for the invitation."
+   "ex_en": "First of all, I would like to thank you for the invitation.",
+   "pos": "adverbium"
   },
   "r:alligevel": {
    "ddo": "alligevel",
@@ -134,7 +137,8 @@
    "ex_en": "So it is not only a problem for the young."
   },
   "r:arbejdsmæssigt_set": {
-   "ex_en": "From a work point of view, it is a good town to live in."
+   "ex_en": "From a work point of view, it is a good town to live in.",
+   "pos": "fast udtryk"
   },
   "r:at_acceptere": {
    "ex_en": "Many parents do not accept that the children use their phones all day."
@@ -179,7 +183,28 @@
    "ex_en": "My brother did his military service in the army a few years ago."
   },
   "r:at_afvise": {
-   "ex_en": "The proposal was rejected."
+   "ddo": "afvise",
+   "ex_en": "The proposal was rejected.",
+   "examples": [
+    {
+     "da": "Det vil jeg slet ikke afvise.",
+     "en": "I will not rule that out at all.",
+     "ref": "2023s L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Fx kan en dygtig pige blive afvist fra en uddannelse, hvis der allerede er nok kvinder.",
+     "en": "",
+     "ref": "2019v-A-2",
+     "src": "answer"
+    },
+    {
+     "da": "Banken afviste hans ansøgning.",
+     "en": "The bank rejected his application.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_analysere": {
    "ex_en": "You must analyse the text and find the main point."
@@ -286,16 +311,79 @@
    "ex_en": "He was treated for stress for three months."
   },
   "r:at_beklage": {
-   "ex_en": "We apologise for the delay."
+   "ddo": "beklage",
+   "ex_en": "We apologise for the delay.",
+   "examples": [
+    {
+     "da": "Vi beklager, at toget er forsinket.",
+     "en": "We apologise that the train is delayed.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Jeg beklager, at jeg kom for sent.",
+     "en": "I am sorry that I came too late.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hun beklagede sig over maden.",
+     "en": "She complained about the food.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_bekræfte": {
-   "ex_en": "The survey confirms the trend."
+   "ddo": "bekræfte",
+   "ex_en": "The survey confirms the trend.",
+   "examples": [
+    {
+     "da": "Det kan både Mette Dalgaard og Henriette Friis bekræfte.",
+     "en": "Both Mette Dalgaard and Henriette Friis can confirm that.",
+     "ref": "2023v L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Hotellet har bekræftet min booking.",
+     "en": "The hotel has confirmed my booking.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Kan du bekræfte, at mødet er i morgen?",
+     "en": "Can you confirm that the meeting is tomorrow?",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_belaste": {
    "ex_en": "Air travel puts a great strain on the environment."
   },
   "r:at_benægte": {
-   "ex_en": "He denies everything."
+   "ddo": "benægte",
+   "ex_en": "He denies everything.",
+   "examples": [
+    {
+     "da": "Hun benægter, at hun har sagt det.",
+     "en": "She denies that she said it.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Tiltalte benægtede alle anklager.",
+     "en": "The defendant denied all charges.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Ingen kan benægte, at klimaet ændrer sig.",
+     "en": "Nobody can deny that the climate is changing.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_beskytte_mod": {
    "ex_en": "The law is to protect children from advertising."
@@ -506,7 +594,28 @@
    ]
   },
   "r:at_forenkle": {
-   "ex_en": "The rules must be simplified."
+   "ddo": "forenkle",
+   "ex_en": "The rules must be simplified.",
+   "examples": [
+    {
+     "da": "Vi vil forenkle ansøgningen.",
+     "en": "We want to simplify the application.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Forenklede regler gør det lettere for alle.",
+     "en": "Simplified rules make it easier for everyone.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Læreren forenklede forklaringen.",
+     "en": "The teacher simplified the explanation.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_foreslå": {
    "ex_en": "The government has proposed a new law."
@@ -542,7 +651,28 @@
    "ex_en": "The government wants to shorten the waiting time at the hospitals."
   },
   "r:at_forlænge": {
-   "ex_en": "The opening hours are being extended."
+   "ddo": "forlænge",
+   "ex_en": "The opening hours are being extended.",
+   "examples": [
+    {
+     "da": "Man kan imidlertid søge om at få tilladelsen forlænget, dog højst til 18 måneder.",
+     "en": "You can, however, apply to have the permit extended, but for 18 months at most.",
+     "ref": "2018v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Biblioteket forlænger åbningstiden i eksamensugen.",
+     "en": "The library is extending its opening hours in the exam week.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Kan jeg forlænge lånet?",
+     "en": "Can I extend the loan?",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_forstyrre": {
    "ex_en": "The phone disturbs the pupils during class."
@@ -551,10 +681,65 @@
    "ex_en": "The soldiers help to defend the country's borders."
   },
   "r:at_fortryde": {
-   "ex_en": "She regrets that she moved."
+   "ddo": "fortryde",
+   "ex_en": "She regrets that she moved.",
+   "examples": [
+    {
+     "da": "Efter knap femten gode år som jobkonsulent valgte hun nu livet som selvstændig, og det har hun bestemt ikke fortrudt.",
+     "en": "After almost fifteen good years as a job consultant she now chose life as self-employed, and she has certainly not regretted it.",
+     "ref": "2022v L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Kamilla har ikke fortrudt sit valg, men hun understreger, at det faktisk var svært at finde et job.",
+     "en": "Kamilla has not regretted her choice, but she stresses that it was actually hard to find a job.",
+     "ref": "2022s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Jeg fortryder, at jeg ikke sagde noget.",
+     "en": "I regret that I did not say anything.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_forårsage": {
-   "ex_en": "The storm caused great damage."
+   "ddo": "forårsage",
+   "ex_en": "The storm caused great damage.",
+   "examples": [
+    {
+     "da": "Rygning kan forårsage kræft.",
+     "en": "Smoking can cause cancer.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Fejlen forårsagede lange forsinkelser.",
+     "en": "The error caused long delays.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hvad forårsagede ulykken?",
+     "en": "What caused the accident?",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "forms": [
+    "forårsage",
+    "forårsager",
+    "forårsagede",
+    "forårsaget"
+   ],
+   "senses": [
+    {
+     "da": "Være grunden til, at noget dårligt sker: Branden forårsagede store skader.",
+     "en": "Be the reason that something bad happens: The fire caused great damage.",
+     "n": ""
+    }
+   ]
   },
   "r:at_fravælge": {
    "ex_en": "More young people choose not to have a car."
@@ -584,7 +769,41 @@
    ]
   },
   "r:at_fremkalde": {
-   "ex_en": "The medicine can cause an allergy."
+   "ddo": "fremkalde",
+   "ex_en": "The medicine can cause an allergy.",
+   "examples": [
+    {
+     "da": "Det kan nemlig fremkalde mekanismer, der ligner dem, man ser hos folk, der er afhængige af spil.",
+     "en": "It can, you see, bring about mechanisms like those seen in people who are addicted to gambling.",
+     "ref": "2016v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Musikken fremkaldte gamle minder.",
+     "en": "The music brought back old memories.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Støvet kan fremkalde astma.",
+     "en": "The dust can bring on asthma.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "forms": [
+    "fremkalde",
+    "fremkalder",
+    "fremkaldte",
+    "fremkaldt"
+   ],
+   "senses": [
+    {
+     "da": "Få noget til at opstå: Kaffe kan fremkalde uro i kroppen.",
+     "en": "Make something appear: Coffee can cause restlessness in the body.",
+     "n": ""
+    }
+   ]
   },
   "r:at_føre_til": {
    "ddo": "føre",
@@ -706,10 +925,78 @@
    "ex_en": "The armed forces call young people up for Defence Day."
   },
   "r:at_indrømme": {
-   "ex_en": "He admitted the mistake."
+   "ddo": "indrømme",
+   "ex_en": "He admitted the mistake.",
+   "examples": [
+    {
+     "da": "Jeg indrømmer, at jeg har glemt det.",
+     "en": "I admit that I have forgotten it.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Han indrømmede, at han tog fejl.",
+     "en": "He admitted that he was wrong.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Politikeren indrømmede sin fejl.",
+     "en": "The politician admitted his mistake.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "forms": [
+    "indrømme",
+    "indrømmer",
+    "indrømmede",
+    "indrømmet"
+   ],
+   "senses": [
+    {
+     "da": "Sige, at noget er rigtigt, selvom det er svært: Hun indrømmede, at hun tog fejl.",
+     "en": "Say that something is true even though it is hard: She admitted that she was wrong.",
+     "n": ""
+    }
+   ]
   },
   "r:at_investere_i": {
-   "ex_en": "The municipality is investing in new schools."
+   "ddo": "investere",
+   "ex_en": "The municipality is investing in new schools.",
+   "examples": [
+    {
+     "da": "Det har øget interessen blandt private firmaer for at investere i store vindmølleprojekter.",
+     "en": "It has increased the interest among private companies in investing in large wind turbine projects.",
+     "ref": "2023s L3",
+     "src": "exam"
+    },
+    {
+     "da": "Derfor bliver der investeret meget i vores medarbejdere, hvilket blandt andet gøres via uddannelse inden ansættelse i Universe.",
+     "en": "That is why a lot is invested in our employees, which is done, among other things, through training before employment at Universe.",
+     "ref": "2018s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hun investerer tid i sin uddannelse.",
+     "en": "She invests time in her education.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "forms": [
+    "investere",
+    "investerer",
+    "investerede",
+    "investeret"
+   ],
+   "senses": [
+    {
+     "da": "Bruge penge eller tid på noget for at få gavn af det senere: Vi investerer i nye maskiner.",
+     "en": "Spend money or time on something to benefit from it later: We invest in new machines.",
+     "n": ""
+    }
+   ]
   },
   "r:at_klage_over": {
    "ex_en": "The neighbours complain about the noise."
@@ -718,7 +1005,28 @@
    "ex_en": "She is doing well at school."
   },
   "r:at_kræve": {
-   "ex_en": "The job requires experience."
+   "ddo": "kræve",
+   "ex_en": "The job requires experience.",
+   "examples": [
+    {
+     "da": "Han mener derfor, at hjemmearbejde kræver en ledelse, der er ekstra opmærksom.",
+     "en": "He therefore believes that working from home requires management that is extra attentive.",
+     "ref": "2022s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Det krævede mange samtaler, både med kolleger og venner, men selvfølgelig primært med hinanden.",
+     "en": "It required many conversations, both with colleagues and friends, but of course primarily with each other.",
+     "ref": "2018v L2",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at nogle fag kræver en lang uddannelse eller et stort ansvar.",
+     "en": "",
+     "ref": "2024v-A-1A",
+     "src": "answer"
+    }
+   ]
   },
   "r:at_lette": {
    "ex_en": "Robots can make the work easier for the employees."
@@ -767,13 +1075,88 @@
    "ex_en": "Many people misunderstand what the word means."
   },
   "r:at_modsige": {
-   "ex_en": "The results contradict the theory."
+   "ddo": "modsige",
+   "ex_en": "The results contradict the theory.",
+   "examples": [
+    {
+     "da": "Hans ord modsiger det, han gør.",
+     "en": "His words contradict what he does.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Tallene modsiger ikke din teori.",
+     "en": "The figures do not contradict your theory.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Du modsiger dig selv.",
+     "en": "You are contradicting yourself.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_muliggøre": {
-   "ex_en": "The technology makes working from home possible."
+   "ddo": "muliggøre",
+   "ex_en": "The technology makes working from home possible.",
+   "examples": [
+    {
+     "da": "Samtidig muliggør elevforeningens hjemmeside kontakten til ens gamle højskolevenner.",
+     "en": "At the same time the alumni association's website makes contact with your old folk high school friends possible.",
+     "ref": "2018v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Nye maskiner muliggør hurtigere arbejde.",
+     "en": "New machines make faster work possible.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Internettet har muliggjort fjernundervisning.",
+     "en": "The internet has made distance learning possible.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "forms": [
+    "muliggøre",
+    "muliggør",
+    "muliggjorde",
+    "muliggjort"
+   ]
   },
   "r:at_offentliggøre": {
-   "ex_en": "The result is being published today."
+   "ddo": "offentliggøre",
+   "ex_en": "The result is being published today.",
+   "examples": [
+    {
+     "da": "Regeringen offentliggør planen i morgen.",
+     "en": "The government publishes the plan tomorrow.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Skolen har offentliggjort resultaterne.",
+     "en": "The school has published the results.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Avisen offentliggjorde navnet.",
+     "en": "The newspaper made the name public.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "forms": [
+    "offentliggøre",
+    "offentliggør",
+    "offentliggjorde",
+    "offentliggjort"
+   ]
   },
   "r:at_omfatte": {
    "ddo": "omfatte",
@@ -803,7 +1186,28 @@
    "ex_en": "The problem is often mentioned in the media."
   },
   "r:at_opleve": {
-   "ex_en": "Many young people experience stress."
+   "ddo": "opleve",
+   "ex_en": "Many young people experience stress.",
+   "examples": [
+    {
+     "da": "Bornholm er en attraktiv ø at opleve fra en cykel.",
+     "en": "Bornholm is an attractive island to experience from a bicycle.",
+     "ref": "2023v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Det gælder særligt for dem, der ofte oplever at blive forstyrret på kontoret.",
+     "en": "This applies especially to those who often experience being disturbed at the office.",
+     "ref": "2022s L2",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at de gerne vil opleve en anden kultur.",
+     "en": "",
+     "ref": "2018v-B-1A",
+     "src": "answer"
+    }
+   ]
   },
   "r:at_optage": {
    "ddo": "optage",
@@ -863,13 +1267,55 @@
    "ex_en": "The author raises problems about the use of social media."
   },
   "r:at_påpege": {
-   "ex_en": "The researcher points out that data is missing."
+   "ddo": "påpege",
+   "ex_en": "The researcher points out that data is missing.",
+   "examples": [
+    {
+     "da": "Han påpeger, at det ikke er muligt at forudsige, hvad der sker i fremtiden.",
+     "en": "He points out that it is not possible to predict what will happen in the future.",
+     "ref": "2023v L3",
+     "src": "exam"
+    },
+    {
+     "da": "Jeg vil gerne påpege en fejl i teksten.",
+     "en": "I would like to point out a mistake in the text.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Eleven påpegede, at opgaven var for svær.",
+     "en": "The pupil pointed out that the task was too difficult.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:at_påstå": {
    "ex_en": "Some claim that social media make us lonely."
   },
   "r:at_reducere": {
-   "ex_en": "The goal is to reduce CO2 emissions."
+   "ddo": "reducere",
+   "ex_en": "The goal is to reduce CO2 emissions.",
+   "examples": [
+    {
+     "da": "Antallet af biblioteker er reduceret kraftigt.",
+     "en": "The number of libraries has been greatly reduced.",
+     "ref": "2014s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Man kan fx reducere antallet af studiepladser på uddannelser med høj ledighed blandt nyuddannede.",
+     "en": "You can, for example, reduce the number of study places on programmes with high unemployment among new graduates.",
+     "ref": "2023v L3",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at et gebyr kan reducere unødvendige besøg.",
+     "en": "",
+     "ref": "2020s-B-1A",
+     "src": "answer"
+    }
+   ]
   },
   "r:at_rekruttere": {
    "ex_en": "The armed forces find it hard to recruit enough soldiers."
@@ -1049,7 +1495,40 @@
    ]
   },
   "r:at_udvide": {
-   "ex_en": "The shop wants to expand its range."
+   "ddo": "udvide",
+   "ex_en": "The shop wants to expand its range.",
+   "examples": [
+    {
+     "da": "COWI satser på at udvide sine internationale aktiviteter i de kommende år.",
+     "en": "COWI is aiming to expand its international activities in the coming years.",
+     "ref": "2019v L2",
+     "src": "exam"
+    },
+    {
+     "da": "FOF tilbyder undervisning og samvær, der tilstræber at udvide den enkeltes horisont både kulturelt, socialt og fagligt.",
+     "en": "FOF offers teaching and togetherness that aim to broaden the individual's horizon culturally, socially and professionally.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Kommunen vil udvide vejen.",
+     "en": "The municipality wants to widen the road.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Gøre noget større eller bredere: Firmaet vil udvide med en ny afdeling.",
+     "en": "Make something bigger or wider: The firm wants to expand with a new department.",
+     "n": ""
+    },
+    {
+     "da": "Få mere viden eller et større område: Rejser udvider horisonten.",
+     "en": "Get more knowledge or a larger area: Travel broadens the horizon.",
+     "n": ""
+    }
+   ]
   },
   "r:at_understrege": {
    "ddo": "understrege",
@@ -1210,7 +1689,8 @@
    "ex_en": "The city has become more attractive to young families."
   },
   "r:bekymrende": {
-   "ex_en": "It is worrying that so many young people are stressed."
+   "ex_en": "It is worrying that so many young people are stressed.",
+   "pos": "adjektiv"
   },
   "r:blandt_andet": {
    "ddo": "blandt",
@@ -1434,7 +1914,8 @@
    ]
   },
   "r:dernæst": {
-   "ex_en": "First you apply, then you go for an interview."
+   "ex_en": "First you apply, then you go for an interview.",
+   "pos": "adverbium"
   },
   "r:derudover": {
    "ddo": "derudover",
@@ -1600,7 +2081,35 @@
    ]
   },
   "r:effekten_af": {
-   "ex_en": "The effect of the campaign was great."
+   "ddo": "effekt",
+   "ex_en": "The effect of the campaign was great.",
+   "examples": [
+    {
+     "da": "Effekten af den gratis adgang var en betydelig stigning i antallet af gæster.",
+     "en": "The effect of the free admission was a considerable increase in the number of visitors.",
+     "ref": "2020s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Effekten af reklamen var lille.",
+     "en": "The effect of the advert was small.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Vi kender ikke effekten af den nye regel.",
+     "en": "We do not know the effect of the new rule.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Det, som noget fører til: Effekten af medicinen kom efter en time.",
+     "en": "What something leads to: The effect of the medicine came after an hour.",
+     "n": ""
+    }
+   ]
   },
   "r:efter_at": {
    "ddo": "efter",
@@ -1846,7 +2355,28 @@
    "ex_en": "The price is an obstacle for many families."
   },
   "r:en_forklaring": {
-   "ex_en": "There are several explanations for that."
+   "ddo": "forklaring",
+   "ex_en": "There are several explanations for that.",
+   "examples": [
+    {
+     "da": "Det er måske en af forklaringerne på, at mange topledere dyrker meget sport i deres fritid.",
+     "en": "That is perhaps one of the explanations for why many top managers do a lot of sport in their spare time.",
+     "ref": "2023s L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Flere undersøgelser giver den forklaring, at kvinder ikke er så motiverede for at få en toppost som mænd.",
+     "en": "Several studies give the explanation that women are not as motivated to get a top post as men.",
+     "ref": "2018s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Så derfor tror jeg, at arbejdsforholdene er den vigtigste forklaring.",
+     "en": "",
+     "ref": "2018s-B-1B",
+     "src": "answer"
+    }
+   ]
   },
   "r:en_forpligtelse_til": {
    "ex_en": "The employer has an obligation to ensure a good working environment."
@@ -1855,13 +2385,35 @@
    "ex_en": "It is expensive to have insurance on the car."
   },
   "r:en_forsvarsdag": {
-   "ex_en": "All young people must turn up for Defence Day, where they are assessed."
+   "ex_en": "All young people must turn up for Defence Day, where they are assessed.",
+   "pos": "substantiv"
   },
   "r:en_forsvarspolitik": {
    "ex_en": "Denmark's defence policy is closely tied to the cooperation in NATO."
   },
   "r:en_forudsætning": {
-   "ex_en": "Danish is a precondition for the job."
+   "ddo": "forudsætning",
+   "ex_en": "Danish is a precondition for the job.",
+   "examples": [
+    {
+     "da": "Det er en forudsætning for opholdstilladelsen, at man er studieaktiv.",
+     "en": "It is a precondition for the residence permit that you are active in your studies.",
+     "ref": "2018v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Folkeoplysning bliver i Danmark anset for at være en vigtig forudsætning for folkestyret.",
+     "en": "In Denmark, popular education is regarded as an important prerequisite for democracy.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hårdt arbejde er en forudsætning for succes.",
+     "en": "Hard work is a precondition for success.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_følge_af": {
    "ex_en": "One consequence of the crisis is that many people lose their jobs."
@@ -1954,28 +2506,140 @@
    "ex_en": "Mobility in the labour market is important for the economy."
   },
   "r:en_modstand": {
-   "ex_en": "The proposal met strong resistance."
+   "ddo": "modstand",
+   "ex_en": "The proposal met strong resistance.",
+   "examples": [
+    {
+     "da": "Men flere steder møder projekterne modstand fra lokale borgere.",
+     "en": "But in several places the projects meet resistance from local citizens.",
+     "ref": "2023s L3",
+     "src": "exam"
+    },
+    {
+     "da": "Der er dog stadig en vis modstand blandt visse arbejdsgivere mod en fire-dages arbejdsuge.",
+     "en": "However, there is still some resistance among certain employers to a four-day working week.",
+     "ref": "2024s L2B",
+     "src": "exam"
+    },
+    {
+     "da": "Der var ingen modstand mod forslaget.",
+     "en": "There was no opposition to the proposal.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Nogen er imod noget og prøver at stoppe det: Planen mødte modstand fra naboerne.",
+     "en": "Somebody is against something and tries to stop it: The plan met opposition from the neighbours.",
+     "n": ""
+    }
+   ]
   },
   "r:en_motivation": {
    "ex_en": "Many pupils lack motivation to do homework."
   },
   "r:en_mulighed": {
-   "ex_en": "There are many options for continuing your studies."
+   "ddo": "mulighed",
+   "ex_en": "There are many options for continuing your studies.",
+   "examples": [
+    {
+     "da": "Der er mange muligheder for god forplejning under marchen.",
+     "en": "There are many possibilities for good catering during the march.",
+     "ref": "2024s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Rammerne ændrer sig løbende, og nye muligheder dukker op.",
+     "en": "The framework changes continuously, and new possibilities appear.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "En anden årsag er, at staten vil fremme læselyst og skabe lige muligheder for uddannelse.",
+     "en": "",
+     "ref": "2019s-C-1B",
+     "src": "answer"
+    }
+   ]
   },
   "r:en_målsætning": {
-   "ex_en": "The government's objective is to create more jobs."
+   "ddo": "målsætning",
+   "ex_en": "The government's objective is to create more jobs.",
+   "examples": [
+    {
+     "da": "Vores målsætning er at spare ti procent.",
+     "en": "Our objective is to save ten percent.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Skolen har en klar målsætning.",
+     "en": "The school has a clear objective.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Målsætningen er svær at nå.",
+     "en": "The objective is hard to reach.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_mærkedag": {
    "ex_en": "Constitution Day on 5 June is an important special day in Denmark."
   },
   "r:en_omkostning": {
-   "ex_en": "The costs have gone up."
+   "ddo": "omkostning",
+   "ex_en": "The costs have gone up.",
+   "examples": [
+    {
+     "da": "Siden disse omkostninger varierer utroligt meget, er det svært at give et gennemsnit herpå.",
+     "en": "Since these costs vary incredibly much, it is hard to give an average for them.",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Omkostningerne ved et nyt hus er høje.",
+     "en": "The costs of a new house are high.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Vi skal skære i omkostningerne.",
+     "en": "We have to cut the costs.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_omverden": {
    "ex_en": "Denmark cooperates with the wider world through, for example, the EU, NATO and the UN."
   },
   "r:en_opbakning": {
-   "ex_en": "The plan has broad support among the population."
+   "ddo": "opbakning",
+   "ex_en": "The plan has broad support among the population.",
+   "examples": [
+    {
+     "da": "Jeg er imponeret over den opbakning vores sportsfolk får.",
+     "en": "I am impressed by the support our athletes get.",
+     "ref": "2024s L1",
+     "src": "exam"
+    },
+    {
+     "da": "OFF er en publikumsfest med massiv opbakning i lokalmiljøet.",
+     "en": "OFF is an audience party with massive support in the local community.",
+     "ref": "2021v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hun har familiens fulde opbakning.",
+     "en": "She has the full support of her family.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_opfordring_til": {
    "ex_en": "The doctors issue a call to move more."
@@ -1996,7 +2660,28 @@
    "ex_en": "The article is about the problems around stress."
   },
   "r:en_påstand": {
-   "ex_en": "It is a claim without evidence."
+   "ddo": "påstand",
+   "ex_en": "It is a claim without evidence.",
+   "examples": [
+    {
+     "da": "Hans påstand er ikke rigtig.",
+     "en": "His claim is not true.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Det er en farlig påstand.",
+     "en": "That is a dangerous claim.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Påstanden passer ikke med tallene.",
+     "en": "The claim does not fit the figures.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_regering": {
    "ex_en": "The government consists of the prime minister and the other ministers."
@@ -2047,7 +2732,28 @@
    "ex_en": "If you become seriously ill, the public sector pays for the treatment of your illness."
   },
   "r:en_tendens": {
-   "ex_en": "There is a tendency for more people to move to the cities."
+   "ddo": "tendens",
+   "ex_en": "There is a tendency for more people to move to the cities.",
+   "examples": [
+    {
+     "da": "Den faldende handel i bymidterne er en tendens, der bekymrer mange, også politikerne.",
+     "en": "The falling trade in the town centres is a trend that worries many, including the politicians.",
+     "ref": "2024s L3",
+     "src": "exam"
+    },
+    {
+     "da": "Børn har en tendens til at lege ude.",
+     "en": "Children have a tendency to play outside.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Tendensen er klar: Flere cykler.",
+     "en": "The trend is clear: more people cycle.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_tilstroemning_af": {
    "ex_en": "The city is seeing a large influx of young people."
@@ -2068,13 +2774,55 @@
    "ex_en": "When I have passed PD3, I would like to train as a nurse."
   },
   "r:en_udfordring": {
-   "ex_en": "It is a big challenge for the municipalities."
+   "ddo": "udfordring",
+   "ex_en": "It is a big challenge for the municipalities.",
+   "examples": [
+    {
+     "da": "Hvad var den største udfordring for Mette i hendes første tid som afdelingssygeplejerske?",
+     "en": "What was the biggest challenge for Mette in her first time as a ward nurse?",
+     "ref": "2023v L2A",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at de ønsker nye udfordringer.",
+     "en": "",
+     "ref": "2022v-C-1B",
+     "src": "answer"
+    },
+    {
+     "da": "Det var en stor udfordring at lære dansk.",
+     "en": "It was a big challenge to learn Danish.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_udskrift": {
    "ex_en": "You can get a printout of your papers at the municipality."
   },
   "r:en_undtagelse": {
-   "ex_en": "With the exception of Sunday, it is open."
+   "ddo": "undtagelse",
+   "ex_en": "With the exception of Sunday, it is open.",
+   "examples": [
+    {
+     "da": "Undtagelsen er dog øen Fur i Limfjorden, der har flere større virksomheder.",
+     "en": "The exception is, however, the island of Fur in the Limfjord, which has several larger companies.",
+     "ref": "2022s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Der er en undtagelse fra reglen.",
+     "en": "There is an exception to the rule.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Alle fik en gave, uden undtagelse.",
+     "en": "Everyone got a gift, without exception.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:en_vaernepligt": {
    "ex_en": "From 2026, women will also have to do conscription."
@@ -2161,7 +2909,28 @@
    ]
   },
   "r:et_ansvar": {
-   "ex_en": "The parents are responsible for the child."
+   "ddo": "ansvar",
+   "ex_en": "The parents are responsible for the child.",
+   "examples": [
+    {
+     "da": "De trives begge med at have indflydelse og ansvar for medarbejdere – også selvom det ikke altid er lige let.",
+     "en": "They both thrive on having influence and responsibility for employees – even though it is not always equally easy.",
+     "ref": "2023v L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Men hvem har egentlig det primære ansvar for at opretholde en høj datasikkerhed?",
+     "en": "But who actually has the primary responsibility for maintaining high data security?",
+     "ref": "2023v L2B",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at nogle fag kræver en lang uddannelse eller et stort ansvar.",
+     "en": "",
+     "ref": "2024v-A-1A",
+     "src": "answer"
+    }
+   ]
   },
   "r:et_arbejdsmarked": {
    "ex_en": "It is important for integration that more immigrants get into the labour market."
@@ -2170,7 +2939,28 @@
    "ex_en": "The best argument for cycling is that it is healthy."
   },
   "r:et_behov": {
-   "ex_en": "There is a need for more nurses."
+   "ddo": "behov",
+   "ex_en": "There is a need for more nurses.",
+   "examples": [
+    {
+     "da": "Forskellige aktører på nettet har forskellige behov.",
+     "en": "Different players on the internet have different needs.",
+     "ref": "2023v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Forhallen kan indrettes efter lejernes ønske og behov.",
+     "en": "The foyer can be arranged according to the tenants' wishes and needs.",
+     "ref": "2020s L1",
+     "src": "exam"
+    },
+    {
+     "da": "En anden årsag er, at nogle elever har særlige behov, og at de ikke får den støtte, de har brug for.",
+     "en": "",
+     "ref": "2024s-C-1A",
+     "src": "answer"
+    }
+   ]
   },
   "r:et_beredskab": {
    "ex_en": "The municipality has emergency preparedness in case an accident happens."
@@ -2227,7 +3017,35 @@
    ]
   },
   "r:et_formål_med": {
-   "ex_en": "What is the purpose of the course?"
+   "ddo": "formål",
+   "ex_en": "What is the purpose of the course?",
+   "examples": [
+    {
+     "da": "Formålet med lejren var at være et forum for politiske drøftelser og et frirum for alle kvinder.",
+     "en": "The purpose of the camp was to be a forum for political discussions and a free space for all women.",
+     "ref": "2022s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Formålet med vejledningen er, at du fuldfører den valgte uddannelse med størst muligt fagligt og personligt udbytte.",
+     "en": "The purpose of the guidance is that you complete the chosen education with the greatest possible professional and personal benefit.",
+     "ref": "2015s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hvad er formålet med din rejse?",
+     "en": "What is the purpose of your trip?",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Det, man vil opnå med noget: Formålet med mødet er at finde en løsning.",
+     "en": "What you want to achieve with something: The purpose of the meeting is to find a solution.",
+     "n": ""
+    }
+   ]
   },
   "r:et_forslag_til_om": {
    "ex_en": "The municipality has a proposal to close two schools."
@@ -2507,10 +3325,12 @@
    ]
   },
   "r:foreløbig": {
-   "ex_en": "For the time being, the project runs for a year."
+   "ex_en": "For the time being, the project runs for a year.",
+   "pos": "adverbium"
   },
   "r:forkert": {
-   "ex_en": "It is wrong to think that all young people are lazy."
+   "ex_en": "It is wrong to think that all young people are lazy.",
+   "pos": "adjektiv"
   },
   "r:forskellig_fra": {
    "ex_en": "Life in the countryside is very different from life in the city."
@@ -2580,7 +3400,8 @@
    "ex_en": "She does voluntary work at the weekend."
   },
   "r:fysisk_set": {
-   "ex_en": "Physically, the work is very hard."
+   "ex_en": "Physically, the work is very hard.",
+   "pos": "fast udtryk"
   },
   "r:følgelig": {
    "ddo": "følgelig",
@@ -3101,7 +3922,8 @@
    ]
   },
   "r:imod": {
-   "ex_en": "Many parents are against phones in school."
+   "ex_en": "Many parents are against phones in school.",
+   "pos": "præposition"
   },
   "r:inden": {
    "ddo": "inden",
@@ -3140,7 +3962,35 @@
    ]
   },
   "r:indflydelse_på": {
-   "ex_en": "The media have an influence on the debate."
+   "ddo": "indflydelse",
+   "ex_en": "The media have an influence on the debate.",
+   "examples": [
+    {
+     "da": "Altså har den danske model indflydelse på jobomsætningen.",
+     "en": "So the Danish model has an influence on job turnover.",
+     "ref": "2020v L2",
+     "src": "exam"
+    },
+    {
+     "da": "I flere kommuner ønsker man imidlertid at kunne tilbyde de ansatte større indflydelse på deres arbejdsliv.",
+     "en": "In several municipalities, however, they want to be able to offer the employees greater influence over their working life.",
+     "ref": "2021v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Vennerne har stor indflydelse på unge.",
+     "en": "Friends have great influence on young people.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Evnen til at påvirke noget eller nogen: Forældrene har stor indflydelse på børnene.",
+     "en": "The ability to influence something or someone: Parents have great influence on children.",
+     "n": ""
+    }
+   ]
   },
   "r:indtil": {
    "ex_en": "The shop is open until 8 p.m."
@@ -3170,7 +4020,35 @@
    ]
   },
   "r:karakteristisk": {
-   "ex_en": "It is characteristic of the town."
+   "ddo": "karakteristisk",
+   "ex_en": "It is characteristic of the town.",
+   "examples": [
+    {
+     "da": "Den høje tone er karakteristisk for hendes stemme.",
+     "en": "The high tone is characteristic of her voice.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Små huse er karakteristiske for byen.",
+     "en": "Small houses are characteristic of the town.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Det er karakteristisk, at han altid kommer for sent.",
+     "en": "It is characteristic that he is always late.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man kan kende noget eller nogen på det: Regn er karakteristisk for dansk vejr.",
+     "en": "You can recognise something or someone by it: Rain is characteristic of Danish weather.",
+     "n": ""
+    }
+   ]
   },
   "r:koensneutral": {
    "ex_en": "Many people think conscription should be gender-neutral."
@@ -3200,7 +4078,8 @@
    ]
   },
   "r:kulturelt_set": {
-   "ex_en": "Culturally, there is a big difference between the two countries."
+   "ex_en": "Culturally, there is a big difference between the two countries.",
+   "pos": "fast udtryk"
   },
   "r:kunne": {
    "ddo": "kunne",
@@ -3244,7 +4123,8 @@
    ]
   },
   "r:langt_fra": {
-   "ex_en": "Far from all young people use social media every day."
+   "ex_en": "Far from all young people use social media every day.",
+   "pos": "fast udtryk"
   },
   "r:ligeledes": {
    "ddo": "ligeledes",
@@ -3295,7 +4175,8 @@
    ]
   },
   "r:lignende": {
-   "ex_en": "Other countries have similar problems."
+   "ex_en": "Other countries have similar problems.",
+   "pos": "adjektiv"
   },
   "r:logisk": {
    "ex_en": "It is a logical consequence."
@@ -3438,13 +4319,15 @@
    ]
   },
   "r:mentalt_set": {
-   "ex_en": "Mentally, it is hard to work at night."
+   "ex_en": "Mentally, it is hard to work at night.",
+   "pos": "fast udtryk"
   },
   "r:modsat": {
    "ex_en": "Unlike her brother, she loves to read."
   },
   "r:muligvis": {
-   "ex_en": "The price may go up again next year."
+   "ex_en": "The price may go up again next year.",
+   "pos": "adverbium"
   },
   "r:måtte": {
    "ddo": "måtte",
@@ -3622,7 +4505,8 @@
    ]
   },
   "r:næsten_aldrig": {
-   "ex_en": "We hardly ever watch television."
+   "ex_en": "We hardly ever watch television.",
+   "pos": "fast udtryk"
   },
   "r:næsten_ikke": {
    "ddo": "næsten",
@@ -3751,13 +4635,43 @@
    ]
   },
   "r:primært": {
-   "ex_en": "The book is written mainly for young people."
+   "ex_en": "The book is written mainly for young people.",
+   "pos": "adverbium"
   },
   "r:problematisk": {
-   "ex_en": "It is problematic that many young people do not sleep enough."
+   "ex_en": "It is problematic that many young people do not sleep enough.",
+   "pos": "adjektiv"
   },
   "r:problemer_med": {
-   "ex_en": "Many people have problems finding a home."
+   "ddo": "problem",
+   "ex_en": "Many people have problems finding a home.",
+   "examples": [
+    {
+     "da": "Der er aldrig problemer med at komme ind eller ud med en kørestol.",
+     "en": "There are never problems getting in or out with a wheelchair.",
+     "ref": "2019v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hun har problemer med at sove.",
+     "en": "She has problems sleeping.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Vi har problemer med internettet.",
+     "en": "We have problems with the internet.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Noget er svært eller virker ikke: Jeg har problemer med min computer.",
+     "en": "Something is difficult or does not work: I have problems with my computer.",
+     "n": ""
+    }
+   ]
   },
   "r:på_den_ene_side_på_den_anden_side": {
    "ddo": "side",
@@ -3821,13 +4735,16 @@
    ]
   },
   "r:relevant": {
-   "ex_en": "The course is very relevant to my work."
+   "ex_en": "The course is very relevant to my work.",
+   "pos": "adjektiv"
   },
   "r:rigtig": {
-   "ex_en": "It is true that prices have gone up."
+   "ex_en": "It is true that prices have gone up.",
+   "pos": "adjektiv"
   },
   "r:risikabel": {
-   "ex_en": "It is risky to cycle without a helmet."
+   "ex_en": "It is risky to cycle without a helmet.",
+   "pos": "adjektiv"
   },
   "r:samlet_set": {
    "ddo": "samlet",
@@ -3967,7 +4884,35 @@
    ]
   },
   "r:sjældent": {
-   "ex_en": "It rarely happens."
+   "ddo": "sjældent",
+   "ex_en": "It rarely happens.",
+   "examples": [
+    {
+     "da": "For eksempel bliver eleverne sjældent sendt uden for døren.",
+     "en": "For example, the pupils are rarely sent outside the door.",
+     "ref": "2016s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Jeg har sjældent tid til at få dyrket motion, og hverdagen er indimellem lidt stressende.",
+     "en": "I rarely have time to exercise, and everyday life is sometimes a bit stressful.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Han ringer sjældent til sine forældre.",
+     "en": "He rarely calls his parents.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Kun nogle få gange: Det sker sjældent, at det sner i oktober.",
+     "en": "Only a few times: It rarely happens that it snows in October.",
+     "n": ""
+    }
+   ]
   },
   "r:skeptisk_over_for": {
    "ex_en": "Many people are sceptical about the new technology."
@@ -4394,7 +5339,8 @@
    ]
   },
   "r:tryg": {
-   "ex_en": "The children must feel safe at school."
+   "ex_en": "The children must feel safe at school.",
+   "pos": "adjektiv"
   },
   "r:tvivlsomt": {
    "ex_en": "It is doubtful whether it works."
@@ -4424,13 +5370,35 @@
    ]
   },
   "r:typisk": {
-   "ex_en": "It is typically young people who move."
+   "ddo": "typisk",
+   "ex_en": "It is typically young people who move.",
+   "examples": [
+    {
+     "da": "Pia Lehmanns historie er typisk, siger Ask Nielsen.",
+     "en": "Pia Lehmann's story is typical, says Ask Nielsen.",
+     "ref": "2024s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Som nyuddannet har man typisk ikke erfaring med sit fag endnu.",
+     "en": "As a new graduate you typically do not yet have experience in your field.",
+     "ref": "2022s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Typisk lærer man ikke noget om at søge job, når man går på en uddannelse.",
+     "en": "Typically you do not learn anything about applying for jobs when you are in education.",
+     "ref": "2022s L2",
+     "src": "exam"
+    }
+   ]
   },
   "r:uenighed_om": {
    "ex_en": "There is disagreement about who should pay."
   },
   "r:uforståelig": {
-   "ex_en": "It is incomprehensible that the ticket is so expensive."
+   "ex_en": "It is incomprehensible that the ticket is so expensive.",
+   "pos": "adjektiv"
   },
   "r:undtagen": {
    "ddo": "undtagen",
@@ -4464,16 +5432,19 @@
    ]
   },
   "r:uproblematisk": {
-   "ex_en": "It is not unproblematic to use the phone in class."
+   "ex_en": "It is not unproblematic to use the phone in class.",
+   "pos": "adjektiv"
   },
   "r:urimelig": {
-   "ex_en": "It is unreasonable that the rent goes up so much."
+   "ex_en": "It is unreasonable that the rent goes up so much.",
+   "pos": "adjektiv"
   },
   "r:vaernepligtig": {
    "ex_en": "From 2026, both men and women will be liable for conscription when they turn 18."
   },
   "r:vanskelig": {
-   "ex_en": "It is difficult to find a home in Copenhagen."
+   "ex_en": "It is difficult to find a home in Copenhagen.",
+   "pos": "adjektiv"
   },
   "r:vant_til": {
    "ex_en": "I am not used to getting up so early."
@@ -4520,7 +5491,8 @@
    ]
   },
   "r:væsentlig": {
-   "ex_en": "It is essential to get enough sleep."
+   "ex_en": "It is essential to get enough sleep.",
+   "pos": "adjektiv"
   },
   "r:ydermere": {
    "ddo": "ydermere",
