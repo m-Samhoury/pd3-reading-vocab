@@ -464,7 +464,35 @@
    ]
   },
   "r:bortset_fra": {
-   "ex_en": "Apart from the weather, the trip was good."
+   "ddo": "bortse",
+   "ex_en": "Apart from the weather, the trip was good.",
+   "examples": [
+    {
+     "da": "Bortset fra mig kom alle til festen.",
+     "en": "Apart from me, everyone came to the party.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Jeg har det godt, bortset fra et dårligt knæ.",
+     "en": "I am fine, apart from a bad knee.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Bortset fra lønnen er jobbet perfekt.",
+     "en": "Apart from the pay, the job is perfect.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man tager noget ud af billedet: Bortset fra prisen er alt godt.",
+     "en": "You take something out of the picture: Apart from the price, everything is good.",
+     "n": ""
+    }
+   ]
   },
   "r:både_og": {
    "ddo": "både",
@@ -702,10 +730,52 @@
    "ex_en": "Unfortunately, I cannot come."
   },
   "r:det_vil_sige_dvs": {
-   "ex_en": "He is a pensioner, that is, he does not work."
+   "ddo": "sige",
+   "ex_en": "He is a pensioner, that is, he does not work.",
+   "examples": [
+    {
+     "da": "Jeg arbejder deltid, det vil sige tre dage om ugen.",
+     "en": "I work part time, that is, three days a week.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Mødet er i morgen, det vil sige tirsdag.",
+     "en": "The meeting is tomorrow, that is, Tuesday.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Han er vegetar, dvs. han spiser ikke kød.",
+     "en": "He is a vegetarian, i.e. he does not eat meat.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:dog": {
-   "ex_en": "However, not everyone agrees."
+   "ddo": "dog",
+   "ex_en": "However, not everyone agrees.",
+   "examples": [
+    {
+     "da": "Det er dog lettere sagt end gjort.",
+     "en": "It is, however, easier said than done.",
+     "ref": "2023v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Det var dog ikke det smarteste træk.",
+     "en": "That was not the smartest move, though.",
+     "ref": "2023s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Det er dog en flot gave!",
+     "en": "What a lovely gift!",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:effekten_af": {
    "ex_en": "The effect of the campaign was great."
@@ -751,7 +821,35 @@
    "ex_en": "Not all young people are suited for military service."
   },
   "r:eksempelvis": {
-   "ex_en": "For instance, you can take the train."
+   "ddo": "eksempelvis",
+   "ex_en": "For instance, you can take the train.",
+   "examples": [
+    {
+     "da": "Arbejdsdagen kan eksempelvis blive mere fokuseret og effektiv.",
+     "en": "The working day can, for instance, become more focused and effective.",
+     "ref": "2022s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Det kan eksempelvis være aktiviteter som at hygge med familien, se fjernsyn eller læse.",
+     "en": "It can, for instance, be activities such as relaxing with the family, watching television or reading.",
+     "ref": "2022v L3",
+     "src": "exam"
+    },
+    {
+     "da": "Man kan eksempelvis spare på varmen.",
+     "en": "You can for instance save on heating.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Bruges, når man nævner et eksempel: Du kan eksempelvis tage toget.",
+     "en": "Used when you give an example: You can for instance take the train.",
+     "n": ""
+    }
+   ]
   },
   "r:eller": {
    "ex_en": "Would you like coffee or tea?"
@@ -1285,7 +1383,28 @@
    ]
   },
   "r:for_at": {
-   "ex_en": "She moved in order to get a better job."
+   "ddo": "for",
+   "ex_en": "She moved in order to get a better job.",
+   "examples": [
+    {
+     "da": "FOF arbejder for at udvide den enkeltes indsigt.",
+     "en": "FOF works to broaden the individual's insight.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Fx flytter min nabos datter til Aarhus for at læse psykologi.",
+     "en": "",
+     "ref": "2022v-B-1A",
+     "src": "answer"
+    },
+    {
+     "da": "Så derfor tror jeg, at de skifter job for at udvikle sig.",
+     "en": "",
+     "ref": "2022v-C-1A",
+     "src": "answer"
+    }
+   ]
   },
   "r:for_at_konkludere": {
    "ex_en": "To conclude: I think that …"
@@ -1294,7 +1413,28 @@
    "ex_en": "Firstly it is cheap, secondly it is healthy."
   },
   "r:for_eksempel_fx": {
-   "ex_en": "Many sports, for example football, are popular."
+   "ddo": "eksempel",
+   "ex_en": "Many sports, for example football, are popular.",
+   "examples": [
+    {
+     "da": "Jeg kan lide frugt, for eksempel æbler og pærer.",
+     "en": "I like fruit, for example apples and pears.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Man kan spare, fx ved at cykle til arbejde.",
+     "en": "You can save money, e.g. by cycling to work.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Mange byer, fx Aarhus og Odense, har en gammel bymidte.",
+     "en": "Many towns, e.g. Aarhus and Odense, have an old town centre.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:fordi": {
    "ddo": "fordi",
@@ -1330,7 +1470,35 @@
    "ex_en": "Life in the countryside is very different from life in the city."
   },
   "r:forudsat_at": {
-   "ex_en": "We will come, provided that the weather is good."
+   "ddo": "forudsætte",
+   "ex_en": "We will come, provided that the weather is good.",
+   "examples": [
+    {
+     "da": "Du må låne bilen, forudsat at du kører forsigtigt.",
+     "en": "You may borrow the car, provided that you drive carefully.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Forudsat at alle kommer, bliver det en god fest.",
+     "en": "Provided that everyone comes, it will be a good party.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Jeg køber huset, forudsat at banken siger ja.",
+     "en": "I will buy the house, provided that the bank says yes.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Noget gælder kun, hvis noget andet er opfyldt: Du kan komme, forudsat at du har billet.",
+     "en": "Something only applies if something else is met: You can come, provided that you have a ticket.",
+     "n": ""
+    }
+   ]
   },
   "r:forventeligt": {
    "ex_en": "It was to be expected that prices would rise."
@@ -1339,7 +1507,28 @@
    "ex_en": "Many people have great expectations of the new school."
   },
   "r:frem_for": {
-   "ex_en": "Many people choose the train rather than the car."
+   "ddo": "frem for",
+   "ex_en": "Many people choose the train rather than the car.",
+   "examples": [
+    {
+     "da": "Hvorfor foretrækker Ditte Simonsen at læse skønlitteratur frem for managementlitteratur?",
+     "en": "Why does Ditte Simonsen prefer to read fiction rather than management literature?",
+     "ref": "2023s L2A",
+     "src": "exam"
+    },
+    {
+     "da": "Hun vælger et fast job frem for et vikarjob.",
+     "en": "She chooses a permanent job rather than a temporary one.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Mange køber brugt frem for nyt.",
+     "en": "Many people buy second-hand rather than new.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:frivillig": {
    "ex_en": "She does voluntary work at the weekend."
@@ -1372,7 +1561,28 @@
    ]
   },
   "r:ganske_vist": {
-   "ex_en": "It is admittedly expensive, but it is worth the money."
+   "ddo": "vist",
+   "ex_en": "It is admittedly expensive, but it is worth the money.",
+   "examples": [
+    {
+     "da": "Ingen ved ganske vist, hvordan vikingernes mad smagte, da der ikke er bevaret opskrifter fra den tid.",
+     "en": "Admittedly, nobody knows what the Vikings' food tasted like, as no recipes from that time have been preserved.",
+     "ref": "2022v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Hun er ganske vist ung, men hun er meget dygtig.",
+     "en": "She is admittedly young, but she is very skilled.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Det er ganske vist svært, men det kan lade sig gøre.",
+     "en": "It is admittedly hard, but it can be done.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:god_til_for": {
    "ex_en": "Exercise is good for both body and mind."
@@ -1475,7 +1685,28 @@
    ]
   },
   "r:hvis": {
-   "ex_en": "If it rains, we will stay at home."
+   "ddo": "hvis",
+   "ex_en": "If it rains, we will stay at home.",
+   "examples": [
+    {
+     "da": "Hvis man vil øge indvandringen af højtuddannede udlændinge, er der forskellige muligheder.",
+     "en": "If you want to increase the immigration of highly educated foreigners, there are various possibilities.",
+     "ref": "2019v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Mange savner også fællesskabet med kollegerne, hvis meget af deres arbejde foregår derhjemme.",
+     "en": "Many people also miss the community with their colleagues if much of their work takes place at home.",
+     "ref": "2022s L2",
+     "src": "exam"
+    },
+    {
+     "da": "SU'en dækker ikke alt, især hvis man bor i København.",
+     "en": "",
+     "ref": "2023s-B-1B",
+     "src": "answer"
+    }
+   ]
   },
   "r:hvorimod": {
    "ddo": "hvorimod",
@@ -1526,13 +1757,67 @@
    ]
   },
   "r:i_modsætning_til": {
-   "ex_en": "Unlike his brother, he is very quiet."
+   "ddo": "modsætning",
+   "ex_en": "Unlike his brother, he is very quiet.",
+   "examples": [
+    {
+     "da": "Kurserne afsluttes i modsætning til i det formelle uddannelsessystem ikke med en eksamen efter endt kursus.",
+     "en": "In contrast to the formal education system, the courses do not end with an exam after the course.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Derfor forekom sult og sygdom stort set ikke i Frøslevlejren – i modsætning til i andre tyske lejre.",
+     "en": "Therefore hunger and illness hardly occurred in the Frøslev camp – unlike in other German camps.",
+     "ref": "2023s L1",
+     "src": "exam"
+    },
+    {
+     "da": "I modsætning til mig kan hun lide koldt vejr.",
+     "en": "Unlike me, she likes cold weather.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:i_overensstemmelse_med": {
    "ex_en": "The answer is in accordance with the text."
   },
   "r:i_stedet_for": {
-   "ex_en": "He took the bike instead of the car."
+   "ddo": "sted",
+   "ex_en": "He took the bike instead of the car.",
+   "examples": [
+    {
+     "da": "I stedet for et sideskib har rundkirken en central kerne, der enten er rund eller ottekantet.",
+     "en": "Instead of a side aisle, the round church has a central core that is either round or octagonal.",
+     "ref": "2023v L1",
+     "src": "exam"
+    },
+    {
+     "da": "En årsag er, at skolen vil have fokus på læring i stedet for vurdering.",
+     "en": "",
+     "ref": "2024s-C-1B",
+     "src": "answer"
+    },
+    {
+     "da": "Jeg drikker te i stedet for kaffe.",
+     "en": "I drink tea instead of coffee.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Det ene bruges, og det andet bruges ikke: Jeg tager bussen i stedet for bilen.",
+     "en": "One thing is used and the other is not: I take the bus instead of the car.",
+     "n": ""
+    },
+    {
+     "da": "Efter i stedet for kan der stå at + verbum: Hun sov i stedet for at læse.",
+     "en": "After i stedet for there can be at + verb: She slept instead of reading.",
+     "n": ""
+    }
+   ]
   },
   "r:idet": {
    "ddo": "idet",
@@ -1571,7 +1856,35 @@
    ]
   },
   "r:ikke_desto_mindre": {
-   "ex_en": "Nonetheless, he chose to stay."
+   "ddo": "mindre",
+   "ex_en": "Nonetheless, he chose to stay.",
+   "examples": [
+    {
+     "da": "Ikke desto mindre er en offensiv markedsføring stadig en del af forbundenes virkelighed i dag, bl.a. på sociale medier.",
+     "en": "Nonetheless, aggressive marketing is still part of the unions' reality today, among other places on social media.",
+     "ref": "2020v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Vejret var dårligt. Ikke desto mindre havde vi det sjovt.",
+     "en": "The weather was bad. Nonetheless we had fun.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Planen er svær. Ikke desto mindre vil vi prøve.",
+     "en": "The plan is difficult. Nonetheless we want to try.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Trods det, man lige har sagt: Det var dyrt, men ikke desto mindre købte hun det.",
+     "en": "In spite of what you just said: It was expensive, but she bought it nonetheless.",
+     "n": ""
+    }
+   ]
   },
   "r:ikke_kun_men_også": {
    "ddo": "kun",
@@ -1651,7 +1964,28 @@
    "ex_en": "The shop is open until 8 p.m."
   },
   "r:især": {
-   "ex_en": "Young people in particular use social media."
+   "ddo": "især",
+   "ex_en": "Young people in particular use social media.",
+   "examples": [
+    {
+     "da": "Der kommer især kunstnere inden for rytmisk musik.",
+     "en": "Mostly artists within rhythmic music come.",
+     "ref": "2024s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Det er dog især den gode work-life-balance, som mange herboende udlændinge fremhæver.",
+     "en": "It is, however, especially the good work-life balance that many foreigners living here emphasise.",
+     "ref": "2019v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Der er stor efterspørgsel på nye boliger, især i de store byer.",
+     "en": "",
+     "ref": "2024s-B-1B",
+     "src": "answer"
+    }
+   ]
   },
   "r:karakteristisk": {
    "ex_en": "It is characteristic of the town."
@@ -1729,19 +2063,138 @@
    "ex_en": "There are plenty of vacant jobs in construction."
   },
   "r:med_andre_ord": {
-   "ex_en": "In other words, there is no money."
+   "ddo": "ord",
+   "ex_en": "In other words, there is no money.",
+   "examples": [
+    {
+     "da": "Mulighederne er med andre ord uendelige!",
+     "en": "In other words, the possibilities are endless!",
+     "ref": "2016s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Med andre ord: Du får en uddannelse, du bliver stolt af.",
+     "en": "In other words: you get an education you will be proud of.",
+     "ref": "2013s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Med andre ord er vi generelt mere åbne overfor at prøve noget nyt, end vi var tidligere.",
+     "en": "In other words, we are generally more open to trying something new than we were before.",
+     "ref": "2022v L3",
+     "src": "exam"
+    }
+   ]
   },
   "r:med_henblik_på": {
-   "ex_en": "The course is arranged with a view to getting a job."
+   "ddo": "henblik",
+   "ex_en": "The course is arranged with a view to getting a job.",
+   "examples": [
+    {
+     "da": "Han sparer op med henblik på en rejse.",
+     "en": "He is saving up with a view to a trip.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Der er lavet en plan med henblik på at spare penge.",
+     "en": "A plan has been made with a view to saving money.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Vi læser med henblik på at bestå prøven.",
+     "en": "We study with a view to passing the test.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "For at nå et mål: Vi øver med henblik på eksamen.",
+     "en": "In order to reach a goal: We practise with a view to the exam.",
+     "n": ""
+    }
+   ]
   },
   "r:medmindre": {
-   "ex_en": "We will go, unless it rains."
+   "ddo": "medmindre",
+   "ex_en": "We will go, unless it rains.",
+   "examples": [
+    {
+     "da": "Tagbokse af hård plast er som udgangspunkt velkomne, medmindre personalet på dagen vurderer det anderledes.",
+     "en": "Roof boxes made of hard plastic are welcome as a starting point, unless the staff on the day judge otherwise.",
+     "ref": "2017v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Vi tager af sted i morgen, medmindre det sner.",
+     "en": "We are leaving tomorrow, unless it snows.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Medmindre du ringer, kommer jeg klokken otte.",
+     "en": "Unless you call, I will come at eight o'clock.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Bortset fra hvis: Jeg kommer, medmindre jeg bliver syg.",
+     "en": "Except if: I will come, unless I get ill.",
+     "n": ""
+    }
+   ]
   },
   "r:men": {
-   "ex_en": "It is expensive, but it is good."
+   "ddo": "men",
+   "ex_en": "It is expensive, but it is good.",
+   "examples": [
+    {
+     "da": "Men måske kan man organisere arbejdslivet anderledes.",
+     "en": "But perhaps you can organise working life differently.",
+     "ref": "2024s L2B",
+     "src": "exam"
+    },
+    {
+     "da": "Fx kan en frivillig godt læse avis med en ældre, men ikke give medicin.",
+     "en": "",
+     "ref": "2018s-A-2",
+     "src": "answer"
+    },
+    {
+     "da": "Jeg vil gerne komme, men jeg har ikke tid.",
+     "en": "I would like to come, but I do not have time.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:mens": {
-   "ex_en": "She reads while he cooks."
+   "ddo": "mens",
+   "ex_en": "She reads while he cooks.",
+   "examples": [
+    {
+     "da": "Nogle træffer små beslutninger, mens andre lægger hele deres livsstil om.",
+     "en": "Some make small decisions, while others change their whole lifestyle.",
+     "ref": "2021s L2",
+     "src": "exam"
+    },
+    {
+     "da": "Mens du er på skolen, kan du vælge at bo på skolehjemmet.",
+     "en": "While you are at the school, you can choose to live in the school residence.",
+     "ref": "2013s L1",
+     "src": "exam"
+    },
+    {
+     "da": "Fx tjekker mange nyhederne, mens de venter på bussen.",
+     "en": "",
+     "ref": "2018s-C-1B",
+     "src": "answer"
+    }
+   ]
   },
   "r:mentalt_set": {
    "ex_en": "Mentally, it is hard to work at night."
@@ -1759,7 +2212,35 @@
    "ex_en": "Of course you have to pay tax."
   },
   "r:navnlig": {
-   "ex_en": "Elderly people in particular need help."
+   "ddo": "navnlig",
+   "ex_en": "Elderly people in particular need help.",
+   "examples": [
+    {
+     "da": "Jeg elsker frugt, navnlig jordbær.",
+     "en": "I love fruit, in particular strawberries.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Det er koldt her, navnlig om vinteren.",
+     "en": "It is cold here, in particular in winter.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Navnlig unge bruger telefonen hele dagen.",
+     "en": "Young people in particular use the phone all day.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Fremhæver det vigtigste i en gruppe: Mange har brug for hjælp, navnlig de ældre.",
+     "en": "Highlights the most important in a group: Many need help, especially the elderly.",
+     "n": ""
+    }
+   ]
   },
   "r:nemlig": {
    "ddo": "nemlig",
@@ -1846,7 +2327,29 @@
    "ex_en": "Many people have problems finding a home."
   },
   "r:på_den_ene_side_på_den_anden_side": {
-   "ex_en": "On the one hand it is expensive, on the other hand it is healthy."
+   "ddo": "side",
+   "ex_en": "On the one hand it is expensive, on the other hand it is healthy.",
+   "examples": [
+    {
+     "da": "På den ene side er byen sjov, på den anden side er den larmende.",
+     "en": "On the one hand the city is fun, on the other hand it is noisy.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "På den ene side er det hårdt, på den anden side er det givende.",
+     "en": "On the one hand it is hard, on the other hand it is rewarding.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Man viser to sider af den samme sag, som ikke passer sammen.",
+     "en": "You show two sides of the same matter that do not fit together.",
+     "n": ""
+    }
+   ]
   },
   "r:på_grund_af": {
    "ddo": "grund",
@@ -1991,10 +2494,66 @@
    "ex_en": "You must sign up by 1 May at the latest."
   },
   "r:skønt": {
-   "ex_en": "Although he was tired, he kept on working."
+   "ddo": "skønt",
+   "ex_en": "Although he was tired, he kept on working.",
+   "examples": [
+    {
+     "da": "Skønt det regnede, cyklede han på arbejde.",
+     "en": "Although it was raining, he cycled to work.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Skønt hun var syg, mødte hun op.",
+     "en": "Although she was ill, she turned up.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Skønt prisen var høj, købte vi huset.",
+     "en": "Although the price was high, we bought the house.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Selvom, trods det: Skønt det var sent, ville hun ikke sove.",
+     "en": "Even though, in spite of that: Although it was late, she did not want to sleep.",
+     "n": ""
+    }
+   ]
   },
   "r:snarere": {
-   "ex_en": "It is rather a question of money."
+   "ddo": "snarere",
+   "ex_en": "It is rather a question of money.",
+   "examples": [
+    {
+     "da": "Det er snarere en idé end en plan.",
+     "en": "It is rather an idea than a plan.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hun er snarere træt end syg.",
+     "en": "She is tired rather than ill.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Vi bor snarere i en landsby end i en by.",
+     "en": "We live in a village rather than in a town.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Mere rigtigt eller mere sandsynligt end noget andet: Han er snarere genert end sur.",
+     "en": "More correct or more likely than something else: He is shy rather than angry.",
+     "n": ""
+    }
+   ]
   },
   "r:som_følge_af": {
    "ddo": "følge",
@@ -2048,10 +2607,59 @@
    ]
   },
   "r:så_at": {
-   "ex_en": "He spoke loudly so that everyone could hear him."
+   "ddo": "så",
+   "ex_en": "He spoke loudly so that everyone could hear him.",
+   "examples": [
+    {
+     "da": "Jeg skriver det ned, så jeg ikke glemmer det.",
+     "en": "I write it down so that I do not forget it.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hun talte langsomt, så at alle kunne forstå.",
+     "en": "She spoke slowly so that everyone could understand.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Tag en jakke på, så du ikke fryser.",
+     "en": "Put on a jacket so that you do not freeze.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:såfremt": {
-   "ex_en": "If you pass, you can start in August."
+   "ddo": "såfremt",
+   "ex_en": "If you pass, you can start in August.",
+   "examples": [
+    {
+     "da": "Såfremt der er ledige pladser, optager vi også kursister i august inden studiestart.",
+     "en": "If there are vacant places, we also admit students in August before the start of the studies.",
+     "ref": "2016v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Du kan få pengene tilbage, såfremt varen er ubrugt.",
+     "en": "You can get your money back, provided the item is unused.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Såfremt det regner, flytter vi festen indendørs.",
+     "en": "If it rains, we will move the party indoors.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Et formelt ord for hvis: Du får pengene, såfremt du skriver under.",
+     "en": "A formal word for if: You get the money provided that you sign.",
+     "n": ""
+    }
+   ]
   },
   "r:således": {
    "ddo": "således",
@@ -2214,7 +2822,35 @@
    ]
   },
   "r:trods_på_trods_af": {
-   "ex_en": "In spite of the rain, we went for a walk."
+   "ddo": "trods",
+   "ex_en": "In spite of the rain, we went for a walk.",
+   "examples": [
+    {
+     "da": "På trods af kulden badede vi i havet.",
+     "en": "In spite of the cold, we swam in the sea.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Hun klarede eksamen på trods af sygdom.",
+     "en": "She passed the exam in spite of illness.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Trods den høje pris købte jeg bilen.",
+     "en": "Despite the high price, I bought the car.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Uanset noget, der gør det svært: Han gik på arbejde på trods af sin feber.",
+     "en": "Regardless of something that makes it hard: He went to work in spite of his fever.",
+     "n": ""
+    }
+   ]
   },
   "r:tryg": {
    "ex_en": "The children must feel safe at school."
@@ -2223,7 +2859,28 @@
    "ex_en": "It is doubtful whether it works."
   },
   "r:tværtimod": {
-   "ex_en": "It is not cheap, on the contrary."
+   "ddo": "tværtimod",
+   "ex_en": "It is not cheap, on the contrary.",
+   "examples": [
+    {
+     "da": "Han føler tværtimod, at han er skabt til noget stort.",
+     "en": "On the contrary, he feels that he is made for something big.",
+     "ref": "2023v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Det betyder dog ikke, at hun har fortrudt et øjeblik – tværtimod: Det var det helt rigtige.",
+     "en": "However, that does not mean that she has regretted it for a moment – on the contrary: It was exactly the right thing.",
+     "ref": "2020v L2",
+     "src": "exam"
+    },
+    {
+     "da": "Jeg er ikke sur. Tværtimod er jeg glad.",
+     "en": "I am not angry. On the contrary, I am happy.",
+     "ref": "",
+     "src": "ai"
+    }
+   ]
   },
   "r:typisk": {
    "ex_en": "It is typically young people who move."
@@ -2235,7 +2892,35 @@
    "ex_en": "It is incomprehensible that the ticket is so expensive."
   },
   "r:undtagen": {
-   "ex_en": "Everyone came except Peter."
+   "ddo": "undtagen",
+   "ex_en": "Everyone came except Peter.",
+   "examples": [
+    {
+     "da": "Dyrene var en fantastisk oplevelse – undtagen isbjørnen, som gemte sig.",
+     "en": "The animals were a fantastic experience – except the polar bear, which was hiding.",
+     "ref": "2017v L1",
+     "src": "exam"
+    },
+    {
+     "da": "Vi spiser fisk hver dag undtagen søndag.",
+     "en": "We eat fish every day except Sunday.",
+     "ref": "",
+     "src": "ai"
+    },
+    {
+     "da": "Alle har fri undtagen læreren.",
+     "en": "Everyone is off except the teacher.",
+     "ref": "",
+     "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Bortset fra en person eller en ting: Alle kom, undtagen mig.",
+     "en": "Apart from one person or thing: Everyone came, except me.",
+     "n": ""
+    }
+   ]
   },
   "r:uproblematisk": {
    "ex_en": "It is not unproblematic to use the phone in class."
