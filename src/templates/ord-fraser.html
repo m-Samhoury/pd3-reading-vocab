@@ -59,7 +59,13 @@ body.ord-focus .foot { display: none; }
 .ord-rest p + p { color: var(--ink); font-size: .95rem; }
 .ord-soundrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
 .ord-soundrow .ord-soundnote { flex: 1 1 200px; min-width: 0; text-align: left; }
-.ord-listbox { border: 2px solid var(--rule-strong); border-radius: 16px; background: var(--sheet); }
+.ord-listbox, .ord-more { border: 2px solid var(--rule-strong); border-radius: 16px; background: var(--sheet); }
+.ord-morenote { margin: 0; text-align: center; color: var(--soft); font-size: .9rem; }
+#ordMore { min-height: 64px; font-size: 1.35rem; }
+.ord-more summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
+.ord-more ul { margin: 0; padding: 0 16px 12px; list-style: none; display: grid; gap: 10px; }
+.ord-more li { display: grid; gap: 2px; font: 600 1.05rem/1.35 var(--body); }
+.ord-more li .en { color: var(--soft); font-size: .88rem; font-weight: 450; }
 .ord-listbox summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
 .ord-listnote { margin: 0; padding: 0 16px 10px; color: var(--soft); font-size: .88rem; }
 .ord-li-run { font-size: .82rem; color: var(--soft); }
@@ -109,6 +115,7 @@ body.ord-sheet-open #ordCard { padding-bottom: calc(var(--sheet-h, 0px) + var(--
 .ord-wordrow { display: flex; flex-wrap: wrap; gap: 10px; }
 .ord-sentrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .ord-forms { margin: 0; color: var(--soft); font-size: .95rem; }
+p.ord-mean { margin: 0; color: var(--ink); font-size: 1.05rem; line-height: 1.4; }
 .ord-chunk { display: grid; gap: 6px; justify-items: start; }
 .ord-use { display: block; padding: 4px 10px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
 .ord-chunk > span[lang] { display: block; font: 600 1.15rem/1.35 var(--body); }
@@ -294,6 +301,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <p class="ord-golines" id="ordGoLine"></p>
     <p class="ord-round" id="ordRound" hidden></p>
     <div class="ord-rest" id="ordRest" hidden></div>
+    <button type="button" id="ordMore" class="ord-btn solid big" hidden></button>
+    <p class="ord-round" id="ordMoreLine" hidden></p>
+    <p class="ord-morenote" id="ordMoreHonest" hidden></p>
     <button type="button" id="ordRepeat" class="ord-btn" hidden></button>
     <p class="ord-golines" id="ordRepeatLine" hidden></p>
     <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
@@ -322,7 +332,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <button type="button" id="ordConfirmStop" class="ord-btn" data-i18n="of.confirm.stop">Stop</button>
   </div>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="{{DATA_SRC}}"></script>
 <script src="{{ORD_SRC}}"></script>
 <script src="{{JS_SRC}}"></script>
@@ -334,7 +344,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   Object.assign(I18N, {
     "of.doctitle": ["Ord & Fraser · PD3", "Words & Phrases · PD3"],
-    "of.sub": ["{0} hverdagsord fra {1}", "{0} everyday words from {1}"],
+    "of.sub": ["{0} hverdagsord og fraser fra {1}", "{0} everyday words and phrases from {1}"],
+    "of.sub.oral": [" · {0} mundtlig-ord i {1} emner", " · {0} oral words in {1} topics"],
+    "of.sub.read": [" · {0} læse-ord", " · {0} reading words"],
+    "of.dict.qp": ["Skriv det, du hører.", "Type what you hear."],
+    "of.build.qw": ["Byg en sætning med «{0}»", "Build a sentence with “{0}”"],
+    "of.more": ["Øv mere", "Practise more"],
+    "of.more.new": ["{0} nye ord mere", "{0} more new words"],
+    "of.more.honest": ["Flere nye ord i dag giver flere gentagelser i morgen.", "More new words today mean more reviews tomorrow."],
+    "of.more.senses": ["Andre betydninger", "Other meanings"],
     "of.go": ["Øv nu", "Practise now"],
     "of.golines": ["{0} at gentage · {1} nye · ca. {2} min.", "{0} to review · {1} new · about {2} min"],
     "of.round": ["Runde {0} af {1} med nye ord i dag", "Round {0} of {1} of new words today"],
@@ -429,14 +447,27 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1, skrevet af AI (Claude) til dette værktøj. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1, written by AI (Claude) for this tool. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
   if (!ORD || !Array.isArray(ORD.words) || !ORD.words.length) { $("#ordGo").disabled = true; return; }
   const W = ORD.words, POOL = Array.isArray(ORD.pool) && ORD.pool.length ? ORD.pool : W;
-  const byId = {}; W.forEach(w => { byId[w.id] = w; });
+  // every source in one list; v3 data (words only) still loads: a missing src means a Fraser word
+  const READING_FROM = "2027-01-04", NEW_CAP = 15, ROUND = 5, READING_PER_DAY = 2;
+  const arr = x => (Array.isArray(x) ? x : []);
+  const prep = (w, src) => { w.src = w.src || src; w.forms = w.forms || ""; w.chunk = w.chunk || ""; w.accept = arr(w.accept); w.build = arr(w.build); w.senses = arr(w.senses); if (!w.bare) w.bare = w.da; return w; };
+  const WF = W.map(w => prep(w, "f")), PH = arr(ORD.phrases).map(w => prep(w, "p")), OR = arr(ORD.oral).map(w => prep(w, "o")), RD = arr(ORD.reading).map(w => prep(w, "r"));
+  // Fraser order: unit, lesson, the lesson's words before its phrases, then the file order
+  const FRASER = [...WF, ...PH].map((w, i) => ({ w, k: [w.unit || 1, w.lesson || 0, w.src === "f" ? 0 : 1, i] }))
+    .sort((a, b) => { for (let i = 0; i < 4; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i]; return 0; }).map(x => x.w);
+  const ORDERED = [...FRASER, ...OR, ...RD];          // the source order of every item
+  const ITEMS = ORDERED;
+  const byId = {}; ITEMS.forEach(w => { byId[w.id] = w; });
+  const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
+  const isFP = w => w.src === "f" || w.src === "p";
+  const srcOn = s => { const h = window.__ordSrc; return !Array.isArray(h) || h.includes(s); };   // test hook, read at the moment of use
   const poolById = {}; POOL.forEach(p => { poolById[p.id] = p; });
   const pickN = (a, n) => shuffle(a.slice()).slice(0, n);
   const norm = x => String(x == null ? "" : x).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/ +/g, " ").trim();
@@ -511,17 +542,44 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function mutate(fn) { const r = load(), out = fn(r.p); save(r); return out; }
 
-  // ── the plan: which words the next Øv nu holds (pure) ───────────────────────────────────
+  // ── the plan: which items the next Øv nu holds (pure) ───────────────────────────────────
+  // base: the items of the active sources (all of them, or the given ids)
+  const baseOf = ids => (ids ? ids.map(id => byId[id] || { id, src: "f" }) : ORDERED).filter(w => srcOn(w.src));
+  // fill-in mode (owner answer Q1 = c): reading is an active source and no Fraser item is left unstarted
+  const fillMode = (P, base) => base.some(w => w.src === "r") && !base.some(w => isFP(w) && !P.items[w.id]);
+  // active: Fraser and oral items; reading items once stored, from READING_FROM, or in fill-in mode
+  function activeOf(P, T, ids) {
+    const base = baseOf(ids), fill = fillMode(P, base);
+    return base.filter(w => w.src !== "r" || P.items[w.id] || T >= READING_FROM || fill);
+  }
+  // the new-item picker: n new items, the everyday half (E) and the oral half (O) alternate, reading words by the two rules
+  function pickFresh(P, T, n, base) {
+    const un = w => !P.items[w.id], seenT = w => !!P.items[w.id] && P.items[w.id].seen === T;
+    const F = base.filter(w => isFP(w) && un(w)), O = base.filter(w => w.src === "o" && un(w)), R = base.filter(w => w.src === "r" && un(w));
+    const rSrc = base.some(w => w.src === "r");
+    let nFP = base.filter(w => isFP(w) && seenT(w)).length, nO = base.filter(w => w.src === "o" && seenT(w)).length, nR = base.filter(w => w.src === "r" && seenT(w)).length;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const fill = F.length === 0 && rSrc;
+      if (!fill && F.length && T >= READING_FROM && nR < READING_PER_DAY && R.length && i === n - 1) { out.push(R.shift().id); nR++; continue; }
+      const E = fill ? R : F, ce = nFP + (fill ? nR : 0);
+      let from = ce <= nO ? "E" : "O";
+      if (from === "E" && !E.length) from = "O";
+      else if (from === "O" && !O.length) from = "E";
+      if (from === "E") { if (!E.length) break; out.push(E.shift().id); if (fill) nR++; else nFP++; }
+      else { if (!O.length) break; out.push(O.shift().id); nO++; }
+    }
+    return out;
+  }
   function plan(progress, T, ids) {
-    ids = ids || W.map(w => w.id);
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
-    const pos = new Map(ids.map((id, i) => [id, i]));
+    const pos = ids ? new Map(ids.map((id, i) => [id, i])) : POS;
     const lo = addDays(T, -7), hi = addDays(T, -1);
-    const pile = [], due = [], fresh = [];
+    const pile = [], due = [];
     let newToday = 0, reviewedToday = 0, nextDue = null;
-    for (const id of ids) {
-      const it = P.items[id];
-      if (!it) { fresh.push(id); continue; }
+    for (const w of activeOf(P, T, ids)) {
+      const id = w.id, it = P.items[id];
+      if (!it) continue;
       if (it.seen === T) newToday++;
       if (it.due !== null && it.due > T && (nextDue === null || it.due < nextDue)) nextDue = it.due;
       if (it.last === T) { if (it.seen !== T) reviewedToday++; continue; }
@@ -532,20 +590,29 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     due.sort((a, b) => (dueKey(a) < dueKey(b) ? -1 : dueKey(a) > dueKey(b) ? 1 : pos.get(a) - pos.get(b)));
     pile.sort((a, b) => (P.items[a].fejl < P.items[b].fejl ? -1 : P.items[a].fejl > P.items[b].fejl ? 1 : pos.get(a) - pos.get(b)));
     const all = due.concat(pile), reviews = all.slice(0, REVIEW_CAP);
-    const D = all.length + reviewedToday, cap = D > 100 ? 0 : D > 60 ? 5 : 15;
-    const fr = all.length > REVIEW_CAP ? [] : fresh.slice(0, Math.max(0, Math.min(5, cap - newToday)));
+    const D = all.length + reviewedToday, cap = D > 100 ? 0 : D > 60 ? 5 : NEW_CAP;
+    const n = all.length > REVIEW_CAP ? 0 : Math.max(0, Math.min(ROUND, cap - newToday));
+    const fr = n ? pickFresh(P, T, n, baseOf(ids)) : [];
     return { reviews, fresh: fr, cap, newToday, round: Math.floor(newToday / 5) + 1, rounds: Math.ceil(cap / 5),
       minutes: Math.max(1, Math.round((15 * reviews.length + 48 * fr.length) / 60)), nextDue };
   }
   window.__ordPlan = (progress, day, ids) => plan(progress, day, ids);
+
+  // Øv mere (pure): up to 5 more new items past the day's cap, the same mix. Repeating learnt items is Gentag.
+  function planMore(progress, T) {
+    const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
+    const fresh = pickFresh(P, T, ROUND, baseOf(null));
+    return fresh.length ? { kind: "new", fresh, reviews: [] } : { kind: "none", fresh: [], reviews: [] };
+  }
+  window.__ordPlanMore = (progress, day) => planMore(progress, day);
 
   // ── Gentag: a repeat round of the weakest learnt words (pure). Practice mode: see gradeItem ──
   const REPEAT_N = 8, RKEY = "pd3-ord:repeat:v1";
   const learnt = (P, ids) => ids.filter(id => P.items[id] && P.items[id].seen !== null);
   // order: box asc, wrong count desc, due asc (never due first), source order; `recent` (ids of the previous repeat round) go last
   function planRepeat(progress, T, ids, recent) {
-    ids = ids || W.map(w => w.id);
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
+    ids = ids || activeOf(P, T).map(w => w.id);
     const pos = new Map(ids.map((id, i) => [id, i])), rec = new Set(Array.isArray(recent) ? recent : []);
     const cmp = (a, b) => { const x = P.items[a], y = P.items[b]; return (x.box - y.box) || (y.w - x.w) || ((x.due || "") < (y.due || "") ? -1 : (x.due || "") > (y.due || "") ? 1 : 0) || (pos.get(a) - pos.get(b)); };
     const all = learnt(P, ids).sort(cmp);
@@ -559,7 +626,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   window.__ordFx = [];
 
   // ── the ladder (spec "Ladder"): step 0–2 the PD3-13 trio, 3 sense, 4 build, 5 fill, 6 dict, 7 recall ──
-  const has = (w, s) => (s === 3 ? !!(w.senses && w.senses.length) : s === 4 ? !!(w.build && w.build.length) : true);
+  const has = (w, s) => (s === 3 ? !!(w.senses && w.senses.length) : s === 4 ? !!(w.build && w.build.length) : s === 5 ? Array.isArray(w.ex && w.ex.hl) : true);
   const effStep = (s, w) => { for (let x = Math.min(7, Math.max(0, s | 0)); x <= 7; x++) if (has(w, x)) return x; return 7; };
   const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
   const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
@@ -579,8 +646,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     return d[A.length][B.length];
   }
-  function judge(typed, answers) {
-    const x = typ(typed), as = answers.map(typ);
+  // phrases and reading words: commas and other marks are not graded
+  const typP = s => typ(s).replace(/[,.;:!?…\/]/g, "").replace(/\s+/g, " ").trim();
+  function judge(typed, answers, nf = typ) {
+    const x = nf(typed), as = answers.map(nf);
     if (as.some(a => a === x)) return "right";
     if (as.some(a => fold(a) === fold(x) || (Array.from(a).length >= 4 && osa(x, a) <= 1))) return "almost";
     return "wrong";
@@ -588,15 +657,19 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const fillSpan = w => (Array.isArray(w.ex.hl) ? w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]) : "");
   const answersFor = (w, kind) => {
     if (kind === "fill") { const sp = fillSpan(w); return [sp, typ(sp).slice(1)]; }
-    return [w.bare || w.da, w.da];
+    return [w.bare || w.da, w.da, ...(w.accept || [])];
   };
+  const normFor = w => (w.src === "p" || w.src === "r" ? typP : typ);
+  const judgeFor = (w, kind, typed) => judge(typed, answersFor(w, kind), kind === "fill" ? typ : normFor(w));
+  // what a hear or dictation card says: the bare word if it has a voice file, else the item, else (for a phrase) the whole phrase
+  const spokenOf = w => (Speech.has(w.bare, "") ? w.bare : Speech.has(w.da, "") ? w.da : w.src === "p" ? w.da : (w.bare || w.da));
   window.__ordEff = (id, step) => (byId[id] ? effStep(Number.isInteger(step) ? step : 0, byId[id]) : null);
   window.__ordCardKind = (id, item) => {
     const w = byId[id]; if (!w) return null;
     const it = item ? normalizeObj({ items: { [id]: item } }).p.items[id] : null;
     return cardOf(effStep(it ? it.step : 0, w));
   };
-  window.__ordJudge = (id, kind, typed) => (byId[id] ? judge(typed, answersFor(byId[id], kind)) : null);
+  window.__ordJudge = (id, kind, typed) => (byId[id] ? judgeFor(byId[id], kind, typed) : null);
 
   // ── speech: natural voice files (ORD.audio) first, else the browser's Danish voice; only after a tap ──────────
   const Speech = (() => {
@@ -761,7 +834,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const [a, b] = Array.isArray(ex.hl) ? ex.hl : [0, 0];
     return (b > a && b <= ex.da.length) ? [ex.da.slice(0, a), el("mark", { class: "hl" }, ex.da.slice(a, b)), ex.da.slice(b)] : [ex.da];
   };
-  const exEn = ex => el("span", { class: "ord-ex-en", lang: "en" }, ex.en, ai());
+  const exEn = ex => (ex && ex.en ? el("span", { class: "ord-ex-en", lang: "en" }, ex.en, ai()) : null);   // no English: no node, no lone AI tag
   // text (and alt): what the button speaks, so the voice UI can keep it when a voice file exists but no Danish system voice does
   const speakBtn = (id, emoji, key, cls, fn, text, alt) => {
     const b = el("button", { type: "button", id, class: "ord-btn " + (cls || ""), "data-voice": "1" }, el("span", { class: "e", "aria-hidden": "true" }, emoji), key ? t(key) : null);
@@ -787,7 +860,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function renderStart() {
     const y = window.scrollY, T = today(), P = load().p, pl = plan(P, T);
     const next = [...pl.reviews, ...pl.fresh], empty = !next.length;
-    $("#ordSub").textContent = t("of.sub", W.length, ORD.unit && ORD.unit.title ? ORD.unit.title : "");
+    const act = activeOf(P, T), nF = act.filter(isFP).length, oral = act.filter(w => w.src === "o"), nR = act.filter(w => w.src === "r").length;
+    const units = arr(ORD.units).length ? ORD.units : (ORD.unit ? [ORD.unit] : []);
+    const topics = new Set(oral.map(w => w.topic));
+    $("#ordSub").textContent = [nF ? t("of.sub", nF, units.map(u => u.title).filter(Boolean).join(", ")) : "", oral.length ? t("of.sub.oral", oral.length, topics.size) : "", nR ? t("of.sub.read", nR) : ""].join("").replace(/^ · /, "");
     $("#ordFan").replaceChildren(...next.slice(0, 5).map(id => el("span", { lang: "da" }, byId[id].da)));
     $("#ordFan").hidden = empty;
     $("#ordGo").hidden = empty;
@@ -795,16 +871,23 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     gl.textContent = empty ? "" : t("of.golines", pl.reviews.length, pl.fresh.length, pl.minutes);
     const rd = $("#ordRound"); rd.hidden = !pl.fresh.length;
     rd.textContent = pl.fresh.length ? t("of.round", pl.round, pl.rounds) : "";
-    const nLearnt = learnt(P, W.map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
+    // Øv mere: only in the rest state, only while a source still has new items; never automatic
+    const pm = empty ? planMore(P, T) : null, showMore = !!pm && pm.kind === "new";
+    const mb = $("#ordMore"), ml = $("#ordMoreLine"), mh = $("#ordMoreHonest");
+    mb.hidden = ml.hidden = mh.hidden = !showMore;
+    mb.textContent = t("of.more"); ml.textContent = showMore ? t("of.more.new", pm.fresh.length) : ""; mh.textContent = t("of.more.honest");
+    const nLearnt = learnt(P, act.map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
     rb.hidden = rl.hidden = !nLearnt;
-    rb.className = "ord-btn" + (empty ? " solid big" : "");     // the main action in the rest state, a smaller second button under Øv nu otherwise
+    rb.className = "ord-btn" + (empty && !showMore ? " solid big" : "");     // the main action in the rest state when Øv mere is not offered, a smaller button otherwise
     rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? t("of.repeat.line", nLearnt) : "";
     const rest = $("#ordRest"); rest.hidden = !empty;
     rest.replaceChildren(...(empty ? [el("p", null, t("of.rest")), pl.nextDue ? el("p", null, t("of.restnext", fmtDay(pl.nextDue))) : null].filter(Boolean) : []));
-    listEl.firstElementChild.textContent = t("of.list", W.length);
+    // the list: every Fraser item, then oral and reading items that have stored progress
+    const rows = act.filter(w => isFP(w) || P.items[w.id]);
+    listEl.firstElementChild.textContent = t("of.list", rows.length);
     $("#ordListNote").textContent = t("of.listnote");
     $(".ord-soundnote").hidden = empty;      // no Øv nu button in the rest state: the note about it would point at nothing
-    listEl.querySelector("ol").replaceChildren(...W.map(w => {
+    listEl.querySelector("ol").replaceChildren(...rows.map(w => {
       const it = P.items[w.id];
       return el("li", { "data-word": w.id },
         el("b", { lang: "da" }, w.da), el("span", { class: "ord-li-en", lang: "en" }, w.en),
@@ -857,6 +940,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const go = $("#ordGo"); if (go) go.focus({ preventScroll: true });
   }
 
+  // a Match par keeps its words in order but skips one whose English (or Danish) is already in it
+  function distinct(ids) {
+    const en = new Set(), da = new Set(), out = [];
+    for (const id of ids) { const w = byId[id]; if (!w || en.has(w.en) || da.has(w.da)) continue; en.add(w.en); da.add(w.da); out.push(id); }
+    return out;
+  }
   // the session: review chunks first, then the new round (spec "Session layout")
   function layout(pl, P) {
     const q = [], meet = id => ({ kind: "meet", word: id, step: 0 }), hear = id => ({ kind: "hear", word: id, step: 0 });
@@ -865,14 +954,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       const ch = pl.reviews.slice(i, i + 5);
       ch.filter(id => (P.items[id] ? P.items[id].box : 0) <= 1).forEach(id => q.push({ kind: "meet", word: id, step: effOf(id) }));
       shuffle(ch.slice()).forEach(id => { const e = effOf(id); q.push({ kind: cardOf(e), word: id, step: e }); });
-      const low = ch.filter(id => effOf(id) <= 2);
+      const low = distinct(ch.filter(id => effOf(id) <= 2));
       if (low.length >= 3) q.push({ kind: "match", word: "", words: low, step: 2 });
     }
     const f = pl.fresh;
     if (f.length) {
       const a = f.slice(0, 3), b = f.slice(3);
       q.push(...a.map(meet), ...shuffle(a.slice()).map(hear), ...b.map(meet), ...shuffle(b.slice()).map(hear));
-      if (f.length >= 3) q.push({ kind: "match", word: "", words: f.slice() });
+      const mw = distinct(f);
+      if (mw.length >= 3) q.push({ kind: "match", word: "", words: mw });
     }
     return q;
   }
@@ -882,12 +972,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       done: 0, streak: 0, best: 0, missed: [], shown: new Set(), graded: new Set(), start: Object.create(null), cur: null, lift: null,
     };
   }
-  // opts.repeat === true starts a Gentag round; anything else (a click Event included) is the normal plan
+  // opts === true starts an Øv mere round, opts.repeat === true a Gentag round; anything else (a click Event included) is the normal plan
   function startSession(opts) {
-    const repeat = !!opts && opts.repeat === true;
-    const P = load().p, pl = repeat ? planRepeat(P, today(), null, lastRepeat()) : plan(P, today());
+    const repeat = !!opts && opts.repeat === true, more = opts === true;
+    const P = load().p, pl = repeat ? planRepeat(P, today(), null, lastRepeat()) : more ? planMore(P, today()) : plan(P, today());
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
-    if (repeat) saveRepeat(pl.reviews);
     Sound.init();
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();
@@ -906,7 +995,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const c = S.cur = S.q.shift();
     c.answered = false;
     S.lift = null;
-    if (c.kind === "dict" && Speech.state() === "none" && !Speech.has(byId[c.word].bare || byId[c.word].da, byId[c.word].da)) c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
+    if (c.kind === "dict" && Speech.state() === "none" && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
     if (c.kind !== "match") S.shown.add(c.word);
     c.t0 = performance.now();
     endEl.hidden = true; card.hidden = false;
@@ -925,10 +1014,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (inp) inp.focus({ preventScroll: true }); else if (h) h.focus({ preventScroll: true });
     // autoplay inside the tap that brought the card (iOS needs it)
     const w = c.word ? byId[c.word] : null;
-    if (c.kind === "meet") Speech.say(w.da, { then: () => Speech.say(w.ex.da, { chain: true }) });
-    else if (c.kind === "hear") Speech.say(w.da);
+    if (c.kind === "meet") Speech.say(w.da, norm(w.ex.da) !== norm(w.da) ? { then: () => Speech.say(w.ex.da, { chain: true }) } : {});   // a phrase is its own sentence: said once
+    else if (c.kind === "hear") Speech.say(spokenOf(w));
     else if (c.kind === "sense") Speech.say(c.sense.ex.da);
-    else if (c.kind === "dict") Speech.say(w.bare || w.da, { alt: w.da });
+    else if (c.kind === "dict") Speech.say(spokenOf(w), { alt: w.da });
   }
   function cardNodes(c) {
     return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
@@ -945,7 +1034,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── Mød ordet ────────────────────────────────────────────────────────────────────────
   function meetCard(c) {
-    const w = byId[c.word];
+    const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), real = w.senses.filter(x => x.real);
     const say = speakBtn("ordSay", "🔊", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
     const slow = speakBtn("ordSlow", "🐢", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
     const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(w.ex.da); Sound.play("tap"); }, w.ex.da);
@@ -958,26 +1047,47 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         el("h3", { class: "ord-word", lang: "da" }, w.da),
         el("div", { class: "ord-wordrow" }, say, slow),
         novoice(),
-        el("p", { class: "ord-forms", lang: "da" }, w.forms),
-        norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
-        el("div", { class: "ord-sent" },
+        w.forms ? el("p", { class: "ord-forms", lang: "da" }, w.forms) : null,
+        !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
+        el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) ? ai() : null),
+        sentOn ? el("div", { class: "ord-sent" },
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),
-          el("div", { class: "ord-sentrow" }, sent, sentSlow))),
+          el("div", { class: "ord-sentrow" }, sent, sentSlow)) : null,
+        real.length >= 2 ? el("details", { class: "ord-more" }, el("summary", null, t("of.more.senses")),
+          el("ul", null, ...real.map(x => el("li", null, el("span", { lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en))))) : null),
       el("div", { class: "ord-bar" }, next),
     ];
+  }
+
+  // ── distractors and partners: the item's own pool first ──────────────────────────────────
+  // tiers in order of preference: f the Fraser pool, p the phrases, o the same topic then the other oral items, r the same group then the other reading items
+  function poolTiers(w) {
+    if (w.src === "p") return [PH];
+    if (w.src === "o") return [OR.filter(x => x.topic === w.topic), OR.filter(x => x.topic !== w.topic)];
+    if (w.src === "r") return [RD.filter(x => x.group === w.group), RD.filter(x => x.group !== w.group)];
+    return [POOL];
+  }
+  const poolFor = w => poolTiers(w).flat();
+  // 3 distractors with distinct English, none equal to the item's; topped up from all items when the pool is short
+  function distractors(w) {
+    const seen = new Set([w.en]), ds = [];
+    for (const tier of [...poolTiers(w), ITEMS]) {
+      for (const p of shuffle(tier.slice())) { if (ds.length === 3) break; if (p.id !== w.id && !seen.has(p.en)) { seen.add(p.en); ds.push(p); } }
+      if (ds.length === 3) break;
+    }
+    return ds;
   }
 
   // ── Hør og vælg ──────────────────────────────────────────────────────────────────────
   function hearCard(c) {
     const w = byId[c.word];
-    const others = POOL.filter(p => p.id !== w.id && p.en !== w.en);
-    const seen = new Set([w.en]), ds = [];
-    for (const p of shuffle(others.slice())) { if (!seen.has(p.en)) { seen.add(p.en); ds.push(p); } if (ds.length === 3) break; }
+    const ds = distractors(w);
     c.choices = shuffle([{ id: w.id, en: w.en }, ...ds.map(p => ({ id: p.id, en: p.en }))]);
-    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
+    const sp = spokenOf(w);
+    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(sp); Sound.play("tap"); }, sp);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
-    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
+    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(sp, { slow: true }); Sound.play("tap"); }, sp);
     slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
     const choices = el("div", { class: "ord-choices" }, ...c.choices.map((ch, i) => {
       const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
@@ -1014,6 +1124,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function gradeItem(id, kind) {
     const T = today(), first = !S.graded.has(id);
     S.graded.add(id);
+    if (first && S.practice) { S.rep = (S.rep || []).concat(id); saveRepeat(S.rep); }   // Gentag: the rotation counts only words that were answered
     if (!first && kind !== "wrong") return load().p.items[id] || null;
     return mutate(P => {
       let it = P.items[id];
@@ -1034,11 +1145,22 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       return { ...it };
     });
   }
+  // two partners for a retry Match par, from the same pool, with English and Danish different from each other and from the word
   const retryPartners = id => {
-    const out = pickN([...S.shown].filter(x => x !== id), 2);
-    const fill = ids => { for (const x of pickN(ids.filter(k => k !== id && !out.includes(k)), 2 - out.length)) out.push(x); };
-    if (out.length < 2) fill(Object.keys(load().p.items).filter(k => byId[k]));
-    if (out.length < 2) fill(W.map(w => w.id));
+    const me = byId[id], out = [], en = new Set([me.en]), da = new Set([me.da]);
+    const take = ids => {
+      for (const k of pickN(ids.filter(x => x !== id && byId[x]), 99)) {
+        if (out.length >= 2) return;
+        const w = byId[k];
+        if (en.has(w.en) || da.has(w.da)) continue;
+        en.add(w.en); da.add(w.da); out.push(k);
+      }
+    };
+    const same = k => byId[k] && byId[k].src === me.src;
+    take([...S.shown].filter(same));
+    if (out.length < 2) take(Object.keys(load().p.items).filter(same));
+    if (out.length < 2) take(poolFor(me).map(p => p.id));
+    if (out.length < 2) take(ITEMS.map(w => w.id));
     return out;
   };
 
@@ -1064,11 +1186,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     gradeItem(w.id, right ? (slow ? "slow" : "right") : "wrong");
     if (!right) {
       markMissed(w.id);
-      if (!c.noRetry) S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: [w.id, ...retryPartners(w.id)], retry: true, step: 2 });
+      if (!c.noRetry) {
+        const ws = distinct([w.id, ...retryPartners(w.id)]);
+        if (ws.length >= 3) S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: ws, retry: true, step: 2 });
+      }
     }
     finishCard();
     const item = { w, dots: w.id, slow };
-    if (!right) item.chose = t("of.chose", ch.en, (poolById[ch.id] || {}).da || "");
+    if (!right) item.chose = t("of.chose", ch.en, (byId[ch.id] || poolById[ch.id] || {}).da || "");
     openSheet(right ? "right" : "wrong", [item], btns);
   }
 
@@ -1109,7 +1234,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }));
     return el("div", { class: "ord-body" },
       head(c),
-      el("div", { class: "ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), c.exEn = Object.assign(exEn(c.sense.ex), { hidden: true }), el("div", { class: "ord-sentrow" }, sent, sentSlow)),
+      el("div", { class: "ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), (c.exEn = exEn(c.sense.ex)) ? Object.assign(c.exEn, { hidden: true }) : null, el("div", { class: "ord-sentrow" }, sent, sentSlow)),
       novoice(),
       el("p", { class: "ord-q" }, t("of.sense.q", w.bare || w.da)),
       choices,
@@ -1157,8 +1282,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return [
       el("div", { class: "ord-body" },
         head(c),
-        el("p", { class: "ord-q" }, t("of.build.q")),
-        el("p", { class: "ord-prompt", lang: "en" }, ph.en),
+        el("p", { class: "ord-q" }, ph.en ? t("of.build.q") : t("of.build.qw", w.da)),
+        el("p", { class: "ord-prompt", lang: "en" }, ph.en || w.en),
         built,
         el("div", { id: "ordBank" }, ...bank.map(x => x.btn))),
       el("div", { class: "ord-bar" }, chk),
@@ -1232,7 +1357,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!dunno && !typ(v)) return;
     c.answered = true;
     inp.readOnly = true; inp.disabled = true; inp.blur();
-    const w = byId[c.word], res = dunno ? "wrong" : judge(v, answersFor(w, c.kind));
+    const w = byId[c.word], res = dunno ? "wrong" : judgeFor(w, c.kind, v);
     if (res !== "almost") Sound.play("tap");      // grade("almost") plays the tap itself
     if (c.kind === "recall") Speech.say(w.da);     // fill says nothing, dict has already said the word
     const slow = gradeNew(c, res);
@@ -1255,15 +1380,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function dictCard(c) {
     const w = byId[c.word];
-    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(w.bare || w.da, { alt: w.da }); Sound.play("tap"); }, w.bare || w.da, w.da);
+    const sp = spokenOf(w);
+    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(sp, { alt: w.da }); Sound.play("tap"); }, sp, w.da);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
-    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(w.bare || w.da, { slow: true, alt: w.da }); Sound.play("tap"); }, w.bare || w.da, w.da);
+    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(sp, { slow: true, alt: w.da }); Sound.play("tap"); }, sp, w.da);
     slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
     return el("div", { class: "ord-body" },
       head(c),
       el("div", { class: "ord-hearrow" }, say, slow),
       novoice(),
-      el("p", { class: "ord-q" }, t("of.dict.q")),
+      el("p", { class: "ord-q" }, t(w.src === "p" ? "of.dict.qp" : "of.dict.q")),
       answerBlock(c));
   }
   function recallCard(c) {
@@ -1368,7 +1494,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         const tw = it.ph.trap_why && it.ph.trap_why[it.trap];
         if (tw) why.push(el("p", { class: "ord-trapwhy", lang: "da" }, tw.da, el("span", { class: "en", lang: "en" }, tw.en), ai()));
       }
-      why.push(el("p", { class: "ord-ph-en", lang: "en" }, it.ph.en));
+      if (it.ph.en) why.push(el("p", { class: "ord-ph-en", lang: "en" }, it.ph.en));
     } else if (k === "fill") {
       answer = el("p", { class: "ord-sheet-answer", lang: "da" }, ...hlNodes(w.ex));
       if (it.typed) why.push(el("p", { class: "ord-typed" }, t("of.typed", it.typed)));
@@ -1454,7 +1580,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     Speech.stop(); closeSheet(); setProg(100);
     S.cur = null;
     const n = S.words.size, clean = [...S.words].filter(id => !S.missed.includes(id)).length;
-    const nextPl = plan(load().p, today()), more = nextPl.reviews.length + nextPl.fresh.length > 0;
+    const P1 = load().p, T1 = today(), nextPl = plan(P1, T1), more = nextPl.reviews.length + nextPl.fresh.length > 0;
+    const pm = more ? null : planMore(P1, T1), moreEnd = !!pm && pm.kind === "new";
     const fig = (cls, b, key) => el("div", { class: "ord-fig " + cls }, el("b", null, b), el("span", null, t(key)));
     const miss = S.missed.map(id => byId[id]);
     endEl.replaceChildren(...[
@@ -1465,9 +1592,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
         more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, t("of.rest")),
-        learnt(load().p, W.map(w => w.id)).length ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
+        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid" }, t("of.more")) : null,
+        moreEnd ? el("p", { class: "ord-round", id: "ordMoreEndLine" }, t("of.more.new", pm.fresh.length)) : null,
+        moreEnd ? el("p", { class: "ord-morenote", id: "ordMoreEndHonest" }, t("of.more.honest")) : null,
+        learnt(P1, activeOf(P1, T1).map(w => w.id)).length ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more || moreEnd ? "" : " solid") }, t("of.repeat")) : null,
         el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
     const again = $("#ordAgain"); if (again) again.addEventListener("click", () => startSession());
+    const mre = $("#ordMoreEnd"); if (mre) mre.addEventListener("click", () => startSession(true));
     const rpt = $("#ordRepeatEnd"); if (rpt) rpt.addEventListener("click", () => startSession({ repeat: true }));
     card.hidden = true; endEl.hidden = false;
     Sound.play("done");
@@ -1489,7 +1620,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(lost || S.cur.answered);
     // the voice list arrived late and holds no Danish voice: an unanswered Hør og skriv becomes Sig det / skriv det
     const c = S && S.cur;
-    if (none && c && c.kind === "dict" && !c.answered && !Speech.has(byId[c.word].bare || byId[c.word].da, byId[c.word].da)) {
+    if (none && c && c.kind === "dict" && !c.answered && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) {
       const old = card.querySelector("#ordType"), v = old ? old.value : "";
       c.kind = "recall"; card.dataset.kind = "recall";
       card.replaceChildren(...[recallCard(c)].flat());
@@ -1506,6 +1637,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // ── wiring: start, exit, keys ────────────────────────────────────────────────────────
   $("#ordGo").addEventListener("click", () => startSession());
   $("#ordRepeat").addEventListener("click", () => startSession({ repeat: true }));
+  $("#ordMore").addEventListener("click", () => startSession(true));
   exitBtn.addEventListener("click", () => {
     if (!S || !endEl.hidden) { showStart(); return; }
     confirmEl.returnValue = ""; confirmEl.showModal(); $("#ordConfirmStay").focus();
@@ -1586,7 +1718,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     if (e.key === "Enter") {
       if (e.repeat) return;
-      if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select")) return;
+      if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, summary")) return;
       if (!sheet.hidden) { e.preventDefault(); cont.click(); }
       else if (c && c.kind === "meet") { e.preventDefault(); $("#ordNext").click(); }
     }
