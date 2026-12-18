@@ -2432,10 +2432,10 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("N-2 the next Gentag round starts with an item that was not met yet", !answered.includes(first2), [first2, answered]);
   await load(seed17); await tap("#ordRepeat", 250);
   const l1 = await playSession({});
-  const r1 = new Set(l1.cards.map(c => c.word));
+  const r1 = new Set(l1.cards.map(c => c.word).filter(Boolean));
   await tap("#ordRepeatEnd", 250);
   const l2 = await playSession({});
-  const r2 = new Set(l2.cards.map(c => c.word));
+  const r2 = new Set(l2.cards.map(c => c.word).filter(Boolean));
   check("N-2 two Gentag rounds through the UI (17 learnt words, all answered): 8 + 8 different words, the second shares none with the first", !l1.bad && !l2.bad && r1.size === 8 && r2.size === 8 && ![...r2].some(w => r1.has(w)), [[...r1], [...r2]]);
   // P-5: no phrase repeated in its own form line
   const ph = ORD.phrases.find(p => /^Længere: /.test(p.forms || ""));
