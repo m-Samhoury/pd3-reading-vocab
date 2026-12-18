@@ -491,6 +491,8 @@ const MORE = {
   if (tall) MORE.items[tall.id] = { senses: [{ da: "en kort forklaring på dansk", en: "a short explanation" }], ddo: null, ex: [xr("Her er en kort sætning.", "Here is a short sentence.", "ai", "", null)], gram: { pos: "konjunktion", gender: "", forms: [], cons: [], brug: [] }, tips: [] };
   const XM = ["laenge", "hyggelig", "p:hvordan_gaar_det", "o:hjaelpe_andre", "r:ellers", "r:fordi", "gentage", ...(tall ? [tall.id] : [])].filter(has);
   check("X-0 the ids of the fixture exist in the data, and a tall reading card with a Brug chip was found", FOUR.every(has) && has("r:fordi") && !!tall, [FOUR.filter(x => !has(x)), tall && tall.id]);
+  // an item with no explanation at all (the built data may give xm to every Fraser item, so take it from the data, not by name)
+  const NOXM = allItems().find(w => !w.xm && !XM.includes(w.id) && w.src !== "r") || allItems().find(w => !w.xm && !XM.includes(w.id));
   const xLoad = (seed = {}, o = {}) => load(seed, { src: null, xm: XM, ordMore: MORE, patch: PATCH, ...o });
   const rev = (ids, o = {}) => seedP(Object.fromEntries(ids.map(id => [id, mk({ box: 0, due: T, step: 0, ...o })])));
   const noScr = () => ev(`document.documentElement.scrollWidth <= window.innerWidth`);
@@ -570,9 +572,9 @@ const MORE = {
 
   // ── X-2 the next card is closed again, and an item without xm has no Forklar mere ────────────────
   {
-    await xLoad(rev(["laenge", "hyggelig", "weekend"]), {});
+    await xLoad(rev(["laenge", "hyggelig", NOXM.id]), {});
     await goTap();
-    check("X-2 weekend is not in xm: this test's item list has it last", !XM.includes("weekend"), XM);
+    check("X-2 the item without Forklar mere (from the data) is not in the xm list, and the data gives it no xm", !!NOXM && !XM.includes(NOXM.id) && !NOXM.xm, NOXM && NOXM.id);
     await openX();
     check("X-2 laenge: opened by a tap", await ev(`document.querySelector("details.ord-explain").open`) === true, null);
     await tap("#ordNext", 250);
@@ -580,7 +582,7 @@ const MORE = {
     check("X-2 the next card (hyggelig) has Forklar mere closed", c2.word === "hyggelig" && await ev(`document.querySelector("details.ord-explain") && document.querySelector("details.ord-explain").open === false`) === true, c2);
     await tap("#ordNext", 250);
     const c3 = await card();
-    check("X-2 an item without xm (weekend) has no Forklar mere at all", c3.word === "weekend" && !await exists("details.ord-explain") && !await exists("#ordExplainD"), c3);
+    check("X-2 an item without xm has no Forklar mere at all", c3.word === NOXM.id && !await exists("details.ord-explain") && !await exists("#ordExplainD"), c3);
   }
 
   // ── X-2 Videre stays inside the viewport at 375 with the section closed: the tallest reading card and o:hjaelpe_andre ──
@@ -708,10 +710,10 @@ const MORE = {
 
   // ── X-8 the Ordliste row button ──────────────────────────────────────────────────────────────
   {
-    await xLoad(seedP({ laenge: mk({ box: 1 }), "o:hjaelpe_andre": mk({ box: 1 }), "r:fordi": mk({ box: 1 }) }), {});
+    await xLoad(seedP({ laenge: mk({ box: 1 }), "o:hjaelpe_andre": mk({ box: 1 }), "r:fordi": mk({ box: 1 }), [NOXM.id]: mk({ box: 1 }) }), {});
     await ev(`document.querySelector("#ordList").open = true; 1`);
     const da = wd("laenge").da;
-    check("X-8 the row of an xm item has .ord-li-more with text Forklar and aria-label Forklar mere: <da>; a row without xm has none", await txt(`#ordList li[data-word="laenge"] .ord-li-more`) === "Forklar" && await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label") === "Forklar mere: " + da && !await exists(`#ordList li[data-word="weekend"] .ord-li-more`), await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label"));
+    check("X-8 the row of an xm item has .ord-li-more with text Forklar and aria-label Forklar mere: <da>; a row without xm has none", await txt(`#ordList li[data-word="laenge"] .ord-li-more`) === "Forklar" && await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label") === "Forklar mere: " + da && await exists(`#ordList li[data-word=${J(NOXM.id)}]`) && !await exists(`#ordList li[data-word=${J(NOXM.id)}] .ord-li-more`), await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label"));
     check("X-8 the button is at least 44 px high", (await rect(`#ordList li[data-word="laenge"] .ord-li-more`)).h >= 44, await rect(`#ordList li[data-word="laenge"] .ord-li-more`));
     await tap(`#ordList li[data-word="laenge"] .ord-li-more`, 250);
     check("X-8 it opens the same dialog with the Danish h2 and the panel", await ev(`document.querySelector("dialog#ordExplain").open && document.querySelector("#ordExplainH").textContent === ${J(da)}`) && await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000), await txt("#ordExplainH"));
