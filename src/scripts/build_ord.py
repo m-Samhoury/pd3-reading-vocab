@@ -18,6 +18,9 @@ Since v 3 (optional key, no version bump: the page treats a missing key as no fi
           Byg sætningen phrase, and the bare word when it has its own file), from audio/ord/manifest.json (v 2). Only texts of
           ORD; a text without a file is simply left out (the page then uses the browser voice; the dictation falls back to the
           file of the word with at/en/et), and a missing manifest gives {}. The build prints "audio: N of M texts have a file".
+  slow    {text: file}: a slower recording (the voice's own slower speech) of some texts that have a file in audio, from the
+          manifest's "slow" map (build_tts.py: the Fraser phrases). 🐢 plays it at rate 1; a text without one plays its
+          audio file at 0.7. Optional like audio: a missing key or manifest gives {}.
 Everything is checked first; only when all checks pass are the old ord/data.*.js files removed and the new file
 written, so a failed run leaves the committed file in place.
 
@@ -279,6 +282,25 @@ def load_audio(manifest_path, words):
         elif not (alt and file_of(alt)):
             missing.append(t)
     return audio, missing, len(texts)
+
+
+def load_slow(manifest_path, audio):
+    """{text: file} from the manifest's "slow" map, for the texts that also have a file in audio (so only texts of ORD).
+    A missing or unreadable manifest, or one without "slow", gives {}."""
+    try:
+        m = json.load(open(manifest_path, encoding="utf-8"))
+        slow = m.get("slow") or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+    if not isinstance(slow, dict):
+        return {}
+    out = {}
+    for t in sorted(audio):
+        e = slow.get(t)
+        f = e.get("file") if isinstance(e, dict) else None
+        if isinstance(f, str) and f:
+            out[t] = f
+    return out
 
 
 def _read_json(path, what, flag, kind=None):
@@ -606,12 +628,13 @@ def main():
     a = ap.parse_args()
     data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
+    data["slow"] = load_slow(a.manifest, data["audio"])
     cov, miss_src = [], {}
     for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading")):
         _, m, t = load_audio(a.manifest, data[key])
         cov.append(f"{src} {t - len(m)}/{t}")
         miss_src[src] = m
-    print("audio: " + " · ".join(cov))
+    print("audio: " + " · ".join(cov) + f" · slow {len(data['slow'])}")
     for src in "fpo":
         for t in miss_src[src]:
             print(f"  no file ({src}): {t}")

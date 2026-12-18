@@ -109,7 +109,7 @@ const STUB = `(() => {
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ""; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } };
   window.__blobs = [];
   // PD3-15a: the voice files. Existing checks run on the browser voice, so the data's ORD.audio is dropped unless the load asks for it.
-  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) delete v.audio; } o = v; } }); }
+  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) { delete v.audio; delete v.slow; } } o = v; } }); }
   window.__audios = [];
   { const RA = window.Audio; window.Audio = class extends RA { constructor(...a) { super(...a); window.__audios.push(this); window.__aev = window.__aev || []; for (const n of ["play", "pause", "ended", "error"]) this.addEventListener(n, () => window.__aev.push(n)); } }; }
   { const real = URL.createObjectURL.bind(URL); URL.createObjectURL = b => { window.__blobs.push(b); return real(b); }; }
@@ -419,7 +419,7 @@ function makeV4(base) {
   const audio = { ...(base.audio || {}) };
   const anyFile = Object.values(audio)[0];
   audio["at hjælpe andre"] = anyFile; audio["Man kan hjælpe andre."] = anyFile;
-  return { v: 4, unit: base.unit, units: [base.unit], words: base.words.map(w => ({ ...w, src: "f", unit: 1 })), phrases, oral, reading, topics: TOPICS.map(k => ({ key: k, title: k, title_en: k, family: "arbejde", n: 12 })), pool: base.pool, audio };
+  return { v: 4, unit: base.unit, units: [base.unit], words: base.words.map(w => ({ ...w, src: "f", unit: 1 })), phrases, oral, reading, topics: TOPICS.map(k => ({ key: k, title: k, title_en: k, family: "arbejde", n: 12 })), pool: base.pool, audio, slow: { ...(base.slow || {}) } };
 }
 
 // bootstrap: while the built data is v3, every check below runs on a hand-made v4 object (see the header)
@@ -1844,7 +1844,10 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   const sr = await rect("#ordSlowSent");
   check("A-2 the example sentence has its own 🐢 next to its 🔊, at least 48 px", !!sr && sr.h >= 48 && sr.w >= 48 && await vis("#ordSlowSent") && (await txt("#ordSlowSent")).includes("🐢"), sr);
   await tap("#ordSlowSent", 150);
-  check("A-2 the sentence 🐢 plays the sentence's file at 0.7", await au(`a.src.endsWith(${J(fileEx)}) && a.playbackRate === 0.7`) === true, await au(`[a.src, a.playbackRate]`));
+  const slowEx = await ev(`(window.ORD.slow || {})[${J(lenge.ex.da)}] || null`);   // "Det er længe siden!" is a Fraser phrase: it has a slow recording
+  check("A-2 the sentence 🐢 plays the sentence's slow file at rate 1 when it has one, else its file at 0.7", slowEx
+    ? await au(`a.src.endsWith(${J(slowEx)}) && a.playbackRate === 1`) === true
+    : await au(`a.src.endsWith(${J(fileEx)}) && a.playbackRate === 0.7`) === true, [slowEx, await au(`[a.src, a.playbackRate]`)]);
   await tap("#ordSaySent", 150);
   check("A-2 the sentence 🔊 plays it at rate 1 again", await au(`a.src.endsWith(${J(fileEx)}) && a.playbackRate === 1`) === true, await au(`[a.src, a.playbackRate]`));
   await tap("#ordSay", 150);
@@ -2258,6 +2261,44 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await load(seedP({ [ow.id]: mk({ box: 2, due: T, step: 6 }) }), { src: null, audio: true, ordData: mod }); await goTap();
   await waitFor(`window.__audios.length === 1`, 3000);
   check("M-6 Hør og skriv on an item whose bare text has no file but whose da text has one plays the da file", (await card()).kind === "dict" && !aud["zzz hjælpe"] && await au0(`a.src.endsWith(${J(aud[ow.da])})`) === true, [await card(), await au0(`a.src`)]);
+  // slow recordings (ORD.slow): 🐢 on a phrase plays its slow file at rate 1, 🔊 the normal file; no slow file: the normal file at 0.7
+  await loadM({}, { audio: true });
+  const slw = await ev(`window.ORD.slow`), LS = "Det er længe siden!";
+  check("M-6 ORD.slow holds a slow file for each of the 27 phrases, and each also has a normal file", !!slw && Object.keys(slw).length === 27 && ORD.phrases.every(p => typeof slw[p.da] === "string" && slw[p.da] !== aud[p.da] && /\.slow\./.test(slw[p.da])), slw && Object.keys(slw).length);
+  await meetA("p:laenge_siden"); await waitFor(`window.__audios.length === 1`, 3000);
+  await tap("#ordSlow", 150);
+  check("M-6 a phrase's 🐢 plays its slow file at rate 1 (not the normal file at 0.7)", await au0(`a.src.endsWith(${J(slw[LS])}) && a.playbackRate === 1 && a.defaultPlaybackRate === 1`) === true && (await spokenAll()).length === 0, await au0(`[a.src, a.playbackRate]`));
+  await tap("#ordSay", 150);
+  check("M-6 the phrase's 🔊 still plays the normal file at rate 1", await au0(`a.src.endsWith(${J(aud[LS])}) && a.playbackRate === 1`) === true, await au0(`[a.src, a.playbackRate]`));
+  await tap("#ordSlow", 150); await tap("#ordSlow", 150);
+  check("M-6 🐢 twice in a row: the slow file again, one <audio>", await au0(`a.src.endsWith(${J(slw[LS])}) && a.playbackRate === 1`) === true && await ev(`window.__audios.length`) === 1, await au0(`a.src`));
+  await meetA("o:hjaelpe_andre"); await waitFor(`window.__audios.length === 1`, 3000);
+  await tap("#ordSlow", 150);
+  check("M-6 a text without a slow file: 🐢 plays its normal file at 0.7 (today's fallback)", !slw[ow.da] && await au0(`a.src.endsWith(${J(aud[ow.da])}) && a.playbackRate === 0.7`) === true, await au0(`[a.src, a.playbackRate]`));
+  await tap("#ordSlowSent", 150);
+  check("M-6 and the sentence 🐢 of that item also plays its normal file at 0.7", await au0(`a.src.endsWith(${J(aud[ow.ex.da])}) && a.playbackRate === 0.7`) === true, await au0(`[a.src, a.playbackRate]`));
+  // Hør og vælg on a phrase: 🐢 plays the slow file of the text it speaks (spokenOf = the phrase)
+  await loadM(seedP({ "p:laenge_siden": mk({ box: 3, run: 1, due: T, step: 1 }) }), { audio: true }); await goTap();
+  const hc = await card();
+  if (hc.kind === "hear") {
+    await waitFor(`window.__audios.length === 1`, 3000);
+    check("M-6 Hør og vælg on a phrase speaks the normal file when it opens", await au0(`a.src.endsWith(${J(aud[LS])}) && a.playbackRate === 1`) === true, await au0(`a.src`));
+    await tap("#ordSlow", 150);
+    check("M-6 Hør og vælg's 🐢 on a phrase plays its slow file at rate 1", await au0(`a.src.endsWith(${J(slw[LS])}) && a.playbackRate === 1`) === true, await au0(`[a.src, a.playbackRate]`));
+  } else check("M-6 the step-1 phrase card is Hør og vælg", false, hc);
+  // a slow file that fails: the normal file at 0.7, no speech
+  await loadM(seedP({ "p:laenge_siden": mk({ box: 0, due: T, step: 0 }) }), { audio: true });
+  await ev(`window.ORD.slow[${J(LS)}] = "audio/ord/does-not-exist.slow.mp3"; 1`);
+  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
+  const n1 = consoleErrors.length;
+  await tap("#ordSlow", 150);
+  const fbN = await waitFor(`window.__audios[0].src.endsWith(${J(aud[LS])})`, 5000);
+  await sleep(200);
+  consoleErrors.splice(n1).filter(x => !/does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x)).forEach(x => consoleErrors.push(x));
+  check("M-6 a slow file that does not load falls back to the normal file at 0.7, not speechSynthesis", fbN && await au0(`a.playbackRate === 0.7`) === true && (await spokenAll()).filter(s => s.text === LS).length === 0, [await au0(`[a.src, a.playbackRate]`), await spokenAll()]);
+  // the existing (browser-voice) checks load without ORD.audio, and then without ORD.slow too
+  await loadM({});
+  check("M-6 a load without the voice files has no ORD.slow either (🐢 uses the browser voice)", await ev(`window.ORD.slow === undefined && window.ORD.audio === undefined`) === true, null);
   check("M-6 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 

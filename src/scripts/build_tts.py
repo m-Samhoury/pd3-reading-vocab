@@ -14,7 +14,13 @@ Settings: src/tts.json
   kinds.<kind>:     optional provider for all texts of that kind (one voice for words, one for sentences)
 
 Writes audio/ord/<id>.<hash>.mp3 and audio/ord/manifest.json:
-  {"v": 2, "items": {"<text>": {"id", "kind", "provider", "model", "voice", "file", "hash", "cost"}}}
+  {"v": 2, "items": {"<text>": {"id", "kind", "provider", "model", "voice", "file", "hash", "cost"}},
+           "slow":  {"<text>": {... the same fields, "speed"}}}
+"slow" holds a second, slower recording (the provider's own slower speech, slow.speed in src/tts.json) of the texts whose
+text is a Fraser phrase of phrases.json (slow.of = "phrases"); the page's 🐢 plays it, 🔊 keeps the normal file.
+With check.takes > 1, each new recording is checked with the provider's speech-to-text (fish.audio only): while words of
+the text are not heard, another take is made (up to check.takes), and the take with the fewest missing words is kept.
+A provider's keep_models lists older models whose files are kept as they are (no new request is ever sent to them).
 "file" is relative to the site root. hash = first 10 hex of sha1(provider, model, voice, speed, text). A text whose item
 still matches its own provider's settings, and whose file exists, is never sent again, on either provider. Files whose
 text is gone are removed (unless --keep).
@@ -30,7 +36,7 @@ CARTESIA_API_KEY / ~/.config/cartesia/key) and are never printed.
   python3 src/scripts/build_tts.py --list-voices fish            # Danish voices of a provider
   python3 src/scripts/build_tts.py --samples fish:ID1,cartesia:ID2 [--text T]   # work/tts-samples/ (not committed)
 """
-import argparse, concurrent.futures, datetime, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import argparse, concurrent.futures, datetime, difflib, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -66,6 +72,8 @@ def http(url, headers, body=None, tries=5):
                 return r.read()
         except urllib.error.HTTPError as e:
             msg = e.read()[:300].decode("utf-8", "replace")
+            if e.code == 402 or re.search(r"credit|billing|payment", msg, re.I):
+                sys.exit(f"stopped: credit or billing error, nothing retried: {url.split('?')[0]}: HTTP {e.code} {msg}")
             if e.code in (429, 500, 502, 503) and i < tries - 1:
                 time.sleep(float(e.headers.get("Retry-After") or 2 ** (i + 1)))
                 continue
@@ -77,6 +85,8 @@ def cost(p, text):
 
 
 def fish_tts(p, text, voice):
+    if not p["model"].endswith("-free") and not p.get("allow_paid"):
+        sys.exit(f"refusing paid fish.audio model {p['model']!r}: set a -free model in src/tts.json")
     b = {"text": text, "reference_id": voice, "format": "mp3", "mp3_bitrate": p.get("bitrate", 64),
          "sample_rate": 44100, "normalize": True, "latency": "normal"}
     if p.get("speed", 1) != 1:
@@ -118,6 +128,30 @@ def cartesia_voices(p):
         after = r["data"][-1]["id"]
 
 
+def fish_asr(p, data):
+    """The text fish.audio's speech-to-text hears in an mp3 (Danish)."""
+    bnd = hashlib.sha1(data).hexdigest()
+    body = b"".join([f'--{bnd}\r\nContent-Disposition: form-data; name="language"\r\n\r\nda\r\n'.encode(),
+                     f'--{bnd}\r\nContent-Disposition: form-data; name="audio"; filename="a.mp3"\r\n'
+                     f'Content-Type: audio/mpeg\r\n\r\n'.encode(), data, f"\r\n--{bnd}--\r\n".encode()])
+    req = urllib.request.Request("https://api.fish.audio/v1/asr", data=body, headers={
+        "Authorization": "Bearer " + key(p), "Content-Type": "multipart/form-data; boundary=" + bnd})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read()).get("text") or ""
+    except urllib.error.HTTPError as e:
+        sys.exit(f"stopped: fish.audio speech-to-text: HTTP {e.code} {e.read()[:200].decode('utf-8', 'replace')}")
+
+
+def missing_words(text, heard):
+    """The words of text that speech-to-text did not hear. A word counts as heard when a heard word is close to it
+    (difflib ratio 0.6+), so Danish words written the Swedish or Norwegian way (Tack, takk) still count."""
+    hw = re.findall(r"\w+", heard.lower())
+    return [w for w in re.findall(r"\w+", text.lower())
+            if not any(difflib.SequenceMatcher(None, w, h).ratio() >= 0.6 for h in hw)]
+
+
+ASR = {"fish": fish_asr}
 TTS = {"fish": fish_tts, "cartesia": cartesia_tts}
 VOICES = {"fish": fish_voices, "cartesia": cartesia_voices}
 
@@ -248,68 +282,112 @@ def main():
         return
 
     items = texts(a.phrases, a.oral, not a.no_reading)
-    old = load(MANIFEST, {"items": {}})["items"]
-    keep, todo, stuck = {}, [], []
-    for i, kind, t in items:
-        prev = old.get(t)
-        pp = prev and cfg["providers"].get(prev["provider"])
+    man = load(MANIFEST, {"items": {}})
+    old = {"": man.get("items", {}), "slow": man.get("slow", {})}
+    slow = cfg.get("slow") or {}
+    slow_texts = set()          # slow.of: "phrases" = every phrase of phrases.json (the Fraser phrases)
+    if slow.get("of") == "phrases" and a.phrases:
+        slow_texts = {p["da"].strip() for p in json.load(open(a.phrases, encoding="utf-8"))["phrases"].values()}
+    variants = [("", None)] + ([("slow", slow["speed"])] if slow.get("speed") else [])
+
+    def conf(n, speed):
+        p = cfg["providers"][n]
+        return {**p, "speed": speed} if speed else p
+
+    def fresh(e, t, kind, speed):
+        p = e and cfg["providers"].get(e.get("provider"))
+        if not p or e.get("model") not in [p["model"]] + p.get("keep_models", []):
+            return False
         wanted = cfg.get("kinds", {}).get(kind)
-        if (prev and pp and prev["hash"] == digest(prev["provider"], pp, t) and (not wanted or wanted == prev["provider"])
-                and os.path.exists(os.path.join(REPO, prev["file"]))):
-            keep[t] = prev
-        else:
-            todo.append((i, kind, t))
+        return (e["hash"] == digest(e["provider"], {**conf(e["provider"], speed), "model": e["model"]}, t)
+                and (not wanted or wanted == e["provider"]) and os.path.exists(os.path.join(REPO, e["file"])))
+
+    keep, todo, stuck, total = {"": {}, "slow": {}}, [], [], 0
+    for v, speed in variants:
+        for i, kind, t in items:
+            if v == "slow" and t not in slow_texts:
+                continue
+            total += 1
+            if fresh(old[v].get(t), t, kind, speed):
+                keep[v][t] = old[v][t]
+            else:
+                todo.append((i, kind, t, v, speed))
     if a.limit:
         todo = todo[:a.limit]
     plan, b = [], dict(budget)
-    for i, kind, t in todo:
+    for i, kind, t, v, speed in todo:
         n = pick(cfg, kind, t, b)
         if n is None:
-            stuck.append((i, kind, t))
+            stuck.append((i, kind, t, v))
             continue
         b[n] -= cost(cfg["providers"][n], t)
-        plan.append((i, kind, t, n))
+        plan.append((i, kind, t, v, speed, n))
 
-    print(f"{len(items)} texts: {len(keep)} up to date, {len(plan)} to generate, {len(stuck)} without a provider")
+    print(f"{total} recordings ({len(items)} texts, {total - len(items)} slow): {sum(map(len, keep.values()))} up to date, "
+          f"{len(plan)} to generate, {len(stuck)} without a provider")
     for n, p in cfg["providers"].items():
-        use = sum(cost(p, t) for _, _, t, m in plan if m == n)
-        print(f"  {n:9} {p['model']:12} voice {p.get('voice') or '(none)':34} "
+        use = sum(cost(p, t) for *_, t, _v, _s, m in [(x[0], x[1], x[2], x[3], x[4], x[5]) for x in plan] if m == n)
+        print(f"  {n:9} {p['model']:13} voice {p.get('voice') or '(none)':34} "
               f"budget left {budget[n]:>6} {p['unit']}, this run {use:>5}, after {budget[n] - use:>6}")
     if a.dry_run:
-        for i, kind, t, n in plan:
-            print(f"  {n:9} {cost(cfg['providers'][n], t):4}  {i:28}  {t}")
-        for i, kind, t in stuck:
-            print(f"  {'-':9} {'':4}  {i:28}  {t}   (no provider with a voice and budget)")
+        for i, kind, t, v, speed, n in plan:
+            print(f"  {n:9} {cost(cfg['providers'][n], t):4}  {(v or 'normal'):6}  {i:28}  {t}")
+        for i, kind, t, v in stuck:
+            print(f"  {'-':9} {'':4}  {(v or 'normal'):6}  {i:28}  {t}   (no provider with a voice and budget)")
         return
 
-    new = dict(keep)
+    new = {"": dict(keep[""]), "slow": dict(keep["slow"])}
+
+    def snapshot():
+        return {"v": 2, "items": {**old[""], **new[""]}, "slow": {**old["slow"], **new["slow"]}}
+
+    takes = (cfg.get("check") or {}).get("takes", 1)
 
     def run(job):
-        i, kind, t, n = job
-        p = cfg["providers"][n]
-        return job, TTS[n](p, t, p["voice"])
+        """Make the recording; with check.takes > 1 (and speech-to-text for the provider) listen to each take and make
+        another while words are missing, keeping the take with the fewest missing words."""
+        i, kind, t, v, speed, n = job
+        p = conf(n, speed)
+        best, spent = None, 0
+        for _ in range(takes if n in ASR else 1):
+            data = TTS[n](p, t, p["voice"])
+            spent += 1
+            miss = missing_words(t, ASR[n](p, data)) if n in ASR and takes > 1 else []
+            if best is None or len(miss) < len(best[1]):
+                best = (data, miss)
+            if not miss:
+                break
+        return job, best[0], best[1], spent
     workers = min(cfg.get("concurrency", 2), max(1, len(plan)))
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        for k, ((i, kind, t, n), data) in enumerate(pool.map(run, plan), 1):
-            p = cfg["providers"][n]
+        for k, ((i, kind, t, v, speed, n), data, miss, spent) in enumerate(pool.map(run, plan), 1):
+            p = conf(n, speed)
             h = digest(n, p, t)
             if len(data) < 1000:
                 sys.exit(f"suspiciously small audio for {t!r}: {len(data)} bytes")
-            spend(usage, n, cost(p, t))
-            name = f"{slug(i)}.{h}.mp3"
+            spend(usage, n, cost(p, t) * spent)
+            name = f"{slug(i)}{'.' + v if v else ''}.{h}.mp3"
             open(os.path.join(OUT, name), "wb").write(data)
-            new[t] = {"id": i, "kind": kind, "provider": n, "model": p["model"], "voice": p["voice"],
-                      "file": f"audio/ord/{name}", "hash": h, "cost": cost(p, t)}
-            print(f"  {k}/{len(plan)}  {n:9} {len(data) // 1024:3} KB  {t}", flush=True)
-            save(MANIFEST, {"v": 2, "items": {**old, **new}})      # a stopped run keeps what it paid for
+            e = {"id": i, "kind": kind, "provider": n, "model": p["model"], "voice": p["voice"],
+                 "file": f"audio/ord/{name}", "hash": h, "cost": cost(p, t)}
+            if v:
+                e["speed"] = speed
+            new[v][t] = e
+            print(f"  {k}/{len(plan)}  {n:9} {(v or 'normal'):6} {len(data) // 1024:3} KB  {t}"
+                  + (f"  ({spent} takes)" if spent > 1 else "") + (f"  NOT HEARD: {miss}" if miss else ""), flush=True)
+            save(MANIFEST, snapshot())      # a stopped run keeps what it paid for
 
-    # texts not handled this run (--limit, or no budget) keep their old item while its file is there
-    for _, _, t in items:
-        if t not in new and t in old and os.path.exists(os.path.join(REPO, old[t]["file"])):
-            new[t] = old[t]
-    save(MANIFEST, {"v": 2, "items": new})
+    # recordings not handled this run (--limit, or no budget) keep their old entry while its file is there
+    for v in new:
+        for _, _, t in items:
+            if t not in new[v] and t in old[v] and os.path.exists(os.path.join(REPO, old[v][t]["file"])):
+                new[v][t] = old[v][t]
+    out = {"v": 2, "items": new[""]}
+    if new["slow"]:
+        out["slow"] = new["slow"]
+    save(MANIFEST, out)
     if not a.keep:
-        live = {os.path.basename(v["file"]) for v in new.values()}
+        live = {os.path.basename(e["file"]) for m in new.values() for e in m.values()}
         for f in glob.glob(os.path.join(OUT, "*.mp3")):
             if os.path.basename(f) not in live:
                 os.remove(f)

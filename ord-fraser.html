@@ -333,7 +333,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 </dialog>
 <footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="ord/data.f182d768ee.js"></script>
+<script src="ord/data.5a43a32549.js"></script>
 <script src="assets/common.ed0adbdf6e.js"></script>
 <script>
 (() => {
@@ -685,10 +685,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const Speech = (() => {
     let utt = null, active = false, gen = 0, timer = 0, au = null, cur = null, lost = null;
     const AUDIO = ORD.audio && typeof ORD.audio === "object" && !Array.isArray(ORD.audio) ? ORD.audio : {};
-    const fileOf = (text, alt) => {
-      const f = Object.prototype.hasOwnProperty.call(AUDIO, text) ? AUDIO[text] : (alt && Object.prototype.hasOwnProperty.call(AUDIO, alt) ? AUDIO[alt] : null);
+    // ORD.slow: a slower recording of some texts (the Fraser phrases); 🐢 plays it at rate 1, else the normal file at 0.7
+    const SLOW = ORD.slow && typeof ORD.slow === "object" && !Array.isArray(ORD.slow) ? ORD.slow : {};
+    const pickOf = (map, text, alt) => {
+      const f = Object.prototype.hasOwnProperty.call(map, text) ? map[text] : (alt && Object.prototype.hasOwnProperty.call(map, alt) ? map[alt] : null);
       return typeof f === "string" && f ? f : null;
     };
+    const fileOf = (text, alt) => pickOf(AUDIO, text, alt);
     const synth = () => { try { return window.speechSynthesis || null; } catch (e) { return null; } };
     const voices = () => { try { const s = synth(); return s ? (s.getVoices() || []) : []; } catch (e) { return []; } };
     const isDa = v => /^da([-_]|$)/i.test(v.lang || "");
@@ -729,6 +732,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     function fail(c) {          // a file that will not play: the browser voice takes over, once, for this call
       if (!c || cur !== c || c.my !== gen) return;
       cur = null; clear();
+      if (c.o.slowFile) {       // the slow recording will not play: the normal file at 0.7, then the browser voice
+        const f = fileOf(c.text, c.o.alt), o = { ...c.o, slowFile: false };
+        if (f && playFile(f, c.text, o)) return;
+      }
       if (!speak(c.text, c.o) && lost) lost();   // no file and no Danish voice either: say so instead of staying silent
     }
     function playFile(file, text, o) {
@@ -738,7 +745,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         const a = audioEl(), c = { my: gen, text, o };
         cur = c; clear(); active = true;
         a.src = file;
-        const rate = o.slow ? 0.7 : 1;
+        const rate = o.slow && !o.slowFile ? 0.7 : 1;      // a slow recording is already slow
         a.defaultPlaybackRate = rate; a.playbackRate = rate;
         a.preservesPitch = true; a.webkitPreservesPitch = true;
         const p = a.play();
@@ -765,6 +772,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     // o.alt: a second text whose file may stand in (the dictation says the bare word, the file may only exist for "at forstå")
     function say(text, o = {}) {
+      const sf = o.slow && fileOf(text, o.alt) ? pickOf(SLOW, text, o.alt) : null;
+      if (sf && playFile(sf, text, { ...o, slowFile: true })) return true;
       const f = fileOf(text, o.alt);
       if (f && playFile(f, text, o)) return true;
       return speak(text, o);

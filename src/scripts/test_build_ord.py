@@ -262,12 +262,36 @@ for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral")):
             if src != "o" or t == it["da"] or t == it["ex"]["da"]:
                 eq(t in AUD, True, f"{it['id']}: {t[:30]} has a file")
 
+# slow recordings (🐢): ORD.slow from the manifest's slow map
+SL = B.load_slow(MAN, AUD)
+eq(sorted(SL) == sorted(x["da"] for x in ph), True, "every Fraser phrase has a slow file, and only they do")
+eq(len(SL), 27, "27 slow files")
+eq(set(SL) <= set(AUD), True, "slow holds only texts that also have a normal file")
+eq(all(f.startswith("audio/ord/") and ".slow." in f and f.endswith(".mp3") and os.path.isfile(os.path.join(REPO, f)) for f in SL.values()), True,
+   "slow values are existing .slow. files under audio/ord/")
+eq(all(SL[t] != AUD[t] for t in SL), True, "the slow file is not the normal file")
+eq(B.load_slow(os.path.join(tempfile.gettempdir(), "no-such-manifest.json"), AUD), {}, "a missing manifest gives no slow files")
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+    t0 = ph[0]["da"]
+    json.dump({"v": 2, "items": {}, "slow": {t0: {"file": "audio/ord/a.slow.mp3"}, "not in ORD": {"file": "b"}, ph[1]["da"]: {"file": ""}}}, tf)
+eq(B.load_slow(tf.name, AUD), {t0: "audio/ord/a.slow.mp3"}, "texts not in audio and empty files are left out")
+eq(B.load_slow(tf.name, {}), {}, "no normal file, no slow file")
+os.unlink(tf.name)
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+    json.dump({"v": 2, "items": {}}, tf)
+eq(B.load_slow(tf.name, AUD), {}, "a manifest without slow gives {}")
+os.unlink(tf.name)
+CUR = open(glob.glob(os.path.join(REPO, "ord", "data.*.js"))[0], encoding="utf-8").read()
+CUR = json.loads(CUR[CUR.index("{"):CUR.rindex("}") + 1])
+eq(CUR.get("slow"), SL, "the committed data file carries the slow map")
+
 # determinism and size
 d2, _ = B.build(PHRASES, WORDS)
 js = lambda dd: json.dumps(dd, ensure_ascii=False, separators=(",", ":"))
 eq(js(d2), js(data), "two builds give an equal data object")
 full = dict(data)
 full["audio"] = AUD
+full["slow"] = SL
 size = len(("window.ORD = " + js(full) + ";\n").encode("utf-8"))
 eq(size < 900 * 1024, True, f"data file under 900 KB (is {size // 1024} KB)")
 files = glob.glob(os.path.join(REPO, "ord", "data.*.js"))

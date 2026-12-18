@@ -307,13 +307,23 @@ PD3_EXAMS=... python3 src/scripts/build_tts.py             # voice new or change
   one provider and all sentences another, so one kind never mixes two voices. Cartesia has no voice set yet (`--list-voices cartesia`, `--samples cartesia:<id>`).
 - Keys: `FISH_API_KEY` or `~/.config/fish-audio/key`, `CARTESIA_API_KEY` or `~/.config/cartesia/key` (never in the repo). The fish.audio API is billed
   apart from the web app's monthly credits; the `-free` models cost $0 under fair use, the paid ones need API credit.
+- New requests use `s2.1-pro-free` (the `model` header; a request without it goes to the paid model). The script refuses a fish.audio model
+  that does not end in `-free`, and stops on a 402 or any credit or billing error without retrying. Files made earlier with
+  `s3-pro-free` (`keep_models`) are kept as they are.
+- **Slow recordings** (`slow` in `tts.json`: every Fraser phrase of `phrases.json`, fish.audio's own slower speech at prosody speed 0.7,
+  1.2–2.1 × the normal length): a second file per phrase, `audio/ord/<id>.slow.<hash>.mp3`, listed in the manifest's `slow` map
+  (`{"<text>": {…, "speed": 0.7}}`). The normal files are untouched. `build_ord.py` copies them into the data as `ORD.slow`
+  (texts of ORD only); 🐢 plays them, see below.
+- **Check** (`check.takes` in `tts.json`, 4): each new recording is listened to with fish.audio's speech-to-text; while a word of the text
+  is not heard, another take is made, and the take with the fewest missing words is kept (a near spelling such as *Tack* counts as heard).
 
 How the page uses them (PD3-15a; `say(text, o)` in the Speech module of `src/templates/ord-fraser.html`):
 1. `build_ord.py` puts the files of the texts the page speaks into the data file as `ORD.audio = {text: file}` (only texts of ORD, never the whole manifest;
    data stays v3, the key is optional) and prints `audio: N of M texts have a file` with the texts that have none. No fetch at speak time.
 2. `say(text, o)`: when `ORD.audio[text]` exists it plays on one shared `<audio>` created on the first tap (`src` and `play()` in the tap's own call stack, so iOS
-   allows it; Mød ordet's auto-speak counts because the card change comes from a tap). *Slow* (🐢) plays the same file with `playbackRate = 0.7`
-   (`preservesPitch`); no slow files are made. `o.then` chains on `ended`. The example sentence has its own 🐢 next to its 🔊 (Mød ordet and Hvilken betydning?).
+   allows it; Mød ordet's auto-speak counts because the card change comes from a tap). *Slow* (🐢) plays the text's slow recording from `ORD.slow = {text: file}`
+   at rate 1 when it has one (the 27 Fraser phrases); otherwise the normal file with `playbackRate = 0.7` (`preservesPitch`). A slow file
+   that does not load falls back to the normal file at 0.7. 🔊 always plays the normal file. `o.then` chains on `ended`. The example sentence has its own 🐢 next to its 🔊 (Mød ordet and Hvilken betydning?).
    When there is no file, `play()` rejects or the element fires `error`, the page falls back to `speechSynthesis` da-DK, once for that call.
    Hør og skriv says the bare word: if only "at forstå" has a file, that file is played.
 3. `stop`/`halt`/`reset` pause the element too; the effects duck while a file plays. Mute still mutes only the effects.
