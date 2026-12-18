@@ -1327,7 +1327,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await key(String(rightN), 150);
   await waitSheet();
   let st = await stored();
-  check("K-3 key for '(gentage sig) Ske igen.' is right: stored step 4, rs 3, box 3, run 2", await attr("#ordSheet", "data-result") === "right" && st.items.gentage.step === 4 && st.items.gentage.rs === 3 && st.items.gentage.box === 3 && st.items.gentage.run === 1, st.items.gentage);
+  check("K-3 key for '(gentage sig) Ske igen.' is right: stored step 4, rs 3, box 3, run 1", await attr("#ordSheet", "data-result") === "right" && st.items.gentage.step === 4 && st.items.gentage.rs === 3 && st.items.gentage.box === 3 && st.items.gentage.run === 1, st.items.gentage);
   const ans = await txt(".ord-sheet-answer");
   check("K-3 the sheet's biggest line is the right Danish definition, a dash and the English one", ans.includes("(gentage sig) Ske igen.") && ans.includes("To happen again; to recur.") && /–|—/.test(ans), ans);
   c = await solo("gentage", { step: 3, n: 0 });
@@ -1582,6 +1582,62 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("K-10b a scroll event with offsetTop 40 and height 512: --kb is 260px", g.kb === "260px", g);
   await setVV(812); await sleep(200);
   check("K-10b no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  // T-1 a pinch-zoomed page is not a keyboard: vv.scale 2 halves vv.height, --kb must stay 0
+  await solo("ferie", { step: 5 }, { width: 375, height: 812, fakeVV: true });
+  await typeIn("ferien"); await key("Enter", 150); await waitSheet();
+  await ev(`(() => { const v = window.visualViewport; v.scale = 2; v.height = 406; v.dispatchEvent(new Event("resize")); return 1; })()`); await sleep(300);
+  g = await geo();
+  check("K-10b T-1 zoomed page (scale 2, height 406): --kb is 0px, the sheet's bottom is 0px", g.bottom === "0px" && g.kb === "0px", g);
+  await ev(`(() => { const v = window.visualViewport; v.scale = 1; v.height = 512; v.dispatchEvent(new Event("resize")); return 1; })()`); await sleep(300);
+  g = await geo();
+  check("K-10b T-1 back to scale 1 with a 300 px keyboard: bottom 300px", g.bottom === "300px", g);
+}
+
+// ── PD3-14 fix round 1: P-1 .. P-7 ─────────────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  // P-1, P-7: Byg sætningen
+  await solo("laenge", { step: 4, n: 0 }, { width: 375, height: 812 });
+  const markHid = () => ev(`(() => { const m = document.querySelector(".ord-endmark"); return m.hidden || getComputedStyle(m).display === "none"; })()`);
+  check("P-7 the empty line shows no end mark", await markHid() === true);
+  const phr = ORD.words.find(w => w.id === "laenge").build[0];
+  for (const tk of phr.tiles) await ev(`[...document.querySelectorAll("#ordBank button.ord-wt")].find(b => b.textContent === ${J(tk)}).click()`);
+  check("P-7 with tiles placed the end mark shows again (when the phrase has one)", await markHid() === !phr.end);
+  await tap("#ordCheck", 200); await waitSheet();
+  check("P-1 after the check the Tjek bar is hidden while the sheet is open", await vis(".ord-bar") === false && await vis("#ordCheck") === false);
+  // P-6: multi-word hint
+  await solo("glaede_sig_til", { step: 5 }, { width: 375, height: 812 });
+  check("P-6 'glæder mig til' shows the first letter of each word", await txt(".ord-gap") === "g… m… t…", await txt(".ord-gap"));
+  // P-2: a known form of the word, but not the one the gap needs
+  await solo("forstaa", { step: 5 }, { width: 375, height: 812 });
+  await typeIn("forstå"); await key("Enter", 150); await waitSheet();
+  check("P-2 'forstå' for 'forstod': wrong, with one form line (Danish)", await attr("#ordSheet", "data-result") === "wrong" && (await txt(".ord-formnote")) === "«forstå» er en form af ordet, men sætningen skal have en anden form.", await txt(".ord-formnote"));
+  await solo("forstaa", { step: 5 }, { width: 375, height: 812, lang: "en" });
+  await typeIn("forstå"); await key("Enter", 150); await waitSheet();
+  check("P-2 the same line in English", /is a form of the word, but the sentence needs a different form/.test(await txt(".ord-formnote")), await txt(".ord-formnote"));
+  await solo("forstaa", { step: 5 }, { width: 375, height: 812 });
+  await typeIn("zzzz"); await key("Enter", 150); await waitSheet();
+  check("P-2 an unrelated wrong answer gets no form line", !await exists(".ord-formnote"));
+  await solo("forstaa", { step: 5 }, { width: 375, height: 812 });
+  await typeIn("forstod"); await key("Enter", 150); await waitSheet();
+  check("P-2 the right form is right with no form line", await attr("#ordSheet", "data-result") === "right" && !await exists(".ord-formnote"));
+  // P-5: a held Enter does not skip the sheet
+  await solo("forstaa", { step: 5 }, { width: 375, height: 812 });
+  await typeIn("zzzz"); await key("Enter", 150); await waitSheet();
+  for (let i = 0; i < 3; i++) await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", autoRepeat: true });
+  await sleep(300);
+  check("P-5 key-repeat Enter leaves the sheet open on the same card", await sheetOpen() && (await card()).kind === "fill", await card());
+  // P-3, P-4: Hvilken betydning?
+  await solo("gentage", { step: 3, n: 1 }, { width: 375, height: 812 });
+  check("P-3 the English sentence is not shown before the answer; the option English lines are", await vis(".ord-sent .ord-ex-en") === false && await vis(".ord-choice-en") === true);
+  const cs = await choices(); const real = ORD.words.find(w => w.id === "gentage").senses;
+  const wrongN = cs.find(x => x.t === real.find(s => !s.real).da).n;
+  await tap(`#ordCard button.ord-choice[data-n="${wrongN}"]`, 200); await waitSheet();
+  const chose = await txt(".ord-chose");
+  check("P-4 the wrong sheet says what the pick means not here", /^Du valgte «Bevæge sig .*»: den betydning passer ikke her\.$/.test(chose || ""), chose);
+  check("P-3 the English sentence shows once answered (on the card and the sheet)", (await ev(`[...document.querySelectorAll(".ord-ex-en")].filter(e => !e.hidden && e.getClientRects().length).length`)) >= 1);
+  check("P-4 answered options wrap: no clamp or hidden overflow", await ev(`[...document.querySelectorAll("#ordCard .ord-choice-body .ord-choice-t")].every(e => getComputedStyle(e).overflow === "visible")`) === true);
+  check("fix round 1: no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── K-11 the judge (AC-6) ───────────────────────────────────────────────────────────────────────────────

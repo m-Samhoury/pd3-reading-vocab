@@ -263,9 +263,9 @@ with a closed *Ordliste* listing every word with its box and next review. *Øv n
 ✕ asks *Stop øvelsen?* first; the answers so far are already saved.
 
 **Scheduler (Leitner).** Boxes 0–6 with the intervals `0, 1, 3, 7, 14, 30, 60` days (due = today + interval). Every graded answer is saved at once.
-- Right on the first try (a Hør og vælg pick within 10 s): the word moves up one box (a new word goes to box 1), `run` + 1. Box 6 stays 6.
+- Right on the first try (within 10 s on Hør og vælg and Match par, within 25 s on the new exercises): the word moves up one box (a new word goes to box 1), `run` + 1. Box 6 stays 6.
 - Wrong at any time in the session: box 0, due tomorrow, the mistake is recorded (*Fejl*), `run` 0. A wrong answer comes back as a card marked *Igen* exactly two cards later (a Hør og vælg miss returns as a Match par with 3 pairs, a Match par miss as Hør og vælg).
-- Right but slow (more than 10 s of visible time), or right on a later card of the same word in the same session: the box stays. Slow also sets due to today + max(1, interval). Match par pairs only change words that already have a grade in the session.
+- Right but slow (more than 10 s of visible time on Hør og vælg and Match par, 25 s on the other cards), or right on a later card of the same word in the same session: the box stays. Slow also sets due to today + max(1, interval). Match par pairs only change words that already have a grade in the session.
 - *Kan udenad* = `run ≥ 3` and the last right answer was a typed one (step 5 or higher). Under every answer the sheet shows 3 dots (*{x} af 3 rigtige i træk*); with 3 right but none typed yet it reads *3 af 3 – nu mangler en skriveøvelse*.
 - **Session order:** due words (earliest due first, then lesson order), then the *Fejl* pile (unfixed mistakes made 1–7 days ago, oldest first), then new words in lesson order. A word graded today is not offered again today.
 - **New words:** at most 15 a day, 5 per session (rounds 1–3); after round 3 the start screen shows *Godt gået – du er færdig for i dag.* and the next review day.
@@ -282,7 +282,7 @@ and copies an unparsable value once to `pd3-ord:progress:v1.bak` before it first
 and reports *Importeret: {n} ord opdateret.*; a file that cannot be read changes nothing. **Not synced yet:** the key is listed in `PAGE_KEYS` of `sync.js` only, so the sync code does not move Ord progress between devices
 (that needs a new codec in `sync.js` and `sync/lambda/merge.mjs` and a redeploy of the Lambda); use export/import.
 
-**Test hooks** (read at the moment of use, no effect for a real user): `window.__ordToday = "YYYY-MM-DD"` sets the page's today, `window.__ordSlowMs` replaces the 10 s slow limit,
+**Test hooks** (read at the moment of use, no effect for a real user): `window.__ordToday = "YYYY-MM-DD"` sets the page's today, `window.__ordSlowMs` replaces both slow limits (10 s and 25 s),
 `window.__ordPlan(progress, day, ids?)` returns the plan (`reviews`, `fresh`, `cap`, `newToday`, `rounds`, `round`, `minutes`, `nextDue`); `window.__ordFx` logs the sound effects; PD3-14 adds the read-only `window.__ordEff(id, step)`, `window.__ordCardKind(id, item)` and `window.__ordJudge(id, kind, typed)`.
 
 **Sound:** the words are spoken with the browser's Danish voice only after a tap (the first speech is inside the *Øv nu* tap).
