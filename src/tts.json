@@ -9,14 +9,17 @@
  },
  "providers": {
   "fish": {
-   "model": "s3-pro-free",
+   "model": "s2.1-pro-free",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193",
    "speed": 1,
    "bitrate": 64,
    "budget": 100000,
    "unit": "bytes",
    "key_env": "FISH_API_KEY",
-   "key_file": "~/.config/fish-audio/key"
+   "key_file": "~/.config/fish-audio/key",
+   "keep_models": [
+    "s3-pro-free"
+   ]
   },
   "cartesia": {
    "model": "sonic-3.6",
@@ -29,5 +32,12 @@
    "key_file": "~/.config/cartesia/key"
   }
  },
- "concurrency": 2
+ "concurrency": 2,
+ "slow": {
+  "of": "phrases",
+  "speed": 0.7
+ },
+ "check": {
+  "takes": 4
+ }
 }

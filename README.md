@@ -307,6 +307,15 @@ PD3_EXAMS=... python3 src/scripts/build_tts.py             # voice new or change
   one provider and all sentences another, so one kind never mixes two voices. Cartesia has no voice set yet (`--list-voices cartesia`, `--samples cartesia:<id>`).
 - Keys: `FISH_API_KEY` or `~/.config/fish-audio/key`, `CARTESIA_API_KEY` or `~/.config/cartesia/key` (never in the repo). The fish.audio API is billed
   apart from the web app's monthly credits; the `-free` models cost $0 under fair use, the paid ones need API credit.
+- New requests use `s2.1-pro-free` (the `model` header; a request without it goes to the paid model). The script refuses a fish.audio model
+  that does not end in `-free`, and stops on a 402 or any credit or billing error without retrying. Files made earlier with
+  `s3-pro-free` (`keep_models`) are kept as they are.
+- **Slow recordings** (`slow` in `tts.json`: every Fraser phrase of `phrases.json`, fish.audio's own slower speech at prosody speed 0.7,
+  1.2–2.1 × the normal length): a second file per phrase, `audio/ord/<id>.slow.<hash>.mp3`, listed in the manifest's `slow` map
+  (`{"<text>": {…, "speed": 0.7}}`). The normal files are untouched. Meant for 🐢 (the page wiring is a later change); a text without
+  a slow file keeps the `playbackRate = 0.7` fallback.
+- **Check** (`check.takes` in `tts.json`, 4): each new recording is listened to with fish.audio's speech-to-text; while a word of the text
+  is not heard, another take is made, and the take with the fewest missing words is kept (a near spelling such as *Tack* counts as heard).
 
 How the page uses them (PD3-15a; `say(text, o)` in the Speech module of `src/templates/ord-fraser.html`):
 1. `build_ord.py` puts the files of the texts the page speaks into the data file as `ORD.audio = {text: file}` (only texts of ORD, never the whole manifest;
