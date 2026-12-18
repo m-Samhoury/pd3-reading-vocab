@@ -422,11 +422,11 @@
   },
   "Det kommer an på vejret.": {
    "cost": 25,
-   "file": "audio/ord/p_kommer_an_paa_vejret.f37fea21ac.mp3",
-   "hash": "f37fea21ac",
+   "file": "audio/ord/p_kommer_an_paa_vejret.637da1e0bc.mp3",
+   "hash": "637da1e0bc",
    "id": "p-kommer_an_paa_vejret",
    "kind": "sentence",
-   "model": "s3-pro-free",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2922,11 +2922,11 @@
   },
   "Jeg er lidt forkølet.": {
    "cost": 22,
-   "file": "audio/ord/p_lidt_forkoelet.c3be271502.mp3",
-   "hash": "c3be271502",
+   "file": "audio/ord/p_lidt_forkoelet.6bb7dcdc55.mp3",
+   "hash": "6bb7dcdc55",
    "id": "p-lidt_forkoelet",
    "kind": "sentence",
-   "model": "s3-pro-free",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
