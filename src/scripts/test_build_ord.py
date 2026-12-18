@@ -1,10 +1,12 @@
 """Checks of build_ord.py (PD3-14, PD3-15): the Unit 1 Byg sætningen table, trap_why, senses, the rule classifier and the v 4 sources.
 Plain asserts:  PD3_EXAMS=<PD3 project> python3 src/scripts/test_build_ord.py   (reads phrases from PD3_EXAMS like the build)."""
-import copy, glob, hashlib, json, os, sys, tempfile
+import copy, glob, hashlib, json, os, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_ord as B  # noqa: E402
+import build_tts as T  # noqa: E402
+import forklar as F  # noqa: E402
 from paths import REPO, EXAMS  # noqa: E402
 
 PHRASES = os.path.join(EXAMS, "pd3-data", "phrases.json")
@@ -347,4 +349,204 @@ eq(rm["r:afhængig_af"]["chunk"], "afhængig + af", "a preposition in the card's
 eq(rm["r:at_ansøge_om"]["forms"] != "", True, "r:at_ansøge_om has a form line")
 rd_en = [x for x in rd if x["ex"]["en"]]
 eq(rd_en, [], "reading sentences have no English (vocab.json has none; PD3-18)")
+
+# ── PD3-18: Forklar mere (AC-10 to AC-15) ────────────────────────────────────────────────
+FORKLAR = os.environ.get("FORKLAR_DIR") or F.FORKLAR_DIR
+EXAM_JSON = os.path.join(EXAMS, "pd3-data", "exam-sentences.json")
+WORDINFO = os.path.join(EXAMS, "pd3-data", "wordinfo.json")
+words_json = json.load(open(WORDS, encoding="utf-8"))
+phrases_json = json.load(open(PHRASES, encoding="utf-8"))
+wordinfo = json.load(open(WORDINFO, encoding="utf-8"))
+sources = F.load_sources()
+corpus = sources["corpus"]
+content = F.load_content(FORKLAR)
+
+
+def assemble():
+    """What build_ord.main builds, in memory: (ORD, ORD_MORE, xm ids, notes)."""
+    dd, nn = B.build(PHRASES, WORDS, forklar_dir=FORKLAR)
+    its = F.items_by_id(dd)
+    p1 = F.phase1_ids(dd)
+    nn += F.validate(its, content, sources, words_json, phrases_json, set(p1))
+    more, xm = F.more_data(dd, content, words_json, wordinfo, phrases_json, corpus, sources)
+    for iid in xm:
+        its[iid]["xm"] = 1
+    return dd, more, xm, nn, p1, its
+
+
+ord1, more1, xm1, notes1, P1, ITEMS = assemble()
+
+# AC-11 scope: 17 f + 27 p + 227 oral of the first 13 topics + 167 reading with pri 1-2
+eq((sum(i.startswith("o:") for i in P1), sum(i.startswith("r:") for i in P1), len(P1)), (227, 167, 438), "phase-1 scope counts")
+eq(len([t for t in ord1["topics"][:F.TOPICS_NOW]]), 13, "13 topics in scope")
+eq(F.coverage(ord1, more1, P1), [], "every phase-1 item has a sense and 2-3 examples")
+for iid in P1:
+    m = more1[iid]
+    eq(1 <= len(m["senses"]) and F.MIN_EX <= len(m["ex"]) <= F.MAX_EX, True, f"{iid} coverage")
+
+# AC-12 examples are distinct and their sources verified (checked again here, apart from the build's own check)
+pool = F.exam_pool(words_json, sources)
+for iid, e in more1.items():
+    it = ITEMS[iid]
+    seen = {F.norm(it["ex"]["da"]), F.norm(it["da"])}
+    for x in e["ex"]:
+        eq(F.norm(x["da"]) in seen, False, f"{iid}: example differs from the card and the other examples")
+        seen.add(F.norm(x["da"]))
+        eq(bool(x["en"].strip()), True, f"{iid}: example has English")
+        if x["src"] == "exam":
+            eq(F.collapse(x["da"]) in pool, True, f"{iid}: exam sentence is found word for word")
+        elif x["src"] == "answer":
+            eq(any(a.get("text") == x["da"] for a in sources["answers"][x["ref"]]["answer"]), True, f"{iid}: model answer sentence")
+        else:
+            eq(F.AI_MIN <= len(F.toks(x["da"])) <= F.AI_MAX, True, f"{iid}: ai example 3-14 tokens")
+
+# AC-13 the no-DDO-wording guard, with planted copies
+d_fordi = [x for x in corpus.da_texts if len(F.toks(x)) >= 5][:1]
+dd5 = next(v for k, v in corpus.da.defs.items() if 5 <= len(k.split()) <= 6)          # a whole definition of 5-6 tokens
+run7 = next(x for x in corpus.da_texts[len(corpus.da_texts) // 2:] if len(F.toks(x)) >= 9)   # a DDO example or citation of 9+ tokens
+base = {"examples": []}
+def planted(entry, iid="r:ellers", flagged_ok=True):
+    def go():
+        F.validate({iid: ITEMS[iid]}, {iid: entry}, sources, words_json, phrases_json, set())
+    return go
+SENSE = lambda da, en="a short sense": {"senses": [{"da": da, "en": en, "n": ""}]}
+stops(planted(SENSE(d_fordi[0])), "a sense that copies a DDO definition", "copies DDO")
+stops(planted(SENSE("Jeg tænker, at " + " ".join(run7.split()[0:8]) + " og så videre")), "a sense that shares a 7-token run", "copies DDO")
+stops(planted(SENSE("Jeg synes, at " + dd5 + ", når man tænker over det i dag")), "a sense that contains a whole 5-token DDO definition", "copies DDO")
+stops(planted({"ddo": "xxqzzy"}), "a ddo query with no cached page", "no cached DDO page for r:ellers")
+en_copy = next(v for v in corpus.en_texts if len(F.toks(v)) >= 6)
+stops(planted(SENSE("Noget helt andet i vores egne ord her", en_copy)), "an English line equal to a translations.json value", "copies DDO (en)")
+stops(planted({"examples": [{"da": run7, "en": "x", "src": "ai", "ref": ""}, {"da": "Det er en test af os selv i dag", "en": "x", "src": "ai", "ref": ""}]}),
+      "an ai example that copies a DDO example", "copies DDO")
+# a words.json sense that matches DDO: exit 1 without own senses, a note only with them
+FL = "r:dermed"
+stops(lambda: F.validate({FL: ITEMS[FL]}, {FL: {"ddo": "dermed"}}, sources, words_json, phrases_json, {FL}), "flagged source sense, no own senses",
+      "DDO-matching source sense")
+okn = F.validate({FL: ITEMS[FL]}, {FL: {"ddo": "dermed", "senses": [{"da": "På den måde: Han flyttede, og dermed mistede han sit job.", "en": "In that way: he moved, and so he lost his job.", "n": ""}]}},
+                 sources, words_json, phrases_json, {FL})
+eq(any(x.startswith("DDO match (words.json): r:dermed") for x in okn), True, "the same sense with own senses gives only a note")
+# real data: the real content passes (assemble ran validate), and every real source match is a note
+flag_notes = [x for x in notes1 if x.startswith("DDO match (words.json)") or x.startswith("DDO match (phrases.json)")]
+eq(len(flag_notes) >= 20, True, f"the real words.json/phrases.json matches are notes ({len(flag_notes)})")
+for x in flag_notes:
+    iid = x.split("): ", 1)[1].split(" ", 1)[0]
+    flagged_text = x.split("): ", 1)[1].split(" ", 1)[1]
+    if iid in P1:
+        eq(bool(content.get(iid, {}).get("senses")), True, f"{iid} has own senses in the content file")
+        eq([s["da"] for s in more1[iid]["senses"]], [s["da"] for s in content[iid]["senses"]], f"{iid} senses come from the content file")
+        eq(any(flagged_text in (s["da"], s["en"]) for s in more1[iid]["senses"]) or any(flagged_text == t["da"] or flagged_text == t["en"] for t in more1[iid]["tips"]), False,
+           f"{iid} shows no flagged source text")
+
+# AC-14 P-4 and P-9
+eq(sum(1 for it in ord1["reading"] if it["ex"]["en"].strip()), 408, "P-4: 408 of 408 reading sentences have English")
+eq(sum(1 for it in ord1["oral"] if it["ex"]["en"].strip()), 589, "P-4: 589 of 589 oral sentences have English")
+eq(sum(1 for it in ord1["reading"] if not it["forms"] and not it["chunk"]), 0, "P-9: no reading word without a form or Brug line")
+
+# AC-10 xm <-> more file, determinism, sizes, audio keys
+eq(sorted(more1), sorted(xm1), "xm items are exactly the keys of the more file")
+eq(sorted(i["id"] for i in B.all_items(ord1) if i.get("xm")), sorted(more1), "ORD items with xm are the keys of ORD_MORE")
+eq(list(more1), [i["id"] for i in B.all_items(ord1) if i["id"] in more1], "ORD_MORE keys follow ORD item order")
+ord2, more2, *_ = assemble()
+j = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+eq(j(more2), j(more1), "two builds give an equal more file")
+eq(j(ord2), j(ord1), "two builds give an equal data object (with the content)")
+m_audio, m_slow, m_total = B.more_audio(os.path.join(REPO, "audio", "ord", "manifest.json"), more1)
+ex_texts = {x["da"] for e in more1.values() for x in e["ex"]}
+eq(set(m_audio) <= ex_texts and set(m_slow) <= set(m_audio), True, "ORD_MORE.audio keys are example texts")
+eq(m_total, len(ex_texts), "more audio total is the number of example texts")
+more_js = "window.ORD_MORE = " + j({"v": 1, "items": more1, "audio": m_audio, "slow": m_slow}) + ";\n"
+ord_full = dict(ord1)
+ord_full["more"] = "ord/more.xxxxxxxxxx.js"
+ord_full["audio"], _m, _t = B.load_audio(os.path.join(REPO, "audio", "ord", "manifest.json"), B.all_items(ord1))
+ord_full["slow"] = B.load_slow(os.path.join(REPO, "audio", "ord", "manifest.json"), ord_full["audio"])
+eq(len(("window.ORD = " + j(ord_full) + ";\n").encode("utf-8")) < B.MAIN_MAX, True, "main data file under 900 KB")
+eq(len(more_js.encode("utf-8")) < B.MORE_MAX, True, "more file under 1.5 MB")
+committed_more = glob.glob(os.path.join(REPO, "ord", "more.*.js"))
+eq(len(committed_more) <= 1, True, "at most one committed more file")
+if committed_more:
+    eq(os.path.basename(committed_more[0]), "more." + hashlib.sha1(open(committed_more[0], "rb").read()).hexdigest()[:10] + ".js", "committed more file name is its sha1")
+    eq(CUR.get("more"), "ord/" + os.path.basename(committed_more[0]), "the committed data file names the committed more file")
+    cm = open(committed_more[0], encoding="utf-8").read()
+    eq(cm.startswith("window.ORD_MORE = "), True, "the more file is window.ORD_MORE")
+    eq(set(json.loads(cm[cm.index("{"):cm.rindex("}") + 1])["items"]), set(more1), "the committed more file has the entries of this build")
+
+# AC-15 build_tts.texts(): the more texts come last, in ORD order; a missing more file stops
+tmp2 = tempfile.mkdtemp()
+os.makedirs(os.path.join(tmp2, "ord")); os.makedirs(os.path.join(tmp2, "data"))
+open(os.path.join(tmp2, "data", "words.json"), "w", encoding="utf-8").write(open(WORDS, encoding="utf-8").read())
+ordw = dict(ord1)
+ordw["more"] = "ord/more.test000000.js"
+open(os.path.join(tmp2, "ord", "data.test000000.js"), "w", encoding="utf-8").write("window.ORD = " + j(ordw) + ";\n")
+T_REPO = T.REPO
+T.REPO = tmp2
+try:
+    stops(lambda: T.texts(PHRASES, ORAL, True), "ORD.more names a missing file", "does not exist")
+    open(os.path.join(tmp2, "ord", "more.test000000.js"), "w", encoding="utf-8").write(more_js)
+    # a newer, wrong more file must never be picked
+    open(os.path.join(tmp2, "ord", "more.zzzzzzzzzz.js"), "w", encoding="utf-8").write("window.ORD_MORE = " + j({"v": 1, "items": {}}) + ";\n")
+    with_more = T.texts(PHRASES, ORAL, True)
+    ordn = dict(ord1)
+    open(os.path.join(tmp2, "ord", "data.test000000.js"), "w", encoding="utf-8").write("window.ORD = " + j(ordn) + ";\n")
+    without = T.texts(PHRASES, ORAL, True)
+finally:
+    T.REPO = T_REPO
+eq(with_more[:len(without)], without, "every existing text is still there, in the same order, before the more texts")
+tail = with_more[len(without):]
+eq(all(i.startswith("x-") and k == "sentence" for i, k, _t in tail), True, "the more texts are sentences with x- ids")
+want_tail = []
+have = {t for _i, _k, t in without}
+for iid, e in more1.items():
+    for x in e["ex"]:
+        if x["da"] not in have and x["da"] not in {t for _i, _k, t in want_tail}:
+            want_tail.append((None, None, x["da"]))
+eq([t for _i, _k, t in tail], [t for _i, _k, t in want_tail], "the more texts follow ORD order, each text once")
+eq(len(tail) > 100, True, f"there are example texts to voice ({len(tail)} new)")
+
+# AC-15 the budget lock: a stub provider, a budget for 3 requests, 5 queued texts with retakes
+class Stub:
+    def __init__(self, fail_at=None):
+        self.tts, self.asr, self.lock, self.fail_at = [], [], threading.Lock(), fail_at
+
+    def make(self, p, text, voice):
+        with self.lock:
+            self.tts.append(text)
+            k = len(self.tts) + len(self.asr)
+        if self.fail_at and k >= self.fail_at:
+            raise SystemExit("stopped: stub credit error")
+        return b"x" * 2000
+
+    def listen(self, p, data):
+        with self.lock:
+            self.asr.append(1)
+        return ""                                   # nothing is heard: every take is retaken
+
+
+def stub_run(budget_requests, fail_at=None, workers=1):
+    tdir = tempfile.mkdtemp()
+    upath = os.path.join(tdir, "usage.json")
+    prov = {"unit": "bytes", "budget": 10 * budget_requests, "model": "s2.1-pro-free", "voice": "v"}
+    cfg = {"providers": {"stub": prov}}
+    led = T.Ledger(cfg, upath, "2099-01")
+    stub = Stub(fail_at)
+    plan = [(f"x{i}", "sentence", "0123456789", "", None, "stub") for i in range(5)]
+    got, err = [], None
+    try:
+        res = T.generate(plan, lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, on_result=got.append, workers=workers)
+    except SystemExit as e:
+        res, err = None, e
+    used = json.load(open(upath, encoding="utf-8")).get("stub", {}).get("2099-01", 0) if os.path.exists(upath) else 0
+    return stub, led, res, err, used, got
+
+stub, led, res, err, used, got = stub_run(3)
+eq((len(stub.tts) + len(stub.asr), used <= 30, res[1] is not None), (3, True, True), "a budget for 3 requests sends 3 requests, then stops")
+eq(len(stub.tts) <= 2, True, "at most 2 takes fit when each take is checked by speech-to-text")
+stub, led, res, err, used, got = stub_run(3, workers=2)
+eq((len(stub.tts) + len(stub.asr) <= 3, used <= 30), (True, True), "two workers never overdraw the budget")
+stub, led, res, err, used, got = stub_run(100, fail_at=2)
+eq(isinstance(err, SystemExit), True, "an error in a worker ends the run")
+eq((len(stub.tts), len(stub.asr)), (2, 1), "after the failing request nothing more is sent (queued texts are cancelled)")
+stub, led, res, err, used, got = stub_run(100, workers=2)
+eq((err, len(got), len(stub.tts)), (None, 5, 15), "without a limit every text is retaken up to 3 times")
+eq(used, 5 * 3 * 2 * 10, "every take and every speech-to-text call is charged")
+
 print(f"test_build_ord: {n} checks ok")

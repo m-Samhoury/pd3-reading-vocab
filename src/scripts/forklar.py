@@ -463,7 +463,7 @@ def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources
         exs = []
         for x in resolve_examples(e, sources) if sources else (e.get("examples") or []):
             forms = " · ".join(gram_forms(it, e, info, phrases))
-            hl = B.find_highlight(x["da"], {"da": it["da"], "forms": forms or (it["forms"] if "·" in it["forms"] else "")})
+            hl = B.find_highlight(x["da"], {"da": it["bare"] if src == "p" else it["da"], "forms": forms or (it["forms"] if "·" in it["forms"] else "")})
             exs.append({"da": x["da"], "en": x.get("en", ""), "src": x["src"], "ref": x.get("ref", ""), "hl": hl})
         # grammar
         pos = e.get("pos") or info.get("pos") or (B.class_label({"word": it["da"], "dict": {}}, info) if src == "r" else "")
