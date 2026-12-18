@@ -30,6 +30,7 @@ EQ_MIN, DEF_MIN, RUN = 4, 5, 7                       # the AC-13 thresholds
 TOPICS_NOW = 13                                      # phase 1: the first 13 topics of ORD.topics
 SRC_KEYS = {"ddo", "pos", "forms", "senses", "examples", "tips", "ex_en"}
 DDO_URL = "https://ordnet.dk/ddo/ordbog?query="
+SIM_FAIL, SIM_NOTE, SIM_MIN_TOKENS = 0.75, 0.60, 3     # similarity to a DDO definition of the same word: fail / report
 
 
 def norm(s):                                         # the same as build_ord.norm
@@ -118,6 +119,7 @@ class Corpus:
         self.en_texts = list(en_texts)
         self.da = Index(da_other, da_defs)
         self.en = Index([], en_texts)
+        self.cache = None
 
     def __iter__(self):
         return iter((self.da_texts, self.en_texts))
@@ -142,7 +144,57 @@ def ddo_corpus(cache_dir=None, translations_path=None):
         defs += d
         other += o
     tr = _read(translations_path, "DDO translations", dict)
-    return Corpus(defs, other, [v for v in tr.values() if isinstance(v, str) and v.strip()])
+    c = Corpus(defs, other, [v for v in tr.values() if isinstance(v, str) and v.strip()])
+    c.cache = cache_dir
+    return c
+
+
+def _sim1(a, b):
+    import difflib
+    ta, tb = toks(a), toks(b)
+    if len(ta) < SIM_MIN_TOKENS or len(tb) < SIM_MIN_TOKENS:
+        return 0.0
+    return difflib.SequenceMatcher(None, ta, tb).ratio()
+
+
+def sim(a, b):
+    """Similarity of two Danish texts: the best difflib ratio over tokens of the whole texts and of their ;-separated parts
+    (0 for parts of fewer than 3 tokens)."""
+    pa = [a] + ([x for x in a.split(";")] if ";" in a else [])
+    pb = [b] + ([x for x in b.split(";")] if ";" in b else [])
+    return max(_sim1(x, y) for x in pa for y in pb)
+
+
+_PAGE_DEFS = {}
+
+
+def page_defs(query, cache=None):
+    """The DDO definitions on the cached page of one query ([] when it is not cached)."""
+    f = cache_file(query, cache)
+    if f not in _PAGE_DEFS:
+        _PAGE_DEFS[f] = page_texts(open(f, encoding="utf-8").read())[0] if os.path.isfile(f) else []
+    return _PAGE_DEFS[f]
+
+
+def item_queries(item, words_json, content_ddo=None):
+    """The DDO queries of an item: the content file's, the words.json entry's, and the lemma."""
+    qs = []
+    we = words_entry(item, words_json)
+    for q in (content_ddo, ((we or {}).get("ddo") or {}).get("query"), (we or {}).get("lemma")):
+        if isinstance(q, str) and q.strip() and q not in qs:
+            qs.append(q)
+    return qs
+
+
+def nearest_def(text, item, words_json, cache=None, content_ddo=None):
+    """(similarity, DDO definition) of the closest definition on the item's own cached DDO pages."""
+    best = (0.0, None)
+    for q in item_queries(item, words_json, content_ddo):
+        for d in page_defs(q, cache):
+            v = sim(text, d)
+            if v > best[0]:
+                best = (v, d)
+    return best
 
 
 def ddo_copy(text, corpus, lang="da"):
@@ -240,11 +292,16 @@ def source_sense_texts(item, words_json, phrases):
     return out
 
 
-def flagged_sources(item, words_json, phrases, corpus):
-    """[(label, text, ddo_text)] of the words.json / phrases.json texts of the item that match DDO."""
+def flagged_sources(item, words_json, phrases, corpus, content_ddo=None):
+    """[(label, text, ddo_text)] of the words.json / phrases.json texts of the item that match DDO: an equal text, a long shared
+    run, or (Danish senses) a similarity of SIM_FAIL or more to a definition on the item's own DDO page."""
     out = []
     for label, kind, lg, text in source_sense_texts(item, words_json, phrases):
         hit = ddo_copy(text, corpus, lg)
+        if not hit and kind == "sense" and lg == "da":
+            v, d = nearest_def(text, item, words_json, getattr(corpus, "cache", None), content_ddo)
+            if v >= SIM_FAIL:
+                hit = d
         if hit:
             out.append((label, text, hit))
     return out
@@ -285,7 +342,7 @@ def exam_pool(words_json, sources):
 
 
 # ── validate ─────────────────────────────────────────────────────────────────────────────
-def validate(items, content, sources, words_json=None, phrases=None, must_own=None):
+def validate(items, content, sources, words_json=None, phrases=None, must_own=None, wordinfo=None):
     """Run the AC-12 and AC-13 checks. Returns the notes (strings); exits 1 with every problem found.
     items: {id: ORD item}; content: {id: entry}; sources: load_sources(); words_json / phrases: for the source notes.
     must_own: ids that must carry own senses when a source text of theirs matches DDO (None: every item)."""
@@ -337,6 +394,11 @@ def validate(items, content, sources, words_json=None, phrases=None, must_own=No
                     errs.append(f"{iid}: sense too long (da <= {SENSE_DA_MAX}, en <= {SENSE_EN_MAX} tokens): {s['da']!r}")
                 ddo_check(s["da"], "da", "sense")
                 ddo_check(s["en"], "en", "sense")
+                v, d = nearest_def(s["da"], it, words_json, sources.get("cache"), e.get("ddo"))
+                if v >= SIM_FAIL:
+                    errs.append(f"{iid}: sense is {v:.2f} similar to a DDO definition of the same word: {s['da']!r} ~ {d!r}")
+                elif v >= SIM_NOTE:
+                    notes.append(f"DDO similar ({v:.2f}): {iid} {s['da']!r} ~ {d!r}")
 
         ex = e.get("examples")
         if ex is not None:
@@ -394,11 +456,16 @@ def validate(items, content, sources, words_json=None, phrases=None, must_own=No
         hit = ddo_copy(it["ex"]["da"], corpus, "da")
         if hit:
             notes.append(f"DDO match (main card, not ours to change): {iid} {it['ex']['da']!r}")
-        for label, text, _ in flagged_sources(it, words_json, phrases, corpus):
+        for label, text, _ in flagged_sources(it, words_json, phrases, corpus, (content.get(iid) or {}).get("ddo")):
             notes.append(f"DDO match ({label}): {iid} {text}")
             e = content.get(iid) or {}
             if (must_own is None or iid in must_own) and not e.get("senses"):
                 errs.append(f"{iid}: DDO-matching source sense, add own senses in the content file")
+    for iid, it in items.items():       # wordinfo.json texts shown in Grammatik that are DDO phrases (reported only)
+        info = (wordinfo or {}).get(iid[2:]) if it["src"] == "r" else None
+        for b in (info or {}).get("brug") or []:
+            if isinstance(b, str) and ddo_copy(b, corpus, "da"):
+                notes.append(f"DDO match (wordinfo brug): {iid} {b}")
     if errs:
         raise SystemExit("forklar: " + str(len(errs)) + " problem(s)\n" + "\n".join("  " + x for x in errs))
     return notes
@@ -437,6 +504,19 @@ def gram_forms(item, e, info, phrases):
     return []
 
 
+CONS_WORDS = {"hovedsætn": "hovedsætning", "sætn": "sætning", "participium": "participium"}
+
+
+def lower_cons(c):
+    """DDO's capital-letter notation as ours: NOGEN foreslår NOGET -> nogen foreslår noget, HOVEDSÆTN -> hovedsætning, NOGEN s -> nogens."""
+    def one(m):
+        t = m.group(0)
+        stem, tail = (t[:-1], "s") if t.endswith("s") and t[:-1].isupper() else (t, "")
+        return CONS_WORDS.get(stem.lower(), stem.lower()) + tail
+    c = re.sub(r"\b[A-ZÆØÅ]{2,}s?\b", one, c)
+    return re.sub(r"\b(nogen|noget) s\b", r"\1s", c)
+
+
 def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources=None):
     """(ORD_MORE without audio, xm ids). The shape is in the spec's shared contract."""
     import build_ord as B
@@ -447,7 +527,7 @@ def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources
         e = content.get(iid) or {}
         key = iid[2:] if src in ("r",) else iid
         info = (wordinfo.get(key) or {}) if src == "r" else {}
-        flagged = {t for _, t, _ in flagged_sources(it, words_json, phrases, corpus)} if corpus else set()
+        flagged = {t for _, t, _ in flagged_sources(it, words_json, phrases, corpus, e.get("ddo"))} if corpus else set()
         # senses
         if e.get("senses"):
             senses = [{"da": s["da"], "en": s["en"]} for s in e["senses"]]
@@ -476,7 +556,7 @@ def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources
         cons = info.get("construction") or (we or {}).get("construction") or ([it["forms"]] if src == "o" and it["forms"] else [])
         if not cons:
             cons = list(info.get("grammar") or [])[:2]
-        cons = [c for c in cons if isinstance(c, str)][:3]
+        cons = [lower_cons(c) for c in cons if isinstance(c, str)][:3]
         brug = [b for b in (info.get("brug") or []) if isinstance(b, str)][:5]
         # tips
         tips = []
@@ -527,13 +607,16 @@ def check_cli(path):
     phrases = _read(os.path.join(EXAMS, "pd3-data", "phrases.json"), "phrases", dict)
     sources = load_sources()
     content = load_file(path)
-    notes = validate(items, content, sources, words_json, phrases, set(content) & set(phase1_ids(data)))
+    wordinfo = _read(os.path.join(EXAMS, "pd3-data", "wordinfo.json"), "wordinfo", dict)
+    notes = validate(items, content, sources, words_json, phrases, set(content) & set(phase1_ids(data)), wordinfo)
     own = set(content)
     for n in notes:
         if n.startswith("DDO match (words.json)") or n.startswith("DDO match (phrases.json)"):
             iid = n.split("): ", 1)[1].split(" ", 1)[0]
-            flag = "" if iid in own and content[iid].get("senses") else "   <- needs own senses"
+            flag = "   <- needs own senses" if iid in own and iid in set(phase1_ids(data)) and not content[iid].get("senses") else ""
             print("note: " + n[:160] + flag)
+        elif n.startswith("DDO similar"):
+            print("note: " + n)
         elif n.startswith("DDO match (main card"):
             print("note: " + n)
         elif iid_in(n, own):

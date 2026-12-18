@@ -702,7 +702,7 @@ def main():
     sources = forklar.load_sources(a.exam_sentences, a.ddo_translations, a.answers, a.translations)
     items = forklar.items_by_id(data)
     phase1 = forklar.phase1_ids(data)
-    fnotes = forklar.validate(items, content, sources, words_json, phrases_json, set(phase1))
+    fnotes = forklar.validate(items, content, sources, words_json, phrases_json, set(phase1), wordinfo)
     for n in fnotes:
         print("note: " + n)
     more, xm = forklar.more_data(data, content, words_json, wordinfo, phrases_json, sources["corpus"], sources)

@@ -93,9 +93,14 @@ def cost(p, text):
     return len(text.encode()) if p["unit"] == "bytes" else len(text)
 
 
+def require_free(p):
+    """The owner's rule: only a free fish.audio model, checked before anything is charged or sent."""
+    if not str(p.get("model", "")).endswith("-free") and not p.get("allow_paid"):
+        sys.exit(f"refusing paid fish.audio model {p.get('model')!r}: set a -free model in src/tts.json")
+
+
 def fish_tts(p, text, voice):
-    if not p["model"].endswith("-free") and not p.get("allow_paid"):
-        sys.exit(f"refusing paid fish.audio model {p['model']!r}: set a -free model in src/tts.json")
+    require_free(p)
     b = {"text": text, "reference_id": voice, "format": "mp3", "mp3_bitrate": p.get("bitrate", 64),
          "sample_rate": 44100, "normalize": True, "latency": "normal"}
     if p.get("speed", 1) != 1:
@@ -139,6 +144,7 @@ def cartesia_voices(p):
 
 def fish_asr(p, data):
     """The text fish.audio's speech-to-text hears in an mp3 (Danish)."""
+    require_free(p)
     bnd = hashlib.sha1(data).hexdigest()
     body = b"".join([f'--{bnd}\r\nContent-Disposition: form-data; name="language"\r\n\r\nda\r\n'.encode(),
                      f'--{bnd}\r\nContent-Disposition: form-data; name="audio"; filename="a.mp3"\r\n'
@@ -300,6 +306,9 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
     down with cancel_futures=True, so no queued request is sent; the results already made are still handed to on_result.
     Returns (done, stopped) where stopped is the BudgetStop message or None; any other error is raised after that."""
     tts, asr = tts or TTS, asr or ASR
+    for job in plan:                    # before any charge or request: a fish.audio job needs a free model
+        if job[5] == "fish":
+            require_free(conf(job[5], job[4]))
     stop = threading.Event()
 
     def run(job):
@@ -317,12 +326,20 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
         c = cost(p, t)
         best, spent = None, 0
         for _ in range(takes if n in asr else 1):
-            ledger.charge(n, c, stop)
+            try:
+                ledger.charge(n, c, stop)
+            except BudgetStop:
+                if best is not None:                    # a take already paid for is kept, not thrown away
+                    break
+                raise
             data = tts[n](p, t, p["voice"])
             spent += 1
             miss = []
             if n in asr and takes > 1:
-                ledger.charge(n, c, stop)               # a speech-to-text call is charged like a take
+                try:
+                    ledger.charge(n, c, stop)           # a speech-to-text call is charged like a take
+                except BudgetStop:
+                    return job, data, ["(not checked: budget)"], spent
                 miss = missing_words(t, asr[n](p, data))
             if best is None or len(miss) < len(best[1]):
                 best = (data, miss)
@@ -401,6 +418,8 @@ def main():
         cfg["providers"] = {a.only: cfg["providers"][a.only]}
         cfg["order"] = [a.only]
         cfg["kinds"] = {k: (a.only if v else v) for k, v in (cfg.get("kinds") or {}).items()}
+    if "fish" in cfg["providers"]:          # before the plan, the dry run or any request
+        require_free(cfg["providers"]["fish"])
     usage = load(USAGE, {})
     budget = left(cfg, usage)
 

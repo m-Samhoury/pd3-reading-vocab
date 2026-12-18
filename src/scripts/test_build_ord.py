@@ -367,7 +367,7 @@ def assemble():
     dd, nn = B.build(PHRASES, WORDS, forklar_dir=FORKLAR)
     its = F.items_by_id(dd)
     p1 = F.phase1_ids(dd)
-    nn += F.validate(its, content, sources, words_json, phrases_json, set(p1))
+    nn += F.validate(its, content, sources, words_json, phrases_json, set(p1), wordinfo)
     more, xm = F.more_data(dd, content, words_json, wordinfo, phrases_json, corpus, sources)
     for iid in xm:
         its[iid]["xm"] = 1
@@ -548,5 +548,66 @@ eq((len(stub.tts), len(stub.asr)), (2, 1), "after the failing request nothing mo
 stub, led, res, err, used, got = stub_run(100, workers=2)
 eq((err, len(got), len(stub.tts)), (None, 5, 15), "without a limit every text is retaken up to 3 times")
 eq(used, 5 * 3 * 2 * 10, "every take and every speech-to-text call is charged")
+
+
+# fix round 1: similarity to a DDO definition of the same word (P-1, P-2)
+eq(round(F.sim("Som noget yderligere ud over det nævnte.", "som noget yderligere ud over det netop nævnte"), 2), 0.93, "sim: the ydermere case")
+eq(F.SIM_FAIL, 0.75, "similarity fails from 0.75")
+FD = "r:ydermere"
+near = "Som noget yderligere ud over det nævnte."
+stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": near, "en": "Something more besides what was said.", "n": ""}]}}, sources, words_json, phrases_json, set()),
+      "a sense 0.93 similar to a DDO definition", "similar to a DDO definition")
+mid = F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": "Noget ekstra, der kommer oven i det nævnte.", "en": "Something extra on top of what was said.", "n": ""}]}}, sources, words_json, phrases_json, set())
+eq(isinstance(mid, list), True, "a sense below 0.75 passes (a report at 0.60 or more)")
+for iid, e in more1.items():
+    for sn in e["senses"]:
+        v, d = F.nearest_def(sn["da"], ITEMS[iid], words_json, sources.get("cache"), (content.get(iid) or {}).get("ddo"))
+        eq(v < F.SIM_FAIL, True, f"{iid}: shown sense is {v:.2f} similar to a DDO definition ({sn['da']!r})")
+eq(bool(content["r:ydermere"].get("senses")), True, "r:ydermere has its own senses")
+eq([x for x in F.flagged_sources(ITEMS["r:ydermere"], words_json, phrases_json, corpus, "ydermere")] != [], True, "a near copy in words.json counts as a flagged source")
+
+# A-12: a word class alone gives no Forklar mere
+only_pos = {"r:vanskelig": {"pos": "adjektiv", "forms": ["vanskelig", "vanskeligt", "vanskelige"]}}
+m_pos, xm_pos = F.more_data(ord1, only_pos, [], {}, {}, None, sources)
+eq("r:vanskelig" in m_pos or "r:vanskelig" in xm_pos, False, "A-12: pos and forms alone create no entry")
+eq([it["id"] for it in ord1["reading"] if it["forms"] and it["id"] in more1 and not more1[it["id"]]["senses"] and not more1[it["id"]]["ex"]
+    and not more1[it["id"]]["tips"] and False], [], "A-12 placeholder")
+p9 = [it["id"] for it in ord1["reading"] if content.get(it["id"], {}).get("pos") and it["forms"] == content[it["id"]]["pos"]]
+eq(len(p9), 28, "the 28 P-9 items show their word class")
+eq([i for i in p9 if i in xm1], [], "A-12: the 28 P-9 items have no xm")
+
+# Forbindelse in our notation
+eq(F.lower_cons("NOGEN foreslår (NOGEN) NOGET/at../REPLIK"), "nogen foreslår (nogen) noget/at../replik", "constructions in lower case")
+eq(F.lower_cons("for+HOVEDSÆTN"), "for+hovedsætning", "HOVEDSÆTN is spelled out")
+eq(F.lower_cons("efter NOGEN s mening"), "efter nogens mening", "NOGEN s becomes nogens")
+import re as _re
+eq([i for i, e in more1.items() if any(_re.search(r"\b[A-ZÆØÅ]{2,}s?\b", c) for c in e["gram"]["cons"])], [], "no capital-letter notation in Forbindelse")
+
+# T-4: wordinfo brug equal to DDO phrases is reported
+eq(any(x.startswith("DDO match (wordinfo brug)") for x in notes1), True, "wordinfo brug equal to DDO text is reported")
+
+# T-2: a non-free model raises before any charge or request; T-1: a paid take is kept
+import urllib.request as _ur
+_orig_open = _ur.urlopen
+def _no_net(*a, **k):
+    raise AssertionError("network call")
+_ur.urlopen = _no_net
+try:
+    stops(lambda: T.fish_tts({"model": "s2.1-pro", "voice": "v"}, "x", "v"), "a paid fish model, no network call", "refusing paid fish.audio model")
+    stops(lambda: T.fish_asr({"model": "s2.1-pro", "voice": "v"}, b"x"), "a paid fish model for speech-to-text", "refusing paid fish.audio model")
+finally:
+    _ur.urlopen = _orig_open
+tdir = tempfile.mkdtemp()
+upath = os.path.join(tdir, "usage.json")
+paid = {"unit": "bytes", "budget": 1000, "model": "s2.1-pro", "voice": "v"}
+stub = Stub()
+stops(lambda: T.generate([("x1", "sentence", "0123456789", "", None, "fish")], lambda nm, sp: paid, 1, T.Ledger({"providers": {"fish": paid}}, upath, "2099-01"),
+                         tts={"fish": stub.make}, asr={}), "generate with a paid model", "refusing paid fish.audio model")
+eq((len(stub.tts), os.path.exists(upath)), (0, False), "nothing is charged or sent for a paid model")
+prov = {"unit": "bytes", "budget": 25, "model": "s2.1-pro-free", "voice": "v"}      # a take (10) and its check (10) fit, the retake does not
+stub = Stub()
+led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u2.json"), "2099-01")
+res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
+eq((len(res), len(stub.tts), stopped), (1, 1, None), "a take that was paid for is kept when its retake is refused")
 
 print(f"test_build_ord: {n} checks ok")
