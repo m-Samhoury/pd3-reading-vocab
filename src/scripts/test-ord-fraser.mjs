@@ -2586,8 +2586,9 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("M-5 f gentage: Forklar mere is a closed details (it replaces Andre betydninger)", await ev(`(() => { const d = document.querySelector("details.ord-explain"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more"), await txt("details.ord-explain"));
   await tap("details.ord-explain summary", 250);
   check("M-5 and it opens on a tap: the senses are in the panel's list, at least 2 of them, each Danish with small English", await ev(`(() => { const lis = [...document.querySelectorAll("details.ord-explain .ord-x-mean ol li")]; return lis.length >= 2 && lis.every(li => li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`) && await vis("details.ord-explain .ord-x-mean li"), await txt("details.ord-explain"));
-  await meet("laenge");
-  check("M-5 f laenge (no xm in this load) has no Andre betydninger and no Forklar mere, but the English line", !await exists("details.ord-more") && !await exists("details.ord-explain") && (await txt("p.ord-mean")).startsWith(wd("laenge").en), await txt("p.ord-mean"));
+  const nx5 = [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading].find(w => !w.xm);   // an item of the real data without a Forklar mere entry
+  await meet(nx5.id);
+  check("M-5 an item without xm in the real data (" + nx5.id + ") has no Andre betydninger and no Forklar mere, but the English line", !await exists("details.ord-more") && !await exists("details.ord-explain") && (await txt("p.ord-mean")).startsWith(nx5.en), await txt("p.ord-mean"));
   await load({});
   check("M-5 #ordSub with only the Fraser source: 17 everyday words and phrases, no oral or reading part", await txt("#ordSub") === "17 hverdagsord og fraser fra Småsnak og høflighed", await txt("#ordSub"));
   await loadM({}, { today: "2026-12-20" });
