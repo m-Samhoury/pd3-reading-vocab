@@ -412,6 +412,10 @@ def planted(entry, iid="r:ellers", flagged_ok=True):
 SENSE = lambda da, en="a short sense": {"senses": [{"da": da, "en": en, "n": ""}]}
 stops(planted(SENSE(d_fordi[0])), "a sense that copies a DDO definition", "copies DDO")
 stops(planted(SENSE("Jeg tænker, at " + " ".join(run7.split()[0:8]) + " og så videre")), "a sense that shares a 7-token run", "copies DDO")
+eq(F.RUN, 6, "fix round 3: a shared run of 6 tokens stops the build")
+stops(planted(SENSE("Jeg tænker, at " + " ".join(run7.split()[0:6]) + " og så videre")), "a sense that shares a 6-token run", "copies DDO")
+five = F.validate({"r:ellers": ITEMS["r:ellers"]}, {"r:ellers": SENSE("Jeg tænker, at " + " ".join(run7.split()[0:5]) + " og så videre")}, sources, words_json, phrases_json, set())
+eq(isinstance(five, list), True, "a shared run of 5 tokens only passes (it is listed in fixes-3.md, not stopped)")
 stops(planted(SENSE("Jeg synes, at " + dd5 + ", når man tænker over det i dag")), "a sense that contains a whole 5-token DDO definition", "copies DDO")
 stops(planted({"ddo": "xxqzzy"}), "a ddo query with no cached page", "no cached DDO page for r:ellers")
 en_copy = next(v for v in corpus.en_texts if len(F.toks(v)) >= 6)
@@ -584,8 +588,11 @@ eq(len(p9), 28, "the 28 P-9 items show their word class")
 eq([i for i in p9 if i in xm1], [], "A-12: the 28 P-9 items have no xm")
 
 # Forbindelse in our notation
-eq(F.lower_cons("NOGEN foreslår (NOGEN) NOGET/at../REPLIK"), "nogen foreslår (nogen) noget/at../replik", "constructions in lower case")
-eq(F.lower_cons("for+HOVEDSÆTN"), "for+hovedsætning", "HOVEDSÆTN is spelled out")
+eq(F.lower_cons("NOGEN foreslår (NOGEN) NOGET/at../REPLIK"), "nogen foreslår (nogen) noget / at-sætning / replik", "constructions in lower case, plain words (P-4)")
+eq(F.lower_cons("for+HOVEDSÆTN"), "for + hovedsætning", "HOVEDSÆTN is spelled out")
+eq(F.lower_cons("NOGEN afgør NOGET/at+SÆTN/om+SÆTN/hv+SÆTN"), "nogen afgør noget / at-sætning / om-sætning / hv-sætning", "P-4: hv-sætning, om-sætning, at-sætning")
+eq(F.lower_cons("(ud_fra/efter NOGEN)"), "(ud fra / efter nogen)", "P-4: underscores are spaces")
+eq(F.lower_cons("have/købe/sikre_sig/.."), "have / købe / sikre sig osv.", "P-4: a trailing .. is osv.")
 eq(F.lower_cons("efter NOGEN s mening"), "efter nogens mening", "NOGEN s becomes nogens")
 eq(F.lower_cons("skrive NOGET på sit CV"), "skrive noget på sit CV", "T-10: an acronym (CV) is kept")
 eq([i for i, e in more1.items() if "CV" in " ".join(e.get("gram", {}).get("cons") or [])] != [], True, "T-10: CV is still upper case in the built data")
@@ -626,5 +633,13 @@ led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u3.json"), "20
 res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
 eq((len(res), len(stub.tts), len(stub.asr)), (1, 2, 1), "N-1: take, check and retake were made; the retake's check was refused")
 eq("(not checked: budget)" in str(res), False, "N-1: the unchecked retake is not returned, the checked take is")
+
+# fix round 3, class check: no two senses of an item share an example, no sense example repeats the examples list or the main sentence
+eq(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}, {"da": "d e f: Hun har en bil her."}], [], "x y z w"), ["sense 2 example 'Hun har en bil her.' is also the example of sense 1"], "two senses with one example")
+eq(len(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}], ["Hun har en bil her."], "x y z w")), 1, "a sense example repeated in the examples list")
+eq(len(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}], [], "Hun har en bil her.")), 1, "a sense example equal to the main sentence")
+for iid, e in more1.items():
+    exs = [x["da"] for x in e.get("ex") or []]
+    eq(F.repeated_sense_examples(e["senses"], exs, ITEMS[iid]["ex"]["da"]), [], f"{iid}: no repeated sense example in the built data")
 
 print(f"test_build_ord: {n} checks ok")

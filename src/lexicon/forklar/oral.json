@@ -103,6 +103,13 @@
    "forms": [
     "ansvar",
     "ansvaret"
+   ],
+   "senses": [
+    {
+     "da": "At man har pligt til at tage sig af noget eller nogen og svare for det.",
+     "en": "Having a duty to look after something or someone and answer for it.",
+     "n": ""
+    }
    ]
   },
   "o:arbejde_paa_deltid": {
@@ -245,8 +252,8 @@
    ],
    "senses": [
     {
-     "da": "den del af livet, hvor man har et arbejde",
-     "en": "the part of life when you have a job",
+     "da": "årene, hvor man går på arbejde",
+     "en": "the years when you go to work",
      "n": ""
     }
    ]
@@ -2276,8 +2283,8 @@
    ],
    "senses": [
     {
-     "da": "at finde sted på et bestemt sprog eller et bestemt sted",
-     "en": "to take place in a certain language or place",
+     "da": "at ske på et bestemt sprog eller et bestemt sted",
+     "en": "to happen in a certain language or place",
      "n": ""
     }
    ]
@@ -2742,8 +2749,8 @@
    ],
    "senses": [
     {
-     "da": "at have noget som emne eller indhold",
-     "en": "to have something as its subject or content",
+     "da": "at være om et bestemt emne",
+     "en": "to be about a certain subject",
      "n": ""
     }
    ]
@@ -2776,8 +2783,8 @@
    ],
    "senses": [
     {
-     "da": "at være den, der skal sørge for noget eller nogen",
-     "en": "to be the one who must take care of something or someone",
+     "da": "at være den, der skal tage sig af noget eller nogen",
+     "en": "to be the one who must look after something or someone",
      "n": ""
     }
    ]
@@ -3214,13 +3221,31 @@
    ],
    "senses": [
     {
-     "da": "når man ser to ting side om side og siger, hvordan den ene er",
-     "en": "when you set two things side by side and say what one of them is like",
+     "da": "når man sammenligner to ting og siger, hvordan den ene er",
+     "en": "when you compare two things and say how one of them is",
      "n": ""
     },
     {
      "da": "om det emne, man taler om",
      "en": "about the subject you are talking about",
+     "n": ""
+    }
+   ]
+  },
+  "o:i_virkeligheden": {
+   "senses": [
+    {
+     "da": "Hvordan det egentlig er, selv om det ser anderledes ud; faktisk.",
+     "en": "How it really is, even if it looks different; actually.",
+     "n": ""
+    }
+   ]
+  },
+  "o:indeholde": {
+   "senses": [
+    {
+     "da": "Rumme noget; betyde.",
+     "en": "To include; to involve.",
      "n": ""
     }
    ]
@@ -3293,6 +3318,11 @@
     {
      "da": "Noget, man bruger tid på, fordi man kan lide det: Hendes store interesse er musik.",
      "en": "Something you spend time on because you like it: Her great interest is music.",
+     "n": ""
+    },
+    {
+     "da": "At man gerne vil vide mere om noget: Jeg har interesse for historie.",
+     "en": "Wanting to know more about something: I am interested in history.",
      "n": ""
     }
    ]
@@ -3648,7 +3678,7 @@
    "examples": [
     {
      "da": "Han mener derfor, at hjemmearbejde kræver en ledelse, der er ekstra opmærksom.",
-     "en": "The attitude was that whoever does his duty can also demand his rights.",
+     "en": "He therefore believes that working from home requires a management that pays extra attention.",
      "ref": "2022s L2",
      "src": "exam"
     },
@@ -3667,6 +3697,18 @@
    ],
    "forms": [
     "kræver"
+   ],
+   "senses": [
+    {
+     "da": "Sige, at noget skal ske eller gives: Fagforeningen kræver bedre løn.",
+     "en": "Say that something must happen or be given: The union demands better pay.",
+     "n": ""
+    },
+    {
+     "da": "Have brug for noget for at lykkes: Opgaven kræver tid og tålmodighed.",
+     "en": "Need something in order to succeed: The task requires time and patience.",
+     "n": ""
+    }
    ]
   },
   "o:krav_om": {
@@ -4048,7 +4090,7 @@
    "senses": [
     {
      "da": "at kvinder og mænd har de samme rettigheder og muligheder",
-     "en": "that women and men have the same rights and opportunities",
+     "en": "that women and men have equal rights and chances",
      "n": ""
     }
    ]
@@ -4914,7 +4956,14 @@
    ]
   },
   "o:paavirke": {
-   "ex_en": "Higher prices can influence young people's lifestyle in a healthier direction."
+   "ex_en": "Higher prices can influence young people's lifestyle in a healthier direction.",
+   "senses": [
+    {
+     "da": "at få indflydelse på, hvordan nogen eller noget bliver",
+     "en": "to have a say in how someone or something turns out",
+     "n": ""
+    }
+   ]
   },
   "o:passe_til": {
    "ddo": null,
@@ -5180,6 +5229,15 @@
     }
    ]
   },
+  "o:reducere": {
+   "senses": [
+    {
+     "da": "at få noget til at blive mindre eller færre",
+     "en": "to make something become smaller or fewer",
+     "n": ""
+    }
+   ]
+  },
   "o:reducere_sygefravaeret": {
    "ddo": null,
    "ex_en": "Companies want to reduce sick leave, because it costs a lot of money.",
@@ -5417,8 +5475,8 @@
    ],
    "senses": [
     {
-     "da": "det, at to eller flere parter arbejder sammen",
-     "en": "two or more parties working together",
+     "da": "når to eller flere grupper eller personer arbejder sammen",
+     "en": "when two or more groups or people work together",
      "n": ""
     }
    ]
@@ -6163,8 +6221,8 @@
    ],
    "senses": [
     {
-     "da": "at få nogen eller noget til at komme til sig",
-     "en": "to make someone or something come to you",
+     "da": "at lokke nogen eller noget til sig",
+     "en": "to attract someone or something to you",
      "n": ""
     }
    ]
@@ -6314,8 +6372,8 @@
   "o:uanset": {
    "senses": [
     {
-     "da": "Det gør ingen forskel, hvad der er: Uanset vejret går vi en tur.",
-     "en": "It makes no difference what it is: Whatever the weather, we go for a walk.",
+     "da": "Det er lige meget, hvordan det er: Uanset vejret går vi en tur.",
+     "en": "It makes no difference how it is: Whatever the weather, we go for a walk.",
      "n": ""
     }
    ]
@@ -6684,8 +6742,8 @@
    ],
    "senses": [
     {
-     "da": "at være en del af årsagen til, at noget sker",
-     "en": "to be part of the reason why something happens",
+     "da": "at bidrage til, at noget sker",
+     "en": "to contribute to something happening",
      "n": ""
     }
    ]
@@ -6908,8 +6966,8 @@
      "src": "ai"
     },
     {
-     "da": "Jeg vil vise dig, at det kan lade sig gøre.",
-     "en": "I want to show you that it can be done.",
+     "da": "Jeg vil vise dig, hvordan man laver mad.",
+     "en": "I will show you how to cook.",
      "ref": "",
      "src": "ai"
     }

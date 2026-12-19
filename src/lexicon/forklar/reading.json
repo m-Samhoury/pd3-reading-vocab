@@ -26,6 +26,13 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Derfor, af den årsag: Vejen var lukket. Af den grund tog vi en omvej.",
+     "en": "Therefore, for that reason: The road was closed. For that reason we took a detour.",
+     "n": ""
+    }
    ]
   },
   "r:afgørende": {
@@ -100,7 +107,19 @@
    ]
   },
   "r:almindelig": {
-   "ex_en": "It is common to cycle to work in Denmark."
+   "ex_en": "It is common to cycle to work in Denmark.",
+   "senses": [
+    {
+     "da": "Som er normal og ikke noget særligt: Det var en almindelig dag.",
+     "en": "Normal and nothing special: It was an ordinary day.",
+     "n": ""
+    },
+    {
+     "da": "Som de fleste kender eller kan bruge: Det er almindelig viden.",
+     "en": "That most people know or can use: It is common knowledge.",
+     "n": ""
+    }
+   ]
   },
   "r:alt_i_alt": {
    "ddo": "alt",
@@ -343,6 +362,23 @@
      "en": "She complained about the food.",
      "ref": "",
      "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Sige undskyld for noget, man har gjort.",
+     "en": "To apologise; to regret.",
+     "n": ""
+    },
+    {
+     "da": "Sige, at man er skuffet eller ked af noget, der er sket.",
+     "en": "To regret; to deplore.",
+     "n": ""
+    },
+    {
+     "da": "(beklage sig) Give udtryk for utilfredshed.",
+     "en": "To complain.",
+     "n": ""
     }
    ]
   },
@@ -973,7 +1009,14 @@
    "ex_en": "Many young people find it hard to handle stress."
   },
   "r:at_idyllisere": {
-   "ex_en": "Many people romanticise life in the countryside."
+   "ex_en": "Many people romanticise life in the countryside.",
+   "senses": [
+    {
+     "da": "Gøre noget pænere i ord, end det er: Filmen idylliserer livet på landet.",
+     "en": "Make something sound nicer than it is: The film idealises life in the countryside.",
+     "n": ""
+    }
+   ]
   },
   "r:at_ignorere": {
    "ex_en": "You can no longer ignore the problem."
@@ -1067,7 +1110,7 @@
    "examples": [
     {
      "da": "Han mener derfor, at hjemmearbejde kræver en ledelse, der er ekstra opmærksom.",
-     "en": "He therefore believes that working from home requires management that is extra attentive.",
+     "en": "He therefore believes that working from home requires a management that pays extra attention.",
      "ref": "2022s L2",
      "src": "exam"
     },
@@ -1082,6 +1125,18 @@
      "en": "",
      "ref": "2024v-A-1A",
      "src": "answer"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Sige, at noget skal ske eller gives: Fagforeningen kræver bedre løn.",
+     "en": "Say that something must happen or be given: The union demands better pay.",
+     "n": ""
+    },
+    {
+     "da": "Have brug for noget for at lykkes: Opgaven kræver tid og tålmodighed.",
+     "en": "Need something in order to succeed: The task requires time and patience.",
+     "n": ""
     }
    ]
   },
@@ -1156,13 +1211,13 @@
    ],
    "senses": [
     {
-     "da": "Passe dårligt sammen med noget andet: Tallene modsiger hinanden.",
-     "en": "Fit badly with something else: The figures contradict each other.",
+     "da": "Sige det modsatte af en anden: Han modsiger sin chef.",
+     "en": "Say the opposite of another person: He contradicts his boss.",
      "n": ""
     },
     {
-     "da": "Være i strid med noget: Tallene modsiger hinanden.",
-     "en": "Be in conflict with something: The figures contradict each other.",
+     "da": "Være uenig med en tidligere oplysning: Svaret modsiger det, hun sagde før.",
+     "en": "Disagree with earlier information: The answer contradicts what she said before.",
      "n": ""
     }
    ]
@@ -1256,14 +1311,21 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Rumme noget, eller gælde for noget.",
+     "en": "To include; to cover.",
+     "n": ""
+    }
    ]
   },
   "r:at_omtale": {
    "ex_en": "The problem is often mentioned in the media.",
    "senses": [
     {
-     "da": "Tale eller skrive kort om noget: Avisen omtaler sagen.",
-     "en": "Talk or write briefly about something: The paper mentions the case.",
+     "da": "Sige eller skrive noget om nogen eller noget: Avisen omtaler sagen.",
+     "en": "Say or write something about someone or something: The paper mentions the case.",
      "n": ""
     }
    ]
@@ -1341,7 +1403,14 @@
    "ex_en": "It is hard to manage both a job and a family."
   },
   "r:at_overveje": {
-   "ex_en": "I am thinking of changing jobs."
+   "ex_en": "I am thinking of changing jobs.",
+   "senses": [
+    {
+     "da": "Bruge tid på at tænke, før man vælger: Hun overvejer, om hun skal tage jobbet.",
+     "en": "Spend time thinking before you choose: She is considering whether to take the job.",
+     "n": ""
+    }
+   ]
   },
   "r:at_planlægge": {
    "ex_en": "We are planning a trip to Norway."
@@ -1635,8 +1704,8 @@
    ],
    "senses": [
     {
-     "da": "Gøre noget større eller bredere: Firmaet vil udvide med en ny afdeling.",
-     "en": "Make something bigger or wider: The firm wants to expand with a new department.",
+     "da": "Få noget til at blive større: Firmaet vil udvide med en ny afdeling.",
+     "en": "Make something become bigger: The firm wants to expand with a new department.",
      "n": ""
     },
     {
@@ -1707,6 +1776,13 @@
      "en": "As an ordinary internet user there is thus a lot you can do yourself to avoid becoming a victim of IT crime.",
      "ref": "2023v L2B",
      "src": "exam"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Holde sig fra noget med vilje, eller komme udenom det.",
+     "en": "To avoid.",
+     "n": ""
     }
    ]
   },
@@ -1926,6 +2002,23 @@
      "ref": "2019v L2",
      "src": "exam"
     }
+   ],
+   "senses": [
+    {
+     "da": "Indleder en ledsætning med en grund, som ofte er kendt eller logisk.",
+     "en": "As; since – introduces a (known, logical) reason.",
+     "n": ""
+    },
+    {
+     "da": "Indleder en ledsætning om et tidspunkt eller en hændelse i fortiden.",
+     "en": "When – one occasion in the past.",
+     "n": ""
+    },
+    {
+     "da": "(adverbium) På det tidspunkt, man lige har nævnt; dengang eller så.",
+     "en": "Then; at that time.",
+     "n": ""
+    }
    ]
   },
   "r:derefter": {
@@ -1953,8 +2046,8 @@
    ],
    "senses": [
     {
-     "da": "Efter det, der lige er nævnt, eller næste i rækkefølgen: Først bager jeg, derefter spiser vi.",
-     "en": "After what was just mentioned, or next in the order: First I bake, then we eat.",
+     "da": "Bagefter, som det næste: Først bager jeg, derefter spiser vi.",
+     "en": "Afterwards, as the next thing: First I bake, then we eat.",
      "n": ""
     }
    ]
@@ -1990,7 +2083,7 @@
     },
     {
      "da": "Sammen med ikke: Han er rig, men ikke derfor lykkelig.",
-     "en": "Together with ikke: He is rich, but not happier for that.",
+     "en": "Not therefore: He is rich, but not happy because of that.",
      "n": ""
     }
    ]
@@ -2016,6 +2109,13 @@
      "en": "I eat meat. My sister, on the other hand, is a vegetarian.",
      "ref": "",
      "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Bruges, når man sætter to ting op mod hinanden: Peter kan lide kaffe. Hans bror derimod drikker te.",
+     "en": "Used when you set two things against each other: Peter likes coffee. His brother, on the other hand, drinks tea.",
+     "n": ""
     }
    ]
   },
@@ -2120,8 +2220,8 @@
    ],
    "senses": [
     {
-     "da": "Som følge af det, man lige har gjort: Hun lukkede vinduet og undgik derved støj.",
-     "en": "As a result of what you have just done: She closed the window and so avoided noise.",
+     "da": "Som følge af den handling: Hun lukkede vinduet og undgik derved støj.",
+     "en": "Because of that action: She closed the window and so avoided noise.",
      "n": ""
     }
    ]
@@ -2147,6 +2247,18 @@
      "en": "The house is big, and besides it is close to the station.",
      "ref": "",
      "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Og så også: Hun er flink. Desuden er hun dygtig.",
+     "en": "And also: She is kind. Besides, she is skilled.",
+     "n": ""
+    },
+    {
+     "da": "Tilføjer noget, man lige kommer i tanke om.",
+     "en": "Besides; anyway.",
+     "n": ""
     }
    ]
   },
@@ -2491,7 +2603,19 @@
    ]
   },
   "r:en_betingelse_for": {
-   "ex_en": "Good language skills are a condition for getting a job."
+   "ex_en": "Good language skills are a condition for getting a job.",
+   "senses": [
+    {
+     "da": "Et krav, der skal opfyldes, før noget kan ske: Dansk er en betingelse for jobbet.",
+     "en": "A requirement that must be met before something can happen: Danish is a condition for the job.",
+     "n": ""
+    },
+    {
+     "da": "(betingelser) De vilkår, man arbejder eller lever under: Vi har gode betingelser.",
+     "en": "(conditions) The terms you work or live under: We have good conditions.",
+     "n": ""
+    }
+   ]
   },
   "r:en_børnehave": {
    "ex_en": "My son goes to kindergarten from eight o'clock to four."
@@ -2515,7 +2639,19 @@
    "ex_en": "Working from home gives more flexibility in everyday life."
   },
   "r:en_fordel_ved": {
-   "ex_en": "A big advantage of cycling is that it is free."
+   "ex_en": "A big advantage of cycling is that it is free.",
+   "senses": [
+    {
+     "da": "Noget ved en sag eller situation, der er positivt eller giver et plus.",
+     "en": "Advantage; benefit.",
+     "n": ""
+    },
+    {
+     "da": "(til fordel for) Så det hjælper nogen eller noget frem.",
+     "en": "In favour of; for the benefit of.",
+     "n": ""
+    }
+   ]
   },
   "r:en_forhindring_for": {
    "ex_en": "The price is an obstacle for many families."
@@ -2748,6 +2884,13 @@
      "ref": "2019s-C-1B",
      "src": "answer"
     }
+   ],
+   "senses": [
+    {
+     "da": "En chance eller et valg: Jeg har mulighed for at arbejde hjemme.",
+     "en": "A chance or a choice: I have the option of working from home.",
+     "n": ""
+    }
    ]
   },
   "r:en_målsætning": {
@@ -2947,6 +3090,18 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Noget, der sker mere og mere over tid: Flere unge flytter til byen.",
+     "en": "Something that happens more and more over time: More young people move to the city.",
+     "n": ""
+    },
+    {
+     "da": "Det, at nogen ofte gør eller tænker på samme måde: Han har en tendens til at komme for sent.",
+     "en": "Often doing or thinking in the same way: He tends to arrive late.",
+     "n": ""
+    }
    ]
   },
   "r:en_tilstroemning_af": {
@@ -2962,7 +3117,14 @@
    "ex_en": "Some see conscription as unnecessary compulsion."
   },
   "r:en_udbetaling": {
-   "ex_en": "Pay is paid out on the last day of the month."
+   "ex_en": "Pay is paid out on the last day of the month.",
+   "senses": [
+    {
+     "da": "Penge, man får udbetalt: Udbetalingen kommer den første i måneden.",
+     "en": "Money you are paid out: The payment comes on the first of the month.",
+     "n": ""
+    }
+   ]
   },
   "r:en_uddannelse": {
    "ex_en": "When I have passed PD3, I would like to train as a nurse."
@@ -3155,13 +3317,27 @@
      "ref": "2024v-A-1A",
      "src": "answer"
     }
+   ],
+   "senses": [
+    {
+     "da": "At man har pligt til at tage sig af noget eller nogen og svare for det.",
+     "en": "Having a duty to look after something or someone and answer for it.",
+     "n": ""
+    }
    ]
   },
   "r:et_arbejdsmarked": {
    "ex_en": "It is important for integration that more immigrants get into the labour market."
   },
   "r:et_argument_for_imod": {
-   "ex_en": "The best argument for cycling is that it is healthy."
+   "ex_en": "The best argument for cycling is that it is healthy.",
+   "senses": [
+    {
+     "da": "Noget, man siger for at overbevise nogen: Prisen er et argument for at cykle.",
+     "en": "Something you say to convince someone: The price is an argument for cycling.",
+     "n": ""
+    }
+   ]
   },
   "r:et_behov": {
    "ddo": "behov",
@@ -3530,7 +3706,14 @@
    ]
   },
   "r:for_det_første": {
-   "ex_en": "Firstly it is cheap, secondly it is healthy."
+   "ex_en": "Firstly it is cheap, secondly it is healthy.",
+   "senses": [
+    {
+     "da": "Bruges, når man begynder at nævne sine grunde: For det første er det dyrt.",
+     "en": "Used when you start to give your reasons: Firstly, it is expensive.",
+     "n": ""
+    }
+   ]
   },
   "r:for_eksempel_fx": {
    "ddo": "eksempel",
@@ -3589,7 +3772,14 @@
    "pos": "adjektiv"
   },
   "r:forskellig_fra": {
-   "ex_en": "Life in the countryside is very different from life in the city."
+   "ex_en": "Life in the countryside is very different from life in the city.",
+   "senses": [
+    {
+     "da": "(i flertal) Mange slags ting: Vi har forskellige ønsker.",
+     "en": "(plural) Many kinds of things: We have different wishes.",
+     "n": ""
+    }
+   ]
   },
   "r:forudsat_at": {
    "ddo": "forudsætte",
@@ -3751,6 +3941,13 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Siger, at noget er til glæde eller held for nogen.",
+     "en": "Fortunately; luckily.",
+     "n": ""
+    }
    ]
   },
   "r:heller_ikke": {
@@ -3805,8 +4002,8 @@
    ],
    "senses": [
     {
-     "da": "Efter dette tidspunkt: Herefter skal du vente på svar.",
-     "en": "After this point in time: After this you wait for an answer.",
+     "da": "Efter dette tidspunkt: Herefter går vi hjem.",
+     "en": "After this point in time: After this we go home.",
      "n": ""
     },
     {
@@ -3890,8 +4087,8 @@
    ],
    "senses": [
     {
-     "da": "Ingen af to ting: Hun har hverken tid eller penge.",
-     "en": "Neither of two things: She has neither time nor money.",
+     "da": "Ingen af to ting: Jeg vil hverken have kaffe eller te.",
+     "en": "Neither of two things: I want neither coffee nor tea.",
      "n": ""
     }
    ]
@@ -4000,8 +4197,8 @@
    ],
    "senses": [
     {
-     "da": "Man sammenligner to ting: Huset er billigt i forhold til størrelsen.",
-     "en": "You compare two things: The house is cheap relative to its size.",
+     "da": "Man sammenligner to ting: Hun er høj i forhold til sin alder.",
+     "en": "You compare two things: She is tall for her age.",
      "n": ""
     },
     {
@@ -4067,8 +4264,8 @@
    ],
    "senses": [
     {
-     "da": "Noget passer til eller følger noget andet: Svaret er i overensstemmelse med reglerne.",
-     "en": "Something fits or follows something else: The answer is in accordance with the rules.",
+     "da": "Sådan som reglerne eller aftalen siger: Svaret er i overensstemmelse med reglerne.",
+     "en": "The way the rules or the agreement say: The answer is in accordance with the rules.",
      "n": ""
     }
    ]
@@ -4139,8 +4336,8 @@
      "n": ""
     },
     {
-     "da": "På samme tid som noget andet sker: Han råbte, idet bilen kørte forbi.",
-     "en": "At the same time as something else happens: He shouted as the car drove past.",
+     "da": "Mens noget andet sker: Han råbte, idet bilen kørte forbi.",
+     "en": "While something else happens: He shouted as the car drove past.",
      "n": ""
     }
    ]
@@ -4235,8 +4432,8 @@
    ],
    "senses": [
     {
-     "da": "Viser en modsætning til det, der lige er sagt: Prisen er høj. Kvaliteten er imidlertid god.",
-     "en": "Shows a contrast with what was just said: The price is high. The quality, however, is good.",
+     "da": "Viser en modsætning til det, der kom før: Prisen er høj. Kvaliteten er imidlertid god.",
+     "en": "Shows a contrast to what came before: The price is high. The quality, however, is good.",
      "n": ""
     }
    ]
@@ -4426,18 +4623,18 @@
    ],
    "senses": [
     {
-     "da": "Der er en mulighed: Man kan købe billetter online.",
-     "en": "There is a possibility: You can buy tickets online.",
+     "da": "Der er en mulighed: Man kan parkere bag huset.",
+     "en": "There is a possibility: You can park behind the house.",
      "n": ""
     },
     {
-     "da": "Magte at gøre noget: Hun kan svømme.",
-     "en": "Manage to do something: She can swim.",
+     "da": "Vide, hvordan man gør noget: Hun kan svømme.",
+     "en": "Know how to do something: She can swim.",
      "n": ""
     },
     {
-     "da": "Måske ske: Det kan regne i morgen.",
-     "en": "Maybe happen: It could rain tomorrow.",
+     "da": "Noget, der måske sker: Det kan regne i morgen.",
+     "en": "Something that may happen: It might rain tomorrow.",
      "n": ""
     }
    ]
@@ -4518,7 +4715,14 @@
    "pos": "adjektiv"
   },
   "r:logisk": {
-   "ex_en": "It is a logical consequence."
+   "ex_en": "It is a logical consequence.",
+   "senses": [
+    {
+     "da": "Som følger en fornuftig tankegang og er nem at følge.",
+     "en": "Following sensible reasoning and easy to follow.",
+     "n": ""
+    }
+   ]
   },
   "r:masser_af": {
    "ex_en": "There are plenty of vacant jobs in construction."
@@ -4712,8 +4916,8 @@
    ],
    "senses": [
     {
-     "da": "Have lov, især i nægtelse: Man må ikke ryge på området.",
-     "en": "Be allowed, especially in negation: You may not smoke in the area.",
+     "da": "Have lov, især i nægtelse: Børn må ikke løbe i gangen.",
+     "en": "Be allowed, especially in negation: Children may not run in the corridor.",
      "n": ""
     },
     {
@@ -4832,8 +5036,8 @@
      "n": ""
     },
     {
-     "da": "Som hvis, når det er en regel: Når man er syg, bør man hvile.",
-     "en": "Like if, when it is a rule: When you are ill, you should rest.",
+     "da": "Bruges om en regel eller noget generelt: Når man er syg, bør man hvile.",
+     "en": "Used about a rule or something general: When you are ill, you should rest.",
      "n": ""
     }
    ]
@@ -4868,8 +5072,8 @@
      "n": ""
     },
     {
-     "da": "Lige før noget andet sker: Næppe var jeg kommet hjem, før det regnede.",
-     "en": "Just before something else happens: I had barely got home before it rained.",
+     "da": "Så snart det ene er sket, kommer det næste: Næppe var jeg kommet hjem, før det regnede.",
+     "en": "As soon as one thing has happened, the next follows: Hardly had I got home when it rained.",
      "n": ""
     }
    ]
@@ -4972,7 +5176,7 @@
    "senses": [
     {
      "da": "Som lægger mærke til noget: Vær opmærksom på skiltet.",
-     "en": "Who notices something: Pay attention to the sign.",
+     "en": "Noticing something: Pay attention to the sign.",
      "n": ""
     }
    ]
@@ -5103,11 +5307,6 @@
      "da": "Viser årsagen og står før et navneord: Skolen er lukket på grund af sne.",
      "en": "Shows the cause and comes before a noun: The school is closed because of snow.",
      "n": ""
-    },
-    {
-     "da": "Viser, hvem man gør noget for: Hun blev hjemme på grund af børnene.",
-     "en": "Shows who you do something for: She stayed at home because of the children.",
-     "n": ""
     }
    ]
   },
@@ -5213,8 +5412,13 @@
    "ex_en": "She works and studies at the same time.",
    "senses": [
     {
-     "da": "Sker i den samme tid: Mødet og festen var samtidige.",
-     "en": "Happens in the same time: The meeting and the party were at the same time.",
+     "da": "Der sker på ét og samme tidspunkt: Mødet og festen var samtidige.",
+     "en": "Happening at one and the same time: The meeting and the party were at the same time.",
+     "n": ""
+    },
+    {
+     "da": "På samme tid, også: Hun arbejder og læser samtidig.",
+     "en": "At the same time, also: She works and studies at the same time.",
      "n": ""
     }
    ]
@@ -5343,8 +5547,8 @@
    ],
    "senses": [
     {
-     "da": "Nødvendighed eller pligt: Man skal tilmelde sig senest 1. maj.",
-     "en": "Necessity or duty: You must sign up by 1 May at the latest.",
+     "da": "Nødvendighed eller pligt: Man skal have billet for at komme ind.",
+     "en": "Necessity or duty: You must have a ticket to get in.",
      "n": ""
     },
     {
@@ -5648,13 +5852,8 @@
    ],
    "senses": [
     {
-     "da": "Som det sidste i en række: Vi ventede længe, og til sidst kom bussen.",
-     "en": "As the last in a series: We waited a long time and in the end the bus came.",
-     "n": ""
-    },
-    {
-     "da": "Lige til tiden slutter: Jeg bliver her til sidst.",
-     "en": "Right until the end: I will stay until the end.",
+     "da": "Efter alt det andet, til slut: Vi gik og gik, og til sidst kom vi hjem.",
+     "en": "After everything else, in the end: We walked and walked, and in the end we got home.",
      "n": ""
     }
    ]
@@ -5725,6 +5924,18 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "(adverbium) På samme slags måde som det, der er nævnt.",
+     "en": "Correspondingly; similarly.",
+     "n": ""
+    },
+    {
+     "da": "(adjektiv) Som svarer til eller ligner noget andet.",
+     "en": "Corresponding; equivalent.",
+     "n": ""
+    }
    ]
   },
   "r:trods_på_trods_af": {
@@ -5787,6 +5998,13 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Siger, at det er stik modsat: Det var ikke dyrt. Tværtimod var det billigt.",
+     "en": "Says that the opposite is true: It was not expensive. On the contrary, it was cheap.",
+     "n": ""
+    }
    ]
   },
   "r:typisk": {
@@ -5810,6 +6028,18 @@
      "en": "Typically you do not learn anything about applying for jobs when you are in education.",
      "ref": "2022s L2",
      "src": "exam"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Som er ret almindeligt for en gruppe eller en type: Det er typisk for børn at lege ude.",
+     "en": "Fairly common for a group or a type: It is typical of children to play outside.",
+     "n": ""
+    },
+    {
+     "da": "Som regel, oftest: Jeg tager typisk bussen.",
+     "en": "As a rule, most often: I typically take the bus.",
+     "n": ""
     }
    ]
   },
@@ -5894,8 +6124,8 @@
    ],
    "senses": [
     {
-     "da": "Have lyst eller vilje: Hun vil gerne læse medicin.",
-     "en": "Want to: She would like to study medicine.",
+     "da": "Have lyst eller vilje: Han vil gerne rejse til Italien.",
+     "en": "Want to: He would like to travel to Italy.",
      "n": ""
     },
     {

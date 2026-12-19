@@ -26,7 +26,7 @@ SENSE_DA_MAX, SENSE_EN_MAX, MAX_SENSES = 25, 20, 4
 AI_MIN, AI_MAX = 3, 14
 EXAM_MIN, EXAM_MAX = 6, 22
 MAX_EX, MIN_EX, MAX_TIPS, MAX_FORMS = 3, 2, 2, 4
-EQ_MIN, DEF_MIN, RUN = 4, 5, 7                       # the AC-13 thresholds
+EQ_MIN, DEF_MIN, RUN = 4, 5, 6                       # the AC-13 thresholds
 TOPICS_NOW = 13                                      # phase 1: the first 13 topics of ORD.topics
 SRC_KEYS = {"ddo", "pos", "forms", "senses", "examples", "tips", "ex_en"}
 DDO_URL = "https://ordnet.dk/ddo/ordbog?query="
@@ -35,6 +35,28 @@ SIM_FAIL, SIM_NOTE, SIM_MIN_TOKENS = 0.70, 0.60, 3     # similarity to a DDO def
 
 def norm(s):                                         # the same as build_ord.norm
     return " ".join(re.sub(r"[^\w ]|_", "", s.lower()).split())
+
+
+def sense_example(da):
+    """The example of a sense written as "definition: example" (None when the sense has no ': ' part)."""
+    return da.split(": ", 1)[1] if isinstance(da, str) and ": " in da else None
+
+
+def repeated_sense_examples(senses, examples, main):
+    """Problems (strings) in the example parts of one item's senses: two senses with the same example, a sense example that is
+    also in the examples list, or that is the main sentence (class check, fix round 3)."""
+    out, seen = [], {norm(main): "the main sentence"}
+    for x in examples:
+        seen.setdefault(norm(x), "an example in the list")
+    for i, sn in enumerate(senses):
+        ex = sense_example(sn.get("da"))
+        if not ex or len(toks(ex)) < 3:
+            continue
+        k = norm(ex)
+        if k in seen:
+            out.append(f"sense {i + 1} example {ex!r} is also {seen[k]}")
+        seen.setdefault(k, f"the example of sense {i + 1}")
+    return out
 
 
 def toks(s):
@@ -78,7 +100,7 @@ def page_texts(page):
 
 class Index:
     """All texts of one language as sets, so every check is a lookup: whole texts (4+ tokens), whole definitions (5+ tokens, by
-    length) and every run of 7 tokens."""
+    length) and every run of 6 tokens."""
 
     def __init__(self, texts, defs):
         self.texts, self.runs, self.defs, self.lens = {}, {}, {}, set()
@@ -439,6 +461,12 @@ def validate(items, content, sources, words_json=None, phrases=None, must_own=No
                 else:
                     errs.append(f"{iid}: example src must be exam, answer or ai: {src!r}")
 
+        if isinstance(senses, list) and senses:
+            for msg in repeated_sense_examples([x for x in senses if isinstance(x, dict)],
+                                               [x.get("da", "") for x in resolve_examples(e, sources)] if isinstance(ex, list) else [],
+                                               it["ex"]["da"]):
+                errs.append(f"{iid}: {msg}")
+
         tips = e.get("tips")
         if tips is not None:
             if not (isinstance(tips, list) and len(tips) <= MAX_TIPS):
@@ -529,7 +557,18 @@ def lower_cons(c):
             return t
         return CONS_WORDS.get(stem.lower(), stem.lower()) + tail
     c = re.sub(r"\b[A-ZÆØÅ]{2,}s?\b", one, c)
-    return re.sub(r"\b(nogen|noget) s\b", r"\1s", c)
+    c = re.sub(r"\b(nogen|noget) s\b", r"\1s", c)
+    # plain words for DDO's shorthand (P-4): clause kinds with a hyphen, "at.." as at-sætning, "_" as a space, spaced "/" and "+"
+    c = re.sub(r"\b(hv|om|at)\+(sætning|ledsætn)\w*", lambda m: m.group(1) + "-" + ("sætning" if m.group(2) == "sætning" else "ledsætning"), c)
+    c = re.sub(r"\bat\.\.", "at-sætning", c)
+    c = re.sub(r"/\.\.", " osv.", c)
+    c = c.replace("_", " ")
+    c = re.sub(r"\s*\+\s*", " + ", c)
+    c = re.sub(r"\s*/\s*", " / ", c)
+    c = re.sub(r"\( ", "(", c)
+    c = re.sub(r"\bledsætn\b", "ledsætning", c)
+    c = re.sub(r"\( \+ ", "(", c)
+    return re.sub(r"\s+", " ", c).strip()
 
 
 def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources=None):
