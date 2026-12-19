@@ -202,7 +202,7 @@ eq(sorted(x["id"][2:] for x in rd if not (x["forms"] or x["chunk"])), sorted(NOF
 eq(sum(1 for x in rd if x["forms"] or x["chunk"]), 380, "P-3: 380 of 408 reading words have a form or Brug line")
 eq(all(B.norm(x["forms"]) not in (B.norm(x["da"]), B.norm(x["bare"])) for x in rd if x["forms"]), True, "no form line only repeats the word")
 eq(all(x["forms"] or x["chunk"] for x in rd if x["pri"] == 1 and x["id"] not in ()), True, "all 89 connectors have a form or Brug line")
-eq(sum(1 for x in rd if x["senses"]), 82, "reading items with senses")
+eq(sum(1 for x in rd if x["senses"]), 80, "reading items with senses (82 before round 4: en_følge_af and at_styrke took the senses of another word class and lost them)")
 eq(sum(1 for x in rd if isinstance(x["ex"]["hl"], list)), 318, "reading items with a highlight (fill)")
 eq(all(x["build"] == [] or [b["da"] for b in x["build"]] == [x["ex"]["da"]] for x in rd), True, "reading build is the example sentence or nothing")
 
@@ -633,6 +633,34 @@ led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u3.json"), "20
 res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
 eq((len(res), len(stub.tts), len(stub.asr)), (1, 2, 1), "N-1: take, check and retake were made; the retake's check was refused")
 eq("(not checked: budget)" in str(res), False, "N-1: the unchecked retake is not returned, the checked take is")
+
+# fix round 4: P-16 forms, Forbindelse and Brug text, T-13 word class
+eq(F.fix_form("eksemplet(elleruofficielform:eksempelet)"), "eksemplet (uofficielt: eksempelet)", "P-16: unofficial form gets its spaces")
+eq(F.fix_form("bidrogellerbidragede"), "bidrog / bidragede", "P-16: eller run together is split")
+eq(F.fix_form("almindeligtelleralmindelig"), "almindeligt / almindelig", "P-16: almindeligt eller almindelig")
+eq(F.fix_form("gjaldtellergældt"), "gjaldt / gældt", "P-16: gjaldt eller gældt")
+eq(F.fix_form("abcellerxyz"), "abcellerxyz", "P-16: halves with another first letter stay (no guess)")
+eq(F.fix_form("teller"), "teller", "P-16: a word that only contains eller stays")
+eq(F.fix_forms(["kunne", "kan", "kunne", "kunnet"]), ["kunne", "kan", "kunnet"], "duplicate forms go")
+eq(F.fix_forms(["foretrukket", "foretrukken / foretrukket"]), ["foretrukket", "foretrukken"], "a half of an a / b form that exists on its own goes")
+eq(F.clean_cons("i stedet for noget / at-sætning fk.-formen steden er bevaret fra ældre dansk; formen er"), "i stedet for noget / at-sætning", "P-16: a cut-off dictionary note is removed")
+eq(F.clean_cons("uden pluralis (betydning 2)"), None, "P-16: a line that is only a note goes")
+eq(F.clean_cons("interesse for noget / nogen uden pluralis"), "interesse for noget / nogen", "P-16: a trailing note goes")
+eq(F.clean_brug("for at konkludere:"), "for at konkludere", "Brug: no trailing colon")
+eq(F.clean_brug("fx"), None, "Brug: a bare abbreviation goes")
+eq(F.clean_brug("spar mig for.."), "spar mig for …", "Brug: .. is …")
+eq(F.lower_cons("for at+ledsætn"), "for at + ledsætning", "N-9: for at + ledsætning")
+bad = {"x": {"gram": {"forms": ["eksemplet(elleruofficielform:eksempelet)", "a", "a"], "cons": ["i stedet for noget fk.-formen er"], "brug": ["spar mig for.."]}}}
+eq(len(F.gram_problems(bad)) >= 4, True, "gram_problems finds run-together text, duplicates, shorthand")
+eq(F.gram_problems(more1), [], "P-16: no run-together, duplicate or shorthand line in the built Grammatik")
+eq(F.class_ok("at styrke", {"word_class": "substantiv"}), False, "T-13: the noun styrke is not the verb at styrke")
+eq(F.class_ok("en følge af", {"word_class": "verbum"}), False, "T-13: the verb følge is not the noun en følge af")
+eq(F.class_ok("at følge", {"word_class": "verbum"}) and F.class_ok("en weekend", {"word_class": "substantiv"}) and F.class_ok("længe", {"word_class": "adverbium"}), True, "T-13: matching classes pass")
+for it in ITEMS.values():
+    raw = next((e for e in words_json if str(e.get("lemma", "")).lower() == F.collapse(_re.sub(r"\([^)]*\)", " ", F.strip_article(it["da"]))).lower()), None) if it["src"] == "r" else None
+    eq(F.class_ok(it["da"], raw) or F.words_entry(it, words_json) is None, True, f"{it['id']}: a words.json entry of another word class is not used")
+eq([i for i, it in ITEMS.items() if _re.search(r"\(eller|[a-zæøå]{3}eller[a-zæøå]{3}|uofficielform", it["forms"])], [], "P-16: no run-together form on any card")
+eq("r:en_følge_af" in more1 and not any("Holde øje" in s["da"] for s in more1["r:en_følge_af"]["senses"]), True, "T-13: en følge af shows no sense of the verb")
 
 # fix round 3, class check: no two senses of an item share an example, no sense example repeats the examples list or the main sentence
 eq(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}, {"da": "d e f: Hun har en bil her."}], [], "x y z w"), ["sense 2 example 'Hun har en bil her.' is also the example of sense 1"], "two senses with one example")

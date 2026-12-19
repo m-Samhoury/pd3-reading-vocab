@@ -483,10 +483,17 @@ def reading_items(vocab_path, words_json, info_path=None):
         bare, accept = reading_answers(c["word"])
         lemma = collapse(re.sub(r"\([^)]*\)", " ", strip_prefix(c["word"])))
         entry = next((e for e in words_json if str(e.get("lemma", "")).lower() == lemma.lower()), None)
-        forms = " · ".join(entry["forms"]) if entry and isinstance(entry.get("forms"), list) and entry["forms"] else ""
+        swapped = not forklar.class_ok(c["word"], entry)
+        if swapped:
+            entry = None                    # the noun "styrke" is not the verb "at styrke": no forms, construction or senses from it
+        forms = " · ".join(forklar.fix_forms(entry["forms"])) if entry and isinstance(entry.get("forms"), list) and entry["forms"] else ""
         constr = entry.get("construction") if entry else None
         chunk = constr[0] if isinstance(constr, list) and constr and isinstance(constr[0], str) else ""
         info = infos.get(k) or {}
+        if swapped and not forms:           # the item's own forms from wordinfo.json instead (en følge af: følgen, følger, ...)
+            wf = info.get("forms")
+            if wf and isinstance(wf[0], list):
+                forms = " · ".join(forklar.fix_forms([x for x in wf[0] if isinstance(x, str)]))
         label = class_label(c, info)
         shown = forms
         if shown and norm(shown) in (norm(c["word"]), norm(bare), norm(strip_prefix(c["word"]))):
@@ -706,7 +713,7 @@ def main():
     for n in fnotes:
         print("note: " + n)
     more, xm = forklar.more_data(data, content, words_json, wordinfo, phrases_json, sources["corpus"], sources)
-    problems = forklar.coverage(data, more, phase1)
+    problems = forklar.coverage(data, more, phase1) + forklar.gram_problems(more)
     for iid in phase1:
         if iid in content and "ddo" in content[iid] and content[iid]["ddo"] is None:
             print(f"  no DDO article: {iid}")

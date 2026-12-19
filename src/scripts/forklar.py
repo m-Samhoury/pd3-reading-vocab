@@ -283,13 +283,24 @@ def strip_article(s):
     return s
 
 
+def class_ok(word, entry):
+    """False when the item's own word says its class by an article ("at ..." a verb, "en/et ..." a noun) and the words.json entry of
+    the same lemma is another class (the noun "styrke" is not the verb "at styrke"; T-13 class rule)."""
+    first = (word or "").strip().split(" ", 1)[0].lower()
+    cls = str((entry or {}).get("word_class") or "")
+    if not cls or first not in ("at", "en", "et"):
+        return True
+    return ("verbum" in cls) if first == "at" else ("substantiv" in cls)
+
+
 def words_entry(item, words_json):
     """The entry of data/words.json that is the item's lemma, or None (the same link as build_ord.reading_items)."""
     if item["src"] == "p":
         return None
     da = item["da"]
     lemma = collapse(re.sub(r"\([^)]*\)", " ", strip_article(da))) if item["src"] == "r" else strip_article(da)
-    return next((e for e in words_json if str(e.get("lemma", "")).lower() == lemma.lower()), None)
+    e = next((e for e in words_json if str(e.get("lemma", "")).lower() == lemma.lower()), None)
+    return e if class_ok(da, e) else None
 
 
 def source_sense_texts(item, words_json, phrases):
@@ -529,12 +540,44 @@ def apply_main(data, content):
     return n_r, n_o, n_p
 
 
+def fix_form(s):
+    """A form string from the source data with its spaces back (P-16). The sources squeeze the dictionary's "or" and "unofficial form"
+    into the word: "eksemplet(elleruofficielform:eksempelet)" -> "eksemplet (uofficielt: eksempelet)", "bidrogellerbidragede" ->
+    "bidrog / bidragede". "eller" is split only where both halves have 3+ letters and the same first letter (so "teller" and the like stay)."""
+    if not isinstance(s, str):
+        return s
+    m = re.match(r"^(\w+)\(elleruofficielform:(\w+)\)(s?)$", s)
+    if m:
+        a, b, g = m.groups()
+        return f"{a}{g} (uofficielt: {b}{g})"
+    if " " not in s and "eller" in s:
+        for i in [m.start() for m in re.finditer("eller", s)]:
+            a, b = s[:i], s[i + 5:]
+            if len(a) >= 3 and len(b) >= 3 and a[0] == b[0]:
+                return f"{a} / {b}"
+    return s
+
+
+def fix_forms(forms):
+    """fix_form on every form of a list; in an "a / b" form the parts that are already forms of their own are dropped (no duplicate
+    lines), and the form goes when nothing is left."""
+    fixed = [fix_form(x) for x in forms]
+    have = {x for x in fixed if isinstance(x, str) and " / " not in x}
+    out = []
+    for x in fixed:
+        if isinstance(x, str) and " / " in x:
+            x = " / ".join(p for p in x.split(" / ") if p not in have)
+        if x:
+            out.append(x)
+    return uniq(out)
+
+
 def gram_forms(item, e, info, phrases):
     if e.get("forms"):
-        return list(e["forms"])[:MAX_FORMS]
+        return fix_forms(list(e["forms"]))[:MAX_FORMS]
     f = (info or {}).get("forms") or []
     if f and isinstance(f[0], list):
-        return [x for x in f[0] if isinstance(x, str)][:MAX_FORMS]
+        return fix_forms([x for x in f[0] if isinstance(x, str)])[:MAX_FORMS]
     if item["src"] == "f" and phrases:
         w = (phrases.get("words") or {}).get(item["id"]) or {}
         parts = [p.strip() for p in str(w.get("forms", "")).split("·") if p.strip()]
@@ -559,8 +602,9 @@ def lower_cons(c):
     c = re.sub(r"\b[A-ZÆØÅ]{2,}s?\b", one, c)
     c = re.sub(r"\b(nogen|noget) s\b", r"\1s", c)
     # plain words for DDO's shorthand (P-4): clause kinds with a hyphen, "at.." as at-sætning, "_" as a space, spaced "/" and "+"
-    c = re.sub(r"\b(hv|om|at)\+(sætning|ledsætn)\w*", lambda m: m.group(1) + "-" + ("sætning" if m.group(2) == "sætning" else "ledsætning"), c)
+    c = re.sub(r"(?<!for )\b(hv|om|at)\+(sætning|ledsætn)\w*", lambda m: m.group(1) + "-" + ("sætning" if m.group(2) == "sætning" else "ledsætning"), c)
     c = re.sub(r"\bat\.\.", "at-sætning", c)
+    c = re.sub(r"/\.\.(?=\s*\S)", " / …", c)           # have/købe/.. rettighederne -> have / købe / … rettighederne
     c = re.sub(r"/\.\.", " osv.", c)
     c = c.replace("_", " ")
     c = re.sub(r"\s*\+\s*", " + ", c)
@@ -569,6 +613,52 @@ def lower_cons(c):
     c = re.sub(r"\bledsætn\b", "ledsætning", c)
     c = re.sub(r"\( \+ ", "(", c)
     return re.sub(r"\s+", " ", c).strip()
+
+
+COMMENT_CONS = re.compile(r"^(uden pluralis|især i (singularis|pluralis)|kun i )")
+
+
+def clean_cons(c):
+    """A Forbindelse line without the dictionary's commentary: None for a line that is only a note ("uden pluralis"), a cut-off
+    note ("fk.-formen ...", "i tilknytning hertil ...") removed from the end (P-16)."""
+    c = re.sub(r"\s+(fk\.-|i tilknytning hertil)\b.*$", "", c)
+    c = re.sub(r"\s+(uden pluralis|kun i pluralis|kun i singularis)\b.*$", "", c).strip()
+    return None if (not c or COMMENT_CONS.match(c)) else c
+
+
+def clean_brug(b):
+    """A Brug line with ".." as "…", no trailing colon, and None for a line that is only an abbreviation (2 letters or fewer)."""
+    b = re.sub(r"\s*\.\.$", " …", b.strip()).rstrip(":").strip()
+    return b if len(b) > 2 else None
+
+
+def uniq(xs):
+    return list(dict.fromkeys(xs))
+
+
+def gram_problems(more):
+    """Problems (strings) in the Bøjning, Forbindelse and Brug lines of every built entry: words run together, squeezed spaces,
+    dictionary shorthand left over, duplicate lines, cut-off text (P-16 class check)."""
+    errs = []
+    for iid, e in more.items():
+        g = e["gram"]
+        for lab in ("forms", "cons", "brug"):
+            lines = g.get(lab) or []
+            if len(set(lines)) != len(lines):
+                errs.append(f"{iid}: duplicate {lab} line")
+            for x in lines:
+                bad = None
+                if re.search(r"\(eller|elleruofficiel|uofficielform", x) or (lab == "forms" and re.search(r"\w{3}eller\w{3}", x)):
+                    bad = "words run together"
+                elif re.search(r"\.\.|_|\bfk\.|i tilknytning hertil|\bSPROGBRUG\b", x) and not x.endswith("…"):
+                    bad = "dictionary shorthand left over"
+                elif x != x.strip() or "  " in x or x.endswith(":") or x.count("(") != x.count(")"):
+                    bad = "stray space, colon or bracket"
+                elif lab != "forms" and re.search(r"[a-zæøå]\s*$", x) and re.search(r"\b(formen|er|og|at|i|af|til|som)$", x) and len(x) > 60:
+                    bad = "text cut off"
+                if bad:
+                    errs.append(f"{iid}: {lab} line has {bad}: {x!r}")
+    return errs
 
 
 def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources=None):
@@ -610,8 +700,8 @@ def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources
         cons = info.get("construction") or (we or {}).get("construction") or ([it["forms"]] if src == "o" and it["forms"] else [])
         if not cons:
             cons = list(info.get("grammar") or [])[:2]
-        cons = [lower_cons(c) for c in cons if isinstance(c, str)][:3]
-        brug = [b for b in (info.get("brug") or []) if isinstance(b, str)][:5]
+        cons = uniq(c for c in (clean_cons(lower_cons(c)) for c in cons if isinstance(c, str)) if c)[:3]
+        brug = uniq(b for b in (clean_brug(b) for b in (info.get("brug") or []) if isinstance(b, str)) if b)[:5]
         # tips
         tips = []
         if src in ("f", "p") and phrases:

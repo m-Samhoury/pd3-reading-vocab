@@ -366,18 +366,13 @@
    ],
    "senses": [
     {
-     "da": "Sige undskyld for noget, man har gjort.",
-     "en": "To apologise; to regret.",
+     "da": "Sige undskyld eller vise, at man er ked af noget: Ministeren beklagede sin fejl.",
+     "en": "Say sorry or show that you are sorry about something: The minister apologised for his mistake.",
      "n": ""
     },
     {
-     "da": "Sige, at man er skuffet eller ked af noget, der er sket.",
-     "en": "To regret; to deplore.",
-     "n": ""
-    },
-    {
-     "da": "(beklage sig) Give udtryk for utilfredshed.",
-     "en": "To complain.",
+     "da": "(beklage sig) Give udtryk for utilfredshed: Hun beklager sig over støjen.",
+     "en": "(complain) Express dissatisfaction: She complains about the noise.",
      "n": ""
     }
    ]
@@ -1585,7 +1580,14 @@
    "ex_en": "The word comes from Latin."
   },
   "r:at_styrke": {
-   "ex_en": "Shared activities strengthen the sense of togetherness."
+   "ex_en": "Shared activities strengthen the sense of togetherness.",
+   "senses": [
+    {
+     "da": "Gøre noget stærkere: Motion styrker kroppen.",
+     "en": "Make something stronger: Exercise strengthens the body.",
+     "n": ""
+    }
+   ]
   },
   "r:at_støtte": {
    "ex_en": "The government wants to support small businesses."
@@ -1874,7 +1876,13 @@
    "ex_en": "More people choose to live in the countryside."
   },
   "r:at_værdsætte": {
-   "ex_en": "The employees want to feel valued."
+   "ex_en": "The employees want to feel valued.",
+   "forms": [
+    "værdsætte",
+    "værdsætter",
+    "værdsatte",
+    "værdsat"
+   ]
   },
   "r:at_være_nødt_til": {
    "ex_en": "We have to save electricity."
@@ -2082,8 +2090,8 @@
      "n": ""
     },
     {
-     "da": "Sammen med ikke: Han er rig, men ikke derfor lykkelig.",
-     "en": "Not therefore: He is rich, but not happy because of that.",
+     "da": "Bruges i \"ikke derfor\": Han er rig, men ikke derfor lykkelig.",
+     "en": "Used in \"not for that reason\": He is rich, but not happy because of that.",
      "n": ""
     }
    ]
@@ -2587,7 +2595,14 @@
    "ex_en": "Antisemitism is hatred of Jews, and it is still a problem in several European countries."
   },
   "r:en_baggrund_for": {
-   "ex_en": "The background to the decision is the high prices."
+   "ex_en": "The background to the decision is the high prices.",
+   "senses": [
+    {
+     "da": "De forhold eller begivenheder, som forklarer noget: Krigen er baggrunden for hans flugt.",
+     "en": "The circumstances or events that explain something: The war is the background to his flight.",
+     "n": ""
+    }
+   ]
   },
   "r:en_befolkning": {
    "ex_en": "Denmark's population is about six million people."
@@ -2725,7 +2740,14 @@
    ]
   },
   "r:en_følge_af": {
-   "ex_en": "One consequence of the crisis is that many people lose their jobs."
+   "ex_en": "One consequence of the crisis is that many people lose their jobs.",
+   "senses": [
+    {
+     "da": "Noget, der kommer, fordi noget andet er sket før: Træthed er en følge af for lidt søvn.",
+     "en": "Something that comes because something else happened before: Tiredness is a result of too little sleep.",
+     "n": ""
+    }
+   ]
   },
   "r:en_geografi": {
    "ex_en": "Denmark consists of Jutland and several hundred islands, for example Funen and Zealand."
@@ -2734,7 +2756,14 @@
    "ex_en": "The biggest gain from moving is more time."
   },
   "r:en_grund_til": {
-   "ex_en": "The reason I am moving is my new job."
+   "ex_en": "The reason I am moving is my new job.",
+   "senses": [
+    {
+     "da": "Det, der får noget til at ske; forklaringen på noget: Der er mange grunde til at læse dansk.",
+     "en": "What makes something happen; the explanation for something: There are many reasons to learn Danish.",
+     "n": ""
+    }
+   ]
   },
   "r:en_grundlov": {
    "ex_en": "The Constitution was signed on 5 June 1849, and that is why we celebrate Constitution Day."
@@ -3522,7 +3551,14 @@
    ]
   },
   "r:et_udvalg_af": {
-   "ex_en": "The supermarket has a large selection of organic goods."
+   "ex_en": "The supermarket has a large selection of organic goods.",
+   "senses": [
+    {
+     "da": "De varer, kurser eller muligheder, man kan vælge imellem: Butikken har et stort udvalg af sko.",
+     "en": "The goods, courses or options you can choose between: The shop has a large selection of shoes.",
+     "n": ""
+    }
+   ]
   },
   "r:et_valg": {
    "ex_en": "In Denmark there is an election to the Folketing at least every four years."
@@ -3775,6 +3811,11 @@
    "ex_en": "Life in the countryside is very different from life in the city.",
    "senses": [
     {
+     "da": "Ikke ens: Min mening er forskellig fra din.",
+     "en": "Not the same: My opinion is different from yours.",
+     "n": ""
+    },
+    {
      "da": "(i flertal) Mange slags ting: Vi har forskellige ønsker.",
      "en": "(plural) Many kinds of things: We have different wishes.",
      "n": ""
@@ -3855,7 +3896,19 @@
    ]
   },
   "r:frivillig": {
-   "ex_en": "She does voluntary work at the weekend."
+   "ex_en": "She does voluntary work at the weekend.",
+   "senses": [
+    {
+     "da": "Som man gør, fordi man selv vil, ofte uden løn: Det er frivilligt at deltage.",
+     "en": "Done because you want to, often without pay: Taking part is voluntary.",
+     "n": ""
+    },
+    {
+     "da": "(en frivillig) En person, der arbejder uden løn, fordi hun eller han gerne vil: Klubben har brug for flere frivillige.",
+     "en": "(a volunteer) A person who works without pay because they want to: The club needs more volunteers.",
+     "n": ""
+    }
+   ]
   },
   "r:fysisk_set": {
    "ex_en": "Physically, the work is very hard.",
