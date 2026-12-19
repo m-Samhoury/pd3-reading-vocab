@@ -1,10 +1,12 @@
 """Checks of build_ord.py (PD3-14, PD3-15): the Unit 1 Byg sætningen table, trap_why, senses, the rule classifier and the v 4 sources.
 Plain asserts:  PD3_EXAMS=<PD3 project> python3 src/scripts/test_build_ord.py   (reads phrases from PD3_EXAMS like the build)."""
-import copy, glob, hashlib, json, os, sys, tempfile
+import copy, glob, hashlib, json, os, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_ord as B  # noqa: E402
+import build_tts as T  # noqa: E402
+import forklar as F  # noqa: E402
 from paths import REPO, EXAMS  # noqa: E402
 
 PHRASES = os.path.join(EXAMS, "pd3-data", "phrases.json")
@@ -200,7 +202,7 @@ eq(sorted(x["id"][2:] for x in rd if not (x["forms"] or x["chunk"])), sorted(NOF
 eq(sum(1 for x in rd if x["forms"] or x["chunk"]), 380, "P-3: 380 of 408 reading words have a form or Brug line")
 eq(all(B.norm(x["forms"]) not in (B.norm(x["da"]), B.norm(x["bare"])) for x in rd if x["forms"]), True, "no form line only repeats the word")
 eq(all(x["forms"] or x["chunk"] for x in rd if x["pri"] == 1 and x["id"] not in ()), True, "all 89 connectors have a form or Brug line")
-eq(sum(1 for x in rd if x["senses"]), 82, "reading items with senses")
+eq(sum(1 for x in rd if x["senses"]), 80, "reading items with senses (82 before round 4: en_følge_af and at_styrke took the senses of another word class and lost them)")
 eq(sum(1 for x in rd if isinstance(x["ex"]["hl"], list)), 318, "reading items with a highlight (fill)")
 eq(all(x["build"] == [] or [b["da"] for b in x["build"]] == [x["ex"]["da"]] for x in rd), True, "reading build is the example sentence or nothing")
 
@@ -347,4 +349,338 @@ eq(rm["r:afhængig_af"]["chunk"], "afhængig + af", "a preposition in the card's
 eq(rm["r:at_ansøge_om"]["forms"] != "", True, "r:at_ansøge_om has a form line")
 rd_en = [x for x in rd if x["ex"]["en"]]
 eq(rd_en, [], "reading sentences have no English (vocab.json has none; PD3-18)")
+
+# ── PD3-18: Forklar mere (AC-10 to AC-15) ────────────────────────────────────────────────
+FORKLAR = os.environ.get("FORKLAR_DIR") or F.FORKLAR_DIR
+EXAM_JSON = os.path.join(EXAMS, "pd3-data", "exam-sentences.json")
+WORDINFO = os.path.join(EXAMS, "pd3-data", "wordinfo.json")
+words_json = json.load(open(WORDS, encoding="utf-8"))
+phrases_json = json.load(open(PHRASES, encoding="utf-8"))
+wordinfo = json.load(open(WORDINFO, encoding="utf-8"))
+sources = F.load_sources()
+corpus = sources["corpus"]
+content = F.load_content(FORKLAR)
+
+
+def assemble():
+    """What build_ord.main builds, in memory: (ORD, ORD_MORE, xm ids, notes)."""
+    dd, nn = B.build(PHRASES, WORDS, forklar_dir=FORKLAR)
+    its = F.items_by_id(dd)
+    p1 = F.phase1_ids(dd)
+    nn += F.validate(its, content, sources, words_json, phrases_json, set(p1), wordinfo)
+    more, xm = F.more_data(dd, content, words_json, wordinfo, phrases_json, corpus, sources)
+    for iid in xm:
+        its[iid]["xm"] = 1
+    return dd, more, xm, nn, p1, its
+
+
+ord1, more1, xm1, notes1, P1, ITEMS = assemble()
+
+# AC-11 scope: 17 f + 27 p + 227 oral of the first 13 topics + 167 reading with pri 1-2
+eq((sum(i.startswith("o:") for i in P1), sum(i.startswith("r:") for i in P1), len(P1)), (227, 167, 438), "phase-1 scope counts")
+eq(len([t for t in ord1["topics"][:F.TOPICS_NOW]]), 13, "13 topics in scope")
+eq(F.coverage(ord1, more1, P1), [], "every phase-1 item has a sense and 2-3 examples")
+for iid in P1:
+    m = more1[iid]
+    eq(1 <= len(m["senses"]) and F.MIN_EX <= len(m["ex"]) <= F.MAX_EX, True, f"{iid} coverage")
+
+# AC-12 examples are distinct and their sources verified (checked again here, apart from the build's own check)
+pool = F.exam_pool(words_json, sources)
+for iid, e in more1.items():
+    it = ITEMS[iid]
+    seen = {F.norm(it["ex"]["da"]), F.norm(it["da"])}
+    for x in e["ex"]:
+        eq(F.norm(x["da"]) in seen, False, f"{iid}: example differs from the card and the other examples")
+        seen.add(F.norm(x["da"]))
+        eq(bool(x["en"].strip()), True, f"{iid}: example has English")
+        if x["src"] == "exam":
+            eq(F.collapse(x["da"]) in pool, True, f"{iid}: exam sentence is found word for word")
+        elif x["src"] == "answer":
+            eq(any(a.get("text") == x["da"] for a in sources["answers"][x["ref"]]["answer"]), True, f"{iid}: model answer sentence")
+        else:
+            eq(F.AI_MIN <= len(F.toks(x["da"])) <= F.AI_MAX, True, f"{iid}: ai example 3-14 tokens")
+
+# AC-13 the no-DDO-wording guard, with planted copies
+d_fordi = [x for x in corpus.da_texts if len(F.toks(x)) >= 5][:1]
+dd5 = next(v for k, v in corpus.da.defs.items() if 5 <= len(k.split()) <= 6)          # a whole definition of 5-6 tokens
+run7 = next(x for x in corpus.da_texts[len(corpus.da_texts) // 2:] if len(F.toks(x)) >= 9)   # a DDO example or citation of 9+ tokens
+base = {"examples": []}
+def planted(entry, iid="r:ellers", flagged_ok=True):
+    def go():
+        F.validate({iid: ITEMS[iid]}, {iid: entry}, sources, words_json, phrases_json, set())
+    return go
+SENSE = lambda da, en="a short sense": {"senses": [{"da": da, "en": en, "n": ""}]}
+stops(planted(SENSE(d_fordi[0])), "a sense that copies a DDO definition", "copies DDO")
+stops(planted(SENSE("Jeg tænker, at " + " ".join(run7.split()[0:8]) + " og så videre")), "a sense that shares a 7-token run", "copies DDO")
+eq(F.RUN, 6, "fix round 3: a shared run of 6 tokens stops the build")
+stops(planted(SENSE("Jeg tænker, at " + " ".join(run7.split()[0:6]) + " og så videre")), "a sense that shares a 6-token run", "copies DDO")
+five = F.validate({"r:ellers": ITEMS["r:ellers"]}, {"r:ellers": SENSE("Jeg tænker, at " + " ".join(run7.split()[0:5]) + " og så videre")}, sources, words_json, phrases_json, set())
+eq(isinstance(five, list), True, "a shared run of 5 tokens only passes (it is listed in fixes-3.md, not stopped)")
+stops(planted(SENSE("Jeg synes, at " + dd5 + ", når man tænker over det i dag")), "a sense that contains a whole 5-token DDO definition", "copies DDO")
+stops(planted({"ddo": "xxqzzy"}), "a ddo query with no cached page", "no cached DDO page for r:ellers")
+en_copy = next(v for v in corpus.en_texts if len(F.toks(v)) >= 6)
+stops(planted(SENSE("Noget helt andet i vores egne ord her", en_copy)), "an English line equal to a translations.json value", "copies DDO (en)")
+stops(planted({"examples": [{"da": run7, "en": "x", "src": "ai", "ref": ""}, {"da": "Det er en test af os selv i dag", "en": "x", "src": "ai", "ref": ""}]}),
+      "an ai example that copies a DDO example", "copies DDO")
+# a words.json sense that matches DDO: exit 1 without own senses, a note only with them
+FL = "r:dermed"
+stops(lambda: F.validate({FL: ITEMS[FL]}, {FL: {"ddo": "dermed"}}, sources, words_json, phrases_json, {FL}), "flagged source sense, no own senses",
+      "DDO-matching source sense")
+okn = F.validate({FL: ITEMS[FL]}, {FL: {"ddo": "dermed", "senses": [{"da": "På den måde: Han flyttede, og dermed mistede han sit job.", "en": "In that way: he moved, and so he lost his job.", "n": ""}]}},
+                 sources, words_json, phrases_json, {FL})
+eq(any(x.startswith("DDO match (words.json): r:dermed") for x in okn), True, "the same sense with own senses gives only a note")
+# real data: the real content passes (assemble ran validate), and every real source match is a note
+flag_notes = [x for x in notes1 if x.startswith("DDO match (words.json)") or x.startswith("DDO match (phrases.json)")]
+eq(len(flag_notes) >= 20, True, f"the real words.json/phrases.json matches are notes ({len(flag_notes)})")
+for x in flag_notes:
+    iid = x.split("): ", 1)[1].split(" ", 1)[0]
+    flagged_text = x.split("): ", 1)[1].split(" ", 1)[1]
+    if iid in P1:
+        eq(bool(content.get(iid, {}).get("senses")), True, f"{iid} has own senses in the content file")
+        eq([s["da"] for s in more1[iid]["senses"]], [s["da"] for s in content[iid]["senses"]], f"{iid} senses come from the content file")
+        eq(any(flagged_text in (s["da"], s["en"]) for s in more1[iid]["senses"]) or any(flagged_text == t["da"] or flagged_text == t["en"] for t in more1[iid]["tips"]), False,
+           f"{iid} shows no flagged source text")
+
+# AC-14 P-4 and P-9
+eq(sum(1 for it in ord1["reading"] if it["ex"]["en"].strip()), 408, "P-4: 408 of 408 reading sentences have English")
+eq(sum(1 for it in ord1["oral"] if it["ex"]["en"].strip()), 589, "P-4: 589 of 589 oral sentences have English")
+eq(sum(1 for it in ord1["reading"] if not it["forms"] and not it["chunk"]), 0, "P-9: no reading word without a form or Brug line")
+
+# AC-10 xm <-> more file, determinism, sizes, audio keys
+eq(sorted(more1), sorted(xm1), "xm items are exactly the keys of the more file")
+eq(sorted(i["id"] for i in B.all_items(ord1) if i.get("xm")), sorted(more1), "ORD items with xm are the keys of ORD_MORE")
+eq(list(more1), [i["id"] for i in B.all_items(ord1) if i["id"] in more1], "ORD_MORE keys follow ORD item order")
+ord2, more2, *_ = assemble()
+j = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+eq(j(more2), j(more1), "two builds give an equal more file")
+eq(j(ord2), j(ord1), "two builds give an equal data object (with the content)")
+m_audio, m_slow, m_total = B.more_audio(os.path.join(REPO, "audio", "ord", "manifest.json"), more1)
+ex_texts = {x["da"] for e in more1.values() for x in e["ex"]}
+eq(set(m_audio) <= ex_texts and set(m_slow) <= set(m_audio), True, "ORD_MORE.audio keys are example texts")
+eq(m_total, len(ex_texts), "more audio total is the number of example texts")
+more_js = "window.ORD_MORE = " + j({"v": 1, "items": more1, "audio": m_audio, "slow": m_slow}) + ";\n"
+ord_full = dict(ord1)
+ord_full["more"] = "ord/more.xxxxxxxxxx.js"
+ord_full["audio"], _m, _t = B.load_audio(os.path.join(REPO, "audio", "ord", "manifest.json"), B.all_items(ord1))
+ord_full["slow"] = B.load_slow(os.path.join(REPO, "audio", "ord", "manifest.json"), ord_full["audio"])
+eq(len(("window.ORD = " + j(ord_full) + ";\n").encode("utf-8")) < B.MAIN_MAX, True, "main data file under 900 KB")
+eq(len(more_js.encode("utf-8")) < B.MORE_MAX, True, "more file under 1.5 MB")
+committed_more = glob.glob(os.path.join(REPO, "ord", "more.*.js"))
+eq(len(committed_more) <= 1, True, "at most one committed more file")
+if committed_more:
+    eq(os.path.basename(committed_more[0]), "more." + hashlib.sha1(open(committed_more[0], "rb").read()).hexdigest()[:10] + ".js", "committed more file name is its sha1")
+    eq(CUR.get("more"), "ord/" + os.path.basename(committed_more[0]), "the committed data file names the committed more file")
+    cm = open(committed_more[0], encoding="utf-8").read()
+    eq(cm.startswith("window.ORD_MORE = "), True, "the more file is window.ORD_MORE")
+    eq(set(json.loads(cm[cm.index("{"):cm.rindex("}") + 1])["items"]), set(more1), "the committed more file has the entries of this build")
+
+# AC-15 build_tts.texts(): the more texts come last, in ORD order; a missing more file stops
+tmp2 = tempfile.mkdtemp()
+os.makedirs(os.path.join(tmp2, "ord")); os.makedirs(os.path.join(tmp2, "data"))
+open(os.path.join(tmp2, "data", "words.json"), "w", encoding="utf-8").write(open(WORDS, encoding="utf-8").read())
+ordw = dict(ord1)
+ordw["more"] = "ord/more.test000000.js"
+open(os.path.join(tmp2, "ord", "data.test000000.js"), "w", encoding="utf-8").write("window.ORD = " + j(ordw) + ";\n")
+T_REPO = T.REPO
+T.REPO = tmp2
+try:
+    stops(lambda: T.texts(PHRASES, ORAL, True), "ORD.more names a missing file", "does not exist")
+    open(os.path.join(tmp2, "ord", "more.test000000.js"), "w", encoding="utf-8").write(more_js)
+    # a newer, wrong more file must never be picked
+    open(os.path.join(tmp2, "ord", "more.zzzzzzzzzz.js"), "w", encoding="utf-8").write("window.ORD_MORE = " + j({"v": 1, "items": {}}) + ";\n")
+    with_more = T.texts(PHRASES, ORAL, True)
+    ordn = dict(ord1)
+    open(os.path.join(tmp2, "ord", "data.test000000.js"), "w", encoding="utf-8").write("window.ORD = " + j(ordn) + ";\n")
+    without = T.texts(PHRASES, ORAL, True)
+finally:
+    T.REPO = T_REPO
+eq(with_more[:len(without)], without, "every existing text is still there, in the same order, before the more texts")
+tail = with_more[len(without):]
+eq(all(i.startswith("x-") and k == "sentence" for i, k, _t in tail), True, "the more texts are sentences with x- ids")
+want_tail = []
+have = {t for _i, _k, t in without}
+for iid, e in more1.items():
+    for x in e["ex"]:
+        if x["da"] not in have and x["da"] not in {t for _i, _k, t in want_tail}:
+            want_tail.append((None, None, x["da"]))
+eq([t for _i, _k, t in tail], [t for _i, _k, t in want_tail], "the more texts follow ORD order, each text once")
+eq(len(tail) > 100, True, f"there are example texts to voice ({len(tail)} new)")
+
+# AC-15 the budget lock: a stub provider, a budget for 3 requests, 5 queued texts with retakes
+class Stub:
+    def __init__(self, fail_at=None):
+        self.tts, self.asr, self.lock, self.fail_at = [], [], threading.Lock(), fail_at
+
+    def make(self, p, text, voice):
+        with self.lock:
+            self.tts.append(text)
+            k = len(self.tts) + len(self.asr)
+        if self.fail_at and k >= self.fail_at:
+            raise SystemExit("stopped: stub credit error")
+        return b"x" * 2000
+
+    def listen(self, p, data):
+        with self.lock:
+            self.asr.append(1)
+        return ""                                   # nothing is heard: every take is retaken
+
+
+def stub_run(budget_requests, fail_at=None, workers=1):
+    tdir = tempfile.mkdtemp()
+    upath = os.path.join(tdir, "usage.json")
+    prov = {"unit": "bytes", "budget": 10 * budget_requests, "model": "s2.1-pro-free", "voice": "v"}
+    cfg = {"providers": {"stub": prov}}
+    led = T.Ledger(cfg, upath, "2099-01")
+    stub = Stub(fail_at)
+    plan = [(f"x{i}", "sentence", "0123456789", "", None, "stub") for i in range(5)]
+    got, err = [], None
+    try:
+        res = T.generate(plan, lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, on_result=got.append, workers=workers)
+    except SystemExit as e:
+        res, err = None, e
+    used = json.load(open(upath, encoding="utf-8")).get("stub", {}).get("2099-01", 0) if os.path.exists(upath) else 0
+    return stub, led, res, err, used, got
+
+stub, led, res, err, used, got = stub_run(3)
+eq((len(stub.tts) + len(stub.asr), used <= 30, res[1] is not None), (3, True, True), "a budget for 3 requests sends 3 requests, then stops")
+eq(len(stub.tts) <= 2, True, "at most 2 takes fit when each take is checked by speech-to-text")
+stub, led, res, err, used, got = stub_run(3, workers=2)
+eq((len(stub.tts) + len(stub.asr) <= 3, used <= 30), (True, True), "two workers never overdraw the budget")
+stub, led, res, err, used, got = stub_run(100, fail_at=2)
+eq(isinstance(err, SystemExit), True, "an error in a worker ends the run")
+eq((len(stub.tts), len(stub.asr)), (2, 1), "after the failing request nothing more is sent (queued texts are cancelled)")
+stub, led, res, err, used, got = stub_run(100, workers=2)
+eq((err, len(got), len(stub.tts)), (None, 5, 15), "without a limit every text is retaken up to 3 times")
+eq(used, 5 * 3 * 2 * 10, "every take and every speech-to-text call is charged")
+
+
+# fix round 1: similarity to a DDO definition of the same word (P-1, P-2)
+eq(round(F.sim("Som noget yderligere ud over det nævnte.", "som noget yderligere ud over det netop nævnte"), 2), 0.93, "sim: the ydermere case")
+eq(F.SIM_FAIL, 0.70, "similarity fails from 0.70")
+FD = "r:ydermere"
+near = "Som noget yderligere ud over det nævnte."
+stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": near, "en": "Something more besides what was said.", "n": ""}]}}, sources, words_json, phrases_json, set()),
+      "a sense 0.93 similar to a DDO definition", "similar to a DDO definition")
+mid = F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": "Noget ekstra, der kommer oven i det nævnte.", "en": "Something extra on top of what was said.", "n": ""}]}}, sources, words_json, phrases_json, set())
+eq(isinstance(mid, list), True, "a sense below 0.70 passes (a report at 0.60 or more)")
+# T-9: "definition: example" is compared on the definition part; 0.70 fails
+stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": near[:-1] + ": Hun tog noget yderligere med sig hjem fra byen.", "en": "Something more besides what was said: She brought something more home.", "n": ""}]}}, sources, words_json, phrases_json, set()),
+      "a near-copy followed by an example", "similar to a DDO definition")
+eq(F.sim("Kun lige akkurat: Næppe var jeg kommet hjem, før det regnede.", "kun lige akkurat; med kniberi") >= 0.99, True, "sim: the part before the colon is compared")
+eq(0.70 <= round(F.sim("Gøre en tekst eller en ting kortere.", "gøre en tekst kortere"), 2) < 0.75, True, "sim: a 0.73 near copy now counts")
+planted = "Noget yderligere ud over det nævnte og noget mere."
+eq(0.70 <= F.sim(planted, "som noget yderligere ud over det netop nævnte") < 0.75, True, "the planted 0.70+ sense is in the band (it passed the old 0.75 line)")
+stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": planted, "en": "Something more besides what was said, and more.", "n": ""}]}}, sources, words_json, phrases_json, set()),
+      "a planted sense at 0.70 or more", "similar to a DDO definition")
+for iid, e in more1.items():
+    for sn in e["senses"]:
+        v, d = F.nearest_def(sn["da"], ITEMS[iid], words_json, sources.get("cache"), (content.get(iid) or {}).get("ddo"))
+        eq(v < F.SIM_FAIL, True, f"{iid}: shown sense is {v:.2f} similar to a DDO definition ({sn['da']!r})")
+eq(bool(content["r:ydermere"].get("senses")), True, "r:ydermere has its own senses")
+eq([x for x in F.flagged_sources(ITEMS["r:ydermere"], words_json, phrases_json, corpus, "ydermere")] != [], True, "a near copy in words.json counts as a flagged source")
+
+# A-12: a word class alone gives no Forklar mere
+only_pos = {"r:vanskelig": {"pos": "adjektiv", "forms": ["vanskelig", "vanskeligt", "vanskelige"]}}
+m_pos, xm_pos = F.more_data(ord1, only_pos, [], {}, {}, None, sources)
+eq("r:vanskelig" in m_pos or "r:vanskelig" in xm_pos, False, "A-12: pos and forms alone create no entry")
+p9 = [it["id"] for it in ord1["reading"] if content.get(it["id"], {}).get("pos") and it["forms"] == content[it["id"]]["pos"]]
+eq(len(p9), 28, "the 28 P-9 items show their word class")
+eq([i for i in p9 if i in xm1], [], "A-12: the 28 P-9 items have no xm")
+
+# Forbindelse in our notation
+eq(F.lower_cons("NOGEN foreslår (NOGEN) NOGET/at../REPLIK"), "nogen foreslår (nogen) noget / at-sætning / replik", "constructions in lower case, plain words (P-4)")
+eq(F.lower_cons("for+HOVEDSÆTN"), "for + hovedsætning", "HOVEDSÆTN is spelled out")
+eq(F.lower_cons("NOGEN afgør NOGET/at+SÆTN/om+SÆTN/hv+SÆTN"), "nogen afgør noget / at-sætning / om-sætning / hv-sætning", "P-4: hv-sætning, om-sætning, at-sætning")
+eq(F.lower_cons("(ud_fra/efter NOGEN)"), "(ud fra / efter nogen)", "P-4: underscores are spaces")
+eq(F.lower_cons("have/købe/sikre_sig/.."), "have / købe / sikre sig osv.", "P-4: a trailing .. is osv.")
+eq(F.lower_cons("efter NOGEN s mening"), "efter nogens mening", "NOGEN s becomes nogens")
+eq(F.lower_cons("skrive NOGET på sit CV"), "skrive noget på sit CV", "T-10: an acronym (CV) is kept")
+eq([i for i, e in more1.items() if "CV" in " ".join(e.get("gram", {}).get("cons") or [])] != [], True, "T-10: CV is still upper case in the built data")
+import re as _re
+eq([(i, c) for i, e in more1.items() for c in e["gram"]["cons"] if any(w not in {"CV"} for w in _re.findall(r"\b[A-ZÆØÅ]{2,}s?\b", c))], [], "no capital-letter notation in Forbindelse (the acronym CV is the only capital word left)")
+
+# T-4: wordinfo brug equal to DDO phrases is reported
+eq(any(x.startswith("DDO match (wordinfo brug)") for x in notes1), True, "wordinfo brug equal to DDO text is reported")
+
+# T-2: a non-free model raises before any charge or request; T-1: a paid take is kept
+import urllib.request as _ur
+_orig_open = _ur.urlopen
+def _no_net(*a, **k):
+    raise AssertionError("network call")
+_ur.urlopen = _no_net
+try:
+    stops(lambda: T.fish_tts({"model": "s2.1-pro", "voice": "v"}, "x", "v"), "a paid fish model, no network call", "refusing paid fish.audio model")
+    stops(lambda: T.fish_asr({"model": "s2.1-pro", "voice": "v"}, b"x"), "a paid fish model for speech-to-text", "refusing paid fish.audio model")
+finally:
+    _ur.urlopen = _orig_open
+tdir = tempfile.mkdtemp()
+upath = os.path.join(tdir, "usage.json")
+paid = {"unit": "bytes", "budget": 1000, "model": "s2.1-pro", "voice": "v"}
+stub = Stub()
+stops(lambda: T.generate([("x1", "sentence", "0123456789", "", None, "fish")], lambda nm, sp: paid, 1, T.Ledger({"providers": {"fish": paid}}, upath, "2099-01"),
+                         tts={"fish": stub.make}, asr={}), "generate with a paid model", "refusing paid fish.audio model")
+eq((len(stub.tts), os.path.exists(upath)), (0, False), "nothing is charged or sent for a paid model")
+prov = {"unit": "bytes", "budget": 25, "model": "s2.1-pro-free", "voice": "v"}      # a take (10) and its check (10) fit, the retake does not
+stub = Stub()
+led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u2.json"), "2099-01")
+res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
+eq((len(res), len(stub.tts), stopped), (1, 1, None), "a take that was paid for is kept when its retake is refused")
+
+# N-1: a refused speech-to-text call of a retake keeps the checked take, not the unchecked one
+prov = {"unit": "bytes", "budget": 35, "model": "s2.1-pro-free", "voice": "v"}      # take, check, retake fit; the retake's check does not
+stub = Stub()
+led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u3.json"), "2099-01")
+res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
+eq((len(res), len(stub.tts), len(stub.asr)), (1, 2, 1), "N-1: take, check and retake were made; the retake's check was refused")
+eq("(not checked: budget)" in str(res), False, "N-1: the unchecked retake is not returned, the checked take is")
+
+# fix round 4: P-16 forms, Forbindelse and Brug text, T-13 word class
+eq(F.fix_form("eksemplet(elleruofficielform:eksempelet)"), "eksemplet (uofficielt: eksempelet)", "P-16: unofficial form gets its spaces")
+eq(F.fix_form("bidrogellerbidragede"), "bidrog / bidragede", "P-16: eller run together is split")
+eq(F.fix_form("almindeligtelleralmindelig"), "almindeligt / almindelig", "P-16: almindeligt eller almindelig")
+eq(F.fix_form("gjaldtellergældt"), "gjaldt / gældt", "P-16: gjaldt eller gældt")
+eq(F.fix_form("abcellerxyz"), "abcellerxyz", "P-16: halves with another first letter stay (no guess)")
+eq(F.fix_form("teller"), "teller", "P-16: a word that only contains eller stays")
+eq(F.fix_forms(["kunne", "kan", "kunne", "kunnet"]), ["kunne", "kan", "kunnet"], "duplicate forms go")
+eq(F.fix_forms(["foretrukket", "foretrukken / foretrukket"]), ["foretrukket", "foretrukken"], "a half of an a / b form that exists on its own goes")
+eq(F.clean_cons("i stedet for noget / at-sætning fk.-formen steden er bevaret fra ældre dansk; formen er"), "i stedet for noget / at-sætning", "P-16: a cut-off dictionary note is removed")
+eq(F.clean_cons("uden pluralis (betydning 2)"), None, "P-16: a line that is only a note goes")
+eq(F.clean_cons("interesse for noget / nogen uden pluralis"), "interesse for noget / nogen", "P-16: a trailing note goes")
+eq(F.clean_brug("for at konkludere:"), "for at konkludere", "Brug: no trailing colon")
+eq(F.clean_brug("fx"), None, "Brug: a bare abbreviation goes")
+eq(F.clean_brug("spar mig for.."), "spar mig for …", "Brug: .. is …")
+eq(F.lower_cons("for at+ledsætn"), "for at + ledsætning", "N-9: for at + ledsætning")
+bad = {"x": {"gram": {"forms": ["eksemplet(elleruofficielform:eksempelet)", "a", "a"], "cons": ["i stedet for noget fk.-formen er"], "brug": ["spar mig for.."]}}}
+eq(len(F.gram_problems(bad)) >= 4, True, "gram_problems finds run-together text, duplicates, shorthand")
+eq(F.gram_problems(more1), [], "P-16: no run-together, duplicate or shorthand line in the built Grammatik")
+eq(F.class_ok("at styrke", {"word_class": "substantiv"}), False, "T-13: the noun styrke is not the verb at styrke")
+eq(F.class_ok("en følge af", {"word_class": "verbum"}), False, "T-13: the verb følge is not the noun en følge af")
+eq(F.class_ok("at følge", {"word_class": "verbum"}) and F.class_ok("en weekend", {"word_class": "substantiv"}) and F.class_ok("længe", {"word_class": "adverbium"}), True, "T-13: matching classes pass")
+for it in ITEMS.values():
+    raw = next((e for e in words_json if str(e.get("lemma", "")).lower() == F.collapse(_re.sub(r"\([^)]*\)", " ", F.strip_article(it["da"]))).lower()), None) if it["src"] == "r" else None
+    eq(F.class_ok(it["da"], raw) or F.words_entry(it, words_json) is None, True, f"{it['id']}: a words.json entry of another word class is not used")
+eq([i for i, it in ITEMS.items() if _re.search(r"\(eller|[a-zæøå]{3}eller[a-zæøå]{3}|uofficielform", it["forms"])], [], "P-16: no run-together form on any card")
+eq("r:en_følge_af" in more1 and not any("Holde øje" in s["da"] for s in more1["r:en_følge_af"]["senses"]), True, "T-13: en følge af shows no sense of the verb")
+
+# fix round 5: one English line per Danish sentence (P-17), written-out forms (P-19), own Forbindelse (P-18)
+eq(len(F.en_mismatches([("a", "Hun har en bil.", "She has a car."), ("b", "Hun har en bil.", "She owns a bike.")])), 1, "one sentence, two English lines")
+eq(len(F.en_mismatches([("a", "Hun har en bil.", "She has a car."), ("b", "Han har en cykel.", "She has a car.")])), 1, "one English line, two sentences (P-17)")
+eq(F.en_mismatches([("a", "Hun har en bil.", "She has a car."), ("b", "Hun har en bil.", "She has a car.")]), [], "the same pair twice is fine")
+stops(lambda: F.validate({"r:ellers": ITEMS["r:ellers"]}, {"r:ellers": {"examples": [{"da": "Det er en test af os selv i dag", "en": "It is a test today", "src": "ai", "ref": ""}, {"da": "Det er en anden test af os selv", "en": "It is a test today", "src": "ai", "ref": ""}]}}, sources, words_json, phrases_json, set()), "one English line under two sentences", "also used for another Danish sentence")
+all_pairs = [(i, x["da"], x.get("en", "")) for i, e in more1.items() for x in e.get("ex") or []]
+all_pairs += [(i, it["ex"]["da"], it["ex"].get("en", "")) for i, it in ITEMS.items()]
+eq(F.en_mismatches(all_pairs), [], "P-17: card sentences and examples agree on their English")
+eq(F.fix_forms(["muliggøre", "muliggør", "..gjorde", "..gjort"]), ["muliggøre", "muliggør", "muliggjorde", "muliggjort"], "P-19: ..gjorde is written out")
+eq([i for i, it in ITEMS.items() if ".." in it["forms"] or it["forms"].rstrip().endswith("(")], [], "P-19: no shorthand or cut-off bracket on a card form line")
+eq(more1["o:ramme"]["gram"]["cons"], ["noget rammer nogen (hårdt)"], "P-18: the verb ramme has its own Forbindelse")
+eq("sidde i et udvalg" in more1["r:et_udvalg_af"]["gram"]["cons"], False, "P-18: no committee line under the selection")
+
+# fix round 3, class check: no two senses of an item share an example, no sense example repeats the examples list or the main sentence
+eq(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}, {"da": "d e f: Hun har en bil her."}], [], "x y z w"), ["sense 2 example 'Hun har en bil her.' is also the example of sense 1"], "two senses with one example")
+eq(len(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}], ["Hun har en bil her."], "x y z w")), 1, "a sense example repeated in the examples list")
+eq(len(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}], [], "Hun har en bil her.")), 1, "a sense example equal to the main sentence")
+for iid, e in more1.items():
+    exs = [x["da"] for x in e.get("ex") or []]
+    eq(F.repeated_sense_examples(e["senses"], exs, ITEMS[iid]["ex"]["da"]), [], f"{iid}: no repeated sense example in the built data")
+
 print(f"test_build_ord: {n} checks ok")

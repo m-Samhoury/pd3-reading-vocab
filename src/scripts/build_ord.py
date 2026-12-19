@@ -32,6 +32,7 @@ import argparse, glob, hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from paths import REPO as ROOT, EXAMS  # noqa: E402
+import forklar  # noqa: E402
 
 N_WORDS = 5          # a unit needs at least this many words
 PREFIXES = ("at ", "en ", "et ", "har ", "er ")
@@ -482,11 +483,18 @@ def reading_items(vocab_path, words_json, info_path=None):
         bare, accept = reading_answers(c["word"])
         lemma = collapse(re.sub(r"\([^)]*\)", " ", strip_prefix(c["word"])))
         entry = next((e for e in words_json if str(e.get("lemma", "")).lower() == lemma.lower()), None)
-        forms = " · ".join(entry["forms"]) if entry and isinstance(entry.get("forms"), list) and entry["forms"] else ""
+        swapped = not forklar.class_ok(c["word"], entry)
+        if swapped:
+            entry = None                    # the noun "styrke" is not the verb "at styrke": no forms, construction or senses from it
+        forms = " · ".join(forklar.fix_forms(entry["forms"])) if entry and isinstance(entry.get("forms"), list) and entry["forms"] else ""
         constr = entry.get("construction") if entry else None
         chunk = constr[0] if isinstance(constr, list) and constr and isinstance(constr[0], str) else ""
         info = infos.get(k) or {}
-        label = class_label(c, info)
+        if swapped and not forms:           # the item's own forms from wordinfo.json instead (en følge af: følgen, følger, ...)
+            wf = info.get("forms")
+            if wf and isinstance(wf[0], list):
+                forms = " · ".join(forklar.fix_forms([x for x in wf[0] if isinstance(x, str)]))
+        label = class_label(c, info).rstrip(" (")       # "substantiv, fælleskøn (" in the source (P-19)
         shown = forms
         if shown and norm(shown) in (norm(c["word"]), norm(bare), norm(strip_prefix(c["word"]))):
             shown = ""                      # a form line that only repeats the word says nothing
@@ -540,7 +548,7 @@ def check_ids(items):
         seen[it["id"]] = it["src"]
 
 
-def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None):
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, forklar_dir=None):
     words_path = words_path or os.path.join(ROOT, "data", "words.json")
     oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
     answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
@@ -607,13 +615,48 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
     reading, rnotes = reading_items(vocab_path, words_json, info_path)
     notes += rnotes
     check_ids(out + ph + oral + reading)
-    return ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
+    data = ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
              "units": [{"n": u["n"], "title": u["title"], "title_en": u["title_en"]} for u in units],
-             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool}, notes)
+             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool})
+    if forklar_dir:                               # PD3-18: the English of the main sentences and the word class of 28 reading words
+        n_r, n_o, n_p = forklar.apply_main(data, forklar.load_content(forklar_dir))
+        notes.append(f"forklar: main sentence English from the content files: reading {n_r}, oral {n_o}; word class on the card: {n_p}")
+    return data, notes
 
 
 def all_items(data):
     return data["words"] + data["phrases"] + data["oral"] + data["reading"]
+
+
+MAIN_MAX, MORE_MAX = 900 * 1024, 1536 * 1024
+
+
+def more_audio(manifest_path, more):
+    """({text: file}, {text: file}, n texts) for the Danish text of every more-file example, from the manifest (items and slow)."""
+    items, slow_m = {}, {}
+    try:
+        m = json.load(open(manifest_path, encoding="utf-8"))
+        items = m.get("items") if isinstance(m.get("items"), dict) else {}
+        slow_m = m.get("slow") if isinstance(m.get("slow"), dict) else {}
+    except (OSError, ValueError, AttributeError):
+        pass
+    def file_of(d, t):
+        e = d.get(t)
+        f = e.get("file") if isinstance(e, dict) else None
+        return f if isinstance(f, str) and f else None
+    audio, slow, texts = {}, {}, []
+    for e in more.values():
+        for x in e["ex"]:
+            if x["da"] not in texts:
+                texts.append(x["da"])
+    for t in texts:
+        f = file_of(items, t)
+        if f:
+            audio[t] = f
+            g = file_of(slow_m, t)
+            if g:
+                slow[t] = g
+    return audio, slow, len(texts)
 
 
 def main():
@@ -625,8 +668,20 @@ def main():
     ap.add_argument("--vocab", default=os.path.join(EXAMS, "pd3-data", "vocab.json"))
     ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
+    ap.add_argument("--forklar", default=forklar.FORKLAR_DIR, help="the Forklar mere content files (src/lexicon/forklar)")
+    ap.add_argument("--exam-sentences", default=os.path.join(EXAMS, "pd3-data", "exam-sentences.json"))
+    ap.add_argument("--translations", default=os.path.join(EXAMS, "pd3-data", "oral-translations.json"),
+                    help="the English of the oral model answers")
+    ap.add_argument("--ddo-translations", default=os.path.join(EXAMS, "pd3-data", "translations.json"),
+                    help="machine English of DDO definitions (only for the no-copy check)")
     a = ap.parse_args()
-    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo)
+    for p_, what, flag in ((a.exam_sentences, "exam sentences", "--exam-sentences"), (a.translations, "oral translations", "--translations"),
+                           (a.ddo_translations, "DDO translations", "--ddo-translations")):
+        if not os.path.isfile(p_):
+            raise SystemExit(f"{what} file missing: {p_} (set PD3_EXAMS or pass {flag})")
+    if not os.path.isdir(a.forklar):
+        raise SystemExit(f"content folder missing: {a.forklar} (pass --forklar)")
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, forklar_dir=a.forklar)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
     data["slow"] = load_slow(a.manifest, data["audio"])
     cov, miss_src = [], {}
@@ -645,16 +700,59 @@ def main():
           f"oral {len(ora)} (build {sum(1 for x in ora if x['build'])}, en {sum(1 for x in ora if x['ex']['en'])}) · "
           f"reading {len(rd)} (forms {sum(1 for x in rd if x['forms'])}, brug {sum(1 for x in rd if x['chunk'])}, senses {sum(1 for x in rd if x['senses'])}, "
           f"fill {sum(1 for x in rd if isinstance(x['ex']['hl'], list))})")
+
+    # Forklar mere (PD3-18): content, checks, the more file
+    words_json = _read_json(a.words, "words", "--words", list)
+    phrases_json = _read_json(a.phrases, "phrases", "--phrases", dict)
+    wordinfo = _read_json(a.wordinfo, "wordinfo", "--wordinfo", dict)
+    content = forklar.load_content(a.forklar)
+    sources = forklar.load_sources(a.exam_sentences, a.ddo_translations, a.answers, a.translations)
+    items = forklar.items_by_id(data)
+    phase1 = forklar.phase1_ids(data)
+    fnotes = forklar.validate(items, content, sources, words_json, phrases_json, set(phase1), wordinfo)
+    for n in fnotes:
+        print("note: " + n)
+    more, xm = forklar.more_data(data, content, words_json, wordinfo, phrases_json, sources["corpus"], sources)
+    problems = forklar.coverage(data, more, phase1) + forklar.gram_problems(more)
+    for iid in phase1:
+        if iid in content and "ddo" in content[iid] and content[iid]["ddo"] is None:
+            print(f"  no DDO article: {iid}")
+    if problems:
+        raise SystemExit("forklar: " + str(len(problems)) + " coverage problem(s)\n" + "\n".join("  " + x for x in problems[:40]))
+    xs = set(xm)
+    for it in all_items(data):
+        if it["id"] in xs:
+            it["xm"] = 1
+    m_audio, m_slow, m_total = more_audio(a.manifest, more)
+    cnt = {k: sum(1 for it in data[key] if it["id"] in xs) for k, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading"))}
+    tot = {k: len(data[key]) for k, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading"))}
+    print("forklar: " + " · ".join(f"{k} {cnt[k]}/{tot[k]}" for k in "fpor") + f" · examples voiced {len(m_audio)}/{m_total}")
+    print(f"forklar: {len(phase1)} items in phase 1; {len(items) - len(phase1)} outside it (PD3-20)")
+    print(f"more audio: {len(m_audio)}/{m_total}")
+
+    out_dir = os.path.join(ROOT, "ord")
+    more_js = None
+    if more:
+        mo = {"v": 1, "items": more, "audio": m_audio, "slow": m_slow}
+        more_js = "window.ORD_MORE = " + json.dumps(mo, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+        more_name = f"more.{hashlib.sha1(more_js.encode('utf-8')).hexdigest()[:10]}.js"
+        data["more"] = "ord/" + more_name
     js = "window.ORD = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
-    out_dir = os.path.join(ROOT, "ord")
+    sz, mz = len(js.encode("utf-8")), len(more_js.encode("utf-8")) if more_js else 0
+    print(f"sizes: ord/{name} {sz / 1024:.0f} KB (max {MAIN_MAX // 1024}) · more {mz / 1024:.0f} KB (max {MORE_MAX // 1024})")
+    if sz >= MAIN_MAX or mz >= MORE_MAX:
+        raise SystemExit("data file too large")
     os.makedirs(out_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(out_dir, "data.*.js")):    # only now, after every check has passed
+    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")):  # only now, after every check has passed
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
+    if more_js:
+        with open(os.path.join(out_dir, more_name), "w", encoding="utf-8") as f:
+            f.write(more_js)
     print(f"ord/{name}: {len(data['words'])} words, {len(ph)} phrases, {len(ora)} oral, {len(rd)} reading, {len(data['topics'])} topics, "
-          f"{len(js.encode('utf-8')) / 1024:.0f} KB")
+          f"{sz / 1024:.0f} KB" + (f"; ord/{more_name}: {len(more)} entries, {mz / 1024:.0f} KB" if more_js else ""))
 
 
 if __name__ == "__main__":
