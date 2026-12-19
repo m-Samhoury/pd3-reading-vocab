@@ -108,6 +108,45 @@ body.ord-focus .foot { display: none; }
 .ord-iomsg { margin: 0; min-height: 1.3em; text-align: center; color: var(--soft); font-size: .92rem; }
 #ordOld { justify-self: center; text-align: center; }
 
+/* Vælg selv: the choice row, the picker and the shorter fan on a phone (PD3-21) */
+#ordStart { grid-template-columns: minmax(0, 1fr); }
+#ordPickRow { display: flex; gap: 8px; min-width: 0; }
+#ordPickBtn { flex: 1 1 auto; min-width: 0; justify-content: flex-start; padding: 0 14px; text-align: left; }
+.ord-pick-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ord-pick-name b { font-weight: 800; }
+.ord-pick-en { margin-left: 6px; color: var(--soft); font-size: .84em; font-weight: 450; }
+.ord-pick-r { flex: 0 0 auto; color: var(--accent); white-space: nowrap; }
+dialog#ordPick { box-sizing: border-box; width: min(92vw, 480px); max-height: 86dvh; overflow: auto; scroll-padding-bottom: 92px; padding: 20px 16px 0; border: 3px solid var(--rule-strong); border-radius: 20px; background: var(--sheet); color: var(--ink); }
+dialog#ordPick::backdrop { background: rgba(0, 0, 0, .5); }
+dialog#ordPick h2 { margin: 0 0 4px; font: 800 1.3rem var(--head); }
+dialog#ordPick > p { margin: 0 0 12px; color: var(--soft); }
+#ordPickBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ord-prow { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 48px; padding: 6px 14px; border: 1px solid var(--rule-strong); border-radius: 16px;
+  background: var(--sheet); color: var(--ink); font: 600 1rem/1.3 var(--body); text-align: left; cursor: pointer; }
+.ord-prow:hover { border-color: var(--ink); }
+.ord-prow[aria-current="true"] { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.ord-prow-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ord-prow-m { flex: 0 0 auto; color: var(--soft); font-size: .84rem; font-weight: 450; }
+.ord-prow-ok { flex: 0 0 auto; width: 16px; font-weight: 800; }
+.ord-fhead { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 20px; background: var(--sheet); cursor: pointer; list-style: none; }
+.ord-fhead::-webkit-details-marker { display: none; }
+.ord-fam[open] > .ord-fhead { border-color: var(--rule-strong); }
+.ord-fhead h3 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.05rem; }
+.ord-fchev { color: var(--faint); font: 700 1.4rem/1 var(--body); transition: transform .15s; }
+.ord-fam[open] > .ord-fhead .ord-fchev { transform: rotate(90deg); }
+.ord-ftopics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 0 4px; }
+.ord-pick-foot { position: sticky; bottom: 0; padding: 12px 0 16px; background: var(--sheet); }
+.ord-pick-foot .ord-btn { width: 100%; }
+/* phone: 3 whole words, as many rows as they need; less tilt, so a wide tile stays inside the screen */
+@media (max-width: 599px) {
+  .ord-fan { gap: 6px 10px; padding: 4px 0 0; }
+  .ord-fan span { box-sizing: border-box; max-width: 100%; justify-content: center; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+  .ord-fan span:nth-child(n+4) { display: none; }
+  .ord-fan span:nth-child(1) { transform: rotate(-2deg); }
+  .ord-fan span:nth-child(2) { transform: rotate(1.5deg); }
+  .ord-fan span:nth-child(3) { transform: rotate(-1deg); }
+}
+
 /* one-row top bar in a lesson */
 #ordTop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 64px; box-sizing: border-box;
   padding: 0 max(var(--gutter), calc((100% - 560px) / 2)); background: var(--paper); border-bottom: 1px solid var(--rule); }
@@ -291,6 +330,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 .ord-end-miss { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .ord-end-miss li { padding: 10px 14px; border-radius: 16px; background: var(--sheet); border: 2px solid var(--rule-strong); font-size: 1.05rem; }
 .ord-end-miss li b { font: 700 1.25rem var(--head); }
+.ord-end-more { display: block; margin-top: 4px; color: var(--ink); font: 500 .95rem var(--body); }
 .ord-end-rest { margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--ok-bg); color: var(--ok); font: 700 1.1rem/1.3 var(--head); text-align: center; }
 .ord-allright { margin: 0; font-size: 1.05rem; color: var(--ok); font-weight: 600; }
 .ord-end-acts { display: grid; gap: 10px; margin-top: 6px; }
@@ -326,15 +366,21 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   <section id="ordStart">
     <h1 class="ord-title"><span class="da" lang="da">Ord &amp; Fraser</span><span class="en" lang="en">Words &amp; Phrases</span></h1>
     <p class="ord-sub" id="ordSub"></p>
+    <div id="ordPickRow">
+      <button type="button" id="ordPickBtn" class="ord-btn" aria-haspopup="dialog"></button>
+      <button type="button" id="ordPickAll" class="ord-ibtn" hidden><span aria-hidden="true">✕</span></button>
+    </div>
     <div class="ord-fan" id="ordFan" aria-hidden="true"></div>
     <button type="button" id="ordGo" class="ord-btn solid big" aria-describedby="ordGoLine" data-i18n="of.go">Øv nu</button>
     <p class="ord-golines" id="ordGoLine"></p>
     <p class="ord-round" id="ordRound" hidden></p>
     <div class="ord-rest" id="ordRest" hidden></div>
+    <p class="ord-round" id="ordOutside" hidden></p>
     <button type="button" id="ordRepeat" class="ord-btn" aria-describedby="ordRepeatLine" hidden></button>
     <p class="ord-golines" id="ordRepeatLine" hidden></p>
     <button type="button" id="ordMore" class="ord-btn solid big" aria-describedby="ordMoreHonest" hidden></button>
     <p class="ord-morenote" id="ordMoreHonest" hidden></p>
+    <button type="button" id="ordAll" class="ord-btn big" data-i18n="of.toall" hidden>Skift til Alt blandet</button>
     <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
     <details id="ordList" class="ord-listbox"><summary></summary><p class="ord-listnote" id="ordListNote"></p><ol class="ord-list"></ol></details>
     <div class="ord-io">
@@ -347,6 +393,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   <div id="ordCard" hidden tabindex="-1"></div>
   <section id="ordEnd" hidden></section>
 </main>
+<dialog id="ordPick" aria-labelledby="ordPickH">
+  <h2 id="ordPickH" data-i18n="of.pick">Vælg selv</h2>
+  <p data-i18n="of.pick.q">Hvad vil du øve?</p>
+  <div id="ordPickBody"></div>
+  <div class="ord-pick-foot"><button type="button" id="ordPickClose" class="ord-btn" data-i18n="of.pick.close">Luk</button></div>
+</dialog>
 <section id="ordSheet" role="region" aria-live="polite" hidden>
   <div class="ord-sheet-in">
     <div class="ord-sheet-txt" id="ordSheetTxt"></div>
@@ -385,6 +437,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.dict.qp": ["Skriv det, du hører.", "Type what you hear."],
     "of.build.qw": ["Byg en sætning med «{0}»", "Build a sentence with “{0}”"],
     "of.more": ["{0} nye ord", "{0} new words"],
+    "of.more1": ["{0} nyt ord", "{0} new word"],
     "of.more.honest": ["Flere nye ord i dag giver flere gentagelser i morgen.", "More new words today mean more reviews tomorrow."],
     "of.x.more": ["Forklar mere", "Explain more"],
     "of.x.short": ["Forklar", "Explain"],
@@ -409,8 +462,24 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.round": ["Runde {0} af {1} med nye ord i dag", "Round {0} of {1} of new words today"],
     "of.repeat": ["Gentag ord", "Repeat words"],
     "of.repeat.line": ["{0} ord, du har lært – de svageste først", "{0} words you have learnt – weakest first"],
+    "of.repeat.line1": ["{0} ord, du har lært", "{0} word you have learnt"],
     "of.rest": ["Godt gået – du er færdig for i dag.", "Well done – you are done for today."],
     "of.restnext": ["Næste gentagelse: {0}.", "Next review: {0}."],
+    "of.pick": ["Vælg selv", "Choose"],
+    "of.pick.q": ["Hvad vil du øve?", "What do you want to practise?"],
+    "of.pick.aria": ["Vælg selv: {0}", "Choose: {0}"],
+    "of.pick.back": ["Tilbage til Alt blandet", "Back to Everything mixed"],
+    "of.pick.close": ["Luk", "Close"],
+    "of.pick.topics": ["{0} emner", "{0} topics"],
+    "of.pick.words": ["{0} ord", "{0} words"],
+    "of.outside": ["{0} ord uden for dit valg venter på gentagelse.", "{0} words outside your choice are waiting for review."],
+    "of.outside1": ["{0} ord uden for dit valg venter på gentagelse.", "{0} word outside your choice is waiting for review."],
+    "of.rest.choice": ["Ikke mere i «{0}» lige nu.", "Nothing more in “{0}” right now."],
+    "of.rest.fejl": ["Ingen fejl at rette lige nu.", "No mistakes to fix right now."],
+    "of.rest.fejltoday": ["Fejl fra i dag, som kommer igen i morgen: {0}.", "Mistakes from today that come back tomorrow: {0}."],
+    "of.toall": ["Skift til Alt blandet", "Switch to Everything mixed"],
+    "of.repeat.fejl": ["{0} ord med fejl de sidste 7 dage", "{0} words with mistakes in the last 7 days"],
+    "of.repeat.fejl1": ["{0} ord med fejl de sidste 7 dage", "{0} word with mistakes in the last 7 days"],
     "of.list": ["Ordliste ({0} ord)", "Word list ({0} words)"],
     "of.listnote": ["Jo højere kasse, jo sjældnere gentager du ordet. Kasse 0 = du har lige lavet en fejl. Tre rigtige i træk på tre forskellige dage, det sidste i en skriveøvelse = Kan udenad.", "The higher the box, the less often you repeat the word. Box 0 = you just made a mistake. Three right in a row on three different days, the last one in a typing exercise = Known by heart."],
     "of.new": ["Ny", "New"],
@@ -593,6 +662,46 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function mutate(fn) { const r = load(), out = fn(r.p); save(r); return out; }
 
+  // ── Vælg selv: what to practise. A choice is all | hverdag | fam:<family> | topic:<key> | fejl (prefixes: "medier" is both) ──
+  const FAM = { arbejde: ["Arbejde", "Work"], uddannelse: ["Uddannelse", "Education"], klima: ["Klima", "Climate"],
+    sundhed: ["Sundhed", "Health"], unge_born: ["Unge og børn", "Young people and children"], medier: ["Medier", "Media"], samfund: ["Samfund", "Society"] };
+  const TOPICS = arr(ORD.topics);
+  const topicOf = Object.create(null); TOPICS.forEach(x => { topicOf[x.key] = x; });
+  const famIn = f => Object.prototype.hasOwnProperty.call(FAM, f) && TOPICS.some(x => x.family === f);
+  function normChoice(c) {
+    if (c === "hverdag" || c === "fejl") return c;
+    if (typeof c === "string" && ((c.startsWith("fam:") && famIn(c.slice(4))) || (c.startsWith("topic:") && topicOf[c.slice(6)]))) return c;
+    return "all";
+  }
+  // is the item part of the choice? Mine fejl: a mistake made in the last 7 days or today
+  function memberOf(choice, P, T) {
+    if (choice === "hverdag") return isFP;
+    if (choice === "fejl") { const lo = addDays(T, -7); return w => { const it = P.items[w.id]; return !!it && it.fejl !== null && it.fejl >= lo && it.fejl <= T; }; }
+    if (choice.startsWith("fam:")) return w => w.src === "o" && !!topicOf[w.topic] && topicOf[w.topic].family === choice.slice(4);
+    if (choice.startsWith("topic:")) return w => w.src === "o" && w.topic === choice.slice(6);
+    return () => true;
+  }
+
+  // ── seeded shuffle (mulberry32): the planners stay pure, no seed = the fixed order ────────
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let x = Math.imul(a ^ (a >>> 15), a | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const mix = (a, rand) => { if (rand) for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // shuffle inside each block of the same key; the blocks keep the order in which they first appear
+  function mixBlocks(a, key, rand) {
+    if (!rand) return a;
+    const blocks = new Map();
+    for (const w of a) { const k = key(w); if (!blocks.has(k)) blocks.set(k, []); blocks.get(k).push(w); }
+    return [...blocks.values()].flatMap(b => mix(b, rand));
+  }
+  const optsOf = o => ({ choice: normChoice(o && o.choice), rand: o && Number.isFinite(o.seed) ? rng(o.seed) : null });
+
   // ── the plan: which items the next Øv nu holds (pure) ───────────────────────────────────
   // base: the items of the active sources (all of them, or the given ids)
   const baseOf = ids => (ids ? ids.map(id => byId[id] || { id, src: "f" }) : ORDERED).filter(w => srcOn(w.src));
@@ -604,11 +713,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return base.filter(w => w.src !== "r" || P.items[w.id] || T >= READING_FROM || fill);
   }
   // the new-item picker: n new items, the everyday half (E) and the oral half (O) alternate, reading words by the two rules
-  function pickFresh(P, T, n, base) {
+  // base: the items new ones may come from (a choice filters them); all: the day's mix is counted over all items
+  function pickFresh(P, T, n, base, all, choice, rand) {
     const un = w => !P.items[w.id], seenT = w => !!P.items[w.id] && P.items[w.id].seen === T;
-    const F = base.filter(w => isFP(w) && un(w)), O = base.filter(w => w.src === "o" && un(w)), R = base.filter(w => w.src === "r" && un(w));
+    const F = mixBlocks(base.filter(w => isFP(w) && un(w)), w => w.unit || 1, rand),
+      O = mixBlocks(base.filter(w => w.src === "o" && un(w)), w => (choice.startsWith("fam:") ? "" : w.topic), rand),
+      R = mixBlocks(base.filter(w => w.src === "r" && un(w)), w => w.pri, rand);
     const rSrc = base.some(w => w.src === "r");
-    let nFP = base.filter(w => isFP(w) && seenT(w)).length, nO = base.filter(w => w.src === "o" && seenT(w)).length, nR = base.filter(w => w.src === "r" && seenT(w)).length;
+    let nFP = all.filter(w => isFP(w) && seenT(w)).length, nO = all.filter(w => w.src === "o" && seenT(w)).length, nR = all.filter(w => w.src === "r" && seenT(w)).length;
     const out = [];
     for (let i = 0; i < n; i++) {
       const fill = F.length === 0 && rSrc;
@@ -622,40 +734,45 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     return out;
   }
-  function plan(progress, T, ids) {
+  function plan(progress, T, ids, opts) {
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
+    const { choice, rand } = optsOf(opts), member = memberOf(choice, P, T), fejlOnly = choice === "fejl";
     const pos = ids ? new Map(ids.map((id, i) => [id, i])) : POS;
     const lo = addDays(T, -7), hi = addDays(T, -1);
     const pile = [], due = [];
-    let newToday = 0, reviewedToday = 0, nextDue = null;
+    let newToday = 0, reviewedToday = 0, nextDue = null, outside = 0;
+    // the day's caps and the valve count every item; the reviews and the next review day only those of the choice
     for (const w of activeOf(P, T, ids)) {
       const id = w.id, it = P.items[id];
       if (!it) continue;
+      const mine = member(w);
       if (it.seen === T) newToday++;
-      if (it.due !== null && it.due > T && (nextDue === null || it.due < nextDue)) nextDue = it.due;
+      if (mine && it.due !== null && it.due > T && (nextDue === null || it.due < nextDue)) nextDue = it.due;
       if (it.last === T) { if (it.seen !== T) reviewedToday++; continue; }
-      if (it.fejl !== null && it.fejl >= lo && it.fejl <= hi) pile.push(id);
-      else if (it.due === null || it.due <= T) due.push(id);
+      const inPile = it.fejl !== null && it.fejl >= lo && it.fejl <= hi;
+      if (!inPile && !(it.due === null || it.due <= T)) continue;
+      if (!mine) outside++; else (inPile ? pile : due).push(id);
     }
     const dueKey = id => P.items[id].due || "";
     due.sort((a, b) => (dueKey(a) < dueKey(b) ? -1 : dueKey(a) > dueKey(b) ? 1 : pos.get(a) - pos.get(b)));
     pile.sort((a, b) => (P.items[a].fejl < P.items[b].fejl ? -1 : P.items[a].fejl > P.items[b].fejl ? 1 : pos.get(a) - pos.get(b)));
-    const all = due.concat(pile), reviews = all.slice(0, REVIEW_CAP);
-    const D = all.length + reviewedToday, cap = D > 100 ? 0 : D > 60 ? 5 : NEW_CAP;
-    const n = all.length > REVIEW_CAP ? 0 : Math.max(0, Math.min(ROUND, cap - newToday));
-    const fr = n ? pickFresh(P, T, n, baseOf(ids)) : [];
+    const all = fejlOnly ? pile : due.concat(pile), reviews = mix(all.slice(0, REVIEW_CAP), rand);   // cut first (most overdue), then shuffle
+    const D = due.length + pile.length + outside + reviewedToday, cap = D > 100 ? 0 : D > 60 ? 5 : NEW_CAP;
+    const n = fejlOnly || all.length > REVIEW_CAP ? 0 : Math.max(0, Math.min(ROUND, cap - newToday));
+    const base = baseOf(ids), fr = n ? pickFresh(P, T, n, base.filter(member), base, choice, rand) : [];
     return { reviews, fresh: fr, cap, newToday, round: Math.floor(newToday / 5) + 1, rounds: Math.ceil(cap / 5),
-      minutes: Math.max(1, Math.round((15 * reviews.length + 48 * fr.length) / 60)), nextDue };
+      minutes: Math.max(1, Math.round((15 * reviews.length + 48 * fr.length) / 60)), nextDue, outside };
   }
-  window.__ordPlan = (progress, day, ids) => plan(progress, day, ids);
+  window.__ordPlan = (progress, day, ids, opts) => plan(progress, day, ids, opts);
 
   // Øv mere (pure): up to 5 more new items past the day's cap, the same mix. Repeating learnt items is Gentag.
-  function planMore(progress, T) {
+  function planMore(progress, T, opts) {
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
-    const fresh = pickFresh(P, T, ROUND, baseOf(null));
+    const { choice, rand } = optsOf(opts), base = baseOf(null);
+    const fresh = choice === "fejl" ? [] : pickFresh(P, T, ROUND, base.filter(memberOf(choice, P, T)), base, choice, rand);
     return fresh.length ? { kind: "new", fresh, reviews: [] } : { kind: "none", fresh: [], reviews: [] };
   }
-  window.__ordPlanMore = (progress, day) => planMore(progress, day);
+  window.__ordPlanMore = (progress, day, opts) => planMore(progress, day, opts);
 
   // ── Gentag: a repeat round of the weakest learnt words (pure). Practice mode: see gradeItem ──
   const REPEAT_N = 8, RKEY = "pd3-ord:repeat:v1";
@@ -671,18 +788,21 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const last = a(st.last);
     return { last, cycle: Array.isArray(st.cycle) ? a(st.cycle) : last };
   };
-  function planRepeat(progress, T, ids, state) {
+  function planRepeat(progress, T, ids, state, opts) {
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
+    const { choice, rand } = optsOf(opts), member = memberOf(choice, P, T);
     ids = ids || activeOf(P, T).map(w => w.id);
+    if (choice !== "all") ids = ids.filter(id => byId[id] && member(byId[id]));
     const pos = new Map(ids.map((id, i) => [id, i])), st = repState(state);
     const cmp = (a, b) => { const x = P.items[a], y = P.items[b]; return (x.box - y.box) || (y.w - x.w) || ((x.due || "") < (y.due || "") ? -1 : (x.due || "") > (y.due || "") ? 1 : 0) || (pos.get(a) - pos.get(b)); };
     const all = learnt(P, ids).sort(cmp);
     let inCycle = new Set(st.cycle.filter(id => all.includes(id)));
+    const outside = choice === "all" ? [] : st.cycle.filter(id => !all.includes(id));   // the rotation of the other items is kept
     if (all.every(id => inCycle.has(id))) inCycle = new Set();            // everything met: a new cycle begins
     const reviews = all.filter(id => !inCycle.has(id)).concat(all.filter(id => inCycle.has(id))).slice(0, REPEAT_N);
-    return { reviews, fresh: [], repeat: true, total: all.length, cycle: [...inCycle] };
+    return { reviews: mix(reviews, rand), fresh: [], repeat: true, total: all.length, cycle: [...outside, ...inCycle] };
   }
-  window.__ordPlanRepeat = (progress, day, recent, ids) => planRepeat(progress, day, ids, recent);
+  window.__ordPlanRepeat = (progress, day, recent, ids, opts) => planRepeat(progress, day, ids, recent, opts);
   const lastRepeat = () => { try { const r = JSON.parse(localStorage.getItem(RKEY)); return r && r.v === 1 ? repState(r) : repState(null); } catch (e) { return repState(null); } };
   const saveRepeat = (last, cycle) => { try { localStorage.setItem(RKEY, JSON.stringify({ v: 1, last, cycle })); } catch (e) { /* ignore */ } };
 
@@ -924,6 +1044,106 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return b;
   };
 
+  // ── the stored choice, the draw of the next round and the previous round's opening item ───
+  const CKEY = "pd3-ord:choice:v1", OKEY = "pd3-ord:open:v1";
+  let choiceMem = null, openMem = null;   // used only when storage is blocked
+  function choiceNow() {
+    let c = choiceMem;
+    if (c === null) { try { c = localStorage.getItem(CKEY); } catch (e) { /* ignore */ } }
+    return normChoice(c);
+  }
+  function setChoice(c) { try { localStorage.setItem(CKEY, c); choiceMem = null; } catch (e) { choiceMem = c; } }
+  // one seed per round, so the start screen shows the round you get and a re-render does not reshuffle
+  const newSeed = () => Math.floor(Math.random() * 4294967296);
+  let draws = 0, drawn = newSeed();
+  // test hook window.__ordSeed: false = fixed order and no opening rule, a number = that seed + the draws since load
+  function seedNow() { const h = window.__ordSeed; return h === false ? undefined : Number.isFinite(h) ? h + draws : drawn; }
+  const roundOpts = () => ({ choice: choiceNow(), seed: seedNow() });
+  function nextDraw() { draws++; drawn = newSeed(); }
+  function lastOpen() {
+    try { const v = JSON.parse(localStorage.getItem(OKEY)); if (v && v.v === 1 && typeof v.id === "string") return v.id; } catch (e) { /* broken or blocked */ }
+    return openMem;
+  }
+  // a round does not open with the previous round's item: a later card that teaches, or asks a word that has no meet card, comes first
+  function openRound(q) {
+    if (window.__ordSeed === false || !q.length) return;
+    const prev = lastOpen();
+    if (prev && q[0].word === prev) {
+      const met = new Set(q.filter(c => c.kind === "meet").map(c => c.word));
+      const i = q.findIndex((c, k) => k > 0 && c.word && c.word !== prev && (c.kind === "meet" || !met.has(c.word)));
+      if (i > 0) q.unshift(q.splice(i, 1)[0]);
+    }
+    openMem = q[0].word;
+    try { localStorage.setItem(OKEY, JSON.stringify({ v: 1, id: openMem })); } catch (e) { /* ignore */ }
+  }
+
+  // ── Vælg selv: the row on the start screen and the picker ─────────────────────────────
+  const pickBtn = $("#ordPickBtn"), pickAll = $("#ordPickAll"), pickEl = $("#ordPick"), pickBody = $("#ordPickBody"), allBtn = $("#ordAll");
+  // [Danish, English]
+  function choiceName(c) {
+    if (c === "hverdag") return ["Hverdag & fraser", "Everyday words & phrases"];
+    if (c === "fejl") return ["Mine fejl", "My mistakes"];
+    if (c.startsWith("fam:")) { const f = FAM[c.slice(4)]; return ["Alle emner i " + f[0], "All topics in " + f[1]]; }
+    if (c.startsWith("topic:")) { const x = topicOf[c.slice(6)]; return [x.title, x.title_en || x.title]; }
+    return ["Alt blandet", "Everything mixed"];
+  }
+  function renderPickRow(c) {
+    const [da, en] = choiceName(c);
+    pickBtn.replaceChildren(
+      el("span", { class: "ord-pick-name" }, el("b", { lang: "da" }, da), el("span", { class: "ord-pick-en", lang: "en" }, en)),
+      el("span", { class: "ord-pick-r", "aria-hidden": "true" }, c === "all" ? t("of.pick") + " ▾" : "▾"));
+    pickBtn.setAttribute("aria-label", t("of.pick.aria", da));
+    pickAll.hidden = c === "all";
+    pickAll.setAttribute("aria-label", t("of.pick.back")); pickAll.title = t("of.pick.back");
+  }
+  function openPicker() {
+    const P = load().p, T = today(), cur = choiceNow(), act = activeOf(P, T);
+    const nameNodes = ([da, en]) => [el("span", { lang: "da" }, da), el("span", { class: "en", lang: "en" }, en)];
+    const row = (c, meta, label) => {
+      const on = c === cur;
+      const b = el("button", { type: "button", class: "ord-prow", "data-choice": c },
+        el("span", { class: "ord-prow-ok", "aria-hidden": "true" }, on ? "✓" : ""),
+        el("span", { class: "ord-prow-t" }, ...nameNodes(label || choiceName(c))),
+        meta ? el("span", { class: "ord-prow-m" }, meta) : null);
+      if (on) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", () => { setChoice(c); pickEl.close(); renderStart(); });
+      return b;
+    };
+    const nFejl = act.filter(memberOf("fejl", P, T)).length;
+    const fams = Object.keys(FAM).filter(famIn).map(f => {
+      const topics = TOPICS.filter(x => x.family === f);
+      const d = el("details", { class: "ord-fam", "data-fam": f },
+        el("summary", { class: "ord-fhead" },
+          el("h3", null, ...nameNodes(FAM[f])),
+          el("span", { class: "ord-prow-m" }, t("of.pick.topics", topics.length)),
+          el("span", { class: "ord-fchev", "aria-hidden": "true" }, "›")),
+        el("div", { class: "ord-ftopics" }, row("fam:" + f), ...topics.map(x => row("topic:" + x.key, t("of.pick.words", x.n)))));
+      d.open = cur === "fam:" + f || (cur.startsWith("topic:") && topicOf[cur.slice(6)].family === f);
+      return d;
+    });
+    pickBody.replaceChildren(row("all"), row("hverdag"), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")")), ...fams);
+    pickEl.showModal();
+    const on = pickBody.querySelector('[aria-current="true"]');
+    if (on) on.focus();
+  }
+  pickBtn.addEventListener("click", openPicker);
+  $("#ordPickClose").addEventListener("click", () => pickEl.close());
+  pickEl.addEventListener("close", () => { if (!startEl.hidden) pickBtn.focus({ preventScroll: true }); });
+  function toAll() {
+    setChoice("all"); renderStart();
+    const b = [$("#ordGo"), $("#ordRepeat"), $("#ordMore")].find(x => !x.hidden);
+    if (b) b.focus({ preventScroll: true });
+  }
+  pickAll.addEventListener("click", toAll);
+  allBtn.addEventListener("click", toAll);
+  // the rest text of a choice that has nothing left
+  function restLines(choice, P, T, nextDue) {
+    if (choice !== "fejl") return [choice === "all" ? t("of.rest") : t("of.rest.choice", choiceName(choice)[LANG === "en" ? 1 : 0]), nextDue ? t("of.restnext", fmtDay(nextDue)) : null].filter(Boolean);
+    const n = activeOf(P, T).filter(w => P.items[w.id] && P.items[w.id].fejl === T).length;
+    return [t("of.rest.fejl"), n ? t("of.rest.fejltoday", n) : null].filter(Boolean);
+  }
+
+  const tn = (key, n) => t(n === 1 ? key + "1" : key, n);   // the singular string for exactly one
   // ── start screen: filled from the stored progress, today and the plan ───────────────────
   function fmtDay(iso) {
     const T = today();
@@ -943,7 +1163,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return b;
   }
   function renderStart() {
-    const y = window.scrollY, T = today(), P = load().p, pl = plan(P, T);
+    const y = window.scrollY, T = today(), P = load().p, opts = roundOpts(), choice = opts.choice, pl = plan(P, T, null, opts);
+    renderPickRow(choice);
     const next = [...pl.reviews, ...pl.fresh], empty = !next.length;
     const act = activeOf(P, T), nF = act.filter(isFP).length, oral = act.filter(w => w.src === "o"), nR = act.filter(w => w.src === "r").length;
     const units = arr(ORD.units).length ? ORD.units : (ORD.unit ? [ORD.unit] : []);
@@ -957,16 +1178,20 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const rd = $("#ordRound"); rd.hidden = !pl.fresh.length;
     rd.textContent = pl.fresh.length ? t("of.round", pl.round, pl.rounds) : "";
     // Øv mere: only in the rest state, only while a source still has new items; never automatic
-    const pm = empty ? planMore(P, T) : null, showMore = !!pm && pm.kind === "new";
+    const pm = empty ? planMore(P, T, opts) : null, showMore = !!pm && pm.kind === "new";
     const mb = $("#ordMore"), mh = $("#ordMoreHonest");
     mb.hidden = mh.hidden = !showMore;
-    mb.textContent = t("of.more", showMore ? pm.fresh.length : ROUND); mh.textContent = t("of.more.honest");
-    const nLearnt = learnt(P, act.map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
+    mb.textContent = tn("of.more", showMore ? pm.fresh.length : ROUND); mh.textContent = t("of.more.honest");
+    const nLearnt = learnt(P, act.filter(memberOf(choice, P, T)).map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
     rb.hidden = rl.hidden = !nLearnt;
     rb.className = "ord-btn" + (empty ? " solid big" : "");     // in the rest state Gentag and the new-words button weigh the same, Gentag first; otherwise a smaller button under Øv nu
-    rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? t("of.repeat.line", nLearnt) : "";
+    rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? tn(choice === "fejl" ? "of.repeat.fejl" : "of.repeat.line", nLearnt) : "";
     const rest = $("#ordRest"); rest.hidden = !empty;
-    rest.replaceChildren(...(empty ? [el("p", null, t("of.rest")), pl.nextDue ? el("p", null, t("of.restnext", fmtDay(pl.nextDue))) : null].filter(Boolean) : []));
+    rest.replaceChildren(...(empty ? restLines(choice, P, T, pl.nextDue).map(x => el("p", null, x)) : []));
+    const out = $("#ordOutside"); out.hidden = !pl.outside;
+    out.textContent = pl.outside ? t(pl.outside === 1 ? "of.outside1" : "of.outside", pl.outside) : "";
+    allBtn.hidden = !(empty && choice !== "all");
+    allBtn.classList.toggle("solid", !nLearnt && !showMore);
     // the list: every Fraser item, then oral and reading items that have stored progress
     const rows = act.filter(w => isFP(w) || P.items[w.id]);
     listEl.firstElementChild.textContent = t("of.list", rows.length);
@@ -1061,12 +1286,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // opts === true starts an Øv mere round, opts.repeat === true a Gentag round; anything else (a click Event included) is the normal plan
   function startSession(opts) {
     const repeat = !!opts && opts.repeat === true, more = opts === true;
-    const P = load().p, pl = repeat ? planRepeat(P, today(), null, lastRepeat()) : more ? planMore(P, today()) : plan(P, today());
+    const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
     Sound.init();
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();
     S = newSession(pl, P); shown = 0;
+    openRound(S.q);
+    nextDraw();
     S.rcycle = repeat ? pl.cycle.slice() : null;
     S.practice = repeat;      // practice mode: a right answer leaves the schedule alone (gradeItem)
     setProg(0); setStreak(0, false);
@@ -1809,8 +2036,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     Speech.stop(); closeSheet(); setProg(100);
     S.cur = null;
     const n = S.words.size, clean = [...S.words].filter(id => !S.missed.includes(id)).length;
-    const P1 = load().p, T1 = today(), nextPl = plan(P1, T1), more = nextPl.reviews.length + nextPl.fresh.length > 0;
-    const pm = more ? null : planMore(P1, T1), moreEnd = !!pm && pm.kind === "new";
+    const P1 = load().p, T1 = today(), o = roundOpts(), nextPl = plan(P1, T1, null, o), more = nextPl.reviews.length + nextPl.fresh.length > 0;
+    const pm = more ? null : planMore(P1, T1, o), moreEnd = !!pm && pm.kind === "new";
+    const nRep = learnt(P1, activeOf(P1, T1).filter(memberOf(o.choice, P1, T1)).map(w => w.id)).length;
+    const toAllEnd = !more && o.choice !== "all";
+    const [restHead, ...restMore] = restLines(o.choice, P1, T1, nextPl.nextDue);
     const fig = (cls, b, key) => el("div", { class: "ord-fig " + cls }, el("b", null, b), el("span", null, t(key)));
     const miss = S.missed.map(id => byId[id]);
     endEl.replaceChildren(...[
@@ -1820,14 +2050,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       miss.length ? el("h3", { class: "ord-end-h" }, t("of.lookagain")) : null,
       miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
-        more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, t("of.rest")),
-        learnt(P1, activeOf(P1, T1).map(w => w.id)).length ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
-        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, t("of.more", pm.fresh.length)) : null,
+        more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, restHead, ...(toAllEnd ? restMore.map(x => el("span", { class: "ord-end-more" }, x)) : [])),
+        nRep ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
+        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, tn("of.more", pm.fresh.length)) : null,
         moreEnd ? el("p", { class: "ord-morenote", id: "ordMoreEndHonest" }, t("of.more.honest")) : null,
+        toAllEnd ? el("button", { type: "button", id: "ordAllEnd", class: "ord-btn" + (nRep || moreEnd ? "" : " solid") }, t("of.toall")) : null,
         el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
     const again = $("#ordAgain"); if (again) again.addEventListener("click", () => startSession());
     const mre = $("#ordMoreEnd"); if (mre) mre.addEventListener("click", () => startSession(true));
     const rpt = $("#ordRepeatEnd"); if (rpt) rpt.addEventListener("click", () => startSession({ repeat: true }));
+    const ae = $("#ordAllEnd"); if (ae) ae.addEventListener("click", () => { setChoice("all"); showStart(); });
     card.hidden = true; endEl.hidden = false;
     Sound.play("done");
     window.scrollTo(0, 0);
@@ -1891,7 +2123,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!startEl.hidden) renderStart();
   });
   window.addEventListener("pageshow", e => { if (e.persisted && !startEl.hidden) renderStart(); });
-  window.addEventListener("storage", e => { if ((e.key === PKEY || e.key === null) && !startEl.hidden) renderStart(); });
+  window.addEventListener("storage", e => { if ((e.key === PKEY || e.key === CKEY || e.key === null) && !startEl.hidden) renderStart(); });
 
   // ── export and import of the progress ────────────────────────────────────────────────
   let lastUrl = null;
