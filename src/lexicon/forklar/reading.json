@@ -376,8 +376,8 @@
      "n": ""
     },
     {
-     "da": "Sige ja til en aftale: Hotellet har bekræftet bookingen.",
-     "en": "Say yes to an arrangement: The hotel has confirmed the booking.",
+     "da": "Sige, at en aftale gælder: Hotellet har bekræftet bookingen.",
+     "en": "Say that an arrangement holds: The hotel has confirmed the booking.",
      "n": ""
     }
    ]
@@ -679,7 +679,14 @@
    ]
   },
   "r:at_forkorte": {
-   "ex_en": "The government wants to shorten the waiting time at the hospitals."
+   "ex_en": "The government wants to shorten the waiting time at the hospitals.",
+   "senses": [
+    {
+     "da": "Gøre noget kortere: Vi forkorter mødet med en halv time.",
+     "en": "Make something shorter: We shorten the meeting by half an hour.",
+     "n": ""
+    }
+   ]
   },
   "r:at_forlænge": {
    "ddo": "forlænge",
@@ -849,8 +856,8 @@
    ],
    "senses": [
     {
-     "da": "Få noget til at opstå: Kaffe kan fremkalde uro i kroppen.",
-     "en": "Make something appear: Coffee can cause restlessness in the body.",
+     "da": "Være årsag til, at noget viser sig: Kaffe kan fremkalde uro i kroppen.",
+     "en": "Be the reason something shows up: Coffee can cause restlessness in the body.",
      "n": ""
     }
    ]
@@ -1115,8 +1122,8 @@
    ],
    "senses": [
     {
-     "da": "Have noget som følge: Regnen medfører forsinkelser.",
-     "en": "Have something as a result: The rain brings delays.",
+     "da": "Give noget andet som resultat: Regnen medfører forsinkelser.",
+     "en": "Give something else as a result: The rain brings delays.",
      "n": ""
     }
    ]
@@ -1149,8 +1156,8 @@
    ],
    "senses": [
     {
-     "da": "Sige det modsatte af nogen: Han modsiger sin chef.",
-     "en": "Say the opposite of someone: He contradicts his boss.",
+     "da": "Passe dårligt sammen med noget andet: Tallene modsiger hinanden.",
+     "en": "Fit badly with something else: The figures contradict each other.",
      "n": ""
     },
     {
@@ -1252,7 +1259,14 @@
    ]
   },
   "r:at_omtale": {
-   "ex_en": "The problem is often mentioned in the media."
+   "ex_en": "The problem is often mentioned in the media.",
+   "senses": [
+    {
+     "da": "Tale eller skrive kort om noget: Avisen omtaler sagen.",
+     "en": "Talk or write briefly about something: The paper mentions the case.",
+     "n": ""
+    }
+   ]
   },
   "r:at_opleve": {
    "ddo": "opleve",
@@ -1511,7 +1525,14 @@
    "ex_en": "Stress can weaken the immune system."
   },
   "r:at_tilbyde": {
-   "ex_en": "The company offers the employees free lunch."
+   "ex_en": "The company offers the employees free lunch.",
+   "senses": [
+    {
+     "da": "Sige, at nogen kan få noget: Butikken tilbyder gratis levering.",
+     "en": "Say that someone can have something: The shop offers free delivery.",
+     "n": ""
+    }
+   ]
   },
   "r:at_uddele": {
    "ddo": "uddele",
@@ -1711,10 +1732,24 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Ikke gøre noget, man kunne have gjort: Hun undlod at svare.",
+     "en": "Not do something you could have done: She did not reply.",
+     "n": ""
+    }
    ]
   },
   "r:at_undvære": {
-   "ex_en": "Many people cannot do without their phones."
+   "ex_en": "Many people cannot do without their phones.",
+   "senses": [
+    {
+     "da": "Leve eller arbejde uden at have noget: Jeg kan ikke undvære min telefon.",
+     "en": "Live or work without having something: I cannot do without my phone.",
+     "n": ""
+    }
+   ]
   },
   "r:at_vare": {
    "ddo": "vare",
@@ -2446,7 +2481,14 @@
    "ex_en": "Denmark's population is about six million people."
   },
   "r:en_beliggenhed": {
-   "ex_en": "The flat has a good location close to the station."
+   "ex_en": "The flat has a good location close to the station.",
+   "senses": [
+    {
+     "da": "Der, hvor noget ligger: Hotellet har en flot beliggenhed ved vandet.",
+     "en": "Where something is: The hotel has a lovely location by the water.",
+     "n": ""
+    }
+   ]
   },
   "r:en_betingelse_for": {
    "ex_en": "Good language skills are a condition for getting a job."
@@ -2537,6 +2579,13 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Noget, der skal være på plads først: Gode kundskaber er en forudsætning for jobbet.",
+     "en": "Something that must be in place first: Good skills are a prerequisite for the job.",
+     "n": ""
+    }
    ]
   },
   "r:en_følge_af": {
@@ -2579,7 +2628,14 @@
    "ex_en": "You can find more information about the course online."
   },
   "r:en_interesse_for": {
-   "ex_en": "There is great interest in living in the city."
+   "ex_en": "There is great interest in living in the city.",
+   "senses": [
+    {
+     "da": "Noget, man bruger tid på, fordi man kan lide det: Hendes store interesse er musik.",
+     "en": "Something you spend time on because you like it: Her great interest is music.",
+     "n": ""
+    }
+   ]
   },
   "r:en_kirke": {
    "ex_en": "Most Danes are members of the national church, but only a few go to church every Sunday."
@@ -2588,7 +2644,14 @@
    "ex_en": "The conclusion is that more people should cycle to work."
   },
   "r:en_konsekvens_af": {
-   "ex_en": "The consequence of the high prices is that fewer people travel."
+   "ex_en": "The consequence of the high prices is that fewer people travel.",
+   "senses": [
+    {
+     "da": "Det, der sker på grund af noget andet: Dårlig søvn er en konsekvens af stress.",
+     "en": "What happens because of something else: Poor sleep is a consequence of stress.",
+     "n": ""
+    }
+   ]
   },
   "r:en_kontrast_til": {
    "ex_en": "In contrast to the city, it is very quiet in the countryside."
@@ -2962,7 +3025,14 @@
    "ex_en": "Young people can get guidance about education at school."
   },
   "r:en_velstand": {
-   "ex_en": "Prosperity in Denmark has risen over the last 50 years."
+   "ex_en": "Prosperity in Denmark has risen over the last 50 years.",
+   "senses": [
+    {
+     "da": "At have råd til et godt liv: Landet har høj velstand.",
+     "en": "Being able to afford a good life: The country has high prosperity.",
+     "n": ""
+    }
+   ]
   },
   "r:en_vuggestue": {
    "ex_en": "Our daughter started at nursery when she was ten months old."
@@ -3623,6 +3693,13 @@
      "ref": "",
      "src": "ai"
     }
+   ],
+   "senses": [
+    {
+     "da": "Derfor, på grund af det før: Han er syg og kommer følgelig ikke.",
+     "en": "Therefore, because of what came before: He is ill and so does not come.",
+     "n": ""
+    }
    ]
   },
   "r:ganske_vist": {
@@ -3740,7 +3817,14 @@
    ]
   },
   "r:hermed": {
-   "ex_en": "It is hereby decided that the school will close."
+   "ex_en": "It is hereby decided that the school will close.",
+   "senses": [
+    {
+     "da": "Med dette: Hermed bekræfter jeg din bestilling.",
+     "en": "With this: I hereby confirm your order.",
+     "n": ""
+    }
+   ]
   },
   "r:herudover": {
    "ex_en": "In addition, the company offers free lunch."
@@ -4347,8 +4431,8 @@
      "n": ""
     },
     {
-     "da": "Have evnen til noget: Hun kan svømme.",
-     "en": "Have the ability to do something: She can swim.",
+     "da": "Magte at gøre noget: Hun kan svømme.",
+     "en": "Manage to do something: She can swim.",
      "n": ""
     },
     {
@@ -4383,6 +4467,13 @@
      "en": "Thank you for your letter. I wish you a good weekend as well.",
      "ref": "",
      "src": "ai"
+    }
+   ],
+   "senses": [
+    {
+     "da": "Også, på samme måde: Tak for hjælpen, og ligeledes god weekend.",
+     "en": "Also, in the same way: Thanks for the help, and the same to you for the weekend.",
+     "n": ""
     }
    ]
   },
@@ -4583,7 +4674,14 @@
    "pos": "fast udtryk"
   },
   "r:modsat": {
-   "ex_en": "Unlike her brother, she loves to read."
+   "ex_en": "Unlike her brother, she loves to read.",
+   "senses": [
+    {
+     "da": "Helt anderledes eller lige det omvendte: Han gik i modsat retning.",
+     "en": "Quite different or the exact opposite: He walked in the opposite direction.",
+     "n": ""
+    }
+   ]
   },
   "r:muligvis": {
    "ex_en": "The price may go up again next year.",
@@ -4770,8 +4868,8 @@
      "n": ""
     },
     {
-     "da": "Kun lige akkurat: Næppe var jeg kommet hjem, før det regnede.",
-     "en": "Only just: I had barely got home before it rained.",
+     "da": "Lige før noget andet sker: Næppe var jeg kommet hjem, før det regnede.",
+     "en": "Just before something else happens: I had barely got home before it rained.",
      "n": ""
     }
    ]
@@ -4870,7 +4968,14 @@
    ]
   },
   "r:opmærksom_på": {
-   "ex_en": "You must be aware of the hidden prices."
+   "ex_en": "You must be aware of the hidden prices.",
+   "senses": [
+    {
+     "da": "Som lægger mærke til noget: Vær opmærksom på skiltet.",
+     "en": "Who notices something: Pay attention to the sign.",
+     "n": ""
+    }
+   ]
   },
   "r:overraskende": {
    "ex_en": "It is surprising that so few people vote."
@@ -5000,8 +5105,8 @@
      "n": ""
     },
     {
-     "da": "Af hensyn til nogen: Hun blev hjemme på grund af børnene.",
-     "en": "Out of consideration for someone: She stayed at home because of the children.",
+     "da": "Viser, hvem man gør noget for: Hun blev hjemme på grund af børnene.",
+     "en": "Shows who you do something for: She stayed at home because of the children.",
      "n": ""
     }
    ]
@@ -5105,7 +5210,14 @@
    ]
   },
   "r:samtidig": {
-   "ex_en": "She works and studies at the same time."
+   "ex_en": "She works and studies at the same time.",
+   "senses": [
+    {
+     "da": "Sker i den samme tid: Mødet og festen var samtidige.",
+     "en": "Happens in the same time: The meeting and the party were at the same time.",
+     "n": ""
+    }
+   ]
   },
   "r:selvom": {
    "ddo": "selvom",
@@ -5551,7 +5663,14 @@
    "ex_en": "I happened to meet my old teacher on the bus."
   },
   "r:tillid_til": {
-   "ex_en": "Danes have great trust in the police."
+   "ex_en": "Danes have great trust in the police.",
+   "senses": [
+    {
+     "da": "At tro på, at man kan regne med nogen: Jeg har tillid til min læge.",
+     "en": "Believing you can count on someone: I trust my doctor.",
+     "n": ""
+    }
+   ]
   },
   "r:tilmed": {
    "ddo": "tilmed",

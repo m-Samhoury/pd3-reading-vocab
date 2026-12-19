@@ -339,6 +339,8 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
                 try:
                     ledger.charge(n, c, stop)           # a speech-to-text call is charged like a take
                 except BudgetStop:
+                    if best is not None:                # keep the take that was checked; this one is not
+                        break
                     return job, data, ["(not checked: budget)"], spent
                 miss = missing_words(t, asr[n](p, data))
             if best is None or len(miss) < len(best[1]):

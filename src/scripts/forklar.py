@@ -30,7 +30,7 @@ EQ_MIN, DEF_MIN, RUN = 4, 5, 7                       # the AC-13 thresholds
 TOPICS_NOW = 13                                      # phase 1: the first 13 topics of ORD.topics
 SRC_KEYS = {"ddo", "pos", "forms", "senses", "examples", "tips", "ex_en"}
 DDO_URL = "https://ordnet.dk/ddo/ordbog?query="
-SIM_FAIL, SIM_NOTE, SIM_MIN_TOKENS = 0.75, 0.60, 3     # similarity to a DDO definition of the same word: fail / report
+SIM_FAIL, SIM_NOTE, SIM_MIN_TOKENS = 0.70, 0.60, 3     # similarity to a DDO definition of the same word: fail / report
 
 
 def norm(s):                                         # the same as build_ord.norm
@@ -157,12 +157,14 @@ def _sim1(a, b):
     return difflib.SequenceMatcher(None, ta, tb).ratio()
 
 
+def _parts(x):
+    return [x] + [y for y in re.split(r";|:| – ", x) if y.strip()] if re.search(r";|:| – ", x) else [x]
+
+
 def sim(a, b):
-    """Similarity of two Danish texts: the best difflib ratio over tokens of the whole texts and of their ;-separated parts
-    (0 for parts of fewer than 3 tokens)."""
-    pa = [a] + ([x for x in a.split(";")] if ";" in a else [])
-    pb = [b] + ([x for x in b.split(";")] if ";" in b else [])
-    return max(_sim1(x, y) for x in pa for y in pb)
+    """Similarity of two Danish texts: the best difflib ratio over tokens of the whole texts and of their parts split on ;  :  and
+    " – " (so the definition of "definition: example" is compared on its own; 0 for parts of fewer than 3 tokens)."""
+    return max(_sim1(x, y) for x in _parts(a) for y in _parts(b))
 
 
 _PAGE_DEFS = {}
@@ -461,6 +463,14 @@ def validate(items, content, sources, words_json=None, phrases=None, must_own=No
             e = content.get(iid) or {}
             if (must_own is None or iid in must_own) and not e.get("senses"):
                 errs.append(f"{iid}: DDO-matching source sense, add own senses in the content file")
+    for iid, it in items.items():       # words.json Danish senses 0.60 to below SIM_FAIL against a DDO definition of the same word
+        if (content.get(iid) or {}).get("senses"):
+            continue
+        for label, kind, lg, text in source_sense_texts(it, words_json, phrases):
+            if kind == "sense" and lg == "da":
+                v, d = nearest_def(text, it, words_json, getattr(corpus, "cache", None), (content.get(iid) or {}).get("ddo"))
+                if SIM_NOTE <= v < SIM_FAIL:
+                    notes.append(f"DDO similar ({label} {v:.2f}): {iid} {text!r} ~ {d!r}")
     for iid, it in items.items():       # wordinfo.json texts shown in Grammatik that are DDO phrases (reported only)
         info = (wordinfo or {}).get(iid[2:]) if it["src"] == "r" else None
         for b in (info or {}).get("brug") or []:
@@ -505,6 +515,9 @@ def gram_forms(item, e, info, phrases):
 
 
 CONS_WORDS = {"hovedsætn": "hovedsætning", "sætn": "sætning", "participium": "participium"}
+# DDO's notation words only; any other all-capital word (an acronym such as CV) is kept as it is
+CONS_NOTATION = {"NOGEN", "NOGET", "NOGLE", "SÆTNING", "SÆTN", "INFINITIV", "HOVEDSÆTN", "LEDSÆTN", "ADJEKTIV", "ADVERBIAL",
+                 "PARTICIPIUM", "PRÆTERITUM", "REPLIK", "MÅDE", "BELØB", "PERIODE", "KAPITAL", "GRAD", "LÆNGDE"}
 
 
 def lower_cons(c):
@@ -512,6 +525,8 @@ def lower_cons(c):
     def one(m):
         t = m.group(0)
         stem, tail = (t[:-1], "s") if t.endswith("s") and t[:-1].isupper() else (t, "")
+        if stem not in CONS_NOTATION:
+            return t
         return CONS_WORDS.get(stem.lower(), stem.lower()) + tail
     c = re.sub(r"\b[A-ZÆØÅ]{2,}s?\b", one, c)
     return re.sub(r"\b(nogen|noget) s\b", r"\1s", c)

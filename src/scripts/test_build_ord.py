@@ -552,13 +552,22 @@ eq(used, 5 * 3 * 2 * 10, "every take and every speech-to-text call is charged")
 
 # fix round 1: similarity to a DDO definition of the same word (P-1, P-2)
 eq(round(F.sim("Som noget yderligere ud over det nævnte.", "som noget yderligere ud over det netop nævnte"), 2), 0.93, "sim: the ydermere case")
-eq(F.SIM_FAIL, 0.75, "similarity fails from 0.75")
+eq(F.SIM_FAIL, 0.70, "similarity fails from 0.70")
 FD = "r:ydermere"
 near = "Som noget yderligere ud over det nævnte."
 stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": near, "en": "Something more besides what was said.", "n": ""}]}}, sources, words_json, phrases_json, set()),
       "a sense 0.93 similar to a DDO definition", "similar to a DDO definition")
 mid = F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": "Noget ekstra, der kommer oven i det nævnte.", "en": "Something extra on top of what was said.", "n": ""}]}}, sources, words_json, phrases_json, set())
-eq(isinstance(mid, list), True, "a sense below 0.75 passes (a report at 0.60 or more)")
+eq(isinstance(mid, list), True, "a sense below 0.70 passes (a report at 0.60 or more)")
+# T-9: "definition: example" is compared on the definition part; 0.70 fails
+stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": near[:-1] + ": Hun tog noget yderligere med sig hjem fra byen.", "en": "Something more besides what was said: She brought something more home.", "n": ""}]}}, sources, words_json, phrases_json, set()),
+      "a near-copy followed by an example", "similar to a DDO definition")
+eq(F.sim("Kun lige akkurat: Næppe var jeg kommet hjem, før det regnede.", "kun lige akkurat; med kniberi") >= 0.99, True, "sim: the part before the colon is compared")
+eq(0.70 <= round(F.sim("Gøre en tekst eller en ting kortere.", "gøre en tekst kortere"), 2) < 0.75, True, "sim: a 0.73 near copy now counts")
+planted = "Noget yderligere ud over det nævnte og noget mere."
+eq(0.70 <= F.sim(planted, "som noget yderligere ud over det netop nævnte") < 0.75, True, "the planted 0.70+ sense is in the band (it passed the old 0.75 line)")
+stops(lambda: F.validate({FD: ITEMS[FD]}, {FD: {"ddo": "ydermere", "senses": [{"da": planted, "en": "Something more besides what was said, and more.", "n": ""}]}}, sources, words_json, phrases_json, set()),
+      "a planted sense at 0.70 or more", "similar to a DDO definition")
 for iid, e in more1.items():
     for sn in e["senses"]:
         v, d = F.nearest_def(sn["da"], ITEMS[iid], words_json, sources.get("cache"), (content.get(iid) or {}).get("ddo"))
@@ -570,8 +579,6 @@ eq([x for x in F.flagged_sources(ITEMS["r:ydermere"], words_json, phrases_json, 
 only_pos = {"r:vanskelig": {"pos": "adjektiv", "forms": ["vanskelig", "vanskeligt", "vanskelige"]}}
 m_pos, xm_pos = F.more_data(ord1, only_pos, [], {}, {}, None, sources)
 eq("r:vanskelig" in m_pos or "r:vanskelig" in xm_pos, False, "A-12: pos and forms alone create no entry")
-eq([it["id"] for it in ord1["reading"] if it["forms"] and it["id"] in more1 and not more1[it["id"]]["senses"] and not more1[it["id"]]["ex"]
-    and not more1[it["id"]]["tips"] and False], [], "A-12 placeholder")
 p9 = [it["id"] for it in ord1["reading"] if content.get(it["id"], {}).get("pos") and it["forms"] == content[it["id"]]["pos"]]
 eq(len(p9), 28, "the 28 P-9 items show their word class")
 eq([i for i in p9 if i in xm1], [], "A-12: the 28 P-9 items have no xm")
@@ -580,8 +587,10 @@ eq([i for i in p9 if i in xm1], [], "A-12: the 28 P-9 items have no xm")
 eq(F.lower_cons("NOGEN foreslår (NOGEN) NOGET/at../REPLIK"), "nogen foreslår (nogen) noget/at../replik", "constructions in lower case")
 eq(F.lower_cons("for+HOVEDSÆTN"), "for+hovedsætning", "HOVEDSÆTN is spelled out")
 eq(F.lower_cons("efter NOGEN s mening"), "efter nogens mening", "NOGEN s becomes nogens")
+eq(F.lower_cons("skrive NOGET på sit CV"), "skrive noget på sit CV", "T-10: an acronym (CV) is kept")
+eq([i for i, e in more1.items() if "CV" in " ".join(e.get("gram", {}).get("cons") or [])] != [], True, "T-10: CV is still upper case in the built data")
 import re as _re
-eq([i for i, e in more1.items() if any(_re.search(r"\b[A-ZÆØÅ]{2,}s?\b", c) for c in e["gram"]["cons"])], [], "no capital-letter notation in Forbindelse")
+eq([(i, c) for i, e in more1.items() for c in e["gram"]["cons"] if any(w not in {"CV"} for w in _re.findall(r"\b[A-ZÆØÅ]{2,}s?\b", c))], [], "no capital-letter notation in Forbindelse (the acronym CV is the only capital word left)")
 
 # T-4: wordinfo brug equal to DDO phrases is reported
 eq(any(x.startswith("DDO match (wordinfo brug)") for x in notes1), True, "wordinfo brug equal to DDO text is reported")
@@ -609,5 +618,13 @@ stub = Stub()
 led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u2.json"), "2099-01")
 res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
 eq((len(res), len(stub.tts), stopped), (1, 1, None), "a take that was paid for is kept when its retake is refused")
+
+# N-1: a refused speech-to-text call of a retake keeps the checked take, not the unchecked one
+prov = {"unit": "bytes", "budget": 35, "model": "s2.1-pro-free", "voice": "v"}      # take, check, retake fit; the retake's check does not
+stub = Stub()
+led = T.Ledger({"providers": {"stub": prov}}, os.path.join(tdir, "u3.json"), "2099-01")
+res, stopped = T.generate([("x1", "sentence", "0123456789", "", None, "stub")], lambda nm, sp: prov, 3, led, tts={"stub": stub.make}, asr={"stub": stub.listen}, workers=1)
+eq((len(res), len(stub.tts), len(stub.asr)), (1, 2, 1), "N-1: take, check and retake were made; the retake's check was refused")
+eq("(not checked: budget)" in str(res), False, "N-1: the unchecked retake is not returned, the checked take is")
 
 print(f"test_build_ord: {n} checks ok")
