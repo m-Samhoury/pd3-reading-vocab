@@ -115,11 +115,14 @@ dialog#ordPick > p { margin: 0 0 12px; color: var(--soft); }
 .ord-ftopics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 0 4px; }
 .ord-pick-foot { position: sticky; bottom: 0; padding: 12px 0 16px; background: var(--sheet); }
 .ord-pick-foot .ord-btn { width: 100%; }
+/* phone: 3 whole words, as many rows as they need; less tilt, so a wide tile stays inside the screen */
 @media (max-width: 599px) {
-  .ord-fan { flex-wrap: nowrap; min-width: 0; }
-  .ord-fan span { display: block; min-width: 0; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ord-fan { gap: 6px 10px; padding: 4px 0 0; }
+  .ord-fan span { box-sizing: border-box; max-width: 100%; justify-content: center; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .ord-fan span:nth-child(n+4) { display: none; }
-  .ord-fan span:nth-child(-n+3) { padding: 4px 10px; font-size: 1.05rem; }
+  .ord-fan span:nth-child(1) { transform: rotate(-2deg); }
+  .ord-fan span:nth-child(2) { transform: rotate(1.5deg); }
+  .ord-fan span:nth-child(3) { transform: rotate(-1deg); }
 }
 
 /* one-row top bar in a lesson */
@@ -398,6 +401,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.dict.qp": ["Skriv det, du hører.", "Type what you hear."],
     "of.build.qw": ["Byg en sætning med «{0}»", "Build a sentence with “{0}”"],
     "of.more": ["{0} nye ord", "{0} new words"],
+    "of.more1": ["{0} nyt ord", "{0} new word"],
     "of.more.honest": ["Flere nye ord i dag giver flere gentagelser i morgen.", "More new words today mean more reviews tomorrow."],
     "of.more.senses": ["Andre betydninger", "Other meanings"],
     "of.go": ["Øv nu", "Practise now"],
@@ -405,6 +409,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.round": ["Runde {0} af {1} med nye ord i dag", "Round {0} of {1} of new words today"],
     "of.repeat": ["Gentag ord", "Repeat words"],
     "of.repeat.line": ["{0} ord, du har lært – de svageste først", "{0} words you have learnt – weakest first"],
+    "of.repeat.line1": ["{0} ord, du har lært", "{0} word you have learnt"],
     "of.rest": ["Godt gået – du er færdig for i dag.", "Well done – you are done for today."],
     "of.restnext": ["Næste gentagelse: {0}.", "Next review: {0}."],
     "of.pick": ["Vælg selv", "Choose"],
@@ -421,6 +426,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.rest.fejltoday": ["Fejl fra i dag, som kommer igen i morgen: {0}.", "Mistakes from today that come back tomorrow: {0}."],
     "of.toall": ["Skift til Alt blandet", "Switch to Everything mixed"],
     "of.repeat.fejl": ["{0} ord med fejl de sidste 7 dage", "{0} words with mistakes in the last 7 days"],
+    "of.repeat.fejl1": ["{0} ord med fejl de sidste 7 dage", "{0} word with mistakes in the last 7 days"],
     "of.list": ["Ordliste ({0} ord)", "Word list ({0} words)"],
     "of.listnote": ["Jo højere kasse, jo sjældnere gentager du ordet. Kasse 0 = du har lige lavet en fejl. Tre rigtige i træk på tre forskellige dage, det sidste i en skriveøvelse = Kan udenad.", "The higher the box, the less often you repeat the word. Box 0 = you just made a mistake. Three right in a row on three different days, the last one in a typing exercise = Known by heart."],
     "of.new": ["Ny", "New"],
@@ -1076,6 +1082,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return [t("of.rest.fejl"), n ? t("of.rest.fejltoday", n) : null].filter(Boolean);
   }
 
+  const tn = (key, n) => t(n === 1 ? key + "1" : key, n);   // the singular string for exactly one
   // ── start screen: filled from the stored progress, today and the plan ───────────────────
   function fmtDay(iso) {
     const T = today();
@@ -1108,11 +1115,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const pm = empty ? planMore(P, T, opts) : null, showMore = !!pm && pm.kind === "new";
     const mb = $("#ordMore"), mh = $("#ordMoreHonest");
     mb.hidden = mh.hidden = !showMore;
-    mb.textContent = t("of.more", showMore ? pm.fresh.length : ROUND); mh.textContent = t("of.more.honest");
+    mb.textContent = tn("of.more", showMore ? pm.fresh.length : ROUND); mh.textContent = t("of.more.honest");
     const nLearnt = learnt(P, act.filter(memberOf(choice, P, T)).map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
     rb.hidden = rl.hidden = !nLearnt;
     rb.className = "ord-btn" + (empty ? " solid big" : "");     // in the rest state Gentag and the new-words button weigh the same, Gentag first; otherwise a smaller button under Øv nu
-    rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? t(choice === "fejl" ? "of.repeat.fejl" : "of.repeat.line", nLearnt) : "";
+    rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? tn(choice === "fejl" ? "of.repeat.fejl" : "of.repeat.line", nLearnt) : "";
     const rest = $("#ordRest"); rest.hidden = !empty;
     rest.replaceChildren(...(empty ? restLines(choice, P, T, pl.nextDue).map(x => el("p", null, x)) : []));
     const out = $("#ordOutside"); out.hidden = !pl.outside;
@@ -1838,7 +1845,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       el("div", { class: "ord-end-acts" },
         more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, restHead, ...(toAllEnd ? restMore.map(x => el("span", { class: "ord-end-more" }, x)) : [])),
         nRep ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
-        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, t("of.more", pm.fresh.length)) : null,
+        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, tn("of.more", pm.fresh.length)) : null,
         moreEnd ? el("p", { class: "ord-morenote", id: "ordMoreEndHonest" }, t("of.more.honest")) : null,
         toAllEnd ? el("button", { type: "button", id: "ordAllEnd", class: "ord-btn" + (nRep || moreEnd ? "" : " solid") }, t("of.toall")) : null,
         el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));

@@ -2704,7 +2704,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     check("S-8 no mistakes at all: the text and a solid «Skift til Alt blandet»", deq(await shown(), ["#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu."]) && /solid/.test(await cls()), [await shown(), await rest()]);
     await shot("S8-fejl-empty");
     await loadM({ ...seedP({ [IDS[0]]: mk({ box: 0, due: T1, step: 1, fejl: T, last: T }) }), ...choose("fejl") });
-    check("S-8 only today's mistake: the two lines and Gentag", deq(await shown(), ["#ordRepeat", "#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu.", "Fejl fra i dag, som kommer igen i morgen: 1."]) && (await txt("#ordRepeatLine")) === "1 ord med fejl de sidste 7 dage", [await rest(), await txt("#ordRepeatLine")]);
+    check("S-8 only today's mistake: the two lines and Gentag", deq(await shown(), ["#ordRepeat", "#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu.", "Fejl fra i dag, som kommer igen i morgen: 1."]) && (await txt("#ordRepeatLine")) === "1 ord med fejl de sidste 7 dage" && await (async () => { await tap(".langbtn", 200); const one = await txt("#ordRepeatLine"); await tap(".langbtn", 200); return one === "1 word with mistakes in the last 7 days"; })(), [await rest(), await txt("#ordRepeatLine")]);
     // end screens
     await loadM({ ...seedP({ [IDS[0]]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -1) }) }), ...choose("fejl") });
     await goTap(); await playSession({});
@@ -2735,9 +2735,28 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     check("S-9 375×812: Øv nu ends at or above 667 for Alt blandet, the longest topic and Mine fejl on two days over 10 seeds", worst.every(x => x[3] !== null && x[3] <= 667 && x[4]), worst.filter(x => !(x[3] !== null && x[3] <= 667 && x[4])).slice(0, 3).concat([["max", Math.max(...worst.map(x => x[3]))]]));
     await loadM(state(T), { width: 375 });
     const every = ["all", "hverdag", "fejl", ...FAMS.map(f => "fam:" + f), ...TOPS.map(x => "topic:" + x.key)];
-    const bad = await ev(`${J(every)}.filter(c => { localStorage.setItem(${J(CKEY)}, c); window.dispatchEvent(new StorageEvent("storage", { key: ${J(CKEY)} })); const b = document.querySelector("#ordGo"); return (!b.hidden && b.getBoundingClientRect().bottom > 667) || document.documentElement.scrollWidth > 375 || innerWidth > 375 || document.querySelector("#ordPickBtn").getBoundingClientRect().height < 48; })`);
+    const bad = await ev(`${J(every)}.filter(c => { localStorage.setItem(${J(CKEY)}, c); window.dispatchEvent(new StorageEvent("storage", { key: ${J(CKEY)} })); const b = document.querySelector("#ordGo"); return (!b.hidden && b.getBoundingClientRect().bottom > 667) || [...document.querySelectorAll("#ordFan span")].some(s => s.scrollWidth > s.clientWidth || s.scrollHeight > s.clientHeight) || document.documentElement.scrollWidth > 375 || innerWidth > 375 || document.querySelector("#ordPickBtn").getBoundingClientRect().height < 48; })`);
     check("S-9 every one of the 47 choices at 375: Øv nu ≤ 667, no sideways scroll, the row at least 48 px", deq(bad, []), bad);
     check("S-9 the fan shows 3 tiles on the phone", await ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).length`) <= 3);
+    // the fan shows whole words: nothing clipped, no ellipsis, every tile inside the screen
+    const cut = () => ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).filter(s => { const r = s.getBoundingClientRect(); return s.scrollWidth > s.clientWidth || s.scrollHeight > s.clientHeight || getComputedStyle(s).textOverflow === "ellipsis" || r.left < 0 || r.right > 375; }).map(s => s.textContent)`);
+    const longWords = [...allItems()].sort((a, b) => b.da.length - a.da.length).slice(0, 3);
+    const fanBad = [], fanEnds = [];
+    for (const lang of ["da", "en"]) for (const c of ["all", "fejl"]) {
+      const its = Object.fromEntries(longWords.map(w => [w.id, mk({ box: 2, due: T, step: 2, fejl: addDays(T, -1) })]));
+      await loadM({ ...seedP(its), [CKEY]: c }, { width: 375, lang, ordSeed: 1 });
+      const words = await ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).map(s => s.textContent)`);
+      fanEnds.push(await goB());
+      if (words.length !== 3 || !longWords.every(w => words.includes(w.da)) || (await cut()).length || !await fits(375)) fanBad.push([lang, c, words, await cut()]);
+      await shot(`S9-375-fan-longest-${c}-${lang}`);
+    }
+    check("S-9 the three longest words in the data show whole in da and en, and Øv nu still ends at or above 667", !fanBad.length && fanEnds.every(b => b !== null && b <= 667), [fanBad.slice(0, 2), fanEnds, longWords.map(w => w.da)]);
+    const seeds = [];
+    for (let s = 1; s <= 10; s++) for (const lang of ["da", "en"]) {
+      await loadM({}, { width: 375, lang, ordSeed: s, today: "2027-01-05" });
+      const c = await cut(); if (c.length || !(await goB() <= 667)) seeds.push([s, lang, c, await goB()]);
+    }
+    check("S-9 no fan word is truncated over 10 random rounds in both languages", !seeds.length, seeds.slice(0, 3));
     for (const width of [375, 1280]) for (const dark of [false, true]) for (const lang of ["da", "en"]) {
       const P = `S9-${width}-${dark ? "dark" : "light"}-${lang}`;
       await loadM({ ...state(T), [CKEY]: longest }, { width, dark, lang });
