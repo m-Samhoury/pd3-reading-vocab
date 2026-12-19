@@ -28,7 +28,7 @@ EXAM_MIN, EXAM_MAX = 6, 22
 MAX_EX, MIN_EX, MAX_TIPS, MAX_FORMS = 3, 2, 2, 4
 EQ_MIN, DEF_MIN, RUN = 4, 5, 6                       # the AC-13 thresholds
 TOPICS_NOW = 13                                      # phase 1: the first 13 topics of ORD.topics
-SRC_KEYS = {"ddo", "pos", "forms", "senses", "examples", "tips", "ex_en"}
+SRC_KEYS = {"ddo", "pos", "forms", "senses", "examples", "tips", "ex_en", "cons"}
 DDO_URL = "https://ordnet.dk/ddo/ordbog?query="
 SIM_FAIL, SIM_NOTE, SIM_MIN_TOKENS = 0.70, 0.60, 3     # similarity to a DDO definition of the same word: fail / report
 
@@ -57,6 +57,22 @@ def repeated_sense_examples(senses, examples, main):
             out.append(f"sense {i + 1} example {ex!r} is also {seen[k]}")
         seen.setdefault(k, f"the example of sense {i + 1}")
     return out
+
+
+def en_mismatches(pairs):
+    """Problems (strings) in (id, da, en) example pairs: one Danish sentence with two English lines, or one English line under two
+    Danish sentences (P-17: English that belongs to another sentence)."""
+    da_en, en_da, errs = {}, {}, []
+    for iid, da, en in pairs:
+        if not en:
+            continue
+        a = da_en.setdefault(norm(da), (iid, en))
+        if norm(a[1]) != norm(en):
+            errs.append(f"{iid}: the Danish sentence has another English line on {a[0]}: {da!r}")
+        b = en_da.setdefault(norm(en), (iid, da))
+        if norm(b[1]) != norm(da):
+            errs.append(f"{iid}: the English line is also used for another Danish sentence on {b[0]}: {en!r}")
+    return errs
 
 
 def toks(s):
@@ -515,6 +531,8 @@ def validate(items, content, sources, words_json=None, phrases=None, must_own=No
         for b in (info or {}).get("brug") or []:
             if isinstance(b, str) and ddo_copy(b, corpus, "da"):
                 notes.append(f"DDO match (wordinfo brug): {iid} {b}")
+    errs += en_mismatches([(iid, x.get("da", ""), x.get("en", "")) for iid, e in content.items() if iid in items
+                           for x in resolve_examples(e, sources) if isinstance(x, dict)])
     if errs:
         raise SystemExit("forklar: " + str(len(errs)) + " problem(s)\n" + "\n".join("  " + x for x in errs))
     return notes
@@ -558,10 +576,22 @@ def fix_form(s):
     return s
 
 
+ELIDED = {"gøre": ("gjorde", "gjort", "gjorte"), "sætte": ("satte", "sat", "satte")}
+
+
+def write_out(forms):
+    """"..gjorde" after "muliggøre" is "muliggjorde": the dictionary's shorthand for the rest of a compound verb (P-19)."""
+    first = forms[0] if forms and isinstance(forms[0], str) else ""
+    for end, past in ELIDED.items():
+        if first.endswith(end):
+            return [first[:-len(end)] + x[2:] if isinstance(x, str) and x.startswith("..") and x[2:] in past else x for x in forms]
+    return forms
+
+
 def fix_forms(forms):
     """fix_form on every form of a list; in an "a / b" form the parts that are already forms of their own are dropped (no duplicate
     lines), and the form goes when nothing is left."""
-    fixed = [fix_form(x) for x in forms]
+    fixed = [fix_form(x) for x in write_out(list(forms))]
     have = {x for x in fixed if isinstance(x, str) and " / " not in x}
     out = []
     for x in fixed:
@@ -697,7 +727,8 @@ def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources
         pos_main = pos
         forms = gram_forms(it, e, info, phrases)
         we = words_entry(it, words_json)
-        cons = info.get("construction") or (we or {}).get("construction") or ([it["forms"]] if src == "o" and it["forms"] else [])
+        cons = (e.get("cons") or info.get("construction") or (we or {}).get("construction")    # the content file's own wins (P-18)
+                or ([it["forms"]] if src == "o" and it["forms"] else []))
         if not cons:
             cons = list(info.get("grammar") or [])[:2]
         cons = uniq(c for c in (clean_cons(lower_cons(c)) for c in cons if isinstance(c, str)) if c)[:3]

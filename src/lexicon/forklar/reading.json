@@ -307,7 +307,7 @@
    "examples": [
     {
      "da": "Det vil altså give god mening at begrænse folks forbrug af kød.",
-     "en": "It would therefore make good sense to limit people's consumption of meat.",
+     "en": "So it will make good sense to limit people's consumption of meat.",
      "ref": "2021s L2",
      "src": "exam"
     },
@@ -1105,7 +1105,7 @@
    "examples": [
     {
      "da": "Han mener derfor, at hjemmearbejde kræver en ledelse, der er ekstra opmærksom.",
-     "en": "He therefore believes that working from home requires a management that pays extra attention.",
+     "en": "He therefore believes that working from home requires management that is extra attentive.",
      "ref": "2022s L2",
      "src": "exam"
     },
@@ -1554,7 +1554,7 @@
     },
     {
      "da": "Det skyldes, at virksomhederne i fremtiden må rekruttere flere især højt specialiserede medarbejdere fra udlandet.",
-     "en": "It is because the companies will in future have to recruit more especially highly specialised employees from abroad.",
+     "en": "This is because in the future companies will have to recruit more, especially highly specialised, employees from abroad.",
      "ref": "2020s L2",
      "src": "exam"
     },
@@ -3499,7 +3499,14 @@
    "ex_en": "The goal is to get more young people to read."
   },
   "r:et_overskud_af": {
-   "ex_en": "At night Denmark has a surplus of electricity from wind turbines."
+   "ex_en": "At night Denmark has a surplus of electricity from wind turbines.",
+   "senses": [
+    {
+     "da": "Mere af noget, end man har brug for: Butikken har et overskud af varer.",
+     "en": "More of something than you need: The shop has a surplus of goods.",
+     "n": ""
+    }
+   ]
   },
   "r:et_parti": {
    "ex_en": "More than ten parties sit in the Folketing."
@@ -3551,6 +3558,9 @@
    ]
   },
   "r:et_udvalg_af": {
+   "cons": [
+    "udvalget af + navneord: udvalget af uddannelser"
+   ],
    "ex_en": "The supermarket has a large selection of organic goods.",
    "senses": [
     {
@@ -4237,7 +4247,7 @@
     },
     {
      "da": "Det gælder særligt i forhold til de unge.",
-     "en": "That applies in particular in relation to the young.",
+     "en": "This applies especially in relation to the young.",
      "ref": "2020v L2",
      "src": "exam"
     },
@@ -5338,7 +5348,7 @@
    "examples": [
     {
      "da": "Men planerne blev opgivet blandt andet på grund af folkelig modstand.",
-     "en": "But the plans were abandoned, among other things because of popular resistance.",
+     "en": "But the plans were abandoned, among other things because of popular opposition.",
      "ref": "2015s L2",
      "src": "exam"
     },
@@ -5381,7 +5391,7 @@
    "examples": [
     {
      "da": "Samlet set giver det en årsmiddeltemperatur, som ligger tæt på landsgennemsnittet.",
-     "en": "Overall this gives an annual mean temperature that is close to the national average.",
+     "en": "Overall, this gives an annual mean temperature that is close to the national average.",
      "ref": "2023v L1",
      "src": "exam"
     },
@@ -5443,7 +5453,7 @@
    "examples": [
     {
      "da": "I alle weekender, på helligdage samt i udvalgte ferier serveres der brunchbuffet.",
-     "en": "On all weekends, public holidays and in selected holidays a brunch buffet is served.",
+     "en": "On all weekends, on public holidays and in selected holidays, a brunch buffet is served.",
      "ref": "2019v L1",
      "src": "exam"
     },
@@ -5553,7 +5563,7 @@
     },
     {
      "da": "Jeg har sjældent tid til at få dyrket motion, og hverdagen er indimellem lidt stressende.",
-     "en": "I rarely have time to exercise, and everyday life is sometimes a bit stressful.",
+     "en": "I rarely have time to exercise, and everyday life is a bit stressful at times.",
      "ref": "2020v L1",
      "src": "exam"
     },

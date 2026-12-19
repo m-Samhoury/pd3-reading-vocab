@@ -494,7 +494,7 @@ def reading_items(vocab_path, words_json, info_path=None):
             wf = info.get("forms")
             if wf and isinstance(wf[0], list):
                 forms = " · ".join(forklar.fix_forms([x for x in wf[0] if isinstance(x, str)]))
-        label = class_label(c, info)
+        label = class_label(c, info).rstrip(" (")       # "substantiv, fælleskøn (" in the source (P-19)
         shown = forms
         if shown and norm(shown) in (norm(c["word"]), norm(bare), norm(strip_prefix(c["word"]))):
             shown = ""                      # a form line that only repeats the word says nothing

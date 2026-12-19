@@ -662,6 +662,19 @@ for it in ITEMS.values():
 eq([i for i, it in ITEMS.items() if _re.search(r"\(eller|[a-zæøå]{3}eller[a-zæøå]{3}|uofficielform", it["forms"])], [], "P-16: no run-together form on any card")
 eq("r:en_følge_af" in more1 and not any("Holde øje" in s["da"] for s in more1["r:en_følge_af"]["senses"]), True, "T-13: en følge af shows no sense of the verb")
 
+# fix round 5: one English line per Danish sentence (P-17), written-out forms (P-19), own Forbindelse (P-18)
+eq(len(F.en_mismatches([("a", "Hun har en bil.", "She has a car."), ("b", "Hun har en bil.", "She owns a bike.")])), 1, "one sentence, two English lines")
+eq(len(F.en_mismatches([("a", "Hun har en bil.", "She has a car."), ("b", "Han har en cykel.", "She has a car.")])), 1, "one English line, two sentences (P-17)")
+eq(F.en_mismatches([("a", "Hun har en bil.", "She has a car."), ("b", "Hun har en bil.", "She has a car.")]), [], "the same pair twice is fine")
+stops(lambda: F.validate({"r:ellers": ITEMS["r:ellers"]}, {"r:ellers": {"examples": [{"da": "Det er en test af os selv i dag", "en": "It is a test today", "src": "ai", "ref": ""}, {"da": "Det er en anden test af os selv", "en": "It is a test today", "src": "ai", "ref": ""}]}}, sources, words_json, phrases_json, set()), "one English line under two sentences", "also used for another Danish sentence")
+all_pairs = [(i, x["da"], x.get("en", "")) for i, e in more1.items() for x in e.get("ex") or []]
+all_pairs += [(i, it["ex"]["da"], it["ex"].get("en", "")) for i, it in ITEMS.items()]
+eq(F.en_mismatches(all_pairs), [], "P-17: card sentences and examples agree on their English")
+eq(F.fix_forms(["muliggøre", "muliggør", "..gjorde", "..gjort"]), ["muliggøre", "muliggør", "muliggjorde", "muliggjort"], "P-19: ..gjorde is written out")
+eq([i for i, it in ITEMS.items() if ".." in it["forms"] or it["forms"].rstrip().endswith("(")], [], "P-19: no shorthand or cut-off bracket on a card form line")
+eq(more1["o:ramme"]["gram"]["cons"], ["noget rammer nogen (hårdt)"], "P-18: the verb ramme has its own Forbindelse")
+eq("sidde i et udvalg" in more1["r:et_udvalg_af"]["gram"]["cons"], False, "P-18: no committee line under the selection")
+
 # fix round 3, class check: no two senses of an item share an example, no sense example repeats the examples list or the main sentence
 eq(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}, {"da": "d e f: Hun har en bil her."}], [], "x y z w"), ["sense 2 example 'Hun har en bil her.' is also the example of sense 1"], "two senses with one example")
 eq(len(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}], ["Hun har en bil her."], "x y z w")), 1, "a sense example repeated in the examples list")
