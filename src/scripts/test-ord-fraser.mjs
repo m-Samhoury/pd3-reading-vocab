@@ -20,6 +20,8 @@
 // new cards) and the hooks window.__ordSrc and window.__ordPlanMore. Every PD3-12/13/14 check runs on the Fraser words as before, because
 // load() sets window.__ordSrc = ["f"] unless the check passes { src: null }. When the built data is still v3 the test injects a hand-made v4
 // object through window.__ordData (load(…, { ordData })), built by makeV4() from the page's own words.
+// PD3-21 adds S-1 … S-9 (seeded shuffle, opening rule, Vælg selv). load() sets window.__ordSeed = false (fixed order, no opening
+// rule) unless the check passes { ordSeed: <number> } (that seed + the rounds started) or { ordSeed: null } (unset: random, as for a user).
 // Prints one "ok"/"FAIL" line per check, writes screenshots (<width>-<theme>-<view>.png) into the scratch dir, counts console errors
 // as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
@@ -47,7 +49,8 @@ if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => 
 if (!existsSync(pagePath)) { console.log(`${pagePath} does not exist. Build the page first (python3 src/scripts/build_ord.py && python3 src/scripts/render.py).`); process.exit(2); }
 const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
-  "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
+  "--no-first-run", "--disable-gpu", "--mute-audio",
+  "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "about:blank"], { stdio: "ignore" });
 process.on("exit", () => { try { chrome.kill(); } catch { /* already gone */ } });
 setTimeout(() => { console.log("SAFETY TIMEOUT"); try { chrome.kill(); } catch { /* ignore */ } process.exit(2); }, 5400000);
 
@@ -153,11 +156,11 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio, src, ordData) => `(() => { ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+const hooks = (today, slowMs, audio, src, ordData, ordSeed) => `(() => { ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -2487,6 +2490,288 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("N-3 (P-6) Andre betydninger does not list the main sense", lis.length >= 1 && !lis.some(x => /To repeat\.?$/i.test(x)), lis);
   check("N-3 (P-7) #ordGo describes itself by its line", await attr("#ordGo", "aria-describedby") === "ordGoLine", null);
   check("N-3 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ══ PD3-21: shuffled rounds and Vælg selv (S-1 … S-9) ═════════════════════════════════════════════════════════════
+{
+  const e0 = consoleErrors.length;
+  const CKEY = "pd3-ord:choice:v1", OKEY = "pd3-ord:open:v1", RKEY = "pd3-ord:repeat:v1";
+  const FAMS = ["arbejde", "uddannelse", "klima", "sundhed", "unge_born", "medier", "samfund"];
+  const P1 = items => ({ v: 1, items });
+  const plan2 = (p, day, o) => ev(`window.__ordPlan(${J(p)}, ${J(day)}, null, ${J(o || {})})`);
+  const more2 = (p, day, o) => ev(`window.__ordPlanMore(${J(p)}, ${J(day)}, ${J(o || {})})`);
+  const rep2 = (p, day, st, o) => ev(`window.__ordPlanRepeat(${J(p)}, ${J(day)}, ${J(st)}, null, ${J(o || {})})`);
+  // against the device width: with mobile emulation window.innerWidth grows with content that is too wide
+  const fits = width => ev(`document.documentElement.scrollWidth <= ${width} && window.innerWidth <= ${width}`);
+  const many = async (n, expr) => ev(`Array.from({ length: ${n} }, (_, i) => (${expr})(i + 1))`);
+  const fpOf = id => /^(p:|[^:]+$)/.test(id);
+  await loadM({});
+  const ORAL = ORD.oral, TOPS = ORD.topics, famOfT = Object.fromEntries(TOPS.map(x => [x.key, x.family]));
+  const W = Object.fromEntries(allItems().map(w => [w.id, w]));
+  const orderFirst = (await plan2(P1({}), "2026-12-19")).fresh;
+
+  // S-1 the seeded planner
+  {
+    const none = await plan2(P1({}), "2026-12-19"), plain = await plan({ v: 1, items: {} }, "2026-12-19");
+    check("S-1 no seed: the old fixed order, the same every time", deq(none, plain) && deq(none.fresh, orderFirst), none.fresh);
+    check("S-1 the same seed gives the same plan", deq(await plan2(P1({}), "2027-01-05", { seed: 7 }), await plan2(P1({}), "2027-01-05", { seed: 7 })));
+    const runs = day => many(20, `s => window.__ordPlan(${J(P1({}))}, ${J(day)}, null, { seed: s }).fresh`);
+    const early = await runs("2026-12-19"), late = await runs("2027-01-05");
+    check("S-1 20 seeds give several different first items", new Set(early.map(f => f[0])).size >= 4, [...new Set(early.map(f => f[0]))]);
+    check("S-1 the mix pattern stays FOFOF, and FOFOR with reading words", early.every(f => pat(f) === "FOFOF") && late.every(f => pat(f) === "FOFOR"), [early.map(pat), late.map(pat)]);
+    check("S-1 every oral pick is from the first unfinished topic", [...early, ...late].flat().filter(i => i.startsWith("o:")).every(i => W[i].topic === ORAL[0].topic));
+    check("S-1 reading picks are all pri 1, and vary", late.every(f => W[f[4]].pri === 1) && new Set(late.map(f => f[4])).size > 1, late.map(f => f[4]));
+    const two = JSON.parse(JSON.stringify(ORD)); delete two.audio; delete two.slow;
+    const fp = [...two.words, ...two.phrases]; fp.forEach((w, i) => { w.unit = i < fp.length / 2 ? 1 : 2; });
+    const unit2 = new Set(fp.filter(w => w.unit === 2).map(w => w.id));
+    await loadM({}, { ordData: two });
+    const u = await runs("2026-12-19");
+    check("S-1 no unit 2 item while unit 1 has enough left", u.every(f => !f.some(i => unit2.has(i))) && new Set(u.map(f => f[0])).size > 1, u[0]);
+    await loadM({});
+  }
+
+  // S-2 reviews: cut first, then shuffled
+  {
+    const ids = [...ORD.words, ...ORD.phrases].slice(0, 25).map(w => w.id);
+    const items = Object.fromEntries(ids.map((id, i) => [id, mk({ box: 2, due: addDays(T, -i), step: 2 })]));
+    const r = await many(12, `s => window.__ordPlan(${J(P1(items))}, ${J(T)}, null, { seed: s })`);
+    const want = J(ids.slice(5).sort());
+    check("S-2 25 due: every seed holds the 20 most overdue, no new words", r.every(p => J([...p.reviews].sort()) === want && !p.fresh.length), r[0].reviews.length);
+    check("S-2 … in different orders", new Set(r.map(p => J(p.reviews))).size > 6);
+    const due = IDS.slice(0, 3), fejl = IDS.slice(3, 5);
+    const seed = Object.fromEntries([...due.map(id => [id, mk({ box: 2, due: T, step: 2 })]), ...fejl.map(id => [id, mk({ box: 0, due: T, step: 1, fejl: addDays(T, -1) })])]);
+    await loadM(seedP(seed), { ordSeed: 5 }); await goTap();
+    const log = await playSession({});
+    const isNew = w => !seed[w];
+    const words = log.cards.map(c => c.word).filter(Boolean);
+    check("S-2 UI: 3 due + 2 Fejl + 5 new: no new word's card before the last review's", !log.bad && words.filter(isNew).length >= 10 && words.findIndex(isNew) > Math.max(...[...due, ...fejl].map(id => words.lastIndexOf(id))), words);
+  }
+
+  // S-3 a round does not open with the previous round's item
+  {
+    const open = async sel => { await tap(sel, 250); const c = await card(); await toStart(); return c && c.word; };
+    const firstQuestion = async () => { for (let i = 0; i < 8; i++) { const c = await card(); if (c.kind !== "meet") return c.word; await markCard(); await tap("#ordNext", 150); await nextCard(); } return null; };
+    const alt = a => a.length > 1 && a.every((w, i) => w && (i === 0 || w !== a[i - 1]));
+    const series = async (sel, name, seed, o = {}) => {
+      await loadM(seed, { ordSeed: 1, ...o });
+      const a = [];
+      for (let i = 0; i < 6; i++) a.push(await open(sel));
+      for (let i = 0; i < 3; i++) { await reload(); a.push(await open(sel)); }
+      check(`S-3 ${name}: 6 starts with ✕ and 3 after a reload never open with the item before`, alt(a), a);
+      return a;
+    };
+    await series("#ordGo", "Øv nu (5 new)", {});
+    const seen15 = [...ORD.words].slice(0, 15).map(w => w.id);
+    await series("#ordMore", "Øv mere", seedP(itemsOf(seen15, T, { seen: T, last: T })));
+    await series("#ordRepeat", "Gentag", seedP(itemsOf(IDS, T)));
+    const pair = { [IDS[0]]: mk({ box: 1, due: T, step: 1 }), [IDS[1]]: mk({ box: 3, due: T, step: 2 }) };
+    const rest = Object.fromEntries(seen15.filter(id => !pair[id]).map(id => [id, mk({ box: 2, due: addDays(T, 9), seen: T, last: T, step: 2 })]));
+    await series("#ordGo", "a chunk of one box-1 and one box-3 word", seedP({ ...pair, ...rest }));
+    for (const box of [2, 1]) {
+      const due = { [IDS[0]]: mk({ box, due: T, step: 2 }) };
+      await series("#ordGo", `1 due (box ${box}) + 5 new`, seedP(due));
+      await tap("#ordGo", 250);
+      const q = await firstQuestion(); await toStart();
+      check(`S-3 1 due (box ${box}) + 5 new: the first question is still the due word`, q === IDS[0], q);
+    }
+    const one = { [IDS[0]]: mk({ box: 3, due: T, step: 2 }), ...Object.fromEntries([...ORD.words].slice(1, 16).map(w => [w.id, mk({ box: 2, due: addDays(T, 9), seen: T, last: T, step: 2 })])) };
+    await loadM(seedP(one), { ordSeed: 1 });
+    const a = [await open("#ordGo"), await open("#ordGo"), await open("#ordGo")];
+    check("S-3 a round with a single item repeats its opening", a.every(w => w === IDS[0]), a);
+    await loadM({}, { ordSeed: null });
+    const b = [];
+    for (let i = 0; i < 6; i++) b.push(await open("#ordGo"));
+    check("S-3 with __ordSeed unset (as for a user) openings alternate too", alt(b), b);
+    check("S-3 the previous opening is stored under its own key", JSON.parse(await lsGet(OKEY)).id === b[5], await lsGet(OKEY));
+    await loadM({ [OKEY]: "{broken" }, { ordSeed: 2 });
+    check("S-3 a broken stored opening is ignored", !!await open("#ordGo"));
+  }
+
+  // S-4 every kind of choice holds only its own items
+  {
+    await loadM({});
+    const day = "2027-01-05";
+    const all = allItems().map(w => w.id);
+    const items = {};
+    all.forEach((id, i) => {
+      if (i % 3 === 0) items[id] = mk({ box: 2, due: i % 2 ? T : addDays(day, 20), step: 2 });
+      if (i % 12 === 0) items[id] = mk({ box: 0, due: day, step: 1, fejl: addDays(day, -1) });
+    });
+    const member = c => id => {
+      const w = W[id];
+      if (c === "hverdag") return fpOf(id);
+      if (c === "fejl") return !!items[id] && items[id].fejl !== null && items[id].fejl >= addDays(day, -7);
+      if (c.startsWith("fam:")) return id.startsWith("o:") && famOfT[w.topic] === c.slice(4);
+      return id.startsWith("o:") && w.topic === c.slice(6);
+    };
+    check("S-4 every topic's family has a label (7 families, 37 topics)", TOPS.length === 37 && TOPS.every(x => FAMS.includes(x.family)) && FAMS.every(f => TOPS.some(x => x.family === f)), TOPS.length);
+    for (const c of ["hverdag", ...FAMS.map(f => "fam:" + f), "topic:medier", "topic:" + TOPS[0].key, "topic:" + TOPS[20].key, "fejl"]) {
+      const o = { choice: c, seed: 3 }, p = await plan2(P1(items), day, o), m = await more2(P1(items), day, o), g = await rep2(P1(items), day, null, o);
+      const ids = [...p.reviews, ...p.fresh, ...m.fresh, ...g.reviews];
+      check(`S-4 ${c}: every id of the three planners is a member`, ids.length > 0 && g.reviews.length > 0 && ids.every(member(c)) && (c !== "fejl" || (!p.fresh.length && !m.fresh.length)), ids.filter(i => !member(c)(i)));
+    }
+  }
+
+  // S-5 the day's caps in a choice
+  {
+    const c = { choice: "topic:medier", seed: 2 };
+    const seen = [...ORD.words, ...ORD.phrases].slice(0, 15).map(w => w.id);
+    const s15 = itemsOf(seen, T, { seen: T, last: T });
+    const p = await plan2(P1(s15), T, c), m = await more2(P1(s15), T, c);
+    check("S-5 15 new today: no new words in a topic, Øv mere gives 5 of the topic", p.fresh.length === 0 && m.fresh.length === 5 && m.fresh.every(i => W[i].topic === "medier"), [p.fresh, m.fresh]);
+    const dueAway = n => Object.fromEntries(ORD.oral.filter(w => w.topic !== "medier").slice(0, n).map(w => [w.id, mk({ box: 2, due: T, step: 2 })]));
+    const a = await plan2(P1(dueAway(61)), T, c), b = await plan2(P1(dueAway(101)), T, c);
+    check("S-5 61 due elsewhere: cap 5; 101: cap 0 and nothing new", a.cap === 5 && a.fresh.length === 5 && a.outside === 61 && b.cap === 0 && b.fresh.length === 0 && b.outside === 101, [a.cap, a.fresh.length, b.cap, b.fresh.length]);
+    const round = (await plan2(P1({}), T, c)).fresh;
+    const after = itemsOf(round, T, { seen: T, last: T });
+    const next = (await plan2(P1(after), T, { seed: 2 })).fresh;
+    check("S-5 after a topic round the next Alt blandet round evens out with Fraser items", round.length === 5 && next.length === 5 && pat(next) === "FFFFR", pat(next));
+  }
+
+  // S-6 Mine fejl and the Gentag cycle
+  {
+    const [a, b, c, d] = IDS;
+    const items = { [a]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -8) }), [b]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -7) }),
+      [c]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -1) }), [d]: mk({ box: 0, due: T1, step: 1, fejl: T, last: T }) };
+    const p = await plan2(P1(items), T, { choice: "fejl" }), g = await rep2(P1(items), T, null, { choice: "fejl" });
+    check("S-6 Mine fejl: T−8 out, T−7 and T−1 in, today's mistake only in Gentag", deq(p.reviews, [b, c]) && deq([...g.reviews].sort(), [b, c, d].sort()), [p.reviews, g.reviews]);
+    await loadM({ ...seedP({ [c]: items[c] }), [CKEY]: "fejl" });
+    await goTap(); const log = await playSession({});
+    const st = (await stored()).items[c];
+    check("S-6 a right answer on a later day removes it from Mine fejl", !log.bad && st.fejl === null && !(await plan2(P1({ [c]: st }), T1, { choice: "fejl" })).reviews.length, st);
+    const topicWords = ORD.oral.filter(w => w.topic === "medier").slice(0, 3).map(w => w.id), away = [a, b];
+    await loadM({ ...seedP(itemsOf([...topicWords, ...away], T)), [CKEY]: "topic:medier", [RKEY]: { v: 1, last: away, cycle: away } });
+    await tap("#ordRepeat", 250);
+    const l = await playSession({});
+    const rk = JSON.parse(await lsGet(RKEY));
+    check("S-6 a Gentag round in a topic keeps the ids outside the choice in the cycle", !l.bad && away.every(i => rk.cycle.includes(i)) && topicWords.every(i => rk.cycle.includes(i)), rk);
+  }
+
+  // S-7 choosing, remembering, going back
+  {
+    await loadM(seedP(itemsOf(IDS, T)));
+    const name = () => txt("#ordPickBtn .ord-pick-name b");
+    const before = await lsGet(KEY);
+    check("S-7 Alt blandet by default: «Vælg selv ▾», no ✕", await name() === "Alt blandet" && await txt(".ord-pick-r") === "Vælg selv ▾" && !await vis("#ordPickAll"), await txt("#ordPickBtn"));
+    await tap("#ordPickBtn", 200);
+    check("S-7 the picker: 3 rows, 7 closed families, the current row marked", await ev(`document.querySelector("#ordPick").open`) && await count("#ordPickBody > .ord-prow") === 3 && await count("#ordPickBody details.ord-fam") === 7 && await count("#ordPickBody details[open]") === 0 && await count('#ordPick [data-choice^="topic:"]') === 37 && await attr('#ordPick [data-choice="all"]', "aria-current") === "true");
+    await tap('#ordPick details[data-fam="medier"] summary', 150);
+    await tap('#ordPick [data-choice="topic:medier"]', 250);
+    check("S-7 a tap saves, closes, re-renders and returns the focus", !await ev(`document.querySelector("#ordPick").open`) && await lsGet(CKEY) === "topic:medier" && await name() === "Medier" && await vis("#ordPickAll") && await ev(`document.activeElement.id`) === "ordPickBtn", [await lsGet(CKEY), await name()]);
+    check("S-7 the progress value is byte-identical after choosing", await lsGet(KEY) === before);
+    const keys = () => ev(`Object.keys(localStorage).sort()`);
+    const k0 = await keys(); await goTap(); const c = await card(); await toStart(); const k1 = await keys();
+    check("S-7 the round holds only the topic's words; with the fixed order no key is added", W[c.word].topic === "medier" && deq(k1, k0), [c.word, k0, k1]);
+    await reload();
+    check("S-7 the choice survives a reload", await name() === "Medier", await name());
+    await tap("#ordPickBtn", 200);
+    check("S-7 the current choice's family starts open", await count("#ordPickBody details[open]") === 1 && await attr('#ordPick [data-choice="topic:medier"]', "aria-current") === "true");
+    await tap("#ordPickClose", 200);
+    await tap("#ordPickAll", 250);
+    check("S-7 ✕ goes back to Alt blandet in one tap", await name() === "Alt blandet" && await lsGet(CKEY) === "all" && !await vis("#ordPickAll"), await lsGet(CKEY));
+    await loadM(seedP(itemsOf(IDS, T)), { ordSeed: 4 });
+    const s0 = await keys(); await goTap(); await toStart(); const s1 = await keys();
+    check("S-7 with shuffle on, a round adds only the open key", deq(s1.filter(k => !s0.includes(k)), [OKEY]), [s0, s1]);
+    for (const v of ["topic:nope", "fam:", "{}"]) {
+      await loadM({ [CKEY]: v });
+      check(`S-7 stored «${v}» acts as Alt blandet and stays stored`, await name() === "Alt blandet" && await lsGet(CKEY) === v && await vis("#ordGo"), await name());
+    }
+  }
+
+  // S-8 the hint and the empty states
+  {
+    const med = ORD.oral.filter(w => w.topic === "medier").map(w => w.id);
+    const choose = v => ({ [CKEY]: v });
+    for (const n of [0, 1, 3]) {
+      await loadM({ ...seedP(Object.fromEntries(IDS.slice(0, n).map(id => [id, mk({ box: 2, due: T, step: 2 })]))), ...choose("topic:medier") });
+      const want = n === 0 ? null : n === 1 ? "1 ord uden for dit valg venter på gentagelse." : "3 ord uden for dit valg venter på gentagelse.";
+      check(`S-8 hint for ${n} words due outside the choice`, n === 0 ? !await vis("#ordOutside") : await vis("#ordOutside") && await txt("#ordOutside") === want, await txt("#ordOutside"));
+    }
+    await loadM({ ...seedP(Object.fromEntries(IDS.slice(0, 1).map(id => [id, mk({ box: 2, due: T, step: 2 })]))), ...choose("topic:medier") }, { lang: "en" });
+    check("S-8 English hint for 1 word", await txt("#ordOutside") === "1 word outside your choice is waiting for review.", await txt("#ordOutside"));
+    const rest = () => ev(`[...document.querySelectorAll("#ordRest p")].map(p => p.textContent)`);
+    const shown = () => ev(`["#ordGo", "#ordRepeat", "#ordMore", "#ordAll"].filter(s => ${V}(document.querySelector(s)))`);
+    const cls = () => attr("#ordAll", "class");
+    await loadM({ ...seedP(itemsOf(med, T)), ...choose("topic:medier") });
+    check("S-8 a finished topic: the rest text with the next review, Gentag and «Skift til Alt blandet»", deq(await shown(), ["#ordRepeat", "#ordAll"]) && (await rest())[0] === "Ikke mere i «Medier» lige nu." && /^Næste gentagelse/.test((await rest())[1]) && !/solid/.test(await cls()), [await shown(), await rest()]);
+    await shot("S8-topic-rest");
+    await tap("#ordAll", 250);
+    check("S-8 «Skift til Alt blandet» sets all and focuses the main button", await lsGet(CKEY) === "all" && await vis("#ordGo") && await ev(`document.activeElement.id`) === "ordGo");
+    const seen15 = itemsOf([...ORD.words].slice(0, 15).map(w => w.id), T, { seen: T, last: T });
+    await loadM({ ...seedP(seen15), ...choose("topic:medier") });
+    check("S-8 cap reached in an unstarted topic: «5 nye ord» and Alt blandet", deq(await shown(), ["#ordMore", "#ordAll"]) && !/solid/.test(await cls()), await shown());
+    await loadM(choose("fejl"));
+    check("S-8 no mistakes at all: the text and a solid «Skift til Alt blandet»", deq(await shown(), ["#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu."]) && /solid/.test(await cls()), [await shown(), await rest()]);
+    await shot("S8-fejl-empty");
+    await loadM({ ...seedP({ [IDS[0]]: mk({ box: 0, due: T1, step: 1, fejl: T, last: T }) }), ...choose("fejl") });
+    check("S-8 only today's mistake: the two lines and Gentag", deq(await shown(), ["#ordRepeat", "#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu.", "Fejl fra i dag, som kommer igen i morgen: 1."]) && (await txt("#ordRepeatLine")) === "1 ord med fejl de sidste 7 dage", [await rest(), await txt("#ordRepeatLine")]);
+    // end screens
+    await loadM({ ...seedP({ [IDS[0]]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -1) }) }), ...choose("fejl") });
+    await goTap(); await playSession({});
+    check("S-8 end of Mine fejl, the mistake fixed: the rest text, a solid «Skift til Alt blandet», no Øv mere", await vis("#ordAllEnd") && /solid/.test(await attr("#ordAllEnd", "class")) && !await exists("#ordRepeatEnd") && !await exists("#ordMoreEnd") && !await exists("#ordAgain") && /Ingen fejl/.test(await txt(".ord-end-rest")), await txt(".ord-end-rest"));
+    await tap("#ordAllEnd", 250);
+    check("S-8 the end screen's button returns to the start screen on Alt blandet", await vis("#ordStart") && await lsGet(CKEY) === "all");
+    await loadM({ ...seedP({ ...seen15, [med[0]]: mk({ box: 2, due: T, step: 2 }) }), ...choose("topic:medier") });
+    await goTap(); await playSession({});
+    check("S-8 end of a topic with nothing left: rest text, Gentag, Øv mere of the topic and the way back", await vis("#ordAllEnd") && await vis("#ordRepeatEnd") && await vis("#ordMoreEnd") && /Ikke mere i «Medier»/.test(await txt(".ord-end-rest")), await txt(".ord-end-rest"));
+    await tap("#ordMoreEnd", 250);
+    check("S-8 Øv mere from that end screen stays in the topic", W[(await card()).word].topic === "medier", await card());
+    await toStart();
+  }
+
+  // S-9 layout, picker sizes, keyboard, language
+  {
+    const longest = "topic:" + [...TOPS].sort((a, b) => b.title.length - a.title.length)[0].key;
+    const choices9 = ["all", longest, "fejl"];
+    const state = day => seedP({ [IDS[0]]: mk({ box: 0, due: day, step: 1, fejl: addDays(day, -1), seen: addDays(day, -5), last: addDays(day, -1) }) });
+    const goB = async () => { const r = await rect("#ordGo"); return r ? Math.round(r.b) : null; };
+    const worst = [];
+    for (const day of ["2026-12-19", "2027-01-05"]) for (const c of choices9) {
+      for (let s = 1; s <= 10; s++) {
+        await loadM({ ...state(day), [CKEY]: c }, { width: 375, today: day, ordSeed: s });
+        worst.push([day, c, s, await goB(), await fits(375)]);
+      }
+    }
+    check("S-9 375×812: Øv nu ends at or above 667 for Alt blandet, the longest topic and Mine fejl on two days over 10 seeds", worst.every(x => x[3] !== null && x[3] <= 667 && x[4]), worst.filter(x => !(x[3] !== null && x[3] <= 667 && x[4])).slice(0, 3).concat([["max", Math.max(...worst.map(x => x[3]))]]));
+    await loadM(state(T), { width: 375 });
+    const every = ["all", "hverdag", "fejl", ...FAMS.map(f => "fam:" + f), ...TOPS.map(x => "topic:" + x.key)];
+    const bad = await ev(`${J(every)}.filter(c => { localStorage.setItem(${J(CKEY)}, c); window.dispatchEvent(new StorageEvent("storage", { key: ${J(CKEY)} })); const b = document.querySelector("#ordGo"); return (!b.hidden && b.getBoundingClientRect().bottom > 667) || document.documentElement.scrollWidth > 375 || innerWidth > 375 || document.querySelector("#ordPickBtn").getBoundingClientRect().height < 48; })`);
+    check("S-9 every one of the 47 choices at 375: Øv nu ≤ 667, no sideways scroll, the row at least 48 px", deq(bad, []), bad);
+    check("S-9 the fan shows 3 tiles on the phone", await ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).length`) <= 3);
+    for (const width of [375, 1280]) for (const dark of [false, true]) for (const lang of ["da", "en"]) {
+      const P = `S9-${width}-${dark ? "dark" : "light"}-${lang}`;
+      await loadM({ ...state(T), [CKEY]: longest }, { width, dark, lang });
+      check(`${P} start: Øv nu in reach, no sideways scroll, ✕ 48 px`, (width > 599 || await goB() <= 667) && await fits(width) && (await rect("#ordPickAll")).w >= 48 && (await rect("#ordPickAll")).h >= 48, [await goB()]);
+      await shot(P + "-start");
+      await tap("#ordPickBtn", 200);
+      await ev(`document.querySelectorAll("#ordPick details").forEach(d => { d.open = true; }); 1`);
+      const small = await ev(`[...document.querySelectorAll("#ordPick button, #ordPick summary")].filter(${V}).filter(b => b.getBoundingClientRect().height < 48).map(b => b.textContent)`);
+      check(`${P} picker: every row at least 48 px, no sideways scroll, inside 86dvh`, deq(small, []) && await ev(`(() => { const d = document.querySelector("#ordPick"); return d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().height <= innerHeight * 0.86 + 1; })()`), small.slice(0, 3));
+      await shot(P + "-picker");
+      await tap("#ordPickClose", 200);
+      await loadM({ ...seedP(Object.fromEntries(IDS.map(id => [id, mk({ box: 2, due: T, step: 2 })]))), [CKEY]: longest }, { width, dark, lang });
+      check(`${P} hint: no sideways scroll`, await fits(width)); await shot(P + "-hint");
+      await loadM({ [CKEY]: "fejl" }, { width, dark, lang });
+      check(`${P} empty: no sideways scroll`, await fits(width)); await shot(P + "-empty");
+    }
+    const press = async (k, code, vk, text) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, text }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk }); await sleep(200); };
+    await loadM({}, { width: 375 });
+    const isOpen = () => ev(`document.querySelector("#ordPick").open`), focused = () => ev(`document.activeElement.id || document.activeElement.dataset.choice || document.activeElement.tagName`);
+    await ev(`document.querySelector("#ordPickBtn").focus(); 1`);
+    await press("Enter", "Enter", 13, "\r");
+    check("S-9 Enter opens the picker on the current row", await isOpen() && await focused() === "all", await focused());
+    await escKey();
+    check("S-9 Esc closes it and the focus returns", !await isOpen() && await focused() === "ordPickBtn", await focused());
+    await press(" ", "Space", 32, " ");
+    check("S-9 Space opens it too", await isOpen());
+    await ev(`document.querySelector('#ordPick [data-choice="hverdag"]').focus(); 1`);
+    await press("Enter", "Enter", 13, "\r");
+    check("S-9 Enter on a row chooses it", !await isOpen() && await lsGet(CKEY) === "hverdag" && await focused() === "ordPickBtn", await lsGet(CKEY));
+    await ev(`window.__marker2 = 1; 1`);
+    await tap(".langbtn", 200);
+    check("S-9 the language switch changes the row in place", await ev(`window.__marker2`) === 1 && /^Choose: /.test(await attr("#ordPickBtn", "aria-label")) && await txt("#ordAll") === "Switch to Everything mixed" && await txt(".ord-pick-name b") === "Hverdag & fraser", await attr("#ordPickBtn", "aria-label"));
+  }
+  check("S no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
