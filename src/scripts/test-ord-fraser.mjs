@@ -2269,7 +2269,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   // slow recordings (ORD.slow): 🐢 on a phrase plays its slow file at rate 1, 🔊 the normal file; no slow file: the normal file at 0.7
   await loadM({}, { audio: true });
   const slw = await ev(`window.ORD.slow`), LS = "Det er længe siden!";
-  check("M-6 ORD.slow holds a slow file for each of the 27 phrases, and each also has a normal file", !!slw && Object.keys(slw).length === 27 && ORD.phrases.every(p => typeof slw[p.da] === "string" && slw[p.da] !== aud[p.da] && /\.slow\./.test(slw[p.da])), slw && Object.keys(slw).length);
+  check("M-6 ORD.slow holds a slow file for each of the 27 phrases, and each also has a normal file", !!slw && Object.keys(slw).length >= 27 && ORD.phrases.every(p => typeof slw[p.da] === "string" && slw[p.da] !== aud[p.da] && /\.slow\./.test(slw[p.da])), slw && Object.keys(slw).length);
   await meetA("p:laenge_siden"); await waitFor(`window.__audios.length === 1`, 3000);
   await tap("#ordSlow", 150);
   check("M-6 a phrase's 🐢 plays its slow file at rate 1 (not the normal file at 0.7)", await au0(`a.src.endsWith(${J(slw[LS])}) && a.playbackRate === 1 && a.defaultPlaybackRate === 1`) === true && (await spokenAll()).length === 0, await au0(`[a.src, a.playbackRate]`));
@@ -2805,6 +2805,8 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await loadE({}, { audio: true });
   const OWN = await ev(`window.ORD.own`), AUD = await ev(`window.ORD.audio || {}`);
   const ownWords = OWN.filter(w => w.src === "f"), ownPh = OWN.filter(w => w.src === "p");
+  const SLW = await ev(`window.ORD.slow || {}`);
+  ORD.own = OWN;      // the harness helpers (enOf, allItems) must know the own items for this section; removed at its end
   const famOfT = Object.fromEntries(ORD.topics.map(x => [x.key, x.family]));
   // E-1 the data
   check("E-1 own items: words (src f) and phrases (src p), all own, ids start e:, 4 phrases per word (2 hverdag, 2 nyhed)",
@@ -2894,8 +2896,9 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   {
     const miss = OWN.filter(w => !AUD[w.da]);
     check("E-8 every own word and phrase has a voice file", miss.length === 0, miss.slice(0, 3).map(w => w.da));
-    check("E-8 every own phrase has a slower recording too", await ev(`(window.ORD.own || []).filter(w => w.src === "p").every(w => (window.ORD.slow || {})[w.da])`));
+    check("E-8 every own phrase has a slower recording too", ownPh.every(w => SLW[w.da]), ownPh.filter(w => !SLW[w.da]).slice(0, 3).map(w => w.da));
   }
+  delete ORD.own;
   check("E no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 

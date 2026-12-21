@@ -1298,7 +1298,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function head(c) {
     const cw = c.word && byId[c.word];
     return el("div", { class: "ord-head" }, el("h2", { class: "ord-kind", tabindex: "-1" }, t("of.k." + c.kind)), c.retry ? el("span", { class: "ord-again" }, t("of.again")) : null,
-      cw && cw.own ? el("span", { class: "ord-own" }, t("of.own")) : null);
+      cw && cw.own ? el("span", { class: "ord-own", "data-i18n": "of.own" }, t("of.own")) : null);
   }
   const novoice = () => el("p", { class: "ord-novoice", hidden: true }, t("of.novoice"));
 
