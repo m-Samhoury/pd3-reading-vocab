@@ -1,7 +1,7 @@
 /* ==== Klip parts: copy as a block ====
    Tokens (light, system dark, chosen dark) and the shared `k-` parts of the Klip design (PD3-26).
    Source of the look: .claude/deliver/design/klip/ (NOTES.md for the colours). Canonical markup: src/fixtures/klip-parts.html.
-   Guidet læring cannot load this file: PD3-30 pastes this whole block (up to the closing marker) and the font link instead.
+   Guidet læring cannot load this file: PD3-30 pastes this whole block (up to the closing marker, it includes the .btn family and the base focus rule) and the font link instead.
    Fonts (link in every page): Big+Shoulders+Display:wght@800;900 and Schibsted+Grotesk:wght@400..800. */
 :root {
   --paper: #F3F2FA; --surface: #FFFFFF; --sunk: #E8E7F5; --line: #D6D5EA; --line-strong: #8785B4;
@@ -148,12 +148,12 @@
 /* fields: <div class="k-field"><label for="a">…</label><input class="k-input" id="a"><p class="k-help">…</p></div> */
 .k-field { display: grid; gap: 6px; }
 .k-field label { font-weight: 700; }
-.k-input, textarea.k-input { width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.5;
+.k-input.k-input { width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; line-height: 1.5;
   box-shadow: inset 0 0 0 2px var(--line-strong), inset 0 3px 4px -2px rgba(8,10,40,.18); }
-textarea.k-input { min-height: 190px; resize: vertical; }
+textarea.k-input.k-input { min-height: 190px; resize: vertical; }
 .k-input::placeholder { color: var(--ink-2); opacity: 1; }
-.k-input:focus-visible { outline-offset: 0; border-radius: 14px; }
-.k-input.err, .k-input[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--wrong); }
+.k-input.k-input:focus-visible { outline-offset: 0; border-radius: 14px; }
+.k-input.k-input.err, .k-input.k-input[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--wrong); }
 .k-help { font-size: .875rem; color: var(--ink-2); }
 .k-help.err { color: var(--wrong); font-weight: 600; display: flex; gap: 6px; align-items: center; }
 .k-help .k-i { width: 18px; height: 18px; }
@@ -236,6 +236,7 @@ textarea.k-input { min-height: 190px; resize: vertical; }
 .k-klip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .k-klip li { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed color-mix(in srgb, currentColor 55%, transparent); font: 700 .75rem/1 var(--body); font-variant-numeric: tabular-nums; }
 .k-klip li > span[aria-hidden] { opacity: .75; }
+.k-ticket.kobolt .k-klip li > span[aria-hidden] { opacity: 1; }
 .k-klip li .k-i { width: 16px; height: 16px; display: none; }
 .k-klip .is-done { border: 0; background: var(--ink); color: var(--paper); }
 .k-ticket .k-klip .is-done { background: var(--k-hole); color: var(--ink); box-shadow: inset 0 2px 3px rgba(8,10,40,.35); }
@@ -279,7 +280,7 @@ textarea.k-input { min-height: 190px; resize: vertical; }
 .k-on-kobolt :focus-visible, .k-on-kobolt:focus-visible { outline-color: var(--gul); }
 
 /* toast: one line that appears at the bottom (above the phone's bar) and goes away: add .show, remove it after about 2.4 s */
-.k-toast { position: fixed; left: 50%; bottom: calc(var(--k-navh, 0px) + 24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 60; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px;
+.k-toast { position: fixed; left: 50%; bottom: calc(max(var(--k-navh, 0px), env(safe-area-inset-bottom)) + 24px); transform: translate(-50%, 20px); z-index: 60; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px;
   background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; box-shadow: var(--shadow-2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .3s var(--ease); }
 .k-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -355,6 +356,44 @@ dialog.k-dlg::backdrop { background: rgba(10, 11, 40, .6); }
 .k-dlg-in { padding: 20px; display: grid; gap: 16px; }
 .k-dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .k-dlg-foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+/* the .btn family: .btn quiet outlined, .solid kobolt, .quiet transparent, .go yellow main action (one per view), .text, .big, .sm */
+.btn {
+  min-height: 44px; padding: 9px 20px; border-radius: 14px; border: 2px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 700; font-size: .95rem; line-height: 1.15;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-align: center;
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--line-strong) 28%, transparent);
+  transition: transform .12s var(--ease), box-shadow .12s var(--ease), background-color .12s, border-color .12s;
+}
+.btn:hover { background: var(--sunk); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--line-strong) 40%, transparent); }
+.btn.solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  box-shadow: inset 0 -3px 0 rgba(8,10,40,.22), inset 0 1px 0 rgba(255,255,255,.22), 0 8px 16px -10px var(--kobolt); }
+.btn.solid:hover { background: color-mix(in srgb, var(--accent) 88%, #000); border-color: color-mix(in srgb, var(--accent) 88%, #000); }
+.btn.solid:active { box-shadow: inset 0 3px 0 rgba(8,10,40,.28); }
+.btn.go { background: var(--gul); color: var(--on-gul); border-color: var(--gul);
+  box-shadow: inset 0 -3px 0 rgba(90,55,0,.28), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 16px -10px rgba(90,55,0,.7); }
+.btn.go:hover { background: color-mix(in srgb, var(--gul) 90%, #7a4a00); border-color: color-mix(in srgb, var(--gul) 90%, #7a4a00); }
+.btn.go:active { box-shadow: inset 0 3px 0 rgba(90,55,0,.35); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--soft); box-shadow: none; }
+.btn.quiet:hover { color: var(--ink); background: var(--sunk); border-color: transparent; }
+.btn.quiet:active { box-shadow: none; }
+.btn.text { background: none; border-color: transparent; box-shadow: none; color: var(--link); padding-inline: 10px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.btn.text:hover { background: var(--kobolt-tint); }
+.btn.big { min-height: 60px; padding: 10px 30px; font-size: 1.125rem; border-radius: 18px; flex-direction: column; gap: 1px; }
+.btn.small, .btn.sm { min-height: 44px; padding: 6px 16px; font-size: .9375rem; border-radius: 12px; }
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--sunk); color: var(--ink-2); border-color: var(--line); box-shadow: none; cursor: not-allowed; transform: none; }
+.btn .k-en, .btn .en { color: inherit; }
+/* base focus: a 3 px outline in --focus (yellow in dark); on kobolt and yellow surfaces a colour that shows there */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+.band :focus-visible, .k-ticket.kobolt :focus-visible, .k-on-kobolt :focus-visible, .syncnote.kobolt :focus-visible { outline-color: var(--gul); }
+.k-ticket.gul :focus-visible { outline-color: var(--on-gul); }
+/* the parts in <p>, <h*> and lists start without browser margins (the prototype's reset) */
+:is(.k-card, .k-ticket, .k-fb, .k-empty, .k-stub, .k-dlg-in, .k-door, .k-field, .k-tbl-wrap) :is(h1, h2, h3, p, dl, dd, ol, ul) { margin: 0; }
+p.k-help, p.k-rule, p.k-phrase { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .k-choice.k-shake, .k-play.playing .k-bars i { animation: none !important; }
+  .k-choice, .k-door, .k-play, .k-toast, .k-bar i, .btn, .k-ringpic .arc { transition: none !important; }
+}
 /* ==== end of Klip parts ==== */
 
 /* PD3 study site, shared look: the "Klip" design (PD3-26). The tokens and the shared `k-` parts are in the marked block above;
@@ -368,8 +407,6 @@ h1, h2, h3 { font-family: var(--head); line-height: 1.2; margin: 0; letter-spaci
 h2, h3 { font-weight: 700; }
 a { color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
-.band :focus-visible, .k-ticket.kobolt :focus-visible, .syncnote.kobolt :focus-visible { outline-color: var(--gul); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
@@ -449,34 +486,6 @@ button, input, select { font: inherit; color: inherit; }
 .chip b { padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: .8rem; }
 .tools-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* controls. .btn is the quiet outlined button; .btn.solid is the kobolt primary; .btn.quiet is the transparent one;
-   .btn.go is the yellow main action (one per view); .btn.text is a link-like button; .btn.big and .btn.sm change the size. */
-.btn {
-  min-height: 44px; padding: 9px 20px; border-radius: 14px; border: 2px solid var(--line-strong);
-  background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 700; font-size: .95rem; line-height: 1.15;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-align: center;
-  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--line-strong) 28%, transparent);
-  transition: transform .12s var(--ease), box-shadow .12s var(--ease), background-color .12s, border-color .12s;
-}
-.btn:hover { background: var(--sunk); }
-.btn:active { transform: translateY(2px); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--line-strong) 40%, transparent); }
-.btn.solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
-  box-shadow: inset 0 -3px 0 rgba(8,10,40,.22), inset 0 1px 0 rgba(255,255,255,.22), 0 8px 16px -10px var(--kobolt); }
-.btn.solid:hover { background: color-mix(in srgb, var(--accent) 88%, #000); border-color: color-mix(in srgb, var(--accent) 88%, #000); }
-.btn.solid:active { box-shadow: inset 0 3px 0 rgba(8,10,40,.28); }
-.btn.go { background: var(--gul); color: var(--on-gul); border-color: var(--gul);
-  box-shadow: inset 0 -3px 0 rgba(90,55,0,.28), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 16px -10px rgba(90,55,0,.7); }
-.btn.go:hover { background: color-mix(in srgb, var(--gul) 90%, #7a4a00); border-color: color-mix(in srgb, var(--gul) 90%, #7a4a00); }
-.btn.go:active { box-shadow: inset 0 3px 0 rgba(90,55,0,.35); }
-.btn.quiet { border-color: transparent; background: transparent; color: var(--soft); box-shadow: none; }
-.btn.quiet:hover { color: var(--ink); background: var(--sunk); border-color: transparent; }
-.btn.quiet:active { box-shadow: none; }
-.btn.text { background: none; border-color: transparent; box-shadow: none; color: var(--link); padding-inline: 10px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.btn.text:hover { background: var(--kobolt-tint); }
-.btn.big { min-height: 60px; padding: 10px 30px; font-size: 1.125rem; border-radius: 18px; }
-.btn.small, .btn.sm { min-height: 44px; padding: 6px 16px; font-size: .9375rem; border-radius: 12px; }
-.btn:disabled, .btn[aria-disabled="true"] { background: var(--sunk); color: var(--ink-2); border-color: var(--line); box-shadow: none; cursor: not-allowed; transform: none; }
-.btn .k-en, .btn .en { color: inherit; }
 input[type="search"], input[type="text"], select {
   min-height: 44px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line-strong);
   background: var(--sheet); width: 100%; box-shadow: inset 0 3px 4px -2px rgba(8,10,40,.14);
@@ -588,7 +597,7 @@ details.fromexam summary { cursor: pointer; min-height: 40px; display: inline-fl
 details.fromexam ul { margin: 4px 0 0; padding-left: 18px; }
 details.fromexam li { margin: 8px 0; font-size: .93rem; }
 @media (max-width: 480px) { dl .row { grid-template-columns: 1fr; gap: 2px; } ol.senses > li { padding-left: 34px; } }
-.hide-en .en, .hide-da .da { display: none !important; }
+.hide-en .en, .hide-en .k-en, .hide-da .da { display: none !important; }
 
 /* help dialog (ⓘ in the top bar) */
 dialog.info { border: 0; border-radius: 24px; padding: 0; width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
@@ -629,7 +638,7 @@ dl.keylist dd { margin: 0; }
 .finder .ficon { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--faint); pointer-events: none; }
 .finder input { width: 100%; font-size: 1.2rem; padding: 13px 54px 13px 46px; border-radius: 14px; border: 1.5px solid var(--rule-strong); background: var(--sheet); color: var(--ink); }
 .finder input::-webkit-search-cancel-button { display: none; }
-.finder input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.finder input:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--accent-soft); }
 .fx { position: absolute; right: 8px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   border: 0; background: var(--paper); color: var(--soft); cursor: pointer; transform: rotate(-90deg) scale(.5); opacity: 0;
   transition: transform .34s cubic-bezier(.2, .8, .2, 1) .1s, opacity .2s .1s, background .15s, color .15s; }

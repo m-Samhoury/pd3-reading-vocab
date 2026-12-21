@@ -243,10 +243,7 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
   const bad = a.bad.filter(b => !CONTRAST_ALLOW.some(([p, s]) => tag.includes(p) && b.el.includes(s)));
   check(`K-5 ${tag}: text contrast (${a.n} nodes, ${a.skipped} on gradients skipped)`, bad.length === 0, bad.slice(0, 6));
   const small = await ev(CONTROLS);
-  const shared = small.filter(s => /^(a|button|input)\.(brand|iconbtn|langbtn|themebtn|syncbtn|btn|chipbtn|nav)|^a\.|^button\.(iconbtn|langbtn|themebtn|syncbtn|btn|chipbtn)/.test(s) && !/\.(ord-|go|tab|lyt|samlink|rplink)/.test(s));
-  if (small.length) info(`K-5 ${tag}: controls under 44 px`, small.slice(0, 5));
-  const topSmall = small.filter(s => /^(a\.brand|button\.(iconbtn|langbtn|themebtn|syncbtn)|a$|a\.nav)/.test(s) || /iconbtn|langbtn|brand/.test(s));
-  check(`K-5 ${tag}: the top bar controls and nav links are at least 44 x 44`, topSmall.length === 0, topSmall);
+  check(`K-5 ${tag}: shared controls (top bar, .nav a, .btn, .pick button, .chipbtn) are at least 44 x 44; page-only controls are INFO below`, small.length === 0, small.slice(0, 6));
   if (width === 375 || dark === false) {
     await ev(`document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); 1`);
     const rows = [];
@@ -255,6 +252,15 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
     check(`K-5 ${tag}: Tab focus on the top bar controls shows an outline of at least 2 px and 3:1`, top.length >= 4 && top.every(r => r.w >= 2 && r.style !== "none" && (r.ratio === null || r.ratio >= 3)), top.slice(0, 9));
   }
   if (evidence && file === "index.html") await shot(`after-idag-${width}-${dark ? "dark" : "light"}`);
+}
+
+await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+// K-5b keyboard focus on text fields in dark: a 2 px outline with 3:1 (textarea.ans, the I dag date fields)
+for (const [file, prep, sel] of [["index.html", `document.querySelector("#cdEdit").click()`, "#cdWritten"], ["praesentation.html", `1`, "textarea.ans"]]) {
+  await load(file, { width: 375, dark: true }); await ev(prep); await sleep(200);
+  const r = await ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.focus(); const cs = getComputedStyle(e), k = window.__k, bg = k.bgOf(e.parentElement), oc = k.parse(cs.outlineColor);
+    return { w: parseFloat(cs.outlineWidth), style: cs.outlineStyle, ratio: bg ? +k.ratio(k.blend(oc, bg), bg).toFixed(2) : null }; })()`);
+  check(`K-5b ${file} dark: focus on ${sel} shows an outline of at least 2 px and 3:1`, !!r && r.w >= 2 && r.style !== "none" && (r.ratio === null || r.ratio >= 3), r);
 }
 
 // ── K-6 the parts fixture ───────────────────────────────────────────────────────────────
@@ -267,9 +273,9 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
     ".k-choices", ".two", ".k-choice", ".k-key", ".k-note", ".is-picked", ".is-right", ".is-wrong", ".is-off", ".is-locked", ".k-shake", ".k-card", ".k-door", ".k-tile", ".k-seen", ".k-why", ".k-chev", ".is-today",
     ".k-ticket", ".kobolt", ".gul", ".soft", ".k-side", ".k-part", ".k-perf", ".k-stub", ".k-klip", ".lg", ".is-done", ".is-again", ".is-now", ".is-punched", ".k-meter", ".k-bar", ".full", ".k-ringrow", ".k-ringpic", ".k-ringtxt", ".k-ringnums",
     ".k-on-kobolt", ".k-toast", ".k-play", ".sm", ".playing", ".k-bars", ".k-played", ".k-fb", ".k-fb-ico", ".k-fb-body", ".k-fb-act", ".k-rule", ".k-eq", ".k-phrase", ".k-session", ".k-count", ".k-subnav", ".k-empty", ".k-tbl-wrap", ".k-tbl", ".k-dlg", ".k-dlg-in", ".k-dlg-head", ".k-dlg-foot"];
-  // .k-side and .k-dlg are shown by name in the notes below the fixture sections; the rest must be both styled and shown
+  // every part must be both styled and shown (the ring row included)
   const notShown = [], notStyled = [];
-  for (const p of PARTS) { const cls = p.slice(1); if (!cssText.includes(p)) notStyled.push(p); if (!new RegExp(`class="[^"]*\\b${cls}\\b`).test(fx) && !["k-side", "k-dlg", "k-ringrow"].includes(cls)) notShown.push(p); }
+  for (const p of PARTS) { const cls = p.slice(1); if (!cssText.includes(p)) notStyled.push(p); if (!new RegExp(`class="[^"]*\\b${cls}\\b`).test(fx)) notShown.push(p); }
   check("K-6 every part of the list is styled in the built common.css", notStyled.length === 0, notStyled);
   check("K-6 every part of the list is shown in the fixture", notShown.length === 0, notShown);
   for (const width of [375, 1280]) for (const dark of [false, true]) {
@@ -284,6 +290,7 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
     check(`K-6 ${tag}: right, almost and wrong each show an icon and a word (feedback blocks, tags, choices)`, r.fb.length === 3 && r.tg.length >= 3 && r.ch.length === 2 && [...r.fb, ...r.tg, ...r.ch].every(x => x.icon && x.word) && r.nav, r);
     check(`K-6 ${tag}: no sideways scroll, no console errors`, !r.over && consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
     const a = await ev(`window.__k.audit()`); check(`K-6 ${tag}: fixture text contrast (${a.n} nodes)`, a.bad.length === 0, a.bad.slice(0, 6));
+    const smallFx = await ev(CONTROLS); check(`K-6 ${tag}: every fixture control (.btn, .k- links, buttons and fields) is at least 44 x 44`, smallFx.length === 0, smallFx.slice(0, 6));
     const kids = await ev(`document.querySelectorAll(".k-fb, .k-choice, .k-ticket, .k-door, .k-klip, .k-play, .k-ringpic").length`);
     check(`K-6 ${tag}: the fixture renders its parts`, kids >= 25, kids);
     await shot(`parts-${width}-${dark ? "dark" : "light"}`);
@@ -307,9 +314,13 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
   const b = await R(`(() => { localStorage.removeItem("${KEY}"); klipDay(new Date(2026, 11, 22, 12)); return klipDay(new Date(2026, 11, 20, 12)); })()`);
   check("K-7 two different days give two days, sorted ascending", JSON.stringify(b) === '["2026-12-20","2026-12-22"]', b);
   for (const [name, raw, want] of [["broken JSON", "{", []], ["null", "null", []], ["an array", "[]", []], ["days not an array", '{"v":1,"days":"x"}', []],
-    ["a mixed array", '{"v":1,"days":["2026-01-02","bad",5,null,"2026-01-01","2026-01-02","2026-1-3"]}', ["2026-01-01", "2026-01-02"]]]) {
+    ["a mixed array", '{"v":1,"days":["2026-01-02","bad",5,null,"2026-01-01","2026-01-02","2026-1-3","2026-13-45","2026-02-31"]}', ["2026-01-01", "2026-01-02"]]]) {
     const r = await R(`(() => { localStorage.setItem("${KEY}", ${JSON.stringify(raw)}); return klipDays(); })()`);
     check(`K-7 klipDays with ${name}: ${JSON.stringify(want)}`, JSON.stringify(r) === JSON.stringify(want), r);
+  }
+  for (const raw of ['{"v":2,"days":{"2026-01-01":3}}', '{"v":3,"days":"x"}', '{"v":2}', '{"v":2.5,"days":["2026-13-45","2026-01-01"]}']) {
+    const r = await R(`(() => { localStorage.setItem("${KEY}", ${JSON.stringify(raw)}); const out = klipDay(new Date(2026, 5, 1)); return [out, localStorage.getItem("${KEY}") === ${JSON.stringify(raw)}]; })()`);
+    check(`K-7 a newer shape ${raw} is never rewritten by klipDay`, r[1] === true, r);
   }
   const w = await R(`(() => { localStorage.setItem("${KEY}", "{"); const r = klipDay(new Date(2026, 5, 1)); return [r, localStorage.getItem("${KEY}")]; })()`);
   check("K-7 klipDay replaces an unreadable value with today's day", JSON.stringify(w[0]) === '["2026-06-01"]' && w[1] === '{"v":1,"days":["2026-06-01"]}', w);

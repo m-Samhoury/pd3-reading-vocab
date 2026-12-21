@@ -29,7 +29,7 @@
   </section>
 
   <section><h2>Links og mærker<span class="k-en">Links and tags</span></h2>
-    <div class="demo"><a href="#x">Den gamle Ord-side</a><a class="k-back" href="#x"><i class="k-i" data-i="back" aria-hidden="true"></i>I dag</a></div>
+    <div class="demo"><a href="#x" style="display:inline-flex;align-items:center;min-height:44px">Den gamle Ord-side</a><a class="k-back" href="#x"><i class="k-i" data-i="back" aria-hidden="true"></i>I dag</a></div>
     <div class="demo"><span class="k-tag today">I dag</span><span class="k-tag zone z-ord">Ord &amp; Fraser</span><span class="k-tag zone z-mundtlig">Mundtlig</span><span class="k-tag zone z-skriv">Skriv</span><span class="k-tag zone z-laes">Læs</span><span class="k-tag">Kasse 3</span><span class="k-tag line">Ny</span>
       <span class="k-tag right"><i class="k-i" data-i="check" aria-hidden="true"></i>Kan udenad</span><span class="k-tag almost"><i class="k-i" data-i="almost" aria-hidden="true"></i>Næsten</span><span class="k-tag wrong"><i class="k-i" data-i="x" aria-hidden="true"></i>Fejl</span></div>
   </section>
@@ -76,6 +76,11 @@
     </div>
   </section>
 
+  <section><h2>Billet side om side<span class="k-en">Ticket with .k-side (from 860 px the parts sit in a row)</span></h2>
+    <div class="k-ticket kobolt k-on-kobolt k-side"><div class="k-part"><h3>Ord &amp; Fraser<span class="k-en">Words &amp; phrases</span></h3><p>Dagens ord: 15 nye, 38 til gentagelse</p><button class="btn go" type="button">Øv nu</button></div><div class="k-perf" aria-hidden="true"></div><div class="k-part"><p>Klippekort 7: 6 af 10 klip</p><ol class="k-klip lg"><li class="is-done"><i class="k-i" data-i="check" aria-hidden="true"></i></li><li class="is-now"><span aria-hidden="true">7</span></li></ol></div></div>
+    <div class="k-ticket gul"><div class="k-part"><button class="btn" type="button">Fokus på gul</button></div></div>
+  </section>
+
   <section><h2>Faner og sessionslinje<span class="k-en">Sub-navigation and session bar</span></h2>
     <nav class="k-subnav z-mundtlig" aria-label="Eksempel på faner"><a href="#x">Lær</a><a href="#x" aria-current="page">Lyt</a><a href="#x">Emneord</a><a href="#x">Billeder</a></nav>
     <div class="k-session"><button class="btn quiet sm" type="button" aria-label="Afslut"><i class="k-i" data-i="x" aria-hidden="true"></i></button><ol class="k-klip" aria-label="3 af 10"><li class="is-done"><i class="k-i" data-i="check" aria-hidden="true"></i></li><li class="is-again"><i class="k-i" data-i="again" aria-hidden="true"></i></li><li class="is-now"><span aria-hidden="true">3</span></li><li><span aria-hidden="true">4</span></li></ol><span class="k-count">3 / 10</span></div>
@@ -99,7 +104,7 @@
   </section>
 
   <section><h2>Dialog, tom tilstand, tabel, besked<span class="k-en">Dialog, empty state, table, toast</span></h2>
-    <div class="k-card" style="max-width:400px;padding:0;box-shadow:var(--shadow-2)"><div class="k-dlg-in"><div class="k-dlg-head"><h2>Synkronisér<span class="k-en">Move your progress</span></h2></div><div class="k-dlg-foot"><button class="btn quiet" type="button">Luk</button><button class="btn" type="button">Kopiér kode</button></div></div></div>
+    <dialog class="k-dlg" open style="position:static;margin:0"><div class="k-dlg-in"><div class="k-dlg-head"><h2>Synkronisér<span class="k-en">Move your progress</span></h2><button class="iconbtn" type="button" aria-label="Luk"><i class="k-i" data-i="x" aria-hidden="true"></i></button></div><p>Scan koden med den anden enhed.<span class="k-en">Scan the code with your other device.</span></p><div class="k-dlg-foot"><button class="btn quiet" type="button">Luk</button><button class="btn" type="button">Kopiér kode</button></div></div></dialog>
     <div class="k-empty"><ol class="k-klip lg" aria-hidden="true"><li><span aria-hidden="true">1</span></li><li><span aria-hidden="true">2</span></li><li><span aria-hidden="true">3</span></li></ol><h3>Ingen egne ord endnu</h3><p>Skriv ord fra undervisningen her.<span class="k-en">Add words from class here.</span></p><button class="btn" type="button">Tilføj et ord</button></div>
     <div class="k-tbl-wrap"><table class="k-tbl"><thead><tr><th scope="col">Ord<span class="k-en">Word</span></th><th scope="col">Betydning<span class="k-en">Meaning</span></th><th scope="col">Kasse<span class="k-en">Box</span></th></tr></thead>
       <tbody><tr><td><strong>at glæde sig til</strong></td><td>to look forward to</td><td><span class="k-tag right"><i class="k-i" data-i="check" aria-hidden="true"></i>Kan udenad</span></td></tr>

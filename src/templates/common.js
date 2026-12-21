@@ -2,12 +2,18 @@
    Plain top-level functions, so they work even if PD3 below fails to start; they never throw. v > 1 is read but never written.
    Pages 27-31 and Guidet læring (PD3-30) must read and write this same key with these same rules. Not synced (sync.js has an allowlist). */
 const KLIP_KEY = "pd3.klip.v1", KLIP_MAX = 20000;
+const klipValid = d => {            // YYYY-MM-DD and a real calendar day
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const y = +d.slice(0, 4), m = +d.slice(5, 7), day = +d.slice(8, 10), b = new Date(y, m - 1, day);
+  return b.getFullYear() === y && b.getMonth() === m - 1 && b.getDate() === day;
+};
 function klipRead() {
   try {
     const v = JSON.parse(localStorage.getItem(KLIP_KEY));
-    if (!v || typeof v !== "object" || Array.isArray(v) || !Number.isInteger(v.v) || v.v < 1 || !Array.isArray(v.days)) return null;
-    const days = [...new Set(v.days.filter(d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
-    return { v: v.v, days };
+    if (!v || typeof v !== "object" || Array.isArray(v) || typeof v.v !== "number") return null;
+    const days = Array.isArray(v.days) ? [...new Set(v.days.filter(klipValid))].sort() : null;
+    if (v.v > 1) return { v: v.v, days: days || [], ok: true };              // a newer shape: read what can be read, never write
+    return v.v === 1 && days ? { v: 1, days, ok: true } : null;
   } catch (e) { return null; }
 }
 function klipDays() { try { const r = klipRead(); return r ? r.days : []; } catch (e) { return []; } }
@@ -15,12 +21,11 @@ function klipDay(now = new Date()) {
   try {
     const p = n => String(n).padStart(2, "0");
     const day = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
-    const back = new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || back.getFullYear() !== +day.slice(0, 4) || back.getMonth() !== +day.slice(5, 7) - 1 || back.getDate() !== +day.slice(8, 10)) return klipDays();
+    if (!klipValid(day)) return klipDays();
     const cur = klipRead();
-    if (cur && cur.v > 1) return cur.days;                       // a newer shape: read only
+    if (cur && cur.v > 1) return cur.days;                       // never write over a newer shape, whatever its days look like
     const days = cur ? cur.days : [];
-    if (cur && days.includes(day)) return days;
+    if (days.includes(day)) return days;
     const next = [...days, day].sort().slice(-KLIP_MAX);
     localStorage.setItem(KLIP_KEY, JSON.stringify({ v: 1, days: next }));
     return next;
