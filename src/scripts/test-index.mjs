@@ -4,7 +4,7 @@
 // Covers: the page order and exact words, the countdown and its "Ret datoer" form (storage key pd3.idag.v1), "Sidst øvet" read
 // from pd3.oral.v1 and the Guidet læring keys, the "I dag" mark and its tie rule, broken or old stored data, Skriv opens, links,
 // the tier progress and word groups below the doors, the five-link top bar on every page (marking, 375 px fit, Skriv/Læs into their doors, the dropped pages still load), the language switch in place, English at
-// load, and layout at 375/768/1024/1280 px in light and dark. Prints one "ok"/"FAIL" line per check, writes screenshots into the
+// load, the "Kan udenad" ring of Ord & Fraser (compared with ord-fraser.html's own plan and list), and layout at 375/768/1024/1280 px in light and dark. Prints one "ok"/"FAIL" line per check, writes screenshots into the
 // scratch dir, counts console errors as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
@@ -515,6 +515,95 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
   const r = await ev(`({ hash: location.hash, focus: document.activeElement.id, top: Math.round(document.getElementById("door-laes").getBoundingClientRect().top), y: Math.round(scrollY) })`);
   check("T-16 click: no hash in the address bar, door heading focused and scrolled into view", r.hash === "" && r.focus === "door-laes" && r.top >= 0 && r.top < 400 && r.y > 300, r);
   check("T-16 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-19 the "Kan udenad" ring of Ord & Fraser (PD3-25) ─────────────────────────────────
+{
+  const e0 = consoleErrors.length, KEY = "pd3-ord:progress:v1";
+  await load();
+  const ids = await ev(`(() => { const s = [...document.querySelectorAll("script:not([src])")].map(x => x.textContent).find(x => x.includes("const ORD_IDS = ")); return JSON.parse(/const ORD_IDS = ("(?:[^"\\\\]|\\\\.)*")/.exec(s)[1]).split(" "); })()`);
+  const N = ids.length, T = await addDays(0), Y = await addDays(-1), M = await addDays(1), OLD = await addDays(-20);
+  check("T-19 the page holds the ids of the built data", Array.isArray(ids) && N > 1000, N);
+  const ring = () => ev(`(() => { const q = s => document.querySelector(s), x = s => q(s).textContent; return { hidden: q("#ring").hidden, pct: x("#ringPct"), of: x("#ringOf"), n: ["#ringKnown", "#ringStarted", "#ringLeft"].map(s => Number(x(s))),
+    da: x("#ringLine .da"), en: x("#ringLine .en"), aria: q("#ringPic").getAttribute("aria-label"), role: q("#ringPic").getAttribute("role"), arc: getComputedStyle(q("#ring .arc")).display === "none" ? 0 : parseFloat(q("#ring .arc").getAttribute("stroke-dasharray")) }; })()`);
+  const want = (r, k, g, fresh, due) => !r.hidden && r.n.join() === [k, g, N - k - g].join() && r.n[0] + r.n[1] + r.n[2] === N && r.of === `${k} / ${N}` && r.pct === `${Math.floor(100 * k / N)} %`
+    && r.da === `Dagens ord: ${fresh} ${fresh === 1 ? "ny" : "nye"}, ${due} til gentagelse` && r.en === `Today's words: ${fresh} new, ${due} to review`
+    && r.role === "img" && r.aria === `${Math.floor(100 * k / N)} % – du kan ${k} af ${N} ord og fraser udenad` && Math.abs(r.arc - 2 * Math.PI * 52 * k / N) < .1;
+  const K = o => ({ box: 4, due: M, run: 3, seen: OLD, last: Y, fejl: null, n: 5, w: 0, step: 6, rs: 5, ...o }), G = o => K({ box: 1, run: 1, rs: 1, step: 2, ...o });
+  const prog = (...parts) => { const items = {}; let i = 0; for (const [n, it] of parts) for (let j = 0; j < n; j++) items[ids[i++]] = it; return { v: 1, items }; };
+
+  let r = await ring();
+  check("T-19 no progress: 0 known, all left, 15 new, none due", want(r, 0, 0, 15, 0), r);
+  check("T-19 the panel is between the I dag line and the doors, with its heading", await ev(`document.querySelector("#todayline").nextElementSibling.id === "ring" && document.querySelector("#ring").nextElementSibling.id === "doors" && document.querySelector("#ringh").textContent === "Ord & Fraser"`) === true);
+  check("T-19 Øv nu opens Ord & Fraser", await ev(`(() => { const a = document.querySelector("#ringGo"); return a.textContent + "|" + a.getAttribute("href"); })()`) === "Øv nu|ord-fraser.html");
+  check("T-19 the big data file is not loaded", await ev(`window.ORD === undefined && !performance.getEntriesByType("resource").some(x => x.name.includes("/ord/")) && ![...document.scripts].some(x => x.src.includes("/ord/"))`) === true);
+
+  // every case is also worked out by the Ord & Fraser page itself: its own list for "Kan udenad", its own plan for due, cap and new.
+  // The plan for "Mine fejl" gives the due items that are not recent mistakes as `outside`, uncut by the 20 of one session.
+  const cases = [
+    ["known, started, due, mistake", prog([25, K()], [10, G()], [4, G({ due: T })], [3, G({ due: OLD })], [2, G({ box: 0, run: 0, fejl: Y, due: M })]), 25, 19, 15, 9],
+    ["3 right in a row but not typed is I gang", prog([2, K({ rs: 4 })], [1, K({ rs: null })], [1, K({ run: 2 })], [1, K({ run: "3" })], [1, K()]), 1, 5, 15, 0],
+    ["new items met today leave the cap, items answered today are not due", prog([14, G({ seen: T, last: T, due: M })], [2, G({ last: T, due: T })]), 0, 16, 1, 0],
+    ["more new items than the cap (Øv mere): 0 new", prog([20, G({ seen: T, last: T, due: M })]), 0, 20, 0, 0],
+    ["more reviews than one session holds: all of them count, and the day's 15 new", prog([25, G({ due: Y })]), 0, 25, 15, 25],
+    ["valve: 60 reviews keep 15 new", prog([60, G({ due: Y })]), 0, 60, 15, 60],
+    ["valve: 61 reviews, one done today, 5 new", prog([60, G({ due: Y })], [1, G({ last: T, due: M })]), 0, 61, 5, 60],
+    ["valve: 100 reviews keep 5 new", prog([100, G({ due: null })]), 0, 100, 5, 100],
+    ["valve: 101 reviews, 0 new", prog([101, G({ due: Y })]), 0, 101, 0, 101],
+    ["a mistake 7 days old is due, 8 days old is not", prog([1, G({ fejl: await addDays(-7) })], [1, G({ fejl: await addDays(-8) })], [1, G({ fejl: T, last: Y })]), 0, 3, 15, 1],
+    ["fewer items left than the cap", prog([N - 3, K()]), N - 3, 0, 3, 0],
+    ["everything known", prog([N, K()]), N, 0, 0, 0],
+    ["broken fields in items count as the Ord page counts them", { v: 1, items: { [ids[0]]: null, [ids[1]]: 5, [ids[2]]: [], [ids[3]]: {}, [ids[4]]: { run: 3, rs: 9, due: "x" }, [ids[5]]: { run: -3, rs: 7, due: "2027-02-30", seen: 4, last: {} } } }, 0, 3, 15, 3],
+    ["ids that are no longer in the data", { v: 1, items: { ...prog([2, K()], [1, G({ due: Y })]).items, gone: K(), "f:gone": G({ due: Y }), "e:gone_1": G({ seen: T, last: T }), toString: K() } }, 2, 1, 15, 1],
+  ];
+  for (const [name, p, k, g, fresh, due] of cases) {
+    await load({ [KEY]: p }); r = await ring();
+    check(`T-19 ${name}`, want(r, k, g, fresh, due), r);
+    check(`T-19 ${name}: the stored progress is untouched`, await ev(`localStorage.getItem(${JSON.stringify(KEY)})`) === JSON.stringify(p));
+    await load({ [KEY]: p }, { file: "ord-fraser.html" });
+    const o = await ev(`(() => { const raw = localStorage.getItem(${JSON.stringify(KEY)}), day = ${JSON.stringify(T)}, a = window.__ordPlan(raw, day), f = window.__ordPlan(raw, day, null, { choice: "fejl" });
+      return { due: f.outside + f.reviews.length, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, more: window.__ordPlanMore(raw, day).fresh.length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
+    check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true && o.more === Math.min(5, N - k - g), o);   // more: the picker reaches every item not started
+  }
+  for (const [name, v] of [["not JSON", "{no"], ["null", "null"], ["a number", "5"], ["a list", "[]"], ["a text", "\"x\""], ["items is a list", { v: 1, items: [1, 2] }], ["items is null", { items: null }], ["no items", { v: 1 }], ["empty text", ""]]) {
+    const before = consoleErrors.length;
+    await load({ [KEY]: v }); r = await ring();
+    check(`T-19 broken progress (${name}): zero progress, no error, not rewritten`, want(r, 0, 0, 15, 0) && errsFrom(before).length === 0 && await ev(`localStorage.getItem(${JSON.stringify(KEY)})`) === (typeof v === "string" ? v : JSON.stringify(v)) && (await doors()).length === 4, r);
+  }
+
+  // back from a session: the numbers follow the storage, the button stays the same element
+  await load(); await ev(`window.__go = document.querySelector("#ringGo"); localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(JSON.stringify(prog([13, K()])))}); dispatchEvent(new Event("pageshow")); 1`);
+  r = await ring();
+  check("T-19 coming back to the page updates the ring in place", want(r, 13, 0, 15, 0) && await ev(`window.__go === document.querySelector("#ringGo")`) === true, r);
+
+  // the language switch: the panel shows both languages, the button, heading and text alternative switch in place
+  const switched = `[document.querySelector("#ringh").textContent, document.querySelector("#ringGo").textContent, document.querySelector("#ringPic").getAttribute("aria-label")].join("|")`;
+  const DA = `Ord & Fraser|Øv nu|1 % – du kan 13 af ${N} ord og fraser udenad`, EN = `Words & phrases|Practise now|1 % – you know 13 of ${N} words and phrases by heart`;
+  const body = () => ev(`document.querySelector(".ringrow").innerText + document.querySelector("#ringLine").innerText`), b0 = await body();
+  await ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(250);
+  check("T-19 switch to English in place", await ev(switched) === EN && await body() === b0 && await ev(`window.__m`) === 1, await ev(switched));
+  await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+  check("T-19 and back to Danish", await ev(switched) === DA && await body() === b0, await ev(switched));
+  await load({ [KEY]: prog([13, K()]) }, { lang: "en" });
+  check("T-19 English at load", await ev(switched) === EN && await body() === b0, await ev(switched));
+
+  // layout, with the widest numbers and with none
+  for (const width of [375, 1280]) for (const dark of [false, true]) for (const [state, seed] of [["none", {}], ["some", { [KEY]: prog([560, K()], [120, G({ due: Y })]) }]]) {
+    const tag = `${width}-${dark ? "dark" : "light"}-${state}`;
+    await load(seed, { width, dark });
+    const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(), p = b("#ring"), c = b("#ringPic"), n = b(".ringnums"), y = b(".ringbody"), go = b("#ringGo"), cs = s => getComputedStyle(document.querySelector(s));
+      return { line: Math.abs(b(".ringnums dt.left").right - b(".ringnums dd.left").left) < 1, over: document.documentElement.scrollWidth > innerWidth, beside: n.left >= c.right && n.top < c.bottom && n.bottom > c.top, inside: [c, n, y, go].every(x => x.left >= p.left && x.right <= p.right && x.bottom <= p.bottom),
+        below: y.top >= c.bottom, right: y.left >= n.right, go: go.height, cut: [...document.querySelectorAll("#ring dt, #ring dd, #ring p, #ringPct, #ringOf")].some(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline"),
+        band: cs("#ring").backgroundColor === cs("#cd").backgroundColor, text: cs("#ringPct").color !== cs("#ring").backgroundColor, btn: cs("#ringGo").color === cs("#ring").backgroundColor && cs("#ringGo").backgroundColor === cs("#ring").color, small: parseFloat(cs("#ringLine .en").fontSize) < parseFloat(cs("#ringLine .da").fontSize) }; })()`);
+    check(`T-19 ${tag}: ring and counts side by side, line and button ${width === 375 ? "below" : "on the right"}, nothing cut`, !m.over && m.line && m.beside && m.inside && !m.cut && (width === 375 ? m.below : m.right) && m.go >= 44, m);
+    check(`T-19 ${tag}: band colours, small English`, m.band && m.text && m.btn && m.small, m);
+    await shotFull("ring-" + tag);
+  }
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  const fo = await ev(`(() => { const b = document.querySelector("#ringGo"); b.focus(); const s = getComputedStyle(b); return { m: b.matches(":focus-visible"), c: s.outlineColor, st: s.outlineStyle, bg: getComputedStyle(document.querySelector("#ring")).backgroundColor, fg: getComputedStyle(document.querySelector("#ring")).color }; })()`);
+  check("T-19 the focus ring of Øv nu is visible on the band", fo.m && fo.st === "solid" && fo.c === fo.fg && fo.c !== fo.bg, fo);
+  check("T-19 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
 await ev(`try { localStorage.clear(); localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
