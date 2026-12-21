@@ -264,8 +264,9 @@ for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral")):
 
 # slow recordings (🐢): ORD.slow from the manifest's slow map
 SL = B.load_slow(MAN, AUD)
-eq(sorted(SL) == sorted(x["da"] for x in ph), True, "every Fraser phrase has a slow file, and only they do")
-eq(len(SL), 27, "27 slow files")
+OWNPH = {x["da"] for x in data.get("own", []) if x["src"] == "p"}      # the owner's own phrases get a slow file too (PD3-22)
+eq(sorted(set(SL) - OWNPH) == sorted(x["da"] for x in ph), True, "every Fraser phrase has a slow file, and only they and the own phrases do")
+eq(len(SL) - len(set(SL) & OWNPH), 27, "27 Fraser slow files")
 eq(set(SL) <= set(AUD), True, "slow holds only texts that also have a normal file")
 eq(all(f.startswith("audio/ord/") and ".slow." in f and f.endswith(".mp3") and os.path.isfile(os.path.join(REPO, f)) for f in SL.values()), True,
    "slow values are existing .slow. files under audio/ord/")
@@ -347,4 +348,48 @@ eq(rm["r:afhængig_af"]["chunk"], "afhængig + af", "a preposition in the card's
 eq(rm["r:at_ansøge_om"]["forms"] != "", True, "r:at_ansøge_om has a form line")
 rd_en = [x for x in rd if x["ex"]["en"]]
 eq(rd_en, [], "reading sentences have no English (vocab.json has none; PD3-18)")
+# ── PD3-22 Egne ord: own items ───────────────────────────────────────────────────────────────────────────────────
+OWN = os.path.join(EXAMS, "pd3-data", "egne-ord.json")
+topic_keys = {t["key"] for t in data["topics"]}
+oj = {"version": 1,
+      "words": {"w1": {"da": "en aftale", "forms": "en aftale · aftalen · aftaler", "en": "an agreement", "tips": ["aftale med + person"],
+                       "topics": [], "own": True, "batch": "2026-12-21"},
+                "w2": {"da": "glæde sig til", "forms": "glæde sig til", "en": "to look forward to", "tips": [], "topics": ["medier"],
+                       "own": True, "batch": "2026-12-21"}},
+      "phrases": {"w1_1": {"da": "Vi har en aftale i morgen.", "en": "We have an appointment tomorrow.", "words": ["w1"], "tiles_extra": ["på", "har"],
+                           "register": "neutral", "own": True},
+                  "w1_2": {"da": "Aftalen gælder fra første januar i år, og den er gratis for alle borgere.", "en": "Long one.", "words": ["w1"],
+                           "register": "news", "own": True},
+                  "w2_1": {"da": "Jeg glæder mig til ferien.", "en": "I look forward to the holiday.", "words": ["w2"], "tiles_extra": ["af"],
+                           "register": "neutral", "own": True}}}
+W1PH = {k: v for k, v in oj["phrases"].items() if k.startswith("w1")}
+items = B.own_items(wj("own.json", oj), topic_keys)
+eq([i["id"] for i in items], ["e:w1", "e:w1_1", "e:w1_2", "e:w2", "e:w2_1"], "own items: each word followed by its phrases, file order")
+w1, p11, p12, w2 = items[0], items[1], items[2], items[3]
+eq((w1["src"], w1["own"], w1["bare"], w1["topics"], w1["tips"]), ("f", True, "aftale", [], ["aftale med + person"]), "own word item")
+eq((p11["src"], p11["own"], p11["reg"], p11["word"]), ("p", True, "h", "e:w1"), "own phrase item")
+eq(p12["reg"], "n", "a news phrase has reg n")
+eq(len(w1["build"]), 1, "only the phrase of 3-7 words gets a Byg sætningen build")
+eq((p11["build"][0]["traps"], p12["build"]), (["på"], []), "own build: trap from tiles_extra, a long phrase has none")
+eq(p11["ex"]["hl"] is not None and w1["ex"]["da"] == p11["ex"]["da"], True, "an own word's example is its first phrase with a highlight")
+eq(w2["topics"], ["medier"], "own word keeps its topic keys")
+stops(lambda: B.own_items(wj("own-topic.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "topics": ["nope"]}}, "phrases": W1PH}), topic_keys), "unknown topic", "unknown oral topic 'nope'")
+stops(lambda: B.own_items(wj("own-nophrase.json", {**oj, "phrases": {}}), topic_keys), "no phrase", "has no approved phrase")
+stops(lambda: B.own_items(wj("own-reg.json", {**oj, "phrases": {**oj["phrases"], "w1_1": {**oj["phrases"]["w1_1"], "register": "nyhed"}}}), topic_keys), "bad register", "register must be neutral or news")
+stops(lambda: B.own_items(wj("own-link.json", {**oj, "phrases": {**oj["phrases"], "x_1": {"da": "Hej med dig.", "en": "Hi.", "words": [], "register": "neutral"}}}), topic_keys), "unlinked phrase", "is not linked to any own word")
+stops(lambda: B.own_items(wj("own-pen.json", {**oj, "phrases": {**oj["phrases"], "w1_1": {**oj["phrases"]["w1_1"], "en": " "}}}), topic_keys), "empty phrase en", "empty or missing en")
+stops(lambda: B.own_items(wj("own-noen.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "en": ""}}, "phrases": W1PH}), topic_keys), "empty en", "empty or missing en")
+d2, _n = B.build(PHRASES, WORDS, own_path=wj("own2.json", oj))
+eq([i["id"] for i in d2["own"]], [i["id"] for i in items], "build() carries the own items in data['own']")
+d3, _n = B.build(PHRASES, WORDS, own_path="")
+eq("own" in d3, False, "no own file: no 'own' key, the data is as before")
+if os.path.isfile(OWN):
+    oreal = json.load(open(OWN, encoding="utf-8"))
+    ow = [i for i in data["own"] if i["src"] == "f"]
+    eq(len(ow), len(oreal["words"]), "every own word of egne-ord.json is an item")
+    eq(len([i for i in data["own"] if i["src"] == "p"]), len(oreal["phrases"]), "every own phrase is an item")
+    eq(all(w["tips"] and w["en"] for w in ow), True, "every own word has a meaning and tips")
+    eq(all(sum(1 for i in data["own"] if i.get("word") == w["id"] and i["reg"] == "h") == 2 and sum(1 for i in data["own"] if i.get("word") == w["id"] and i["reg"] == "n") == 2 for w in ow), True, "every own word has 2 hverdag and 2 nyhed phrases")
+    eq(all(1 <= len(b["traps"]) <= 2 for i in data["own"] for b in i["build"]), True, "every own build phrase has 1-2 trap tiles")
+    eq(len({i["id"] for i in data["own"]}), len(data["own"]), "own ids are unique")
 print(f"test_build_ord: {n} checks ok")

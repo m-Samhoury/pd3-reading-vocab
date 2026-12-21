@@ -1,6 +1,7 @@
 """Natural Danish voice files for the Ord & Fraser page, made with text-to-speech APIs (fish.audio, then Cartesia).
 
 Texts (in this order, the priority order, which follows the Ord & Fraser plan's daily queue):
+  0. the owner's own words and phrases ("own" in ord/data.*.js, PD3-22), first; their phrases also get the slow recording
   1. every word of ord/data.*.js (its "da", e.g. "en weekend", kind "word"), its example sentence (ex.da, kind "sentence"),
      the example sentences of its real senses (Hvilken betydning?) and any other text build_ord.spoken_texts lists
   2. every other phrase of pd3-data/phrases.json in the PD3 project (PD3_EXAMS, or --phrases; kind "sentence")
@@ -176,6 +177,8 @@ def texts(phrases_path, oral_path=None, reading=False):
         if t and t not in seen:
             seen.add(t)
             out.append((i, kind, t))
+    for w in ord_.get("own", []):            # the owner's own words (PD3-22) come first: a word, then its phrases follow in the data
+        add("e-" + w["id"].replace(":", "-"), "word" if w["src"] == "f" else "sentence", w["da"])
     for w in ord_["words"]:
         add("w-" + w["id"], "word", w["da"])
         add("p-" + w["ex"]["id"], "sentence", w["ex"]["da"])
@@ -204,6 +207,15 @@ def texts(phrases_path, oral_path=None, reading=False):
         for w in json.load(open(os.path.join(REPO, "data", "words.json"), encoding="utf-8")):
             add("r-" + w["id"], "word", w["display"])
     return out
+
+
+def own_phrases():
+    """The own phrase items (src "p", own) of the built ord/data.*.js, [] when it has none."""
+    f = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
+    if len(f) != 1:
+        return []
+    s = open(f[0], encoding="utf-8").read()
+    return [w for w in json.loads(s[s.index("{"):s.rindex("}") + 1]).get("own", []) if w.get("src") == "p"]
 
 
 def digest(name, p, text):
@@ -288,6 +300,7 @@ def main():
     slow_texts = set()          # slow.of: "phrases" = every phrase of phrases.json (the Fraser phrases)
     if slow.get("of") == "phrases" and a.phrases:
         slow_texts = {p["da"].strip() for p in json.load(open(a.phrases, encoding="utf-8"))["phrases"].values()}
+    slow_texts |= {w["da"].strip() for w in own_phrases()}      # the owner's own phrases get the slow recording too
     variants = [("", None)] + ([("slow", slow["speed"])] if slow.get("speed") else [])
 
     def conf(n, speed):
