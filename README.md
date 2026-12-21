@@ -11,7 +11,7 @@ exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work o
 - `ord-fraser.html` – *Ord & Fraser*, the Ord tab: the everyday Danish of Fraser Unit 1 (17 words and 27 phrases), the oral-topic words of Mundtlig (589, one topic at a time) and the reading words (408, connectors first) in Leitner boxes; *Øv nu* builds the day's session (due items, recent mistakes, then up to 15 new items a day in rounds of 5, half everyday Danish and half oral words, reading words from 4 Jan 2027; shuffled each round, and *Vælg selv* limits practice to a theme, a topic or your mistakes); *Øv mere* gives 5 more new items when the day is done; each word gets the exercise of its level on the ladder (Mød ordet, Hør og vælg, Match par, then Hvilken betydning?, Byg sætningen, Udfyld, Hør og skriv, Sig det / skriv det), with progress, export and import ([open](https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html); test: `node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>`)
 - `assisted-learning.html` – guided teach → test → review for the PD3 coach deck ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html)), plus *Find ord*, a word → group lookup ([open](https://m-samhoury.github.io/pd3-reading-vocab/assisted-learning.html#find))
 
-Top bar on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Ord & Fraser; the old Ord page is linked from it). The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
+Navigation on every page: *I dag · Mundtlig · Skriv · Læs · Ord* (Skriv and Læs open their door on I dag, Ord opens Ord & Fraser; the old Ord page is linked from it). Up to 640 px wide it is a bar fixed to the bottom of the phone (icon over label, the current area on a yellow plate, room kept by `--k-navh`, which includes the iPhone safe area); from 641 px the same links sit in the top bar with the tools (icons from 1100 px). The bar is hidden in Ord & Fraser's *Øv nu* focus mode. The study sheet and the flashcards are not in it: open them from *Flere sider* on I dag or by URL.
 
 Progress is stored in the browser (localStorage). Use Export/Import on the flashcards page (and *Eksportér/Importér fremskridt* on Ord & Fraser, which has its own file) to move it, or link two devices with a sync code (see *Sync between devices*).
 
@@ -171,6 +171,15 @@ The pd3-sync Lambda (`sync/`, see `sync/README.md`) keeps one merged snapshot pe
   served as `assets/qrcode.<hash>.js` and loaded only when *Del* shows a code. No jsQR or other library.
 - Tests: `node sync/test-merge.mjs` (server) and `node src/scripts/test-sync.mjs . <scratch> <cdp port> <http port>` (two browser contexts as two devices
   against the in-memory function); the page tests run with sync off.
+
+## Klip look (PD3-26)
+
+All pages built from `src/templates/` share the *Klip* design (colours and parts: `.claude/deliver/design/klip/` in the main checkout, `NOTES.md`; not in git). `assisted-learning.html` keeps the old look until PD3-30.
+
+- **Fonts:** Schibsted Grotesk for all text, Big Shoulders Display (`--num`) only for big numbers, the sync code and the PD3 mark. One link in each template: `Big+Shoulders+Display:wght@800;900` and `Schibsted+Grotesk:wght@400..800`.
+- **`src/templates/common.css`:** the colour tokens (light, system dark, chosen dark; one area colour each: Ord kobolt, Mundtlig fuchsia, Skriv gul, Læs turkis) and the shared `k-` parts sit in one block marked `/* ==== Klip parts: copy as a block ==== */`. The site's old token names (`--paper --sheet --ink --soft --accent* ...`) point at it. `.btn` is the quiet outlined button, `.btn.solid` the kobolt primary, `.btn.quiet` the transparent one, `.btn.go` the yellow main action (one per view). The parts are shown in every state in `src/fixtures/klip-parts.html` (a test fixture, not a page).
+- **Klippekort days, key `pd3.klip.v1`:** `klipDay()` saves today's local date once, `klipDays()` reads the saved days (both on `PD3` and as plain functions at the top of `common.js`; they never throw). Stored as `{"v":1,"days":["YYYY-MM-DD", ...]}`: unique, sorted, at most 1000. A value with `v > 1` is read but never written. The key is not in the sync allowlist, so phone and Mac keep their own days. Nothing calls it yet; I dag (PD3-27) and Guidet læring (PD3-30) must read and write it with these same rules.
+- **Test:** `node src/scripts/test-klip.mjs . <scratch> <cdp port> [<evidence dir>]` covers the palette and fonts, the bottom bar (with safe-area insets) and top bar, contrast, 44 px controls, keyboard focus, the fixture and `klipDay`.
 
 ## Assisted Learning
 
