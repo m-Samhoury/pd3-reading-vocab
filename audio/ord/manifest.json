@@ -80,16 +80,6 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Avisens leder kritiserer de lange ventetider.": {
-   "cost": 45,
-   "file": "audio/ord/e_e_leder_3.ed27f97cf9.mp3",
-   "hash": "ed27f97cf9",
-   "id": "e-e-leder_3",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Banken tager et gebyr for kortet.": {
    "cost": 33,
    "file": "audio/ord/e_e_gebyr_1.fc6d0e1a3d.mp3",
@@ -440,10 +430,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Der er ingen brugerbetaling for børn hos tandlægen.": {
-   "cost": 53,
-   "file": "audio/ord/e_e_brugerbetaling_4.0cf280f754.mp3",
-   "hash": "0cf280f754",
+  "Der er ingen brugerbetaling i den kommunale børnetandpleje.": {
+   "cost": 60,
+   "file": "audio/ord/e_e_brugerbetaling_4.527e2ccb8a.mp3",
+   "hash": "527e2ccb8a",
    "id": "e-e-brugerbetaling_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -2330,6 +2320,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "For voksne er tandlægebehandling en sundhedsydelse, som koster penge.": {
+   "cost": 70,
+   "file": "audio/ord/e_e_sundhedsydelse_2.05ece4eced.mp3",
+   "hash": "05ece4eced",
+   "id": "e-e-sundhedsydelse_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Forbedre sociale relationer": {
    "cost": 27,
    "file": "audio/ord/o_boerns_tid_online_sociale_relationer_s.62f194f8a4.mp3",
@@ -2890,10 +2890,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Gravide får en gratis scanning af det ufødte barn.": {
-   "cost": 52,
-   "file": "audio/ord/e_e_ufoedt_4.8fc999ebc4.mp3",
-   "hash": "8fc999ebc4",
+  "Gravide får tilbudt to scanninger af det ufødte barn.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_ufoedt_4.c8355f648b.mp3",
+   "hash": "c8355f648b",
    "id": "e-e-ufoedt_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -2950,10 +2950,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Heldigvis slap vi for kø.": {
-   "cost": 26,
-   "file": "audio/ord/e_e_slippe_2.38f81a66f8.mp3",
-   "hash": "38f81a66f8",
+  "Heldigvis slap vi for at stå i kø.": {
+   "cost": 36,
+   "file": "audio/ord/e_e_slippe_2.304d027079.mp3",
+   "hash": "304d027079",
    "id": "e-e-slippe_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -3530,6 +3530,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "I dagens leder kritiserer avisen de lange ventetider.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_leder_3.2c6cb5cceb.mp3",
+   "hash": "2c6cb5cceb",
+   "id": "e-e-leder_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "I de senere år er flere unge blevet klimabevidste.": {
    "cost": 51,
    "file": "audio/ord/o_klima_og_livsstil_de_senere_aar_s.410e58d74b.mp3",
@@ -3555,16 +3565,6 @@
    "file": "audio/ord/e_e_udgangspunkt_4.114b6c9fd2.mp3",
    "hash": "114b6c9fd2",
    "id": "e-e-udgangspunkt_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "I udgangspunktet har jeg tid på fredag.": {
-   "cost": 40,
-   "file": "audio/ord/e_e_udgangspunkt_2.170f35102d.mp3",
-   "hash": "170f35102d",
-   "id": "e-e-udgangspunkt_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4107,6 +4107,16 @@
    "id": "o-klima-og-livsstil-komme_til-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Man kan også bruge et såkaldt digitalt sundhedskort på telefonen.": {
+   "cost": 68,
+   "file": "audio/ord/e_e_saakaldt_3.1920aba5b8.mp3",
+   "hash": "1920aba5b8",
+   "id": "e-e-saakaldt_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -4920,6 +4930,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Ministeren skal i samråd i morgen.": {
+   "cost": 35,
+   "file": "audio/ord/e_e_samraad_1.f6389efcd4.mp3",
+   "hash": "f6389efcd4",
+   "id": "e-e-samraad_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Mobilen distraherer eleverne, fordi de hele tiden får beskeder.": {
    "cost": 64,
    "file": "audio/ord/o_boerns_tid_online_distrahere_s.3e3f762e16.mp3",
@@ -5017,16 +5037,6 @@
    "id": "o-uddannelsesvalg-holde_pause-s",
    "kind": "sentence",
    "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Nye regler skal hjælpe såkaldte udsatte borgere.": {
-   "cost": 50,
-   "file": "audio/ord/e_e_saakaldt_3.9b312c52cf.mp3",
-   "hash": "9b312c52cf",
-   "id": "e-e-saakaldt_3",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5145,16 +5155,6 @@
    "file": "audio/ord/e_e_undersoegelse_4.15c0812d8a.mp3",
    "hash": "15c0812d8a",
    "id": "e-e-undersoegelse_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Patienter betaler selv af egen lomme hos tandlægen.": {
-   "cost": 52,
-   "file": "audio/ord/e_e_lomme_3.1612e0eddc.mp3",
-   "hash": "1612e0eddc",
-   "id": "e-e-lomme_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6200,6 +6200,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Som udgangspunkt har jeg tid på fredag.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_udgangspunkt_2.d5bd86f4c5.mp3",
+   "hash": "d5bd86f4c5",
+   "id": "e-e-udgangspunkt_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Spillene er lavet, så man hele tiden får en belønning og har lyst til at spille videre.": {
    "cost": 90,
    "file": "audio/ord/o_boerns_tid_online_have_lyst_til_s.6a16af005c.mp3",
@@ -6750,26 +6760,6 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Tandlægebehandling er en sundhedsydelse, som koster penge.": {
-   "cost": 59,
-   "file": "audio/ord/e_e_sundhedsydelse_2.095421d4a6.mp3",
-   "hash": "095421d4a6",
-   "id": "e-e-sundhedsydelse_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Tandlægebehandling er ikke omfattet af den gratis ordning for voksne.": {
-   "cost": 70,
-   "file": "audio/ord/e_e_omfattet_4.61e47684d5.mp3",
-   "hash": "61e47684d5",
-   "id": "e-e-omfattet_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Teknologien udvikler sig hurtigt, og de tror, at ældre ikke er fleksible.": {
    "cost": 74,
    "file": "audio/ord/o_jobsoegning_udvikle_sig_s.9fa7fa4a80.mp3",
@@ -7020,16 +7010,6 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Vi beslutter det i samråd med dig.": {
-   "cost": 35,
-   "file": "audio/ord/e_e_samraad_1.96e2791a9e.mp3",
-   "hash": "96e2791a9e",
-   "id": "e-e-samraad_1",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Vi bor i et perifert område langt fra byen.": {
    "cost": 44,
    "file": "audio/ord/e_e_perifer_1.a31a96a7f7.mp3",
@@ -7117,6 +7097,26 @@
    "id": "o-sygefravaer-paa-arbejdspladsen-reducere_sygefravaeret-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Voksne betaler en del af regningen hos tandlægen af egen lomme.": {
+   "cost": 64,
+   "file": "audio/ord/e_e_lomme_3.d127605a30.mp3",
+   "hash": "d127605a30",
+   "id": "e-e-lomme_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Voksne over 22 år er ikke omfattet af den gratis tandpleje for børn og unge.": {
+   "cost": 78,
+   "file": "audio/ord/e_e_omfattet_4.75a23ffe31.mp3",
+   "hash": "75a23ffe31",
+   "id": "e-e-omfattet_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -16978,17 +16978,6 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Avisens leder kritiserer de lange ventetider.": {
-   "cost": 45,
-   "file": "audio/ord/e_e_leder_3.slow.871dff02e5.mp3",
-   "hash": "871dff02e5",
-   "id": "e-e-leder_3",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Banken tager et gebyr for kortet.": {
    "cost": 33,
    "file": "audio/ord/e_e_gebyr_1.slow.a25fbbd613.mp3",
@@ -17154,10 +17143,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Der er ingen brugerbetaling for børn hos tandlægen.": {
-   "cost": 53,
-   "file": "audio/ord/e_e_brugerbetaling_4.slow.57f022b57d.mp3",
-   "hash": "57f022b57d",
+  "Der er ingen brugerbetaling i den kommunale børnetandpleje.": {
+   "cost": 60,
+   "file": "audio/ord/e_e_brugerbetaling_4.slow.afa52485cc.mp3",
+   "hash": "afa52485cc",
    "id": "e-e-brugerbetaling_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17506,10 +17495,21 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Gravide får en gratis scanning af det ufødte barn.": {
-   "cost": 52,
-   "file": "audio/ord/e_e_ufoedt_4.slow.29155b3139.mp3",
-   "hash": "29155b3139",
+  "For voksne er tandlægebehandling en sundhedsydelse, som koster penge.": {
+   "cost": 70,
+   "file": "audio/ord/e_e_sundhedsydelse_2.slow.c190203804.mp3",
+   "hash": "c190203804",
+   "id": "e-e-sundhedsydelse_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Gravide får tilbudt to scanninger af det ufødte barn.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_ufoedt_4.slow.c6078342a2.mp3",
+   "hash": "c6078342a2",
    "id": "e-e-ufoedt_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17572,10 +17572,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Heldigvis slap vi for kø.": {
-   "cost": 26,
-   "file": "audio/ord/e_e_slippe_2.slow.e2e9eca552.mp3",
-   "hash": "e2e9eca552",
+  "Heldigvis slap vi for at stå i kø.": {
+   "cost": 36,
+   "file": "audio/ord/e_e_slippe_2.slow.8fbec0f5d6.mp3",
+   "hash": "8fbec0f5d6",
    "id": "e-e-slippe_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17781,6 +17781,17 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "I dagens leder kritiserer avisen de lange ventetider.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_leder_3.slow.e741ff8194.mp3",
+   "hash": "e741ff8194",
+   "id": "e-e-leder_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "I lige måde!": {
    "cost": 13,
    "file": "audio/ord/p_i_lige_maade.slow.ad242b2919.mp3",
@@ -17797,17 +17808,6 @@
    "file": "audio/ord/e_e_udgangspunkt_4.slow.d1b2f5cc07.mp3",
    "hash": "d1b2f5cc07",
    "id": "e-e-udgangspunkt_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "I udgangspunktet har jeg tid på fredag.": {
-   "cost": 40,
-   "file": "audio/ord/e_e_udgangspunkt_2.slow.6c69db4685.mp3",
-   "hash": "6c69db4685",
-   "id": "e-e-udgangspunkt_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18144,6 +18144,17 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Man kan også bruge et såkaldt digitalt sundhedskort på telefonen.": {
+   "cost": 68,
+   "file": "audio/ord/e_e_saakaldt_3.slow.f542da1d19.mp3",
+   "hash": "f542da1d19",
+   "id": "e-e-saakaldt_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Man skal have bopæl i Danmark for at få sundhedskort.": {
    "cost": 55,
    "file": "audio/ord/e_e_bopael_3.slow.2690e2813d.mp3",
@@ -18254,22 +18265,22 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Nogle behandlinger hos tandlægen er tilskudsberettigede.": {
-   "cost": 57,
-   "file": "audio/ord/e_e_tilskudsberettiget_3.slow.6092d8454d.mp3",
-   "hash": "6092d8454d",
-   "id": "e-e-tilskudsberettiget_3",
+  "Ministeren skal i samråd i morgen.": {
+   "cost": 35,
+   "file": "audio/ord/e_e_samraad_1.slow.3267b6aee4.mp3",
+   "hash": "3267b6aee4",
+   "id": "e-e-samraad_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Nye regler skal hjælpe såkaldte udsatte borgere.": {
-   "cost": 50,
-   "file": "audio/ord/e_e_saakaldt_3.slow.920aeaa719.mp3",
-   "hash": "920aeaa719",
-   "id": "e-e-saakaldt_3",
+  "Nogle behandlinger hos tandlægen er tilskudsberettigede.": {
+   "cost": 57,
+   "file": "audio/ord/e_e_tilskudsberettiget_3.slow.6092d8454d.mp3",
+   "hash": "6092d8454d",
+   "id": "e-e-tilskudsberettiget_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18325,17 +18336,6 @@
    "file": "audio/ord/e_e_undersoegelse_4.slow.bdd9e61336.mp3",
    "hash": "bdd9e61336",
    "id": "e-e-undersoegelse_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Patienter betaler selv af egen lomme hos tandlægen.": {
-   "cost": 52,
-   "file": "audio/ord/e_e_lomme_3.slow.b4eacfb60c.mp3",
-   "hash": "b4eacfb60c",
-   "id": "e-e-lomme_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18573,6 +18573,17 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Som udgangspunkt har jeg tid på fredag.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_udgangspunkt_2.slow.313291eeed.mp3",
+   "hash": "313291eeed",
+   "id": "e-e-udgangspunkt_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Spørgsmålet vedrører alle borgere i kommunen.": {
    "cost": 48,
    "file": "audio/ord/e_e_vedroere_4.slow.b8ff88dfa5.mp3",
@@ -18683,28 +18694,6 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Tandlægebehandling er en sundhedsydelse, som koster penge.": {
-   "cost": 59,
-   "file": "audio/ord/e_e_sundhedsydelse_2.slow.61fd8e7546.mp3",
-   "hash": "61fd8e7546",
-   "id": "e-e-sundhedsydelse_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Tandlægebehandling er ikke omfattet af den gratis ordning for voksne.": {
-   "cost": 70,
-   "file": "audio/ord/e_e_omfattet_4.slow.60dd584673.mp3",
-   "hash": "60dd584673",
-   "id": "e-e-omfattet_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Uden for lægens åbningstid kan man få lægehjælp fra lægevagten, hvis man ringer først.": {
    "cost": 93,
    "file": "audio/ord/e_e_laegehjaelp_4.slow.4959f198f0.mp3",
@@ -18793,17 +18782,6 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Vi beslutter det i samråd med dig.": {
-   "cost": 35,
-   "file": "audio/ord/e_e_samraad_1.slow.99d2c1728b.mp3",
-   "hash": "99d2c1728b",
-   "id": "e-e-samraad_1",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Vi bor i et perifert område langt fra byen.": {
    "cost": 44,
    "file": "audio/ord/e_e_perifer_1.slow.07e4e7b9ba.mp3",
@@ -18864,6 +18842,28 @@
    "file": "audio/ord/e_e_udgangspunkt_1.slow.4976170858.mp3",
    "hash": "4976170858",
    "id": "e-e-udgangspunkt_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Voksne betaler en del af regningen hos tandlægen af egen lomme.": {
+   "cost": 64,
+   "file": "audio/ord/e_e_lomme_3.slow.6c3ce32510.mp3",
+   "hash": "6c3ce32510",
+   "id": "e-e-lomme_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Voksne over 22 år er ikke omfattet af den gratis tandpleje for børn og unge.": {
+   "cost": 78,
+   "file": "audio/ord/e_e_omfattet_4.slow.739f0a82f1.mp3",
+   "hash": "739f0a82f1",
+   "id": "e-e-omfattet_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",

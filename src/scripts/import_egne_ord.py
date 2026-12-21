@@ -1,7 +1,7 @@
 """Turn approved Egne ord chunks (PD3-22) into pd3-data/egne-ord.json of the PD3 data project.
 
 Each chunk file is {"batch": "YYYY-MM-DD", "words": [{id, da, forms, chunk?, pos, en, topics: [oral topic keys], tips: [text],
-phrases: [[reg, da, en, [tiles_extra]], ...]}]}; reg is "h" (hverdag, spoken) or "n" (nyhed, news style).
+phrases: [[reg, da, en, [tiles_extra], [accept]?], ...]}]}; reg is "h" (hverdag, spoken) or "n" (nyhed, news style).
 The output has the shape of phrases.json (words{}, phrases{} linked by "words") plus own: true, topics and batch on every entry.
 Merging is by id: running the importer again with the same chunk replaces that word and its phrases, other words stay.
 
@@ -21,10 +21,12 @@ def convert(chunk):
         words[wid] = {"da": w["da"], "forms": w.get("forms", ""), "chunk": w.get("chunk", ""), "pos": w.get("pos", ""),
                       "en": w["en"], "tips": list(w.get("tips") or []), "topics": list(w.get("topics") or []),
                       "own": True, "batch": chunk["batch"]}
-        for n, (reg, da, en, extra) in enumerate(w["phrases"], 1):
+        for n, ph in enumerate(w["phrases"], 1):
+            reg, da, en, extra = ph[:4]
+            accept = list(ph[4]) if len(ph) > 4 else []        # optional 5th item: other correct word orders of the same tiles
             if reg not in ("h", "n") or not da.strip() or not en.strip():
                 raise SystemExit(f"{wid} phrase {n}: reg must be h or n, and da and en must not be empty")
-            phrases[f"{wid}_{n}"] = {"da": da, "en": en, "chunk": da, "words": [wid], "accept": [], "tiles_extra": list(extra),
+            phrases[f"{wid}_{n}"] = {"da": da, "en": en, "chunk": da, "words": [wid], "accept": accept, "tiles_extra": list(extra),
                                      "register": "neutral" if reg == "h" else "news", "tips": [],
                                      "topics": list(w.get("topics") or []), "own": True, "batch": chunk["batch"]}
     return words, phrases
