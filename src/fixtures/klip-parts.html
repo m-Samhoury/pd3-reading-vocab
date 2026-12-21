@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Klip parts: the prototype's #system rebuilt with the shared k- parts of common.css (PD3-26). A test fixture and the canonical markup for
+     PD3-27 to PD3-31; it is not a public page and render.py does not build it. test-klip.mjs swaps {{CSS_HREF}} for the built stylesheet. -->
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klip parts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
+<link rel="stylesheet" href="{{CSS_HREF}}">
+<style>
+.sys { display: grid; gap: 32px; padding-block: 24px; }
+.sys > section { display: grid; gap: 14px; padding-top: 20px; border-top: 2px dashed var(--line-strong); }
+.demo { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; }
+.cap { font-size: .8125rem; color: var(--ink-2); font-weight: 500; }
+.grid { display: grid; gap: 12px; }
+@media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+.grid > div { display: grid; gap: 6px; align-content: start; }
+.zero .k-ticket { max-width: 420px; }
+</style>
+</head>
+<body class="wrap">
+<main class="sys">
+  <h1>Klip: delene<span class="k-en">The shared parts, all states</span></h1>
+
+  <section><h2>Knapper<span class="k-en">Buttons</span></h2>
+    <div class="demo"><button class="btn go big" type="button">Øv nu<span class="k-en">Practise now</span></button><button class="btn go" type="button">Øv nu</button><span class="cap">Gul: den ene vigtigste handling</span></div>
+    <div class="demo"><button class="btn solid" type="button">Videre</button><button class="btn" type="button">Gem</button><button class="btn quiet" type="button">Afslut</button><button class="btn text" type="button">Ret datoer</button><button class="btn" type="button" disabled>Videre</button><button class="btn sm" type="button">Gem</button><button class="btn quiet sm" type="button"><i class="k-i" data-i="slow" aria-hidden="true"></i>Langsomt</button></div>
+  </section>
+
+  <section><h2>Links og mærker<span class="k-en">Links and tags</span></h2>
+    <div class="demo"><a href="#x">Den gamle Ord-side</a><a class="k-back" href="#x"><i class="k-i" data-i="back" aria-hidden="true"></i>I dag</a></div>
+    <div class="demo"><span class="k-tag today">I dag</span><span class="k-tag zone z-ord">Ord &amp; Fraser</span><span class="k-tag zone z-mundtlig">Mundtlig</span><span class="k-tag zone z-skriv">Skriv</span><span class="k-tag zone z-laes">Læs</span><span class="k-tag">Kasse 3</span><span class="k-tag line">Ny</span>
+      <span class="k-tag right"><i class="k-i" data-i="check" aria-hidden="true"></i>Kan udenad</span><span class="k-tag almost"><i class="k-i" data-i="almost" aria-hidden="true"></i>Næsten</span><span class="k-tag wrong"><i class="k-i" data-i="x" aria-hidden="true"></i>Fejl</span></div>
+  </section>
+
+  <section><h2>Felter<span class="k-en">Inputs</span></h2>
+    <div class="grid">
+      <div class="k-field"><label for="sysA">Søg i ordlisten<span class="k-en">Search the word list</span></label><input class="k-input" id="sysA" type="text" placeholder="Skriv et ord …"></div>
+      <div class="k-field"><label for="sysB">Skriv det, du hører<span class="k-en">Write what you hear</span></label><input class="k-input" id="sysB" type="text" value="Jeg glæder mig til ferien."></div>
+      <div class="k-field"><label for="sysC">Skriftlig prøve<span class="k-en">Written exam</span></label><input class="k-input err" id="sysC" type="text" value="31.2.2027" aria-invalid="true" aria-describedby="sysCe"><p class="k-help err" id="sysCe"><i class="k-i" data-i="x" aria-hidden="true"></i>Datoen findes ikke. Skriv f.eks. 11.5.2027.</p></div>
+      <div class="k-field"><label for="sysD">Din tekst<span class="k-en">Your text</span></label><textarea class="k-input" id="sysD" style="min-height:96px" placeholder="Skriv her …"></textarea><p class="k-help">Gemmes kun i denne browser.</p></div>
+    </div>
+  </section>
+
+  <section><h2>Svarknapper<span class="k-en">Choice buttons, all states</span></h2>
+    <div class="grid">
+      <div><span class="cap">Klar</span><button class="k-choice" type="button"><span class="k-key">A</span><span>I'm looking forward to the holiday.</span><span class="k-note"></span></button></div>
+      <div><span class="cap">Valgt</span><button class="k-choice is-picked" type="button"><span class="k-key">B</span><span>I'm looking forward to the holiday.</span><span class="k-note">Dit valg</span></button></div>
+      <div><span class="cap">Rigtigt</span><button class="k-choice is-right" type="button" disabled><span class="k-key"><i class="k-i" data-i="check" aria-hidden="true"></i></span><span>I'm looking forward to the holiday.</span><span class="k-note">Rigtigt svar</span></button></div>
+      <div><span class="cap">Forkert</span><button class="k-choice is-wrong k-shake" type="button" disabled><span class="k-key"><i class="k-i" data-i="x" aria-hidden="true"></i></span><span>I'm happy about the holiday.</span><span class="k-note">Dit svar</span></button></div>
+      <div><span class="cap">Ikke valgt, efter svaret</span><button class="k-choice is-off" type="button" disabled><span class="k-key">C</span><span>I'm looking for a holiday.</span><span class="k-note"></span></button></div>
+      <div><span class="cap">Låst</span><button class="k-choice is-locked" type="button" disabled><span class="k-key"><i class="k-i" data-i="lock" aria-hidden="true"></i></span><span>Hvorfor mange mennesker arbejder frivilligt</span><span class="k-note"></span></button></div>
+    </div>
+    <div class="k-choices two"><button class="k-choice" type="button"><span class="k-key">A</span><span>til</span><span class="k-note"></span></button><button class="k-choice" type="button"><span class="k-key">B</span><span>for</span><span class="k-note"></span></button></div>
+  </section>
+
+  <section><h2>Kort<span class="k-en">Cards, doors, tickets</span></h2>
+    <div class="grid">
+      <div><span class="cap">Kort</span><div class="k-card"><h3>Hvilken betydning?</h3><p>Et almindeligt kort er en rolig flade med en blød skygge.</p></div></div>
+      <div><span class="cap">Dør med dagens mærke</span><a class="k-door z-laes is-today" href="#x"><span class="k-tile"><i class="k-i" data-i="book" aria-hidden="true"></i></span><h3>Læs <span class="k-tag today">I dag</span></h3><span class="k-why">Længst siden. Start her.<span class="k-en">Practised longest ago.</span></span><span class="k-seen">Sidst øvet: 18/12</span><i class="k-i k-chev" data-i="chev" aria-hidden="true"></i></a></div>
+      <div><span class="cap">Dør, ikke i dag</span><a class="k-door z-mundtlig" href="#x"><span class="k-tile"><i class="k-i" data-i="talk" aria-hidden="true"></i></span><h3>Mundtlig</h3><span class="k-seen">Sidst øvet: 14/12</span><i class="k-i k-chev" data-i="chev" aria-hidden="true"></i></a></div>
+      <div><span class="cap">Billet med frist (blød)</span><div class="k-ticket soft"><div class="k-part"><h3>Lektier: Hos lægen</h3><p>Til onsdag 23/12</p></div><div class="k-perf"></div><div class="k-part"><ol class="k-klip"><li class="is-done"><i class="k-i" data-i="check" aria-hidden="true"></i></li><li class="is-done"><i class="k-i" data-i="check" aria-hidden="true"></i></li><li><span aria-hidden="true">3</span></li><li><span aria-hidden="true">4</span></li><li><span aria-hidden="true">5</span></li></ol></div></div></div>
+      <div><span class="cap">Billet gul</span><div class="k-ticket gul"><div class="k-part"><h3>Skriv</h3><p>En mail i dag<span class="k-en">A mail today</span></p></div></div></div>
+      <div><span class="cap">Nedtælling</span><div class="k-stub" style="justify-self:start"><div class="n"><span class="k-num">141</span><span>dage</span></div><div class="what">Skriftlig prøve<span class="k-en">Written exam</span></div><div class="when">11.5.2027</div></div></div>
+    </div>
+  </section>
+
+  <section><h2>Fremskridt<span class="k-en">Klip, bar and ring</span></h2>
+    <div class="demo"><ol class="k-klip lg" aria-label="Eksempel"><li class="is-done"><i class="k-i" data-i="check" aria-hidden="true"></i></li><li class="is-again"><i class="k-i" data-i="again" aria-hidden="true"></i></li><li class="is-now"><span aria-hidden="true">3</span></li><li><span aria-hidden="true">4</span></li><li class="is-done is-punched" id="punched"><i class="k-i" data-i="check" aria-hidden="true"></i></li></ol><span class="cap">klippet · kommer igen · nu · mangler · lige klippet</span></div>
+    <div class="k-meter"><div class="k-bar"><i style="width:37%"></i></div><span>37 / 100 ord</span></div>
+    <div class="k-meter"><div class="k-bar full"><i style="width:100%"></i></div><span>104 / 100 ord</span></div>
+    <div class="grid zero">
+      <div><span class="cap">Ring: Kan udenad</span><div class="k-ticket kobolt k-on-kobolt"><div class="k-part"><div class="k-ringrow"><div class="k-ringpic" role="img" aria-label="12 %"><svg viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="52"/><circle class="arc" cx="62" cy="62" r="52" transform="rotate(-90 62 62)" stroke-dasharray="39.2 326.7"/></svg><div class="k-ringtxt"><b>12 %</b><span>144 / 1.200</span></div></div><dl class="k-ringnums"><dt>Kan udenad<span class="k-en">Known by heart</span></dt><dd>144</dd><dt>I gang<span class="k-en">In progress</span></dt><dd>216</dd><dt class="left">Mangler<span class="k-en">Not started</span></dt><dd class="left">840</dd></dl></div></div></div></div>
+      <div><span class="cap">Ring ved nul: ingen bue</span><div class="k-ticket kobolt k-on-kobolt"><div class="k-part"><div class="k-ringrow"><div class="k-ringpic" role="img" aria-label="0 %"><svg viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="52"/><circle class="arc" cx="62" cy="62" r="52" transform="rotate(-90 62 62)" stroke-dasharray="0 326.7" style="display:none"/></svg><div class="k-ringtxt"><b>0 %</b><span>0 / 1.200</span></div></div><dl class="k-ringnums"><dt>Kan udenad<span class="k-en">Known by heart</span></dt><dd>0</dd><dt>I gang<span class="k-en">In progress</span></dt><dd>0</dd><dt class="left">Mangler<span class="k-en">Not started</span></dt><dd class="left">1.200</dd></dl></div></div></div></div>
+    </div>
+  </section>
+
+  <section><h2>Faner og sessionslinje<span class="k-en">Sub-navigation and session bar</span></h2>
+    <nav class="k-subnav z-mundtlig" aria-label="Eksempel på faner"><a href="#x">Lær</a><a href="#x" aria-current="page">Lyt</a><a href="#x">Emneord</a><a href="#x">Billeder</a></nav>
+    <div class="k-session"><button class="btn quiet sm" type="button" aria-label="Afslut"><i class="k-i" data-i="x" aria-hidden="true"></i></button><ol class="k-klip" aria-label="3 af 10"><li class="is-done"><i class="k-i" data-i="check" aria-hidden="true"></i></li><li class="is-again"><i class="k-i" data-i="again" aria-hidden="true"></i></li><li class="is-now"><span aria-hidden="true">3</span></li><li><span aria-hidden="true">4</span></li></ol><span class="k-count">3 / 10</span></div>
+  </section>
+
+  <section><h2>Lyd<span class="k-en">Audio controls</span></h2>
+    <div class="demo">
+      <button class="k-play" type="button" aria-label="Afspil"><i class="k-i" data-i="play" aria-hidden="true"></i><span class="k-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button class="k-play playing" type="button" aria-label="Afspiller"><i class="k-i" data-i="play" aria-hidden="true"></i><span class="k-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button class="k-play sm" type="button" aria-label="Afspil"><i class="k-i" data-i="play" aria-hidden="true"></i><span class="k-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <span class="k-played">Afspillet 2 gange</span>
+    </div>
+  </section>
+
+  <section><h2>Svar-feedback<span class="k-en">Right, almost and wrong</span></h2>
+    <div class="k-fb right"><span class="k-fb-ico"><i class="k-i" data-i="check" aria-hidden="true"></i></span><h3>Rigtigt. Et klip!<span class="k-en">Right. One punch!</span></h3><div class="k-fb-body"><p>1 af 3 rigtige i træk</p></div></div>
+    <div class="k-fb almost"><span class="k-fb-ico"><i class="k-i" data-i="almost" aria-hidden="true"></i></span><h3>Næsten<span class="k-en">Almost</span></h3><div class="k-fb-body"><p>Du skrev »glæder mig <strong>for</strong> ferien«. Det hedder »glæder mig <strong>til</strong> ferien«.</p></div></div>
+    <div class="k-fb wrong"><span class="k-fb-ico"><i class="k-i" data-i="x" aria-hidden="true"></i></span><h3>Ikke rigtigt<span class="k-en">Not right</span></h3><div class="k-fb-body"><p class="k-rule"><span>glæde sig <b>til</b> + noget</span><span class="k-eq">=</span><span>look forward to something</span></p></div>
+      <div class="k-fb-act"><p>Prøv den igen i morgen.</p><button class="btn go sm" type="button">Videre</button></div></div>
+    <p class="k-phrase">Jeg <b>glæder mig til</b> ferien.</p>
+  </section>
+
+  <section><h2>Dialog, tom tilstand, tabel, besked<span class="k-en">Dialog, empty state, table, toast</span></h2>
+    <div class="k-card" style="max-width:400px;padding:0;box-shadow:var(--shadow-2)"><div class="k-dlg-in"><div class="k-dlg-head"><h2>Synkronisér<span class="k-en">Move your progress</span></h2></div><div class="k-dlg-foot"><button class="btn quiet" type="button">Luk</button><button class="btn" type="button">Kopiér kode</button></div></div></div>
+    <div class="k-empty"><ol class="k-klip lg" aria-hidden="true"><li><span aria-hidden="true">1</span></li><li><span aria-hidden="true">2</span></li><li><span aria-hidden="true">3</span></li></ol><h3>Ingen egne ord endnu</h3><p>Skriv ord fra undervisningen her.<span class="k-en">Add words from class here.</span></p><button class="btn" type="button">Tilføj et ord</button></div>
+    <div class="k-tbl-wrap"><table class="k-tbl"><thead><tr><th scope="col">Ord<span class="k-en">Word</span></th><th scope="col">Betydning<span class="k-en">Meaning</span></th><th scope="col">Kasse<span class="k-en">Box</span></th></tr></thead>
+      <tbody><tr><td><strong>at glæde sig til</strong></td><td>to look forward to</td><td><span class="k-tag right"><i class="k-i" data-i="check" aria-hidden="true"></i>Kan udenad</span></td></tr>
+      <tr><td><strong>ventetid</strong></td><td>waiting time</td><td><span class="k-tag">Kasse 1</span></td></tr></tbody></table></div>
+    <div class="k-toast show" role="status" style="position:static;transform:none;justify-self:start">Skriv har ingen side endnu.</div>
+  </section>
+</main>
+</body>
+</html>
