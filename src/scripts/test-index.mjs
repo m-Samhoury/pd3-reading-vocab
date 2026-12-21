@@ -545,6 +545,7 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     ["3 right in a row but not typed is I gang", prog([2, K({ rs: 4 })], [1, K({ rs: null })], [1, K({ run: 2 })], [1, K({ run: "3" })], [1, K()]), 1, 5, 15, 0],
     ["new items met today leave the cap, items answered today are not due", prog([14, G({ seen: T, last: T, due: M })], [2, G({ last: T, due: T })]), 0, 16, 1, 0],
     ["more new items than the cap (Øv mere): 0 new", prog([20, G({ seen: T, last: T, due: M })]), 0, 20, 0, 0],
+    ["more reviews than one session holds: all of them count, and the day's 15 new", prog([25, G({ due: Y })]), 0, 25, 15, 25],
     ["valve: 60 reviews keep 15 new", prog([60, G({ due: Y })]), 0, 60, 15, 60],
     ["valve: 61 reviews, one done today, 5 new", prog([60, G({ due: Y })], [1, G({ last: T, due: M })]), 0, 61, 5, 60],
     ["valve: 100 reviews keep 5 new", prog([100, G({ due: null })]), 0, 100, 5, 100],
@@ -561,8 +562,8 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     check(`T-19 ${name}: the stored progress is untouched`, await ev(`localStorage.getItem(${JSON.stringify(KEY)})`) === JSON.stringify(p));
     await load({ [KEY]: p }, { file: "ord-fraser.html" });
     const o = await ev(`(() => { const raw = localStorage.getItem(${JSON.stringify(KEY)}), day = ${JSON.stringify(T)}, a = window.__ordPlan(raw, day), f = window.__ordPlan(raw, day, null, { choice: "fejl" });
-      return { due: f.outside + f.reviews.length, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
-    check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true, o);
+      return { due: f.outside + f.reviews.length, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, more: window.__ordPlanMore(raw, day).fresh.length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
+    check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true && o.more === Math.min(5, N - k - g), o);   // more: the picker reaches every item not started
   }
   for (const [name, v] of [["not JSON", "{no"], ["null", "null"], ["a number", "5"], ["a list", "[]"], ["a text", "\"x\""], ["items is a list", { v: 1, items: [1, 2] }], ["items is null", { items: null }], ["no items", { v: 1 }], ["empty text", ""]]) {
     const before = consoleErrors.length;
@@ -591,10 +592,10 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     const tag = `${width}-${dark ? "dark" : "light"}-${state}`;
     await load(seed, { width, dark });
     const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(), p = b("#ring"), c = b("#ringPic"), n = b(".ringnums"), y = b(".ringbody"), go = b("#ringGo"), cs = s => getComputedStyle(document.querySelector(s));
-      return { over: document.documentElement.scrollWidth > innerWidth, beside: n.left >= c.right && n.top < c.bottom && n.bottom > c.top, inside: [c, n, y, go].every(x => x.left >= p.left && x.right <= p.right && x.bottom <= p.bottom),
+      return { line: Math.abs(b(".ringnums dt.left").right - b(".ringnums dd.left").left) < 1, over: document.documentElement.scrollWidth > innerWidth, beside: n.left >= c.right && n.top < c.bottom && n.bottom > c.top, inside: [c, n, y, go].every(x => x.left >= p.left && x.right <= p.right && x.bottom <= p.bottom),
         below: y.top >= c.bottom, right: y.left >= n.right, go: go.height, cut: [...document.querySelectorAll("#ring dt, #ring dd, #ring p, #ringPct, #ringOf")].some(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline"),
         band: cs("#ring").backgroundColor === cs("#cd").backgroundColor, text: cs("#ringPct").color !== cs("#ring").backgroundColor, btn: cs("#ringGo").color === cs("#ring").backgroundColor && cs("#ringGo").backgroundColor === cs("#ring").color, small: parseFloat(cs("#ringLine .en").fontSize) < parseFloat(cs("#ringLine .da").fontSize) }; })()`);
-    check(`T-19 ${tag}: ring and counts side by side, line and button ${width === 375 ? "below" : "on the right"}, nothing cut`, !m.over && m.beside && m.inside && !m.cut && (width === 375 ? m.below : m.right) && m.go >= 44, m);
+    check(`T-19 ${tag}: ring and counts side by side, line and button ${width === 375 ? "below" : "on the right"}, nothing cut`, !m.over && m.line && m.beside && m.inside && !m.cut && (width === 375 ? m.below : m.right) && m.go >= 44, m);
     check(`T-19 ${tag}: band colours, small English`, m.band && m.text && m.btn && m.small, m);
     await shotFull("ring-" + tag);
   }

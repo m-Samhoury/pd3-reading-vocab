@@ -22,7 +22,7 @@ def ord_ids(out):
     """The ids of every Ord & Fraser item, as a JS string with spaces between them, for the ring on I dag: that page must not
     load the big ord/data.<hash>.js. Read from the built file, so a render after build_ord.py keeps the two in step."""
     hits = glob.glob(os.path.join(out, "ord", "data.*.js"))
-    if len(hits) != 1:               # none: I dag shows no ring; more than one stops the render below
+    if len(hits) != 1:               # none: I dag shows no ring; more than one: main() stops with an error
         return '""'
     text = open(hits[0], encoding="utf-8").read()
     data = json.loads(text[text.index("{"):text.rindex("}") + 1])
