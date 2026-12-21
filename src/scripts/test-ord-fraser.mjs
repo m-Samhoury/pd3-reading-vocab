@@ -2866,9 +2866,8 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     const c = await card();
     check("E-5 Mød ordet of an own word shows «Eget ord»", c && c.kind === "meet" && c.word === w.id && await txt("#ordCard .ord-own") === "Eget ord", await txt("#ordCard .ord-own"));
     check("E-5 … and its tips as bullets", await count("#ordCard ul.ord-tips li") === w.tips.length, [await count("#ordCard ul.ord-tips li"), w.tips.length]);
-    await tap(".langbtn", 200);
-    check("E-5 the mark follows the language switch in place", await txt("#ordCard .ord-own") === "Own word", await txt("#ordCard .ord-own"));
-    await tap(".langbtn", 200);
+    await loadE(seedP({ [w.id]: mk({ box: 0, due: T, step: 0 }) }), { lang: "en" }); await goTap();      // a session has no language button: it starts in the page language
+    check("E-5 a session started in English shows «Own word»", await txt("#ordCard .ord-own") === "Own word", await txt("#ordCard .ord-own"));
     await loadE(seedP({ "p:hvordan_gaar_det": mk({ box: 0, due: T, step: 0 }) })); await goTap();
     check("E-5 a Fraser card has no «Eget ord» mark", (await card()).word === "p:hvordan_gaar_det" && await count("#ordCard .ord-own") === 0);
   }
