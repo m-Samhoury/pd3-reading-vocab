@@ -153,6 +153,9 @@ body.ord-sheet-open #ordCard { padding-bottom: calc(var(--sheet-h, 0px) + var(--
 .ord-word { margin: 0; font: 800 clamp(2.6rem, 11vw, 4rem)/1.02 var(--head); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .ord-wordrow { display: flex; flex-wrap: wrap; gap: 10px; }
 .ord-sentrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ord-own { margin-left: auto; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: .8rem; font-weight: 650; }
+.ord-prow-sub { margin-left: 16px; width: calc(100% - 16px); min-height: 48px; }
+.ord-tips { margin: 0; padding-left: 1.2em; color: var(--soft); font-size: .92rem; line-height: 1.45; }
 .ord-forms { margin: 0; color: var(--soft); font-size: .95rem; }
 p.ord-mean { margin: 0; color: var(--ink); font-size: 1.05rem; line-height: 1.4; }
 .ord-chunk { display: grid; gap: 6px; justify-items: start; }
@@ -419,6 +422,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.pick.close": ["Luk", "Close"],
     "of.pick.topics": ["{0} emner", "{0} topics"],
     "of.pick.words": ["{0} ord", "{0} words"],
+    "of.own": ["Eget ord", "Own word"],
     "of.outside": ["{0} ord uden for dit valg venter på gentagelse.", "{0} words outside your choice are waiting for review."],
     "of.outside1": ["{0} ord uden for dit valg venter på gentagelse.", "{0} word outside your choice is waiting for review."],
     "of.rest.choice": ["Ikke mere i «{0}» lige nu.", "Nothing more in “{0}” right now."],
@@ -526,14 +530,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const arr = x => (Array.isArray(x) ? x : []);
   const prep = (w, src) => { w.src = w.src || src; w.forms = w.forms || ""; w.chunk = w.chunk || ""; w.accept = arr(w.accept); w.build = arr(w.build); w.senses = arr(w.senses); if (!w.bare) w.bare = w.da; return w; };
   const WF = W.map(w => prep(w, "f")), PH = arr(ORD.phrases).map(w => prep(w, "p")), OR = arr(ORD.oral).map(w => prep(w, "o")), RD = arr(ORD.reading).map(w => prep(w, "r"));
+  // the owner's own words and their phrases (PD3-22): src f / p with own: true, topics (oral topic keys) and batch; they come first
+  const OW = arr(ORD.own).map(w => { prep(w, "f"); w.own = true; w.topics = arr(w.topics); w.tips = arr(w.tips); return w; });
   // Fraser order: unit, lesson, the lesson's words before its phrases, then the file order
   const FRASER = [...WF, ...PH].map((w, i) => ({ w, k: [w.unit || 1, w.lesson || 0, w.src === "f" ? 0 : 1, i] }))
     .sort((a, b) => { for (let i = 0; i < 4; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i]; return 0; }).map(x => x.w);
-  const ORDERED = [...FRASER, ...OR, ...RD];          // the source order of every item
+  const ORDERED = [...OW, ...FRASER, ...OR, ...RD];          // the source order of every item
   const ITEMS = ORDERED;
   const byId = {}; ITEMS.forEach(w => { byId[w.id] = w; });
   const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
-  const isFP = w => w.src === "f" || w.src === "p";
+  const isFP = w => (w.src === "f" || w.src === "p") && !w.own;      // Fraser items; an own item is isOwn
+  const isOwn = w => !!w.own;
   const srcOn = s => { const h = window.__ordSrc; return !Array.isArray(h) || h.includes(s); };   // test hook, read at the moment of use
   const poolById = {}; POOL.forEach(p => { poolById[p.id] = p; });
   const pickN = (a, n) => shuffle(a.slice()).slice(0, n);
@@ -615,14 +622,22 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const TOPICS = arr(ORD.topics);
   const topicOf = Object.create(null); TOPICS.forEach(x => { topicOf[x.key] = x; });
   const famIn = f => Object.prototype.hasOwnProperty.call(FAM, f) && TOPICS.some(x => x.family === f);
+  const famOfTopic = k => (topicOf[k] ? topicOf[k].family : "");
+  const ownFamIn = f => OW.some(w => w.topics.some(k => famOfTopic(k) === f));
   function normChoice(c) {
     if (c === "hverdag" || c === "fejl") return c;
+    if (c === "egne") return OW.length ? c : "all";
+    if (typeof c === "string" && c.startsWith("egne:fam:")) return ownFamIn(c.slice(9)) ? c : "all";
+    if (typeof c === "string" && c.startsWith("egne:topic:")) return OW.some(w => w.topics.includes(c.slice(11))) ? c : "all";
     if (typeof c === "string" && ((c.startsWith("fam:") && famIn(c.slice(4))) || (c.startsWith("topic:") && topicOf[c.slice(6)]))) return c;
     return "all";
   }
   // is the item part of the choice? Mine fejl: a mistake made in the last 7 days or today
   function memberOf(choice, P, T) {
-    if (choice === "hverdag") return isFP;
+    if (choice === "hverdag") return w => isFP(w) || (isOwn(w) && !w.topics.length);       // an own word with no topic is also everyday
+    if (choice === "egne") return isOwn;
+    if (choice.startsWith("egne:fam:")) return w => isOwn(w) && w.topics.some(k => famOfTopic(k) === choice.slice(9));
+    if (choice.startsWith("egne:topic:")) return w => isOwn(w) && w.topics.includes(choice.slice(11));
     if (choice === "fejl") { const lo = addDays(T, -7); return w => { const it = P.items[w.id]; return !!it && it.fejl !== null && it.fejl >= lo && it.fejl <= T; }; }
     if (choice.startsWith("fam:")) return w => w.src === "o" && !!topicOf[w.topic] && topicOf[w.topic].family === choice.slice(4);
     if (choice.startsWith("topic:")) return w => w.src === "o" && w.topic === choice.slice(6);
@@ -651,7 +666,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── the plan: which items the next Øv nu holds (pure) ───────────────────────────────────
   // base: the items of the active sources (all of them, or the given ids)
-  const baseOf = ids => (ids ? ids.map(id => byId[id] || { id, src: "f" }) : ORDERED).filter(w => srcOn(w.src));
+  const baseOf = ids => (ids ? ids.map(id => byId[id] || { id, src: "f" }) : ORDERED).filter(w => srcOn(w.own ? "e" : w.src));      // own items are source "e" for the test hook
   // fill-in mode (owner answer Q1 = c): reading is an active source and no Fraser item is left unstarted
   const fillMode = (P, base) => base.some(w => w.src === "r") && !base.some(w => isFP(w) && !P.items[w.id]);
   // active: Fraser and oral items; reading items once stored, from READING_FROM, or in fill-in mode
@@ -663,13 +678,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // base: the items new ones may come from (a choice filters them); all: the day's mix is counted over all items
   function pickFresh(P, T, n, base, all, choice, rand) {
     const un = w => !P.items[w.id], seenT = w => !!P.items[w.id] && P.items[w.id].seen === T;
-    const F = mixBlocks(base.filter(w => isFP(w) && un(w)), w => w.unit || 1, rand),
+    const X = mixBlocks(base.filter(w => isOwn(w) && un(w)), w => w.batch || "", rand),
+      F = mixBlocks(base.filter(w => isFP(w) && un(w)), w => w.unit || 1, rand),
       O = mixBlocks(base.filter(w => w.src === "o" && un(w)), w => (choice.startsWith("fam:") ? "" : w.topic), rand),
       R = mixBlocks(base.filter(w => w.src === "r" && un(w)), w => w.pri, rand);
     const rSrc = base.some(w => w.src === "r");
     let nFP = all.filter(w => isFP(w) && seenT(w)).length, nO = all.filter(w => w.src === "o" && seenT(w)).length, nR = all.filter(w => w.src === "r" && seenT(w)).length;
     const out = [];
     for (let i = 0; i < n; i++) {
+      if (X.length) { out.push(X.shift().id); continue; }       // the owner's own words come first among the new items, inside the cap
       const fill = F.length === 0 && rSrc;
       if (!fill && F.length && T >= READING_FROM && nR < READING_PER_DAY && R.length && i === n - 1) { out.push(R.shift().id); nR++; continue; }
       const E = fill ? R : F, ce = nFP + (fill ? nR : 0);
@@ -1022,6 +1039,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function choiceName(c) {
     if (c === "hverdag") return ["Hverdag & fraser", "Everyday words & phrases"];
     if (c === "fejl") return ["Mine fejl", "My mistakes"];
+    if (c === "egne") return ["Alle egne ord", "All my own words"];
+    if (c.startsWith("egne:fam:")) { const f = FAM[c.slice(9)]; return ["Egne ord i " + f[0], "Own words in " + f[1]]; }
+    if (c.startsWith("egne:topic:")) { const x = topicOf[c.slice(11)]; return ["Egne ord: " + x.title, "Own words: " + (x.title_en || x.title)]; }
     if (c.startsWith("fam:")) { const f = FAM[c.slice(4)]; return ["Alle emner i " + f[0], "All topics in " + f[1]]; }
     if (c.startsWith("topic:")) { const x = topicOf[c.slice(6)]; return [x.title, x.title_en || x.title]; }
     return ["Alt blandet", "Everything mixed"];
@@ -1056,11 +1076,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           el("h3", null, ...nameNodes(FAM[f])),
           el("span", { class: "ord-prow-m" }, t("of.pick.topics", topics.length)),
           el("span", { class: "ord-fchev", "aria-hidden": "true" }, "›")),
-        el("div", { class: "ord-ftopics" }, row("fam:" + f), ...topics.map(x => row("topic:" + x.key, t("of.pick.words", x.n)))));
-      d.open = cur === "fam:" + f || (cur.startsWith("topic:") && topicOf[cur.slice(6)].family === f);
+        el("div", { class: "ord-ftopics" }, row("fam:" + f), ownFamIn(f) ? row("egne:fam:" + f, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.some(k => famOfTopic(k) === f)).length)) : null,
+          ...topics.flatMap(x => [row("topic:" + x.key, t("of.pick.words", x.n)), OW.some(w => w.topics.includes(x.key)) ? Object.assign(row("egne:topic:" + x.key, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.includes(x.key)).length), ["↳ Egne ord", "↳ My own words"]), { className: "ord-prow ord-prow-sub" }) : null])));
+      d.open = cur === "fam:" + f || cur === "egne:fam:" + f || (cur.startsWith("topic:") && topicOf[cur.slice(6)].family === f) || (cur.startsWith("egne:topic:") && famOfTopic(cur.slice(11)) === f);
       return d;
     });
-    pickBody.replaceChildren(row("all"), row("hverdag"), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")")), ...fams);
+    pickBody.replaceChildren(row("all"), OW.length ? row("egne", t("of.pick.words", OW.filter(w => w.src === "f").length)) : null, row("hverdag"), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")")), ...fams);
     pickEl.showModal();
     const on = pickBody.querySelector('[aria-current="true"]');
     if (on) on.focus();
@@ -1127,7 +1148,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     allBtn.hidden = !(empty && choice !== "all");
     allBtn.classList.toggle("solid", !nLearnt && !showMore);
     // the list: every Fraser item, then oral and reading items that have stored progress
-    const rows = act.filter(w => isFP(w) || P.items[w.id]);
+    const rows = act.filter(w => isFP(w) || isOwn(w) || P.items[w.id]);
     listEl.firstElementChild.textContent = t("of.list", rows.length);
     $("#ordListNote").textContent = t("of.listnote");
     $(".ord-soundnote").hidden = empty;      // no Øv nu button in the rest state: the note about it would point at nothing
@@ -1275,7 +1296,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function advance() { Sound.resume(); showCard(false); }
 
   function head(c) {
-    return el("div", { class: "ord-head" }, el("h2", { class: "ord-kind", tabindex: "-1" }, t("of.k." + c.kind)), c.retry ? el("span", { class: "ord-again" }, t("of.again")) : null);
+    const cw = c.word && byId[c.word];
+    return el("div", { class: "ord-head" }, el("h2", { class: "ord-kind", tabindex: "-1" }, t("of.k." + c.kind)), c.retry ? el("span", { class: "ord-again" }, t("of.again")) : null,
+      cw && cw.own ? el("span", { class: "ord-own" }, t("of.own")) : null);
   }
   const novoice = () => el("p", { class: "ord-novoice", hidden: true }, t("of.novoice"));
 
@@ -1298,7 +1321,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         novoice(),
         fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
         !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
-        el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) ? ai() : null),
+        el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) || isOwn(w) ? ai() : null),
+        w.own && w.tips.length ? el("ul", { class: "ord-tips", lang: "en" }, ...w.tips.map(x => el("li", null, x))) : null,
         sentOn ? el("div", { class: "ord-sent" },
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),

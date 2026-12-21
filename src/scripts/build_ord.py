@@ -21,6 +21,9 @@ Since v 3 (optional key, no version bump: the page treats a missing key as no fi
   slow    {text: file}: a slower recording (the voice's own slower speech) of some texts that have a file in audio, from the
           manifest's "slow" map (build_tts.py: the Fraser phrases). 🐢 plays it at rate 1; a text without one plays its
           audio file at 0.7. Optional like audio: a missing key or manifest gives {}.
+Since PD3-22 (optional key "own", no version bump) the data also has own: the owner's own words and their phrases from
+pd3-data/egne-ord.json (--own; written by import_egne_ord.py after the owner approved each phrase): each word an item src "f" and
+each phrase an item src "p", both with own: true, topics (oral topic keys, [] = none) and batch; a phrase also reg ("h"/"n").
 Everything is checked first; only when all checks pass are the old ord/data.*.js files removed and the new file
 written, so a failed run leaves the committed file in place.
 
@@ -532,6 +535,50 @@ def reading_items(vocab_path, words_json, info_path=None):
     return out, notes
 
 
+def own_items(path, topic_keys):
+    """The owner's own words (PD3-22, pd3-data/egne-ord.json) as items: each word (src "f", own) and each of its phrases
+    (src "p", own). A word and its phrases carry the oral topics they were tagged with (an empty list: no topic), the batch
+    date and, for a phrase, reg "h" (hverdag) or "n" (nyhed). Words come in file order, each followed by its phrases.
+    The owner's word is always kept, so nothing here drops a word; a phrase of 3-7 words also gets a Byg sætningen build."""
+    d = _read_json(path, "own words", "--own", dict)
+    try:
+        words, phrases = d["words"], d["phrases"]
+        out = []
+        for wid, w in words.items():
+            for k in ("da", "en"):
+                if not isinstance(w.get(k), str) or not w[k].strip():
+                    raise SystemExit(f"own word {wid}: empty or missing {k}")
+            topics = list(w.get("topics") or [])
+            for t in topics:
+                if t not in topic_keys:
+                    raise SystemExit(f"own word {wid}: unknown oral topic {t!r}")
+            wd = {"da": w["da"], "forms": w.get("forms") or ""}
+            mine = [(k, p) for k, p in phrases.items() if wid in (p.get("words") or [])]
+            if not mine:
+                raise SystemExit(f"own word {wid} has no approved phrase")
+            bld, items = [], []
+            for k, p in mine:
+                hl = find_highlight(p["da"], wd)
+                b = build_phrase("e:" + k, p)
+                if b and not b["traps"]:
+                    raise SystemExit(f"no trap tile for own phrase {k}")
+                if b:
+                    bld.append(b)
+                items.append({"id": "e:" + k, "src": "p", "own": True, "reg": "n" if p.get("register") == "news" else "h",
+                              "da": p["da"], "en": p["en"], "forms": "", "chunk": "", "bare": p["da"].rstrip().rstrip(".?!").rstrip(),
+                              "accept": list(p.get("accept") or []), "ex": {"id": "e:" + k, "da": p["da"], "en": p["en"], "hl": hl},
+                              "build": [b] if b else [], "senses": [], "topics": topics, "batch": w.get("batch") or "", "word": "e:" + wid})
+            first = next((i for i in items if i["ex"]["hl"]), items[0])
+            out.append({"id": "e:" + wid, "src": "f", "own": True, "da": w["da"], "en": w["en"], "forms": w.get("forms") or "",
+                        "chunk": w.get("chunk") or "", "bare": strip_prefix(w["da"]), "accept": [],
+                        "ex": dict(first["ex"]), "build": bld, "senses": [], "tips": [str(x) for x in w.get("tips") or []],
+                        "topics": topics, "batch": w.get("batch") or ""})
+            out.extend(items)
+    except (KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"own words file not readable ({type(e).__name__}: {e}): {path}")
+    return out
+
+
 def check_ids(items):
     seen = {}
     for it in items:
@@ -540,12 +587,14 @@ def check_ids(items):
         seen[it["id"]] = it["src"]
 
 
-def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None):
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, own_path=None):
     words_path = words_path or os.path.join(ROOT, "data", "words.json")
     oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
     answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     vocab_path = vocab_path or os.path.join(EXAMS, "pd3-data", "vocab.json")
     info_path = info_path or os.path.join(EXAMS, "pd3-data", "wordinfo.json")
+    own_default = os.path.join(EXAMS, "pd3-data", "egne-ord.json")
+    own_path = own_path if own_path is not None else (own_default if os.path.isfile(own_default) else "")   # own words are optional
     for p_, what, flag in ((path, "phrases", "--phrases"), (words_path, "words", "--words"), (oral_path, "oral vocab", "--oral"),
                            (answers_path, "oral answers", "--answers"), (vocab_path, "vocab", "--vocab"),
                            (info_path, "wordinfo", "--wordinfo")):
@@ -606,14 +655,16 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
     oral, topics = oral_items(oral_path, answers_path)
     reading, rnotes = reading_items(vocab_path, words_json, info_path)
     notes += rnotes
-    check_ids(out + ph + oral + reading)
+    own = own_items(own_path, {t["key"] for t in topics}) if own_path else []
+    check_ids(out + ph + oral + reading + own)
     return ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
              "units": [{"n": u["n"], "title": u["title"], "title_en": u["title_en"]} for u in units],
-             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool}, notes)
+             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool,
+             **({"own": own} if own else {})}, notes)
 
 
 def all_items(data):
-    return data["words"] + data["phrases"] + data["oral"] + data["reading"]
+    return data["words"] + data["phrases"] + data["oral"] + data["reading"] + data.get("own", [])
 
 
 def main():
@@ -624,19 +675,22 @@ def main():
     ap.add_argument("--answers", default=os.path.join(EXAMS, "pd3-data", "oral-answers.json"))
     ap.add_argument("--vocab", default=os.path.join(EXAMS, "pd3-data", "vocab.json"))
     ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
+    ap.add_argument("--own", default=None, help="egne-ord.json (the owner's own words); default pd3-data/egne-ord.json when it exists, '' for none")
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     a = ap.parse_args()
-    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo)
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
     data["slow"] = load_slow(a.manifest, data["audio"])
     cov, miss_src = [], {}
-    for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading")):
+    for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading"), ("e", "own")):
+        if key not in data:
+            continue
         _, m, t = load_audio(a.manifest, data[key])
         cov.append(f"{src} {t - len(m)}/{t}")
         miss_src[src] = m
     print("audio: " + " · ".join(cov) + f" · slow {len(data['slow'])}")
-    for src in "fpo":
-        for t in miss_src[src]:
+    for src in "fpoe":
+        for t in miss_src.get(src, []):
             print(f"  no file ({src}): {t}")
     for n in notes:
         print("note: " + n)
@@ -654,7 +708,7 @@ def main():
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
     print(f"ord/{name}: {len(data['words'])} words, {len(ph)} phrases, {len(ora)} oral, {len(rd)} reading, {len(data['topics'])} topics, "
-          f"{len(js.encode('utf-8')) / 1024:.0f} KB")
+          f"{len(js.encode('utf-8')) / 1024:.0f} KB" + (f", {len(data['own'])} own items" if data.get("own") else ""))
 
 
 if __name__ == "__main__":
