@@ -2961,6 +2961,18 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     check(`C-5 ${lang}: an oral word without stored choices still gets 4 distinct choices in ${lang}, with the answer among them`, !ow.alt && c.kind === "hear" && cs.length === 4 && new Set(cs.map(x => x.t)).size === 4
       && cs.filter(x => x.t === (lang === "da" ? ow.da : ow.en)).length === 1 && (await choiceLangs()).every(l => l === lang), [c, cs.map(x => x.t)]);
   }
+  // the Danish fallback never offers the same word with at / en / et as a wrong choice (o:klare must not get "at klare")
+  {
+    const strip = x => x.toLowerCase().replace(/^(at|en|et) /, "").replace(/[^\p{L}\p{N} ]/gu, "").trim();
+    for (const id of ["o:klare", "o:livskvalitet", "o:interesse", "o:kraeve"].filter(wd)) {
+      const w = wd(id);
+      for (let i = 0; i < 3; i++) {
+        await loadM(seedP({ [id]: mk({ box: 2, due: T, step: 1 }) }), { choiceLang: "da" }); await goTap();
+        const cs = await choices();
+        check(`C-5 ${id} da: no wrong choice is the answer with or without at / en / et`, cs.length === 4 && cs.filter(x => strip(x.t) === strip(w.bare || w.da)).length === 1, cs.map(x => x.t));
+      }
+    }
+  }
   check("C no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 

@@ -222,59 +222,59 @@
    "da": [
     "Det gik fint, tak. Hvad med dig?",
     "Det går ikke så fint. Hvad med dig?",
-    "Det går fint, tak. Hvad med jer?"
+    "Det gik ikke så fint. Hvad med dig?"
    ],
    "en": [
     "I was fine, thanks. And you?",
     "I'm not so fine. And you?",
-    "I'm fine, thanks. And your family?"
+    "I was not so fine. And you?"
    ]
   },
   "p:laenge_siden": {
    "da": [
     "Det er ikke længe siden!",
     "Det er længe til!",
-    "Det er tre år siden!"
+    "Det er ikke længe til!"
    ],
    "en": [
-    "Long time to go!",
     "Long time no hear!",
-    "No time to see you!"
+    "No time to see you!",
+    "No time to hear you!"
    ]
   },
   "p:hyggeligt_at_se": {
    "da": [
     "Det er hyggeligt at se dig.",
     "Det var hyggeligt at høre fra dig.",
-    "Det var hyggeligt at se jer."
+    "Det er hyggeligt at høre fra dig."
    ],
    "en": [
     "It is nice to see you.",
     "It was nice to hear from you.",
-    "It was nice to see you all."
+    "It is nice to hear from you."
    ]
   },
   "p:hvad_lavede_du": {
    "da": [
     "Hvad laver du i weekenden?",
     "Hvad lavede du i ferien?",
-    "Hvad lavede I i weekenden?"
+    "Hvad laver du i ferien?"
    ],
    "en": [
-    "What are you doing at the weekend?",
-    "What did you do on holiday?",
-    "What did you all do at the weekend?"
+    "What will you do at the weekend?",
+    "What did you do at the party?",
+    "What will you do at the party?"
    ]
   },
   "p:hvad_skal_du": {
    "da": [
     "Hvad skal du i morgen?",
     "Hvad skulle du i aften?",
-    "Hvor skal du hen i aften?"
+    "Hvad skulle du i morgen?"
    ],
    "en": [
     "What are you doing tomorrow?",
-    "What were you doing last night?",
+    "Where are you going tomorrow?",
     "Where are you going tonight?"
    ]
   },
@@ -282,24 +282,24 @@
    "da": [
     "Jeg glædede mig til ferien.",
     "Jeg glæder mig over ferien.",
-    "Vi glæder os til ferien."
+    "Jeg glædede mig over ferien."
    ],
    "en": [
     "I was looking forward to the holiday.",
     "I'm happy about the holiday.",
-    "We're looking forward to the holiday."
+    "I was happy about the holiday."
    ]
   },
   "p:god_weekend": {
    "da": [
     "Hav en god aften!",
     "Hav en lang weekend!",
-    "Hav en god ferie!"
+    "Hav en lang aften!"
    ],
    "en": [
     "Have a nice evening!",
     "Have a long weekend!",
-    "Have a nice holiday!"
+    "Have a long evening!"
    ]
   },
   "p:i_lige_maade": {
@@ -317,13 +317,13 @@
   "p:tak_for_i_dag": {
    "da": [
     "Tak for i går.",
-    "Tak for sidst.",
+    "Tak, ikke i går.",
     "Tak, ikke i dag."
    ],
    "en": [
     "Thanks for yesterday.",
-    "Thanks for last time.",
-    "Thanks, not today."
+    "Thanks for the food yesterday.",
+    "Thanks for the food today."
    ]
   },
   "p:tak_for_sidst": {
@@ -378,48 +378,48 @@
    "da": [
     "Det er så lidt.",
     "Det var så sødt.",
-    "Det var for lidt."
+    "Det er så sødt."
    ],
    "en": [
     "I didn't mention it.",
     "Don't mention him.",
-    "Don't forget it."
+    "I didn't mention him."
    ]
   },
   "p:forstod_det_ikke": {
    "da": [
     "Undskyld, jeg forstår det ikke.",
-    "Undskyld, jeg hørte det ikke.",
+    "Undskyld, jeg forstår dig ikke.",
     "Undskyld, jeg forstod dig ikke."
    ],
    "en": [
     "Sorry, I don't understand.",
     "Sorry, I didn't hear it.",
-    "Sorry, I didn't understand you."
+    "Sorry, I don't hear it."
    ]
   },
   "p:gentage_spoergsmaalet": {
    "da": [
     "Undskyld, vil du gentage svaret?",
-    "Undskyld, vil du stille spørgsmålet?",
-    "Undskyld, skal jeg gentage spørgsmålet?"
+    "Undskyld, vil du læse spørgsmålet?",
+    "Undskyld, vil du læse svaret?"
    ],
    "en": [
     "Sorry, could you repeat the answer?",
-    "Sorry, could you ask the question?",
-    "Sorry, should I repeat the question?"
+    "Sorry, could you read the question?",
+    "Sorry, could you read the answer?"
    ]
   },
   "p:lidt_langsommere": {
    "da": [
-    "Kan du sige det lidt højere?",
+    "Kan du sige det lidt tydeligere?",
     "Kan du skrive det lidt langsommere?",
-    "Kan jeg sige det lidt langsommere?"
+    "Kan du skrive det lidt tydeligere?"
    ],
    "en": [
-    "Could you say it a bit more loudly?",
+    "Could you say it a bit more clearly?",
     "Could you write it a bit more slowly?",
-    "Could I say it a bit more slowly?"
+    "Could you write it a bit more clearly?"
    ]
   },
   "p:hvad_betyder_det": {
@@ -438,12 +438,12 @@
    "da": [
     "Hvad mente du med det?",
     "Hvad mener du om det?",
-    "Hvad gør du med det?"
+    "Hvad mente du om det?"
    ],
    "en": [
     "What did you mean by that?",
     "What do you think about that?",
-    "What do you do with that?"
+    "What did you think about that?"
    ]
   },
   "p:lyder_godt": {
@@ -462,11 +462,11 @@
    "da": [
     "Det har jeg tænkt over.",
     "Det havde jeg ikke tænkt over.",
-    "Det har jeg ikke talt om."
+    "Det havde jeg tænkt over."
    ],
    "en": [
     "I have thought about that.",
-    "I hadn't thought about that.",
+    "I have talked about that.",
     "I haven't talked about that."
    ]
   },
@@ -474,60 +474,60 @@
    "da": [
     "Det ved jeg rigtig godt.",
     "Det ved vi ikke rigtig.",
-    "Det tror jeg ikke rigtig."
+    "Det ved vi rigtig godt."
    ],
    "en": [
     "I know that really well.",
     "We don't really know.",
-    "I don't really think so."
+    "We know that really well."
    ]
   },
   "p:kommer_an_paa_vejret": {
    "da": [
     "Det kom an på vejret.",
     "Det kommer an på prisen.",
-    "Det kommer ikke an på vejret."
+    "Det kom an på prisen."
    ],
    "en": [
     "It depended on the weather.",
     "It depends on the price.",
-    "It doesn't depend on the weather."
+    "It depended on the price."
    ]
   },
   "p:lidt_forkoelet": {
    "da": [
     "Jeg var lidt forkølet.",
     "Jeg er meget forkølet.",
-    "Jeg har lidt hovedpine."
+    "Jeg var meget forkølet."
    ],
    "en": [
     "I had a bit of a cold.",
     "I have a bad cold.",
-    "I have a bit of a headache."
+    "I had a bad cold."
    ]
   },
   "p:pas_godt_paa": {
    "da": [
     "Pas godt på jer selv.",
     "Pas godt på dig og børnene.",
-    "Han passer godt på sig selv."
+    "Pas godt på jer og børnene."
    ],
    "en": [
     "Take good care of yourselves.",
     "Take good care of yourself and the children.",
-    "He takes good care of himself."
+    "Take good care of yourselves and the children."
    ]
   },
   "p:vi_ses": {
    "da": [
     "Vi ses i aften.",
     "Vi ses ikke i morgen.",
-    "Vi ses på mandag."
+    "Vi ses ikke i aften."
    ],
    "en": [
     "See you tonight.",
-    "Won't see you tomorrow.",
-    "See you on Monday."
+    "See you at work tomorrow.",
+    "See you at work tonight."
    ]
   },
   "e:gul": {
@@ -546,48 +546,48 @@
    "da": [
     "Jeg havde glemt mit gule sundhedskort derhjemme.",
     "Jeg har glemt mit gule sundhedskort på arbejdet.",
-    "Jeg har fundet mit gule sundhedskort derhjemme."
+    "Jeg havde glemt mit gule sundhedskort på arbejdet."
    ],
    "en": [
     "I had forgotten my yellow health card at home.",
     "I forgot my yellow health card at work.",
-    "I found my yellow health card at home."
+    "I had forgotten my yellow health card at work."
    ]
   },
   "e:gul_2": {
    "da": [
     "Kan jeg få den grønne trøje i stedet?",
     "Kan jeg få de gule trøjer i stedet?",
-    "Kan jeg prøve den gule trøje i stedet?"
+    "Kan jeg få de grønne trøjer i stedet?"
    ],
    "en": [
     "Can I have the green sweater instead?",
     "Can I have the yellow sweaters instead?",
-    "Can I try the yellow sweater instead?"
+    "Can I have the green sweaters instead?"
    ]
   },
   "e:gul_3": {
    "da": [
     "Alle borgere fik et gult sundhedskort fra kommunen.",
     "Alle børn får et gult sundhedskort fra kommunen.",
-    "Alle borgere får et gult sundhedskort fra lægen."
+    "Alle børn fik et gult sundhedskort fra kommunen."
    ],
    "en": [
     "All citizens got a yellow health card from the municipality.",
     "All children get a yellow health card from the municipality.",
-    "All citizens get a yellow health card from the doctor."
+    "All children got a yellow health card from the municipality."
    ]
   },
   "e:gul_4": {
    "da": [
     "Det gule kort kan vises hos lægen.",
     "Det gule kort skal ikke vises hos lægen.",
-    "Det gule kort skal vises på apoteket."
+    "Det gule kort kan ikke vises hos lægen."
    ],
    "en": [
     "The yellow card can be shown at the doctor's.",
     "The yellow card must not be shown at the doctor's.",
-    "The yellow card must be shown at the pharmacy."
+    "The yellow card can not be shown at the doctor's."
    ]
   },
   "e:undersoegelse": {
@@ -606,48 +606,48 @@
    "da": [
     "Lægen vil lave en undersøgelse i dag.",
     "Lægen vil lave to undersøgelser i morgen.",
-    "Lægen lavede en undersøgelse i morges."
+    "Lægen vil lave to undersøgelser i dag."
    ],
    "en": [
     "The doctor will do an examination today.",
     "The doctor will do two examinations tomorrow.",
-    "The doctor did an examination this morning."
+    "The doctor will do two examinations today."
    ]
   },
   "e:undersoegelse_2": {
    "da": [
     "Undersøgelsen tager kun ti minutter.",
     "Undersøgelsen tog kun tre minutter.",
-    "Undersøgelsen tog over ti minutter."
+    "Undersøgelsen tager kun tre minutter."
    ],
    "en": [
     "The examination takes only ten minutes.",
     "The examination took only three minutes.",
-    "The examination took over ten minutes."
+    "The examination takes only three minutes."
    ]
   },
   "e:undersoegelse_3": {
    "da": [
     "Alle børn fik en gratis undersøgelse hos tandlægen.",
     "Alle voksne får en gratis undersøgelse hos tandlægen.",
-    "Alle børn får en gratis undersøgelse hos lægen."
+    "Alle voksne fik en gratis undersøgelse hos tandlægen."
    ],
    "en": [
     "All children got a free examination at the dentist.",
     "All adults get a free examination at the dentist.",
-    "All children get a free examination at the doctor."
+    "All adults got a free examination at the dentist."
    ]
   },
   "e:undersoegelse_4": {
    "da": [
     "Patienten skal til undersøgelse på sygehuset i denne uge.",
     "Patienterne skal til undersøgelse på sygehuset i næste uge.",
-    "Patienten skal ikke til undersøgelse på sygehuset i næste uge."
+    "Patienterne skal til undersøgelse på sygehuset i denne uge."
    ],
    "en": [
     "The patient must go for an examination at the hospital this week.",
     "The patients must go for an examination at the hospital next week.",
-    "The patient doesn't have to go for an examination at the hospital next week."
+    "The patients must go for an examination at the hospital this week."
    ]
   },
   "e:indlaeggelse": {
@@ -666,48 +666,48 @@
    "da": [
     "Efter ulykken fik han en lang indlæggelse.",
     "Før ulykken fik han en kort indlæggelse.",
-    "Efter ulykken fik hun en kort indlæggelse."
+    "Før ulykken fik han en lang indlæggelse."
    ],
    "en": [
     "After the accident he had a long hospital stay.",
     "Before the accident he had a short hospital stay.",
-    "After the accident she had a short hospital stay."
+    "Before the accident he had a long hospital stay."
    ]
   },
   "e:indlaeggelse_2": {
    "da": [
     "Indlæggelsen varer kun to dage.",
     "Indlæggelsen varede kun to uger.",
-    "Indlæggelsen varede over to dage."
+    "Indlæggelsen varer kun to uger."
    ],
    "en": [
     "The hospital stay lasts only two days.",
     "The hospital stay lasted only two weeks.",
-    "The hospital stay lasted over two days."
+    "The hospital stay lasts only two weeks."
    ]
   },
   "e:indlaeggelse_3": {
    "da": [
     "Antallet af indlæggelser på sygehusene falder i vinter.",
     "Antallet af indlæggelser på sygehuset stiger i vinter.",
-    "Antallet af indlæggelser på sygehusene stiger i sommer."
+    "Antallet af indlæggelser på sygehuset falder i vinter."
    ],
    "en": [
     "The number of admissions to hospitals is falling this winter.",
     "The number of admissions to the hospital is rising this winter.",
-    "The number of admissions to hospitals is rising this summer."
+    "The number of admissions to the hospital is falling this winter."
    ]
   },
   "e:indlaeggelse_4": {
    "da": [
     "Indlæggelse på sygehuset er ikke gratis for alle borgere.",
     "Indlæggelse på sygehuset er gratis for alle børn.",
-    "Indlæggelse på plejehjemmet er gratis for alle borgere."
+    "Indlæggelse på sygehuset er ikke gratis for alle børn."
    ],
    "en": [
     "Hospital admission is not free for all citizens.",
     "Hospital admission is free for all children.",
-    "Nursing home admission is free for all citizens."
+    "Hospital admission is not free for all children."
    ]
   },
   "e:vederlagsfri": {
@@ -726,11 +726,11 @@
    "da": [
     "Her er behandlingen ikke vederlagsfri, så du skal betale for den.",
     "Her var behandlingen vederlagsfri, så du skulle ikke betale.",
-    "Her er behandlingerne vederlagsfrie, så du skal ikke betale."
+    "Her var behandlingen ikke vederlagsfri, så du skulle betale for den."
    ],
    "en": [
     "Treatment is not free here, so you pay.",
-    "Treatment was free here, so you didn't pay.",
+    "Treatment is not free here, so they pay.",
     "Treatment is free here, so they don't pay."
    ]
   },
@@ -738,35 +738,35 @@
    "da": [
     "Skal vi betale, eller er behandlingen vederlagsfri?",
     "Skal jeg betale, eller var behandlingen vederlagsfri?",
-    "Skal jeg ikke betale, når behandlingen er vederlagsfri?"
+    "Skal vi betale, eller var behandlingen vederlagsfri?"
    ],
    "en": [
     "Do we have to pay, or is the treatment free of charge?",
     "Did I have to pay, or was the treatment free of charge?",
-    "Do I have to pay, or is the check-up free of charge?"
+    "Did we have to pay, or was the treatment free of charge?"
    ]
   },
   "e:vederlagsfri_3": {
    "da": [
     "Behandling på sygehuset er vederlagsfri for alle børn.",
     "Behandling på sygehuset er ikke vederlagsfri for alle borgere.",
-    "Behandling hos lægen er vederlagsfri for alle borgere."
+    "Behandling på sygehuset er ikke vederlagsfri for alle børn."
    ],
    "en": [
     "Treatment at the hospital is free of charge for all children.",
     "Treatment at the hospital is not free of charge for all citizens.",
-    "Treatment at the doctor's is free of charge for all citizens."
+    "Treatment at the hospital is not free of charge for all children."
    ]
   },
   "e:vederlagsfri_4": {
    "da": [
     "Den vederlagsfrie behandling gælder ikke for børn.",
     "Den vederlagsfrie behandling gjaldt også for børn.",
-    "Den vederlagsfrie behandling gælder også for voksne."
+    "Den vederlagsfrie behandling gjaldt ikke for børn."
    ],
    "en": [
     "The free treatment does not apply to children.",
-    "The free treatment also applied to children.",
+    "The free treatment does not apply to adults.",
     "The free treatment also applies to adults."
    ]
   },
@@ -786,23 +786,23 @@
    "da": [
     "Lægen henviser mig til en speciallæge.",
     "Lægen henviste os til en speciallæge.",
-    "Lægen henviste mig til en sygeplejerske."
+    "Lægen henviser os til en speciallæge."
    ],
    "en": [
     "The doctor refers me to a specialist.",
     "The doctor referred us to a specialist.",
-    "The doctor referred me to a nurse."
+    "The doctor refers us to a specialist."
    ]
   },
   "e:henvise_2": {
    "da": [
     "Jeg har ikke brug for en henvisning fra min læge.",
     "Jeg havde brug for en henvisning fra min læge.",
-    "Jeg har brug for en henvisning fra din læge."
+    "Jeg havde ikke brug for en henvisning fra min læge."
    ],
    "en": [
     "I don't need a referral from my doctor.",
-    "I needed a referral from my doctor.",
+    "I don't need a referral from your doctor.",
     "I need a referral from your doctor."
    ]
   },
@@ -810,24 +810,24 @@
    "da": [
     "Patienter skal som regel have en henvisning, når de kommer til en speciallæge.",
     "Patienter skal som regel ikke have en henvisning, før de kommer til en speciallæge.",
-    "Patienten skal som regel have en henvisning, før han kommer til en speciallæge."
+    "Patienter skal som regel ikke have en henvisning, når de kommer til en speciallæge."
    ],
    "en": [
     "Patients usually need a referral when they see a specialist.",
     "Patients usually don't need a referral before they see a specialist.",
-    "The patient usually needs a referral before he sees a specialist."
+    "Patients usually don't need a referral when they see a specialist."
    ]
   },
   "e:henvise_4": {
    "da": [
     "Færre patienter bliver henvist til sygehuset.",
     "Flere patienter blev henvist til sygehuset.",
-    "Flere patienter bliver henvist til sygehusene."
+    "Færre patienter blev henvist til sygehuset."
    ],
    "en": [
     "Fewer patients are referred to the hospital.",
     "More patients were referred to the hospital.",
-    "More patients are referred to the hospitals."
+    "Fewer patients were referred to the hospital."
    ]
   },
   "e:yderligere": {
@@ -846,11 +846,11 @@
    "da": [
     "Har du ikke yderligere spørgsmål?",
     "Har I yderligere spørgsmål?",
-    "Har du yderligere oplysninger?"
+    "Har I ikke yderligere spørgsmål?"
    ],
    "en": [
     "Don't you have further questions?",
-    "Did you have further questions?",
+    "Don't you have further information?",
     "Do you have further information?"
    ]
   },
@@ -858,36 +858,36 @@
    "da": [
     "Jeg havde ikke yderligere at tilføje.",
     "Vi har ikke yderligere at tilføje.",
-    "Jeg har ikke yderligere at spørge om."
+    "Vi havde ikke yderligere at tilføje."
    ],
    "en": [
     "I had nothing further to add.",
     "We have nothing further to add.",
-    "I have nothing further to ask about."
+    "We had nothing further to add."
    ]
   },
   "e:yderligere_3": {
    "da": [
     "Regeringen vil give yderligere en million kroner til sygehusene.",
     "Regeringen ville give yderligere en milliard kroner til sygehusene.",
-    "Regeringen vil give yderligere en milliard kroner til kommunerne."
+    "Regeringen ville give yderligere en million kroner til sygehusene."
    ],
    "en": [
     "The government wants to give a further million kroner to the hospitals.",
     "The government wanted to give a further billion kroner to the hospitals.",
-    "The government wants to give a further billion kroner to the municipalities."
+    "The government wanted to give a further million kroner to the hospitals."
    ]
   },
   "e:yderligere_4": {
    "da": [
     "Der kom yderligere oplysninger i løbet af dagen.",
     "Der kommer yderligere oplysninger i løbet af ugen.",
-    "Der kommer ikke yderligere oplysninger i løbet af dagen."
+    "Der kom yderligere oplysninger i løbet af ugen."
    ],
    "en": [
     "More information followed during the day.",
     "More information will follow during the week.",
-    "No more information will follow during the day."
+    "More information followed during the week."
    ]
   },
   "e:behov": {
@@ -906,23 +906,23 @@
    "da": [
     "Jeg havde behov for en pause.",
     "Jeg har ikke behov for en pause.",
-    "Vi har behov for en pause."
+    "Jeg havde ikke behov for en pause."
    ],
    "en": [
     "I needed a break.",
-    "I don't need a break.",
+    "We needed a break.",
     "We need a break."
    ]
   },
   "e:behov_2": {
    "da": [
     "Tag medicinen efter maden.",
-    "Tag medicinen efter aftale.",
+    "Tag pillerne efter maden.",
     "Tag pillerne efter behov."
    ],
    "en": [
     "Take the medicine after meals.",
-    "Take the medicine as agreed.",
+    "Take the pills after meals.",
     "Take the pills as needed."
    ]
   },
@@ -930,23 +930,23 @@
    "da": [
     "Der var et stort behov for flere læger.",
     "Der er ikke et stort behov for flere læger.",
-    "Der er et stort behov for flere sygeplejersker."
+    "Der var ikke et stort behov for flere læger."
    ],
    "en": [
     "There was a great need for more doctors.",
     "There is not a great need for more doctors.",
-    "There is a great need for more nurses."
+    "There was not a great need for more doctors."
    ]
   },
   "e:behov_4": {
    "da": [
     "Kommunen hjalp borgere med særlige behov.",
     "Kommunerne hjælper borgere med særlige behov.",
-    "Kommunen hjælper børn med særlige behov."
+    "Kommunerne hjalp borgere med særlige behov."
    ],
    "en": [
     "The municipality helped citizens with special needs.",
-    "The municipalities help citizens with special needs.",
+    "The municipality helped children with special needs.",
     "The municipality helps children with special needs."
    ]
   },
@@ -966,11 +966,11 @@
    "da": [
     "Er den her behandling ikke tilskudsberettiget?",
     "Var den her behandling tilskudsberettiget?",
-    "Er den her medicin tilskudsberettiget?"
+    "Var den her behandling ikke tilskudsberettiget?"
    ],
    "en": [
     "Doesn't this treatment get a subsidy?",
-    "Did this treatment get a subsidy?",
+    "Doesn't this medicine get a subsidy?",
     "Does this medicine get a subsidy?"
    ]
   },
@@ -978,36 +978,36 @@
    "da": [
     "Jeg tror, mine briller er tilskudsberettigede.",
     "Jeg tror ikke, mine briller var tilskudsberettigede.",
-    "Jeg tror ikke, dine briller er tilskudsberettigede."
+    "Jeg tror, mine briller var tilskudsberettigede."
    ],
    "en": [
     "I think my glasses get a subsidy.",
     "I don't think my glasses got a subsidy.",
-    "I don't think your glasses get a subsidy."
+    "I think my glasses got a subsidy."
    ]
   },
   "e:tilskudsberettiget_3": {
    "da": [
     "Nogle behandlinger hos lægen er tilskudsberettigede.",
     "Alle behandlinger hos tandlægen er tilskudsberettigede.",
-    "Nogle behandlinger hos tandlægen er ikke tilskudsberettigede."
+    "Alle behandlinger hos lægen er tilskudsberettigede."
    ],
    "en": [
     "Some medical treatments qualify for a subsidy.",
     "All dental treatments qualify for a subsidy.",
-    "Some dental treatments don't qualify for a subsidy."
+    "All medical treatments qualify for a subsidy."
    ]
   },
   "e:tilskudsberettiget_4": {
    "da": [
     "Patienter skal tjekke, om deres behandling er tilskudsberettiget.",
     "Patienter bør tjekke, at deres behandling er tilskudsberettiget.",
-    "Patienter bør tjekke, om deres medicin er tilskudsberettiget."
+    "Patienter skal tjekke, at deres behandling er tilskudsberettiget."
    ],
    "en": [
     "Patients must check whether their treatment qualifies for a subsidy.",
     "Patients should check that their treatment qualifies for a subsidy.",
-    "Patients should check whether their medicine qualifies for a subsidy."
+    "Patients must check that their treatment qualifies for a subsidy."
    ]
   },
   "e:sundhedsvaesen": {
@@ -1026,23 +1026,23 @@
    "da": [
     "Min søster arbejdede i sundhedsvæsenet.",
     "Min bror arbejder i sundhedsvæsenet.",
-    "Min søster arbejder i skolevæsenet."
+    "Min bror arbejdede i sundhedsvæsenet."
    ],
    "en": [
     "My sister worked in the healthcare system.",
     "My brother works in the healthcare system.",
-    "My sister works in the school system."
+    "My brother worked in the healthcare system."
    ]
   },
   "e:sundhedsvaesen_2": {
    "da": [
     "Vi havde et godt sundhedsvæsen i Danmark.",
     "Vi har ikke et godt sundhedsvæsen i Danmark.",
-    "Vi har et dyrt sundhedsvæsen i Danmark."
+    "Vi havde ikke et godt sundhedsvæsen i Danmark."
    ],
    "en": [
     "We had a good healthcare system in Denmark.",
-    "We don't have a good healthcare system in Denmark.",
+    "We had an expensive healthcare system in Denmark.",
     "We have an expensive healthcare system in Denmark."
    ]
   },
@@ -1050,24 +1050,24 @@
    "da": [
     "Det danske sundhedsvæsen mangler flere læger.",
     "Det danske sundhedsvæsen manglede flere sygeplejersker.",
-    "Det danske sundhedsvæsen har flere sygeplejersker."
+    "Det danske sundhedsvæsen manglede flere læger."
    ],
    "en": [
     "The Danish healthcare system needs more doctors.",
     "The Danish healthcare system needed more nurses.",
-    "The Danish healthcare system has more nurses."
+    "The Danish healthcare system needed more doctors."
    ]
   },
   "e:sundhedsvaesen_4": {
    "da": [
     "Politikerne vil styrke det private sundhedsvæsen.",
     "Politikerne ville styrke det offentlige sundhedsvæsen.",
-    "Politikeren vil styrke det offentlige sundhedsvæsen."
+    "Politikerne ville styrke det private sundhedsvæsen."
    ],
    "en": [
     "The politicians want to strengthen the private healthcare system.",
     "The politicians wanted to strengthen the public healthcare system.",
-    "The politician wants to strengthen the public healthcare system."
+    "The politicians wanted to strengthen the private healthcare system."
    ]
   },
   "e:sundhedsydelse": {
@@ -1086,11 +1086,11 @@
    "da": [
     "Hvilke sundhedsydelser kunne jeg få gratis?",
     "Hvilke sundhedsydelser kan jeg ikke få gratis?",
-    "Hvilke sundhedsydelser kan børn få gratis?"
+    "Hvilke sundhedsydelser kunne jeg ikke få gratis?"
    ],
    "en": [
     "Which healthcare services could I get for free?",
-    "Which healthcare services can't I get for free?",
+    "Which healthcare services could children get for free?",
     "Which healthcare services can children get for free?"
    ]
   },
@@ -1098,36 +1098,36 @@
    "da": [
     "For børn er tandlægebehandling en sundhedsydelse, som koster penge.",
     "For voksne er tandlægebehandling en sundhedsydelse, som ikke koster penge.",
-    "For voksne var tandlægebehandling en sundhedsydelse, som kostede penge."
+    "For børn er tandlægebehandling en sundhedsydelse, som ikke koster penge."
    ],
    "en": [
     "For children, dental treatment is a healthcare service that costs money.",
     "For adults, dental treatment is a healthcare service that doesn't cost money.",
-    "For adults, dental treatment was a healthcare service that cost money."
+    "For children, dental treatment is a healthcare service that doesn't cost money."
    ]
   },
   "e:sundhedsydelse_3": {
    "da": [
     "Kommunen tilbyder færre sundhedsydelser til ældre.",
     "Kommunen tilbød flere sundhedsydelser til ældre.",
-    "Kommunen tilbyder flere sundhedsydelser til unge."
+    "Kommunen tilbød færre sundhedsydelser til ældre."
    ],
    "en": [
     "The municipality offers fewer healthcare services to the elderly.",
     "The municipality offered more healthcare services to the elderly.",
-    "The municipality offers more healthcare services to young people."
+    "The municipality offered fewer healthcare services to the elderly."
    ]
   },
   "e:sundhedsydelse_4": {
    "da": [
     "Alle borgere havde ret til de samme sundhedsydelser.",
     "Ikke alle borgere har ret til de samme sundhedsydelser.",
-    "Alle børn har ret til de samme sundhedsydelser."
+    "Ikke alle borgere havde ret til de samme sundhedsydelser."
    ],
    "en": [
     "All citizens had the right to the same healthcare services.",
     "Not all citizens have the right to the same healthcare services.",
-    "All children have the right to the same healthcare services."
+    "Not all citizens had the right to the same healthcare services."
    ]
   },
   "e:grundlaeggende": {
@@ -1146,48 +1146,48 @@
    "da": [
     "Jeg har brug for en grundig forklaring.",
     "Jeg har ikke brug for en grundlæggende forklaring.",
-    "Jeg havde brug for en grundlæggende forklaring."
+    "Jeg har ikke brug for en grundig forklaring."
    ],
    "en": [
     "I need a thorough explanation.",
     "I don't need a basic explanation.",
-    "I needed a basic explanation."
+    "I don't need a thorough explanation."
    ]
   },
   "e:grundlaeggende_2": {
    "da": [
     "Det var grundlæggende set en god idé.",
     "Det er grundlæggende set ikke en god idé.",
-    "Det er grundlæggende set et godt spørgsmål."
+    "Det var grundlæggende set ikke en god idé."
    ],
    "en": [
     "It was basically a good idea.",
     "It is basically not a good idea.",
-    "It is basically a good question."
+    "It was basically not a good idea."
    ]
   },
   "e:grundlaeggende_3": {
    "da": [
     "Grundlæggende sundhedsydelser er ikke gratis for alle, der bor i Danmark.",
     "Grundlæggende sundhedsydelser er gratis for alle, der arbejder i Danmark.",
-    "Grundlæggende sundhedsydelser var gratis for alle, der boede i Danmark."
+    "Grundlæggende sundhedsydelser er ikke gratis for alle, der arbejder i Danmark."
    ],
    "en": [
     "Basic healthcare services are not free for everyone who lives in Denmark.",
     "Basic healthcare services are free for everyone who works in Denmark.",
-    "Basic healthcare services were free for everyone who lived in Denmark."
+    "Basic healthcare services are not free for everyone who works in Denmark."
    ]
   },
   "e:grundlaeggende_4": {
    "da": [
     "Eleverne skal lære grundlæggende regning og skrivning.",
     "Eleverne skulle lære grundlæggende regning og læsning.",
-    "Eleven skal lære grundlæggende regning og læsning."
+    "Eleverne skulle lære grundlæggende regning og skrivning."
    ],
    "en": [
     "The pupils must learn basic maths and writing.",
     "The pupils had to learn basic maths and reading.",
-    "The pupil must learn basic maths and reading."
+    "The pupils had to learn basic maths and writing."
    ]
   },
   "e:bopael": {
@@ -1206,47 +1206,47 @@
    "da": [
     "Min bopæl var i Aarhus.",
     "Min bopæl er ikke i Aarhus.",
-    "Min bopæl er i Aalborg."
+    "Min bopæl var ikke i Aarhus."
    ],
    "en": [
     "My residence was in Aarhus.",
     "My residence is not in Aarhus.",
-    "My residence is in Aalborg."
+    "My residence was not in Aarhus."
    ]
   },
   "e:bopael_2": {
    "da": [
     "Skriv min bopæl på formularen.",
-    "Skriv ikke din bopæl på formularen.",
+    "Skriv min bopæl på kuverten.",
     "Skriv din bopæl på kuverten."
    ],
    "en": [
     "Write my residence on the form.",
     "Don't write your residence on the form.",
-    "Write your residence on the envelope."
+    "Don't write my residence on the form."
    ]
   },
   "e:bopael_3": {
    "da": [
     "Man skal ikke have bopæl i Danmark for at få sundhedskort.",
     "Man skal have bopæl i Danmark for at få arbejde.",
-    "Man skulle have bopæl i Danmark for at få sundhedskort."
+    "Man skal ikke have bopæl i Danmark for at få arbejde."
    ],
    "en": [
     "You don't have to live in Denmark to get a health card.",
     "You must live in Denmark to get a job.",
-    "You had to live in Denmark to get a health card."
+    "You don't have to live in Denmark to get a job."
    ]
   },
   "e:bopael_4": {
    "da": [
     "Kommunen kan ikke se, hvor borgerne har bopæl.",
     "Kommunen kunne se, hvor borgerne havde bopæl.",
-    "Kommunerne kan se, hvor borgerne har bopæl."
+    "Kommunen kunne ikke se, hvor borgerne havde bopæl."
    ],
    "en": [
     "The municipality cannot see where citizens live.",
-    "The municipality could see where citizens lived.",
+    "The municipalities cannot see where citizens live.",
     "The municipalities can see where citizens live."
    ]
   },
@@ -1266,48 +1266,48 @@
    "da": [
     "Er jeg ikke omfattet af ordningen?",
     "Er vi omfattet af ordningen?",
-    "Var jeg omfattet af ordningen?"
+    "Er vi ikke omfattet af ordningen?"
    ],
    "en": [
     "Am I not covered by the scheme?",
     "Are we covered by the scheme?",
-    "Was I covered by the scheme?"
+    "Are we not covered by the scheme?"
    ]
   },
   "e:omfattet_2": {
    "da": [
     "Den her behandling er omfattet.",
     "Den her behandling var ikke omfattet.",
-    "Den her medicin er ikke omfattet."
+    "Den her behandling var omfattet."
    ],
    "en": [
     "This treatment is covered.",
     "This treatment was not covered.",
-    "This medicine is not covered."
+    "This treatment was covered."
    ]
   },
   "e:omfattet_3": {
    "da": [
     "Alle, der arbejder i Danmark, er omfattet af sygesikringen.",
     "Ikke alle, der bor i Danmark, er omfattet af sygesikringen.",
-    "Alle, der bor i Danmark, var omfattet af sygesikringen."
+    "Ikke alle, der arbejder i Danmark, er omfattet af sygesikringen."
    ],
    "en": [
     "Everyone who works in Denmark is covered by the health insurance.",
     "Not everyone who lives in Denmark is covered by the health insurance.",
-    "Everyone who lived in Denmark was covered by the health insurance."
+    "Not everyone who works in Denmark is covered by the health insurance."
    ]
   },
   "e:omfattet_4": {
    "da": [
     "Voksne er omfattet af den gratis børnetandpleje.",
     "Unge er ikke omfattet af den gratis børnetandpleje.",
-    "Voksne var ikke omfattet af den gratis børnetandpleje."
+    "Unge er omfattet af den gratis børnetandpleje."
    ],
    "en": [
     "Adults are covered by the free children's dental care.",
-    "Young people are not covered by the free children's dental care.",
-    "Adults were not covered by the free children's dental care."
+    "Teenagers are not covered by the free children's dental care.",
+    "Teenagers are covered by the free children's dental care."
    ]
   },
   "e:sygesikring": {
@@ -1326,11 +1326,11 @@
    "da": [
     "Sygesikringen betalte for lægen.",
     "Sygesikringen betaler ikke for lægen.",
-    "Sygesikringen betaler for tandlægen."
+    "Sygesikringen betalte ikke for lægen."
    ],
    "en": [
     "The health insurance paid for the doctor.",
-    "The health insurance does not pay for the doctor.",
+    "The health insurance paid for the dentist.",
     "The health insurance pays for the dentist."
    ]
   },
@@ -1338,11 +1338,11 @@
    "da": [
     "Havde du sygesikring i dit land?",
     "Har du ikke sygesikring i dit land?",
-    "Har du rejseforsikring i dit land?"
+    "Havde du ikke sygesikring i dit land?"
    ],
    "en": [
     "Did you have health insurance in your country?",
-    "Don't you have health insurance in your country?",
+    "Did you have travel insurance in your country?",
     "Do you have travel insurance in your country?"
    ]
   },
@@ -1350,11 +1350,11 @@
    "da": [
     "Den offentlige sygesikring dækker ikke alle borgere i Danmark.",
     "Den offentlige sygesikring dækkede alle borgere i Danmark.",
-    "Den offentlige sygesikring dækker alle børn i Danmark."
+    "Den offentlige sygesikring dækkede ikke alle borgere i Danmark."
    ],
    "en": [
     "The public health insurance does not cover all citizens in Denmark.",
-    "The public health insurance covered all citizens in Denmark.",
+    "The public health insurance does not cover all children in Denmark.",
     "The public health insurance covers all children in Denmark."
    ]
   },
@@ -1362,12 +1362,12 @@
    "da": [
     "Udlændinge, der bosætter sig i Danmark, bliver ikke omfattet af sygesikringen.",
     "Udlændinge, der arbejder i Danmark, bliver omfattet af sygesikringen.",
-    "Udlændinge, der bosatte sig i Danmark, blev omfattet af sygesikringen."
+    "Udlændinge, der arbejder i Danmark, bliver ikke omfattet af sygesikringen."
    ],
    "en": [
     "Foreigners who settle in Denmark are not covered by the public health insurance.",
     "Foreigners who work in Denmark are covered by the public health insurance.",
-    "Foreigners who settled in Denmark were covered by the public health insurance."
+    "Foreigners who work in Denmark are not covered by the public health insurance."
    ]
   },
   "e:udgangspunkt": {
@@ -1386,48 +1386,48 @@
    "da": [
     "Vi tog udgangspunkt i dine ønsker.",
     "Vi tager udgangspunkt i dine behov.",
-    "Vi tager udgangspunkt i deres ønsker."
+    "Vi tog udgangspunkt i dine behov."
    ],
    "en": [
     "We took your wishes as our starting point.",
     "We take your needs as our starting point.",
-    "We take their wishes as our starting point."
+    "We took your needs as our starting point."
    ]
   },
   "e:udgangspunkt_2": {
    "da": [
     "Som udgangspunkt har jeg ikke tid på fredag.",
     "Som udgangspunkt har jeg tid på torsdag.",
-    "Som udgangspunkt havde jeg tid i fredags."
+    "Som udgangspunkt har jeg ikke tid på torsdag."
    ],
    "en": [
     "In principle, I don't have time on Friday.",
     "In principle, I have time on Thursday.",
-    "In principle, I had time last Friday."
+    "In principle, I don't have time on Thursday."
    ]
   },
   "e:udgangspunkt_3": {
    "da": [
     "Politikerne tog udgangspunkt i nye tal fra sundhedsvæsenet.",
     "Politikerne tager udgangspunkt i gamle tal fra sundhedsvæsenet.",
-    "Politikerne tager udgangspunkt i nye tal fra kommunerne."
+    "Politikerne tog udgangspunkt i gamle tal fra sundhedsvæsenet."
    ],
    "en": [
     "The politicians took new figures from the healthcare system as their starting point.",
     "The politicians are taking old figures from the healthcare system as their starting point.",
-    "The politicians are taking new figures from the municipalities as their starting point."
+    "The politicians took old figures from the healthcare system as their starting point."
    ]
   },
   "e:udgangspunkt_4": {
    "da": [
     "I udgangspunktet var behandlingen gratis for alle.",
     "I udgangspunktet er behandlingen ikke gratis for alle.",
-    "I udgangspunktet er behandlingerne gratis for alle."
+    "I udgangspunktet var behandlingen ikke gratis for alle."
    ],
    "en": [
     "In principle, the treatment was free for everyone.",
     "In principle, the treatment is not free for everyone.",
-    "In principle, the treatments are free for everyone."
+    "In principle, the treatment was not free for everyone."
    ]
   },
   "e:mistanke": {
@@ -1445,24 +1445,24 @@
   "e:mistanke_1": {
    "da": [
     "Jeg havde en mistanke om, at bussen var forsinket.",
-    "Jeg har en mistanke om, at bussen ikke er forsinket.",
+    "Jeg havde en mistanke om, at toget var forsinket.",
     "Jeg har en mistanke om, at toget er forsinket."
    ],
    "en": [
     "I had a suspicion the bus was delayed.",
     "I have a suspicion the bus is not delayed.",
-    "I have a suspicion the train is delayed."
+    "I had a suspicion the bus was not delayed."
    ]
   },
   "e:mistanke_2": {
    "da": [
     "Lægen havde mistanke om en infektion.",
     "Lægerne har mistanke om en infektion.",
-    "Lægen har ikke mistanke om en infektion."
+    "Lægerne havde mistanke om en infektion."
    ],
    "en": [
     "The doctor suspected an infection.",
-    "The doctors suspect an infection.",
+    "The doctor suspected an allergy.",
     "The doctor suspects an allergy."
    ]
   },
@@ -1470,24 +1470,24 @@
    "da": [
     "Ved mistanke om kræft blev patienter hurtigt undersøgt.",
     "Ved mistanke om kræft bliver patienter ikke hurtigt undersøgt.",
-    "Ved mistanke om kræft bliver patienterne hurtigt opereret."
+    "Ved mistanke om kræft blev patienter ikke hurtigt undersøgt."
    ],
    "en": [
     "If cancer was suspected, patients were examined quickly.",
     "If cancer is suspected, patients are not examined quickly.",
-    "If cancer is suspected, patients are operated on quickly."
+    "If cancer was suspected, patients were not examined quickly."
    ]
   },
   "e:mistanke_4": {
    "da": [
     "Politiet har mistanke om, at tyven kom ind gennem døren.",
     "Politiet har mistanke om, at tyvene kom ind gennem vinduet.",
-    "Politiet har mistanke om, at tyven kom ud gennem vinduet."
+    "Politiet har mistanke om, at tyvene kom ind gennem døren."
    ],
    "en": [
     "The police suspect the thief came in through the door.",
     "The police suspect the thieves came in through the window.",
-    "The police suspect the thief went out through the window."
+    "The police suspect the thieves came in through the door."
    ]
   },
   "e:behandling": {
@@ -1504,12 +1504,12 @@
   },
   "e:behandling_1": {
    "da": [
-    "Min behandling startede i sidste uge.",
     "Min behandling starter i denne uge.",
+    "Mine behandlinger starter i denne uge.",
     "Mine behandlinger starter i næste uge."
    ],
    "en": [
-    "My treatment started last week.",
+    "My treatments start this week.",
     "My treatment starts this week.",
     "My treatments start next week."
    ]
@@ -1518,11 +1518,11 @@
    "da": [
     "Hvor lang tid tog behandlingen?",
     "Hvor lang tid tager behandlingerne?",
-    "Hvor lang tid tager undersøgelsen?"
+    "Hvor lang tid tog behandlingerne?"
    ],
    "en": [
     "How long did the treatment take?",
-    "How long do the treatments take?",
+    "How long did the examination take?",
     "How long does the examination take?"
    ]
   },
@@ -1530,24 +1530,24 @@
    "da": [
     "Behandling for kræft er ikke gratis i Danmark.",
     "Behandling for kræft var gratis i Danmark.",
-    "Behandling for kræft er gratis i Norge."
+    "Behandling for kræft var ikke gratis i Danmark."
    ],
    "en": [
     "Treatment for cancer is not free in Denmark.",
     "Treatment for cancer was free in Denmark.",
-    "Treatment for cancer is free in Norway."
+    "Treatment for cancer was not free in Denmark."
    ]
   },
   "e:behandling_4": {
    "da": [
     "Flere patienter ventede på behandling på sygehusene.",
     "Færre patienter venter på behandling på sygehusene.",
-    "Flere patienter venter på behandling på sygehuset."
+    "Færre patienter ventede på behandling på sygehusene."
    ],
    "en": [
     "More patients waited for treatment at the hospitals.",
     "Fewer patients wait for treatment at the hospitals.",
-    "More patients wait for treatment at the hospital."
+    "Fewer patients waited for treatment at the hospitals."
    ]
   },
   "e:gaelde": {
@@ -1566,48 +1566,48 @@
    "da": [
     "Reglerne gælder for alle.",
     "Reglen gjaldt for alle.",
-    "Reglen gælder ikke for alle."
+    "Reglerne gjaldt for alle."
    ],
    "en": [
     "The rules apply to everyone.",
-    "The rule applied to everyone.",
-    "The rule applies to nobody."
+    "The rules apply to everyone else.",
+    "The rule applies to everyone else."
    ]
   },
   "e:gaelde_2": {
    "da": [
     "Billetten gælder fra fredag.",
     "Billetterne gælder til fredag.",
-    "Billetten gælder til torsdag."
+    "Billetterne gælder fra fredag."
    ],
    "en": [
     "The ticket is valid from Friday.",
     "The tickets are valid until Friday.",
-    "The ticket is valid until Thursday."
+    "The tickets are valid from Friday."
    ]
   },
   "e:gaelde_3": {
    "da": [
     "Den nye regel gælder fra første juni.",
     "Den nye regel gælder til første januar.",
-    "De nye regler gælder fra første januar."
+    "Den nye regel gælder til første juni."
    ],
    "en": [
     "The new rule applies from 1 June.",
     "The new rule applies until 1 January.",
-    "The new rules apply from 1 January."
+    "The new rule applies until 1 June."
    ]
   },
   "e:gaelde_4": {
    "da": [
     "Ordningen gælder ikke for børn og unge.",
     "Ordningen gælder også for børn og ældre.",
-    "Ordningen gjaldt også for børn og unge."
+    "Ordningen gælder ikke for børn og ældre."
    ],
    "en": [
     "The scheme does not apply to children and young people.",
     "The scheme also applies to children and elderly people.",
-    "The scheme also applied to children and young people."
+    "The scheme does not apply to children and elderly people."
    ]
   },
   "e:samraad": {
@@ -1626,10 +1626,10 @@
    "da": [
     "Ministeren var i samråd i går.",
     "Ministrene skal i samråd i morgen.",
-    "Ministeren skal ikke i samråd i morgen."
+    "Ministrene var i samråd i går."
    ],
    "en": [
-    "The minister appeared at a committee hearing yesterday.",
+    "The ministers have to appear at a committee hearing today.",
     "The ministers have to appear at a committee hearing tomorrow.",
     "The minister has to appear at a committee hearing today."
    ]
@@ -1638,36 +1638,36 @@
    "da": [
     "Jeg så samrådet i fjernsynet i dag.",
     "Vi så samrådet i fjernsynet i går.",
-    "Jeg så ikke samrådet i fjernsynet i går."
+    "Vi så samrådet i fjernsynet i dag."
    ],
    "en": [
     "I saw the hearing on TV today.",
     "We saw the hearing on TV yesterday.",
-    "I did not see the hearing on TV yesterday."
+    "We saw the hearing on TV today."
    ]
   },
   "e:samraad_3": {
    "da": [
     "Sundhedsministeren blev kaldt i samråd om ventetiderne.",
     "Sundhedsministeren bliver kaldt i samråd om ventelisterne.",
-    "Sundhedsministeren bliver ikke kaldt i samråd om ventetiderne."
+    "Sundhedsministeren blev kaldt i samråd om ventelisterne."
    ],
    "en": [
     "The health minister was called to a hearing about the waiting times.",
     "The health minister is called to a hearing about the waiting lists.",
-    "The health minister is not called to a hearing about the waiting times."
+    "The health minister was called to a hearing about the waiting lists."
    ]
   },
   "e:samraad_4": {
    "da": [
     "Samrådet i Folketinget handler om sundhedsvæsenet.",
     "Samrådet i Folketinget handlede om ældreplejen.",
-    "Samrådene i Folketinget handlede om sundhedsvæsenet."
+    "Samrådet i Folketinget handler om ældreplejen."
    ],
    "en": [
     "The hearing in the Folketing is about the healthcare system.",
     "The hearing in the Folketing was about elderly care.",
-    "The hearings in the Folketing were about the healthcare system."
+    "The hearing in the Folketing is about elderly care."
    ]
   },
   "e:klarhed": {
@@ -1686,35 +1686,35 @@
    "da": [
     "Jeg vil gerne have klarhed over priserne.",
     "Vi vil gerne have klarhed over prisen.",
-    "Jeg ville gerne have klarhed over prisen."
+    "Vi vil gerne have klarhed over priserne."
    ],
    "en": [
     "I would like clarity about the prices.",
     "We would like clarity about the price.",
-    "I wanted clarity about the price."
+    "We would like clarity about the prices."
    ]
   },
   "e:klarhed_2": {
    "da": [
     "Det var vigtigt at få klarhed.",
     "Det er ikke vigtigt at få klarhed.",
-    "Det er svært at få klarhed."
+    "Det var ikke vigtigt at få klarhed."
    ],
    "en": [
     "It was important to get clarity.",
     "It is not important to get clarity.",
-    "It is hard to get clarity."
+    "It was not important to get clarity."
    ]
   },
   "e:klarhed_3": {
    "da": [
     "Patienten ønsker klarhed over ventetiden.",
     "Patienterne ønskede klarhed over ventetiden.",
-    "Patienterne ønsker klarhed over prisen."
+    "Patienten ønskede klarhed over ventetiden."
    ],
    "en": [
     "The patient wants clarity about the waiting time.",
-    "The patients wanted clarity about the waiting time.",
+    "The patient wants clarity about the price.",
     "The patients want clarity about the price."
    ]
   },
@@ -1722,12 +1722,12 @@
    "da": [
     "Regeringen ville skabe klarhed om reglerne.",
     "Regeringen vil skabe klarhed om reglen.",
-    "Regeringen vil ikke skabe klarhed om reglerne."
+    "Regeringen ville skabe klarhed om reglen."
    ],
    "en": [
     "The government wanted to create clarity about the rules.",
     "The government wants to create clarity about the rule.",
-    "The government does not want to create clarity about the rules."
+    "The government wanted to create clarity about the rule."
    ]
   },
   "e:slippe": {
@@ -1746,35 +1746,35 @@
    "da": [
     "Jeg slap for at betale i dag.",
     "Jeg slipper ikke for at betale i dag.",
-    "Jeg slipper for at betale i morgen."
+    "Jeg slap ikke for at betale i dag."
    ],
    "en": [
     "I didn't have to pay today.",
-    "I have to pay today.",
-    "I don't have to pay tomorrow."
+    "I didn't have to wait today.",
+    "I don't have to wait today."
    ]
   },
   "e:slippe_2": {
    "da": [
     "Desværre slap vi ikke for at stå i kø.",
     "Heldigvis slipper vi for at stå i kø.",
-    "Heldigvis slap de for at stå i kø."
+    "Desværre slipper vi ikke for at stå i kø."
    ],
    "en": [
     "Luckily we don't have to queue.",
     "Luckily they didn't have to queue.",
-    "Unfortunately we did have to queue."
+    "Luckily they don't have to queue."
    ]
   },
   "e:slippe_3": {
    "da": [
     "Patienter slipper ikke for at betale for behandlingen.",
     "Patienter slap for at betale for behandlingen.",
-    "Patienter slipper for at vente på behandlingen."
+    "Patienter slap ikke for at betale for behandlingen."
    ],
    "en": [
     "Patients have to pay for the treatment.",
-    "Patients didn't have to pay for the treatment.",
+    "Patients have to wait for the treatment.",
     "Patients don't have to wait for the treatment."
    ]
   },
@@ -1782,12 +1782,12 @@
    "da": [
     "Med den nye ordning slipper færre patienter for lang ventetid hos lægen.",
     "Med den nye ordning slap flere patienter for lang ventetid hos lægen.",
-    "Med den nye ordning slipper flere patienter for lang ventetid på sygehuset."
+    "Med den nye ordning slap færre patienter for lang ventetid hos lægen."
    ],
    "en": [
     "With the new scheme fewer patients avoid a long wait at the doctor's.",
     "With the new scheme more patients avoided a long wait at the doctor's.",
-    "With the new scheme more patients avoid a long wait at the hospital."
+    "With the new scheme fewer patients avoided a long wait at the doctor's."
    ]
   },
   "e:ufoedt": {
@@ -1806,23 +1806,23 @@
    "da": [
     "Hun kunne ikke mærke det ufødte barn sparke.",
     "Hun kan mærke det ufødte barn sparke.",
-    "Hun kunne mærke det nyfødte barn sparke."
+    "Hun kan ikke mærke det ufødte barn sparke."
    ],
    "en": [
     "She could not feel the unborn child kick.",
     "She can feel the unborn child kick.",
-    "She could feel the newborn child kick."
+    "She can't feel the unborn child kick."
    ]
   },
   "e:ufoedt_2": {
    "da": [
     "Vi har ikke valgt navn til vores ufødte barn.",
-    "Vi skal vælge navn til vores ufødte barn.",
+    "Vi har ikke valgt navn til vores ufødte børn.",
     "Vi har valgt navn til vores ufødte børn."
    ],
    "en": [
     "We have not chosen a name for our unborn child.",
-    "We will choose a name for our unborn child.",
+    "We have not chosen names for our unborn children.",
     "We have chosen names for our unborn children."
    ]
   },
@@ -1830,24 +1830,24 @@
    "da": [
     "Lægen undersøgte det ufødte barns hjerte.",
     "Lægen undersøger det ufødte barns hjerne.",
-    "Lægerne undersøger det ufødte barns hjerte."
+    "Lægen undersøgte det ufødte barns hjerne."
    ],
    "en": [
     "The doctor examined the unborn child's heart.",
     "The doctor examines the unborn child's brain.",
-    "The doctors examine the unborn child's heart."
+    "The doctor examined the unborn child's brain."
    ]
   },
   "e:ufoedt_4": {
    "da": [
     "Gravide får tilbudt tre scanninger af det ufødte barn.",
     "Gravide fik tilbudt to scanninger af det ufødte barn.",
-    "Gravide får ikke tilbudt to scanninger af det ufødte barn."
+    "Gravide fik tilbudt tre scanninger af det ufødte barn."
    ],
    "en": [
     "Pregnant women are offered three scans of the unborn child.",
     "Pregnant women were offered two scans of the unborn child.",
-    "Pregnant women are not offered two scans of the unborn child."
+    "Pregnant women were offered three scans of the unborn child."
    ]
   },
   "e:afdoed": {
@@ -1866,48 +1866,48 @@
    "da": [
     "Den afdøde var min nevø.",
     "Den afdøde var vores nabo.",
-    "Den afdøde var ikke min nabo."
+    "Den afdøde var vores nevø."
    ],
    "en": [
     "The deceased was my nephew.",
     "The deceased was our neighbour.",
-    "The deceased was not my neighbour."
+    "The deceased was our nephew."
    ]
   },
   "e:afdoed_2": {
    "da": [
     "Vi mindes vores afdøde bedstemor.",
     "Jeg mindes min afdøde bedstefar.",
-    "Vi mindes vores afdøde bedsteforældre."
+    "Jeg mindes min afdøde bedstemor."
    ],
    "en": [
     "We remember our late grandmother.",
     "I remember my late grandfather.",
-    "We remember our late grandparents."
+    "I remember my late grandmother."
    ]
   },
   "e:afdoed_3": {
    "da": [
     "Politiet har ikke kontaktet den afdødes familie.",
     "Politiet har kontaktet den afdødes kone.",
-    "Politiet vil kontakte den afdødes familie."
+    "Politiet har ikke kontaktet den afdødes kone."
    ],
    "en": [
     "The police have not contacted the deceased's family.",
     "The police have contacted the deceased's wife.",
-    "The police will contact the deceased's family."
+    "The police have not contacted the deceased's wife."
    ]
   },
   "e:afdoed_4": {
    "da": [
     "Den afdøde blev fundet i sin have.",
     "Den afdøde blev ikke fundet i sit hjem.",
-    "Den afdøde blev fundet uden for sit hjem."
+    "Den afdøde blev ikke fundet i sin have."
    ],
    "en": [
     "The deceased was found in their garden.",
     "The deceased was not found in their home.",
-    "The deceased was found outside their home."
+    "The deceased was not found in their garden."
    ]
   },
   "e:kiste": {
@@ -1926,48 +1926,48 @@
    "da": [
     "Kisten var dækket af røde blomster.",
     "Kisten er dækket af hvide blomster.",
-    "Kisterne var dækket af hvide blomster."
+    "Kisten er dækket af røde blomster."
    ],
    "en": [
     "The coffin was covered with red flowers.",
     "The coffin is covered with white flowers.",
-    "The coffins were covered with white flowers."
+    "The coffin is covered with red flowers."
    ]
   },
   "e:kiste_2": {
    "da": [
     "De bar kisten ud af kirken.",
     "Vi bar kisten ind i kirken.",
-    "De bærer kisten ind i kirken."
+    "Vi bar kisten ud af kirken."
    ],
    "en": [
     "They carried the coffin out of the church.",
     "We carried the coffin into the church.",
-    "They carry the coffin into the church."
+    "We carried the coffin out of the church."
    ]
   },
   "e:kiste_3": {
    "da": [
     "Familien fulgte kisten til kirken.",
     "Familien følger kisten til kirkegården.",
-    "Familien fulgte ikke kisten til kirkegården."
+    "Familien følger kisten til kirken."
    ],
    "en": [
     "The family followed the coffin to the church.",
     "The family follows the coffin to the cemetery.",
-    "The family did not follow the coffin to the cemetery."
+    "The family follows the coffin to the church."
    ]
   },
   "e:kiste_4": {
    "da": [
     "Kisten blev kørt til kirkegården i en hvid bil.",
     "Kisten blev kørt fra kirkegården i en sort bil.",
-    "Kisten bliver kørt til kirkegården i en sort bil."
+    "Kisten blev kørt fra kirkegården i en hvid bil."
    ],
    "en": [
     "The coffin was driven to the cemetery in a white car.",
     "The coffin was driven from the cemetery in a black car.",
-    "The coffin is driven to the cemetery in a black car."
+    "The coffin was driven from the cemetery in a white car."
    ]
   },
   "e:saakaldt": {
@@ -1986,11 +1986,11 @@
    "da": [
     "Det såkaldte gratis tilbud kostede ikke penge.",
     "Det såkaldte gratis tilbud koster alligevel penge.",
-    "De såkaldte gratis tilbud kostede alligevel penge."
+    "Det såkaldte gratis tilbud koster ikke penge."
    ],
    "en": [
     "The so-called free offer did not cost money.",
-    "The so-called free offer costs money anyway.",
+    "The so-called free offers did not cost money.",
     "The so-called free offers cost money anyway."
    ]
   },
@@ -1998,23 +1998,23 @@
    "da": [
     "Min såkaldte ven glemte ikke min fødselsdag.",
     "Mine såkaldte venner glemte min fødselsdag.",
-    "Min såkaldte ven huskede min fødselsdag."
+    "Mine såkaldte venner glemte ikke min fødselsdag."
    ],
    "en": [
     "My so-called friend did not forget my birthday.",
     "My so-called friends forgot my birthday.",
-    "My so-called friend remembered my birthday."
+    "My so-called friends did not forget my birthday."
    ]
   },
   "e:saakaldt_3": {
    "da": [
     "Man kan ikke bruge et såkaldt digitalt sundhedskort på telefonen.",
     "Man skal også bruge et såkaldt digitalt sundhedskort på telefonen.",
-    "Man kan også bruge et såkaldt digitalt sundhedskort på computeren."
+    "Man skal ikke bruge et såkaldt digitalt sundhedskort på telefonen."
    ],
    "en": [
     "You cannot use a so-called digital health card on your phone.",
-    "You must also use a so-called digital health card on your phone.",
+    "You cannot use a so-called digital health card on your computer.",
     "You can also use a so-called digital health card on your computer."
    ]
   },
@@ -2022,12 +2022,12 @@
    "da": [
     "Den såkaldte brugerbetaling er ikke et stort emne i debatten.",
     "Den såkaldte brugerbetaling var et stort emne i debatten.",
-    "Den såkaldte brugerbetaling er et lille emne i debatten."
+    "Den såkaldte brugerbetaling var ikke et stort emne i debatten."
    ],
    "en": [
     "The so-called user payment is not a big topic in the debate.",
     "The so-called user payment was a big topic in the debate.",
-    "The so-called user payment is a small topic in the debate."
+    "The so-called user payment was not a big topic in the debate."
    ]
   },
   "e:perifer": {
@@ -2046,48 +2046,48 @@
    "da": [
     "Vi bor i et perifert område tæt på byen.",
     "Vi boede i et perifert område langt fra byen.",
-    "De bor i et perifert område langt fra byen."
+    "Vi boede i et perifert område tæt på byen."
    ],
    "en": [
     "We live in a peripheral area close to the city.",
     "We lived in a peripheral area far from the city.",
-    "They live in a peripheral area far from the city."
+    "We lived in a peripheral area close to the city."
    ]
   },
   "e:perifer_2": {
    "da": [
     "Det er ikke et perifert problem.",
     "Det var kun et perifert problem.",
-    "Det er også et perifert problem."
+    "Det var ikke et perifert problem."
    ],
    "en": [
     "It is not a peripheral problem.",
     "It was only a peripheral problem.",
-    "It is also a peripheral problem."
+    "It was not a peripheral problem."
    ]
   },
   "e:perifer_3": {
    "da": [
     "Mange læger vil gerne arbejde i perifere områder.",
     "Mange sygeplejersker vil ikke arbejde i perifere områder.",
-    "Mange læger ville ikke arbejde i perifere områder."
+    "Mange sygeplejersker vil gerne arbejde i perifere områder."
    ],
    "en": [
     "Many doctors want to work in peripheral areas.",
     "Many nurses do not want to work in peripheral areas.",
-    "Many doctors did not want to work in peripheral areas."
+    "Many nurses want to work in peripheral areas."
    ]
   },
   "e:perifer_4": {
    "da": [
     "Borgere i perifere områder har kort til sygehuset.",
     "Borgere i perifere områder har langt til lægen.",
-    "Borgere i perifere områder havde langt til sygehuset."
+    "Borgere i perifere områder har kort til lægen."
    ],
    "en": [
     "Citizens in peripheral areas have a short way to the hospital.",
     "Citizens in peripheral areas have a long way to the doctor.",
-    "Citizens in peripheral areas had a long way to the hospital."
+    "Citizens in peripheral areas have a short way to the doctor."
    ]
   },
   "e:vedroere": {
@@ -2106,47 +2106,47 @@
    "da": [
     "Det her vedrører også dig.",
     "Det her vedrørte ikke dig.",
-    "Det her vedrører ikke mig."
+    "Det her vedrørte også dig."
    ],
    "en": [
     "This does concern you.",
     "This did not concern you.",
-    "This does not concern me."
+    "This did concern you."
    ]
   },
   "e:vedroere_2": {
    "da": [
     "Jeg skrev vedrørende min regning.",
     "Jeg skriver vedrørende min husleje.",
-    "Vi skriver vedrørende vores regning."
+    "Jeg skrev vedrørende min husleje."
    ],
    "en": [
     "I wrote regarding my bill.",
     "I am writing regarding my rent.",
-    "We are writing regarding our bill."
+    "I wrote regarding my rent."
    ]
   },
   "e:vedroere_3": {
    "da": [
     "Samrådet vedrørte ventetiderne på sygehusene.",
     "Samrådet vedrører ventetiden på sygehusene.",
-    "Samrådet vedrører ventetiderne på sygehuset."
+    "Samrådet vedrørte ventetiden på sygehusene."
    ],
    "en": [
     "The hearing concerned the waiting times at the hospitals.",
     "The hearing concerns the waiting time at the hospitals.",
-    "The hearing concerns the waiting times at the hospital."
+    "The hearing concerned the waiting time at the hospitals."
    ]
   },
   "e:vedroere_4": {
    "da": [
     "Spørgsmålene vedrører alle borgere i kommunen.",
     "Spørgsmålet vedrører ikke alle borgere i kommunen.",
-    "Spørgsmålet vedrører alle borgere i kommunerne."
+    "Spørgsmålene vedrører ikke alle borgere i kommunen."
    ],
    "en": [
     "The questions concern all citizens in the municipality.",
-    "The question does not concern all citizens in the municipality.",
+    "The questions concern all citizens in the municipalities.",
     "The question concerns all citizens in the municipalities."
    ]
   },
@@ -2166,35 +2166,35 @@
    "da": [
     "Banken tog et gebyr for kortet.",
     "Banken tager et gebyr for kortene.",
-    "Banken tager et gebyr for kontoen."
+    "Banken tog et gebyr for kortene."
    ],
    "en": [
     "The bank charged a fee for the card.",
     "The bank charges a fee for the cards.",
-    "The bank charges a fee for the account."
+    "The bank charged a fee for the cards."
    ]
   },
   "e:gebyr_2": {
    "da": [
     "Hvor stort var gebyret for et nyt pas?",
     "Hvor stort er gebyret for et nyt kort?",
-    "Hvor stort er gebyret for to nye pas?"
+    "Hvor stort var gebyret for et nyt kort?"
    ],
    "en": [
     "How big was the fee for a new passport?",
     "How big is the fee for a new card?",
-    "How big is the fee for two new passports?"
+    "How big was the fee for a new card?"
    ]
   },
   "e:gebyr_3": {
    "da": [
     "Regeringen vil hæve gebyret for et nyt pas.",
-    "Regeringen har sænket gebyret for et nyt pas.",
-    "Regeringen vil ikke sænke gebyret for et nyt pas."
+    "Regeringen vil ikke sænke gebyret for et nyt pas.",
+    "Regeringen vil ikke hæve gebyret for et nyt pas."
    ],
    "en": [
     "The government wants to raise the fee for a new passport.",
-    "The government has lowered the fee for a new passport.",
+    "The government does not want to raise the fee for a new passport.",
     "The government does not want to lower the fee for a new passport."
    ]
   },
@@ -2202,12 +2202,12 @@
    "da": [
     "Der er normalt gebyrer for at gå til lægen.",
     "Der er normalt ingen gebyrer for at gå til tandlægen.",
-    "Der var normalt ingen gebyrer for at gå til lægen."
+    "Der er normalt gebyrer for at gå til tandlægen."
    ],
    "en": [
     "There are normally fees for seeing the doctor.",
     "There are normally no fees for seeing the dentist.",
-    "There were normally no fees for seeing the doctor."
+    "There are normally fees for seeing the dentist."
    ]
   },
   "e:gribe": {
@@ -2226,47 +2226,47 @@
    "da": [
     "Han greb fat i min arm.",
     "Hun greb fat i min hånd.",
-    "Hun griber fat i min arm."
+    "Han greb fat i min hånd."
    ],
    "en": [
     "He grabbed my arm.",
     "She grabbed my hand.",
-    "She is grabbing my arm."
+    "He grabbed my hand."
    ]
   },
   "e:gribe_2": {
    "da": [
     "Kan du kaste bolden?",
     "Skal du gribe bolden?",
-    "Kan du ikke gribe bolden?"
+    "Skal du kaste bolden?"
    ],
    "en": [
     "Can you throw the ball?",
-    "Are you going to catch the ball?",
+    "Can't you throw the ball?",
     "Can't you catch the ball?"
    ]
   },
   "e:gribe_3": {
    "da": [
     "Politiet greb ind, før slagsmålet startede.",
-    "Politiet griber ind, når slagsmålet starter.",
+    "Politiet greb ikke ind, før slagsmålet startede.",
     "Politiet greb ikke ind, da slagsmålet startede."
    ],
    "en": [
     "The police intervened before the fight started.",
     "The police intervene when the fight starts.",
-    "The police did not intervene when the fight started."
+    "The police intervene before the fight starts."
    ]
   },
   "e:gribe_4": {
    "da": [
     "Regeringen ville gribe ind over for de lange ventetider.",
     "Regeringen vil ikke gribe ind over for de lange ventetider.",
-    "Regeringen vil gribe ind over for de lange køer."
+    "Regeringen ville ikke gribe ind over for de lange ventetider."
    ],
    "en": [
     "The government wanted to step in against the long waiting times.",
-    "The government does not want to step in against the long waiting times.",
+    "The government wanted to step in against the long queues.",
     "The government wants to step in against the long queues."
    ]
   },
@@ -2286,47 +2286,47 @@
    "da": [
     "Din hjælp var afgørende for mig.",
     "Din hjælp er afgørende for os.",
-    "Din hjælp er ikke afgørende for mig."
+    "Din hjælp var afgørende for os."
    ],
    "en": [
     "Your help was crucial for me.",
     "Your help is crucial for us.",
-    "Your help is not crucial for me."
+    "Your help was crucial for us."
    ]
   },
   "e:afgoerende_2": {
    "da": [
     "Det afgørende er, at vi kom i tide.",
     "Det afgørende er, at I kommer i tide.",
-    "Det afgørende er, at vi kommer hjem i tide."
+    "Det afgørende er, at I kom i tide."
    ],
    "en": [
     "The important thing is that we arrived on time.",
     "The important thing is that you arrive on time.",
-    "The important thing is that we get home on time."
+    "The important thing is that you arrived on time."
    ]
   },
   "e:afgoerende_3": {
    "da": [
     "En hurtig behandling er afgørende for patienterne.",
     "En hurtig diagnose er afgørende for patienten.",
-    "En hurtig behandling var afgørende for patienten."
+    "En hurtig diagnose er afgørende for patienterne."
    ],
    "en": [
     "Quick treatment is crucial for the patients.",
     "A quick diagnosis is crucial for the patient.",
-    "Quick treatment was crucial for the patient."
+    "A quick diagnosis is crucial for the patients."
    ]
   },
   "e:afgoerende_4": {
    "da": [
     "Valget blev afgørende for sundhedsvæsenets fremtid.",
     "Valget bliver ikke afgørende for sundhedsvæsenets fremtid.",
-    "Valget bliver afgørende for sygehusenes fremtid."
+    "Valget blev ikke afgørende for sundhedsvæsenets fremtid."
    ],
    "en": [
     "The election was decisive for the future of the healthcare system.",
-    "The election will not be decisive for the future of the healthcare system.",
+    "The election was decisive for the future of the hospitals.",
     "The election will be decisive for the future of the hospitals."
    ]
   },
@@ -2346,48 +2346,48 @@
    "da": [
     "Min telefon lå i min lomme.",
     "Min telefon ligger i din lomme.",
-    "Min telefon ligger i min taske."
+    "Min telefon lå i din lomme."
    ],
    "en": [
     "My phone was in my pocket.",
     "My phone is in your pocket.",
-    "My phone is in my bag."
+    "My phone was in your pocket."
    ]
   },
   "e:lomme_2": {
    "da": [
     "Har du nøgler i lommen?",
     "Havde du penge i lommen?",
-    "Har du penge i tasken?"
+    "Havde du nøgler i lommen?"
    ],
    "en": [
     "Do you have keys in your pocket?",
     "Did you have money in your pocket?",
-    "Do you have money in your bag?"
+    "Did you have keys in your pocket?"
    ]
   },
   "e:lomme_3": {
    "da": [
     "Børn betaler en del af regningen hos tandlægen af egen lomme.",
     "Voksne betaler hele regningen hos tandlægen af egen lomme.",
-    "Voksne betaler en del af regningen hos lægen af egen lomme."
+    "Børn betaler hele regningen hos tandlægen af egen lomme."
    ],
    "en": [
     "Children pay part of the dentist's bill out of their own pocket.",
     "Adults pay the whole dentist's bill out of their own pocket.",
-    "Adults pay part of the doctor's bill out of their own pocket."
+    "Children pay the whole dentist's bill out of their own pocket."
    ]
   },
   "e:lomme_4": {
    "da": [
     "Få patienter betaler for medicinen af egen lomme.",
     "Mange patienter betalte for medicinen af egen lomme.",
-    "Mange patienter betaler for tandlægen af egen lomme."
+    "Få patienter betalte for medicinen af egen lomme."
    ],
    "en": [
     "Few patients pay for the medicine out of their own pocket.",
     "Many patients paid for the medicine out of their own pocket.",
-    "Many patients pay for the dentist out of their own pocket."
+    "Few patients paid for the medicine out of their own pocket."
    ]
   },
   "e:sundhedsordfoerer": {
@@ -2406,23 +2406,23 @@
    "da": [
     "Partiets sundhedsordfører var i radioen i går.",
     "Partiets sundhedsordfører er i fjernsynet i dag.",
-    "Partiets formand var i fjernsynet i går."
+    "Partiets sundhedsordfører er i radioen i dag."
    ],
    "en": [
     "The party's health spokesperson was on the radio yesterday.",
     "The party's health spokesperson is on TV today.",
-    "The party's chairman was on TV yesterday."
+    "The party's health spokesperson is on the radio today."
    ]
   },
   "e:sundhedsordfoerer_2": {
    "da": [
     "Jeg ville gerne tale med sundhedsordføreren.",
     "Jeg vil ikke tale med sundhedsordføreren.",
-    "Jeg vil gerne tale om sundhedsordføreren."
+    "Jeg ville ikke tale med sundhedsordføreren."
    ],
    "en": [
     "I wanted to speak with the health spokesperson.",
-    "I do not want to speak with the health spokesperson.",
+    "I wanted to speak about the health spokesperson.",
     "I would like to speak about the health spokesperson."
    ]
   },
@@ -2430,24 +2430,24 @@
    "da": [
     "Partiets sundhedsordfører vil have færre læger.",
     "Partiets sundhedsordfører vil have flere sygeplejersker.",
-    "Partiets sundhedsordfører ville have flere læger."
+    "Partiets sundhedsordfører vil have færre sygeplejersker."
    ],
    "en": [
     "The party's health spokesperson wants fewer doctors.",
     "The party's health spokesperson wants more nurses.",
-    "The party's health spokesperson wanted more doctors."
+    "The party's health spokesperson wants fewer nurses."
    ]
   },
   "e:sundhedsordfoerer_4": {
    "da": [
     "Sundhedsordføreren kritiserede de lange ventetider.",
     "Sundhedsordføreren kritiserer de korte ventetider.",
-    "Sundhedsordføreren kritiserer ikke de lange ventetider."
+    "Sundhedsordføreren kritiserede de korte ventetider."
    ],
    "en": [
     "The health spokesperson criticised the long waiting times.",
     "The health spokesperson criticises the short waiting times.",
-    "The health spokesperson does not criticise the long waiting times."
+    "The health spokesperson criticised the short waiting times."
    ]
   },
   "e:hidtil": {
@@ -2466,48 +2466,48 @@
    "da": [
     "Hidtil har det gået hurtigt.",
     "Hidtil har det ikke gået godt.",
-    "Siden har det gået godt."
+    "Hidtil har det ikke gået hurtigt."
    ],
    "en": [
     "So far it has gone quickly.",
     "So far it has not gone well.",
-    "Since then it has gone well."
+    "So far it has not gone quickly."
    ]
   },
   "e:hidtil_2": {
    "da": [
     "Hidtil har jeg kun boet i Odense.",
     "Hidtil har jeg ikke boet i Aarhus.",
-    "Hidtil har jeg kun arbejdet i Aarhus."
+    "Hidtil har jeg ikke boet i Odense."
    ],
    "en": [
     "So far I have only lived in Odense.",
     "So far I have not lived in Aarhus.",
-    "So far I have only worked in Aarhus."
+    "So far I have not lived in Odense."
    ]
   },
   "e:hidtil_3": {
    "da": [
     "Hidtil har borgerne ikke selv betalt for medicinen.",
     "Hidtil har kommunen selv betalt for medicinen.",
-    "Hidtil har borgerne selv betalt for tandlægen."
+    "Hidtil har kommunen ikke selv betalt for medicinen."
    ],
    "en": [
     "Until now the citizens have not paid for the medicine themselves.",
     "Until now the municipality has paid for the medicine itself.",
-    "Until now the citizens have paid for the dentist themselves."
+    "Until now the municipality has not paid for the medicine itself."
    ]
   },
   "e:hidtil_4": {
    "da": [
     "Hidtil har ventetiden hos lægen været tre uger.",
     "Hidtil har ventetiden hos tandlægen været to uger.",
-    "Siden har ventetiden hos lægen været to uger."
+    "Hidtil har ventetiden hos tandlægen været tre uger."
    ],
    "en": [
     "So far the waiting time at the doctor's has been three weeks.",
     "So far the waiting time at the dentist's has been two weeks.",
-    "Since then the waiting time at the doctor's has been two weeks."
+    "So far the waiting time at the dentist's has been three weeks."
    ]
   },
   "e:brugerbetaling": {
@@ -2525,49 +2525,49 @@
   "e:brugerbetaling_1": {
    "da": [
     "Det var gratis, uden brugerbetaling.",
-    "Det er ikke gratis, der er brugerbetaling.",
-    "Det er gratis, uden ventetid."
+    "Det er gratis for børn, uden brugerbetaling.",
+    "Det var gratis for børn, uden brugerbetaling."
    ],
    "en": [
     "It was free, without user payment.",
-    "It is not free, there is user payment.",
-    "It is free, without waiting time."
+    "It is free for children, without user payment.",
+    "It was free for children, without user payment."
    ]
   },
   "e:brugerbetaling_2": {
    "da": [
     "Hvor stor var brugerbetalingen hos tandlægen?",
     "Hvor stor er brugerbetalingen hos lægen?",
-    "Hvorfor er brugerbetalingen hos tandlægen så stor?"
+    "Hvor stor var brugerbetalingen hos lægen?"
    ],
    "en": [
     "How big was the user payment at the dentist's?",
     "How big is the user payment at the doctor's?",
-    "Why is the user payment at the dentist's so big?"
+    "How big was the user payment at the doctor's?"
    ]
   },
   "e:brugerbetaling_3": {
    "da": [
     "Politikerne diskuterede brugerbetaling hos lægen.",
     "Politikerne diskuterer brugerbetaling hos tandlægen.",
-    "Politikerne indfører brugerbetaling hos lægen."
+    "Politikerne diskuterede brugerbetaling hos tandlægen."
    ],
    "en": [
     "The politicians discussed user payment at the doctor's.",
     "The politicians discuss user payment at the dentist's.",
-    "The politicians introduce user payment at the doctor's."
+    "The politicians discussed user payment at the dentist's."
    ]
   },
   "e:brugerbetaling_4": {
    "da": [
     "Der er brugerbetaling i den kommunale børnetandpleje.",
     "Der var ingen brugerbetaling i den kommunale børnetandpleje.",
-    "Der er ingen brugerbetaling i den private børnetandpleje."
+    "Der var brugerbetaling i den kommunale børnetandpleje."
    ],
    "en": [
     "There is user payment in the municipal children's dental service.",
     "There was no user payment in the municipal children's dental service.",
-    "There is no user payment in the private children's dental service."
+    "There was user payment in the municipal children's dental service."
    ]
   },
   "e:laegehjaelp": {
@@ -2586,11 +2586,11 @@
    "da": [
     "Jeg har ikke brug for lægehjælp med det samme.",
     "Jeg havde brug for lægehjælp med det samme.",
-    "Jeg har brug for hjemmehjælp med det samme."
+    "Jeg havde ikke brug for lægehjælp med det samme."
    ],
    "en": [
     "I do not need medical help right away.",
-    "I needed medical help right away.",
+    "I do not need home help right away.",
     "I need home help right away."
    ]
   },
@@ -2598,36 +2598,36 @@
    "da": [
     "Hvornår kan man få lægehjælp i weekenden?",
     "Hvor kan man få lægehjælp om natten?",
-    "Hvor kan børn få lægehjælp i weekenden?"
+    "Hvornår kan man få lægehjælp om natten?"
    ],
    "en": [
     "When can you get medical help at the weekend?",
     "Where can you get medical help at night?",
-    "Where can children get medical help at the weekend?"
+    "When can you get medical help at night?"
    ]
   },
   "e:laegehjaelp_3": {
    "da": [
     "Alle borgere har ret til billig lægehjælp.",
     "Ikke alle borgere har ret til gratis lægehjælp.",
-    "Alle børn har ret til gratis lægehjælp."
+    "Ikke alle borgere har ret til billig lægehjælp."
    ],
    "en": [
     "All citizens have the right to cheap medical care.",
     "Not all citizens have the right to free medical care.",
-    "All children have the right to free medical care."
+    "Not all citizens have the right to cheap medical care."
    ]
   },
   "e:laegehjaelp_4": {
    "da": [
     "Inden for lægens åbningstid kan man få lægehjælp fra lægevagten, hvis man ringer først.",
     "Uden for lægens åbningstid kan man få lægehjælp fra lægevagten uden at ringe først.",
-    "Uden for lægens åbningstid kan man få lægehjælp fra skadestuen, hvis man ringer først."
+    "Inden for lægens åbningstid kan man få lægehjælp fra lægevagten uden at ringe først."
    ],
    "en": [
     "During the doctor's opening hours you can get medical help from the out-of-hours service if you call first.",
     "Outside the doctor's opening hours you can get medical help from the out-of-hours service without calling first.",
-    "Outside the doctor's opening hours you can get medical help from the emergency room if you call first."
+    "During the doctor's opening hours you can get medical help from the out-of-hours service without calling first."
    ]
   },
   "e:foreslaa": {
@@ -2646,48 +2646,48 @@
    "da": [
     "Jeg foreslog, at vi tog bussen.",
     "Jeg foreslår, at vi tager toget.",
-    "Jeg foreslår, at I tager bussen."
+    "Jeg foreslog, at vi tog toget."
    ],
    "en": [
     "I suggested we take the bus.",
     "I suggest we take the train.",
-    "I suggest you take the bus."
+    "I suggested we take the train."
    ]
   },
   "e:foreslaa_2": {
    "da": [
     "Hvad foreslog du til aftensmad?",
     "Hvad foreslår du til frokost?",
-    "Hvad foreslår han til aftensmad?"
+    "Hvad foreslog du til frokost?"
    ],
    "en": [
     "What did you suggest for dinner?",
     "What do you suggest for lunch?",
-    "What does he suggest for dinner?"
+    "What did you suggest for lunch?"
    ]
   },
   "e:foreslaa_3": {
    "da": [
     "Regeringen foreslår færre penge til sygehusene.",
     "Regeringen foreslog flere penge til sygehusene.",
-    "Regeringen foreslår flere penge til skolerne."
+    "Regeringen foreslog færre penge til sygehusene."
    ],
    "en": [
     "The government proposes less money for the hospitals.",
     "The government proposed more money for the hospitals.",
-    "The government proposes more money for the schools."
+    "The government proposed less money for the hospitals."
    ]
   },
   "e:foreslaa_4": {
    "da": [
     "Sundhedsordføreren foreslår, at ventetiden bliver længere.",
     "Sundhedsordføreren foreslog, at ventetiden blev kortere.",
-    "Sundhedsordføreren foreslår, at køen bliver kortere."
+    "Sundhedsordføreren foreslog, at ventetiden blev længere."
    ],
    "en": [
     "The health spokesperson proposes that the waiting time becomes longer.",
-    "The health spokesperson proposed that the waiting time became shorter.",
-    "The health spokesperson proposes that the queue becomes shorter."
+    "The health spokesperson proposed that the waiting time should become shorter.",
+    "The health spokesperson proposed that the waiting time should become longer."
    ]
   },
   "e:ulempe": {
@@ -2706,47 +2706,47 @@
    "da": [
     "Der er visse fordele ved at bo uden for byen.",
     "Der er visse ulemper ved at bo inde i byen.",
-    "Der var visse ulemper ved at bo uden for byen."
+    "Der er visse fordele ved at bo inde i byen."
    ],
    "en": [
     "There are certain advantages to living outside the city.",
     "There are certain disadvantages to living in the city.",
-    "There were certain disadvantages to living outside the city."
+    "There are certain advantages to living in the city."
    ]
   },
   "e:ulempe_2": {
    "da": [
     "Det er en fordel, at der er langt til lægen.",
     "Det er en ulempe, at der er langt til skolen.",
-    "Det var en ulempe, at der var langt til lægen."
+    "Det er en fordel, at der er langt til skolen."
    ],
    "en": [
     "It is an advantage that it is a long way to the doctor.",
     "It is a disadvantage that it is a long way to school.",
-    "It was a disadvantage that it was a long way to the doctor."
+    "It is an advantage that it is a long way to school."
    ]
   },
   "e:ulempe_3": {
    "da": [
     "Systemet har visse fordele for patienterne.",
     "Systemet har visse ulemper for lægerne.",
-    "Systemet har ingen ulemper for patienterne."
+    "Systemet har visse fordele for lægerne."
    ],
    "en": [
     "The system has certain advantages for the patients.",
     "The system has certain disadvantages for the doctors.",
-    "The system has no disadvantages for the patients."
+    "The system has certain advantages for the doctors."
    ]
   },
   "e:ulempe_4": {
    "da": [
     "En ulempe ved ordningen er, at alle får tilskud.",
     "En ulempe ved ordningen var, at nogle ikke fik tilskud.",
-    "En ulempe ved ordningen er, at nogle ikke får behandling."
+    "En ulempe ved ordningen var, at alle fik tilskud."
    ],
    "en": [
     "A disadvantage of the scheme is that everyone gets a subsidy.",
-    "A disadvantage of the scheme was that some people got no subsidy.",
+    "A disadvantage of the scheme is that everyone gets treatment.",
     "A disadvantage of the scheme is that some people get no treatment."
    ]
   },
@@ -2766,35 +2766,35 @@
    "da": [
     "Min lærer er meget venlig.",
     "Min leder er ikke venlig.",
-    "Min leder var meget venlig."
+    "Min lærer er ikke venlig."
    ],
    "en": [
     "My teacher is very kind.",
     "My boss is not kind.",
-    "My boss was very kind."
+    "My teacher is not kind."
    ]
   },
   "e:leder_2": {
    "da": [
     "Vores leder holdt møde i morges.",
     "Vores leder holder fri i morgen.",
-    "Vores lærer holder møde i morgen."
+    "Vores leder holdt fri i morges."
    ],
    "en": [
     "Our boss held a meeting this morning.",
-    "Our boss has a day off tomorrow.",
+    "Our teacher held a meeting this morning.",
     "Our teacher holds a meeting tomorrow."
    ]
   },
   "e:leder_3": {
    "da": [
     "I dagens leder kritiserede avisen de lange ventetider.",
-    "I dagens leder forsvarer avisen de lange ventetider.",
+    "I dagens leder kritiserede avisen de lange køer.",
     "I dagens leder kritiserer avisen de lange køer."
    ],
    "en": [
     "In today's editorial the newspaper criticised the long waiting times.",
-    "In today's editorial the newspaper defends the long waiting times.",
+    "In today's editorial the newspaper criticised the long queues.",
     "In today's editorial the newspaper criticises the long queues."
    ]
   },
@@ -2802,12 +2802,12 @@
    "da": [
     "Dagens leder handlede om sundhedsvæsenet.",
     "Dagens leder handler ikke om sundhedsvæsenet.",
-    "Dagens leder handler om sygehusene."
+    "Dagens leder handlede ikke om sundhedsvæsenet."
    ],
    "en": [
     "Today's editorial was about the healthcare system.",
     "Today's editorial is not about the healthcare system.",
-    "Today's editorial is about the hospitals."
+    "Today's editorial was not about the healthcare system."
    ]
   }
  }

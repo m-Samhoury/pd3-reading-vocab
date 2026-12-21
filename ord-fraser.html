@@ -389,7 +389,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 </dialog>
 <footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="ord/data.4532d4f1de.js"></script>
+<script src="ord/data.28231261b4.js"></script>
 <script src="assets/common.ed0adbdf6e.js"></script>
 <script>
 (() => {
@@ -1374,7 +1374,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function nearDa(w) {
     const key = x => norm(x.bare || x.da), me = key(w), seen = new Set([norm(w.da), me]), cand = [];
     for (const p of shuffle([...new Set([...poolTiers(w).flat(), ...ITEMS])])) {
-      if (p.id === w.id || p.src === "p" || seen.has(norm(p.da))) continue;
+      if (p.id === w.id || p.src === "p" || seen.has(norm(p.da)) || key(p) === me) continue;   // "at klare" is the same word as "klare"
       seen.add(norm(p.da)); cand.push({ p, d: lev(me, key(p)) / Math.max(me.length, key(p).length, 1) });
     }
     return cand.sort((a, b) => a.d - b.d).slice(0, 3).map(x => x.p);
@@ -1510,9 +1510,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const item = { w, dots: w.id, slow };
     if (!right && c.lang === "en" && ch.da) item.chose = t("of.chose", ch.t, ch.da);    // a meaning from the pool: name its Danish
     else if (!right) {
-      const [a, b] = t(c.lang === "da" ? "of.chose.da" : "of.chose.en", "\u0001", "\u0002").split("\u0001");
-      const [mid, end] = b.split("\u0002"), ans = c.lang === "da" ? w.da : w.en;
-      item.chose = [a, el("span", { lang: c.lang }, ...diffNodes(ch.t, ans)), mid, el("span", { lang: c.lang }, ans), end];
+      const ans = c.lang === "da" ? w.da : w.en, part = { "\u0001": () => el("span", { lang: c.lang }, ...diffNodes(ch.t, ans)), "\u0002": () => el("span", { lang: c.lang }, ans) };
+      item.chose = t(c.lang === "da" ? "of.chose.da" : "of.chose.en", "\u0001", "\u0002").split(/([\u0001\u0002])/).map(x => part[x] ? part[x]() : x).filter(Boolean);   // {0} and {1} in either order
     }
     openSheet(right ? "right" : "wrong", [item], btns);
   }
@@ -1705,7 +1704,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
     const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(sp, { slow: true, alt: w.da }); Sound.play("tap"); }, sp, w.da);
     slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
-    return el("div", { class: "ord-body", "data-choices": c.lang },
+    return el("div", { class: "ord-body" },
       head(c),
       el("div", { class: "ord-hearrow" }, say, slow),
       novoice(),

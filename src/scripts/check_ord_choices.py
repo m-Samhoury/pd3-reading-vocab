@@ -1,9 +1,10 @@
 """Check the close choices of Hør og vælg (PD3-23, src/ord-choices.json) for giveaways. Exit 1 on any error.
   PD3_EXAMS=<PD3 project> python3 src/scripts/check_ord_choices.py
 For every Fraser / own word and phrase that has an entry: 3 Danish + 3 English, all different from each other and the
-answer; for a phrase of 4+ Danish words also: each wrong choice shares at least half its words with the answer, length
+answer; for a phrase of 4+ Danish words also: each wrong choice shares at least 40 % of its words with the answer, length
 within 3 words, every word of the answer is in at least one wrong choice, and the 3 wrong choices do not all share a word
-the answer lacks. Lists the Fraser / own items with no entry (they fall back to the pool on the page). Run it after
+the answer lacks, and the answer is not the hub (the choice with the highest summed word overlap with the other three:
+then it can be picked without listening; one wrong choice that combines the changes of the other two balances it). Lists the Fraser / own items with no entry (they fall back to the pool on the page). Run it after
 writing choices for a new batch of own words."""
 import json, os, re, sys
 from collections import Counter
@@ -42,13 +43,18 @@ for it in items:
         if it["kind"] == "phrase" and len(toks(it["da"])) > 3:   # a set phrase of 1-3 words: a close-sounding other phrase is fine
             for d in ds:
                 ov = overlap(right, d)
-                if not 0.5 <= ov < 1:
-                    errs.append(f"{it['id']} {lang}: overlap {ov:.2f} out of 0.5-1: {d!r} vs {right!r}")
+                if not 0.4 <= ov < 1:
+                    errs.append(f"{it['id']} {lang}: overlap {ov:.2f} out of 0.4-1: {d!r} vs {right!r}")
                 if abs(len(toks(d)) - len(toks(right))) > 3:
                     errs.append(f"{it['id']} {lang}: length differs by >3 words: {d!r}")
             alone = [t for t in set(toks(right)) if not any(t in toks(d) for d in ds)]
             if alone:
                 errs.append(f"{it['id']} {lang}: answer-only word(s) {alone} (no wrong choice has them: a giveaway)")
+            # the answer must not be the hub: the one choice most like the other three (a guess without listening)
+            hub = lambda x, others: sum(overlap(x, y) for y in others)
+            ah, wh = hub(right, ds), max(hub(d, [right] + [y for y in ds if y is not d]) for d in ds)
+            if ah > wh + 1e-9:
+                errs.append(f"{it['id']} {lang}: the answer is the hub ({ah:.2f} > {wh:.2f}): make one wrong choice combine the changes of the other two")
             odd = [t for t in set(toks(ds[0])) if t not in toks(right) and all(t in toks(d) for d in ds[1:])]
             if odd:
                 errs.append(f"{it['id']} {lang}: all 3 wrong choices share {odd}, the answer does not (a giveaway)")
