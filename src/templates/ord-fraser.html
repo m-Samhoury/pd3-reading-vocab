@@ -2,20 +2,20 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ord &amp; Fraser · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Ord &amp; Fraser: øv hverdagsord og fraser fra Fraser Unit 1 – hør ordet, mød det i en sætning, vælg betydningen og match par.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="{{CSS_HREF}}">
 <style>
 /* Ord & Fraser (prototype lesson page). Tokens come from common.css; the look is bolder than the other pages but stays in the token system. */
 ::selection { background: var(--accent-soft); color: var(--accent-text); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
 body { background: var(--paper); }
 .en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
 .foot { padding-top: 40px; padding-bottom: 48px; color: var(--faint); font-size: .82rem; max-width: 560px; }
@@ -31,7 +31,7 @@ body.ord-focus .foot { display: none; }
 .ord-btn.solid { background: var(--accent); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 70%, black); }
 .ord-btn.solid:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 90%, black); border-color: color-mix(in srgb, var(--accent) 70%, black); }
 .ord-btn.big { min-height: 56px; font-size: 1.1rem; width: 100%; }
-.ord-btn.link { border: 0; background: none; min-height: 48px; padding: 0 6px; color: var(--accent); border-radius: 12px; }
+.ord-btn.link { border: 0; background: none; min-height: 48px; padding: 0 6px; color: var(--accent-text); border-radius: 12px; }
 .ord-btn.link:active:not(:disabled) { transform: none; }
 .ord-btn .e { font-size: 1.25em; line-height: 1; }
 
@@ -79,7 +79,7 @@ body.ord-focus .foot { display: none; }
 .ord-io { display: grid; gap: 10px; }
 .ord-io label.ord-btn { position: relative; overflow: hidden; }
 .ord-io input[type="file"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; }
-.ord-io label.ord-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ord-io label.ord-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .ord-iomsg[data-kind="ok"]::before { content: "✓ "; color: var(--ok); font-weight: 700; }
 .ord-iomsg[data-kind="bad"] { color: var(--bad); font-weight: 600; }
 .ord-iomsg[data-kind="bad"]::before { content: "⚠ "; }
@@ -93,7 +93,7 @@ body.ord-focus .foot { display: none; }
 .ord-pick-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ord-pick-name b { font-weight: 800; }
 .ord-pick-en { margin-left: 6px; color: var(--soft); font-size: .84em; font-weight: 450; }
-.ord-pick-r { flex: 0 0 auto; color: var(--accent); white-space: nowrap; }
+.ord-pick-r { flex: 0 0 auto; color: var(--accent-text); white-space: nowrap; }
 dialog#ordPick { box-sizing: border-box; width: min(92vw, 480px); max-height: 86dvh; overflow: auto; scroll-padding-bottom: 92px; padding: 20px 16px 0; border: 3px solid var(--rule-strong); border-radius: 20px; background: var(--sheet); color: var(--ink); }
 dialog#ordPick::backdrop { background: rgba(0, 0, 0, .5); }
 dialog#ordPick h2 { margin: 0 0 4px; font: 800 1.3rem var(--head); }
@@ -224,7 +224,7 @@ p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-si
 .ord-answer { display: grid; gap: 10px; }
 .ord-answer input { box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px;
   background: var(--sheet); color: var(--ink); font: 600 1.1rem/1.3 var(--body); }
-.ord-answer input:focus { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+.ord-answer input:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--accent); }
 #ordType:disabled, #ordType[data-state] { opacity: 1; -webkit-text-fill-color: currentColor; color: var(--ink); }
 #ordType[data-state="right"] { border-color: var(--ok); background: var(--ok-bg); }
 #ordType[data-state="almost"] { border-color: var(--warn); background: var(--warn-bg); }
@@ -1911,10 +1911,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const s = document.createElementNS(SVGNS, "svg");
     s.setAttribute("viewBox", "0 0 335 150"); s.setAttribute("aria-hidden", "true"); s.setAttribute("preserveAspectRatio", "xMidYMid meet");
     const add = (tag, a) => { const n = document.createElementNS(SVGNS, tag); for (const k in a) n.setAttribute(k, a[k]); s.append(n); };
-    add("circle", { cx: 40, cy: 38, r: 9, fill: "var(--accent)" }); add("circle", { cx: 300, cy: 30, r: 7, fill: "var(--hl-ink)" });
+    add("circle", { cx: 40, cy: 38, r: 9, fill: "var(--accent-text)" }); add("circle", { cx: 300, cy: 30, r: 7, fill: "var(--hl-ink)" });
     add("circle", { cx: 285, cy: 122, r: 10, fill: "var(--hl)", stroke: "var(--hl-ink)", "stroke-width": 2 }); add("circle", { cx: 58, cy: 118, r: 6, fill: "var(--hl-ink)" });
     const ln = (d, c) => add("path", { d, fill: "none", stroke: c, "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" });
-    ln("M90 20l10 14 8-16", "var(--hl-ink)"); ln("M240 132l12-10 4 14", "var(--accent)"); ln("M18 80q10-12 20 0t20 0", "var(--hl-ink)"); ln("M268 72q10-12 20 0t20 0", "var(--accent)");
+    ln("M90 20l10 14 8-16", "var(--hl-ink)"); ln("M240 132l12-10 4 14", "var(--accent-text)"); ln("M18 80q10-12 20 0t20 0", "var(--hl-ink)"); ln("M268 72q10-12 20 0t20 0", "var(--accent-text)");
     add("rect", { x: 236, y: 10, width: 14, height: 14, rx: 3, transform: "rotate(20 243 17)", fill: "var(--accent-soft)", stroke: "var(--accent-text)", "stroke-width": 2 });
     add("rect", { x: 96, y: 118, width: 14, height: 14, rx: 3, transform: "rotate(-15 103 125)", fill: "var(--hl)", stroke: "var(--hl-ink)", "stroke-width": 2 });
     return s;

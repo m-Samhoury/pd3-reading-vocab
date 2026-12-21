@@ -2,14 +2,14 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mundtlig · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Mundtlig delprøve 2: alle eksamensspørgsmål 2018–2024 med billedark, modelsvar, opbygning og en offline test.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="{{CSS_HREF}}">
 <style>
@@ -17,7 +17,7 @@
 /* Shared pieces for the Mundtlig redesign prototypes. Uses only the site tokens from common.css. */
 :root { --ok-ink: var(--ok); }
 ::selection { background: var(--accent-soft); color: var(--accent-text); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
 body { background: var(--paper); }
 
 /* Danish first, English small under it. The switch hides every English line. */
@@ -66,7 +66,7 @@ ol.smap .n { display: grid; place-items: center; width: 22px; height: 22px; bord
 .kw .use { color: var(--soft); font-size: .9rem; }
 .kw .en { font-size: .82rem; }
 .tips { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
-.tips li::marker { color: var(--accent); }
+.tips li::marker { color: var(--accent-text); }
 .tips .en { font-size: .82rem; }
 .fu { display: grid; gap: 8px; }
 .fu p { margin: 0; }
@@ -212,7 +212,7 @@ textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0
 .fhead { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; padding: 8px 14px; margin: 10px 0 0; border: 1px solid var(--rule); border-radius: 20px; background: var(--sheet); cursor: pointer; list-style: none; }
 .fhead::-webkit-details-marker { display: none; }
 .fam[open] > .fhead { border-color: var(--rule-strong); }
-.fhead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fhead:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .fhead h3 { font-size: 1.05rem; margin: 0; }
 .fhead .fcounts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .fhead .count { font-size: .84rem; color: var(--soft); }
@@ -251,15 +251,16 @@ textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0
 .typecard .t { margin: 0; font-weight: 700; }
 .typecard .t .en { font-weight: 500; }
 .say { display: flex; gap: 10px; align-items: flex-start; margin: 0; color: var(--ink); }
-.say .ic { color: var(--accent); margin-top: 3px; }
+.say .ic { color: var(--accent-text); margin-top: 3px; }
 .more { display: grid; gap: 14px; }
 @media (min-width: 720px) { .more { grid-template-columns: 1fr 1fr; } .more .wide { grid-column: 1 / -1; } }
 .more .card h4 { margin: 0; font: 700 1rem var(--head); }
 .more .card h4 .en { font: 500 .78rem var(--body); }
 .side .pic figcaption { padding: 0 2px; }
 @media (max-width: 959px) { .side figure.pic .picbtn { max-height: 240px; } .side figure.pic img { object-fit: cover; object-position: top; max-height: 240px; } }
-.actionbar { position: sticky; bottom: 0; z-index: 20; margin-top: 8px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--paper) 70%, transparent); display: flex; gap: 10px; justify-content: flex-end; }
+.actionbar { position: sticky; bottom: var(--k-navh, 0px); z-index: 20; margin-top: 8px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--paper) 70%, transparent); display: flex; gap: 10px; justify-content: flex-end; }
 .actionbar .go { justify-self: auto; }
+@media (max-width: 640px) { :root:has(header.topbar:not([hidden]) .nav) .actionbar { padding-bottom: 12px; } }   /* the phone's bottom bar already carries the safe-area inset */
 
 /* test */
 .tsetup { display: grid; gap: 16px; max-width: 720px; }
@@ -561,7 +562,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .main > .rp { margin-top: 14px; }
 .rphead { display: flex; align-items: center; gap: 2px 10px; min-height: 48px; padding: 8px 0; cursor: pointer; list-style: none; }
 .rphead::-webkit-details-marker { display: none; }
-.rphead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.rphead:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
 .rphead > .bi { flex: 1 1 auto; min-width: 0; font: 700 1rem var(--head); }
 .rphead .en { font: 500 .8rem var(--body); }
 .rpchev { flex: none; margin-left: auto; color: var(--faint); transition: transform .15s; }
@@ -588,7 +589,7 @@ a.bitem:hover { border-color: var(--rule-strong); }
 /* "Nu kan du spørge ↓": next to the play count, once the card is hot; jumps to the card (the page never scrolls by itself while he listens) */
 .rplink { display: inline-flex; flex-direction: column; align-items: flex-start; min-height: 44px; padding: 6px 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 .9rem var(--body); text-align: left; cursor: pointer; }
 .rplink[hidden] { display: none; }
-.rplink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rplink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rplink .en { margin: 0; font-size: .72rem; font-weight: 500; color: inherit; opacity: .85; }
 /* Lyt (PD3-6): the listen playlist. The tab bar gets a fifth tab, so it takes the whole row on a phone. */
 @media (max-width: 480px) {
