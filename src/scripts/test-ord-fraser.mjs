@@ -2986,18 +2986,24 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
 
 // ── C-6 the close choices load after the page has opened (PD3-24) ──────────────────────────────
 {
+  const q0 = requests.length;
   await loadM();
-  const r = await ev(`(() => { const nav = performance.getEntriesByType("navigation")[0], f = performance.getEntriesByType("resource").find(e => e.name.includes("/ord/choices.") && e.name.endsWith(".js"));
-    return { state: window.__ordAltState, start: f ? f.startTime : null, loaded: nav ? nav.loadEventStart : null, inHtml: !!document.querySelector('script[src^="ord/choices."]:not([async])'), n: Object.keys(window.ORD_ALT || {}).length }; })()`);
-  check("C-6 the choices file is fetched only after the page's load event, by a script the page adds, and all 234+ entries arrive",
-    r.state === "done" && r.start !== null && r.loaded !== null && r.start >= r.loaded && !r.inHtml && r.n >= 234, r);
+  // file:// scripts are not in Resource Timing: the page notes when it adds the script (window.__ordAltAt)
+  const r = await ev(`(() => { const nav = performance.getEntriesByType("navigation")[0];
+    return { state: window.__ordAltState, start: window.__ordAltAt ?? null, loaded: nav ? nav.loadEventStart : null, inHtml: !!document.querySelector('script[src^="ord/choices."]:not([async])'), n: Object.keys(window.ORD_ALT || {}).length }; })()`);
+  r.req = requests.slice(q0).filter(u => /\/ord\/choices\.[0-9a-f]+\.js$/.test(u)).length;
+  check("C-6 the choices file is fetched once, only after the page's load event, by a script the page adds, and all 234+ entries arrive",
+    r.state === "done" && r.req === 1 && r.start !== null && r.loaded !== null && r.loaded > 0 && r.start >= r.loaded && !r.inHtml && r.n >= 234, r);
   // a choices file that does not arrive: the session still runs and the card falls back to the pool
   await send("Network.setBlockedURLs", { urls: ["*ord/choices.*"] });
   const e1 = consoleErrors.length;
   await loadM(seedP({ "p:hvordan_gaar_det": mk({ box: 2, due: T, step: 1 }) }), { choiceLang: "da" });
   const st = await ev(`window.__ordAltState`), hasAlt = await ev(`!!window.ORD.phrases.find(w => w.id === "p:hvordan_gaar_det").alt`);
+  const q1 = requests.length;
   await goTap();
   const c = await card(), cs = await choices(), w = wd("p:hvordan_gaar_det");
+  await waitFor(`window.__ordAltState === "failed"`, 3000);
+  check("C-6 a session start tries the failed choices file once more", requests.slice(q1).filter(u => u.includes("/ord/choices.")).length === 1, requests.slice(q1));
   check("C-6 with the choices file blocked: state failed, a session starts, the card has 4 distinct choices with the answer, from the pool",
     st === "failed" && !hasAlt && c && c.kind === "hear" && cs.length === 4 && new Set(cs.map(x => x.t)).size === 4 && cs.some(x => x.t === w.da || x.t === w.en) && !w.alt.da.every(x => cs.some(y => y.t === x)), [st, hasAlt, c, cs.map(x => x.t)]);
   // the only console lines of this load are the blocked request's own
