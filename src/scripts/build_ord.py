@@ -544,6 +544,9 @@ def own_items(path, topic_keys):
     try:
         words, phrases = d["words"], d["phrases"]
         out = []
+        for k, p in phrases.items():
+            if not any(x in words for x in (p.get("words") or [])):
+                raise SystemExit(f"own phrase {k} is not linked to any own word")
         for wid, w in words.items():
             for k in ("da", "en"):
                 if not isinstance(w.get(k), str) or not w[k].strip():
@@ -554,6 +557,12 @@ def own_items(path, topic_keys):
                     raise SystemExit(f"own word {wid}: unknown oral topic {t!r}")
             wd = {"da": w["da"], "forms": w.get("forms") or ""}
             mine = [(k, p) for k, p in phrases.items() if wid in (p.get("words") or [])]
+            for k, p in mine:
+                if p.get("register") not in ("neutral", "news"):
+                    raise SystemExit(f"own phrase {k}: register must be neutral or news, not {p.get('register')!r}")
+                for f in ("da", "en"):
+                    if not isinstance(p.get(f), str) or not p[f].strip():
+                        raise SystemExit(f"own phrase {k}: empty or missing {f}")
             if not mine:
                 raise SystemExit(f"own word {wid} has no approved phrase")
             bld, items = [], []

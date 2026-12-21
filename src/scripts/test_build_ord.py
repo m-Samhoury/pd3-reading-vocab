@@ -362,6 +362,7 @@ oj = {"version": 1,
                            "register": "news", "own": True},
                   "w2_1": {"da": "Jeg glæder mig til ferien.", "en": "I look forward to the holiday.", "words": ["w2"], "tiles_extra": ["af"],
                            "register": "neutral", "own": True}}}
+W1PH = {k: v for k, v in oj["phrases"].items() if k.startswith("w1")}
 items = B.own_items(wj("own.json", oj), topic_keys)
 eq([i["id"] for i in items], ["e:w1", "e:w1_1", "e:w1_2", "e:w2", "e:w2_1"], "own items: each word followed by its phrases, file order")
 w1, p11, p12, w2 = items[0], items[1], items[2], items[3]
@@ -372,9 +373,12 @@ eq(len(w1["build"]), 1, "only the phrase of 3-7 words gets a Byg sætningen buil
 eq((p11["build"][0]["traps"], p12["build"]), (["på"], []), "own build: trap from tiles_extra, a long phrase has none")
 eq(p11["ex"]["hl"] is not None and w1["ex"]["da"] == p11["ex"]["da"], True, "an own word's example is its first phrase with a highlight")
 eq(w2["topics"], ["medier"], "own word keeps its topic keys")
-stops(lambda: B.own_items(wj("own-topic.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "topics": ["nope"]}}}), topic_keys), "unknown topic", "unknown oral topic 'nope'")
+stops(lambda: B.own_items(wj("own-topic.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "topics": ["nope"]}}, "phrases": W1PH}), topic_keys), "unknown topic", "unknown oral topic 'nope'")
 stops(lambda: B.own_items(wj("own-nophrase.json", {**oj, "phrases": {}}), topic_keys), "no phrase", "has no approved phrase")
-stops(lambda: B.own_items(wj("own-noen.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "en": ""}}}), topic_keys), "empty en", "empty or missing en")
+stops(lambda: B.own_items(wj("own-reg.json", {**oj, "phrases": {**oj["phrases"], "w1_1": {**oj["phrases"]["w1_1"], "register": "nyhed"}}}), topic_keys), "bad register", "register must be neutral or news")
+stops(lambda: B.own_items(wj("own-link.json", {**oj, "phrases": {**oj["phrases"], "x_1": {"da": "Hej med dig.", "en": "Hi.", "words": [], "register": "neutral"}}}), topic_keys), "unlinked phrase", "is not linked to any own word")
+stops(lambda: B.own_items(wj("own-pen.json", {**oj, "phrases": {**oj["phrases"], "w1_1": {**oj["phrases"]["w1_1"], "en": " "}}}), topic_keys), "empty phrase en", "empty or missing en")
+stops(lambda: B.own_items(wj("own-noen.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "en": ""}}, "phrases": W1PH}), topic_keys), "empty en", "empty or missing en")
 d2, _n = B.build(PHRASES, WORDS, own_path=wj("own2.json", oj))
 eq([i["id"] for i in d2["own"]], [i["id"] for i in items], "build() carries the own items in data['own']")
 d3, _n = B.build(PHRASES, WORDS, own_path="")

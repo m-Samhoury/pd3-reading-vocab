@@ -154,6 +154,7 @@ body.ord-sheet-open #ordCard { padding-bottom: calc(var(--sheet-h, 0px) + var(--
 .ord-wordrow { display: flex; flex-wrap: wrap; gap: 10px; }
 .ord-sentrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .ord-own { margin-left: auto; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: .8rem; font-weight: 650; }
+.ord-prow-sub .ord-prow-t::before { content: "↳ "; color: var(--soft); }
 .ord-prow-sub { margin-left: 16px; width: calc(100% - 16px); min-height: 48px; }
 .ord-tips { margin: 0; padding-left: 1.2em; color: var(--soft); font-size: .92rem; line-height: 1.45; }
 .ord-forms { margin: 0; color: var(--soft); font-size: .95rem; }
@@ -678,7 +679,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // base: the items new ones may come from (a choice filters them); all: the day's mix is counted over all items
   function pickFresh(P, T, n, base, all, choice, rand) {
     const un = w => !P.items[w.id], seenT = w => !!P.items[w.id] && P.items[w.id].seen === T;
-    const X = mixBlocks(base.filter(w => isOwn(w) && un(w)), w => w.batch || "", rand),
+    const X = base.filter(w => isOwn(w) && un(w)),            // own items keep the file order: a word, then its phrases
       F = mixBlocks(base.filter(w => isFP(w) && un(w)), w => w.unit || 1, rand),
       O = mixBlocks(base.filter(w => w.src === "o" && un(w)), w => (choice.startsWith("fam:") ? "" : w.topic), rand),
       R = mixBlocks(base.filter(w => w.src === "r" && un(w)), w => w.pri, rand);
@@ -1068,6 +1069,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       b.addEventListener("click", () => { setChoice(c); pickEl.close(); renderStart(); });
       return b;
     };
+    // the Egne ord row under a topic: its accessible name carries the topic, the ↳ is drawn by CSS
+    const subRow = (k, b) => { b.classList.add("ord-prow-sub"); b.setAttribute("aria-label", choiceName("egne:topic:" + k)[LANG === "en" ? 1 : 0]); return b; };
     const nFejl = act.filter(memberOf("fejl", P, T)).length;
     const fams = Object.keys(FAM).filter(famIn).map(f => {
       const topics = TOPICS.filter(x => x.family === f);
@@ -1077,7 +1080,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           el("span", { class: "ord-prow-m" }, t("of.pick.topics", topics.length)),
           el("span", { class: "ord-fchev", "aria-hidden": "true" }, "›")),
         el("div", { class: "ord-ftopics" }, row("fam:" + f), ownFamIn(f) ? row("egne:fam:" + f, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.some(k => famOfTopic(k) === f)).length)) : null,
-          ...topics.flatMap(x => [row("topic:" + x.key, t("of.pick.words", x.n)), OW.some(w => w.topics.includes(x.key)) ? Object.assign(row("egne:topic:" + x.key, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.includes(x.key)).length), ["↳ Egne ord", "↳ My own words"]), { className: "ord-prow ord-prow-sub" }) : null])));
+          ...topics.flatMap(x => [row("topic:" + x.key, t("of.pick.words", x.n)), OW.some(w => w.topics.includes(x.key)) ? subRow(x.key, row("egne:topic:" + x.key, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.includes(x.key)).length), ["Egne ord", "My own words"])) : null])));
       d.open = cur === "fam:" + f || cur === "egne:fam:" + f || (cur.startsWith("topic:") && topicOf[cur.slice(6)].family === f) || (cur.startsWith("egne:topic:") && famOfTopic(cur.slice(11)) === f);
       return d;
     });
@@ -1322,7 +1325,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
         !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
         el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) || isOwn(w) ? ai() : null),
-        w.own && w.tips.length ? el("ul", { class: "ord-tips", lang: "en" }, ...w.tips.map(x => el("li", null, x))) : null,
+        w.own && w.tips.length ? el("ul", { class: "ord-tips" }, ...w.tips.map(x => el("li", null, x))) : null,
         sentOn ? el("div", { class: "ord-sent" },
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),

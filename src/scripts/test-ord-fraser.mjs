@@ -22,7 +22,7 @@
 // object through window.__ordData (load(…, { ordData })), built by makeV4() from the page's own words.
 // PD3-21 adds S-1 … S-9 (seeded shuffle, opening rule, Vælg selv). load() sets window.__ordSeed = false (fixed order, no opening
 // rule) unless the check passes { ordSeed: <number> } (that seed + the rounds started) or { ordSeed: null } (unset: random, as for a user).
-// PD3-22 adds E-1 … E-9 (Egne ord: own items first in Øv nu, the Eget ord mark and tips, Vælg selv rows, the no-topic rule). The page tests strip
+// PD3-22 adds E-1 … E-8 (Egne ord: own items first in Øv nu, the Eget ord mark and tips, Vælg selv rows, the no-topic rule). The page tests strip
 // ORD.own unless the check loads with { own: true }, so every earlier check runs on the same items as before.
 // Prints one "ok"/"FAIL" line per check, writes screenshots (<width>-<theme>-<view>.png) into the scratch dir, counts console errors
 // as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
@@ -2795,7 +2795,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("S no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
-// ══ PD3-22: Egne ord (E-1 … E-9) ═════════════════════════════════════════════════════════════════════════════════════
+// ══ PD3-22: Egne ord (E-1 … E-8) ═════════════════════════════════════════════════════════════════════════════════════
 {
   const e0 = consoleErrors.length;
   const CKEY = "pd3-ord:choice:v1";
@@ -2843,7 +2843,6 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   // E-4 what each choice holds
   {
     const day = "2027-01-05", due = Object.fromEntries(OWN.map(w => [w.id, mk({ box: 1, due: day, step: 1 })]));
-    const rev = async c => new Set((await plan2(P1(due), day, { choice: c })).reviews.concat((await plan2(P1(due), day, { choice: c })).fresh));
     const all = (await plan2(P1(due), day, { choice: "egne" }));
     check("E-4 Alle egne ord: only own items, due ones as reviews", all.reviews.length > 0 && all.reviews.every(id => /^e:/.test(id)), all.reviews.length);
     const noTopic = OWN.find(w => w.src === "f" && !w.topics.length), topical = OWN.find(w => w.src === "f" && w.topics.some(k => famOfT[k] === "sundhed"));
@@ -2880,8 +2879,23 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     const log = await playSession({});
     const keys1 = await ev(`Object.keys(localStorage).sort()`);
     const words = log.cards.map(x => x.word).filter(Boolean);
-    check("E-6 a first session plays only own items (5 new ones, own first)", !log.bad && words.length > 0 && words.every(x => /^e:/.test(x)), words.slice(0, 6));
+    check("E-6 a first session (Mød ordet, Hør og vælg, Match par) plays only own items (5 new ones, own first)", !log.bad && words.length > 0 && words.every(x => /^e:/.test(x)), words.slice(0, 6));
     check("E-6 it adds no localStorage key besides the known ones, and stores the own ids as progress", !keys1.some(k => /own|egne/i.test(k)) && (await stored()) && Object.keys((await stored()).items).every(k => /^e:/.test(k)), [keys0, keys1]);
+  }
+  // E-6b own items at the higher ladder steps: one with every step, one with no Byg sætningen, one with no highlight
+  {
+    const noBuild = ownPh.find(p => !p.build.length && Array.isArray(p.ex.hl)), noHl = ownPh.find(p => !Array.isArray(p.ex.hl) && p.build.length);
+    const full = ownWords.find(w => w.build.length && Array.isArray(w.ex.hl));
+    const plan3 = [[full, 4, ["build"]], [full, 5, ["fill"]], [full, 6, ["dict", "recall"]], [full, 7, ["recall"]],
+      [noBuild, 4, ["fill", "dict", "recall"]], [noHl, 5, ["dict", "recall"]]];
+    for (const [w, step, kinds] of plan3) {
+      if (!w) { check("E-6b the data has an own item for every case", false, step); continue; }
+      await loadE(seedP({ [w.id]: mk({ box: 2, due: T, step }) })); await goTap();
+      const c = await card();
+      check(`E-6b ${w.id} at step ${step}: the card is one of ${kinds.join("/")} (not Mød ordet)`, kinds.includes(c.kind), c.kind);
+      const log = await playSession({});
+      check(`E-6b ${w.id} at step ${step}: the session plays through, right answers, no driver problem`, !log.bad && await vis("#ordEnd"), log.bad);
+    }
   }
   // E-7 the picker at 375 px, light and dark: no overflow, targets at least 48 px
   for (const dark of [false, true]) {

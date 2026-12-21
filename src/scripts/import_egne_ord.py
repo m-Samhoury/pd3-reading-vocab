@@ -22,6 +22,8 @@ def convert(chunk):
                       "en": w["en"], "tips": list(w.get("tips") or []), "topics": list(w.get("topics") or []),
                       "own": True, "batch": chunk["batch"]}
         for n, (reg, da, en, extra) in enumerate(w["phrases"], 1):
+            if reg not in ("h", "n") or not da.strip() or not en.strip():
+                raise SystemExit(f"{wid} phrase {n}: reg must be h or n, and da and en must not be empty")
             phrases[f"{wid}_{n}"] = {"da": da, "en": en, "chunk": da, "words": [wid], "accept": [], "tiles_extra": list(extra),
                                      "register": "neutral" if reg == "h" else "news", "tips": [],
                                      "topics": list(w.get("topics") or []), "own": True, "batch": chunk["batch"]}
@@ -44,9 +46,11 @@ def main():
                 del data["phrases"][k]
         data["words"].update(words)
         data["phrases"].update(phrases)
-    with open(a.out, "w", encoding="utf-8") as fh:
+    tmp = a.out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:        # write beside it, then replace: a failed run never leaves a half file
         json.dump(data, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
+    os.replace(tmp, a.out)
     print(f"{a.out}: {len(data['words'])} words, {len(data['phrases'])} phrases")
 
 
