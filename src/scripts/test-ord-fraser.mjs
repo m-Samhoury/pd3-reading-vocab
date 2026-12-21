@@ -158,11 +158,11 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio, src, ordData, ordSeed, own) => `(() => { ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang) => `(() => { ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en" } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -2914,6 +2914,54 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   }
   delete ORD.own;
   check("E no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── C: close choices in Hør og vælg, Danish or English (PD3-23) ─────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const hearOf = async (id, lang, o = {}) => { await loadM(seedP({ [id]: mk({ box: 2, due: T, step: 1 }) }), { choiceLang: lang, ...o }); await goTap(); return card(); };
+  const choiceLangs = () => ev(`[...document.querySelectorAll("#ordCard .ord-choice-t")].map(e => e.lang)`);
+  const fp = [...ORD.words, ...ORD.phrases];
+  check("C-1 every Fraser word and phrase has 3 Danish and 3 English close choices (alt)", fp.every(w => w.alt && w.alt.da.length === 3 && w.alt.en.length === 3), fp.filter(w => !w.alt).map(w => w.id).slice(0, 5));
+  for (const [id, lang] of [["p:hvordan_gaar_det", "da"], ["p:hvordan_gaar_det", "en"], ["weekend", "da"], ["weekend", "en"]]) {
+    const w = wd(id), c = await hearOf(id, lang), cs = await choices(), want = [lang === "da" ? w.da : w.en, ...w.alt[lang]];
+    check(`C-2 ${id} ${lang}: a Hør og vælg card with the 4 stored choices (answer + 3), all lang ${lang}, the question fits`, c.kind === "hear" && c.word === id && cs.length === 4
+      && JSON.stringify(cs.map(x => x.t).sort()) === JSON.stringify(want.slice().sort()) && (await choiceLangs()).every(l => l === lang)
+      && await txt("p.ord-q") === (lang === "da" ? "Hvad hørte du?" : "Hvad betyder ordet?"), [c, cs.map(x => x.t), await txt("p.ord-q")]);
+    if (id === "p:hvordan_gaar_det" && lang === "da") {
+      const wrong = cs.find(x => x.t !== w.da);
+      await tap(`#ordCard button.ord-choice[data-n="${wrong.n}"]`, 150);
+      await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000); await sleep(300);
+      const right = cs.find(x => x.t === w.da), after = await choices();
+      check("C-4 a wrong Danish pick: that choice is wrong, the answer right, the sheet says what you chose and what you heard, the different words in bold",
+        after.find(x => x.n === wrong.n).state === "wrong" && after.find(x => x.n === right.n).state === "right"
+        && (await txt("#ordSheet .ord-chose")) === `Du valgte «${wrong.t}», men du hørte «${w.da}».` && await ev(`document.querySelectorAll("#ordSheet .ord-chose b").length >= 1`), [await txt("#ordSheet .ord-chose")]);
+    }
+  }
+  // both languages turn up when nothing pins them
+  {
+    const seen = new Set();
+    for (let i = 0; i < 12 && seen.size < 2; i++) { await hearOf("p:hvordan_gaar_det", null); seen.add(...(await choiceLangs()).slice(0, 1)); }
+    check("C-3 with the language not pinned, cards come with Danish and with English choices", seen.has("da") && seen.has("en"), [...seen]);
+  }
+  // the language switch keeps the card's choices
+  {
+    await hearOf("p:hvordan_gaar_det", "da");
+    const before = (await choices()).map(x => x.t).join("|");
+    await tap(".langbtn", 200);
+    check("C-3 the language switch keeps the same choices in the same order, still Danish", (await choices()).map(x => x.t).join("|") === before && (await choiceLangs()).every(l => l === "da"), [before, (await choices()).map(x => x.t).join("|")]);
+    await tap(".langbtn", 200);
+  }
+  // fallback: an oral word has no stored choices
+  for (const lang of ["da", "en"]) {
+    const ow = ORD.oral[0];
+    await loadM(seedP({ [ow.id]: mk({ box: 2, due: T, step: 1 }) }), { choiceLang: lang });
+    await goTap();
+    const c = await card(), cs = await choices();
+    check(`C-5 ${lang}: an oral word without stored choices still gets 4 distinct choices in ${lang}, with the answer among them`, !ow.alt && c.kind === "hear" && cs.length === 4 && new Set(cs.map(x => x.t)).size === 4
+      && cs.filter(x => x.t === (lang === "da" ? ow.da : ow.en)).length === 1 && (await choiceLangs()).every(l => l === lang), [c, cs.map(x => x.t)]);
+  }
+  check("C no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
