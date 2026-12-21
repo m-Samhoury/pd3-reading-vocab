@@ -175,11 +175,16 @@ def main(private=False):
         hits = glob.glob(os.path.join(out, "ord", "data.*.js"))
         if len(hits) > 1:
             raise SystemExit("more than one ord/data.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        alts = glob.glob(os.path.join(out, "ord", "choices.*.js"))     # PD3-24: the close choices, loaded after the page has opened
+        if len(alts) > 1:
+            raise SystemExit("more than one ord/choices.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        alt_src = "ord/" + os.path.basename(alts[0]) if alts else ""
         if hits:
             html = open(os.path.join(TPL, "ord-fraser.html"), encoding="utf-8").read()
             html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
                 .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
-                .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0]))
+                .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0])) \
+                .replace("{{ORD_ALT_SRC}}", alt_src)
             open(os.path.join(out, "ord-fraser.html"), "w", encoding="utf-8").write(html)
             print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
         else:

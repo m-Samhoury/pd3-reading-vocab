@@ -24,6 +24,9 @@
 // rule) unless the check passes { ordSeed: <number> } (that seed + the rounds started) or { ordSeed: null } (unset: random, as for a user).
 // PD3-22 adds E-1 … E-8 (Egne ord: own items first in Øv nu, the Eget ord mark and tips, Vælg selv rows, the no-topic rule). The page tests strip
 // ORD.own unless the check loads with { own: true }, so every earlier check runs on the same items as before.
+// PD3-23 adds C-1 … C-5 (close choices in Hør og vælg). PD3-24 moves the choices to ord/choices.<hash>.js, which the page loads after it
+// has opened (window.__ordAltState "done" / "failed"; load() and reload() wait for it), and adds C-6 (loaded after the load event; a
+// blocked choices file still gives a working session with pool choices). C-3 switches the language for real during a session.
 // Prints one "ok"/"FAIL" line per check, writes screenshots (<width>-<theme>-<view>.png) into the scratch dir, counts console errors
 // as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
@@ -172,7 +175,7 @@ async function load(seed = {}, { width = 1280, height = null, dark = false, lang
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, pageFile) });
-  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD`, 15000)) check("harness: the page did not load " + pageFile, false);
+  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done")`, 15000)) check("harness: the page did not load " + pageFile, false);
   // the seed script runs for this load only; reloads and later loads keep just the stub
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hookStr + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
@@ -183,7 +186,7 @@ async function reload() {
   await ev(`window.__marker = 1; 1`);
   await send("Page.reload");
   await waitFor(`window.__marker === undefined`, 15000);
-  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD`, 15000)) check("harness: the page did not reload", false);
+  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done")`, 15000)) check("harness: the page did not reload", false);
   await sleep(200);
 }
 const card = () => ev(`(() => { const c = document.querySelector("#ordCard"); if (!c || c.hidden) return null; const h = c.querySelector("h2.ord-kind"); return { kind: c.dataset.kind || "", word: c.dataset.word || "", step: c.dataset.step ?? null, retry: c.dataset.retry === "1", h: h ? h.textContent.trim() : null }; })()`);
@@ -2946,11 +2949,16 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   }
   // the language switch keeps the card's choices
   {
+    // the language button is hidden during a session (O-2), so a tap cannot reach it: click it from script to switch for real
     await hearOf("p:hvordan_gaar_det", "da");
     const before = (await choices()).map(x => x.t).join("|");
-    await tap(".langbtn", 200);
-    check("C-3 the language switch keeps the same choices in the same order, still Danish", (await choices()).map(x => x.t).join("|") === before && (await choiceLangs()).every(l => l === "da"), [before, (await choices()).map(x => x.t).join("|")]);
-    await tap(".langbtn", 200);
+    const flip = () => ev(`(() => { const b = document.querySelector(".langbtn"); b.click(); return localStorage.getItem("pd3.lang"); })()`);
+    const hidden = !await vis(".langbtn"), l1 = await flip(); await sleep(200);
+    check("C-3 during a session the language really switches (da → en) and the card keeps the same choices in the same order, still Danish",
+      hidden && l1 === "en" && await ev(`document.documentElement.lang`) === "en" && (await choices()).map(x => x.t).join("|") === before && (await choiceLangs()).every(l => l === "da") && (await card()).kind === "hear",
+      [hidden, l1, before, (await choices()).map(x => x.t).join("|")]);
+    const l2 = await flip(); await sleep(200);
+    check("C-3 switching back (en → da) keeps them too", l2 === "da" && (await choices()).map(x => x.t).join("|") === before, [l2]);
   }
   // fallback: an oral word has no stored choices
   for (const lang of ["da", "en"]) {
@@ -2974,6 +2982,29 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     }
   }
   check("C no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// ── C-6 the close choices load after the page has opened (PD3-24) ──────────────────────────────
+{
+  await loadM();
+  const r = await ev(`(() => { const nav = performance.getEntriesByType("navigation")[0], f = performance.getEntriesByType("resource").find(e => e.name.includes("/ord/choices.") && e.name.endsWith(".js"));
+    return { state: window.__ordAltState, start: f ? f.startTime : null, loaded: nav ? nav.loadEventStart : null, inHtml: !!document.querySelector('script[src^="ord/choices."]:not([async])'), n: Object.keys(window.ORD_ALT || {}).length }; })()`);
+  check("C-6 the choices file is fetched only after the page's load event, by a script the page adds, and all 234+ entries arrive",
+    r.state === "done" && r.start !== null && r.loaded !== null && r.start >= r.loaded && !r.inHtml && r.n >= 234, r);
+  // a choices file that does not arrive: the session still runs and the card falls back to the pool
+  await send("Network.setBlockedURLs", { urls: ["*ord/choices.*"] });
+  const e1 = consoleErrors.length;
+  await loadM(seedP({ "p:hvordan_gaar_det": mk({ box: 2, due: T, step: 1 }) }), { choiceLang: "da" });
+  const st = await ev(`window.__ordAltState`), hasAlt = await ev(`!!window.ORD.phrases.find(w => w.id === "p:hvordan_gaar_det").alt`);
+  await goTap();
+  const c = await card(), cs = await choices(), w = wd("p:hvordan_gaar_det");
+  check("C-6 with the choices file blocked: state failed, a session starts, the card has 4 distinct choices with the answer, from the pool",
+    st === "failed" && !hasAlt && c && c.kind === "hear" && cs.length === 4 && new Set(cs.map(x => x.t)).size === 4 && cs.some(x => x.t === w.da || x.t === w.en) && !w.alt.da.every(x => cs.some(y => y.t === x)), [st, hasAlt, c, cs.map(x => x.t)]);
+  // the only console lines of this load are the blocked request's own
+  const mine = consoleErrors.splice(e1);
+  check("C-6 the blocked file logs nothing but its own failed request", mine.every(x => /choices\./.test(x) && /ERR_BLOCKED|Failed to load/.test(x)), mine.slice(0, 3));
+  await send("Network.setBlockedURLs", { urls: [] });
+  await loadM();
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────

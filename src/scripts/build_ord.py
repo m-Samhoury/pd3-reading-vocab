@@ -30,8 +30,11 @@ Since PD3-23 (optional key "alt", no version bump) a Fraser or own word or phras
           strings, none equal to the item's da / en, or the build stops. An entry whose item is not in this build (a dropped
           own word, a build with --own '') is skipped and counted. An item without an entry has no alt (the page then draws
           its choices from the pool) and is listed in the "choices:" line.
-Everything is checked first; only when all checks pass are the old ord/data.*.js files removed and the new file
-written, so a failed run leaves the committed file in place.
+Since PD3-24 the alt entries are not written into the data file: split_alt() takes them off the items and they go to their
+own file, ord/choices.<hash>.js, one line: window.ORD_ALT = {"<item id>": {"da": [3], "en": [3]}, ...};  The page loads it
+after it has opened and puts each entry back on its item as alt (until then, and if it fails, cards use the pool).
+Everything is checked first; only when all checks pass are the old ord/data.*.js and ord/choices.*.js files removed and the
+new files written, so a failed run leaves the committed files in place.
 
 Run order (render.py stitches the data file into the page):
   python3 src/scripts/build_ord.py && python3 src/scripts/render.py
@@ -713,6 +716,20 @@ def all_items(data):
     return data["words"] + data["phrases"] + data["oral"] + data["reading"] + data.get("own", [])
 
 
+def split_alt(data):
+    """PD3-24: (data without alt on any item, {item id: alt}); data itself is left as it is."""
+    out, alt = dict(data), {}
+    for key in ("words", "phrases", "oral", "reading", "own"):
+        if key in data:
+            out[key] = [({k: v for k, v in w.items() if k != "alt"} if "alt" in w else w) for w in data[key]]
+            alt.update({w["id"]: w["alt"] for w in data[key] if "alt" in w})
+    return out, alt
+
+
+def js_of(var, obj):
+    return f"window.{var} = " + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--phrases", default=os.path.join(EXAMS, "pd3-data", "phrases.json"))
@@ -746,14 +763,19 @@ def main():
           f"oral {len(ora)} (build {sum(1 for x in ora if x['build'])}, en {sum(1 for x in ora if x['ex']['en'])}) · "
           f"reading {len(rd)} (forms {sum(1 for x in rd if x['forms'])}, brug {sum(1 for x in rd if x['chunk'])}, senses {sum(1 for x in rd if x['senses'])}, "
           f"fill {sum(1 for x in rd if isinstance(x['ex']['hl'], list))})")
-    js = "window.ORD = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+    data, alt = split_alt(data)
+    js, ajs = js_of("ORD", data), js_of("ORD_ALT", alt)
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
+    aname = f"choices.{hashlib.sha1(ajs.encode('utf-8')).hexdigest()[:10]}.js"
     out_dir = os.path.join(ROOT, "ord")
     os.makedirs(out_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(out_dir, "data.*.js")):    # only now, after every check has passed
+    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")):    # only now, after every check has passed
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
+    with open(os.path.join(out_dir, aname), "w", encoding="utf-8") as f:
+        f.write(ajs)
+    print(f"ord/{aname}: close choices of {len(alt)} items, {len(ajs.encode('utf-8')) / 1024:.0f} KB (loaded after the page has opened)")
     print(f"ord/{name}: {len(data['words'])} words, {len(ph)} phrases, {len(ora)} oral, {len(rd)} reading, {len(data['topics'])} topics, "
           f"{len(js.encode('utf-8')) / 1024:.0f} KB" + (f", {len(data['own'])} own items" if data.get("own") else ""))
 
