@@ -1,6 +1,6 @@
 """Checks of build_ord.py (PD3-14, PD3-15): the Unit 1 Byg sætningen table, trap_why, senses, the rule classifier and the v 4 sources.
 Plain asserts:  PD3_EXAMS=<PD3 project> python3 src/scripts/test_build_ord.py   (reads phrases from PD3_EXAMS like the build)."""
-import copy, glob, hashlib, json, os, sys, tempfile
+import copy, glob, hashlib, json, os, re, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -312,6 +312,10 @@ eq(ajs, B.js_of("ORD_ALT", ALT), "PD3-24: the committed choices file is what the
 page = open(os.path.join(REPO, "ord-fraser.html"), encoding="utf-8").read()
 eq(f'const ALT_SRC = "ord/{os.path.basename(afiles[0])}";' in page, True, "PD3-24: the page names the committed choices file")
 eq(f'src="ord/{os.path.basename(afiles[0])}"' in page, False, "PD3-24: the page has no script tag for it (it loads after the page has opened)")
+
+idag = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
+idag = json.loads(re.search(r'const ORD_IDS = ("(?:[^"\\\\]|\\\\.)*")', idag).group(1)).split(" ")
+eq(idag, [x["id"] for k in ("own", "words", "phrases", "oral", "reading") for x in CUR.get(k, [])], "PD3-25: I dag's ring has the ids of the committed data file (else: run render.py)")
 
 # bad input: message, exit 1, nothing removed
 def stops(fn, what, frag):

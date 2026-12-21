@@ -52,6 +52,38 @@
 #cdForm input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
 #cdForm .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 #cdForm p { margin: 0; }
+/* Ord & Fraser: how much is known by heart */
+#ring { margin-top: 14px; display: flex; flex-direction: column; gap: 18px; }
+#ring[hidden] { display: none; }
+#ring .en { display: block; font-size: .8rem; font-weight: 450; line-height: 1.3; opacity: .85; }
+.ringrow { display: flex; align-items: center; gap: 18px; }
+.ringpic { position: relative; flex: none; width: 124px; height: 124px; }
+.ringpic svg { display: block; width: 100%; height: 100%; }
+.ringpic circle { fill: none; stroke: currentColor; stroke-width: 10; }
+.ringpic .track { stroke: color-mix(in srgb, currentColor 25%, transparent); }
+.ringpic .arc { stroke-linecap: round; }
+.ringtxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.ringtxt b { font: 700 1.7rem/1 var(--head); }
+.ringtxt span { font-size: .78rem; font-weight: 600; line-height: 1; }
+.ringnums { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; font-variant-numeric: tabular-nums; }
+.ringnums dt { min-width: 0; font-size: .93rem; font-weight: 600; line-height: 1.3; }
+.ringnums dd { margin: 0; font-weight: 700; text-align: right; }
+.ringnums .left { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding-top: 8px; }
+.ringbody { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ringbody h2 { font-size: 1.2rem; }
+.ringbody p { margin: 0; font-weight: 500; }
+#ringGo { min-height: 44px; padding-left: 24px; padding-right: 24px; background: var(--md-sys-color-on-primary); color: var(--md-sys-color-primary); }
+#ringGo:hover { background: color-mix(in srgb, var(--md-sys-color-on-primary) 88%, var(--md-sys-color-primary)); }
+#ringGo:focus-visible { outline: 3px solid var(--md-sys-color-on-primary); outline-offset: 3px; }   /* the site ring is primary on primary here */
+@media (max-width: 639px) { #ringGo { align-self: stretch; justify-content: center; text-align: center; } }
+@media (min-width: 760px) {
+  #ring { flex-direction: row; align-items: center; gap: 40px; padding: 28px 32px; }
+  .ringrow { flex: none; gap: 28px; }
+  .ringpic { width: 148px; height: 148px; }
+  .ringtxt b { font-size: 2.1rem; }
+  .ringnums { column-gap: 28px; }
+  .ringbody { flex: 1 1 auto; min-width: 0; padding-left: 40px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+}
 #doors { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 18px; }
 @media (min-width: 640px) { #doors { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) { #doors { grid-template-columns: repeat(4, 1fr); } }
@@ -123,6 +155,7 @@
     </form>
   </section>
   <p id="todayline"></p>
+  <section class="band" id="ring" aria-labelledby="ringh" hidden></section>
   <div id="doors"></div>
   <div class="section" id="more"><h2 data-i18n="idx.more">Flere sider</h2>
   <div class="go">
@@ -304,8 +337,61 @@
       } else if (!isMark && pill) pill.remove();
     }
   }
+
+  // ── Ord & Fraser: the "Kan udenad" ring ─────────────────────────────────────────────
+  // The build writes the ids of every Ord & Fraser item here (render.py, from ord/data.<hash>.js), so this page never loads the
+  // big data file. The progress is only read. ordStats repeats the rules of ord-fraser.html (normalizeObj, known, and plan with
+  // the choice "all"): change them there and here together; T-19 in test-index.mjs compares the two pages.
+  const ORD_IDS = {{ORD_IDS}}.split(" ").filter(Boolean);
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const ordDay = s => (isIso(s) && s >= "1970" ? s : null);
+  const isoPlus = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
+  function ordStats(T) {
+    const items = obj(obj(store.get("pd3-ord:progress:v1", {})).items), lo = isoPlus(T, -7), hi = isoPlus(T, -1);
+    let known = 0, started = 0, due = 0, newToday = 0, reviewedToday = 0;
+    for (const id of ORD_IDS) {
+      const it = own(items, id) ? items[id] : null;
+      if (it === null || typeof it !== "object" || Array.isArray(it)) continue;      // not started
+      const seen = ordDay(it.seen), fejl = ordDay(it.fejl), next = ordDay(it.due);
+      // Kan udenad: 3 right in a row and the last right answer typed (step 5 to 7)
+      if (Number.isInteger(it.run) && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5 && it.rs <= 7) known++; else started++;
+      if (seen === T) newToday++;
+      if (ordDay(it.last) === T) { if (seen !== T) reviewedToday++; continue; }
+      if ((fejl !== null && fejl >= lo && fejl <= hi) || next === null || next <= T) due++;
+    }
+    // the day's cap of new items with its safety valve; every item not started can be picked, so no more than those left
+    const total = ORD_IDS.length, left = total - known - started, load = due + reviewedToday, cap = load > 100 ? 0 : load > 60 ? 5 : 15;
+    return { total, known, started, left, due, fresh: Math.min(left, Math.max(0, cap - newToday)) };
+  }
+  const RING_R = 52, RING_C = 2 * Math.PI * RING_R;
+  /** a text in both languages, Danish first: [da, en] with the numbers filled in */
+  const both = (key, ...args) => I18N[key].map(s => args.reduce((x, a, i) => x.split(`{${i}}`).join(String(a)), s));
+  function buildRing() {
+    const pic = el("div", { class: "ringpic", id: "ringPic", role: "img" });
+    pic.innerHTML = `<svg viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="${RING_R}"/><circle class="arc" cx="62" cy="62" r="${RING_R}" transform="rotate(-90 62 62)"/></svg>`;
+    pic.append(el("div", { class: "ringtxt" }, el("b", { id: "ringPct" }), el("span", { id: "ringOf" })));
+    const row = (key, id, cls) => [el("dt", { class: cls }, bi(...both(key))), el("dd", { class: cls, id })];
+    $("#ring").append(
+      el("div", { class: "ringrow" }, pic,
+        el("dl", { class: "ringnums" }, ...row("idx.ring.known", "ringKnown"), ...row("idx.ring.started", "ringStarted"), ...row("idx.ring.left", "ringLeft", "left"))),
+      el("div", { class: "ringbody" }, el("h2", { id: "ringh" }, t("idx.ring.h")), el("p", { id: "ringLine" }),
+        el("a", { class: "btn solid", id: "ringGo", href: "ord-fraser.html" }, t("idx.ring.go"))));
+  }
+  function renderRing() {
+    if (!ORD_IDS.length) return;                 // built without Ord & Fraser: no panel
+    if (!$("#ring").firstChild) buildRing();
+    const s = ordStats(iso(new Date())), pct = Math.floor(100 * s.known / s.total), arc = $("#ring .arc");
+    $("#ringPct").textContent = `${pct} %`;
+    $("#ringOf").textContent = `${s.known} / ${s.total}`;
+    $("#ringPic").setAttribute("aria-label", t("idx.ring.aria", pct, s.known, s.total));
+    arc.style.display = s.known ? "" : "none";   // a round cap would draw a dot at zero
+    arc.setAttribute("stroke-dasharray", `${(RING_C * s.known / s.total).toFixed(1)} ${RING_C.toFixed(1)}`);
+    $("#ringKnown").textContent = s.known; $("#ringStarted").textContent = s.started; $("#ringLeft").textContent = s.left;
+    $("#ringLine").replaceChildren(bi(...both(s.fresh === 1 ? "idx.ring.line1" : "idx.ring.line", s.fresh, s.due)));
+    $("#ring").hidden = false;
+  }
   function renderDoors() { if (!$("#doors").firstChild) buildDoors(); updateDoors(); }
-  function refresh() { renderCountdown(); renderDoors(); }
+  function refresh() { renderCountdown(); renderRing(); renderDoors(); }
 
   document.title = t("idx.doctitle");
   refresh();

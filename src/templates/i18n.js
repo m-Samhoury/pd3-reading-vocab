@@ -153,6 +153,12 @@ const I18N = {
   "idx.mark": ["I dag", "Today"], "idx.mark.t": ["Det er længst siden, du har øvet her – start her i dag.", "You practised here longest ago – start here today."],
   "idx.go.oral": ["Øv mundtlig", "Practise oral"], "idx.go.pres": ["Delprøve 1: præsentation", "Part 1: presentation"], "idx.go.ord": ["Gentag i Guidet læring", "Review words"], "idx.newtab": [" (åbner i en ny fane)", " (opens in a new tab)"],
   "idx.skriv.count": ["Tæller, når du åbner en træner herfra.", "Counts when you open a drill from here."],
+  // the ring of Ord & Fraser on I dag; the counts and the line show both languages
+  "idx.ring.h": ["Ord & Fraser", "Words & phrases"], "idx.ring.go": ["Øv nu", "Practise now"],
+  "idx.ring.known": ["Kan udenad", "Known by heart"], "idx.ring.started": ["I gang", "In progress"], "idx.ring.left": ["Mangler", "Not started"],
+  "idx.ring.line": ["Dagens ord: {0} nye, {1} til gentagelse", "Today's words: {0} new, {1} to review"],
+  "idx.ring.line1": ["Dagens ord: {0} ny, {1} til gentagelse", "Today's words: {0} new, {1} to review"],
+  "idx.ring.aria": ["{0} % – du kan {1} af {2} ord og fraser udenad", "{0} % – you know {1} of {2} words and phrases by heart"],
   "idx.more": ["Flere sider", "More pages"],
   // find bar (find.js)
   "fd.ph": ["fx fordi, blandt andet, medføre …", "e.g. fordi, blandt andet, medføre …"], "fd.close": ["Luk søgningen", "Close the search"],

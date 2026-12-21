@@ -3,7 +3,7 @@
 Study tool for the reading part (Læseforståelse 1–3) of Prøve i Dansk 3, built from the four
 exam sittings Nov 2022 – May 2024. Standalone pages, no install needed, work offline:
 
-- `index.html` – *I dag*: days to the written and the oral retake (set with *Ret datoer*, kept in the browser), four doors (Mundtlig, Skriv, Læs, Ord) with what to do today and when each was last practised, then the vocabulary progress and word groups (test: `node src/scripts/test-index.mjs index.html <scratch> <port>`)
+- `index.html` – *I dag*: days to the written and the oral retake (set with *Ret datoer*, kept in the browser), four doors (Mundtlig, Skriv, Læs, Ord) with what to do today and when each was last practised, a ring with the share of Ord & Fraser known by heart (*Kan udenad*, *I gang*, *Mangler*, today's new and due items; read only, this browser only; `render.py` writes the item ids into the page from `ord/data.*.js`, so render after `build_ord.py`), then the vocabulary progress and word groups (test: `node src/scripts/test-index.mjs index.html <scratch> <port>`)
 - `study-sheet.html` – every word with meanings, examples, collocations and word order; search, filter, print
 - `flashcards.html` – spaced-repetition flashcards (`#learn`; the card front shows the word, the word in a real exam sentence, or its meaning) and a 10-question exam-style test (`#test`)
 - `mundtlig.html` – oral Delprøve 2: every 2018–2024 question with picture, model answer, structure and a test with offline feedback
