@@ -542,6 +542,29 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const ORDERED = [...OW, ...FRASER, ...OR, ...RD];          // the source order of every item
   const ITEMS = ORDERED;
   const byId = {}; ITEMS.forEach(w => { byId[w.id] = w; });
+  // PD3-24: the close choices of Hør og vælg (alt) come in their own file, loaded after the page has opened so the start screen
+  // never waits for it; each entry goes back on its item. A card drawn before it arrives, or when it fails, uses the pool.
+  // window.__ordAltState: "wait" → "loading" → "done" | "failed" (the tests wait for it); a session start tries a failed file once more.
+  const ALT_SRC = "{{ORD_ALT_SRC}}";
+  window.__ordAltState = "wait";
+  function loadAlt() {
+    const put = () => {
+      const A = window.ORD_ALT;
+      if (A && typeof A === "object") for (const id of Object.keys(A)) {
+        const w = byId[id], e = A[id];
+        if (w && !w.alt && e && ["da", "en"].every(l => Array.isArray(e[l]) && e[l].length === 3 && e[l].every(x => typeof x === "string" && x))) w.alt = e;
+      }
+    };
+    if (window.ORD_ALT || !/^ord\/choices\.[0-9a-f]+\.js$/.test(ALT_SRC)) { put(); window.__ordAltState = window.ORD_ALT ? "done" : "failed"; return; }
+    window.__ordAltState = "loading"; window.__ordAltAt = performance.now();
+    const s = document.createElement("script");
+    s.src = ALT_SRC; s.async = true;
+    s.addEventListener("load", () => { put(); window.__ordAltState = window.ORD_ALT ? "done" : "failed"; });
+    s.addEventListener("error", () => { window.__ordAltState = "failed"; });
+    document.head.append(s);
+  }
+  if (document.readyState === "complete") setTimeout(loadAlt, 0);
+  else window.addEventListener("load", () => setTimeout(loadAlt, 0), { once: true });
   const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
   const isFP = w => (w.src === "f" || w.src === "p") && !w.own;      // Fraser items; an own item is isOwn
   const isOwn = w => !!w.own;
@@ -1248,6 +1271,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const repeat = !!opts && opts.repeat === true, more = opts === true;
     const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
+    if (window.__ordAltState === "failed") loadAlt();      // e.g. a phone that was offline at open: later cards get the stored choices
     Sound.init();
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();

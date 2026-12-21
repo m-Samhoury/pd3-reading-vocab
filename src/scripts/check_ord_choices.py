@@ -1,12 +1,14 @@
 """Check the close choices of Hør og vælg (PD3-23, src/ord-choices.json) for giveaways. Exit 1 on any error.
-  PD3_EXAMS=<PD3 project> python3 src/scripts/check_ord_choices.py
+  PD3_EXAMS=<PD3 project> python3 src/scripts/check_ord_choices.py [--strict] [--choices FILE]
+--strict (PD3-24): a Fraser / own item with no entry is an error, not a warning (the egne-ord workflow runs it this way).
+--choices: another choices file (default src/ord-choices.json).
 For every Fraser / own word and phrase that has an entry: 3 Danish + 3 English, all different from each other and the
 answer; for a phrase of 4+ Danish words also: each wrong choice shares at least 40 % of its words with the answer, length
 within 3 words, every word of the answer is in at least one wrong choice, and the 3 wrong choices do not all share a word
 the answer lacks, and the answer is not the hub (the choice with the highest summed word overlap with the other three:
 then it can be picked without listening; one wrong choice that combines the changes of the other two balances it). Lists the Fraser / own items with no entry (they fall back to the pool on the page). Run it after
 writing choices for a new batch of own words."""
-import json, os, re, sys
+import argparse, json, os, re, sys
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,12 +29,16 @@ def overlap(a, b):
 data, _ = B.build(os.path.join(EXAMS, "pd3-data", "phrases.json"), choices_path="")
 items = [{"id": w["id"], "kind": "phrase" if w["src"] == "p" else "word", "da": w["da"], "en": w["en"]}
          for w in B.all_items(data) if w["src"] in ("f", "p")]
-out = json.load(open(os.path.join(REPO, "src", "ord-choices.json"), encoding="utf-8"))["items"]
+ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+ap.add_argument("--strict", action="store_true", help="an item with no entry is an error")
+ap.add_argument("--choices", default=os.path.join(REPO, "src", "ord-choices.json"))
+args = ap.parse_args()
+out = json.load(open(args.choices, encoding="utf-8"))["items"]
 errs, warns = [], []
 for it in items:
     e = out.get(it["id"])
     if not e:
-        warns.append(f"{it['id']}: no entry (falls back to the pool)"); continue
+        (errs if args.strict else warns).append(f"{it['id']}: no entry (falls back to the pool)"); continue
     for lang in ("da", "en"):
         ds, right = e.get(lang), it[lang]
         if not isinstance(ds, list) or len(ds) != 3 or not all(isinstance(x, str) and x.strip() for x in ds):

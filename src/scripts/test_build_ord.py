@@ -290,7 +290,7 @@ eq(CUR.get("slow"), SL, "the committed data file carries the slow map")
 d2, _ = B.build(PHRASES, WORDS)
 js = lambda dd: json.dumps(dd, ensure_ascii=False, separators=(",", ":"))
 eq(js(d2), js(data), "two builds give an equal data object")
-full = dict(data)
+full, ALT = B.split_alt(data)       # PD3-24: the data file carries no alt; the choices have their own file
 full["audio"] = AUD
 full["slow"] = SL
 size = len(("window.ORD = " + js(full) + ";\n").encode("utf-8"))
@@ -299,6 +299,19 @@ files = glob.glob(os.path.join(REPO, "ord", "data.*.js"))
 eq(len(files), 1, "one committed data file")
 eq(os.path.basename(files[0]), "data." + hashlib.sha1(open(files[0], "rb").read()).hexdigest()[:10] + ".js", "committed file name is its sha1")
 eq(open(files[0], encoding="utf-8").read().startswith('window.ORD = {"v":4,'), True, "committed file is v 4")
+eq('"alt":' in open(files[0], encoding="utf-8").read(), False, "PD3-24: the committed data file has no alt")
+eq(any("alt" in w for w in B.all_items(full)), False, "PD3-24: split_alt leaves no alt on the items")
+eq(all("alt" in w for w in B.all_items(data) if w["id"] in ALT), True, "PD3-24: split_alt leaves the built data as it was")
+afiles = glob.glob(os.path.join(REPO, "ord", "choices.*.js"))
+eq(len(afiles), 1, "PD3-24: one committed choices file")
+ajs = open(afiles[0], encoding="utf-8").read()
+eq(os.path.basename(afiles[0]), "choices." + hashlib.sha1(ajs.encode("utf-8")).hexdigest()[:10] + ".js", "PD3-24: choices file name is its sha1")
+eq(ajs.startswith("window.ORD_ALT = {"), True, "PD3-24: the choices file sets window.ORD_ALT")
+eq(json.loads(ajs[ajs.index("{"):ajs.rindex("}") + 1]), ALT, "PD3-24: the committed choices file holds every stored entry")
+eq(ajs, B.js_of("ORD_ALT", ALT), "PD3-24: the committed choices file is what the build writes")
+page = open(os.path.join(REPO, "ord-fraser.html"), encoding="utf-8").read()
+eq(f'const ALT_SRC = "ord/{os.path.basename(afiles[0])}";' in page, True, "PD3-24: the page names the committed choices file")
+eq(f'src="ord/{os.path.basename(afiles[0])}"' in page, False, "PD3-24: the page has no script tag for it (it loads after the page has opened)")
 
 # bad input: message, exit 1, nothing removed
 def stops(fn, what, frag):
