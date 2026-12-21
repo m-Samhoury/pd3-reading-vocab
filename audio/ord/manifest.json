@@ -390,10 +390,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Den vederlagsfrie hjælp gælder også børn.": {
-   "cost": 45,
-   "file": "audio/ord/e_e_vederlagsfri_4.b18d14a0de.mp3",
-   "hash": "b18d14a0de",
+  "Den vederlagsfrie behandling gælder også for børn.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_vederlagsfri_4.b9597ef9dd.mp3",
+   "hash": "b9597ef9dd",
    "id": "e-e-vederlagsfri_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -440,21 +440,11 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Der er ingen brugerbetaling for børn hos lægen.": {
-   "cost": 49,
-   "file": "audio/ord/e_e_brugerbetaling_4.3f3865a156.mp3",
-   "hash": "3f3865a156",
+  "Der er ingen brugerbetaling for børn hos tandlægen.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_brugerbetaling_4.0cf280f754.mp3",
+   "hash": "0cf280f754",
    "id": "e-e-brugerbetaling_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Der er ingen gebyrer for at gå til lægen.": {
-   "cost": 43,
-   "file": "audio/ord/e_e_gebyr_4.8d6b62172f.mp3",
-   "hash": "8d6b62172f",
-   "id": "e-e-gebyr_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -487,6 +477,16 @@
    "id": "o-tilflytning-til-de-stoerre-byer-et_tilbud-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Der er normalt ingen gebyrer for at gå til lægen.": {
+   "cost": 51,
+   "file": "audio/ord/e_e_gebyr_4.ffb7668be4.mp3",
+   "hash": "ffb7668be4",
+   "id": "e-e-gebyr_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -577,6 +577,16 @@
    "id": "o-brug-af-sociale-medier-holde_forbindelsen_med-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er en ulempe, at der er langt til lægen.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_ulempe_2.49a6f5e99d.mp3",
+   "hash": "49a6f5e99d",
+   "id": "e-e-ulempe_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -1630,6 +1640,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "En ulempe ved ordningen er, at nogle ikke får tilskud.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_ulempe_4.db6783f8bc.mp3",
+   "hash": "db6783f8bc",
+   "id": "e-e-ulempe_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "En årsag er bekymring for miljøet og dyrevelfærd.": {
    "cost": 52,
    "file": "audio/ord/o_kostvaner_og_livsstil_bekymring_for_s.328652712a.mp3",
@@ -2205,16 +2225,6 @@
    "file": "audio/ord/e_e_tilskudsberettiget_1.e7ddbd1d59.mp3",
    "hash": "e7ddbd1d59",
    "id": "e-e-tilskudsberettiget_1",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Er det vederlagsfrit at gå til lægen?": {
-   "cost": 39,
-   "file": "audio/ord/e_e_vederlagsfri_2.8ad81ee5db.mp3",
-   "hash": "8ad81ee5db",
-   "id": "e-e-vederlagsfri_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -2890,10 +2900,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Grundlæggende sundhedsydelser er gratis for alle.": {
-   "cost": 50,
-   "file": "audio/ord/e_e_grundlaeggende_3.00477876c9.mp3",
-   "hash": "00477876c9",
+  "Grundlæggende sundhedsydelser er gratis for alle, der bor i Danmark.": {
+   "cost": 69,
+   "file": "audio/ord/e_e_grundlaeggende_3.09ff8e5688.mp3",
+   "hash": "09ff8e5688",
    "id": "e-e-grundlaeggende_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -3000,16 +3010,6 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Hun er gravid, og barnet er endnu ufødt.": {
-   "cost": 41,
-   "file": "audio/ord/e_e_ufoedt_1.61b161c4c5.mp3",
-   "hash": "61b161c4c5",
-   "id": "e-e-ufoedt_1",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Hun gentog spørgsmålet.": {
    "cost": 25,
    "file": "audio/ord/s_gentage_1.964f609e89.mp3",
@@ -3030,6 +3030,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hun kunne mærke det ufødte barn sparke.": {
+   "cost": 41,
+   "file": "audio/ord/e_e_ufoedt_1.c515dccba5.mp3",
+   "hash": "c515dccba5",
+   "id": "e-e-ufoedt_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvad betyder det?": {
    "cost": 17,
    "file": "audio/ord/p_hvad_betyder_det.0fafb9e1aa.mp3",
@@ -3045,16 +3055,6 @@
    "file": "audio/ord/e_e_foreslaa_2.5d8fa6905e.mp3",
    "hash": "5d8fa6905e",
    "id": "e-e-foreslaa_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Hvad koster brugerbetalingen for tandlægen?": {
-   "cost": 44,
-   "file": "audio/ord/e_e_brugerbetaling_2.1211c88e6a.mp3",
-   "hash": "1211c88e6a",
-   "id": "e-e-brugerbetaling_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -3490,6 +3490,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hvor stor er brugerbetalingen hos tandlægen?": {
+   "cost": 45,
+   "file": "audio/ord/e_e_brugerbetaling_2.a922b4ba44.mp3",
+   "hash": "a922b4ba44",
+   "id": "e-e-brugerbetaling_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvor stort er gebyret for et nyt pas?": {
    "cost": 37,
    "file": "audio/ord/e_e_gebyr_2.5cdfda2ee9.mp3",
@@ -3670,6 +3680,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg har en mistanke om, at bussen er forsinket.": {
+   "cost": 47,
+   "file": "audio/ord/e_e_mistanke_1.644eedc16b.mp3",
+   "hash": "644eedc16b",
+   "id": "e-e-mistanke_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg har glemt mit gule sundhedskort derhjemme.": {
    "cost": 46,
    "file": "audio/ord/e_e_gul_1.7507bca83e.mp3",
@@ -3680,11 +3700,11 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Jeg har mistanke om, at bussen er forsinket.": {
-   "cost": 44,
-   "file": "audio/ord/e_e_mistanke_1.e46ab68195.mp3",
-   "hash": "e46ab68195",
-   "id": "e-e-mistanke_1",
+  "Jeg har ikke yderligere at tilføje.": {
+   "cost": 36,
+   "file": "audio/ord/e_e_yderligere_2.0690c25ad9.mp3",
+   "hash": "0690c25ad9",
+   "id": "e-e-yderligere_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -3777,16 +3797,6 @@
    "id": "o-uddannelsesvalg-faa_nye_perspektiver-s",
    "kind": "sentence",
    "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Jeg ved ikke noget yderligere.": {
-   "cost": 30,
-   "file": "audio/ord/e_e_yderligere_2.b759f2dfff.mp3",
-   "hash": "b759f2dfff",
-   "id": "e-e-yderligere_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -3920,16 +3930,6 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Kommunen sænker gebyret for et nyt pas.": {
-   "cost": 40,
-   "file": "audio/ord/e_e_gebyr_3.416e7efe2d.mp3",
-   "hash": "416e7efe2d",
-   "id": "e-e-gebyr_3",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Kommunen tilbyder flere sundhedsydelser til ældre.": {
    "cost": 51,
    "file": "audio/ord/e_e_sundhedsydelse_3.cdf66b5781.mp3",
@@ -4030,10 +4030,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Lægen henviste mig til en specialist.": {
-   "cost": 38,
-   "file": "audio/ord/e_e_henvise_1.2f0135aa83.mp3",
-   "hash": "2f0135aa83",
+  "Lægen henviste mig til en speciallæge.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_henvise_1.a58b7304c3.mp3",
+   "hash": "a58b7304c3",
    "id": "e-e-henvise_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -4087,16 +4087,6 @@
    "id": "o-at-soege-laege-tage_fri_fra-s",
    "kind": "sentence",
    "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Man kan få lægehjælp på lægevagten om aftenen.": {
-   "cost": 51,
-   "file": "audio/ord/e_e_laegehjaelp_4.75afa4dc14.mp3",
-   "hash": "75afa4dc14",
-   "id": "e-e-laegehjaelp_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -4460,10 +4450,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Mange patienter betaler medicinen af egen lomme.": {
-   "cost": 48,
-   "file": "audio/ord/e_e_lomme_4.5245a9b347.mp3",
-   "hash": "5245a9b347",
+  "Mange patienter betaler for medicinen af egen lomme.": {
+   "cost": 52,
+   "file": "audio/ord/e_e_lomme_4.d14b1f9284.mp3",
+   "hash": "d14b1f9284",
    "id": "e-e-lomme_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -4637,16 +4627,6 @@
    "id": "o-brug-af-sociale-medier-koebe_og_saelge_via-s",
    "kind": "sentence",
    "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Mange unge slipper for lang ventetid hos lægen.": {
-   "cost": 48,
-   "file": "audio/ord/e_e_slippe_4.942a943515.mp3",
-   "hash": "942a943515",
-   "id": "e-e-slippe_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -4847,6 +4827,16 @@
    "id": "o-studerende-og-oekonomi-stoette_fra-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Med den nye ordning slipper flere patienter for lang ventetid hos lægen.": {
+   "cost": 73,
+   "file": "audio/ord/e_e_slippe_4.3caaf9e92d.mp3",
+   "hash": "3caaf9e92d",
+   "id": "e-e-slippe_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5170,21 +5160,21 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Patienter skal have en henvisning, før de kommer til speciallæge.": {
-   "cost": 67,
-   "file": "audio/ord/e_e_henvise_3.f5536032d7.mp3",
-   "hash": "f5536032d7",
-   "id": "e-e-henvise_3",
+  "Patienter bør tjekke, om deres behandling er tilskudsberettiget.": {
+   "cost": 65,
+   "file": "audio/ord/e_e_tilskudsberettiget_4.c578170018.mp3",
+   "hash": "c578170018",
+   "id": "e-e-tilskudsberettiget_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Patienter skal vide, om deres behandling er tilskudsberettiget.": {
-   "cost": 63,
-   "file": "audio/ord/e_e_tilskudsberettiget_4.e92e81f944.mp3",
-   "hash": "e92e81f944",
-   "id": "e-e-tilskudsberettiget_4",
+  "Patienter skal som regel have en henvisning, før de kommer til en speciallæge.": {
+   "cost": 80,
+   "file": "audio/ord/e_e_henvise_3.7d3c173579.mp3",
+   "hash": "7d3c173579",
+   "id": "e-e-henvise_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6010,10 +6000,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Regeringen vil give yderligere penge til sundhedsvæsenet.": {
-   "cost": 58,
-   "file": "audio/ord/e_e_yderligere_3.e381ab7b1c.mp3",
-   "hash": "e381ab7b1c",
+  "Regeringen vil give yderligere en milliard kroner til sygehusene.": {
+   "cost": 65,
+   "file": "audio/ord/e_e_yderligere_3.bf6bc582d8.mp3",
+   "hash": "bf6bc582d8",
    "id": "e-e-yderligere_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -6055,6 +6045,16 @@
    "file": "audio/ord/e_e_klarhed_4.a8bb54ec5a.mp3",
    "hash": "a8bb54ec5a",
    "id": "e-e-klarhed_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Regeringen vil sænke gebyret for et nyt pas.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_gebyr_3.e90a1004c7.mp3",
+   "hash": "e90a1004c7",
+   "id": "e-e-gebyr_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6127,6 +6127,16 @@
    "id": "p-selv_tak",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Skal jeg betale, eller er behandlingen vederlagsfri?": {
+   "cost": 52,
+   "file": "audio/ord/e_e_vederlagsfri_2.ae80517b35.mp3",
+   "hash": "ae80517b35",
+   "id": "e-e-vederlagsfri_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -6740,20 +6750,20 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Tandlægen er en sundhedsydelse, som koster penge.": {
-   "cost": 50,
-   "file": "audio/ord/e_e_sundhedsydelse_2.c8b564426a.mp3",
-   "hash": "c8b564426a",
+  "Tandlægebehandling er en sundhedsydelse, som koster penge.": {
+   "cost": 59,
+   "file": "audio/ord/e_e_sundhedsydelse_2.095421d4a6.mp3",
+   "hash": "095421d4a6",
    "id": "e-e-sundhedsydelse_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Tandlægen er ikke omfattet af den gratis ordning for voksne.": {
-   "cost": 61,
-   "file": "audio/ord/e_e_omfattet_4.7af3206295.mp3",
-   "hash": "7af3206295",
+  "Tandlægebehandling er ikke omfattet af den gratis ordning for voksne.": {
+   "cost": 70,
+   "file": "audio/ord/e_e_omfattet_4.61e47684d5.mp3",
+   "hash": "61e47684d5",
    "id": "e-e-omfattet_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -6800,6 +6810,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Uden for lægens åbningstid kan man få lægehjælp fra lægevagten, hvis man ringer først.": {
+   "cost": 93,
+   "file": "audio/ord/e_e_laegehjaelp_4.cff9492295.mp3",
+   "hash": "cff9492295",
+   "id": "e-e-laegehjaelp_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Udfordringer med at finde balance": {
    "cost": 33,
    "file": "audio/ord/o_arbejdsliv_og_familieliv_finde_balance.83b4da6991.mp3",
@@ -6820,10 +6840,10 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Udlændinge kan få sygesikring, når de får et CPR-nummer.": {
-   "cost": 60,
-   "file": "audio/ord/e_e_sygesikring_4.55c245d6de.mp3",
-   "hash": "55c245d6de",
+  "Udlændinge, der bosætter sig i Danmark, bliver omfattet af sygesikringen.": {
+   "cost": 75,
+   "file": "audio/ord/e_e_sygesikring_4.291f0149dd.mp3",
+   "hash": "291f0149dd",
    "id": "e-e-sygesikring_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -7097,26 +7117,6 @@
    "id": "o-sygefravaer-paa-arbejdspladsen-reducere_sygefravaeret-s",
    "kind": "sentence",
    "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Visse patienter får ikke tilskud til tandlægen.": {
-   "cost": 49,
-   "file": "audio/ord/e_e_ulempe_4.8518c19171.mp3",
-   "hash": "8518c19171",
-   "id": "e-e-ulempe_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Visse ting kan man ikke ændre.": {
-   "cost": 31,
-   "file": "audio/ord/e_e_ulempe_2.ee0736cc3d.mp3",
-   "hash": "ee0736cc3d",
-   "id": "e-e-ulempe_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -17132,10 +17132,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Den vederlagsfrie hjælp gælder også børn.": {
-   "cost": 45,
-   "file": "audio/ord/e_e_vederlagsfri_4.slow.addf8dee5e.mp3",
-   "hash": "addf8dee5e",
+  "Den vederlagsfrie behandling gælder også for børn.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_vederlagsfri_4.slow.b453efb44e.mp3",
+   "hash": "b453efb44e",
    "id": "e-e-vederlagsfri_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17154,10 +17154,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Der er ingen brugerbetaling for børn hos lægen.": {
-   "cost": 49,
-   "file": "audio/ord/e_e_brugerbetaling_4.slow.ea0e673f8d.mp3",
-   "hash": "ea0e673f8d",
+  "Der er ingen brugerbetaling for børn hos tandlægen.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_brugerbetaling_4.slow.57f022b57d.mp3",
+   "hash": "57f022b57d",
    "id": "e-e-brugerbetaling_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17165,10 +17165,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Der er ingen gebyrer for at gå til lægen.": {
-   "cost": 43,
-   "file": "audio/ord/e_e_gebyr_4.slow.6d8aac8ad8.mp3",
-   "hash": "6d8aac8ad8",
+  "Der er normalt ingen gebyrer for at gå til lægen.": {
+   "cost": 51,
+   "file": "audio/ord/e_e_gebyr_4.slow.f9b68d93de.mp3",
+   "hash": "f9b68d93de",
    "id": "e-e-gebyr_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17214,6 +17214,17 @@
    "file": "audio/ord/e_e_sundhedsvaesen_3.slow.f296cd79fd.mp3",
    "hash": "f296cd79fd",
    "id": "e-e-sundhedsvaesen_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er en ulempe, at der er langt til lægen.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_ulempe_2.slow.cd730d4ba5.mp3",
+   "hash": "cd730d4ba5",
+   "id": "e-e-ulempe_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -17429,22 +17440,22 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Er den her behandling tilskudsberettiget?": {
-   "cost": 41,
-   "file": "audio/ord/e_e_tilskudsberettiget_1.slow.6f33760445.mp3",
-   "hash": "6f33760445",
-   "id": "e-e-tilskudsberettiget_1",
+  "En ulempe ved ordningen er, at nogle ikke får tilskud.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_ulempe_4.slow.fac133eb01.mp3",
+   "hash": "fac133eb01",
+   "id": "e-e-ulempe_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Er det vederlagsfrit at gå til lægen?": {
-   "cost": 39,
-   "file": "audio/ord/e_e_vederlagsfri_2.slow.523df2f8b6.mp3",
-   "hash": "523df2f8b6",
-   "id": "e-e-vederlagsfri_2",
+  "Er den her behandling tilskudsberettiget?": {
+   "cost": 41,
+   "file": "audio/ord/e_e_tilskudsberettiget_1.slow.6f33760445.mp3",
+   "hash": "6f33760445",
+   "id": "e-e-tilskudsberettiget_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -17506,10 +17517,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Grundlæggende sundhedsydelser er gratis for alle.": {
-   "cost": 50,
-   "file": "audio/ord/e_e_grundlaeggende_3.slow.a32d77688f.mp3",
-   "hash": "a32d77688f",
+  "Grundlæggende sundhedsydelser er gratis for alle, der bor i Danmark.": {
+   "cost": 69,
+   "file": "audio/ord/e_e_grundlaeggende_3.slow.3fe1419ff1.mp3",
+   "hash": "3fe1419ff1",
    "id": "e-e-grundlaeggende_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -17627,22 +17638,22 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Hun er gravid, og barnet er endnu ufødt.": {
-   "cost": 41,
-   "file": "audio/ord/e_e_ufoedt_1.slow.140809271e.mp3",
-   "hash": "140809271e",
-   "id": "e-e-ufoedt_1",
+  "Hun greb fat i min arm.": {
+   "cost": 23,
+   "file": "audio/ord/e_e_gribe_1.slow.3657715b6c.mp3",
+   "hash": "3657715b6c",
+   "id": "e-e-gribe_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Hun greb fat i min arm.": {
-   "cost": 23,
-   "file": "audio/ord/e_e_gribe_1.slow.3657715b6c.mp3",
-   "hash": "3657715b6c",
-   "id": "e-e-gribe_1",
+  "Hun kunne mærke det ufødte barn sparke.": {
+   "cost": 41,
+   "file": "audio/ord/e_e_ufoedt_1.slow.d92b608bc4.mp3",
+   "hash": "d92b608bc4",
+   "id": "e-e-ufoedt_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -17665,17 +17676,6 @@
    "file": "audio/ord/e_e_foreslaa_2.slow.241f4ae963.mp3",
    "hash": "241f4ae963",
    "id": "e-e-foreslaa_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Hvad koster brugerbetalingen for tandlægen?": {
-   "cost": 44,
-   "file": "audio/ord/e_e_brugerbetaling_2.slow.fb29f7f5a8.mp3",
-   "hash": "fb29f7f5a8",
-   "id": "e-e-brugerbetaling_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -17742,6 +17742,17 @@
    "file": "audio/ord/e_e_behandling_2.slow.53d1d0d45b.mp3",
    "hash": "53d1d0d45b",
    "id": "e-e-behandling_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvor stor er brugerbetalingen hos tandlægen?": {
+   "cost": 45,
+   "file": "audio/ord/e_e_brugerbetaling_2.slow.5db3271946.mp3",
+   "hash": "5db3271946",
+   "id": "e-e-brugerbetaling_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -17902,6 +17913,17 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg har en mistanke om, at bussen er forsinket.": {
+   "cost": 47,
+   "file": "audio/ord/e_e_mistanke_1.slow.e52dca29fe.mp3",
+   "hash": "e52dca29fe",
+   "id": "e-e-mistanke_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg har glemt mit gule sundhedskort derhjemme.": {
    "cost": 46,
    "file": "audio/ord/e_e_gul_1.slow.583f768eb3.mp3",
@@ -17913,11 +17935,11 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Jeg har mistanke om, at bussen er forsinket.": {
-   "cost": 44,
-   "file": "audio/ord/e_e_mistanke_1.slow.34ab708005.mp3",
-   "hash": "34ab708005",
-   "id": "e-e-mistanke_1",
+  "Jeg har ikke yderligere at tilføje.": {
+   "cost": 36,
+   "file": "audio/ord/e_e_yderligere_2.slow.ad73b24492.mp3",
+   "hash": "ad73b24492",
+   "id": "e-e-yderligere_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -17962,17 +17984,6 @@
    "file": "audio/ord/e_e_tilskudsberettiget_2.slow.321c97aa88.mp3",
    "hash": "321c97aa88",
    "id": "e-e-tilskudsberettiget_2",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Jeg ved ikke noget yderligere.": {
-   "cost": 30,
-   "file": "audio/ord/e_e_yderligere_2.slow.0e1f8b0b81.mp3",
-   "hash": "0e1f8b0b81",
-   "id": "e-e-yderligere_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18078,17 +18089,6 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Kommunen sænker gebyret for et nyt pas.": {
-   "cost": 40,
-   "file": "audio/ord/e_e_gebyr_3.slow.aba5740797.mp3",
-   "hash": "aba5740797",
-   "id": "e-e-gebyr_3",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Kommunen tilbyder flere sundhedsydelser til ældre.": {
    "cost": 51,
    "file": "audio/ord/e_e_sundhedsydelse_3.slow.2b6a295b3e.mp3",
@@ -18111,10 +18111,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Lægen henviste mig til en specialist.": {
-   "cost": 38,
-   "file": "audio/ord/e_e_henvise_1.slow.c8032c9b15.mp3",
-   "hash": "c8032c9b15",
+  "Lægen henviste mig til en speciallæge.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_henvise_1.slow.88483ba869.mp3",
+   "hash": "88483ba869",
    "id": "e-e-henvise_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18144,17 +18144,6 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Man kan få lægehjælp på lægevagten om aftenen.": {
-   "cost": 51,
-   "file": "audio/ord/e_e_laegehjaelp_4.slow.354d7fa32c.mp3",
-   "hash": "354d7fa32c",
-   "id": "e-e-laegehjaelp_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
   "Man skal have bopæl i Danmark for at få sundhedskort.": {
    "cost": 55,
    "file": "audio/ord/e_e_bopael_3.slow.2690e2813d.mp3",
@@ -18177,10 +18166,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Mange patienter betaler medicinen af egen lomme.": {
-   "cost": 48,
-   "file": "audio/ord/e_e_lomme_4.slow.3ae116c241.mp3",
-   "hash": "3ae116c241",
+  "Mange patienter betaler for medicinen af egen lomme.": {
+   "cost": 52,
+   "file": "audio/ord/e_e_lomme_4.slow.e96322c068.mp3",
+   "hash": "e96322c068",
    "id": "e-e-lomme_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18188,10 +18177,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Mange unge slipper for lang ventetid hos lægen.": {
-   "cost": 48,
-   "file": "audio/ord/e_e_slippe_4.slow.6db4bb5d1d.mp3",
-   "hash": "6db4bb5d1d",
+  "Med den nye ordning slipper flere patienter for lang ventetid hos lægen.": {
+   "cost": 73,
+   "file": "audio/ord/e_e_slippe_4.slow.223dad5f5e.mp3",
+   "hash": "223dad5f5e",
    "id": "e-e-slippe_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18353,22 +18342,22 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Patienter skal have en henvisning, før de kommer til speciallæge.": {
-   "cost": 67,
-   "file": "audio/ord/e_e_henvise_3.slow.85b3aaf2b3.mp3",
-   "hash": "85b3aaf2b3",
-   "id": "e-e-henvise_3",
+  "Patienter bør tjekke, om deres behandling er tilskudsberettiget.": {
+   "cost": 65,
+   "file": "audio/ord/e_e_tilskudsberettiget_4.slow.1a04fcd4ea.mp3",
+   "hash": "1a04fcd4ea",
+   "id": "e-e-tilskudsberettiget_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Patienter skal vide, om deres behandling er tilskudsberettiget.": {
-   "cost": 63,
-   "file": "audio/ord/e_e_tilskudsberettiget_4.slow.de5c1ba7df.mp3",
-   "hash": "de5c1ba7df",
-   "id": "e-e-tilskudsberettiget_4",
+  "Patienter skal som regel have en henvisning, før de kommer til en speciallæge.": {
+   "cost": 80,
+   "file": "audio/ord/e_e_henvise_3.slow.909b361c2d.mp3",
+   "hash": "909b361c2d",
+   "id": "e-e-henvise_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18474,10 +18463,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Regeringen vil give yderligere penge til sundhedsvæsenet.": {
-   "cost": 58,
-   "file": "audio/ord/e_e_yderligere_3.slow.c69a1fede2.mp3",
-   "hash": "c69a1fede2",
+  "Regeringen vil give yderligere en milliard kroner til sygehusene.": {
+   "cost": 65,
+   "file": "audio/ord/e_e_yderligere_3.slow.be81ae8d67.mp3",
+   "hash": "be81ae8d67",
    "id": "e-e-yderligere_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18501,6 +18490,17 @@
    "file": "audio/ord/e_e_klarhed_4.slow.7d7f704dfd.mp3",
    "hash": "7d7f704dfd",
    "id": "e-e-klarhed_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Regeringen vil sænke gebyret for et nyt pas.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_gebyr_3.slow.d922f80481.mp3",
+   "hash": "d922f80481",
+   "id": "e-e-gebyr_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18545,6 +18545,17 @@
    "file": "audio/ord/p_selv_tak.slow.f631ee14cc.mp3",
    "hash": "f631ee14cc",
    "id": "p-selv_tak",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Skal jeg betale, eller er behandlingen vederlagsfri?": {
+   "cost": 52,
+   "file": "audio/ord/e_e_vederlagsfri_2.slow.fb090938da.mp3",
+   "hash": "fb090938da",
+   "id": "e-e-vederlagsfri_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -18672,10 +18683,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Tandlægen er en sundhedsydelse, som koster penge.": {
-   "cost": 50,
-   "file": "audio/ord/e_e_sundhedsydelse_2.slow.16d4b88751.mp3",
-   "hash": "16d4b88751",
+  "Tandlægebehandling er en sundhedsydelse, som koster penge.": {
+   "cost": 59,
+   "file": "audio/ord/e_e_sundhedsydelse_2.slow.61fd8e7546.mp3",
+   "hash": "61fd8e7546",
    "id": "e-e-sundhedsydelse_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18683,10 +18694,10 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Tandlægen er ikke omfattet af den gratis ordning for voksne.": {
-   "cost": 61,
-   "file": "audio/ord/e_e_omfattet_4.slow.371ae9e939.mp3",
-   "hash": "371ae9e939",
+  "Tandlægebehandling er ikke omfattet af den gratis ordning for voksne.": {
+   "cost": 70,
+   "file": "audio/ord/e_e_omfattet_4.slow.60dd584673.mp3",
+   "hash": "60dd584673",
    "id": "e-e-omfattet_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18694,10 +18705,21 @@
    "speed": 0.7,
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Udlændinge kan få sygesikring, når de får et CPR-nummer.": {
-   "cost": 60,
-   "file": "audio/ord/e_e_sygesikring_4.slow.47ffa4e7a8.mp3",
-   "hash": "47ffa4e7a8",
+  "Uden for lægens åbningstid kan man få lægehjælp fra lægevagten, hvis man ringer først.": {
+   "cost": 93,
+   "file": "audio/ord/e_e_laegehjaelp_4.slow.4959f198f0.mp3",
+   "hash": "4959f198f0",
+   "id": "e-e-laegehjaelp_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "speed": 0.7,
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Udlændinge, der bosætter sig i Danmark, bliver omfattet af sygesikringen.": {
+   "cost": 75,
+   "file": "audio/ord/e_e_sygesikring_4.slow.ef3f9704fd.mp3",
+   "hash": "ef3f9704fd",
    "id": "e-e-sygesikring_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
@@ -18842,28 +18864,6 @@
    "file": "audio/ord/e_e_udgangspunkt_1.slow.4976170858.mp3",
    "hash": "4976170858",
    "id": "e-e-udgangspunkt_1",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Visse patienter får ikke tilskud til tandlægen.": {
-   "cost": 49,
-   "file": "audio/ord/e_e_ulempe_4.slow.ff10a8bdfa.mp3",
-   "hash": "ff10a8bdfa",
-   "id": "e-e-ulempe_4",
-   "kind": "sentence",
-   "model": "s2.1-pro-free",
-   "provider": "fish",
-   "speed": 0.7,
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
-  },
-  "Visse ting kan man ikke ændre.": {
-   "cost": 31,
-   "file": "audio/ord/e_e_ulempe_2.slow.e5cd52ebea.mp3",
-   "hash": "e5cd52ebea",
-   "id": "e-e-ulempe_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
