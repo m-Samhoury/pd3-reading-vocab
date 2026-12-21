@@ -318,8 +318,8 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
   const bad = await R(`(() => { localStorage.removeItem("${KEY}"); const r = klipDay(new Date("x")); return [r, localStorage.getItem("${KEY}")]; })()`);
   check("K-7 klipDay(new Date(\"x\")) writes nothing and returns []", JSON.stringify(bad[0]) === "[]" && bad[1] === null, bad);
   const cap = await R(`(() => { const days = []; for (let i = 0; i < 20005; i++) { const d = new Date(2020, 0, 1 + i); days.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); }
-    localStorage.setItem("${KEY}", JSON.stringify({ v: 1, days })); const r = klipDay(new Date(2030, 0, 1)); return [r.length, r[0], r[r.length - 1]]; })()`);
-  check("K-7 at most 20000 days are kept (the oldest drop)", cap[0] === 20000 && cap[2] === "2030-01-01" && cap[1] > "2020-01-06", cap);
+    localStorage.setItem("${KEY}", JSON.stringify({ v: 1, days })); const r = klipDay(new Date(2100, 0, 1)); return [r.length, r[0], r[r.length - 1]]; })()`);
+  check("K-7 at most 20000 days are kept (the oldest drop)", cap[0] === 20000 && cap[2] === "2100-01-01" && cap[1] > "2020-01-06", cap);
   check("K-7 PD3.klipDay and PD3.klipDays are exposed", await R(`typeof PD3.klipDay === "function" && typeof PD3.klipDays === "function"`) === true);
   const blocked = await R(`(() => { const out = {}; const keep = Object.getOwnPropertyDescriptor(window, "localStorage");
     try { Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("blocked"); } }); out.a = [klipDay(new Date(2026, 1, 1)), klipDays()]; } catch (e) { out.err = String(e); }
