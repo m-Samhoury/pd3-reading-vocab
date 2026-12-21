@@ -1,7 +1,7 @@
 // Klip base test (PD3-26): palette and fonts, the bottom bar and top bar, the shared k- parts, contrast and 44 px, klipDay. Headless Chrome over CDP
 // (Node 22+), same harness as test-index.mjs.
 //   node src/scripts/test-klip.mjs [site-root] [scratch-dir] [port] [evidence-dir]
-// K-1 static: no old colour or font in the six pages and the shared assets; klipDay is defined only in common.js and no template calls it.
+// K-1 static: no old colour or font in the six pages and the shared assets; klipDay is defined only in common.js.
 // K-2 tokens in light and dark equal NOTES.md, body font, every var(--x) used is defined.
 // K-3 at 375: the bottom bar (fixed, five links, 44 px, mark), the page end above it, Mundtlig's action bar flush on it with safe-area insets 0 and 34, left/right 47, Ord focus mode.
 // K-4 at 768/1024/1100/1280: the links sit in the top bar on one row with the tools.
@@ -45,8 +45,6 @@ const shared = readdirSync(assetsDir).filter(f => /^common\..*\.(css|js)$/.test(
   const tpl = path.join(siteRoot, "src/templates");
   const defs = readdirSync(tpl).filter(f => /\.(html|js|css)$/.test(f)).filter(f => /function\s+klipDay\b|const\s+klipDay\b/.test(readFileSync(path.join(tpl, f), "utf8")));
   check("K-1 klipDay is defined only in common.js", defs.length === 1 && defs[0] === "common.js", defs);
-  const callers = readdirSync(tpl).filter(f => f.endsWith(".html") || ["syncui.js", "sync.js", "find.js", "i18n.js"].includes(f)).filter(f => /klipDays?\s*\(/.test(readFileSync(path.join(tpl, f), "utf8")));
-  check("K-1 no template calls klipDay or klipDays yet", callers.length === 0, callers);
 }
 
 // ── K-2 static: every var(--x) used is defined ──────────────────────────────────────────
@@ -319,9 +317,9 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
   check("K-7 a v:2 value is read but never rewritten", JSON.stringify(v2[0]) === '["2026-01-01"]' && v2[1] === true, v2);
   const bad = await R(`(() => { localStorage.removeItem("${KEY}"); const r = klipDay(new Date("x")); return [r, localStorage.getItem("${KEY}")]; })()`);
   check("K-7 klipDay(new Date(\"x\")) writes nothing and returns []", JSON.stringify(bad[0]) === "[]" && bad[1] === null, bad);
-  const cap = await R(`(() => { const days = []; for (let i = 0; i < 1005; i++) { const d = new Date(2020, 0, 1 + i); days.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); }
+  const cap = await R(`(() => { const days = []; for (let i = 0; i < 20005; i++) { const d = new Date(2020, 0, 1 + i); days.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); }
     localStorage.setItem("${KEY}", JSON.stringify({ v: 1, days })); const r = klipDay(new Date(2030, 0, 1)); return [r.length, r[0], r[r.length - 1]]; })()`);
-  check("K-7 at most 1000 days are kept (the oldest drop)", cap[0] === 1000 && cap[2] === "2030-01-01" && cap[1] > "2020-01-06", cap);
+  check("K-7 at most 20000 days are kept (the oldest drop)", cap[0] === 20000 && cap[2] === "2030-01-01" && cap[1] > "2020-01-06", cap);
   check("K-7 PD3.klipDay and PD3.klipDays are exposed", await R(`typeof PD3.klipDay === "function" && typeof PD3.klipDays === "function"`) === true);
   const blocked = await R(`(() => { const out = {}; const keep = Object.getOwnPropertyDescriptor(window, "localStorage");
     try { Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("blocked"); } }); out.a = [klipDay(new Date(2026, 1, 1)), klipDays()]; } catch (e) { out.err = String(e); }

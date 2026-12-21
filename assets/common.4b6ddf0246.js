@@ -325,10 +325,10 @@ function infoDialog() {
   return [btn];
 }
 
-/* Klippekort day helper (PD3-26). Key pd3.klip.v1 = {"v":1,"days":["YYYY-MM-DD", ...]}: local dates, unique, sorted, at most 1000 (oldest dropped).
+/* Klippekort day helper (PD3-26). Key pd3.klip.v1 = {"v":1,"days":["YYYY-MM-DD", ...]}: local dates, unique, sorted, at most 20000, far above daily use for many years (oldest dropped; a punched hole must not be lost).
    Plain top-level functions, so they work even if PD3 below fails to start; they never throw. v > 1 is read but never written.
    Pages 27-31 and Guidet læring (PD3-30) must read and write this same key with these same rules. Not synced (sync.js has an allowlist). */
-const KLIP_KEY = "pd3.klip.v1", KLIP_MAX = 1000;
+const KLIP_KEY = "pd3.klip.v1", KLIP_MAX = 20000;
 function klipRead() {
   try {
     const v = JSON.parse(localStorage.getItem(KLIP_KEY));
