@@ -392,4 +392,25 @@ if os.path.isfile(OWN):
     eq(all(sum(1 for i in data["own"] if i.get("word") == w["id"] and i["reg"] == "h") == 2 and sum(1 for i in data["own"] if i.get("word") == w["id"] and i["reg"] == "n") == 2 for w in ow), True, "every own word has 2 hverdag and 2 nyhed phrases")
     eq(all(1 <= len(b["traps"]) <= 2 for i in data["own"] for b in i["build"]), True, "every own build phrase has 1-2 trap tiles")
     eq(len({i["id"] for i in data["own"]}), len(data["own"]), "own ids are unique")
+
+# PD3-23: close choices (alt) from src/ord-choices.json
+fp = [w for w in B.all_items(data) if w["src"] in ("f", "p")]
+eq([w["id"] for w in fp if "alt" not in w], [], "every Fraser / own word and phrase has alt")
+eq(all(len(w["alt"]["da"]) == 3 and len(w["alt"]["en"]) == 3 for w in fp), True, "alt has 3 da + 3 en")
+eq(any("alt" in w for w in data["oral"] + data["reading"]), False, "oral and reading items have no alt")
+eq(any(n_.startswith("choices: ") for n_ in notes), True, "the build notes the choices line")
+CH = json.load(open(os.path.join(REPO, "src", "ord-choices.json"), encoding="utf-8"))
+first = fp[0]["id"]
+def ch_with(**chg):
+    c = copy.deepcopy(CH)
+    c["items"][first].update(chg)
+    return c
+stops(lambda: B.build(PHRASES, WORDS, choices_path=wj("ch-short.json", ch_with(da=CH["items"][first]["da"][:2]))), "2 Danish choices", "need 3 texts")
+stops(lambda: B.build(PHRASES, WORDS, choices_path=wj("ch-same.json", ch_with(en=[fp[0]["en"]] + CH["items"][first]["en"][1:]))), "a choice equal to the answer", "repeat each other or the answer")
+stops(lambda: B.build(PHRASES, WORDS, choices_path=wj("ch-v.json", dict(CH, v=2))), "choices version", "needs v 1")
+c2 = copy.deepcopy(CH); c2["items"]["e:not_a_word"] = CH["items"][first]
+_d, _n = B.build(PHRASES, WORDS, choices_path=wj("ch-extra.json", c2))
+eq(any("1 entries for items not in this build skipped" in x for x in _n), True, "an entry for an unknown item is skipped and counted")
+_d, _n = B.build(PHRASES, WORDS, choices_path="")
+eq(any("alt" in w for w in B.all_items(_d)), False, "--choices '' gives no alt")
 print(f"test_build_ord: {n} checks ok")

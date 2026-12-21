@@ -24,6 +24,12 @@ Since v 3 (optional key, no version bump: the page treats a missing key as no fi
 Since PD3-22 (optional key "own", no version bump) the data also has own: the owner's own words and their phrases from
 pd3-data/egne-ord.json (--own; written by import_egne_ord.py after the owner approved each phrase): each word an item src "f" and
 each phrase an item src "p", both with own: true, topics (oral topic keys, [] = none) and batch; a phrase also reg ("h"/"n").
+Since PD3-23 (optional key "alt", no version bump) a Fraser or own word or phrase may also have
+  alt     {"da": [3], "en": [3]}: its own close wrong choices for Hør og vælg (Danish: what else it could have sounded
+          like; English: what else it could mean), from src/ord-choices.json (--choices). Each entry needs 3 + 3 distinct
+          strings, none equal to the item's da / en, or the build stops. An entry whose item is not in this build (a dropped
+          own word, a build with --own '') is skipped and counted. An item without an entry has no alt (the page then draws
+          its choices from the pool) and is listed in the "choices:" line.
 Everything is checked first; only when all checks pass are the old ord/data.*.js files removed and the new file
 written, so a failed run leaves the committed file in place.
 
@@ -588,6 +594,31 @@ def own_items(path, topic_keys):
     return out
 
 
+def attach_choices(path, items):
+    """PD3-23: put each item's stored close choices (src/ord-choices.json) on it as alt; returns (ids without any, skipped entries)."""
+    d = _read_json(path, "choices", "--choices", dict)
+    entries = d.get("items")
+    if d.get("v") != 1 or not isinstance(entries, dict):
+        raise SystemExit(f"choices file needs v 1 and an items object: {path}")
+    by, skipped = {w["id"]: w for w in items}, 0
+    for k, e in entries.items():
+        w = by.get(k)
+        if not w:
+            skipped += 1
+            continue
+        if not isinstance(e, dict) or set(e) != {"da", "en"}:
+            raise SystemExit(f"choices for {k} need exactly da and en")
+        for lang in ("da", "en"):
+            xs = e[lang]
+            if not isinstance(xs, list) or len(xs) != 3 or not all(isinstance(x, str) and x.strip() for x in xs):
+                raise SystemExit(f"choices for {k} ({lang}) need 3 texts")
+            ns = [collapse(x).lower() for x in [w[lang]] + xs]
+            if len(set(ns)) != 4:
+                raise SystemExit(f"choices for {k} ({lang}) repeat each other or the answer: {xs}")
+        w["alt"] = {"da": [collapse(x) for x in e["da"]], "en": [collapse(x) for x in e["en"]]}
+    return [w["id"] for w in items if w["src"] in ("f", "p") and "alt" not in w], skipped
+
+
 def check_ids(items):
     seen = {}
     for it in items:
@@ -596,7 +627,7 @@ def check_ids(items):
         seen[it["id"]] = it["src"]
 
 
-def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, own_path=None):
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, own_path=None, choices_path=None):
     words_path = words_path or os.path.join(ROOT, "data", "words.json")
     oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
     answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
@@ -666,6 +697,12 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
     notes += rnotes
     own = own_items(own_path, {t["key"] for t in topics}) if own_path else []
     check_ids(out + ph + oral + reading + own)
+    choices_path = choices_path if choices_path is not None else os.path.join(ROOT, "src", "ord-choices.json")
+    if choices_path:
+        bare_ids, skipped = attach_choices(choices_path, out + ph + oral + reading + own)
+        notes.append(f"choices: {sum(1 for x in out + ph + oral + reading + own if 'alt' in x)} items have their own, "
+                     f"{len(bare_ids)} Fraser/own items have none" + (f" ({', '.join(bare_ids[:8])}{' …' if len(bare_ids) > 8 else ''})" if bare_ids else "")
+                     + (f", {skipped} entries for items not in this build skipped" if skipped else ""))
     return ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
              "units": [{"n": u["n"], "title": u["title"], "title_en": u["title_en"]} for u in units],
              "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool,
@@ -685,9 +722,10 @@ def main():
     ap.add_argument("--vocab", default=os.path.join(EXAMS, "pd3-data", "vocab.json"))
     ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
     ap.add_argument("--own", default=None, help="egne-ord.json (the owner's own words); default pd3-data/egne-ord.json when it exists, '' for none")
+    ap.add_argument("--choices", default=None, help="ord-choices.json (PD3-23 close choices); default src/ord-choices.json, '' for none")
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     a = ap.parse_args()
-    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own)
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own, a.choices)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
     data["slow"] = load_slow(a.manifest, data["audio"])
     cov, miss_src = [], {}

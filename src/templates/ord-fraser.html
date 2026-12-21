@@ -500,11 +500,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.saysent": ["Hør sætningen", "Hear the sentence"],
     "of.next": ["Videre", "Next"],
     "of.hear.q": ["Hvad betyder ordet?", "What does the word mean?"],
+    "of.hear.qda": ["Hvad hørte du?", "What did you hear?"],
     "of.match.q": ["Find parrene: tryk på et dansk ord og så på betydningen.", "Find the pairs: tap a Danish word, then its meaning."],
     "of.match.no": ["Ikke helt: {0} betyder ikke «{1}».", "Not quite: {0} does not mean “{1}”."],
     "of.right": ["Rigtigt!", "Correct!"],
     "of.wrong": ["Ikke helt", "Not quite"],
     "of.chose": ["Du valgte «{0}» – det er {1}.", "You chose “{0}” – that is {1}."],
+    "of.chose.da": ["Du valgte «{0}», men du hørte «{1}».", "You chose “{0}”, but you heard “{1}”."],
+    "of.chose.en": ["Du valgte «{0}», men det betyder «{1}».", "You chose “{0}”, but it means “{1}”."],
     "of.ex": ["Fx", "E.g."],
     "of.match.all": ["Alle par passer.", "All pairs match."],
     "of.cont": ["Fortsæt", "Continue"],
@@ -1355,11 +1358,47 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return ds;
   }
 
-  // ── Hør og vælg ──────────────────────────────────────────────────────────────────────
+  // ── Hør og vælg: close choices in Danish (what did you hear?) or English (what does it mean?), PD3-23 ──
+  // test hook window.__ordChoiceLang: "da" or "en" pins the language; otherwise each card draws one
+  const choiceLang = () => { const h = window.__ordChoiceLang; return h === "da" || h === "en" ? h : (Math.random() < 0.5 ? "da" : "en"); };
+  function lev(a, b) {     // edit distance, for the Danish fallback
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Danish fallback for an item with no stored choices: the 3 closest-looking Danish texts of its pool, then of all items
+  function nearDa(w) {
+    const key = x => norm(x.bare || x.da), me = key(w), seen = new Set([norm(w.da), me]), cand = [];
+    for (const p of shuffle([...new Set([...poolTiers(w).flat(), ...ITEMS])])) {
+      if (p.id === w.id || p.src === "p" || seen.has(norm(p.da)) || key(p) === me) continue;   // "at klare" is the same word as "klare"
+      seen.add(norm(p.da)); cand.push({ p, d: lev(me, key(p)) / Math.max(me.length, key(p).length, 1) });
+    }
+    return cand.sort((a, b) => a.d - b.d).slice(0, 3).map(x => x.p);
+  }
+  // the 4 choices of a card: { t text, right, da, en } (da / en: the other side, when it is known)
+  function hearChoices(w, lang) {
+    const right = { t: lang === "da" ? w.da : w.en, right: true, da: w.da, en: w.en };
+    let wrong;
+    if (w.alt) wrong = w.alt[lang].map(x => ({ t: x }));
+    else if (lang === "da") wrong = nearDa(w).map(p => ({ t: p.da, da: p.da, en: p.en }));
+    else wrong = distractors(w).map(p => ({ t: p.en, da: (byId[p.id] || poolById[p.id] || {}).da || p.da, en: p.en }));
+    return shuffle([right, ...wrong]);
+  }
+  // the words of the chosen text that are not in the answer, in bold, so the sheet shows what was different
+  function diffNodes(chosen, answer) {
+    const have = new Set((answer.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []));
+    return chosen.split(/([\p{L}\p{N}]+)/u).map(x => x && /^[\p{L}\p{N}]+$/u.test(x) && !have.has(x.toLowerCase()) ? el("b", null, x) : x).filter(Boolean);
+  }
   function hearCard(c) {
     const w = byId[c.word];
-    const ds = distractors(w);
-    c.choices = shuffle([{ id: w.id, en: w.en }, ...ds.map(p => ({ id: p.id, en: p.en }))]);
+    if (!c.choices) {       // drawn once per card: a re-render (language switch) keeps the same choices
+      c.lang = w.alt || w.src !== "p" ? choiceLang() : "en";   // a phrase without stored choices: the meanings of other phrases
+      c.choices = hearChoices(w, c.lang);
+    }
     const sp = spokenOf(w);
     const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(sp); Sound.play("tap"); }, sp);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
@@ -1367,15 +1406,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
     const choices = el("div", { class: "ord-choices" }, ...c.choices.map((ch, i) => {
       const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
-        el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "ord-choice-t", lang: "en" }, ch.en), icoText(""));
+        el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "ord-choice-t", lang: c.lang }, ch.t), icoText(""));
       b.addEventListener("click", () => pick(i + 1));
       return b;
     }));
-    return el("div", { class: "ord-body" },
+    return el("div", { class: "ord-body", "data-choices": c.lang },
       head(c),
       el("div", { class: "ord-hearrow" }, el("h3", { class: "ord-word", lang: "da", hidden: true }, w.da), say, slow),
       novoice(),
-      el("p", { class: "ord-q" }, t("of.hear.q")),
+      el("p", { class: "ord-q" }, t(c.lang === "da" ? "of.hear.qda" : "of.hear.q")),
       choices,
       el("p", { class: "ord-keys" }, t("of.keys")));
   }
@@ -1446,11 +1485,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const ch = c.choices[n - 1]; if (!ch) return;
     c.answered = true;
     Sound.play("tap");
-    const w = byId[c.word], right = ch.id === w.id;
+    const w = byId[c.word], right = !!ch.right;
     const btns = [...card.querySelectorAll(".ord-choice")];
     btns.forEach((b, i) => {
       b.disabled = true;
-      if (c.choices[i].id === w.id) { b.dataset.state = "right"; b.lastElementChild.textContent = "✓"; }
+      if (c.choices[i].right) { b.dataset.state = "right"; b.lastElementChild.textContent = "✓"; }
       else if (i === n - 1) { b.dataset.state = "wrong"; b.lastElementChild.textContent = "✕"; }
     });
     card.classList.add("answered");
@@ -1469,7 +1508,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     finishCard();
     const item = { w, dots: w.id, slow };
-    if (!right) item.chose = t("of.chose", ch.en, (byId[ch.id] || poolById[ch.id] || {}).da || "");
+    if (!right && c.lang === "en" && ch.da) item.chose = t("of.chose", ch.t, ch.da);    // a meaning from the pool: name its Danish
+    else if (!right) {
+      const ans = c.lang === "da" ? w.da : w.en, part = { "\u0001": () => el("span", { lang: c.lang }, ...diffNodes(ch.t, ans)), "\u0002": () => el("span", { lang: c.lang }, ans) };
+      item.chose = t(c.lang === "da" ? "of.chose.da" : "of.chose.en", "\u0001", "\u0002").split(/([\u0001\u0002])/).map(x => part[x] ? part[x]() : x).filter(Boolean);   // {0} and {1} in either order
+    }
     openSheet(right ? "right" : "wrong", [item], btns);
   }
 
