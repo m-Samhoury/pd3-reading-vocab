@@ -3518,6 +3518,16 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
       return { n, bad: bad.slice(0, 5) }; })()`);
     check("V-3 every word drawn 20 times: 4 different pictures, all allowed together, no alt text holds the word", bad.n === 155 * 20 && bad.bad.length === 0, bad);
   }
+  // V-3b the wrong pictures vary: no word is stuck with one set, and no other picture is nearly always beside it
+  {
+    await lp({}, { rand: 1212 });
+    const v = await ev(`(() => { let sets = 1e9, share = 0, worst = []; for (const id of Object.keys(window.ORD_PICS)) { const seen = new Set(), count = {};
+        for (let k = 0; k < 200; k++) { const d = window.__ordPicDraw(id); seen.add([...d].sort().join()); for (const x of d) if (x !== id) count[x] = (count[x] || 0) + 1; }
+        const top = Math.max(...Object.values(count)) / 200; if (seen.size < sets || top > share) worst.push([id, seen.size, top]); sets = Math.min(sets, seen.size); share = Math.max(share, top); }
+      return { sets, share, worst: worst.slice(-4) }; })()`);
+    console.log("V-3b fewest different sets in 200 draws:", v.sets, " highest share of one wrong picture:", v.share, JSON.stringify(v.worst));
+    check("V-3b every word gets at least 50 different sets in 200 draws, and no wrong picture is in more than half", v.sets >= 50 && v.share <= .5, v);
+  }
   // V-4 the two sheets
   {
     await one("o:genbrugsbutik", 0);
@@ -3610,10 +3620,23 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
       const at = await ev(`[...document.querySelectorAll("#ordCard .ord-pic")].findIndex(b => b.dataset.id === ${J(id)})`);
       await tap(`#ordCard button.ord-pic[data-n="${4 - at}"]`, 100); await waitSheet(); await ev(AUDIT);
       a = await ev(`window.__k.audit()`);
-      const r = await ev(`(() => { const top = document.querySelector("#ordTop").getBoundingClientRect().bottom, sh = document.querySelector("#ordSheet").getBoundingClientRect().top;
-        return { top, sh, b: [...document.querySelectorAll("#ordCard .ord-pic[data-state]")].map(e => { const x = e.getBoundingClientRect(); return [x.top, x.bottom]; }), cont: document.querySelector("#ordCont").getBoundingClientRect().bottom }; })()`);
+      await new Promise(r => setTimeout(r, 450));
+      const r = await ev(`(() => { const row = document.querySelector("#ordCard .ord-picrow").getBoundingClientRect(), top = document.querySelector("#ordTop").getBoundingClientRect().bottom, sh = document.querySelector("#ordSheet").getBoundingClientRect().top;
+        const txt = document.querySelector("#ordSheetTxt").getBoundingClientRect().bottom, why = document.querySelector("#ordSheet .ord-why").getBoundingClientRect().top;
+        return { txt, why, top, sh, row: [row.top, row.bottom], play: document.querySelector("#ordCard .ord-picrow .k-play").getBoundingClientRect().top, b: [...document.querySelectorAll("#ordCard .ord-pic[data-state]")].map(e => { const x = e.getBoundingClientRect(); return [x.top, x.bottom]; }), cont: document.querySelector("#ordCont").getBoundingClientRect().bottom }; })()`);
       await shot(`v8-${width}-${height}-${dark ? "dark" : "light"}-${id.replace(/\W/g, "_")}-a`);
       check(`V-8 ${tag}: after a wrong answer both marked tiles between the session row and the sheet, Fortsæt in view`, r.b.length === 2 && r.b.every(([x, y]) => x >= r.top - .5 && y <= r.sh + .5) && r.cont <= height + .5, r);
+      check(`V-8 ${tag}: after a wrong answer the word row and play button are fully below the top bar and above the sheet`, r.row[0] >= r.top - .5 && r.play >= r.top - .5 && r.row[1] <= r.sh + .5, r);
+      check(`V-8 ${tag}: after a wrong answer the reason's first line shows in the sheet`, r.why + 18 <= r.txt, r);
+      // every word's phrase and reason in this sheet: the reason's first line must show (the text box is at its smallest here)
+      if (height < 700 && !dark && id === long) {
+        const hidden = await ev(`(() => { const txt = document.querySelector("#ordSheetTxt"), ph = txt.querySelector(".ord-picphrase"), why = txt.querySelector(".ord-why"), keep = [ph.innerHTML, why.innerHTML], h = txt.style.maxHeight, bad = [];
+          const spans = ph.querySelectorAll("span[lang]"); txt.style.maxHeight = "140px";
+          for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; txt.scrollTop = 0;
+            const over = why.getBoundingClientRect().top + 18 - txt.getBoundingClientRect().bottom; if (over > 0) bad.push([k, Math.round(over)]); }
+          [ph.innerHTML, why.innerHTML] = keep; txt.style.maxHeight = h; return { n: Object.keys(window.ORD_PICS).length, bad: bad.slice(0, 8), count: bad.length }; })()`);
+        check(`V-8 ${tag}: for every one of the 155 words the reason's first line shows`, hidden.n === 155 && hidden.count === 0, hidden);
+      }
       check(`V-8 ${tag}: after the answer contrast, 44 px targets, no sideways scroll, a check and an x with their words`, a.bad.length === 0 && (await small()).length === 0 && await noScroll()
         && await exists('#ordCard .ord-pic.is-right .k-i[data-i="check"]') && await exists('#ordCard .ord-pic.is-wrong .k-i[data-i="x"]'), { bad: a.bad.slice(0, 3), small: await small() });
     }
