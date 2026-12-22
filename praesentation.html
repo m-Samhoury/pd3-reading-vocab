@@ -15,7 +15,6 @@
 <style>
 /* Præsentation (oral Delprøve 1). Tokens come from common.css; the shared pieces below are copied from mundtlig.html. */
 ::selection { background: var(--accent-soft); color: var(--accent-text); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
 body { background: var(--paper); }
 
 /* Danish first, English small under it */
@@ -41,7 +40,14 @@ textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-
 
 /* page frame */
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; }
-.head .pick button { min-width: 76px; }
+/* the tabs stay buttons with aria-pressed: the same look as .k-subnav links */
+.k-subnav button { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 76px; padding: 6px 16px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); font: 600 .95rem var(--body); cursor: pointer; }
+.k-subnav button[aria-pressed="true"] { background: var(--z); color: var(--z-on); box-shadow: inset 0 -3px 0 rgba(8,10,40,.22); font-weight: 800; }
+@media (max-width: 480px) {
+  .head .k-subnav { width: 100%; margin: 0; padding-inline: 0; gap: 4px; }
+  .head .k-subnav button { flex: 1 1 auto; min-width: 0; padding: 6px 6px; white-space: nowrap; font-size: .9rem; }
+}
+.ratebtn .k-i { width: 20px; height: 20px; }
 .view { padding-top: 22px; }
 .hello { display: grid; gap: 4px; margin: 18px 0 0; }
 .hello h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); letter-spacing: -.025em; }
@@ -54,11 +60,9 @@ textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-
 .v h2 .en, .v h3 .en { font: 500 .85rem var(--body); letter-spacing: 0; }
 .v p { margin: 0; }
 .v p.soft { color: var(--soft); }
-.go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); font: 700 1.05rem var(--body); cursor: pointer; text-decoration: none; justify-self: start; }
-.go:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
-.go:disabled { opacity: .5; cursor: not-allowed; }
-.go.ghost { background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong); }
-.go.ghost:hover { border-color: var(--ink); background: var(--sheet); }
+.btn.go { min-height: 52px; padding: 6px 26px; gap: 10px; font-size: 1.05rem; justify-self: start; }
+.btn.go.ghost { background: var(--sheet); color: var(--ink); border-color: var(--line-strong); box-shadow: none; }
+.btn.go.ghost:hover { background: var(--sunk); border-color: var(--line-strong); }
 .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
 /* Din tekst */
@@ -69,7 +73,7 @@ p.note[hidden] { display: none; }
 section.step, #prStart, #prExample { display: grid; gap: 10px; }
 #prStart ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
 #prExample { padding: 16px 18px; border-radius: 20px; background: var(--sheet); border: 1px solid var(--rule); }
-#prExample summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+#prExample summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
 #prExample p[lang="da"] { margin: 0; }
 #prExample .body { display: grid; gap: 8px; margin-top: 8px; }
 #prPieces { display: grid; gap: 12px; }
@@ -77,12 +81,15 @@ section.step, #prStart, #prExample { display: grid; gap: 10px; }
 #prPieces h2 .n { font: 600 .85rem var(--body); color: var(--soft); }
 #prPieces:focus { outline: none; }
 ol#prChunks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: c; }
-li.chunk { counter-increment: c; position: relative; display: grid; gap: 8px; padding: 12px 14px 8px 52px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--rule); }
+li.chunk.k-card { counter-increment: c; position: relative; display: grid; gap: 8px; padding: 12px 14px 8px 52px; }
 li.chunk::before { content: counter(c); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--paper); border: 1px solid var(--rule); color: var(--soft); font: 700 .8rem var(--body); }
 li.chunk .ctext { margin: 0; font-size: 1.04rem; line-height: 1.5; overflow-wrap: anywhere; }
 li.chunk .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-left: -10px; }
 li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
-.cmark { display: inline-flex; align-items: center; min-height: 24px; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-left: 10px; }
+li.chunk .au { margin-top: 0; }
+.prtick .k-i { width: 20px; height: 20px; }
+.prtick[aria-pressed="true"] { background: var(--right-tint); color: var(--right); border-color: var(--right); }
+.cmark { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-left: 10px; }
 .cmark[hidden] { display: none; }
 .cmark[data-m="kan"] { background: var(--ok-bg); color: var(--ok); }
 .cmark[data-m="ikke"] { background: var(--bad-bg); color: var(--bad); }
@@ -93,6 +100,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
 .prEmpty .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #prRoundHead { margin: 0; font-weight: 700; }
 #prCard { display: grid; gap: 14px; padding: 20px; }
+.prdays .k-part p { margin: 0; font-weight: 700; }
 #prCard .ctext { margin: 0; font-size: 1.25rem; line-height: 1.5; overflow-wrap: anywhere; }
 #prCard .cue { margin: 0; display: grid; gap: 4px; font-size: 1.25rem; }
 #prCard .cue .lbl { margin: 0; }
@@ -115,7 +123,7 @@ li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
 #prTidLower { display: grid; gap: 10px; }
 #prTidLower h3 { font-size: 1.05rem; }
 #prCues { margin: 0; padding-left: 26px; display: grid; gap: 6px; }
-#prFull { display: grid; gap: 10px; padding: 14px 18px; border-radius: 18px; background: var(--sheet); border: 1px solid var(--rule); }
+#prFull { display: grid; gap: 12px; font-size: 1.08rem; line-height: 1.65; }
 #prFull p { margin: 0; }
 
 /* Spørgsmål */
@@ -143,7 +151,9 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
 .au { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 6px 16px 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); color: var(--accent-text); font: 600 .9rem var(--body); text-align: left; cursor: pointer; }
 .au[hidden] { display: none; }
 .au.on { background: var(--accent-soft); }
-.au .ic { width: 18px; height: 18px; flex: none; }
+.au .ic { width: 16px; height: 16px; flex: none; }
+.au .k-play.sm { width: 32px; height: 32px; }
+.au { padding-left: 6px; }
 .au .i-pause, .au.on .i-play { display: none; }
 .au.on .i-pause { display: block; }
 .au .au-mark { font-size: .72rem; font-weight: 500; color: var(--soft); }
@@ -162,9 +172,9 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
     </nav>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap z-mundtlig">
   <div class="head">
-    <nav class="pick" id="tabs" data-i18n-aria="pr.tabs" aria-label="Præsentation">
+    <nav class="k-subnav" id="tabs" data-i18n-aria="pr.tabs" aria-label="Præsentation">
       <button type="button" data-go="#tekst" data-i18n="pr.tab.tekst">Din tekst</button>
       <button type="button" data-go="#oev" data-i18n="pr.tab.oev">Øv udenad</button>
       <button type="button" data-go="#tid" data-i18n="pr.tab.tid">Hele talen</button>
@@ -227,6 +237,9 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
     "pr.cues": ["Sådan begynder hvert stykke", "How each piece starts"],
     "pr.tpl": ["Fra eksaminatorhæftet", "From the examiner's booklet"],
     "pr.examples": ["Eksempler", "Examples"], "pr.starter": ["Start dit svar", "Start your answer"],
+    "pr.tick": ["Kan sige den udenad", "Can say it by heart"], "pr.au.piece": ["Hør stykket", "Listen to the piece"],
+    "pr.days": ["{0} dage til mundtlig prøve", "{0} days to the oral exam"],
+    "pr.day1": ["1 dag til mundtlig prøve", "1 day to the oral exam"], "pr.day0": ["Mundtlig prøve i dag", "Oral exam today"],
     "pr.au": ["Hør spørgsmålet", "Listen to the question"], "pr.au.tts": ["computerstemme", "computer voice"],
     "pr.footer": ["Format og spørgsmålstyper: Prøve i Dansk 3, censor- og eksaminatorhæfte, mundtlig del, maj-juni 2024 (SIRI). Tekst mærket AI er skrevet af AI (Claude) til dette værktøj. Din tekst gemmes kun i denne browser.",
                   "Format and question types: Prøve i Dansk 3, examiner's booklet, oral part, May–June 2024 (SIRI). Text marked AI was written by AI (Claude) for this tool. Your text is stored only in this browser."],
@@ -246,7 +259,11 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
   const words = s => s.split(/\s+/).filter(Boolean);
   const nWords = s => words(s).length;
 
-  const ICONS = { play: "M7 5l12 7-12 7z", pause: "M8 5v14M16 5v14" };
+  const kicon = i => el("i", { class: "k-i", "data-i": i, "aria-hidden": "true" });
+  // a finished practice session: the day gets its hole (common.js)
+  const klip = () => { try { if (typeof klipDay === "function") klipDay(); } catch (e) { /* ignore */ } };
+
+  const ICONS = { check: "M5 13l4 4L19 7", x: "M6 6l12 12M18 6L6 18", play: "M7 5l12 7-12 7z", pause: "M8 5v14M16 5v14" };
   function icon(name, cls) {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ic " + (cls || ""));
@@ -343,6 +360,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
   }
   const today = () => iso(new Date());
   function addDay() {
+    klip();
     const d = today();
     if (S.days[S.days.length - 1] === d) return;
     save({ days: S.days.filter(x => x !== d).concat(d).slice(-60) });
@@ -417,9 +435,9 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
         speechSynthesis.speak(u);
       } catch (e) { stop(); }
     }
-    function btn(text, shown) {
+    function btn(text, shown, label) {
       const b = el("button", { type: "button", class: "au tts", "aria-pressed": "false", onclick: e => tap(e.currentTarget, text) },
-        icon("play", "i-play"), icon("pause", "i-pause"), el("span", null, t("pr.au")), el("span", { class: "au-mark" }, t("pr.au.tts")),
+        el("span", { class: "k-play sm", "aria-hidden": "true" }, icon("play", "i-play"), icon("pause", "i-pause")), el("span", null, t(label || "pr.au")), el("span", { class: "au-mark" }, t("pr.au.tts")),
         el("span", { class: "sr-only", lang: "da" }, " – " + words(shown || text).slice(0, 6).join(" ") + " …"));   // tells the eight buttons apart for a screen reader
       b.hidden = !voice();
       return b;
@@ -506,6 +524,17 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
     bi(da1, en1, "p"), da2 ? bi(da2, en2, "p") : null, el("div", { class: "acts" }, toTekst(), useBtn()));
   const mount = root => app.replaceChildren(root);
 
+  // ── days to the oral exam (read only: the I dag page owns pd3.idag.v1) ─────────────────
+  function daysTicket() {
+    const d = obj(store.get("pd3.idag.v1", {})).oral;
+    if (!isIso(d)) return null;
+    const utc = s => { const [y, m, dd] = s.split("-").map(Number); return Date.UTC(y, m - 1, dd); };
+    const n = Math.round((utc(d) - utc(today())) / 864e5);
+    if (n < 0) return null;
+    return el("section", { class: "prdays k-ticket soft" }, el("div", { class: "k-part" },
+      el("p", null, n === 0 ? t("pr.day0") : n === 1 ? t("pr.day1") : t("pr.days", n))));
+  }
+
   // ── #tekst ──────────────────────────────────────────────────────────────────────────
   function renderTekst() {
     const field = el("textarea", { id: "prText", class: "ans", lang: "da", rows: 10, placeholder: t("pr.text.ph"), spellcheck: "false" });
@@ -557,16 +586,28 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
       const sec = el("section", { id: "prPieces", tabindex: "-1" });
       if (!S.chunks.length) return sec;
       const N = S.chunks.length;
-      const list = el("ol", { id: "prChunks", role: "list" }, ...S.chunks.map((c, i) => el("li", { class: "chunk", "data-i": i },
+      const list = el("ol", { id: "prChunks", role: "list" }, ...S.chunks.map((c, i) => el("li", { class: "chunk k-card", "data-i": i },
         el("p", { class: "ctext", lang: "da" }, c.t),
         el("div", { class: "acts" },
+          Speech.btn(c.t, c.t, "pr.au.piece"),
+          el("button", { type: "button", class: "btn sm prtick", "aria-pressed": String(c.m === "kan"), onclick: e => tick(i, e.currentTarget) }, kicon("check"), t("pr.tick")),
           el("button", { type: "button", class: "btn quiet split", disabled: canSplit(c.t) ? null : true, "aria-label": t("pr.split.aria", i + 1), onclick: () => cut(i, "split") }, t("pr.split")),
           i < N - 1 ? el("button", { type: "button", class: "btn quiet merge", "aria-label": t("pr.merge.aria", i + 1, i + 2), onclick: () => cut(i, "merge") }, t("pr.merge")) : null,
-          el("span", { class: "cmark", "data-m": c.m || "", hidden: c.m ? null : true }, c.m === "kan" ? t("pr.m.kan") : c.m === "ikke" ? t("pr.m.ikke") : "")))));
+          el("span", { class: "cmark", "data-m": c.m || "", hidden: c.m ? null : true }, ...markOf(c.m))))));
       sec.append(el("h2", null, bi("Dine stykker", "Your pieces"), el("span", { class: "n" }, t("pr.npieces", N))),
         bi("Del et langt stykke, eller sæt to korte sammen.", "Split a long piece, or join two short ones.", "p", "soft"),
-        list, el("a", { id: "prToOev", class: "go", href: "#oev" }, t("pr.tooev") + " →"));
+        list, el("a", { id: "prToOev", class: "btn go", href: "#oev" }, t("pr.tooev") + " →"));
       return sec;
+    }
+    function markOf(m) { return m === "kan" ? [icon("check"), t("pr.m.kan")] : m === "ikke" ? [icon("x"), t("pr.m.ikke")] : []; }
+    // the tick is the piece's own mark ("kan" or none): the round, the days and the text stay as they are
+    function tick(i, b) {
+      const cs = S.chunks.map(c => ({ ...c }));
+      cs[i].m = cs[i].m === "kan" ? null : "kan";
+      save({ chunks: cs });
+      b.setAttribute("aria-pressed", String(cs[i].m === "kan"));
+      const mark = b.closest("li").querySelector(".cmark");
+      mark.dataset.m = cs[i].m || ""; mark.hidden = !cs[i].m; mark.replaceChildren(...markOf(cs[i].m));
     }
     function cut(i, kind) {
       const cs = S.chunks.map(c => ({ ...c }));
@@ -586,6 +627,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
       if (f) f.focus();
     }
     const root = el("div", { class: "v narrow", "data-view": "tekst" },
+      daysTicket(),
       el("h2", null, bi("Din tekst", "Your text")),
       el("label", { for: "prText", class: "lbl" }, t("pr.text.label")),
       field, count, el("p", { class: "soft small" }, t("pr.count.goal")),
@@ -611,16 +653,16 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
     if (R.pos >= N) {
       const kan = S.chunks.filter(c => c.m === "kan").length, cues = cuesOf(S.chunks);
       const missedIdx = S.chunks.map((c, i) => c.m === "ikke" ? i : -1).filter(i => i >= 0), missed = missedIdx;
-      const newBtn = el("button", { type: "button", id: "prNewRound", class: "go", onclick: () => {
+      const newBtn = el("button", { type: "button", id: "prNewRound", class: "btn go", onclick: () => {
         save({ round: { n: S.round.n + 1, order: missedFirst(), pos: 0 }, chunks: S.chunks });
         step = "read"; renderOev("prStep");
       } }, t(missed.length ? "pr.newround.hard" : "pr.newround"));
-      root.append(el("section", { id: "prDone", class: "sheet" },
+      root.append(el("section", { id: "prDone", class: "k-card" },
         el("h2", null, t("pr.done", R.n)),
         el("p", { id: "prDoneLine" }, t("pr.doneline", kan, S.chunks.length)),
         missed.length ? el("h3", null, t("pr.missedh")) : null,
         missed.length ? el("ul", { id: "prMissed" }, ...missedIdx.map(i => el("li", { lang: "da" }, cues[i]))) : null,
-        el("div", { class: "acts" }, newBtn, el("a", { class: "go ghost", href: "#tid" }, t("pr.totid")))));
+        el("div", { class: "acts" }, newBtn, el("a", { class: "btn go ghost", href: "#tid" }, t("pr.totid")))));
       if (focusId) { const f = document.getElementById(focusId === "prStep" ? "prNewRound" : focusId); if (f) f.focus(); }
       return;
     }
@@ -634,7 +676,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
     const instr = { read: ["Læs stykket højt to-tre gange.", "Read the piece aloud two or three times."],
                     hidden: ["Sig stykket højt uden at kigge.", "Say the piece aloud without looking."],
                     check: ["Kunne du sige det hele?", "Could you say all of it?"] }[step];
-    const card = el("section", { id: "prCard", class: "sheet", "data-i": idx, "data-step": step });
+    const card = el("section", { id: "prCard", class: "k-card", "data-i": idx, "data-step": step });
     if (step === "read" && c.m === "ikke") card.append(el("span", { id: "prMissedBadge", class: "badge miss" }, t("pr.missed")));
     if (step === "hidden") card.append(el("p", { class: "cue" }, el("span", { class: "lbl" }, t("pr.cue")), el("span", { lang: "da" }, cuesOf(S.chunks)[idx])));
     else card.append(el("p", { class: "ctext", lang: "da" }, c.t));
@@ -642,14 +684,14 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
     card.lastChild.id = "prInstr"; card.lastChild.setAttribute("aria-live", "polite");
     if (step === "check") {
       card.append(el("div", { class: "ratebtns" },
-        el("button", { type: "button", id: "prKan", class: "ratebtn r-k", onclick: () => mark("kan") }, t("pr.m.kan")),
-        el("button", { type: "button", id: "prIkke", class: "ratebtn r-i", onclick: () => mark("ikke") }, t("pr.m.ikke"))));
+        el("button", { type: "button", id: "prKan", class: "ratebtn r-k", onclick: () => mark("kan") }, kicon("check"), t("pr.m.kan")),
+        el("button", { type: "button", id: "prIkke", class: "ratebtn r-i", onclick: () => mark("ikke") }, kicon("x"), t("pr.m.ikke"))));
     } else {
-      card.append(el("button", { type: "button", id: "prStep", class: "go", onclick: () => { step = step === "read" ? "hidden" : "check"; renderOev(step === "hidden" ? "prStep" : "prKan"); } },
+      card.append(el("button", { type: "button", id: "prStep", class: "btn go", onclick: () => { step = step === "read" ? "hidden" : "check"; renderOev(step === "hidden" ? "prStep" : "prKan"); } },
         t(step === "read" ? "pr.hide" : "pr.show")));
     }
     root.append(el("p", { id: "prRoundHead" }, t("pr.round", R.n, k, N)),
-      el("div", { class: "bar", "aria-hidden": "true" }, el("span", { style: `width:${(100 * (k - 1) / N).toFixed(1)}%` })), card);
+      el("div", { class: "bar k-bar", "aria-hidden": "true" }, el("i", { style: `width:${(100 * (k - 1) / N).toFixed(1)}%` })), card);
     if (focusId) { const f = document.getElementById(focusId); if (f) f.focus(); }
   }
 
@@ -674,7 +716,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
       el("div", { id: "prClock", "aria-live": "off" }),
       el("p", { id: "prState", "aria-live": "polite" }),
       el("div", { class: "btns" },
-        el("button", { type: "button", id: "prGo", class: "go", onclick: () => { if (T.state === "running") timerPause(); else timerStart(); } }),
+        el("button", { type: "button", id: "prGo", class: "btn go", onclick: () => { if (T.state === "running") timerPause(); else timerStart(); } }),
         el("button", { type: "button", id: "prReset", class: "btn", onclick: timerReset }, t("pr.reset"))));
     const root = el("div", { class: "v narrow", "data-view": "tid" },
       el("h2", null, bi("Hele talen", "The whole talk")),
@@ -689,7 +731,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
 
   // ── #spm ────────────────────────────────────────────────────────────────────────────
   function renderSpm() {
-    const frame = el("section", { id: "prFrame", class: "sheet" },
+    const frame = el("section", { id: "prFrame", class: "k-card" },
       el("h3", null, bi(["Svar højt: årsag → fordi → fx → derfor", ai()], "Answer aloud: reason → because → for example → so")),
       el("ol", null, ...FRAME.map(f => el("li", null, el("b", { lang: "da" }, f.b), ": ", el("span", { lang: "da" }, "«" + f.da + "»"), el("span", { class: "en", lang: "en" }, f.en)))),
       bi(["Ordstilling: Efter ", dw("at"), " og ", dw("fordi"), " kommer subjektet før verbet: «…, ", dw("fordi"), " man ikke skal køre». Står ", dw("Fx"), " eller ", dw("Derfor"), " først, kommer verbet før subjektet: «", dw("Derfor"), " mener jeg, at …»."],
@@ -698,7 +740,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
       const das = [].concat(q.sda), ens = [].concat(q.sen);
       return el("div", { class: "starter" }, ...das.map((d, i) => bi(i ? [d] : [d, ai()], ens[i], "p")));
     };
-    const cards = QTYPES.map(q => el("section", { class: "qtype sheet", "data-type": q.id },
+    const cards = QTYPES.map(q => el("section", { class: "qtype k-card", "data-type": q.id },
       el("h3", null, bi(q.da, q.en)),
       bi(q.whatDa, q.whatEn, "p", "what"),
       el("span", { class: "lbl" }, t("pr.tpl")), el("p", { class: "tpl", lang: "da" }, q.tpl),
