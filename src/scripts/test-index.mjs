@@ -489,7 +489,7 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     // keyboard focus on Ret datoer must be visible on the primary band
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
-    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, own: s.color, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.querySelector("#cd")).backgroundColor }; })()`);
+    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, own: s.color, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.body).backgroundColor }; })()`);
     // the site ring is the primary colour at 60 % alpha, i.e. invisible on the primary band; the fix draws it in the button's own text colour
     check(`T-15 ${tag}: Ret datoer focus ring is drawn in the button's own text colour, not the band colour`, fo.match && fo.st !== "none" && fo.w >= 2 && fo.c === fo.own && fo.c !== fo.bg, fo);
     if (width === 375) check(`T-15 ${tag}: the I dag line is inside the first 812 px`, await ev(`document.querySelector("#todayline").getBoundingClientRect().bottom <= 812`) === true);
@@ -708,6 +708,11 @@ const SRC = { "pd3.oral.v1": d => ORAL(d), "pd3.pres.v1": d => ({ days: [d] }), 
   c = await card();
   check("T-21 saving fails: the card shows the old and the filled days, doors stay", onCard(c, 1, 2) && (await doors()).length === 4, c);
   await full(); await reloadKeep();   // a fresh document without the override, on the same origin
+  for (const [name, v] of [["null", "null"], ["a number", "5"], ["cards is null", "{\"cards\":null}"], ["history is text", "{\"history\":\"x\"}"], ["a null history entry", "{\"history\":[null]}"]]) {
+    const before = consoleErrors.length;
+    await load({ "pd3.flash.v1": v, "pd3.test.v1": v });
+    check(`T-21 broken flashcard and test progress (${name}): no error, doors and card still there`, (await doors()).length === 4 && !(await card()).hidden && errsFrom(before).length === 0, errsFrom(before).slice(0, 2));
+  }
   const noRing = await inject(`(() => { const o = Element.prototype.setAttribute; Element.prototype.setAttribute = function (n, v) { if (n === "stroke-dasharray" && this.classList.contains("arc")) throw new Error("x"); return o.call(this, n, v); }; })()`);
   await load({ [KLIP]: { v: 1, days: ["2026-01-01"] } });
   c = await card();
