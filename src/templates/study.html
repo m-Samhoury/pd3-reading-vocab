@@ -38,7 +38,8 @@
 section.group { margin-bottom: 22px; scroll-margin-top: 80px; }
 section.group > .ghead { padding: 4px 0 10px; flex-wrap: wrap; row-gap: 2px; }
 section.group > .ghead h3 { font-size: 1.15rem; }
-section.group > .ghead .count { color: var(--soft); font-size: .78rem; font-weight: 600; background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; }
+section.group > .ghead .count { font-variant-numeric: tabular-nums; }
+.toc a, details.fromexam > summary, .cons-more > summary { min-height: 44px; }
 section.group > .ghead button { margin-left: auto; }
 .entry { scroll-margin-top: 90px; }
 .xref { padding: 12px 18px; font-size: .92rem; color: var(--soft); }
@@ -49,8 +50,9 @@ section.group > .ghead button { margin-left: auto; }
 @media print {
   .tools, .toc, .nav, .no-print, section.group > .ghead button { display: none !important; }
   .layout { display: block; }
-  body { background: #fff; color: #000; font-size: 10.5pt; }
-  .sheet { border-color: #ccc; }
+  *, *::before, *::after { background: transparent !important; color: #000 !important; border-color: #999 !important; box-shadow: none !important; text-shadow: none !important; }
+  body { background: #fff !important; font-size: 10.5pt; }
+  .btn { border-color: transparent !important; }
   .collapsed > .sheet { display: block; }
   .entry { break-inside: avoid; }
   details.fromexam:not([open]) { display: none; }
@@ -81,7 +83,7 @@ section.group > .ghead button { margin-left: auto; }
   <div class="wrap">
     <div class="row">
       <label class="search"><span class="sr-only">Search</span>
-        <input id="q" type="search" placeholder="Søg ord, betydning eller eksempel…" data-i18n-ph="study.search" autocomplete="off"></label>
+        <input class="k-input" id="q" type="search" placeholder="Søg ord, betydning eller eksempel…" data-i18n-ph="study.search" autocomplete="off"></label>
       <label class="jumpsel"><span class="sr-only">Jump to group</span><select id="jump"></select></label>
       <div class="pick" role="group" aria-label="Tier">
         <button type="button" data-tier="all" aria-pressed="true" data-i18n="study.all">Alle</button>
@@ -152,7 +154,7 @@ section.group > .ghead button { margin-left: auto; }
       const toggle = el("button", { class: "btn quiet small", type: "button", "aria-expanded": "true" }, t("grp.hide"));
       const sec = el("section", { class: "group", id: "g-" + g.id, style: gstyle(g.id), "data-group": g.id },
         el("div", { class: "ghead" }, el("h3", null, LANG === "en" ? g.name_en : g.name_da), el("span", { class: "soft" }, LANG === "en" ? g.name_da : g.name_en),
-          el("span", { class: "count" }, ""), toggle), sheet);
+          el("span", { class: "count k-tag line" }, ""), toggle), sheet);
       toggle.addEventListener("click", () => setOpen(sec, sec.classList.contains("collapsed")));
       tierBox.append(sec);
       const s = { g, sec, sheet, filled: false, cnt: 0 };
