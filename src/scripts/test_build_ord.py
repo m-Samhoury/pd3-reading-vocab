@@ -430,4 +430,67 @@ _d, _n = B.build(PHRASES, WORDS, choices_path=wj("ch-extra.json", c2))
 eq(any("1 entries for items not in this build skipped" in x for x in _n), True, "an entry for an unknown item is skipped and counted")
 _d, _n = B.build(PHRASES, WORDS, choices_path="")
 eq(any("alt" in w for w in B.all_items(_d)), False, "--choices '' gives no alt")
+# ── PD3-32 Vælg billedet: the pictures ─────────────────────────────────────────────────────────────
+import shutil
+PJ = os.path.join(REPO, "src", "ord-pics.json")
+PD = json.load(open(PJ, encoding="utf-8"))
+items = B.all_items(data)
+PICS, pnote = B.build_pics(PJ, items)
+eq((len(PD["items"]), len(PICS)), (155, 155), "155 pictures, all of them items of the build")
+eq(sorted(os.listdir(os.path.join(REPO, "src", "ord-pics"))), sorted(B.pic_file(i) for i in PD["items"]), "one SVG per picture and no other file")
+eq(all(f.isascii() for f in os.listdir(os.path.join(REPO, "src", "ord-pics"))), True, "file names without Danish letters")
+eq(all(a in PICS[b]["no"] for b in PICS for a in PICS[b]["no"] if a != b and b in PICS and b not in PICS[a]["no"]), True, "`no` works both ways")
+eq(all(b in PICS[a]["no"] for a in PICS for b in PICS if a != b and ((a in PD["unsure"] and b not in PD["clear"]) or frozenset((a, b)) in [frozenset(p) for p in PD["pairs"]])), True,
+   "no unsure picture is allowed with one outside clear, and every listed pair is kept apart")
+eq("o:behandling" in PICS["e:behandling"]["no"], True, "e:behandling and o:behandling never together")
+byid = {w["id"]: w for w in items}
+eq([(a, b) for a in PICS for b in PICS if a != b and B.pic_names(PICS[a]["desc"], B.pic_words(byid[b])) and b not in PICS[a]["no"]], [], "a description that names another word keeps the two apart")
+eq([a for a in PICS if B.pic_names(PICS[a]["desc"], B.pic_words(byid[a]))], [], "no description names its own word")
+eq(B.pic_names({"da": "En kirken står her.", "en": "x"}, B.pic_words({"da": "en kirke", "en": "church", "bare": "kirke"})), "kirke", "an inflected form counts")
+eq(B.pic_words({"da": "at spare (på)", "en": "to save on", "bare": "spare på"}) >= {"spare", "save"}, True, "brackets are dropped, content words stay")
+eq("cv" in B.pic_words({"da": "skrive på sit CV", "en": "put on one's CV", "bare": "skrive på sit CV"}), True, "all capitals count")
+
+pf = glob.glob(os.path.join(REPO, "ord", "pics.*.js"))
+eq(len(pf), 1, "one committed pictures file")
+pjs = open(pf[0], encoding="utf-8").read()
+eq(os.path.basename(pf[0]), "pics." + hashlib.sha1(pjs.encode("utf-8")).hexdigest()[:10] + ".js", "pictures file name is its sha1")
+eq(pjs, B.js_of("ORD_PICS", PICS), "the committed pictures file is what the build writes")
+eq(len(pjs.encode("utf-8")) < 800 * 1024, True, f"pictures file under 800 KB (is {len(pjs.encode('utf-8')) // 1024} KB)")
+eq(f'const PICS_SRC = "ord/{os.path.basename(pf[0])}";' in page, True, "the page names the committed pictures file")
+eq(f'src="ord/{os.path.basename(pf[0])}"' in page, False, "the page has no script tag for it (it loads after the page has opened)")
+
+mine, _n = B.build(PHRASES, WORDS, own_path="")
+P2, note2 = B.build_pics(PJ, B.all_items(mine))
+eq(len(P2) < 155 and "not in this build skipped" in note2, True, "--own '' builds: the pictures of own words are skipped and counted")
+
+def pics_with(name, change, svg=None):
+    d = copy.deepcopy(PD)
+    change(d)
+    folder = os.path.join(tmp, name)
+    shutil.copytree(os.path.join(REPO, "src", "ord-pics"), folder, dirs_exist_ok=True)
+    if svg:
+        svg(folder)
+    return wj(name + ".json", d)
+iid = "o:genbrugsbutik"
+def wipe(f):
+    os.remove(os.path.join(f, B.pic_file(iid)))
+def spoil(extra):
+    def run(f):
+        p = os.path.join(f, B.pic_file(iid))
+        t = open(p, encoding="utf-8").read()
+        open(p, "w", encoding="utf-8").write(t.replace("</svg>", extra + "</svg>") if extra else t.replace("0 0 400 300", "0 0 10 10"))
+    return run
+def put(k, v):
+    return lambda d: d["items"][iid].__setitem__(k, v)
+stops(lambda: B.build_pics(pics_with("p-v", lambda d: d.__setitem__("v", 2)), items), "version", "needs v 1")
+stops(lambda: B.build_pics(pics_with("p-unknown", lambda d: d["pairs"].append(["e:nope", iid])), items), "unknown id in a list", "unknown picture id")
+stops(lambda: B.build_pics(pics_with("p-svg", lambda d: None, wipe), items), "missing SVG", "missing SVG")
+stops(lambda: B.build_pics(pics_with("p-text", put("why", {"da": "x", "en": " "})), items), "missing text", "missing text why")
+for k, extra in (("script", "<script>1</script>"), ("text", "<text>hej</text>"), ("link", '<a href="x"/>'), ("viewbox", "")):
+    stops(lambda: B.build_pics(pics_with("p-" + k, lambda d: None, spoil(extra)), items), "SVG with " + k, "the SVG needs viewBox")
+stops(lambda: B.build_pics(pics_with("p-own", put("desc", {"da": "En genbrugsbutik.", "en": "x"})), items), "a description naming its own word", "names its own word")
+stops(lambda: B.build_pics(pics_with("p-all", lambda d: d["groups"].__setitem__("all", list(d["items"]))), items), "no partners left", "fewer than 3 partners")
+rest = [x for x in PD["items"] if x != iid]
+stops(lambda: B.build_pics(pics_with("p-few", lambda d: d["pairs"].extend([iid, x] for x in rest[5:])), items), "few partners", "partners")
+
 print(f"test_build_ord: {n} checks ok")

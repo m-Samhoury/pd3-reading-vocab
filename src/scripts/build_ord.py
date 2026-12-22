@@ -33,7 +33,14 @@ Since PD3-23 (optional key "alt", no version bump) a Fraser or own word or phras
 Since PD3-24 the alt entries are not written into the data file: split_alt() takes them off the items and they go to their
 own file, ord/choices.<hash>.js, one line: window.ORD_ALT = {"<item id>": {"da": [3], "en": [3]}, ...};  The page loads it
 after it has opened and puts each entry back on its item as alt (until then, and if it fails, cards use the pool).
-Everything is checked first; only when all checks pass are the old ord/data.*.js and ord/choices.*.js files removed and the
+Since PD3-32 the pictures of Vælg billedet have their own file too, ord/pics.<hash>.js, one line: window.ORD_PICS =
+{"<item id>": {"svg", "desc": {da, en}, "phrase": {da, en}, "why": {da, en}, "no": [ids]}, ...};  They come from
+src/ord-pics.json (--pics, '' for none: no file) and the folder of the same name, src/ord-pics/, one SVG per item (the id with
+':' -> '_', æ -> ae, ø -> oe, å -> aa). "no" lists the items that must not share a card with this one: the lists of the json
+(groups, pairs, unsure / clear) and every picture whose description names the other word. The build stops on a bad list, a
+missing or unsafe SVG, a missing text, a description that names its own word, or a word that can end with fewer than 3 wrong
+pictures. Pictures of items that are not in this build are skipped and counted.
+Everything is checked first; only when all checks pass are the old ord/data.*.js, ord/choices.*.js and ord/pics.*.js files removed and the
 new files written, so a failed run leaves the committed files in place.
 
 Run order (render.py stitches the data file into the page):
@@ -622,6 +629,125 @@ def attach_choices(path, items):
     return [w["id"] for w in items if w["src"] in ("f", "p") and "alt" not in w], skipped
 
 
+# ── PD3-32 Vælg billedet: the pictures ────────────────────────────────────────────────────────
+# function words and light verbs that may stand in a description although they are also in the word ("have ondt", "be busy")
+PIC_STOP = set("""sig med til for fra der det den dem man sin sit sine ens the and with from one ones someone something their your his her its
+not out off over down away put hand stand being are has have had get gets got give gives giving keep keeps make makes take takes does goes going
+være har havde får gå går gik stå står tage tager give giver holde holder blive bliver komme kommer lade lader""".split())
+PIC_MIN_PARTNERS = 10
+PIC_BAD_SVG = re.compile(r"<\s*(script|text|a|image|foreignObject|use|style)\b|\bhref\s*=|\son\w+\s*=|url\((?!#)", re.IGNORECASE)
+
+
+def pic_file(iid):
+    return iid.replace(":", "_").replace("æ", "ae").replace("ø", "oe").replace("å", "aa") + ".svg"
+
+
+def pic_words(item):
+    """The content words of an item (da, bare, en without the brackets): 3+ letters or all capitals, no function word or light verb."""
+    out = set()
+    for f in ("da", "bare", "en"):
+        for t in TOKEN.findall(re.sub(r"\([^)]*\)", " ", item.get(f) or "")):
+            if (len(t) >= 3 or (len(t) == 2 and t.isupper())) and t.lower() not in PIC_STOP:
+                out.add(t.lower())
+    return out
+
+
+def pic_names(desc, words):
+    """The content word that a word of the description starts with ("kirken" for "kirke"), or None."""
+    for lang in ("da", "en"):
+        for t in TOKEN.findall(desc[lang].lower()):
+            for w in words:
+                if t.startswith(w):
+                    return w
+    return None
+
+
+def pic_partners(ids, no):
+    """Stops when some word can end with fewer than 3 wrong pictures, however they are picked; returns the smallest number
+    of allowed partners."""
+    bit = {i: 1 << k for k, i in enumerate(ids)}
+    full = (1 << len(ids)) - 1
+    ok = [full & ~(sum(bit[x] for x in no[i]) | bit[i]) for i in ids]
+    def bits(m):
+        while m:
+            low = m & -m
+            yield low.bit_length() - 1
+            m ^= low
+    for k, i in enumerate(ids):
+        for a in [None, *bits(ok[k])]:
+            left = ok[k] if a is None else ok[k] & ok[a]
+            if not left:
+                raise SystemExit(f"picture {i}: picking can end with fewer than 3 partners")
+            if a is None:
+                continue
+            for b in bits(left):
+                if not left & ok[b]:
+                    raise SystemExit(f"picture {i}: picking can end with fewer than 3 partners")
+    low = min(bin(m).count("1") for m in ok)
+    if low < PIC_MIN_PARTNERS:
+        raise SystemExit(f"a picture has only {low} allowed partners (fewer than {PIC_MIN_PARTNERS})")
+    return low
+
+
+def build_pics(path, items):
+    """({item id: entry}, note) of src/ord-pics.json for the items of this build."""
+    d = _read_json(path, "pictures", "--pics", dict)
+    entries = d.get("items")
+    if d.get("v") != 1 or not isinstance(entries, dict):
+        raise SystemExit(f"pictures file needs v 1 and an items object: {path}")
+    folder = os.path.splitext(path)[0]
+    by = {w["id"]: w for w in items}
+    try:
+        groups = [set(g) for g in d["groups"].values()]
+        pairs = [frozenset(p) for p in d["pairs"]]
+        unsure, clear = set(d["unsure"]), set(d["clear"])
+    except (KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"pictures file needs groups, pairs, unsure and clear ({type(e).__name__}: {e}): {path}")
+    for x in sorted(set().union(*groups, *pairs, unsure, clear)):
+        if x not in entries:
+            raise SystemExit(f"unknown picture id in the look-alike lists: {x}")
+    ids, svgs, skipped = [], {}, 0
+    for iid, e in entries.items():
+        for k in ("desc", "phrase", "why"):
+            v = e.get(k) if isinstance(e, dict) else None
+            if not isinstance(v, dict) or not all(isinstance(v.get(l), str) and v[l].strip() for l in ("da", "en")):
+                raise SystemExit(f"picture {iid}: missing text {k} (da and en)")
+        f = os.path.join(folder, pic_file(iid))
+        if not os.path.isfile(f):
+            raise SystemExit(f"picture {iid}: missing SVG {f}")
+        svg = open(f, encoding="utf-8").read()
+        if not svg.startswith("<svg ") or 'viewBox="0 0 400 300"' not in svg.split(">", 1)[0] or PIC_BAD_SVG.search(svg):
+            raise SystemExit(f"picture {iid}: the SVG needs viewBox 0 0 400 300 and no script, text or link: {f}")
+        if iid not in by:
+            skipped += 1
+            continue
+        ids.append(iid)
+        svgs[iid] = svg
+    words = {i: pic_words(by[i]) for i in ids}
+    no = {i: set() for i in ids}
+    named = 0
+    for a in ids:
+        own = pic_names(entries[a]["desc"], words[a])
+        if own:
+            raise SystemExit(f"picture {a}: the description names its own word ({own})")
+        for b in ids:
+            if a == b:
+                continue
+            x = pic_names(entries[a]["desc"], words[b])
+            if x:
+                named += 1
+            if (x or any(a in g and b in g for g in groups) or frozenset((a, b)) in pairs
+                    or (a in unsure and b not in clear) or (b in unsure and a not in clear)):
+                no[a].add(b)
+                no[b].add(a)
+    if not ids:
+        return {}, f"pictures: none ({skipped} skipped)"
+    low = pic_partners(ids, no)
+    out = {i: {"svg": svgs[i], **{k: entries[i][k] for k in ("desc", "phrase", "why")}, "no": sorted(no[i])} for i in ids}
+    return out, (f"pictures: {len(out)} items, smallest number of partners {low}, {named} descriptions name another word"
+                 + (f", {skipped} pictures of items not in this build skipped" if skipped else ""))
+
+
 def check_ids(items):
     seen = {}
     for it in items:
@@ -740,6 +866,7 @@ def main():
     ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
     ap.add_argument("--own", default=None, help="egne-ord.json (the owner's own words); default pd3-data/egne-ord.json when it exists, '' for none")
     ap.add_argument("--choices", default=None, help="ord-choices.json (PD3-23 close choices); default src/ord-choices.json, '' for none")
+    ap.add_argument("--pics", default=None, help="ord-pics.json (PD3-32 pictures); default src/ord-pics.json, '' for none")
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     a = ap.parse_args()
     data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own, a.choices)
@@ -763,18 +890,29 @@ def main():
           f"oral {len(ora)} (build {sum(1 for x in ora if x['build'])}, en {sum(1 for x in ora if x['ex']['en'])}) · "
           f"reading {len(rd)} (forms {sum(1 for x in rd if x['forms'])}, brug {sum(1 for x in rd if x['chunk'])}, senses {sum(1 for x in rd if x['senses'])}, "
           f"fill {sum(1 for x in rd if isinstance(x['ex']['hl'], list))})")
+    pics_path = a.pics if a.pics is not None else os.path.join(ROOT, "src", "ord-pics.json")
+    pics = {}
+    if pics_path:
+        pics, pnote = build_pics(pics_path, all_items(data))
+        print("note: " + pnote)
     data, alt = split_alt(data)
     js, ajs = js_of("ORD", data), js_of("ORD_ALT", alt)
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
     aname = f"choices.{hashlib.sha1(ajs.encode('utf-8')).hexdigest()[:10]}.js"
     out_dir = os.path.join(ROOT, "ord")
     os.makedirs(out_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")):    # only now, after every check has passed
+    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")) + glob.glob(os.path.join(out_dir, "pics.*.js")):    # only now, after every check has passed
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
     with open(os.path.join(out_dir, aname), "w", encoding="utf-8") as f:
         f.write(ajs)
+    if pics:
+        pjs = js_of("ORD_PICS", pics)
+        pname = f"pics.{hashlib.sha1(pjs.encode('utf-8')).hexdigest()[:10]}.js"
+        with open(os.path.join(out_dir, pname), "w", encoding="utf-8") as f:
+            f.write(pjs)
+        print(f"ord/{pname}: {len(pics)} pictures, {len(pjs.encode('utf-8')) / 1024:.0f} KB (loaded after the page has opened)")
     print(f"ord/{aname}: close choices of {len(alt)} items, {len(ajs.encode('utf-8')) / 1024:.0f} KB (loaded after the page has opened)")
     print(f"ord/{name}: {len(data['words'])} words, {len(ph)} phrases, {len(ora)} oral, {len(rd)} reading, {len(data['topics'])} topics, "
           f"{len(js.encode('utf-8')) / 1024:.0f} KB" + (f", {len(data['own'])} own items" if data.get("own") else ""))
