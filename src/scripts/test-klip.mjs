@@ -202,14 +202,6 @@ if (insetsOk) {
     await insets(0);
   }
 }
-// the sync popup stays above the bottom bar (syncui.js sets an inline max-height from the screen height; the CSS must win)
-for (const file of ["index.html", "mundtlig.html"]) {
-  await load(file, { width: 375 });
-  await ev(`document.querySelector(".syncbtn").click(); 1`); await sleep(500);
-  const r = await ev(`(() => { const p = document.querySelector(".syncpop"), n = document.querySelector(".nav").getBoundingClientRect(), pr = p.getBoundingClientRect(), mh = parseFloat(getComputedStyle(p).maxHeight);
-    return { shown: !p.hidden, top: pr.top, bottom: pr.bottom, navTop: n.top, maxBottom: pr.top + mh, mh }; })()`);
-  check(`K-3 ${file} 375: the sync popup stays above the bottom bar (its max-height too)`, r.shown && r.bottom <= r.navTop + 1 && r.maxBottom <= r.navTop + 1, r);
-}
 // Ord & Fraser focus mode: the bar is gone and leaves no gap
 {
   await load("ord-fraser.html", { width: 375 });

@@ -256,6 +256,10 @@ const B = await new Device("B").init({ width: 1280 });
       check(`2 ${f} 375px ${lang}: aria-label in the page language`, label === (lang === "da" ? "Del og hent fremskridt" : "Share and restore progress"), label);
     }
     await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
+    await probe.ev(`document.querySelector(".syncbtn").click(); 1`); await sleep(500);
+    const pop = await probe.ev(`(() => { const p = document.querySelector(".syncpop"), n = document.querySelector(".nav").getBoundingClientRect(), r = p.getBoundingClientRect(), mh = parseFloat(getComputedStyle(p).maxHeight); return { shown: !p.hidden, bottom: r.bottom, navTop: n.top, maxBottom: r.top + mh }; })()`);
+    check(`2 ${f} 375px: the sync popup and its max-height stay above the bottom bar (PD3-26)`, pop.shown && pop.bottom <= pop.navTop + 1 && pop.maxBottom <= pop.navTop + 1, pop);
+    await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
     const before = await probe.ev(TOPBAR);
     await probe.ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(300);
     const after = await probe.ev(TOPBAR), label = await probe.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`);
