@@ -656,6 +656,94 @@ await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: shift.resul
   for (const [name, code] of Object.entries(quits)) { const n = await count(name, code); chk(`G-5 ${name}: punches nothing`, String(n) === "0,0", n); }
 }
 await ev(`localStorage.clear()`);
+// ---------- PD3-33: a 2B result saved once, one score, labels after switches, card numbers, no sync button ----------
+{ const L2B = "pd3-assisted-learning:l2b:v1";
+  const lang = l => ev(`if (LANG !== ${JSON.stringify(l)}) flipLang(); 1`);
+  const flips = n => ev(`for (let i = 0; i < ${n}; i++) flipLang(); 1`);
+  const store = () => ev(`JSON.parse(localStorage.getItem(${JSON.stringify(L2B)}))`);
+  const finish = lvl => `(async () => { ${clickAll} lbStart(${lvl}); for (let k = 0; k < 200 && LB.i < LB.queue.length; k++) { if ($("[data-pk]")) $c("[data-pk]"); else if ($("[data-rs]")) $c("[data-rs]"); else if ($("#lbcheck")) { $c("[data-tap]"); $c("#lbcheck"); } else $c("[data-nx]"); } return !!$(".lbdone"); })()`;
+  const hand = `(async () => { ${clickAll} lbSetStart("s-2023s", false); $c('.lbcell[data-g="1"][data-l="A"]'); $c("#lbhand"); return !!$(".lbresult"); })()`;
+  const RES = sel => ev(`(() => { const e = $(${JSON.stringify(sel)}), r = e.querySelector(".score").getBoundingClientRect(); return { n: e.querySelectorAll(".score").length, text: e.textContent, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth || r.right > e.getBoundingClientRect().right + .5 }; })()`);
+  await size(375); await media(false); await lang("da");
+  const seed = { scores: { 1: [["2026-01-01", 3, 8]], 2: [["2026-01-02", 4, 8]] }, sets: {}, last: ["2026-01-02", "x", "4/8"] };
+  await ev(`localStorage.clear(); localStorage.setItem(${JSON.stringify(L2B)}, ${JSON.stringify(JSON.stringify(seed))}); 1`);
+  for (const [name, code, sel, lvl] of [["level 1", finish(1), ".lbdone", 1], ["level 2", finish(2), ".lbdone", 2], ["set", hand, ".lbresult", 3]]) {
+    await lang("da");
+    const before = await store(), done = await ev(code), first = await store();
+    const kept = s => lvl === 3 ? Object.keys(s.sets).length === 1 && JSON.stringify(s) === JSON.stringify(first) : s.scores[lvl].length === before.scores[lvl].length + 1 && JSON.stringify(s.scores[lvl].slice(0, -1)) === JSON.stringify(before.scores[lvl]) && JSON.stringify(s.last) === JSON.stringify(first.last);
+    const seen = [];
+    for (const [sw, more] of [[0, 0], [2, 2], [3, 1]]) { await flips(more); const s = await store(); seen.push([sw, lvl === 3 ? s.sets : s.scores[lvl].length]); chk(`PD3-33 fault 7 ${name}: saved once after ${sw} switches`, done === true && kept(s), seen); }
+    for (const l of ["da", "en"]) {
+      await lang(l);
+      const r = await RES(sel), word = lvl === 3 ? /\d+\/\d+ points?/g : l === "da" ? /\d+ af \d+ rigtige/g : /\d+ of \d+ right/g;
+      chk(`PD3-33 fault 8 ${name} ${l}: the score once, readable, no sideways scroll`, r.n === 1 && (r.text.match(word) || []).length === 1 && (r.text.match(/\d+\/\d+/g) || []).length === (lvl === 3 ? 1 : 0) && !r.wide, r);
+    }
+  }
+  // fault 9: labels
+  const conf = `setHomeView("words"); setPicked([]); home(); $c("#conf")`;
+  const X = {
+    home: `setHomeView("words"); setPicked([]); home()`,
+    gramDone: `localStorage.setItem(GR_KEY, JSON.stringify(Object.fromEntries(grItems("verbs").map(x => [x.id, [1, 1]])))); grammarHome()`,
+    topicsPicked: `setHomeView("words"); setPicked(["årsag"]); home(); topicsView()`,
+    gact: `setHomeView("words"); setPicked([]); home(); groupActions("årsag")`,
+    conf,
+    exercise: `["fordi", "da", "eftersom", "nemlig"].forEach(id => grade(id, 4)); startExercise(["årsag"])`,
+    review: `S = { queue: [{ kind: "ex", id: "fordi", type: "relation" }], i: 0, results: [], lastType: null, graded: new Set(), title: "t" }; step()`,
+    fcCur: `startFlash(null); $c("#fcGo"); $c("#fcFlip"); $c("#fcYes"); $c("#fcHome"); startFlash(null)`,
+    lbAgain: `lbStart(1); LB.queue.push({ ...LB.queue[0] }); LB.i = LB.base; lbRender()`
+  };
+  const LABELS = `(() => { const out = [], off = e => e.closest("script, style, dialog:not([open])"); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) { const s = n.nodeValue.replace(/\\s+/g, " ").trim(); if (s && !off(n.parentElement)) out.push(s); }
+    for (const e of document.body.querySelectorAll("[title], [aria-label], [placeholder]")) for (const a of ["title", "aria-label", "placeholder"]) { const v = e.getAttribute(a); if (v && !off(e)) out.push(a + "=" + v); }
+    return out; })()`;
+  const draw = name => ev(`(async () => { ${clickAll} lbStop(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); localStorage.removeItem("pd3-assisted-learning:fcbatch:v1"); setHomeView("words"); setPicked([]); home(); ${X[name] || VIEWS[name]}; await w(60); return 1; })()`);
+  const names = [...new Set([...Object.keys(VIEWS), ...Object.keys(X), "pairA"])];
+  for (const start of ["da", "en"]) {
+    const bad = [];
+    for (const name of names) {
+      await ev(`localStorage.removeItem(GR_KEY); 1`); await lang(start);
+      const r = await draw(name);
+      if (r !== 1) { bad.push([name, r]); continue; }
+      const a = await ev(LABELS);
+      for (const n of [2, 4]) { await flips(2); const b = await ev(LABELS);
+        if (JSON.stringify(a) !== JSON.stringify(b)) { const i = a.findIndex((x, k) => x !== b[k]); bad.push([name, n, a[i], b[i]]); break; } }
+    }
+    chk(`PD3-33 fault 9 started in ${start}: every label the same after 2 and 4 switches (${names.length} screens)`, !bad.length, bad.slice(0, 4));
+  }
+  // one switch: the ticket's nine wordings are right
+  const ONE = [["teach", "#nx", "Forstået", "Got it"], ["gramDone", ".tvboard", "Kan det", "Got it"], ["gramDone", ".tvboard", "Øv igen", "Again"],
+    ["exercise", ".counter > span", "^Øvelse · ", "^Exercise · "], ["meaningA", ".kind", "^Øvelse · ", "^Practice · "], ["review", ".kind", "^Gentagelse · ", "^Review · "],
+    ["topicsPicked", "#selRev", "^Gentag$", "^Review$"], ["topicsPicked", "#selClear", "^Ryd valg$", "^Clear$"], ["topicsPicked", ".tvkey", "i gang", "learning"],
+    ["gact", "#gaRev", "^Gentag$", "^Review$"], ["mockA", ".mkreview h2", "^Gennemgang$", "^Review$"], ["mock", "#mkdone", "^Aflever$", "^Hand in$"],
+    ["order", "#clr", "^Ryd$", "^Clear$"], ["v2", "#gclr", "^Ryd$", "^Clear$"], ["lb3", "#lbhand", "^Lever$", "^Hand in$"], ["lbSets", "#app h1", "^Vælg et sæt$", "^Choose a set$"],
+    ["lbAgain", ".lbcount > .soft", "^Igen$", "^Again$"], ["sort", ".tvseg@aria-label", "Vælg sæt", "Choose a set"], ["conf", ".counter > span", "^Forvekslingsord · (?!drill)", "^Confusables · "],
+    ["home", "#conf", "Forvekslingsord", "Confusables drill"], ["fcCur", "#app", "i gang", "in progress"]];
+  const wrong = [];
+  for (const [name, sel, da, en] of ONE) for (const [from, to, want] of [["da", "en", en], ["en", "da", da]]) {
+    await lang(from); await draw(name); await flips(1);
+    const [q, attr] = sel.split("@");
+    const got = await ev(`(() => { const e = $(${JSON.stringify(q)}), a = ${JSON.stringify(attr || null)}; return (a ? e?.getAttribute(a) : e?.textContent)?.replace(/\\s+/g, " ").trim() ?? null; })()`);
+    if (got === null || !new RegExp(want).test(got)) wrong.push([name, sel, to, String(got).slice(0, 60)]);
+  }
+  chk("PD3-33 fault 9: after one switch each shared wording is right", !wrong.length, [wrong.length, wrong]);
+  const shared = await ev(`(() => { const out = []; for (const [f, t] of [[0, 1], [1, 0]]) { const m = new Map(); for (const v of Object.values(I18N)) { const k = v[f].trim().replace(/:$/, ""); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v[t].trim().replace(/:$/, "")); }
+    for (const [k, s] of m) if (s.size > 1) out.push((f ? "en " : "da ") + k); } return out.sort(); })()`);
+  chk("PD3-33 fault 9 guard: the shared wordings in I18N are the known ones", JSON.stringify(shared) === JSON.stringify(["da Forvekslingsord", "da i gang", "da Øvelse", "en Again", "en Choose a set", "en Clear", "en Got it", "en Hand in", "en Review"].sort()), shared);
+  // fault 10: the card numbers at the first frame of their animation
+  await lang("da"); await ev(HELPERS);
+  for (const dark of [false, true]) {
+    await media(dark); await draw("home");
+    const r = await ev(`(async () => { const l = document.getAnimations().filter(a => a.animationName === "tvrise"); l.forEach(a => { a.pause(); a.currentTime = 0; });
+      const low = window.__k.audit().filter(x => x[0] === "contrast" && /^(span\\.big|small)/.test(x[1]));
+      const els = [...document.querySelectorAll(".tvcol .big, .tvcol .big small")]; const op = els.map(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; });
+      l.forEach(a => a.finish()); return { anims: l.length, n: els.length, min: Math.min(...op), low }; })()`);
+    chk(`PD3-33 fault 10 ${dark ? "dark" : "light"}: card numbers fully opaque and AA at the start of the animation`, r.anims > 0 && r.n > 0 && r.min === 1 && !r.low.length, r);
+  }
+  await media(false);
+  // fault 11: nothing syncs this page
+  const sy = await ev(`[!!document.querySelector(".syncbtn"), !!document.querySelector('script[src*="sync"]')]`);
+  chk("PD3-33 fault 11: no sync button and no sync script", String(sy) === "false,false", sy);
+  await ev(`localStorage.clear(); setHomeView("words"); setPicked([]); home()`); await size(1000, 1400); }
 chk("PD3-30: no console errors or page exceptions", errs.length === errsBefore, errs.slice(errsBefore, errsBefore + 5));
 console.log("errors:", errs);
 await send("Browser.close").catch(() => {}); chrome.kill(); process.exit(failed || errs.length ? 1 : 0);

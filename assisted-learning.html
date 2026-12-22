@@ -957,7 +957,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .tvrows li.sel + li, .tvrows li + li.sel { border-top-color: transparent; }
 .tvck { display: grid; place-items: center; width: 44px; min-height: 56px; cursor: pointer; }
 .tvck input { width: 20px; height: 20px; margin: 0; cursor: pointer; }
-@keyframes tvrise { from { transform: translateY(.35em); opacity: 0; } }
+@keyframes tvrise { from { transform: translateY(.35em); } }
 /* Mock Læsning 3 */
 .mkpill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; background: var(--gul); color: var(--on-gul); font: 800 .74rem var(--body); letter-spacing: .08em; }
 .mkbanner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; margin-top: 16px; padding: 18px 22px; border-radius: 28px; border: 2px dashed var(--gul); background: var(--gul-tint); color: var(--gul-text); }
@@ -1048,7 +1048,8 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .lbcell:disabled { cursor: default; }
 .lbclock { font-weight: 800; font-variant-numeric: tabular-nums; }
 .lbset3 .counter > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.lbresult { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+.lbresult { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 12px; }
+.lbdone .score, .lbresult .score { display: block; font-size: 2rem; line-height: 1.2; }
 .lbreview { margin-top: 18px; display: grid; gap: 12px; } .lbreview h2 { margin: 0; font-size: 1.15rem; }
 .lbrev { padding: 14px 16px; border-radius: 20px; border-left: 6px solid var(--bad); background: var(--surface); }
 .lbrev.ok { border-left-color: var(--ok); }
@@ -1857,37 +1858,46 @@ function flipLang() {
     const a = p[fi], b = p[ti];
     if (!a || !b || a === b || /<[a-z]/i.test(a)) continue;
     if (/\{\d\}/.test(a)) {
-      const idx = [], re = a.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\d)\}/g, (_, i) => { idx.push(i); return "(.+?)"; });
-      pats.push([new RegExp("^" + re + "$"), b, idx]);
+      // "{0} af {1}" is only a count: without digits it would rewrite Danish words, as in "på grund af / fordi"
+      const part = /^(af|of)$/.test(a.replace(/\{\d\}/g, "").trim()) ? "(\\d+)" : "(.+?)";
+      const idx = [], re = a.trim().replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\d)\}/g, (_, i) => { idx.push(i); return part; });
+      pats.push([new RegExp("^" + re + "$"), b.trim(), idx, a.replace(/\{\d\}/g, "").length]);
     } else {
       exact.set(a.trim(), b.trim());
       exact.set(a.trim().replace(/:$/, ""), b.trim().replace(/:$/, ""));   // labels used without their colon
     }
   }
-  const one = k => {
+  pats.sort((x, y) => y[3] - x[3]);   // the most fixed text first: "{0} af {1} kort rigtige" before "{0} af {1}"
+  // some words translate differently by place: data-keys names the I18N keys that count inside an element
+  const fill = (b, idx, m) => { const v = {}; idx.forEach((i, j) => { v[i] = m[j + 1]; }); return b.replace(/\{(\d)\}/g, (_, i) => v[i] ?? ""); };
+  const one = (k, el) => {
+    const keys = el?.closest("[data-keys]")?.dataset.keys.split(" ") || [];
+    const keyed = w => { const key = keys.find(key => I18N[key]?.[fi].trim() === w); return key ? I18N[key][ti].trim() : null; };
+    if (keyed(k) != null) return keyed(k);
+    if (k.split(" · ").length > 1 && k.split(" · ").some(w => keyed(w) != null)) return null;   // translated part by part
     if (exact.has(k)) return exact.get(k);
     for (const [re, b, idx] of pats) {
-      const m = re.exec(k), v = {};
-      if (m) { idx.forEach((i, j) => { v[i] = m[j + 1]; }); return b.replace(/\{(\d)\}/g, (_, i) => v[i] ?? ""); }
+      const m = re.exec(k);
+      if (m) return fill(b, idx, m);
     }
     return null;
   };
   // whole text first; then without a leading symbol or trailing arrow/colon ("✕ Afslut", "Ordstilling:");
   // then compounds part by part ("Start session · Årsag", "Forveksl ikke: a / b — begge = …")
-  const bare = k => {
-    const r = one(k);
+  const bare = (k, el) => {
+    const r = one(k, el);
     if (r != null) return r;
     const m = /^([^\p{L}\p{N}“"(]*)(.*?)([\s:→←›…]*)$/u.exec(k);
-    if (m && (m[1] || m[3]) && m[2]) { const x = one(m[2]); if (x != null) return m[1] + x + m[3]; }
+    if (m && (m[1] || m[3]) && m[2]) { const x = one(m[2], el); if (x != null) return m[1] + x + m[3]; }
     return null;
   };
-  const tr = s => {
+  const tr = (s, el) => {
     const k = s.trim();
     if (!k) return null;
-    let out = bare(k);
+    let out = bare(k, el);
     for (const sep of [" · ", " — "]) {
       if (out != null || !k.includes(sep)) continue;
-      const parts = k.split(sep), got = parts.map(x => bare(x.trim()) ?? x);
+      const parts = k.split(sep), got = parts.map(x => bare(x.trim(), el) ?? x);
       if (got.some((x, i) => x !== parts[i])) out = got.join(sep);
     }
     return out == null ? null : s.replace(k, out);
@@ -1897,11 +1907,11 @@ function flipLang() {
   for (let n; (n = walk.nextNode());) {
     const el = n.parentElement;
     if (!el || el.closest("script, style") || content(el)) continue;
-    const r = tr(n.nodeValue); if (r != null) n.nodeValue = r;
+    const r = tr(n.nodeValue, el); if (r != null) n.nodeValue = r;
   }
   document.body.querySelectorAll("[title], [aria-label], [placeholder]").forEach(el => {
     if (content(el)) return;
-    for (const a of ["title", "aria-label", "placeholder"]) { const v = el.getAttribute(a); const r = v && tr(v); if (r != null) el.setAttribute(a, r); }
+    for (const a of ["title", "aria-label", "placeholder"]) { const v = el.getAttribute(a); const r = v && tr(v, el); if (r != null) el.setAttribute(a, r); }
   });
   LANG = to;
   try { localStorage.setItem("pd3.lang", to); } catch (e) { /* ignore */ }
@@ -1910,9 +1920,10 @@ function flipLang() {
   document.title = `${t("nav.assisted")} · ${t("brand")}`;
   const lb = $(".langbtn"); lb.lang = to === "en" ? "da" : "en"; lb.textContent = t("lang.button"); lb.title = t("lang.title"); themeButton();
   // screens that redraw without losing anything are drawn again, so nothing is left in the old language
-  if ($("#go")) { const y = window.scrollY; home(); window.scrollTo(0, y); }
+  if ($("#go") || $(".tvboard")) { const y = window.scrollY; home(); window.scrollTo(0, y); }
   else if ($("#lgboard")) { const y = window.scrollY; tankegang(); window.scrollTo(0, y); }
   else if ($("#mnbox")) { const y = window.scrollY, q = $("#mnq")?.value; mineView(); if (q) { $("#mnq").value = q; mnHits(); } window.scrollTo(0, y); }
+  else if ($(".tvset")) { const y = window.scrollY; topicsView(); window.scrollTo(0, y); }
   else if ($("#soBox")) { const y = window.scrollY; soRender(); window.scrollTo(0, y); }
   else if (LBV) { const y = window.scrollY; lbRedraw(); window.scrollTo(0, y); }
   else if (FC) fcRender();
@@ -2151,7 +2162,7 @@ function groupActions(g) {
     <p>${t("ga.sum", cs.length, fresh, due, learnt)}</p><div class="gadots">${wordDots(cs)}</div>
     <p>${t("ga.ask")}</p>
     <div class="gacts">
-      <button type="button" class="btn k-review" id="gaRev"${learnt ? "" : " disabled"}>${ICONS.repeat}${t("tv.v.review")}</button>
+      <button type="button" class="btn k-review" id="gaRev" data-keys="tv.v.review"${learnt ? "" : " disabled"}>${ICONS.repeat}${t("tv.v.review")}</button>
       <button type="button" class="btn k-learn" id="gaLearn"${fresh ? "" : " disabled"}>${ICONS.spark}${t("tv.v.learn")}</button>
       <button type="button" class="btn k-test" id="gaTest"${learnt ? "" : " disabled"}>${ICONS.pencil}${t("tv.v.test")}</button>
       <button type="button" class="btn k-flash" id="gaFlash">${ICONS.cards}${t("h.fc")}</button>
@@ -2518,9 +2529,9 @@ function frame(kindLabel, inner) {
   const done = S.i - (S.back || 0), total = S.queue.length;
   $("#app").innerHTML = `<div class="narrow">
     ${sessionBar("quit", S.marks || (S.marks = []), done, total)}
-    <div class="counter"><span>${esc(S.title)}<span class="ct"> · ${t("s.count", done + 1, total)}</span></span>
+    <div class="counter"><span data-keys="h.ex s.conf">${esc(S.title)}<span class="ct"> · ${t("s.count", done + 1, total)}</span></span>
       ${prevIndex() >= 0 ? `<button class="btn quiet" id="prev" title="${esc(t("b.prev.t"))}">← ${t("b.prev")}</button>` : ""}</div>
-    <div class="sheet q"><div class="kind">${esc(kindLabel)}</div>${inner}</div></div>`;
+    <div class="sheet q"><div class="kind" data-keys="k.practice k.review s.conf">${esc(kindLabel)}</div>${inner}</div></div>`;
   renderStrips();
   $("#quit").onclick = () => S.results.length ? summary() : home();
   if ($("#prev")) $("#prev").onclick = goBack;
@@ -2579,7 +2590,7 @@ function renderIntro(it, review) {
 // which DDO headword the definition comes from, when it isn't the card's own word (blandt andet → blandt)
 function ddoHead(c, d) {
   const own = !d.head || norm(d.head) === norm(c.word.replace(/^(at|en|et) /, ""));
-  return `${own ? "" : `${t("t.under")} <b lang="da">${esc(d.head)}</b> · `}${esc(d.pos)}`;
+  return `${own ? "" : `${t("t.under")} <b lang="da">${esc(d.head)}</b> · `}<span lang="da">${esc(d.pos)}</span>`;
 }
 function ddoSenses(d, n) {
   return d.senses.slice(0, n).map((s, i) => `<div lang="da" style="margin-top:4px">${d.senses.length > 1 ? `<b>${i + 1}.</b> ` : ""}${esc(s)}</div>${
@@ -2691,7 +2702,7 @@ function renderTeach(c, review) {
     ${d ? `<div class="block"><div class="ddo"><span class="lbl">${t("t.ddo")}</span><div class="soft small">${ddoHead(c, d)}</div>${ddoSenses(d, 2)}${d.cite.slice(0, 1).map(x => `<blockquote lang="da">${esc(x)}</blockquote>`).join("")}<div class="cite"><a href="${esc(d.url)}" target="_blank" rel="noopener">ordnet.dk ↗</a></div></div></div>` : ""}
     ${pairs.map(p => { const o = DB.cards[p[0] === c.id ? p[1] : p[0]]; return `<div class="block"><div class="warnbox"><b>${t("t.mix")}</b> <span lang="da">${esc(c.word)} / ${esc(o.word)}</span> — ${esc(tip(p))}${AI()}</div></div>`; }).join("")}
     ${tipBlock(c)}
-    <div class="row next"><button class="btn solid" id="nx">${review ? t("b.next") + " →" : t("b.got")}</button><button class="btn quiet morebtn" id="more">${t("b.more")}</button></div>`);
+    <div class="row next"><button class="btn solid" id="nx" data-keys="b.got">${review ? t("b.next") + " →" : t("b.got")}</button><button class="btn quiet morebtn" id="more">${t("b.more")}</button></div>`);
   $("#more").onclick = () => explain(c);
   bindNext(review ? goForward : advance);
 }
@@ -2980,7 +2991,7 @@ function exOrder(c, label, it) {
   let tries = 0;
   frame(label, `<p class="prompt">${t("q.order", `<b lang="da">${esc(c.word)}</b> <span class="tag">${esc(wtype(c))}</span>`)}</p>
     <div class="built" id="built" lang="da"></div><div class="tiles" id="tiles" lang="da"></div>
-    <div class="row next"><button class="btn solid" id="chk" disabled>${t("b.check")}</button><button class="btn quiet" id="clr">${t("b.clear")}</button><button class="btn quiet" id="idk">${t("b.show")}</button></div><div id="fb"></div>`);
+    <div class="row next"><button class="btn solid" id="chk" disabled>${t("b.check")}</button><button class="btn quiet" id="clr" data-keys="b.clear">${t("b.clear")}</button><button class="btn quiet" id="idk">${t("b.show")}</button></div><div id="fb"></div>`);
   const draw = () => {
     $("#built").innerHTML = `<span class="tile fixed">${esc(toks[0])}</span>` + placed.map((x, k) => `<button class="tile" data-k="${k}">${esc(x.t)}</button>`).join("");
     $("#tiles").innerHTML = tiles.map((x, k) => `<button class="tile${placed.includes(x) ? " used" : ""}" data-t="${k}">${esc(x.t)}</button>`).join("");
@@ -3829,7 +3840,7 @@ function grTiles(x) {
     $("#bank").remove();
     grFeedback(x, ok, give, { mine });
   };
-  grButtons(check, `<button class="btn quiet" id="gclr">${t("gm.clear")}</button>`);
+  grButtons(check, `<button class="btn quiet" id="gclr" data-keys="gm.clear">${t("gm.clear")}</button>`);
   $("#gclr").onclick = () => { built.length = 0; draw(); };
   draw();
   GS.keys = e => { if (e.key === "Enter" && $("#chk") && !$("#chk").disabled) { e.preventDefault(); check(false); } };
@@ -4425,7 +4436,7 @@ function mockView() {
     return `<button type="button" class="${cls}" data-r="${i}" data-o="${j}" aria-pressed="${sel}" aria-label="${MK_L[j]}: ${esc(mkShow(x, o))}"${m.done || ex ? " disabled" : ""}><span class="ab">${MK_L[j]}</span><span class="mkx">${m.done && !ex && (j === x.right || sel) ? mark(j === x.right ? "check" : "x", t(j === x.right ? "w.right" : "w.yours")) : sel ? "X " : ""}</span><span lang="da">${esc(mkShow(x, o))}</span></button>`; }).join("");
   const rows = [`<div class="mkrow ex"><span class="mkn">0</span>${rowCells(m.example, -1, true)}</div>`, ...m.items.map((x, i) => `<div class="mkrow"><span class="mkn">${i + 1}</span>${rowCells(x, i, false)}</div>`)].join("");
   const score = m.items.filter((x, i) => m.ans[i] === x.right).length;
-  const review = m.done ? `<section class="mkreview"><h2>${t("mk.review")}</h2>${m.items.map((x, i) => {
+  const review = m.done ? `<section class="mkreview"><h2 data-keys="mk.review">${t("mk.review")}</h2>${m.items.map((x, i) => {
     const c = DB.cards[x.card], ok = m.ans[i] === x.right, k = x.kind === "conn" && LG[x.card] ? lgCat(LG[x.card][0]) : null;
     return `<article class="mkrev ${ok ? "ok" : "bad"}"><header><b>${t("mk.gap", i + 1)}</b><span class="tag">${esc(x.src.replace(" ", " · "))}</span>${k ? `<span class="lgpill lg-${k[1]}">${k[2]} ${t("lg.c." + k[0])}</span>` : ""}</header>
       <p class="mkfull" lang="da">${sent(x, `<mark class="hl">${esc(x.w)}</mark>`)}</p>
@@ -4439,7 +4450,7 @@ function mockView() {
     <div class="sheet q mktext"><ol class="mksents">${m.items.map((x, i) => `<li value="${i + 1}" lang="da">${sent(x, gap(i + 1))}</li>`).join("")}</ol></div>
     <section class="sheet q mktable"><h2>${t("mk.sheet")}</h2><div class="mkgrid"><div class="mkrow head"><span class="mkn"></span>${MK_L.map(l => `<span>${l}</span>`).join("")}</div>${rows}</div>
       ${m.done ? `<div class="row next"><button class="btn solid" id="mknew">${t("mk.new")}</button><button class="btn quiet" id="mkhome">${t("gm.back")}</button></div>`
-        : `<div class="row next"><button class="btn solid" id="mkdone"${got ? "" : " disabled"}>${t("mk.submit")}</button><span class="soft small">${t("mk.n", got, n)}</span></div>`}</section>
+        : `<div class="row next"><button class="btn solid" id="mkdone" data-keys="mk.submit"${got ? "" : " disabled"}>${t("mk.submit")}</button><span class="soft small">${t("mk.n", got, n)}</span></div>`}</section>
     ${review}</div>`;
   // a mock from a Mine ord group goes back to that group; the others go home
   const back = () => { const g = m.mine; MK = null; if (g) mineView(g); else home(); window.scrollTo(0, 0); };
@@ -4716,16 +4727,19 @@ function lbCheck() {
 
 function lbSummary() {
   const ok = LB.res.filter(x => x.ok).length, n = LB.res.length;
-  if (n && !LB.punched) { LB.punched = true; klipDay(); }   // once a round: a language switch draws this screen again
-  lbRecord(s => {
-    s.scores = s.scores || {}; const k = String(LB.lvl);
-    s.scores[k] = [...(s.scores[k] || []), [iso(new Date()), ok, n]].slice(-20);
-    s.last = [iso(new Date()), t("lb.lv" + LB.lvl), `${ok}/${n}`];
-  });
+  if (!LB.saved) {   // once a round: a language switch draws this screen again
+    LB.saved = true;
+    if (n) klipDay();
+    lbRecord(s => {
+      s.scores = s.scores || {}; const k = String(LB.lvl);
+      s.scores[k] = [...(s.scores[k] || []), [iso(new Date()), ok, n]].slice(-20);
+      s.last = [iso(new Date()), t("lb.lv" + LB.lvl), `${ok}/${n}`];
+    });
+  }
   const hits = LB.hits.reduce((m, k) => (m[k] = (m[k] || 0) + 1, m), {});
   LBV = { view: "round" };
   $("#app").innerHTML = `<div class="narrow lbround z-laes"><div class="counter"><span><span class="mkpill">${t("lb.pill")}</span> ${t("lb.lv" + LB.lvl)}</span></div>
-    <section class="sheet q lbdone"><span class="score">${ok}/${n}</span><span class="soft">${t("lb.score", ok, n)}</span>
+    <section class="sheet q lbdone"><span class="score">${t("lb.score", ok, n)}</span>
       ${Object.keys(hits).length ? `<div class="lbmini">${t("lb.hits")}</div><p class="lbhits">${Object.entries(hits).map(([k, c]) => `${lbPill(k)} ×${c}`).join(" ")}</p>` : `<p class="small soft">${t("lb.nohits")}</p>`}
       <div class="row next"><button class="btn solid" id="lbnew">${t("lb.new")}</button><button class="btn quiet" id="lbhome">${t("lb.back")}</button></div></section></div>`;
   $("#lbnew").onclick = () => lbStart(LB.lvl);
@@ -4778,7 +4792,7 @@ function lbSetRender() {
     }).join("");
     const extras = Object.keys(s.extra).sort().map(L => { const e = s.extra[L]; return `<div class="lbx"><button type="button" class="btn quiet" data-x="${L}" aria-expanded="false">${t("lb.show")} ${L}</button>
       <div class="lbxbody" id="lbx-${L}" hidden><p class="lbpill-row">${e.trap ? lbPill(e.trap) : ""}</p><p lang="da">${esc(s.pieces[L])}</p>${lbBul(e.da)}${lbBul(e.en, true)}</div></div>`; }).join("");
-    body = `<div class="sheet q lbresult"><span class="score">${pts}/${max}</span><span class="soft">${t("lb.points", pts, max)}</span>${gapStrip(Array.from({ length: n }, (_, k) => LB.ans[k] === s.key[k + 1]))}</div>
+    body = `<div class="sheet q lbresult"><span class="score">${t("lb.points", pts, max)}</span>${gapStrip(Array.from({ length: n }, (_, k) => LB.ans[k] === s.key[k + 1]))}</div>
       <section class="sheet q lbtable"><h2>${t("lb.table")}</h2>${rows}</section>
       <section class="lbreview"><h2>${t("lb.review")}</h2>${rev}</section>
       <section class="sheet q lbextra"><h2>${t("lb.extra.q")}</h2>${extras}</section>

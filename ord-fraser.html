@@ -1123,8 +1123,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       return d;
     });
     const count = c => t("of.pick.words", act.filter(memberOf(c, P, T)).length);
-    pickBody.replaceChildren(row("all", count("all"), null, true), OW.length ? row("egne", t("of.pick.words", OW.filter(w => w.src === "f").length), null, true) : null,
-      row("hverdag", count("hverdag"), null, true), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")"), true), ...fams);
+    pickBody.replaceChildren(...[row("all", count("all"), null, true), OW.length ? row("egne", t("of.pick.words", OW.filter(w => w.src === "f").length), null, true) : null,
+      row("hverdag", count("hverdag"), null, true), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")"), true), ...fams].filter(Boolean));
     pickEl.showModal();
     const on = pickBody.querySelector('[aria-current="true"]');
     if (on) on.focus();

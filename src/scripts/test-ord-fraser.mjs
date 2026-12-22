@@ -2781,6 +2781,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     check("S-7 Alt blandet by default: «Vælg selv ▾», no ✕", await name() === "Alt blandet" && await txt(".ord-pick-r") === "Vælg selv ▾" && !await vis("#ordPickAll"), await txt("#ordPickBtn"));
     await tap("#ordPickBtn", 200);
     check("S-7 the picker: 3 rows, 7 closed families, the current row marked", await ev(`document.querySelector("#ordPick").open`) && await count("#ordPickBody > .ord-prow") === 3 && await count("#ordPickBody details.ord-fam") === 7 && await count("#ordPickBody details[open]") === 0 && await count('#ordPick [data-choice^="topic:"]') === 37 && await attr('#ordPick [data-choice="all"]', "aria-current") === "true");
+    check("PD3-33 no own words: the picker prints no null", await ev(`(() => { const w = document.createTreeWalker(document.querySelector("#ordPickBody"), NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.trim() === "null") return false; return true; })()`) === true);
     await tap('#ordPick details[data-fam="medier"] summary', 150);
     await tap('#ordPick [data-choice="topic:medier"]', 250);
     check("S-7 a tap saves, closes, re-renders and returns the focus", !await ev(`document.querySelector("#ordPick").open`) && await lsGet(CKEY) === "topic:medier" && await name() === "Medier" && await vis("#ordPickAll") && await ev(`document.activeElement.id`) === "ordPickBtn", [await lsGet(CKEY), await name()]);
