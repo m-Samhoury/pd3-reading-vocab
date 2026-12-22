@@ -1107,6 +1107,22 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .z-laes .mksents { padding-left: 25.6px; }
 .z-laes .lbopt span[lang] { max-width: 65ch; }
 .tvback { min-height: 44px; }
+.dock { position: sticky; bottom: var(--k-navh, 0px); z-index: 5; margin-top: 8px; padding-block: 8px; background: var(--surface); }   /* the next step after an answer stays on screen, above the bar */
+.fcbtns.dock { background: var(--paper); }
+#fb .k-fb-act.dock { margin-top: 8px; }
+.dock .rtbox { flex: 0 0 100%; }
+/* narrow screens, large browser text and long words never widen the page */
+.nav a { overflow-wrap: anywhere; }
+.mkcell { overflow-wrap: anywhere; } .mkcell > * { min-width: 0; }
+:has(> .mngroup) { grid-template-columns: minmax(0, 1fr); } .mngroup { min-width: 0; }
+.mnyear { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; } .mnyear select { min-width: 0; }
+.tvseg { flex-wrap: wrap; max-width: 100%; } .tvseg button { min-width: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+#mnName { min-width: 0; max-width: 100%; box-sizing: border-box; }
+@media (max-width: 420px) { .tvseg button { padding: 0 12px; } }
+@media (max-width: 360px) {   /* large browser text on the narrowest phones: everything may wrap */
+  #app { overflow-wrap: anywhere; } #app .row { flex-wrap: wrap; } #app .pill, #app .lbpill, #app .tag, #app .k-tag { white-space: normal; }
+  #app li, #app .row > * { min-width: 0; max-width: 100%; }
+}
 /* any button or link icon without a size rule of its own gets this one; :where keeps the rule weaker than those */
 :where(button, a.btn) svg { width: 20px; height: 20px; flex: none; }
 select { min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); max-width: 100%; }
@@ -3029,6 +3045,22 @@ function exOrder(c, label, it) {
   S.keys = e => { if (e.key === "Enter" && !$("#chk")?.disabled) $("#chk")?.click(); };
 }
 
+// after an answer: scroll so the feedback is in view, as far as its top allows; the .dock row with the next button sticks above the bar
+function showAnswer(box, row) {
+  requestAnimationFrame(() => {   // after the answering code has finished changing the page above
+  if (!box?.isConnected || !row?.isConnected) return;
+  const nav = $(".nav"), head = $("header.topbar"), pos = el => el && getComputedStyle(el).position;
+  const limit = pos(nav) === "fixed" ? nav.getBoundingClientRect().top : innerHeight;
+  const top = /sticky|fixed/.test(pos(head)) ? head.getBoundingClientRect().height : 0;
+  // the layout position: an entrance animation or the card's turn must not move the target
+  let at = -window.scrollY;
+  for (let e = box; e; e = e.offsetParent) at += e.offsetTop;
+  const end = at + box.offsetHeight + (box.contains(row) ? 0 : row.offsetHeight + 16);
+  const dy = Math.min(end + 8 - limit, at - top - 8);
+  if (dy > 0 || at < top) window.scrollTo({ top: window.scrollY + dy, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+}
+
 // ---------- feedback + grading ----------
 // q follows vocab.md: 5 instant · 4 after hesitation · 3 small slip · 2 recognised when shown · 1 vaguely · 0 blank
 function feedback(c, it, q, ok, body, severity, headText, canOverride, retype) {
@@ -3042,12 +3074,14 @@ function feedback(c, it, q, ok, body, severity, headText, canOverride, retype) {
   $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"} k-fb ${kind}">${fbIco(kind)}
       <h3>${sevTag}${headText || (ok ? t("f.right") : t("f.wrong"))}</h3>
       <div class="k-fb-body"><div class="why">${body}</div>${why}${prepLine(c)}
-      ${retype ? `<div style="margin-top:12px"><div class="small"><b>${t("f.retype")}</b> ${t("f.retype.s")}</div><input class="answer" id="rt" lang="da" autocomplete="off" spellcheck="false" style="margin-top:6px">${letters()}</div>` : ""}</div>
+      ${retype ? `<div class="rtbox"><div class="small"><b>${t("f.retype")}</b> ${t("f.retype.s")}</div><input class="answer" id="rt" lang="da" autocomplete="off" spellcheck="false" style="margin-top:6px">${letters()}</div>` : ""}</div>
     <div class="k-fb-act row next"><button class="btn solid" id="nx" ${retype ? "disabled" : ""}>${t("b.next")}</button>
       ${canOverride ? `<button class="btn quiet" id="ov">${t("b.override")}</button>` : ""}
       ${retype ? `<button class="btn quiet" id="skip">${t("b.skip")}</button>` : ""}
       <button class="btn quiet" id="more">${t("b.more")}</button>
       <span class="spacer"></span><span class="soft small">${S.pending.practice ? t("f.practice") : t("f.grade", q)}</span></div></div>`;
+  const act = $("#fb .k-fb-act"); act.classList.add("dock"); $("#fb").append(act);
+  if (retype) act.prepend($("#fb .rtbox"));   // the box to type in sticks with the buttons, so the right answer stays readable above it
   $("#more").onclick = () => explain(c);
   if (retype) {
     const r = $("#rt"); r.focus(); bindLetters(r);
@@ -3056,6 +3090,7 @@ function feedback(c, it, q, ok, body, severity, headText, canOverride, retype) {
   }
   if (canOverride) $("#ov").onclick = () => { S.pending.q = 4; S.pending.ok = true; $(".feedback").className = "feedback ok k-fb right"; $(".feedback .k-fb-ico").innerHTML = kIcon("check"); $(".feedback h3").textContent = t("f.counted"); markSlot(S.marks, S.i, "done"); $("#ov").remove(); };
   bindTr($("#fb"));
+  showAnswer($("#fb"), act);
   bindNext(commit);
 }
 function commit() {
@@ -3285,6 +3320,7 @@ function fcFlip() {
   FC.flipped = !FC.flipped;
   $("#fcard .fcin").classList.toggle("flipped", FC.flipped);
   fcButtons();
+  if (FC.flipped) showAnswer($("#fcard"), $("#fcBtns"));
 }
 // type mode: Tjek judges an English → Danish answer (right, almost, wrong) and shows it on the back; Danish → English only records the text
 function fcCheck() {
@@ -3296,6 +3332,7 @@ function fcCheck() {
   } else if (v) FC.result = { kind: null, ok: null };
   fcRender();
   $("#fcard")?.focus({ preventScroll: true });
+  showAnswer($("#fcard"), $("#fcBtns"));
 }
 
 // ---------- screens ----------
@@ -3449,6 +3486,7 @@ function fcButtons() {
   const box = $("#fcBtns"), face = s => $("#fcard .face." + s);
   // only the visible side can be tabbed into
   face("front").inert = FC.flipped; face("back").inert = !FC.flipped;
+  box.classList.toggle("dock", FC.flipped);
   box.innerHTML = FC.flipped
     ? `<button type="button" class="btn fcno" id="fcNo">${t("fc.no")}</button><button type="button" class="btn solid" id="fcYes">${t("fc.yes")}</button>`
     : `<button type="button" class="btn solid" id="fcFlip">${t(FC.mode === "type" ? "fc.show" : "fc.flip")}</button>`;
@@ -3691,7 +3729,8 @@ function explain(c) {
 function bindNext(fn) {
   S.keys = null;
   const b = $("#nx");
-  if (b) { b.onclick = fn; setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) b.focus(); }, 0); }
+  // a docked button is already on screen; focusing it must not scroll the feedback away
+  if (b) { b.onclick = fn; setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: !!b.closest(".dock") }); }, 0); }
   S.next = fn;
 }
 document.addEventListener("keydown", e => {
@@ -3954,8 +3993,9 @@ function grFeedback(x, ok, give, extra = {}) {
   const nx = $("#nx");
   nx.onclick = () => { GS.i++; grStep(); };
   GS.keys = e => { if (e.key === "Enter") { e.preventDefault(); nx.click(); } };
+  $("#gbtns").classList.add("dock");
   setTimeout(() => nx.focus({ preventScroll: true }), 0);
-  $("#fb").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  showAnswer($("#fb"), $("#gbtns"));
 }
 function grSummary() {
   const n = GS.results.length, right = GS.results.filter(r => r.ok).length;
@@ -4177,7 +4217,7 @@ function soAnswer(b) {
   (SO.marks || (SO.marks = []))[SO.i] = ok ? "done" : "again"; SO.punch = SO.i;
   soRender();
   $("#nx")?.focus({ preventScroll: true });
-  $("#fb")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  showAnswer($("#fb"), $("#fb .dock"));
 }
 function soNext() {
   if (!SO || !SO.ans) return;
@@ -4237,7 +4277,7 @@ function soRender() {
   const fb = !a ? "" : `<div class="feedback ${a.ok ? "ok" : "bad"} k-fb ${a.ok ? "right" : "wrong"}">${fbIco(a.ok ? "right" : "wrong")}<h3>${a.ok ? t("gm.right") : t("gm.wrong")}</h3><div class="k-fb-body">
       ${a.ok ? `<p>${expl(rightKey, "why")}</p>` : `<p>${t("so.notin", esc(c.word), soLabel(SO.set, a.b), expl(a.b, "notin"))}</p><p>${t("so.right", soLabel(SO.set, rightKey), expl(rightKey, "why"))}</p>`}
       ${meaning}</div></div>
-    <div class="row next"><button class="btn solid" id="nx">${t("b.next")}</button><button type="button" class="btn quiet" data-more>${t("b.more")}</button></div>`;
+    <div class="row next dock"><button class="btn solid" id="nx">${t("b.next")}</button><button type="button" class="btn quiet" data-more>${t("b.more")}</button></div>`;
   $("#app").innerHTML = `<div class="narrow" id="soBox">
     ${sessionBar("soquit", SO.marks || (SO.marks = []), SO.i, SO.queue.length)}
     <div class="counter"><span>${t("so.title")}<span class="ct"> · ${t("s.count", SO.i + 1, SO.queue.length)}</span>${SO.pass > 1 ? ` · <span class="lgpill lg-u">${t("so.pass")}</span>` : ""}</span></div>
@@ -4341,7 +4381,7 @@ function mtRender(focus) {
           <div class="mtcol" role="group" aria-label="${esc(t("mt.da"))}">${MT.left.map(id => tile("l", id)).join("")}</div>
           <div class="mtcol" role="group" aria-label="${esc(t("mt.en"))}">${MT.right.map(id => tile("r", id)).join("")}</div>
         </div>
-        ${MT.roundDone ? `<div class="row next"><button type="button" class="btn solid" id="mtNext">${t("mt.next")}</button><button type="button" class="btn quiet" id="mtHomeBtn">${t("mt.home")}</button></div>` : ""}
+        ${MT.roundDone ? `<div class="row next dock"><button type="button" class="btn solid" id="mtNext">${t("mt.next")}</button><button type="button" class="btn quiet" id="mtHomeBtn">${t("mt.home")}</button></div>` : ""}
       </div></div>`;
     document.querySelectorAll(".mtt").forEach(b => b.onclick = () => mtTap(b.dataset.col, b.dataset.id));
     if ($("#mtNext")) $("#mtNext").onclick = () => mtRound(MT.i + 1);
@@ -4686,7 +4726,7 @@ function lbL1(it) {
     <div><span class="lbmini">${t("lb.passage")}</span>${lbPassage(g, right.p)}</div>
     ${pOk ? "" : `<div class="lbfbt"><span class="lbmini">${t("lb.traps.t")}</span>${traps}</div>`}
     ${lbBul(g.why.da)}${lbBul(g.why.en, true)}
-    <div class="row next"><button class="btn solid" data-nx="1">${t("lb.next")}</button></div></section>`;
+    <div class="row next dock"><button class="btn solid" data-nx="1">${t("lb.next")}</button></div></section>`;
 }
 function lbReason(j) {
   const it = LB.queue[LB.i];
@@ -4702,6 +4742,7 @@ function lbReason(j) {
     if (!ok) LB.queue.push({ ...it, again: true });   // comes back once, at the end of this round
   }
   lbKeep();
+  showAnswer($(".lbfb"), $(".lbfb .dock"));
 }
 
 // level 2: tap the hook words, then check; the round counts an item right only when the taps are exactly the hook words
@@ -4716,7 +4757,7 @@ function lbL2(it) {
   if (!checked) return `${top}<div class="row next"><button class="btn solid" id="lbcheck"${LB.taps.size ? "" : " disabled"}>${t("lb.check")}</button><span class="soft small">${t("lb.tapped", LB.taps.size)}</span></div>`;
   const ok = LB.taps.size === hs.size && [...LB.taps].every(i => hs.has(i));
   const missed = it.tokens.filter((x, i) => hs.has(i) && !LB.taps.has(i)).map(x => x.replace(/[^\wæøåÆØÅ]/g, "")).join(", ");
-  return `${top}<section class="sheet q lbfb ${ok ? "ok" : "bad"}"><p>${kIcon(ok ? "check" : "x", "mk-i")} <b>${ok ? t("lb.l2.r") : t("lb.l2.w")}</b>${missed && !ok ? ` · ${t("lb.l2.miss", `<span lang="da">${esc(missed)}</span>`)}` : ""}</p>${lbBul(h.why.da)}${lbBul(h.why.en, true)}<div class="row next"><button class="btn solid" data-nx="1">${t("lb.next")}</button></div></section>`;
+  return `${top}<section class="sheet q lbfb ${ok ? "ok" : "bad"}"><p>${kIcon(ok ? "check" : "x", "mk-i")} <b>${ok ? t("lb.l2.r") : t("lb.l2.w")}</b>${missed && !ok ? ` · ${t("lb.l2.miss", `<span lang="da">${esc(missed)}</span>`)}` : ""}</p>${lbBul(h.why.da)}${lbBul(h.why.en, true)}<div class="row next dock"><button class="btn solid" data-nx="1">${t("lb.next")}</button></div></section>`;
 }
 function lbCheck() {
   const it = LB.queue[LB.i], hs = new Set(it.hooks);
@@ -4728,6 +4769,7 @@ function lbCheck() {
     if (!ok) LB.queue.push({ ...it, again: true });
   }
   lbKeep();
+  showAnswer($(".lbfb"), $(".lbfb .dock"));
 }
 
 function lbSummary() {

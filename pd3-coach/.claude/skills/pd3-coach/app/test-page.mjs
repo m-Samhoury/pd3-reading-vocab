@@ -599,6 +599,62 @@ for (const width of [320, 375, 859, 860, 1280]) {
   }
 }
 await size(375);
+// G-10: after every kind of answer the next button stands above the bottom bar, with the feedback in view
+const press = sel => `{ const e = document.querySelector(${JSON.stringify(sel)}); if (e) { e.scrollIntoView({ block: "center" }); await w(30); e.click(); await w(30); } }`;
+const typed = (inp, chk, text) => `{ const i = document.querySelector("${inp}"); i.value = "${text}"; i.dispatchEvent(new Event("input", { bubbles: true })); } ${press(chk)}`;
+const gramKinds = await ev(`[...new Set([...GR_TOPICS, "mine", "logic"])].filter(k => grItems(k).length)`);
+const ANSWERS = [
+  ["meaning", exS("at_medføre", "meaning"), press(".opt"), "#nx"],
+  ["produce, retype", exS("at_skyldes", "produce"), typed("#ans", "#chk", "xyzzy"), "#nx"],
+  ["order", exS("fordi", "order"), press("#idk"), "#nx"],
+  ["odd", exS("mens", "odd"), press(".opt") + press(".opt:nth-child(2)") + press("#chk"), "#nx"],
+  ["pair", VIEWS.pair, press(".opt") + press(".opt:nth-child(2)"), "#nx"],
+  ...gramKinds.map(k => [`grammar ${k}`, `startGrammar("${k}")`, k === "logic" ? press(".lgcat") + press(".lgopt") : `if (document.querySelector("#idk")) ${press("#idk")} else ${press(".ew")}`, "#nx"]),
+  ["sort", `soStart("logic")`, press(".sob"), "#nx"],
+  ["match round", `startMatch(null)`, `for (const id of [...MT.ids]) { ${press('.mtt[data-col="l"][data-id="\' + id + \'"]')} }`, "#mtNext"],
+  ["flashcard", `startFlash(null); document.querySelector("#fcGo").click()`, press("#fcFlip"), "#fcYes"],
+  ["flashcard typed", `startFlash(null); FC.mode = "type"; document.querySelector("#fcGo").click()`, typed("#fcAns", "#fcCheck", "xyzzy"), "#fcYes"],
+  ["2B level 1", `lbStart(1)`, press("[data-pk]") + press("[data-rs]"), "[data-nx]"],
+  ["2B level 2", `lbStart(2)`, press("[data-tap]") + press("#lbcheck"), "[data-nx]"]
+];
+ANSWERS.find(a => a[0] === "match round")[2] = `for (const id of [...MT.ids]) for (const col of ["l", "r"]) { const e = [...document.querySelectorAll(".mtt")].find(b => b.dataset.col === col && b.dataset.id === id); e.scrollIntoView({ block: "center" }); await w(20); e.click(); await w(20); }`;
+for (const [width, height] of [[375, 812], [375, 667], [390, 844]]) {
+  await size(width, height);
+  const bad = [];
+  for (const [name, start, act, next] of ANSWERS) {
+    const r = await ev(`(async () => { ${clickAll} lbStop(); localStorage.removeItem("pd3-assisted-learning:fcbatch:v1"); if (typeof FC !== "undefined" && FC) FC.mode = "flip"; ${start}; await w(150); ${act}; await w(900);
+      const b = document.querySelector(${JSON.stringify(next)}); if (!b) return "no next button";
+      const r = b.getBoundingClientRect(), bar = document.querySelector(".nav").getBoundingClientRect().top, at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const head = document.querySelector("#fb h3, .lbfb p, #fcard .face.back, .mtt.right"), h = head.getBoundingClientRect();
+      const inp = document.querySelector("#rt"), ir = inp && inp.getBoundingClientRect(), row = b.closest(".dock");
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), bar: Math.round(bar), covered: !(b === at || b.contains(at)), head: Math.round(h.top), headOut: ${JSON.stringify(name === "match round")} ? false : h.top < 0 || h.top > (row || b).getBoundingClientRect().top - 20, input: !!ir && (ir.top < 0 || ir.bottom > bar) }; })()`);
+    if (typeof r !== "object" || r.top < 0 || r.bottom > r.bar || r.covered || r.headOut || r.input) bad.push([name, r]);
+  }
+  chk(`G-10 ${width}x${height}: after an answer the next button and the feedback are above the bar (${ANSWERS.length} kinds)`, !bad.length, bad.map(b => [b[0], b[1]]).slice(0, 12));
+}
+// G-11: no sideways scroll at 320 px, with 24 px browser text, or on a Mine ord mock result with long words
+const wide = `(() => { const d = document.documentElement; if (d.scrollWidth <= d.clientWidth) return 0; return [d.scrollWidth - d.clientWidth, [...document.body.querySelectorAll("*")].filter(e => e.getBoundingClientRect().right > d.clientWidth + .5 && !e.closest(".findbar, dialog, .k-subnav, .tvlinks, .sr-only")).slice(-3).map(e => e.tagName + "." + e.className)]; })()`;
+for (const [label, width, font] of [["320 px", 320, 16], ["24 px text", 375, 24], ["24 px text at 320 px", 320, 24]]) {
+  await size(width, 812); await send("Page.enable"); await send("Page.setFontSizes", { fontSizes: { standard: font } });
+  for (const lang of ["da", "en"]) {
+    await ev(`if (LANG !== "${lang}") flipLang(); 1`);
+    const bad = [];
+    for (const name of Object.keys(VIEWS)) { await ev(setView(name)); const r = await ev(wide); if (r !== 0) bad.push([name, r]); }
+    chk(`G-11 ${label} ${lang}: no sideways scroll on any view`, !bad.length, bad.slice(0, 8));
+  }
+}
+await send("Page.setFontSizes", { fontSizes: { standard: 16 } }); await ev(`if (LANG !== "da") flipLang(); 1`);
+for (const width of [320, 360, 375]) {
+  await size(width, 812);
+  const r = await ev(`(async () => { ${clickAll} home();
+    picked = []; startMock(); await w(50);
+    const words = ["velfærdssamfund", "sikkerhedspolitik", "arbejdsmarkedet", "uddannelsessystem"];
+    MK.items.forEach(x => x.opts = x.opts.map((o, j) => words[j])); mockView();
+    MK.items.forEach((x, i) => document.querySelector('.mkcell[data-r="' + i + '"][data-o="' + (i % 4) + '"]')?.click()); await w(50); document.querySelector("#mkdone").click(); await w(300);
+    return ${wide}; })()`);
+  chk(`G-11 ${width}: a mock result with long words does not scroll sideways`, r === 0, r);
+}
+await size(375);
 // G-4: klippekort from saved history; the page's own keys stay byte for byte
 await send("Page.enable");
 const before = await ev(`KLIP_FILL_BEFORE`);
