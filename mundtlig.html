@@ -237,7 +237,7 @@ textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-
 .qpills a[aria-current="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; }
 .step { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 0 14px; padding-bottom: 26px; }
-.step::before { content: ""; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sheet); border: 2px dashed var(--line-strong); color: var(--ink-2); font: 800 1.1rem var(--head); z-index: 1; }
+.step::before { content: ""; box-sizing: border-box; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sheet); border: 2px dashed var(--line-strong); color: var(--ink-2); font: 800 1.1rem var(--head); z-index: 1; }
 .step:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--rule); }
 .step.done::before { content: "✓"; background: var(--ink); border: 0; color: var(--paper); }
 .step.now::before { border: 4px solid var(--ink); }
@@ -1865,7 +1865,7 @@ ul.bwords { display: flex; flex-wrap: wrap; }
     const byKey = new Map(choices.map(c => [c.key, c])), kwOf = c => lfKeywords(c, choices.filter(x => x !== c)), words = kwOf(right);
     let dead = false, timer = null, ask = null;
     const btn = AU.btn(o.kind, o.clip || null, o.text, { label: "lf.play." + o.kind, cls: "lfplay", onclick: () => play() });
-    const slow = el("button", { type: "button", class: "btn quiet sm lfslow", onclick: () => play(0.75) }, kicon("slow"), tb("lf.slow"));
+    const slow = el("button", { type: "button", class: "btn sm lfslow", onclick: () => play(0.75) }, kicon("slow"), tb("lf.slow"));
     const count = el("p", { class: "lfcount", "aria-live": "polite" });
     const first = tb("lf.first", [], [], "p", "hint lffirst");
     const verdict = el("div", { class: "lfverdict lfh k-fb", tabindex: "-1", "aria-live": "polite", hidden: true });

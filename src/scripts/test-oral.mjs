@@ -2373,6 +2373,10 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
   await setViewport(375, false, "da", undefined, "1");
   await open("#q/" + Q);
   const radius = await ev(`[".au.lfplay", ".lfslow", ".actionbar .rpbar .au"].map(s => { const e = document.querySelector(s); const a = getComputedStyle(e).borderTopLeftRadius; e.focus({ focusVisible: true }); return [a, getComputedStyle(e).borderTopLeftRadius]; })`);
+  const look = await ev(`(() => { const s = getComputedStyle(document.querySelector(".lfslow"));
+    return { border: [parseFloat(s.borderTopWidth), s.borderTopColor], rings: [...document.querySelectorAll(".steps > .step")].map(li => { const b = getComputedStyle(li, "::before"); return [b.boxSizing, b.width, b.height]; }) }; })()`);
+  check(`${tagK} · "Langsomt" is a bordered button`, look.border[0] >= 1 && !/rgba\(.*, 0\)|transparent/.test(look.border[1]), look.border);
+  check(`${tagK} · every step ring, the current one too, is 40 px and on the line`, look.rings.length === 4 && look.rings.every(([box, w, h]) => box === "border-box" && w === "40px" && h === "40px"), look.rings);
   check(`${tagK} · AC-6 a focused control keeps its corner radius`, Array.isArray(radius) && radius.every(([a, b]) => a === b), radius);
 
   // the clock keeps its width and its left edge each second, and the colon gets no extra room
