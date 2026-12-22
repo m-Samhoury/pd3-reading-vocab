@@ -447,6 +447,7 @@ byid = {w["id"]: w for w in items}
 eq([(a, b) for a in PICS for b in PICS if a != b and B.pic_names(PICS[a]["desc"], B.pic_words(byid[b])) and b not in PICS[a]["no"]], [], "a description that names another word keeps the two apart")
 eq([a for a in PICS if B.pic_names(PICS[a]["desc"], B.pic_words(byid[a]))], [], "no description names its own word")
 eq(B.pic_names({"da": "En kirken står her.", "en": "x"}, B.pic_words({"da": "en kirke", "en": "church", "bare": "kirke"})), "kirke", "an inflected form counts")
+eq(B.pic_names({"da": "En bil holder her.", "en": "x"}, B.pic_words({"da": "lade bilen stå", "en": "leave the car", "bare": "lade bilen stå"})), "bilen", "the base form of an inflected word counts")
 eq(B.pic_words({"da": "at spare (på)", "en": "to save on", "bare": "spare på"}) >= {"spare", "save"}, True, "brackets are dropped, content words stay")
 eq("cv" in B.pic_words({"da": "skrive på sit CV", "en": "put on one's CV", "bare": "skrive på sit CV"}), True, "all capitals count")
 

@@ -653,11 +653,13 @@ def pic_words(item):
 
 
 def pic_names(desc, words):
-    """The content word that a word of the description starts with ("kirken" for "kirke"), or None."""
+    """The content word that a word of the description starts with ("kirken" for "kirke"), or in Danish is the base form
+    of ("bil" for "bilen"), or None."""
     for lang in ("da", "en"):
         for t in TOKEN.findall(desc[lang].lower()):
             for w in words:
-                if t.startswith(w):
+                base = lang == "da" and len(t) >= 3 and w.startswith(t) and w[len(t):] in ("en", "et", "n", "t", "ene", "erne")
+                if t.startswith(w) or base:
                     return w
     return None
 
