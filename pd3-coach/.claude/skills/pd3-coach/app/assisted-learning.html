@@ -498,6 +498,7 @@ button, input, select { font: inherit; color: inherit; }
 @media print { body { padding-bottom: 0; } }
 
 /* ---------- Guidet læring: the page's own styles (PD3-30). The block above is common.css pasted as it is. ---------- */
+:root { --pic-a: var(--kobolt-text); --pic-b: var(--kobolt-tint); }   /* the two colours of the deck's drawings */
 .narrow { max-width: 780px; margin: 0 auto; }
 dialog.info { border: 0; border-radius: 18px; padding: 0; width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
   background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); overflow: auto; }
@@ -1194,7 +1195,8 @@ function klipDay(now = new Date()) {
 // ---------- Klip: icons, result marks and the session bar ----------
 const kIcon = (name, cls = "") => `<i class="k-i${cls ? " " + cls : ""}" data-i="${name}" aria-hidden="true"></i>`;
 // right and wrong always as an icon and a word, never a colour alone; the word is read out, the icon is seen
-const mark = (icon, word) => `${kIcon(icon, "mk-i")}<span class="sr-only">${word}</span>`;
+// data-ui: it follows the interface language (flipLang) even inside a lang="da" sentence
+const mark = (icon, word) => `${kIcon(icon, "mk-i")}<span class="sr-only" data-ui lang="${LANG}">${word}</span>`;
 const gradeMark = ok => `<span class="gmark ${ok ? "ok" : "bad"}">${ok ? mark("check", t("w.right")) : mark("x", t("w.yours"))}</span>`;
 const fbIco = kind => `<span class="k-fb-ico">${kIcon(kind === "right" ? "check" : kind === "almost" ? "almost" : "x")}</span>`;
 // mark an answer button: state classes, the key shows a check or a cross, and the note says which
@@ -1885,7 +1887,7 @@ function flipLang() {
     }
     return out == null ? null : s.replace(k, out);
   };
-  const content = n => { const l = n.closest && n.closest("[lang]"); return l && l !== document.documentElement; };
+  const content = n => { if (n.closest("[data-ui]")) return false; const l = n.closest("[lang]"); return l && l !== document.documentElement; };
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
     const el = n.parentElement;
@@ -1899,6 +1901,7 @@ function flipLang() {
   LANG = to;
   try { localStorage.setItem("pd3.lang", to); } catch (e) { /* ignore */ }
   document.documentElement.lang = to;
+  document.querySelectorAll("[data-ui]").forEach(e => { e.lang = to; });
   document.title = `${t("nav.assisted")} · ${t("brand")}`;
   const lb = $(".langbtn"); lb.lang = to === "en" ? "da" : "en"; lb.textContent = t("lang.button"); lb.title = t("lang.title"); themeButton();
   // screens that redraw without losing anything are drawn again, so nothing is left in the old language
@@ -3830,7 +3833,7 @@ function grTiles(x) {
 function grChoice(x) {
   const opts = shuffle(x.opts);
   grFrame(x, `<div class="gsent" lang="da">${esc(x.s.slice(0, x.at))}<span class="gap" id="ggap">&nbsp;</span>${esc(x.s.slice(x.at + x.w.length))}</div>
-    <div class="opts short">${opts.map((o, i) => `<button class="k-choice opt" data-o="${esc(o)}" lang="da"><span class="k-key">${i + 1}</span><span>${esc(o)}</span><span class="k-note"></span></button>`).join("")}</div>`);
+    <div class="opts short">${opts.map((o, i) => `<button class="k-choice opt" data-o="${esc(o)}"><span class="k-key">${i + 1}</span><span lang="da">${esc(o)}</span><span class="k-note"></span></button>`).join("")}</div>`);
   const pickIt = (o, give) => {
     document.querySelectorAll(".opt").forEach(b => { b.disabled = true; if (b.dataset.o === x.w) choiceMark(b, "right"); else if (b.dataset.o === o) choiceMark(b, "wrong"); });
     $("#ggap").outerHTML = `<mark class="hl">${esc(x.w)}</mark>`;
@@ -4070,7 +4073,7 @@ function grLogic(x) {
   const step2 = () => {
     opts = lgOptions(x, cat); right = cat === x.cat ? opts.indexOf(lowFirst(x.w)) : -1;
     $("#lgstep").textContent = t("lg.step2");
-    $("#lgopts").innerHTML = opts.map((o, i) => `<button type="button" class="k-choice opt lgopt" data-i="${i}" lang="da"><span class="k-key">${i + 1}</span><span>${esc(show(o))}</span><span class="k-note"></span></button>`).join("");
+    $("#lgopts").innerHTML = opts.map((o, i) => `<button type="button" class="k-choice opt lgopt" data-i="${i}"><span class="k-key">${i + 1}</span><span lang="da">${esc(show(o))}</span><span class="k-note"></span></button>`).join("");
     document.querySelectorAll(".lgopt").forEach(b => b.onclick = () => finish(+b.dataset.i, false));
     GS.keys = e => { const n = +e.key; if (n >= 1 && n <= opts.length && document.querySelector(".lgopt:not(:disabled)")) finish(n - 1, false); };
   };

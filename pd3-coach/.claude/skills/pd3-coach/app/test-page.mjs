@@ -557,6 +557,33 @@ const BASE = { set: { ".lbtext p": [309, 1.7], ".lbpieces li span": [281, 1.55] 
   await ev(`(async () => { ${exS("fordi", "produce")} $("#ans").value = "xyzzy"; $("#chk").click(); return 1; })()`);
   const ov = await ev(`(() => { const b = $("#ov"); if (!b) return "no override"; b.click(); return ${fb}; })()`);
   chk("G-6 the override swaps class and icon", String(ov) === "right,check,true", ov); }
+// G-7: the two drawing colours and every other CSS variable exist; a deck picture is drawn in two colours
+{ const src = readFileSync(fileURLToPath(url.split("#")[0]), "utf8"), dir = path.dirname(fileURLToPath(url.split("#")[0]));
+  const all = [src, ...[...src.matchAll(/assisted-learning-(?:core|extra)\.[0-9a-f]+\.js/g)].map(m => m[0]).filter((f, i, l) => l.indexOf(f) === i).map(f => readFileSync(path.join(dir, f), "utf8"))].join("\n");
+  const defined = [...all.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]);
+  // a name finished by the script, like var(--s-${state}), needs at least one definition with that start
+  const missing = [...new Set([...all.matchAll(/var\(\s*(--[\w-]+)(\$\{)?\s*(,)?/g)].filter(m => !m[3] && !(m[2] ? defined.some(d => d.startsWith(m[1])) : defined.includes(m[1]))).map(m => m[1]))];
+  chk("G-7 every var(--x) without a fallback in the page and the deck is defined", !missing.length, missing);
+  for (const dark of [false, true]) {
+    await media(dark);
+    const r = await ev(`(async () => { home(); for (let i = 0; i < 50 && !DB.images; i++) await new Promise(r => setTimeout(r, 100));
+      const id = Object.keys(DB.images || {}).find(k => { const s = DB.images[k].svg || ""; return s.includes('fill="var(--pic-b)"') && s.includes("var(--pic-a)") && DB.cards[k]; });
+      if (!id) return "no drawing uses both";
+      $("#app").insertAdjacentHTML("afterbegin", picHtml(DB.cards[id]));
+      const f = $("#app .fcpic"), shape = f.querySelector('[fill="var(--pic-b)"]');
+      const out = [getComputedStyle(f).backgroundColor, getComputedStyle(shape).fill, getComputedStyle(f).color]; f.remove(); return out; })()`);
+    chk(`G-7 ${dark ? "dark" : "light"}: a drawing has its panel and both colours`, Array.isArray(r) && r[0] !== "rgba(0, 0, 0, 0)" && r[1] !== "none" && r[1] !== r[2], r);
+  }
+  await media(false); }
+// G-8: after answering, the words Rigtigt and Dit svar follow the language button, also inside Danish text
+for (const name of ["meaningA", "oddA", "pairA", "choiceA", "logicA", "sortA", "verbsA", "v2A", "errorA", "matchA", "mockA", "lb2f"]) {
+  VIEWS.pairA = VIEWS.pair + ";" + answer;
+  await ev(`if (LANG !== "da") flipLang(); 1`); await ev(setView(name));
+  const read = words => ev(`(() => { const l = [...document.querySelectorAll(".k-note, #app .sr-only, dialog[open] .sr-only")].filter(e => e.textContent.trim()); return { n: l.length, left: l.filter(e => ${words}.includes(e.textContent.trim())).map(e => e.textContent), wrongLang: l.filter(e => e.closest("[lang]").lang !== LANG).map(e => e.textContent) }; })()`);
+  await ev(`flipLang()`); const en = await read(`["Rigtigt", "Dit svar"]`);
+  await ev(`flipLang()`); const da = await read(`["Right", "Your answer"]`);
+  chk(`G-8 ${name}: answer words follow the language button`, en.n > 0 && da.n > 0 && ![en, da].some(r => r.left.length || r.wrongLang.length), { en, da });
+}
 // G-4: klippekort from saved history; the page's own keys stay byte for byte
 await send("Page.enable");
 const before = await ev(`KLIP_FILL_BEFORE`);
