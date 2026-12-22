@@ -88,6 +88,7 @@ li.chunk .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6
 li.chunk .btn { padding-left: 12px; padding-right: 12px; font-size: .88rem; }
 li.chunk .au { margin-top: 0; }
 .prtick .k-i { width: 20px; height: 20px; }
+.prtick:not([aria-pressed="true"]) .k-i { -webkit-mask: none; mask: none; background: none; border: 2px solid currentColor; border-radius: 5px; }   /* unticked: an empty box */
 .prtick[aria-pressed="true"] { background: var(--right-tint); color: var(--right); border-color: var(--right); }
 .cmark { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 1px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-left: 10px; }
 .cmark[hidden] { display: none; }

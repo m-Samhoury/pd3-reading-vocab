@@ -138,6 +138,13 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
 .door .acts .btn { min-height: 44px; }
 .door .extra { margin-top: 4px; }
 .door .extra .en { font-size: .84em; }
+/* a phone: tighter, so Øv nu is above the bottom bar when the page opens */
+@media (max-width: 640px) {
+  .head { gap: 8px; }
+  .head .top { padding-top: 12px; }
+  #todayline { margin-top: 6px; }
+  .ringpart { gap: 14px; }
+}
 .door .soft { color: var(--soft); }
 .progcard { padding: 20px; }
 .prog { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -277,12 +284,12 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
       return newest(out);
     } catch (e) { return null; }
   }
+  // the Ord door: Guidet læring's words and Ord & Fraser together; each source on its own, so one broken store does not hide the other
   function seenOrd() {
-    try {
-      const out = [];
-      for (const c of Object.values(obj(obj(store.get("pd3-assisted-learning:progress:v1", {})).cards))) for (const h of arr(obj(c).history)) out.push(at(h, 0));
-      return newest(out);
-    } catch (e) { return null; }
+    const out = [];
+    try { for (const c of Object.values(obj(obj(store.get("pd3-assisted-learning:progress:v1", {})).cards))) for (const h of arr(obj(c).history)) out.push(at(h, 0)); } catch (e) { /* skip */ }
+    try { for (const i of Object.values(obj(obj(store.get("pd3-ord:progress:v1", {})).items))) out.push(obj(i).seen, obj(i).last, obj(i).fejl); } catch (e) { /* skip */ }
+    return newest(out);
   }
   function seenLaes() {
     try {

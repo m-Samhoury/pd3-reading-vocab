@@ -776,6 +776,42 @@ const SRC = { "pd3.oral.v1": d => ORAL(d), "pd3.pres.v1": d => ({ days: [d] }), 
   check("T-24 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
+// ── PD3-33: Øv nu above the bottom bar, and the Ord door reads Ord & Fraser too ──
+{
+  const e0 = consoleErrors.length;
+  const d30 = await addDays(30), d45 = await addDays(45);
+  for (const lang of ["da", "en"]) {
+    await load({ "pd3.idag.v1": { written: d30, oral: d45 }, "pd3.oral.v1": ORAL("2026-12-01") }, { width: 375, lang });
+    await sleep(400);
+    const g = await ev(`({ y: scrollY, bottom: Math.round(document.querySelector("#ringGo").getBoundingClientRect().bottom), nav: Math.round(document.querySelector(".nav").getBoundingClientRect().top) })`);
+    check(`PD3-33 375x812 ${lang}: Øv nu is fully above the bottom bar`, g.y === 0 && g.bottom + 12 <= g.nav, g);
+  }
+  const FR = (...items) => ({ items: Object.fromEntries(items.map((it, i) => ["x" + i, it])) });
+  const A = "pd3-assisted-learning:progress:v1", F = "pd3-ord:progress:v1";
+  const others = { "pd3.oral.v1": ORAL("2026-12-10"), "pd3.idag.v1": { skriv: ["2026-12-10"] }, "pd3-assisted-learning:l2b:v1": { last: ["2026-12-10", 1] } };
+  const ordDoor = async seed => { await load({ ...others, ...seed }); const ds = await doors(); return { d: ds[3], mark: marked(ds) }; };
+  for (const field of ["seen", "last", "fejl"]) {
+    const r = await ordDoor({ [F]: FR({ [field]: "2026-12-05" }, { seen: null }) });
+    check(`PD3-33 only Ord & Fraser practised (${field}): the Ord door shows that day`, r.d.date === "2026-12-05" && r.d.seen === "Sidst øvet: 5.12.2026", r.d);
+  }
+  let r = await ordDoor({ [A]: ORD("2026-12-02"), [F]: FR({ seen: "2026-12-05" }) });
+  check("PD3-33 both practised, Ord & Fraser later: its day", r.d.date === "2026-12-05", r.d);
+  r = await ordDoor({ [A]: ORD("2026-12-07"), [F]: FR({ seen: "2026-12-05" }) });
+  check("PD3-33 both practised, Guidet læring later: its day", r.d.date === "2026-12-07", r.d);
+  r = await ordDoor({});
+  check("PD3-33 nothing practised: aldrig and marked", r.d.seen === NEVER && r.mark === "ord", r);
+  r = await ordDoor({ [F]: FR({ seen: "2026-12-12" }) });
+  check("PD3-33 practised last in Ord & Fraser: the mark moves off Ord", r.mark !== "ord" && r.d.date === "2026-12-12", r);
+  r = await ordDoor({ [A]: "{", [F]: FR({ seen: "2026-12-05" }) });
+  check("PD3-33 broken Guidet læring data does not hide Ord & Fraser", r.d.date === "2026-12-05", r.d);
+  r = await ordDoor({ [A]: ORD("2026-12-02"), [F]: "{" });
+  check("PD3-33 broken Ord & Fraser data does not hide Guidet læring", r.d.date === "2026-12-02", r.d);
+  const a = JSON.stringify(ORD("2026-12-02")), f = JSON.stringify(FR({ seen: "2026-12-05", box: 2 }));
+  await ordDoor({ [A]: a, [F]: f });
+  check("PD3-33 both keys are byte for byte as seeded", await ev(`localStorage.getItem("${A}")`) === a && await ev(`localStorage.getItem("${F}")`) === f);
+  check("PD3-33 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
 await ev(`try { localStorage.clear(); localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);
 await send("Emulation.setDeviceMetricsOverride", { width: 0, height: 0, deviceScaleFactor: 0, mobile: false }).catch(() => {});
 console.log(failures ? `\n${failures} check(s) FAILED` : "\nall checks passed");

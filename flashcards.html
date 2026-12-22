@@ -505,13 +505,14 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
   }
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-  // ── question builders: each returns {type, word, prompt, stem, options:[{label, correct}], explain} or null
+  // ── question builders: each returns {type, word, prompt: [i18n key, ...args], stem: () => [nodes], options:[{label, correct}]} or null
+  // prompt and stem are made when drawn, so they follow the language
   function qDefinition(w) {
     const s = w.senses[0];
     const ds = distractors(w, 3, { sameGroup: true });
     if (ds.length < 3) return null;
-    return { type: 1, word: w, prompt: t("q.def"),
-      stem: [el("div", null, s.da_definition), el("div", { class: "soft small" }, s.en_definition, ai())],
+    return { type: 1, word: w, prompt: ["q.def"],
+      stem: () => [el("div", null, s.da_definition), el("div", { class: "soft small" }, s.en_definition, ai())],
       options: shuffle([{ label: displayLemma(w), correct: true }, ...ds.map(d => ({ label: displayLemma(d), correct: false }))]) };
   }
   function qL3(w) {
@@ -519,8 +520,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     const it = items[Math.floor(Math.random() * items.length)];
     const parts = it.gap_sentence.split("____");
     if (parts.length !== 2) return null;
-    return { type: 2, word: w, real: it, prompt: t("q.l3", it.exam, it.n),
-      stem: [el("span", { lang: "da" }, parts[0], el("span", { class: "gap" }, "?"), parts[1])],
+    return { type: 2, word: w, real: it, prompt: ["q.l3", it.exam, it.n],
+      stem: () => [el("span", { lang: "da" }, parts[0], el("span", { class: "gap" }, "?"), parts[1])],
       options: ["A", "B", "C", "D"].map(k => ({ label: it.options[k], correct: k === it.answer })) };
   }
   function findForm(w, text) {
@@ -551,8 +552,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
       const correct = atStart ? cap(hit.form) : hit.form;
       const opts = [{ label: correct, correct: true }, ...ds.map(d => ({ label: inflect(d), correct: false }))];
       const before = s.example_da.slice(0, hit.index), after = s.example_da.slice(hit.index + hit.form.length);
-      return { type: 2, word: w, sense: s, prompt: t("q.gap"),
-        stem: [el("span", { lang: "da" }, before, el("span", { class: "gap" }, "?"), after)], options: shuffle(opts) };
+      return { type: 2, word: w, sense: s, prompt: ["q.gap"],
+        stem: () => [el("span", { lang: "da" }, before, el("span", { class: "gap" }, "?"), after)], options: shuffle(opts) };
     }
     return null;
   }
@@ -562,8 +563,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     const pool = words.filter(x => x.tier === 1 && x.id !== w.id && !x.groups.includes(rel) && !(x.relations || []).includes(rel) && !related(w, x));
     const ds = pickN(pool, 3);
     if (ds.length < 3) return null;
-    return { type: 3, word: w, prompt: t("q.rel"),
-      stem: [el("div", null, LANG === "en" ? `${g.name_en} – ${g.name_da}` : `${g.name_da} – ${g.name_en}`)],
+    return { type: 3, word: w, prompt: ["q.rel"],
+      stem: () => [el("div", null, LANG === "en" ? `${g.name_en} – ${g.name_da}` : `${g.name_da} – ${g.name_en}`)],
       options: shuffle([{ label: displayLemma(w), correct: true }, ...ds.map(d => ({ label: displayLemma(d), correct: false }))]) };
   }
   function qEnglish(w) {
@@ -573,8 +574,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     const labels = new Set([norm(w.senses[0].en_definition)]);
     const opts = [{ label: w.senses[0].en_definition, correct: true }];
     for (const d of ds) { const l = d.senses[0].en_definition; if (labels.has(norm(l))) return null; labels.add(norm(l)); opts.push({ label: l, correct: false }); }
-    return { type: 4, word: w, prompt: t("q.en"),
-      stem: [el("div", { lang: "da", style: "font-family:var(--head);font-size:1.6rem;font-weight:800" }, displayLemma(w)), el("div", { class: "soft small" }, w.word_class)],
+    return { type: 4, word: w, prompt: ["q.en"],
+      stem: () => [el("div", { lang: "da", style: "font-family:var(--head);font-size:1.6rem;font-weight:800" }, displayLemma(w)), el("div", { class: "soft small" }, w.word_class)],
       options: shuffle(opts) };
   }
   function qSense(w) {
@@ -585,10 +586,12 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     others = shuffle(others).slice(0, 3);
     const opts = [s, ...others].map(x => ({ label: x.da_definition, sub: x.en_definition, correct: x === s }));
     if (new Set(opts.map(x => norm(x.label))).size !== opts.length) return null;
-    const stem = hit ? [el("span", { lang: "da" }, s.example_da.slice(0, hit.index), el("mark", { class: "hl" }, hit.form), s.example_da.slice(hit.index + hit.form.length))]
+    const stem = () => hit ? [el("span", { lang: "da" }, s.example_da.slice(0, hit.index), el("mark", { class: "hl" }, hit.form), s.example_da.slice(hit.index + hit.form.length))]
                      : [el("span", { lang: "da" }, s.example_da)];
-    return { type: 5, word: w, sense: s, prompt: t("q.sense", displayLemma(w)), stem, options: shuffle(opts) };
+    return { type: 5, word: w, sense: s, prompt: ["q.sense", displayLemma(w)], stem, options: shuffle(opts) };
   }
+  // a text without arguments carries its key, so applyTexts() redraws it after a language switch
+  const promptEl = (tag, cls, q) => el(tag, { class: cls, "data-i18n": q.prompt.length === 1 ? q.prompt[0] : null }, t(...q.prompt));
   const BUILDERS = { 1: qDefinition, 2: qGap, 3: qRelation, 4: qEnglish, 5: qSense };
 
   function validate(q) {
@@ -674,7 +677,6 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     $("#qcnt").textContent = t("q.count", quiz.i + 1, quiz.qs.length);
     $("#qscore").textContent = t("q.right", quiz.answers.filter(a => a.ok).length);
     renderQStrip();
-    const TYPE = n => t("type." + n);
     const fb = el("div", { class: "k-fb", hidden: true, "aria-live": "assertive" });
     const next = el("button", { class: "btn go", type: "button" },
       quiz.i + 1 < quiz.qs.length ? t("q.next") : t("q.result"));
@@ -706,8 +708,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
       renderQStrip(ok ? quiz.i : -1); next.focus();
     }
     next.addEventListener("click", () => { quiz.i++; quiz.i < quiz.qs.length ? renderQ() : finish(); });
-    box.append(el("div", { class: "meta" }, TYPE(q.type)),
-      el("p", { class: "prompt" }, q.prompt), el("div", { class: "stem" }, ...q.stem), opts, fb);
+    box.append(el("div", { class: "meta", "data-i18n": "type." + q.type }, t("type." + q.type)),
+      promptEl("p", "prompt", q), el("div", { class: "stem" }, ...q.stem()), opts, fb);
     box._answer = answer; box._next = next;
     opts.querySelector(".k-choice").focus({ preventScroll: true });
   }
@@ -741,8 +743,8 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
         el("button", { class: "btn quiet", type: "button", onclick: () => { r.hidden = true; $("#setup").hidden = false; $("#picker").hidden = false; renderHistory(); } }, t("res.back")))));
     if (mistakes.length) r.append(el("div", { class: "sheet q" }, el("h2", { style: "font-size:1.1rem" }, t("res.review")),
       el("ol", { class: "review" }, ...mistakes.map(m => el("li", null,
-        el("div", { class: "small soft" }, m.q.prompt),
-        el("div", null, ...m.q.stem.map(n => n.cloneNode(true))),
+        promptEl("div", "small soft", m.q),
+        el("div", null, ...m.q.stem()),
         el("div", { class: "small" }, el("i", { class: "k-i", "data-i": "x", "aria-hidden": "true", style: "color:var(--wrong)" }), " ", t("res.your"), el("span", { style: "color:var(--wrong);font-weight:700" }, m.a.chosen),
           t("res.correct"), el("i", { class: "k-i", "data-i": "check", "aria-hidden": "true", style: "color:var(--right)" }), " ", el("span", { style: "color:var(--right);font-weight:700" }, m.a.correct)),
         explain(m.q))))));

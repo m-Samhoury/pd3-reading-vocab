@@ -745,6 +745,19 @@ const clock = () => txt("#prClock");
   check("K no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
+// ── PD3-33: the check mark shows only on a ticked piece ──
+{
+  const e0 = consoleErrors.length;
+  const s = stored(); s[KEY].chunks[0].m = "kan";
+  const look = () => ev(`[0, 1].map(i => { const b = document.querySelector('.chunk[data-i="' + i + '"] .prtick'), c = getComputedStyle(b.querySelector(".k-i")); return [b.getAttribute("aria-pressed"), c.maskImage !== "none", parseFloat(c.borderTopWidth), c.width]; })`);
+  const want = J([["true", true, 0, "20px"], ["false", false, 2, "20px"]]);
+  await load(s, { hash: "#tekst" });
+  check("PD3-33 tick: a check mark only when ticked; unticked is an empty box of the same size", J(await look()) === want, await look());
+  await reload();
+  check("PD3-33 tick: the same after a reload", J(await look()) === want, await look());
+  check("PD3-33 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
 // ── K · the pieces stop reading when they are drawn anew (split, join, save) ──
 for (const [name, sel] of [["Del i to", '.chunk[data-i="0"] .split'], ["Sæt sammen", '.chunk[data-i="0"] .merge'], ["Gem og del op", "#prSave"]]) {
   await load(stored(), { hash: "#tekst" });

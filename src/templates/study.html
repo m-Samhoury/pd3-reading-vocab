@@ -35,13 +35,13 @@
 .tier > header { margin-bottom: 14px; }
 .tier > header h2 { font-size: 1.6rem; letter-spacing: -.03em; }
 .tier > header p { margin: 2px 0 0; color: var(--soft); }
-section.group { margin-bottom: 22px; scroll-margin-top: 80px; }
+section.group { margin-bottom: 22px; }
+section.group, .entry { scroll-margin-top: calc(var(--toolsh, 80px) + 12px); }   /* --toolsh: the sticky toolbar, set by the script */
 section.group > .ghead { padding: 4px 0 10px; flex-wrap: wrap; row-gap: 2px; }
 section.group > .ghead h3 { font-size: 1.15rem; }
 section.group > .ghead .count { font-variant-numeric: tabular-nums; }
 .toc a, details.fromexam > summary, .cons-more > summary { min-height: 44px; }
 section.group > .ghead button { margin-left: auto; }
-.entry { scroll-margin-top: 90px; }
 .xref { padding: 12px 18px; font-size: .92rem; color: var(--soft); }
 .xref + .entry, .entry + .xref, .xref + .xref { border-top: 1px solid var(--rule); }
 .xref a { font-weight: 700; }
@@ -240,6 +240,11 @@ section.group > .ghead button { margin-left: auto; }
     store.set(KEY, prefs);
   }
 
+  // the toolbar's height varies (wrapping rows, open filters), so a jump reads it
+  const tools = $(".tools");
+  const toolsH = () => document.documentElement.style.setProperty("--toolsh", tools.offsetHeight + "px");
+  toolsH(); new ResizeObserver(toolsH).observe(tools);
+
   // what the page shows before the first paint: the hash target, then the first two groups
   const target = groupForHash();
   if (target) fillTo(target);
@@ -249,7 +254,7 @@ section.group > .ghead button { margin-left: auto; }
   let timer;
   $("#q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(apply, 120); });
   ["#fGroup", "#fClass", "#fExam", "#fPart", "#fVer"].forEach(s => $(s).addEventListener("change", apply));
-  $("#jump").addEventListener("change", e => { const id = e.target.value.slice(2); fillTo(id); const x = document.getElementById(e.target.value); if (x) { setOpen(x, true); x.scrollIntoView(); } e.target.value = ""; });
+  $("#jump").addEventListener("change", e => { const id = e.target.value.slice(2); fillTo(id); const x = document.getElementById(e.target.value); if (x) { setOpen(x, true); $("#filters").hidden = true; $("#toggleFilters").setAttribute("aria-expanded", "false"); toolsH(); x.scrollIntoView(); } e.target.value = ""; });
   $("#toc").addEventListener("click", e => { const a = e.target.closest("a"); if (a) fillTo(a.getAttribute("href").slice(3)); });
   window.addEventListener("hashchange", () => { const id = groupForHash(); if (id) fillTo(id); });
   window.addEventListener("beforeprint", () => sections.forEach(fill));

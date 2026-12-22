@@ -173,6 +173,35 @@ for (const [w, dark] of [[375, true], [1280, false], [1280, true]]) {
   await load("flashcards.html#test"); await click("#newTest"); await answer(false); await audit(`test-${n}-wrong`);
 }
 
+// ── PD3-33: a language switch in the middle of a test reaches every question and the review ──
+const EVERY = await ev(`PD3.groups.map(g => g.id)`);   // with connectors alone there is no "Dansk → engelsk" question
+for (const from of ["da", "en"]) {
+  await size(375, false); await load("flashcards.html#test", { "pd3.lang": from, "pd3.flash.v1": { cards: {}, settings: { groups: EVERY } } });
+  await click("#newTest");
+  // one question of every kind behind the first one: the five types and the real Læseforståelse 3 item
+  const kinds = await ev(`(() => { const want = {}; for (let i = 0; i < 600 && Object.keys(want).length < 6; i++) { PD3_DEBUG.startTest(); for (const q of PD3_DEBUG.quiz.qs) want[q.type + (q.real ? "r" : "")] ||= q; }
+    PD3_DEBUG.startTest(); const qs = PD3_DEBUG.quiz.qs; qs.splice(1, qs.length - 1, ...Object.keys(want).sort().map(k => want[k])); return Object.keys(want).sort().join(); })()`);
+  check(`PD3-33 test from ${from}: a question of every kind`, kinds === "1,2,2r,3,4,5", kinds);
+  const WANT = `(q => { const g = PD3.groups.find(g => g.id === q.word.primary_group); return {
+    prompt: q.type === 1 ? t("q.def") : q.real ? t("q.l3", q.real.exam, q.real.n) : q.type === 2 ? t("q.gap") : q.type === 3 ? t("q.rel") : q.type === 4 ? t("q.en") : t("q.sense", PD3.displayLemma(q.word)),
+    type: t("type." + q.type), rel: q.type === 3 ? (LANG === "en" ? g.name_en + " – " + g.name_da : g.name_da + " – " + g.name_en) : null }; })`;
+  const opts = () => ev(`JSON.stringify(PD3_DEBUG.quiz.qs.map(q => [q.word.id, q.options.map(o => [o.label, o.correct])]))`);
+  const before = await opts();
+  await answer(true); await click("#qcard .k-fb .btn");
+  await click(".langbtn");
+  const bad = [];
+  for (let i = 1; i < 7; i++) {
+    const r = await ev(`(() => { const q = PD3_DEBUG.quiz.qs[PD3_DEBUG.quiz.i], w = ${WANT}(q); return { w, got: { prompt: document.querySelector("#qcard .prompt").textContent, type: document.querySelector("#qcard .meta").textContent, rel: w.rel === null ? null : document.querySelector("#qcard .stem").textContent } }; })()`);
+    if (!r.got || r.got.prompt !== r.w.prompt || r.got.type !== r.w.type || r.got.rel !== r.w.rel) bad.push([i, r]);
+    await answer(false); await click("#qcard .k-fb .btn");
+  }
+  check(`PD3-33 test ${from} switched at question 2: prompt, type and relation lines in the new language`, !bad.length, bad.slice(0, 2));
+  const review = await ev(`PD3_DEBUG.quiz.qs.slice(1).map((q, i) => { const w = ${WANT}(q), li = document.querySelectorAll("#result ol.review > li")[i]; return [li?.children[0].textContent === w.prompt, w.rel === null || li?.children[1].textContent === w.rel]; })`);
+  check(`PD3-33 test ${from}: the review is in the new language`, Array.isArray(review) && review.length === 6 && review.every(x => x[0] && x[1]), review);
+  const h = (await get("pd3.test.v1")).history[0];
+  check(`PD3-33 test ${from}: questions, options, order and the saved score are those from before the switch`, (await opts()) === before && h.score === 1 && h.total === 7 && h.mistakes.join() === JSON.parse(before).slice(1).map(x => x[0]).join(), h);
+}
+
 // ── study sheet ──
 for (const [w, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
   await size(w, dark); await load("study-sheet.html"); await audit(`study-${w}-${dark ? "dark" : "light"}`);
@@ -201,6 +230,30 @@ const edges = await ev(`(() => { const c = document.createElement("canvas").getC
     .filter(([, v]) => { const [r, g, b, a] = rgba(v); return a > 40 && Math.max(r, g, b) - Math.min(r, g, b) > 40; }).slice(0, 4); })()`);
 check("print: no area-coloured borders", edges.length === 0, edges);
 await shot("study-print");
+
+// ── PD3-33: a jump lands below the toolbar, whatever its height ──
+const landing = sel => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), bar: Math.round(document.querySelector(".tools").getBoundingClientRect().bottom), h: innerHeight }; })()`);
+for (const w of [375, 1280]) for (const open of [false, true]) {
+  await send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await size(w, false); await load("study-sheet.html"); await sleep(1500);   // every group filled
+  const ids = await ev(`[...document.querySelectorAll("#jump option")].slice(1).map(o => o.value)`);
+  const setFilters = () => ev(`(() => { const b = document.querySelector("#toggleFilters"); if (document.querySelector("#filters").hidden === ${open}) b.click(); return 1; })()`);
+  for (const [name, h] of [["first", ids[0]], ["middle", ids[ids.length >> 1]], ["last", ids.at(-1)]]) {
+    await ev(`history.replaceState(null, "", location.pathname); scrollTo(0, 0); 1`); await setFilters(); await sleep(100);
+    if (w < 960) await ev(`(() => { const j = document.querySelector("#jump"); j.value = "${h}"; j.dispatchEvent(new Event("change")); return 1; })()`);
+    else await click(`#toc a[href="#${h}"]`);
+    await sleep(400);
+    const p = await landing(`#${h} .ghead h3`);
+    check(`PD3-33 studieark ${w} filters ${open ? "open" : "closed"}: a jump to the ${name} group shows its heading below the toolbar`, p.top >= p.bar && p.bottom <= p.h, p);
+  }
+  if (open) {
+    await ev(`history.replaceState(null, "", location.pathname); scrollTo(0, 0); 1`); await setFilters(); await sleep(100);
+    const word = await ev(`(() => { const a = document.querySelector(".xref a"); a.click(); return a.getAttribute("href").slice(1); })()`);
+    await sleep(400);
+    const p = await landing(`#${word}`);
+    check(`PD3-33 studieark ${w} filters open: a link to a word is not covered`, p.top >= p.bar && p.top < p.h, p);
+  }
+}
 
 check("no console errors", errors.length === 0, errors.slice(0, 4));
 console.log(failures ? `${failures} FAIL` : "all checks passed");
