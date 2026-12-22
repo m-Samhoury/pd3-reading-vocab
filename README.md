@@ -268,8 +268,10 @@ under DDO's definitions is marked as Google Translate.
 **Open it: https://m-samhoury.github.io/pd3-reading-vocab/ord-fraser.html** (the *Ord* link in the top bar of every page; the old Ord page, Guidet læring, is one small link away on the start screen).
 
 The page remembers every item it has taught (Fraser words and phrases, oral words, reading words) and says on the start screen what *Øv nu* will do (*{N} at gentage · {M} nye · ca. {X} min.*, X = max(1, round((15·N + 48·M) / 60))),
-with a closed *Ordliste* listing every word with its box and next review. *Øv nu* starts focus mode: the site's top bar is replaced by one row (✕, progress bar, 🔥 in a row, mute).
+with a closed *Ordliste* listing every word with its box and next review. *Øv nu* starts focus mode: the site's top bar is replaced by one row (✕, the strip, 🔥 in a row, mute).
 ✕ asks *Stop øvelsen?* first; the answers so far are already saved.
+
+**Klip look (PD3-28).** The start screen opens with a ring ticket over all items (*Kan udenad*, *I gang*, *Mangler*; the same numbers as I dag) with *Øv nu* on it, and *Ordliste* is a table. The session strip has one slot per card of the session, wrong answers included (a retry adds a slot). A slot counts as finished when its card is answered: right (punched), *Mød ordet* (filled), *næsten* (almost icon) or wrong (again icon); when the slots do not fit, a window around the current card shows with *+n* for the rest, and the screen reader hears *Kort i af n*. The feedback sheet keeps one look for every card kind (icon and word, the answer, why, *Fortsæt*) and says *Kortet kommer igen* when a retry is queued. A finished session calls `klipDay()` once (I dag's week row). No card logic, key or stored value changed.
 
 **Scheduler (Leitner).** Boxes 0–6 with the intervals `0, 1, 3, 7, 14, 30, 60` days (due = today + interval). Every graded answer is saved at once.
 - Right on the first try (within 10 s on Hør og vælg and Match par, within 25 s on the new exercises): the word moves up one box (a new word goes to box 1), `run` + 1. Box 6 stays 6.
@@ -353,6 +355,8 @@ python3 src/scripts/build_ord.py && python3 src/scripts/render.py
 python3 src/scripts/test_build_ord.py
 node src/scripts/test-ord-fraser.mjs ord-fraser.html <scratch> <port>
 ```
+
+The test's R-1 replays a seeded session (fixed `Math.random`, date and data) and compares card order and stored values after every card with `src/fixtures/ord-replay.json`. Record it from the page *before* a change that must not alter the logic: `--record-replay <file>` writes it, `--replay <file>` checks only that.
 
 The data also reads the site's own `data/words.json` (`--words`) for the senses, forms and constructions; it never reads DDO text.
 
