@@ -196,12 +196,16 @@ def main(private=False):
         if len(alts) > 1:
             raise SystemExit("more than one ord/choices.*.js: run src/scripts/build_ord.py (it removes the old ones)")
         alt_src = "ord/" + os.path.basename(alts[0]) if alts else ""
+        pics = glob.glob(os.path.join(out, "ord", "pics.*.js"))        # PD3-32: the pictures of Vælg billedet, loaded the same way
+        if len(pics) > 1:
+            raise SystemExit("more than one ord/pics.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        pics_src = "ord/" + os.path.basename(pics[0]) if pics else ""
         if hits:
             html = open(os.path.join(TPL, "ord-fraser.html"), encoding="utf-8").read()
             html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
                 .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
                 .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0])) \
-                .replace("{{ORD_ALT_SRC}}", alt_src)
+                .replace("{{ORD_ALT_SRC}}", alt_src).replace("{{ORD_PICS_SRC}}", pics_src)
             open(os.path.join(out, "ord-fraser.html"), "w", encoding="utf-8").write(html)
             print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
         else:
