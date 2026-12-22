@@ -565,6 +565,7 @@ em.w { font-style: italic; font-weight: 700; color: var(--accent-text); }
       saveBtn.focus();
     } }, t("pr.save"));
     function renderLower() {
+      Speech.stop();   // the pieces and their speakers are drawn anew: nothing keeps reading the old ones
       lower.replaceChildren(...(S.text ? [piecesBlock(), exampleBlock(true)] : [startBlock(), exampleBlock(false)]));
     }
     function startBlock() {

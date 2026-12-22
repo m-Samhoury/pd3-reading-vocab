@@ -704,6 +704,10 @@ ul.bwords { display: flex; flex-wrap: wrap; }
 .verdict.right h2 { color: var(--right); } .verdict.almost h2 { color: var(--almost); }
 .verdict.k-fb { border: 0; }
 .lytplayer.k-card { border: 0; }
+/* Test feedback: a section is not right just because it is shown, so it keeps its number (no check mark) */
+.fbsteps .step.done::before { counter-increment: s; content: counter(s); background: var(--sheet); border: 2px solid var(--line-strong); color: var(--ink-2); }
+/* the question's position stays on a phone too (the shared .k-session hides it there, and the strip is hidden from screen readers) */
+.tbar.k-session .count { display: block; flex: 0 1 auto; min-width: 0; white-space: normal; font-size: .85rem; line-height: 1.25; }
 </style>
 </head>
 <body>

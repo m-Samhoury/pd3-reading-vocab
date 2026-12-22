@@ -2353,10 +2353,18 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
     for (const n of [2, 3, 4]) { await open(`#q/${Q}/${n}`); await audit(`question step ${n} ${tg}`); }
     await tap("#s4 .ratebtn", 200); await audit(`rated ${tg}`);
     await startTest(); await audit(`test question ${tg}`);
+    const tree = await send("Accessibility.getFullAXTree");
+    const said = tree.result.nodes.filter(n => !n.ignored).map(n => String((n.name && n.name.value) || "")).join(" ");
+    const count = await ev(`(() => { const e = document.querySelector(".tbar .count .da"), r = e.getBoundingClientRect(); return { text: e.textContent, shown: r.width > 1 && r.height > 1 && r.right <= innerWidth }; })()`);
+    check(`${tagK} · AC-5 test question ${tg}: the position "Spørgsmål 1 af n" is shown and in the accessibility tree`,
+      !!count && count.shown && /^Spørgsmål 1 af \d+$/.test(count.text) && said.includes(count.text), count);
     if (width === 375 && !dark) check(`${tagK} · AC-5 Test: session bar with punch slots, answer field, no choices`,
       (await num(".tbar.k-session .k-klip li")) === await ev(`+document.querySelector(".tbar .count .da").textContent.split(" af ")[1]`) && (await num("textarea.k-input")) === 1 && (await num(".k-choice")) === 0);
     await ev(`(() => { const t = document.querySelector("#ta"); t.value = "Jeg tror, er det fordi de vil spare penge."; return 1; })()`);
     await tap(".actionbar button.go", 400); await audit(`test feedback ${tg}`);
+    const fbMarks = await ev(`[...document.querySelectorAll(".fbsteps .step")].map(li => getComputedStyle(li, "::before").content)`);
+    check(`${tagK} · AC-6 test feedback ${tg}: a section (here with errors) carries its number, not a check mark`,
+      Array.isArray(fbMarks) && fbMarks.length >= 3 && fbMarks.every(c => !c.includes("✓")) && (await num(".verdict li.bad")) > 0, fbMarks);
     await open(SAM); await tap(".samstart", 500); await audit(`samtale running ${tg}`);
     if (width === 375 && !dark) check(`${tagK} · AC-5 Fri samtale: the big play disc, the rescue bar, no punch strip`,
       (await num(".sam-step.now .au.lfplay .k-play")) === 1 && (await num(".rp.k-ticket.soft")) >= 1 && (await num("#app .k-klip")) === 0);

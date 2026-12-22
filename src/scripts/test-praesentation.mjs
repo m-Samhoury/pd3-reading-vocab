@@ -745,5 +745,15 @@ const clock = () => txt("#prClock");
   check("K no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
+// ── K · the pieces stop reading when they are drawn anew (split, join, save) ──
+for (const [name, sel] of [["Del i to", '.chunk[data-i="0"] .split'], ["Sæt sammen", '.chunk[data-i="0"] .merge'], ["Gem og del op", "#prSave"]]) {
+  await load(stored(), { hash: "#tekst" });
+  await click('.chunk[data-i="0"] .au.tts');
+  const on = await count(".au.on"), c0 = await ev(`window.__cancel`);
+  await click(sel, 150);
+  check(`K "${name}" while a piece is read: the speech is cancelled and no speaker stays on`,
+    on === 1 && await ev(`window.__cancel`) > c0 && await count(".au.on") === 0, { on, c0, c1: await ev(`window.__cancel`) });
+}
+
 console.log(failures ? `\n${failures} check(s) FAILED. Screenshots in ${out}` : `\nall checks passed. Screenshots in ${out}`);
 process.exit(failures ? 1 : 0);
