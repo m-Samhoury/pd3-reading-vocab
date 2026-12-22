@@ -1883,8 +1883,8 @@ function langPairs() {
 let PLACE = null;
 function placeNow() {
   if (PLACE?.el?.isConnected && window.scrollY === PLACE.left) return PLACE.back;
-  const rows = () => $("#app").querySelectorAll(":not(svg *)"), bar = $(".topbar-in")?.getBoundingClientRect().bottom || 0;
-  const y = window.scrollY, i = y ? [...rows()].findIndex(e => !e.childElementCount && e.getBoundingClientRect().height && e.getBoundingClientRect().top >= bar) : -1;
+  const rows = () => $("#app").querySelectorAll(":not(svg *)"), bar = Math.max(0, $(".topbar-in")?.getBoundingClientRect().bottom || 0);   // the header scrolls away
+  const y = window.scrollY, i = y ? [...rows()].findIndex(e => !e.childElementCount && !e.closest(".big") && e.getBoundingClientRect().height && e.getBoundingClientRect().top >= bar) : -1;   // .big rises in when the screen is redrawn
   const top = i < 0 ? 0 : rows()[i].getBoundingClientRect().top;
   const back = () => {
     const el = i < 0 ? null : rows()[i];
