@@ -78,8 +78,8 @@ const AUDIT = `(() => {
       if (ratio < (large ? 3 : 4.5)) low.push([el.tagName + "." + el.className, el.textContent.trim().slice(0, 30), ratio.toFixed(2)]);
     }
   }
-  for (const el of document.querySelectorAll("main button, main summary, .tools button, .tools select, .tools input[type=search]")) {
-    if (!el.checkVisibility() || el.closest(".entry, .sr-only")) continue;
+  for (const el of document.querySelectorAll("main button, main summary, .tools button, .tools select, .tools input[type=search], .toc a")) {
+    if (!el.checkVisibility() || el.closest(".sr-only") || (el.closest(".entry") && el.tagName !== "SUMMARY")) continue;
     const r = el.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) small.push([el.className || el.id, Math.round(r.width), Math.round(r.height)]);
   }
   return { wide: document.documentElement.scrollWidth - window.innerWidth, low: low.slice(0, 6), small: small.slice(0, 6) };
@@ -109,6 +109,7 @@ let cards = (await get("pd3.flash.v1")).cards, c = Object.values(cards)[0];
 check("Kan den stores the same fields as before", c.ef === 2.6 && c.interval === 1 && c.reps === 1 && c.last === 5 && c.seen === 1 && c.lapses === 0, c);
 check("a right card punches its slot", (await strip())[0].startsWith("is-done is-punched"), (await strip()).slice(0, 2));
 await click("#card"); await click("#grade [data-g='1']");
+check("Kan ikke does not punch", !(await strip())[1].includes("is-punched"), (await strip()).slice(0, 3));
 check("Kan ikke shows the repeat sign", (await strip())[1].startsWith("is-again"), (await strip()).slice(0, 3));
 check("Kan ikke brings the card back", await ev(`+document.querySelector("#cnt").textContent.match(/(\\d+)\\D*$/)[1]`) === total + 1);
 check("no klip day in the middle of a round", (await days()) === 0);
@@ -116,6 +117,12 @@ await audit("flash-375-light-front");
 await click("#card"); await audit("flash-375-light-back"); await click("#card");
 for (let i = 0; i < 60; i++) { if (!(await ev(`!!document.querySelector("#card .done")`))) { await click("#card"); await click("#grade [data-g='5']"); } }
 check("the round's end gives one klip day", (await ev(`!!document.querySelector("#card .done")`)) && (await days()) === 1);
+const toEnd = async () => { for (let i = 0; i < 80; i++) { if (await ev(`!!document.querySelector("#card .done")`)) return true; await click("#next"); } return false; };
+await load("flashcards.html", ONE);
+await click("#card"); await click("#grade [data-g='5']");
+check("one graded card, then Næste to the end: one klip day", (await toEnd()) && (await days()) === 1);
+await load("flashcards.html", ONE);
+check("Næste to the end with nothing graded: no klip day", (await toEnd()) && (await days()) === 0);
 
 // long round: the strip is a window with "+n" and fits
 await load("flashcards.html");
@@ -137,6 +144,8 @@ await answer(false);
 const fb = await ev(`({ cls: document.querySelector("#qcard .k-fb").className, icon: !!document.querySelector("#qcard .k-fb-ico [data-i=x]"), h: document.querySelector("#qcard .k-fb h3").textContent, why: document.querySelector("#qcard .k-fb-body").textContent.length, notes: [...document.querySelectorAll("#qcard .k-choice.is-wrong .k-note, #qcard .k-choice.is-right .k-note")].map(n => n.textContent), icons: document.querySelectorAll("#qcard .k-key .k-i").length })`);
 check("a wrong answer: x icon, a word, why", fb.cls === "k-fb wrong" && fb.icon && /rigtige svar/.test(fb.h) && fb.why > 40, fb);
 check("both marked choices have icon and word", fb.icons === 2 && fb.notes.length === 2, fb.notes);
+check("a wrong answer does not punch", !(await ev(`!!document.querySelector("#qstrip .is-punched")`)));
+check("the question number is there for screen readers on a phone", await ev(`(() => { const e = document.querySelector("#qcnt"); return getComputedStyle(e).display !== "none" && /1/.test(e.textContent); })()`));
 check("wrong answer shows the repeat sign", await ev(`document.querySelector("#qstrip li").classList.contains("is-again")`));
 await audit("test-375-light-wrong");
 await click("#langBtn, .langbtn");
@@ -152,6 +161,7 @@ check("finishing the test gives one klip day", (await days()) === 1 && (await ge
 await audit("test-375-light-result");
 await click("#result .btn.quiet"); await click("#histBox summary");
 await audit("test-375-light-history");
+check("all history columns fit at 375 px", await ev(`(() => { const w = document.querySelector("#hist .k-tbl-wrap"); return w.scrollWidth <= w.clientWidth; })()`));
 
 for (const [w, dark] of [[375, true], [1280, false], [1280, true]]) {
   const n = `${w}-${dark ? "dark" : "light"}`;
@@ -180,6 +190,13 @@ await ev(`window.dispatchEvent(new Event("beforeprint")); 1`);
 const painted = await ev(`(() => { const bad = []; for (const el of document.querySelectorAll("body, body *")) { if (!el.checkVisibility()) continue; const s = getComputedStyle(el);
   if (!["rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"].includes(s.backgroundColor) || s.color !== "rgb(0, 0, 0)") bad.push([el.tagName + "." + el.className, s.backgroundColor, s.color]); } return bad.slice(0, 5); })()`);
 check("print: no coloured background, black text (from dark)", painted.length === 0, painted);
+const edges = await ev(`(() => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgba = v => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data; };
+  return [...document.querySelectorAll("body *")].filter(e => e.checkVisibility()).flatMap(e => { const s = getComputedStyle(e);
+    return ["Top", "Right", "Bottom", "Left"].filter(d => parseFloat(s["border" + d + "Width"]) > 0 && s["border" + d + "Style"] !== "none")
+      .map(d => [e.tagName + "." + e.className, s["border" + d + "Color"]]); })
+    .filter(([, v]) => { const [r, g, b, a] = rgba(v); return a > 40 && Math.max(r, g, b) - Math.min(r, g, b) > 40; }).slice(0, 4); })()`);
+check("print: no area-coloured borders", edges.length === 0, edges);
 await shot("study-print");
 
 check("no console errors", errors.length === 0, errors.slice(0, 4));

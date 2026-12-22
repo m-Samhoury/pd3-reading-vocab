@@ -86,7 +86,12 @@ main { padding-bottom: 40px; }
 .strip li.more { border: 0; width: auto; min-width: 28px; font-weight: 800; color: var(--ink-2); }
 .review .k-i, .done .k-i { width: 18px; height: 18px; }
 #quiz .k-session { margin-top: 4px; }
-@media (max-width: 430px) { #quiz .k-session { gap: 8px; } #quiz .strip { gap: 3px; } #quiz .strip li { width: 23px; height: 23px; } #quiz .k-count { display: none; } }
+@media (max-width: 430px) { #quiz .k-session { gap: 8px; } #quiz .strip { gap: 3px; } #quiz .strip li { width: 23px; height: 23px; } }
+/* the number is in the slots on a phone; keep it for screen readers */
+@media (max-width: 859px) { #quiz .k-session .k-count { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+#hist table.k-tbl { min-width: 0; }
+#hist table.k-tbl th, #hist table.k-tbl td { padding: 10px 6px; }
+details.fromexam > summary, .cons-more > summary { min-height: 44px; }
 h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
 </style>
 </head>
@@ -372,6 +377,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
         el("p", { class: "soft" }, !sel.size ? t("pick.none") : sessionTotal ? t("done.p", sessionTotal) : t("none.p")),
         anyDeck ? el("button", { class: "btn solid", type: "button", onclick: e => { e.stopPropagation(); practiseAll = true; buildSession(); practiseAll = false; } }, t("practise")) : null));
       grade.hidden = true; $("#cnt").textContent = "";
+      if (graded) { klipDay(); graded = 0; }
       $("#prev").disabled = !queue.length; $("#next").disabled = true;
       renderStrip(punchAt);
       return;
@@ -398,8 +404,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
     marks[qi] = q === 1 ? "again" : "done"; graded++;
     const back = q === 1 ? Math.min(queue.length, qi + 4) : q === 3 && !queue.slice(qi + 1).includes(id) ? Math.min(queue.length, qi + 9) : -1;
     if (back >= 0) { queue.splice(back, 0, id); if (marks.length > back) marks.splice(back, 0, undefined); }
-    punchAt = qi; qi++; flipped = false; renderCard(); punchAt = -1;
-    if (qi >= queue.length && graded) { klipDay(); graded = 0; } renderMastery(); $("#card").focus({ preventScroll: true });
+    punchAt = q === 5 ? qi : -1; qi++; flipped = false; renderCard(); punchAt = -1; renderMastery(); $("#card").focus({ preventScroll: true });
   }
   const card = $("#card");
   card.addEventListener("click", e => { if (e.target.closest(".back") && flipped) return; if (!e.target.closest("button")) flip(); });
@@ -697,7 +702,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
         el("h3", null, ok ? t("fb.ok") : t("fb.bad", quiz.answers[quiz.i].correct)),
         el("div", { class: "k-fb-body" }, explain(q)), el("div", { class: "k-fb-act" }, next));
       $("#qscore").textContent = t("q.right", quiz.answers.filter(a => a.ok).length);
-      renderQStrip(quiz.i); next.focus();
+      renderQStrip(ok ? quiz.i : -1); next.focus();
     }
     next.addEventListener("click", () => { quiz.i++; quiz.i < quiz.qs.length ? renderQ() : finish(); });
     box.append(el("div", { class: "meta" }, TYPE(q.type)),
