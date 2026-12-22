@@ -13,39 +13,55 @@
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="{{CSS_HREF}}">
 <style>
-.top { padding-top: 44px; }
-.go { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 0; }
-@media (min-width: 640px) { .go { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .go { grid-template-columns: repeat(3, 1fr); } }
-.go a { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
-.go a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.head { display: flex; flex-direction: column; gap: 14px; }
+.head .top { padding: 20px 0 0; }
+.todayen, .lblen { display: block; }
+html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
+@media (min-width: 860px) {
+  .head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+  .head:has(#cdForm:not([hidden])) #cd { flex: 1 0 100%; }
+  .head .top { flex: 1 1 13rem; min-width: 0; }
+}
+#more .go { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 0; }
+@media (min-width: 640px) { #more .go { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { #more .go { grid-template-columns: repeat(3, 1fr); } }
+#more .go a { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
+#more .go a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 8px; flex: none; }
 .ic svg { width: 22px; height: 22px; }
 .ic.o { background: var(--accent-soft); color: var(--accent-text); }
 .ic.b { background: var(--blue-soft); color: var(--blue); }
 .ic.v { background: var(--violet-soft); color: var(--violet); }
 .ic.g { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
-.go h2 { font-size: 1.1rem; }
-.go p { margin: 0; color: var(--soft); font-size: .93rem; }
-.go .more { margin-top: auto; padding-top: 8px; color: var(--accent-text); font-weight: 600; font-size: .9rem; }
+#more .go h2 { font-size: 1.1rem; }
+#more .go p { margin: 0; color: var(--soft); font-size: .93rem; }
+#more .go .more { margin-top: auto; padding-top: 8px; color: var(--accent-text); font-weight: 600; font-size: .9rem; }
 .section { margin-top: 40px; }
 .section > p.soft { margin: -6px 0 14px; max-width: 62ch; }
 .section > h2 { font-size: 1.35rem; margin-bottom: 14px; }
-.band { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 32px; padding: 24px; }
-/* I dag: countdown band, doors */
+/* I dag: countdown stubs, ring ticket with klippekort, doors */
 .bi { display: inline; }
 .bi > .da { display: block; }
 .door .en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
-#cd { margin-top: 22px; }
-.cdtiles { display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-.cdtile .lbl { font-size: .82rem; font-weight: 600; opacity: .85; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; }
-.cdtile .cdv { display: block; font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
-.cdtile .cdd { display: block; font-size: .85rem; opacity: .85; min-height: 1.3em; }
-.cdbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-#cdEdit { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
-#cdEdit:hover { border-color: currentColor; }
-#cdEdit:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }   /* the site ring is primary on primary here */
-#cdForm { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--sheet); color: var(--ink); display: grid; gap: 12px; }
+.cdtiles { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cdtile { min-width: 0; align-content: start; gap: 2px; }
+.cdtile .lbl { font-size: .9375rem; font-weight: 700; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; line-height: 1.3; }
+.cdtile .k-en { margin: 0; }
+.cdtile .cdv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; order: -1; }
+.cdtile .cdnum { font-size: 2.75rem; }
+.cdtile .cdword { font-size: 1.25rem; }
+.cdtile .cdd { display: block; font-size: .8125rem; color: var(--ink-2); min-height: 1.3em; }
+.cdbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+@media (min-width: 860px) {
+  #cd { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 12px; }
+  .cdtiles { grid-template-columns: repeat(2, minmax(210px, auto)); }
+  .cdtile { grid-template-columns: auto auto; column-gap: 14px; align-items: center; }
+  .cdtile .cdv { grid-row: 1 / span 3; grid-column: 1; order: 0; }
+  .cdtile .lbl, .cdtile .lblen, .cdtile .cdd { grid-column: 2; }
+  #cdForm { grid-column: 1 / -1; }
+}
+#cdEdit:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }   /* the page's own ring, in the button's text colour */
+#cdForm { margin-top: 10px; padding: 14px; border-radius: 16px; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-1); display: grid; gap: 12px; }
 #cdForm[hidden] { display: none; }
 #cdForm .fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 #cdForm input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: inherit; }
@@ -53,8 +69,14 @@
 #cdForm .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 #cdForm p { margin: 0; }
 /* Ord & Fraser: how much is known by heart */
-#ring { margin-top: 14px; display: flex; flex-direction: column; gap: 18px; }
-#ring[hidden] { display: none; }
+#ring { margin-top: 14px; }
+#ring[hidden], #ring [hidden] { display: none; }
+.ringpart { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+#klip p { margin: 0; }
+#klip .bi > .da { display: block; }
+#klip .klip-h .da { font-weight: 700; }
+#klip .klip-s { margin-top: 6px; }
+#klip .k-klip { display: grid; grid-template-columns: repeat(5, 36px); gap: 10px; margin-top: 14px; }
 #ring .en { display: block; font-size: .8rem; font-weight: 450; line-height: 1.3; opacity: .85; }
 .ringrow { display: flex; align-items: center; gap: 18px; }
 .ringpic { position: relative; flex: none; width: 124px; height: 124px; }
@@ -78,18 +100,29 @@
 #ringGo:focus-visible { outline: 3px solid var(--md-sys-color-on-primary); outline-offset: 3px; }   /* the site ring is primary on primary here */
 @media (max-width: 639px) { #ringGo { align-self: stretch; justify-content: center; text-align: center; } }
 @media (min-width: 760px) {
-  #ring { flex-direction: row; align-items: center; gap: 40px; padding: 28px 32px; }
+  .ringpart { flex-direction: row; align-items: center; gap: 40px; }
+  #ring > .k-part { padding: 28px 32px; }
   .ringrow { flex: none; gap: 28px; }
   .ringpic { width: 148px; height: 148px; }
   .ringtxt b { font-size: 2.75rem; }
   .ringnums dd { padding-left: 28px; }
   .ringbody { flex: 1 1 auto; min-width: 0; padding-left: 40px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
 }
+@media (min-width: 1040px) {
+  #ring { flex-direction: row; align-items: stretch; }
+  #ring > .ringpart { flex: 1 1 auto; }
+  #ring > .k-perf { height: auto; width: 0; border-top: 0; border-left: 2px dashed color-mix(in srgb, currentColor 45%, transparent); margin: 16px 0; }
+  #ring > .k-perf::before, #ring > .k-perf::after { left: -12px; right: auto; top: auto; }
+  #ring > .k-perf::before { top: -27px; } #ring > .k-perf::after { bottom: -27px; }
+  #ring > #klip { flex: 0 0 280px; align-self: center; }
+}
 #doors { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 18px; }
 @media (min-width: 640px) { #doors { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { #doors { grid-template-columns: repeat(4, 1fr); } }
-.door { display: flex; flex-direction: column; gap: 8px; padding: 20px; min-width: 0; border: 2px solid var(--rule); }
-.door.today { border-color: var(--accent); }
+.door { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 6px 14px; padding: 16px 18px; min-width: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+.door.today { background: var(--z-tint); box-shadow: inset 0 0 0 2px var(--z), var(--shadow-1); }
+.door .tile { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--z); color: var(--z-on); box-shadow: inset 0 -3px 0 rgba(8,10,40,.2); }
+.door > :not(.tile) { grid-column: 2; }
+.door > .acts, .door > .extra, .door > .count { grid-column: 1 / -1; }
 .door .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .door h2 { font-size: 1.2rem; scroll-margin-top: 80px; }
 .door h2:focus { outline: none; }
@@ -98,23 +131,23 @@
 #todayline a:hover .da { text-decoration: underline; }
 #todayline .en { display: block; margin-top: 0; color: var(--soft); font-size: .8rem; font-weight: 450; }
 .door p { margin: 0; }
-.door .mark { background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .8rem; }
 .door .todo { font-weight: 500; }
 .door .seen { color: var(--soft); font-size: .88rem; font-weight: 600; }
-.door .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.door.today .seen { color: var(--ink); }
+.door .acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
 .door .acts .btn { min-height: 44px; }
 .door .extra { margin-top: 4px; }
 .door .extra .en { font-size: .84em; }
 .door .soft { color: var(--soft); }
+.progcard { padding: 20px; }
 .prog { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .prog .m .lbl { font-size: .82rem; font-weight: 600; opacity: .85; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; }
-.prog .m b { display: block; font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.prog .m b { display: block; font: 800 2.25rem/1.05 var(--num); }
 .prog .m .s { font-size: .85rem; opacity: .85; }
-.prog .bar { margin-top: 8px; background: color-mix(in srgb, currentColor 25%, transparent); }
-.prog .bar > span { background: currentColor; }
+.prog .k-bar { margin-top: 8px; }
 .glist .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 18px; align-items: center; }
 .glist .row + .row { border-top: 1px solid var(--rule); }
-.glist .row a { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: 32px; color: var(--ink); }
+.glist .row a { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); }
 .glist .row a:hover { color: var(--accent-text); }
 .glist .row .n { color: var(--soft); font-size: .78rem; font-weight: 600; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; }
 .glist .row .ws { grid-column: 1 / -1; color: var(--soft); font-size: .9rem; padding-left: 20px; }
@@ -134,18 +167,20 @@
     </nav>
   </div>
 </header>
-<div class="wrap top">
-  <h1 data-i18n="idx.h1">I dag</h1>
-  <p data-i18n="idx.lead">Fire døre. Den, du har øvet længst siden, er markeret «I dag».</p>
-</div>
 <main class="wrap">
-  <section class="band" id="cd" aria-labelledby="cdh">
+  <div class="head">
+  <div class="top">
+    <h1 data-i18n="idx.h1">I dag</h1>
+    <span class="k-en todayen" lang="en">Today</span>
+    <p data-i18n="idx.lead">Fire døre. Den, du har øvet længst siden, er markeret «I dag».</p>
+  </div>
+  <section id="cd" aria-labelledby="cdh">
     <h2 class="sr-only" id="cdh" data-i18n="idx.cd.h">Dage til prøven</h2>
     <div class="cdtiles">
-      <div class="cdtile" data-cd="written"><div class="lbl"></div><b class="cdv"></b><span class="cdd"></span></div>
-      <div class="cdtile" data-cd="oral"><div class="lbl"></div><b class="cdv"></b><span class="cdd"></span></div>
+      <div class="cdtile k-stub" data-cd="written"><div class="lbl"></div><span class="k-en lblen" lang="en">Written exam</span><b class="cdv"></b><span class="cdd"></span></div>
+      <div class="cdtile k-stub" data-cd="oral"><div class="lbl"></div><span class="k-en lblen" lang="en">Oral exam</span><b class="cdv"></b><span class="cdd"></span></div>
     </div>
-    <div class="cdbar"><button type="button" class="btn" id="cdEdit" aria-expanded="false" aria-controls="cdForm" data-i18n="idx.cd.edit">Ret datoer</button></div>
+    <div class="cdbar"><button type="button" class="btn text" id="cdEdit" aria-expanded="false" aria-controls="cdForm" data-i18n="idx.cd.edit">Ret datoer</button></div>
     <form id="cdForm" hidden>
       <div class="fields">
         <label class="field"><span data-i18n="idx.cd.written">Skriftlig prøve</span><input type="date" id="cdWritten"></label>
@@ -155,8 +190,9 @@
       <p class="soft small" data-i18n="idx.cd.hint">Gemmes kun i denne browser. Tøm et felt for at fjerne datoen.</p>
     </form>
   </section>
+  </div>
   <p id="todayline"></p>
-  <section class="band" id="ring" aria-labelledby="ringh" hidden></section>
+  <section class="k-ticket kobolt k-on-kobolt" id="ring" aria-labelledby="ringh" hidden><div class="k-part ringpart"></div><div class="k-perf"></div><div class="k-part" id="klip"></div></section>
   <div id="doors"></div>
   <div class="section" id="more"><h2 data-i18n="idx.more">Flere sider</h2>
   <div class="go">
@@ -165,7 +201,7 @@
     <a class="sheet" href="flashcards.html#test"><span class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><h2 data-i18n="idx.test.h">Test · 10 spørgsmål</h2><p data-i18n="idx.test.p">Opgavetyper som til prøven – også de rigtige huller fra Læseforståelse 3.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
   </div>
   </div>
-<div class="section"><h2 data-i18n="idx.progress">Dit fremskridt</h2><p class="soft small" id="intro"></p><div class="band"><div class="prog" id="progress"></div></div></div>
+<div class="section"><h2 data-i18n="idx.progress">Dit fremskridt</h2><p class="soft small" id="intro"></p><div class="sheet progcard"><div class="prog" id="progress"></div></div></div>
   <div class="section"><h2 data-i18n="idx.groups">Grupper</h2><div id="groups"></div></div>
   <div class="section"><h2 data-i18n="idx.sources">Kilder</h2><p class="soft small" id="exams"></p></div>
 </main>
@@ -181,15 +217,18 @@
   $("#intro").textContent = t("idx.intro", words.length, meta.exams.length, n(1), n(2), n(3));
   $("#exams").textContent = meta.exam_labels.join(" · ") + ". " + meta.thresholds;
   $("#foot").textContent = t("footer");
-  const F = store.get("pd3.flash.v1", { cards: {} }), T = store.get("pd3.test.v1", { history: [] });
+  // broken stored values must not stop the page before the doors are built
+  const asObj = x => (x !== null && typeof x === "object" && !Array.isArray(x)) ? x : {};
+  const F = { cards: asObj(asObj(store.get("pd3.flash.v1", {})).cards) };
+  const hist = asObj(store.get("pd3.test.v1", {})).history, T = { history: Array.isArray(hist) ? hist : [] };
   for (const tr of [1, 2, 3]) {
     const ws = words.filter(w => w.tier === tr); if (!ws.length) continue;
     const known = ws.filter(w => F.cards[w.id] && F.cards[w.id].last === 5).length;
     $("#progress").append(el("div", { class: "m" }, el("div", { class: "lbl" }, `Tier ${tr}`),
       el("b", null, `${known} / ${ws.length}`), el("span", { class: "s" }, t("m.known")),
-      el("div", { class: "bar" }, el("span", { style: `width:${(100 * known / ws.length).toFixed(1)}%` }))));
+      el("div", { class: "k-bar" }, el("i", { style: `width:${(100 * known / ws.length).toFixed(1)}%` }))));
   }
-  const last = T.history[0];
+  const last = T.history[0] && typeof T.history[0] === "object" ? T.history[0] : null;
   $("#progress").append(el("div", { class: "m" }, el("div", { class: "lbl" }, t("idx.tests")),
     el("b", null, String(T.history.length)), el("span", { class: "s" }, (last ? t("idx.last", last.score, last.total) : t("idx.none")).replace(/^ · /, ""))));
   const names = { 1: t("idx.t1"), 2: t("idx.t2"), 3: t("idx.t3") };
@@ -276,42 +315,42 @@
       const days = date ? dayDiff(today, date) : null;
       tile.dataset.days = days === null ? "" : String(days);
       tile.querySelector(".lbl").textContent = t(k === "written" ? "idx.cd.written" : "idx.cd.oral");
-      tile.querySelector(".cdv").textContent = days === null ? t("idx.cd.none") : days > 1 ? t("idx.cd.days", days) : days === 1 ? t("idx.cd.day1") : days === 0 ? t("idx.cd.today") : t("idx.cd.past");
+      const v = tile.querySelector(".cdv");
+      if (days !== null && days >= 1) v.replaceChildren(el("span", { class: "cdnum k-num" }, String(days)), " ", el("span", { class: "cdunit" }, t(days === 1 ? "idx.cd.unit1" : "idx.cd.unit")));
+      else v.replaceChildren(el("span", { class: "cdword" }, t(days === null ? "idx.cd.none" : days === 0 ? "idx.cd.today" : "idx.cd.past")));
       tile.querySelector(".cdd").textContent = date ? fmt(date) : "";
     }
   }
 
   const bi = (da, en, tag = "span", cls = "") => el(tag, { class: ("bi " + cls).trim() },
     el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
-  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const SVAR = "https://claude.ai/artifact/3apW5Lj8X4m1uoGqupfNCX", TB = "https://claude.ai/artifact/SXEFENpnAmgsepgXqPA3py";
   const DOORS = [
-    { key: "mundtlig", cls: "o", icon: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+    { key: "mundtlig", icon: "talk",
       title: ["Mundtlig", "Oral"], line: ["Lyt til dit næste spørgsmål, svar højt, og bedøm dig selv.", "Listen to your next question, answer aloud and rate yourself."],
-      acts: [{ href: "mundtlig.html", key: "idx.go.oral", solid: true }, { href: "praesentation.html", key: "idx.go.pres" }] },
-    { key: "skriv", cls: "b", icon: icon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+      acts: [{ href: "mundtlig.html", key: "idx.go.oral" }, { href: "praesentation.html", key: "idx.go.pres" }] },
+    { key: "skriv", icon: "pen",
       title: ["Skriv", "Write"], line: ["5 minutter med Svar-træneren, så en kommentar til punkt 2 i Skriv 2B.", "5 minutes in Svar-træner, then a comment on bullet 2 in Skriv 2B."],
-      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar", solid: true }, { href: TB, text: "Skriv 2B ↗", open: "2b" }],
+      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar" }, { href: TB, text: "Skriv 2B ↗", open: "2b" }],
       extra: ["Coachen: skriv en hel mail eller et essay, og få det rettet (/pd3-coach mail · essay).", "With the coach: write a full mail or essay and have it graded (/pd3-coach mail · essay)."], count: true },
-    { key: "laes", cls: "v", icon: icon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+    { key: "laes", icon: "book",
       title: ["Læs", "Read"], line: ["Læsning 2B: sæt tekststykkerne ind, og tjek ordene før og efter hullet.", "Reading 2B: put the pieces back and check the words before and after each gap."],
-      acts: [{ href: "assisted-learning.html#l2b", text: "Læsning 2B", solid: true }],
+      acts: [{ href: "assisted-learning.html#l2b", text: "Læsning 2B" }],
       extra: ["Coachen: en tidsbestemt Læsning 1 eller 2A (/pd3-coach l1 · l2a).", "With the coach: a timed Reading 1 or 2A (/pd3-coach l1 · l2a)."] },
-    { key: "ord", cls: "g", icon: icon('<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>'),
+    { key: "ord", icon: "cards",
       title: ["Ord", "Words"], line: ["5 minutter: gentag de ord, der skal gentages i dag.", "5 minutes: review the words that are due today."],
-      acts: [{ href: "assisted-learning.html", key: "idx.go.ord", solid: true }] },
+      acts: [{ href: "assisted-learning.html", key: "idx.go.ord" }] },
   ];
 
   function buildDoors() {
     const host = $("#doors");
     host.replaceChildren(...DOORS.map(d => {
-      const ic = el("span", { class: "ic " + d.cls });
-      ic.innerHTML = d.icon;
+      const ic = el("span", { class: "tile", "aria-hidden": "true" }, el("i", { class: "k-i", "data-i": d.icon }));
       const acts = el("div", { class: "acts" }, ...d.acts.map(a => el("a", {
-        class: "btn" + (a.solid ? " solid" : ""), href: a.href, "data-open": a.open,
+        class: "btn", href: a.href, "data-open": a.open,
         target: a.open ? "_blank" : null, rel: a.open ? "noopener" : null }, a.key ? t(a.key) : a.text,
         a.open ? el("span", { class: "sr-only" }, t("idx.newtab")) : null)));
-      return el("section", { class: "sheet door", "data-door": d.key, "aria-labelledby": "door-" + d.key },
+      return el("section", { class: "door z-" + d.key, "data-door": d.key, "aria-labelledby": "door-" + d.key },
         ic, el("div", { class: "hd" }, el("h2", { id: "door-" + d.key, class: "bi", tabindex: "-1" },
           el("span", { class: "da", lang: "da" }, d.title[0]), el("span", { class: "en", lang: "en" }, d.title[1]))),
         bi(d.line[0], d.line[1], "p", "todo"), el("p", { class: "seen", "data-date": "" }), acts,
@@ -333,9 +372,11 @@
       const isMark = k === mark, pill = sec.querySelector(".mark");
       sec.classList.toggle("today", isMark);
       if (isMark && !pill) {
-        const m = el("span", { class: "mark", title: t("idx.mark.t") }, t("idx.mark"));
+        const m = el("span", { class: "mark k-tag today", title: t("idx.mark.t") }, t("idx.mark"));
         sec.querySelector(".hd").append(m);
       } else if (!isMark && pill) pill.remove();
+      // only the marked door's first action is filled; the others stay quiet, so "Øv nu" is the one yellow button
+      sec.querySelectorAll(".acts .btn").forEach((b, i) => b.classList.toggle("solid", isMark && i === 0));
     }
   }
 
@@ -347,8 +388,8 @@
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ordDay = s => (isIso(s) && s >= "1970" ? s : null);
   const isoPlus = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
-  function ordStats(T) {
-    const items = obj(obj(store.get("pd3-ord:progress:v1", {})).items), lo = isoPlus(T, -7), hi = isoPlus(T, -1);
+  function ordStats(T, items) {
+    const lo = isoPlus(T, -7), hi = isoPlus(T, -1);
     let known = 0, started = 0, due = 0, newToday = 0, reviewedToday = 0;
     for (const id of ORD_IDS) {
       const it = own(items, id) ? items[id] : null;
@@ -372,16 +413,16 @@
     pic.innerHTML = `<svg viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="${RING_R}"/><circle class="arc" cx="62" cy="62" r="${RING_R}" transform="rotate(-90 62 62)"/></svg>`;
     pic.append(el("div", { class: "ringtxt" }, el("b", { id: "ringPct" }), el("span", { id: "ringOf" })));
     const row = (key, id, cls) => [el("dt", { class: cls }, bi(...both(key))), el("dd", { class: cls, id })];
-    $("#ring").append(
+    $("#ring .ringpart").append(
       el("div", { class: "ringrow" }, pic,
         el("dl", { class: "ringnums" }, ...row("idx.ring.known", "ringKnown"), ...row("idx.ring.started", "ringStarted"), ...row("idx.ring.left", "ringLeft", "left"))),
       el("div", { class: "ringbody" }, el("h2", { id: "ringh" }, t("idx.ring.h")), el("p", { id: "ringLine" }),
         el("a", { class: "btn solid", id: "ringGo", href: "ord-fraser.html" }, t("idx.ring.go"))));
   }
-  function renderRing() {
-    if (!ORD_IDS.length) return;                 // built without Ord & Fraser: no panel
-    if (!$("#ring").firstChild) buildRing();
-    const s = ordStats(iso(new Date())), pct = Math.floor(100 * s.known / s.total), arc = $("#ring .arc");
+  function renderRing(today, items) {
+    if (!ORD_IDS.length) return false;           // built without Ord & Fraser: no ring
+    if (!$("#ringPic")) buildRing();
+    const s = ordStats(today, items), pct = Math.floor(100 * s.known / s.total), arc = $("#ring .arc");
     $("#ringPct").textContent = `${pct} %`;
     $("#ringOf").textContent = `${s.known} / ${s.total}`;
     $("#ringPic").setAttribute("aria-label", t("idx.ring.aria", pct, s.known, s.total));
@@ -389,13 +430,72 @@
     arc.setAttribute("stroke-dasharray", `${(RING_C * s.known / s.total).toFixed(1)} ${RING_C.toFixed(1)}`);
     $("#ringKnown").textContent = s.known; $("#ringStarted").textContent = s.started; $("#ringLeft").textContent = s.left;
     $("#ringLine").replaceChildren(bi(...both(s.fresh === 1 ? "idx.ring.line1" : "idx.ring.line", s.fresh, s.due)));
-    $("#ring").hidden = false;
+    return true;
+  }
+
+  // ── Klippekort: one hole for each day of practice ─────────────────────────────────
+  // Earlier days that only the other pages' histories know are saved into the klip key with klipDay(), so a hole never
+  // disappears when a history is trimmed or cleared. From KLIP_FILL_BEFORE only finished sessions count (each page calls
+  // klipDay itself). That date must be after the day the last practice page goes live.
+  const KLIP_FILL_BEFORE = "2027-01-01";
+  function fillKlip(today, ordItems) {
+    const add = new Set();
+    const want = d => { if (isIso(d) && d >= "1970" && d < today && d < KLIP_FILL_BEFORE) add.add(d); };
+    const tryIt = f => { try { f(); } catch (e) { /* one broken source never hides the others */ } };
+    tryIt(() => { for (const v of Object.values(obj(store.get("pd3.oral.v1", {})))) for (const r of arr(obj(v).ratings)) want(obj(r).d); });
+    tryIt(() => { for (const d of arr(obj(store.get("pd3.pres.v1", {})).days)) want(d); });
+    tryIt(() => { for (const h of arr(obj(store.get("pd3.test.v1", {})).history)) { const ts = obj(h).ts; if (Number.isFinite(ts)) want(iso(new Date(ts))); } });
+    tryIt(() => { for (const it of Object.values(ordItems)) { const o = obj(it); want(o.seen); want(o.last); want(o.fejl); } });
+    const have = new Set(klipDays().filter(isIso));
+    for (const d of [...add].sort()) if (!have.has(d)) { const [y, m, day] = d.split("-").map(Number); klipDay(new Date(y, m - 1, day, 12)); }
+    // if saving failed (full or blocked storage, or a newer shape) the days still show, from memory
+    return new Set([...klipDays().filter(isIso), ...add]);
+  }
+  /** ten days to a card: a full card stays until the eleventh day */
+  function klipCard(days, today) {
+    const n = days.size, card = Math.max(1, Math.ceil(n / 10));
+    return { card, holes: n - 10 * (card - 1), done: days.has(today) };
+  }
+  let klipShown = "";
+  function renderKlip(today, days) {
+    const c = klipCard(days, today), sig = `${c.card}|${c.holes}|${c.done}`;
+    if (sig === klipShown) return;               // a redraw would cut the punch animation off
+    let punch = false;
+    if (c.done) try {
+      if (sessionStorage.getItem("pd3.klip.shown") !== today) { sessionStorage.setItem("pd3.klip.shown", today); punch = true; }
+    } catch (e) { /* no tab storage: no animation */ }
+    const slots = [];
+    for (let i = 0; i < 10; i++) {
+      const done = i < c.holes, now = !done && !c.done && i === c.holes;
+      slots.push(el("li", { class: ((done ? "is-done" : "") + (now ? " is-now" : "") + (punch && done && i === c.holes - 1 ? " is-punched" : "")).trim() || null },
+        el("i", { class: "k-i", "data-i": "check", "aria-hidden": "true" }), el("span", { "aria-hidden": "true" }, String(i + 1))));
+    }
+    $("#klip").replaceChildren(
+      el("p", { class: "klip-h" }, bi(...both("idx.klip.h", c.card, c.holes))),
+      el("p", { class: "klip-s small" }, bi(...both("idx.klip.sub"))),
+      el("ol", { class: "k-klip lg", role: "img", "aria-label": t(c.done ? "idx.klip.aria.done" : "idx.klip.aria.open", c.card, c.holes) }, ...slots));
+    klipShown = sig;
   }
   function renderDoors() { if (!$("#doors").firstChild) buildDoors(); updateDoors(); }
+  let midnight = 0;
   function refresh() {
     renderCountdown();
-    try { renderRing(); } catch (e) { $("#ring").hidden = true; }     // the ring must never keep the doors away
+    const today = iso(new Date());
+    let ordItems = {};
+    try { ordItems = obj(obj(store.get("pd3-ord:progress:v1", {})).items); } catch (e) { /* ring and card treat it as empty */ }
+    // the ring, the card and the doors never keep each other away
+    let klipOk = false, ringOk = false;
+    try { renderKlip(today, fillKlip(today, ordItems)); klipOk = true; } catch (e) { klipShown = ""; }
+    try { ringOk = renderRing(today, ordItems); } catch (e) { /* the card shows alone */ }
+    $("#ring .ringpart").hidden = !ringOk;
+    $("#ring .k-perf").hidden = !(ringOk && klipOk);
+    $("#klip").hidden = !klipOk;
+    $("#ring").hidden = !(ringOk || klipOk);
     renderDoors();
+    // an open page turns the day over by itself, just after local midnight
+    clearTimeout(midnight);
+    const n = new Date();
+    midnight = setTimeout(refresh, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 1) - n);
   }
 
   document.title = t("idx.doctitle");
