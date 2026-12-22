@@ -1,0 +1,1419 @@
+{
+ "hash": "593005f4b04e6aff8c951061699d4f290ea987c4d067b76c94b357ae27f73db0",
+ "steps": [
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "spoergsmaal",
+   "step": "1",
+   "retry": false,
+   "open": {
+    "v": 1,
+    "id": "spoergsmaal"
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "laenge",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "hyggelig",
+   "step": "1",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "fill",
+   "word": "sidst",
+   "step": "5",
+   "retry": false,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 0,
+     "rs": null
+    },
+    "hyggelig": {
+     "box": 1,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": null
+    },
+    "weekend": {
+     "box": 2,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 2,
+     "rs": null
+    },
+    "gentage": {
+     "box": 3,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 3,
+     "rs": null
+    },
+    "ferie": {
+     "box": 4,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 4,
+     "rs": null
+    },
+    "sidst": {
+     "box": 5,
+     "due": "2027-02-03",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 0,
+     "step": 5,
+     "rs": null
+    },
+    "forstaa": {
+     "box": 6,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 6,
+     "rs": null
+    },
+    "glaede_sig_til": {
+     "box": 6,
+     "due": "2027-01-04",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 7,
+     "rs": null
+    },
+    "spoergsmaal": {
+     "box": 1,
+     "due": "2027-01-09",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2026-12-25",
+     "fejl": "2027-01-03",
+     "n": 1,
+     "w": 1,
+     "step": 1,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "sense",
+   "word": "gentage",
+   "step": "3",
+   "retry": false,
+   "items": {
+    "gentage": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 2,
+     "w": 1,
+     "step": 1,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "spoergsmaal",
+   "step": "1",
+   "retry": false,
+   "items": {
+    "spoergsmaal": {
+     "box": 2,
+     "due": "2027-01-07",
+     "run": 1,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 1,
+     "step": 2,
+     "rs": 1
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "hyggelig",
+   "step": "1",
+   "retry": false,
+   "items": {
+    "hyggelig": {
+     "box": 2,
+     "due": "2027-01-07",
+     "run": 1,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 0,
+     "step": 2,
+     "rs": 1
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "gentage",
+   "step": "1",
+   "retry": true,
+   "items": {
+    "gentage": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 2,
+     "w": 2,
+     "step": 1,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "laenge",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "laenge": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "match",
+   "word": "",
+   "step": "2",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "build",
+   "word": "ferie",
+   "step": "4",
+   "retry": false,
+   "items": {
+    "ferie": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 2,
+     "w": 1,
+     "step": 2,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "recall",
+   "word": "glaede_sig_til",
+   "step": "7",
+   "retry": false,
+   "items": {
+    "glaede_sig_til": {
+     "box": 6,
+     "due": "2027-03-05",
+     "run": 1,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 0,
+     "step": 7,
+     "rs": 7
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "dict",
+   "word": "forstaa",
+   "step": "6",
+   "retry": false,
+   "items": {
+    "forstaa": {
+     "box": 6,
+     "due": "2027-03-05",
+     "run": 1,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 0,
+     "step": 7,
+     "rs": 6
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "ferie",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "ferie": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 2,
+     "w": 2,
+     "step": 2,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "weekend",
+   "step": "2",
+   "retry": false,
+   "items": {
+    "weekend": {
+     "box": 3,
+     "due": "2027-01-11",
+     "run": 1,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 2,
+     "w": 0,
+     "step": 3,
+     "rs": 2
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "o:t1_ord10",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "p:gentage_spoergsmaalet",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "o:t1_ord10",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "o:t1_ord10": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "p:kommer_an_paa_vejret": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 1,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "p:gentage_spoergsmaalet",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "p:gentage_spoergsmaalet": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "o:hjaelpe_andre",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "match",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "p:kommer_an_paa_vejret": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 2,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "meet",
+   "word": "r:kort4",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "r:kort4",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "r:kort4": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "0",
+   "retry": true,
+   "items": {
+    "p:kommer_an_paa_vejret": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 3,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "o:hjaelpe_andre",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "o:hjaelpe_andre": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "match",
+   "word": "",
+   "step": "2",
+   "retry": false
+  },
+  {
+   "session": "Øv nu",
+   "kind": "match",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "p:kommer_an_paa_vejret": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 4,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv nu",
+   "kind": "hear",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "0",
+   "retry": true
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "o:hjaelpe_andre",
+   "step": "1",
+   "retry": false,
+   "open": {
+    "v": 1,
+    "id": "o:hjaelpe_andre"
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "laenge",
+   "step": "1",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "gentage",
+   "step": "1",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "o:t1_ord10",
+   "step": "1",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "p:gentage_spoergsmaalet",
+   "step": "1",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "gentage",
+   "step": "1",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage"
+    ],
+    "cycle": [
+     "gentage"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "o:hjaelpe_andre",
+   "step": "1",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "laenge",
+   "step": "1",
+   "retry": false,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 3,
+     "w": 1,
+     "step": 0,
+     "rs": null
+    }
+   },
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "p:gentage_spoergsmaalet",
+   "step": "1",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "o:t1_ord10",
+   "step": "1",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "match",
+   "word": "laenge",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 3,
+     "w": 2,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "match",
+   "word": "",
+   "step": "2",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "r:kort4",
+   "step": "1",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "laenge",
+   "step": "1",
+   "retry": true,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 3,
+     "w": 3,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "ferie",
+   "step": "2",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "meet",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "match",
+   "word": "laenge",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 3,
+     "w": 4,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "ferie",
+   "step": "2",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10",
+     "ferie"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10",
+     "ferie"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "p:kommer_an_paa_vejret",
+   "step": "0",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10",
+     "ferie",
+     "p:kommer_an_paa_vejret"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10",
+     "ferie",
+     "p:kommer_an_paa_vejret"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "laenge",
+   "step": "1",
+   "retry": true,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 3,
+     "w": 5,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "r:kort4",
+   "step": "1",
+   "retry": false,
+   "repeat": {
+    "v": 1,
+    "last": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10",
+     "ferie",
+     "p:kommer_an_paa_vejret",
+     "r:kort4"
+    ],
+    "cycle": [
+     "gentage",
+     "o:hjaelpe_andre",
+     "laenge",
+     "p:gentage_spoergsmaalet",
+     "o:t1_ord10",
+     "ferie",
+     "p:kommer_an_paa_vejret",
+     "r:kort4"
+    ]
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "match",
+   "word": "",
+   "step": "2",
+   "retry": false
+  },
+  {
+   "session": "Gentag",
+   "kind": "match",
+   "word": "laenge",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "laenge": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2026-12-25",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 3,
+     "w": 6,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Gentag",
+   "kind": "hear",
+   "word": "laenge",
+   "step": "1",
+   "retry": true
+  },
+  {
+   "session": "Øv mere",
+   "kind": "meet",
+   "word": "p:det_var_saa_lidt",
+   "step": "0",
+   "retry": false,
+   "open": {
+    "v": 1,
+    "id": "p:det_var_saa_lidt"
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "meet",
+   "word": "o:t1_ord7",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv mere",
+   "kind": "meet",
+   "word": "p:i_lige_maade",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "o:t1_ord7",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "o:t1_ord7": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "p:det_var_saa_lidt",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "p:det_var_saa_lidt": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 1,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "p:i_lige_maade",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "p:i_lige_maade": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "meet",
+   "word": "o:t1_ord9",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv mere",
+   "kind": "match",
+   "word": "p:det_var_saa_lidt",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "p:det_var_saa_lidt": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 2,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "meet",
+   "word": "r:kort10",
+   "step": "0",
+   "retry": false
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "o:t1_ord9",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "o:t1_ord9": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "p:det_var_saa_lidt",
+   "step": "0",
+   "retry": true,
+   "items": {
+    "p:det_var_saa_lidt": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 3,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "r:kort10",
+   "step": "0",
+   "retry": false,
+   "items": {
+    "r:kort10": {
+     "box": 1,
+     "due": "2027-01-05",
+     "run": 1,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": null,
+     "n": 1,
+     "w": 0,
+     "step": 1,
+     "rs": 0
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "match",
+   "word": "",
+   "step": "2",
+   "retry": false
+  },
+  {
+   "session": "Øv mere",
+   "kind": "match",
+   "word": "p:det_var_saa_lidt",
+   "step": "2",
+   "retry": true,
+   "items": {
+    "p:det_var_saa_lidt": {
+     "box": 0,
+     "due": "2027-01-05",
+     "run": 0,
+     "seen": "2027-01-04",
+     "last": "2027-01-04",
+     "fejl": "2027-01-04",
+     "n": 1,
+     "w": 4,
+     "step": 0,
+     "rs": null
+    }
+   }
+  },
+  {
+   "session": "Øv mere",
+   "kind": "hear",
+   "word": "p:det_var_saa_lidt",
+   "step": "0",
+   "retry": true
+  }
+ ],
+ "progress": {
+  "v": 1,
+  "items": {
+   "laenge": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": "2027-01-04",
+    "n": 3,
+    "w": 6,
+    "step": 0,
+    "rs": null
+   },
+   "hyggelig": {
+    "box": 2,
+    "due": "2027-01-07",
+    "run": 1,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 2,
+    "w": 0,
+    "step": 2,
+    "rs": 1
+   },
+   "weekend": {
+    "box": 3,
+    "due": "2027-01-11",
+    "run": 1,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 2,
+    "w": 0,
+    "step": 3,
+    "rs": 2
+   },
+   "gentage": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": "2027-01-04",
+    "n": 2,
+    "w": 2,
+    "step": 1,
+    "rs": null
+   },
+   "ferie": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": "2027-01-04",
+    "n": 2,
+    "w": 2,
+    "step": 2,
+    "rs": null
+   },
+   "sidst": {
+    "box": 5,
+    "due": "2027-02-03",
+    "run": 0,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 2,
+    "w": 0,
+    "step": 5,
+    "rs": null
+   },
+   "forstaa": {
+    "box": 6,
+    "due": "2027-03-05",
+    "run": 1,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 2,
+    "w": 0,
+    "step": 7,
+    "rs": 6
+   },
+   "glaede_sig_til": {
+    "box": 6,
+    "due": "2027-03-05",
+    "run": 1,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 2,
+    "w": 0,
+    "step": 7,
+    "rs": 7
+   },
+   "spoergsmaal": {
+    "box": 2,
+    "due": "2027-01-07",
+    "run": 1,
+    "seen": "2026-12-25",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 2,
+    "w": 1,
+    "step": 2,
+    "rs": 1
+   },
+   "o:t1_ord10": {
+    "box": 1,
+    "due": "2027-01-05",
+    "run": 1,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 1,
+    "rs": 0
+   },
+   "p:kommer_an_paa_vejret": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": "2027-01-04",
+    "n": 1,
+    "w": 4,
+    "step": 0,
+    "rs": null
+   },
+   "p:gentage_spoergsmaalet": {
+    "box": 1,
+    "due": "2027-01-05",
+    "run": 1,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 1,
+    "rs": 0
+   },
+   "r:kort4": {
+    "box": 1,
+    "due": "2027-01-05",
+    "run": 1,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 1,
+    "rs": 0
+   },
+   "o:hjaelpe_andre": {
+    "box": 1,
+    "due": "2027-01-05",
+    "run": 1,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 1,
+    "rs": 0
+   },
+   "o:t1_ord7": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 0,
+    "rs": null
+   },
+   "p:det_var_saa_lidt": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": "2027-01-04",
+    "n": 1,
+    "w": 4,
+    "step": 0,
+    "rs": null
+   },
+   "p:i_lige_maade": {
+    "box": 1,
+    "due": "2027-01-05",
+    "run": 1,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 1,
+    "rs": 0
+   },
+   "o:t1_ord9": {
+    "box": 0,
+    "due": "2027-01-05",
+    "run": 0,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 0,
+    "rs": null
+   },
+   "r:kort10": {
+    "box": 1,
+    "due": "2027-01-05",
+    "run": 1,
+    "seen": "2027-01-04",
+    "last": "2027-01-04",
+    "fejl": null,
+    "n": 1,
+    "w": 0,
+    "step": 1,
+    "rs": 0
+   }
+  }
+ }
+}

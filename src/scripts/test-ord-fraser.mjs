@@ -1,6 +1,11 @@
 // Whole-page test for ord-fraser.html ("Ord & Fraser", prototype lesson page), headless Chrome over CDP (Node 22+), same harness
 // as test-praesentation.mjs.
-//   node src/scripts/test-ord-fraser.mjs [path-to-ord-fraser.html] [scratch-dir] [port]      (default port 9368)
+//   node src/scripts/test-ord-fraser.mjs [path-to-ord-fraser.html] [scratch-dir] [port] [--record-replay <file> | --replay <file>]      (default port 9368)
+// R-1 (PD3-28) plays a seeded Øv nu, Gentag and Øv mere (Math.random replaced by mulberry32, muted, a fixed day) and records after every
+// card {kind, word, step, retry} and what changed in storage. A change of look must not change that record. A full run compares with
+// src/fixtures/ord-replay.json; if the built words, pool or close choices changed since it was recorded, R-1 prints SKIP and does not
+// fail: record it again from the page BEFORE your change with --record-replay. --record-replay <file> plays only R-1 and writes <file>;
+// --replay <file> plays only R-1 and compares with <file> (record from the old page, replay on the new one).
 // The checks are written against the DOM contract of spec PD3-12 only (ids, classes and data attributes, window.ORD, window.__ordFx),
 // with real mouse and key events through the DevTools protocol so that taps count as user gestures.
 // Covers: O-1 start screen and "nothing before the first tap", O-2 focus mode and the one-row bar, O-3 Mød ordet and the speech
@@ -32,16 +37,20 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { deepStrictEqual } from "node:assert";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const pagePath = path.resolve(process.argv[2] || path.resolve(here, "../../ord-fraser.html"));
+const argv = process.argv.slice(2);
+const takeOpt = name => { const i = argv.indexOf(name); return i < 0 ? null : argv.splice(i, 2)[1]; };
+const recordTo = takeOpt("--record-replay"), replayFrom = takeOpt("--replay");
+const pagePath = path.resolve(argv[0] || path.resolve(here, "../../ord-fraser.html"));
 const siteRoot = path.dirname(pagePath);
 const pageFile = path.basename(pagePath);
-const out = process.argv[3] || path.join(tmpdir(), "ord-fraser-test");
-const port = process.argv[4] || "9368";
+const out = argv[1] || path.join(tmpdir(), "ord-fraser-test");
+const port = argv[2] || "9368";
 mkdirSync(out, { recursive: true });
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -161,11 +170,11 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang) => `(() => { ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand) => `(() => { ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en" } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -428,6 +437,112 @@ function makeV4(base) {
   const anyFile = Object.values(audio)[0];
   audio["at hjælpe andre"] = anyFile; audio["Man kan hjælpe andre."] = anyFile;
   return { v: 4, unit: base.unit, units: [base.unit], words: base.words.map(w => ({ ...w, src: "f", unit: 1 })), phrases, oral, reading, topics: TOPICS.map(k => ({ key: k, title: k, title_en: k, family: "arbejde", n: 12 })), pool: base.pool, audio, slow: { ...(base.slow || {}) } };
+}
+
+// ── R-1 the replay: a seeded run gives the same cards and the same stored values (PD3-28 AC-4) ────────────
+// The driver runs on the page before and after a change of look, so it uses only ids, data-* and ord-* hooks, and element.click().
+const REPLAY_FILE = path.resolve(here, "../fixtures/ord-replay.json");
+async function playReplay() {
+  await load({}, { ordData: null });
+  const base = await ev(`window.ORD`);
+  const v4 = makeV4(base);
+  const prog = {};
+  ["laenge", "hyggelig", "weekend", "gentage", "ferie", "sidst", "forstaa", "glaede_sig_til"].forEach((wid, step) => { prog[wid] = mk({ box: Math.min(6, step), step }); });
+  prog.spoergsmaal = mk({ box: 1, step: 1, due: addDays(T, 5), fejl: addDays(T, -1), w: 1 });
+  await load({ ...seedP(prog), "pd3-ord:mute:v1": "1" }, { src: null, ordData: v4, ordSeed: 4242, rand: 20270104 });
+  const data = await ev(`window.ORD`);
+  const items = new Map([...data.words, ...data.phrases, ...data.oral, ...data.reading].map(w => [w.id, w]));
+  const click = async (sel, wait = 60) => { const ok = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(wait); return ok; };
+  const state = () => ev(`(() => { const g = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return localStorage.getItem(k); } }; return { items: (g("pd3-ord:progress:v1") || {}).items || {}, repeat: g("pd3-ord:repeat:v1"), open: g("pd3-ord:open:v1") }; })()`);
+  const steps = [], used = new Set();
+  let prev = await state(), n = 0;
+  const answer = async c => {
+    const turn = ["right", "wrong", "almost", "slow", "dunno", "right"][n % 6], wrong = turn === "wrong" || turn === "dunno";
+    await ev(`window.__ordSlowMs = ${turn === "slow" ? -1 : 600000}; 1`);
+    const w = items.get(c.word);
+    if (c.kind === "meet") return click("#ordNext");
+    if (c.kind === "match") {
+      const pairs = await tiles("da");
+      if (wrong && pairs.length > 1) {
+        await click(`#ordCard button.ord-tile[data-side="da"][data-word="${pairs[0].w}"]`);
+        await click(`#ordCard button.ord-tile[data-side="en"][data-word="${pairs[1].w}"]`, 400);
+      }
+      for (const p of pairs) {
+        used.add(p.w);
+        await click(`#ordCard button.ord-tile[data-side="da"][data-word="${p.w}"]`);
+        await click(`#ordCard button.ord-tile[data-side="en"][data-word="${p.w}"]`);
+      }
+      return true;
+    }
+    if (c.kind === "hear") {
+      const cs = await choices(), rightN = cs.find(x => x.t === w.en)?.n;
+      return click(`#ordCard button.ord-choice[data-n="${wrong ? cs.find(x => x.n !== rightN).n : rightN}"]`);
+    }
+    if (c.kind === "sense") {
+      const shown = await txt("p.ord-ex"), real = w.senses.find(x => x.real && x.ex.da === shown), cs = await choices(), rightN = cs.find(x => x.t === (real && real.da))?.n;
+      return click(`#ordCard button.ord-choice[data-n="${wrong ? cs.find(x => x.n !== rightN).n : rightN}"]`);
+    }
+    if (c.kind === "build") {
+      const pr = await txt("p.ord-prompt"), ph = w.build.find(b => b.en === pr) || w.build[0];
+      for (const t of wrong ? swap01(ph.tiles) : ph.tiles) await ev(`(() => { const b = [...document.querySelectorAll("#ordBank button.ord-wt")].find(x => x.textContent.trim() === ${J(t)} && !x.disabled); if (b) b.click(); return !!b; })()`);
+      return click("#ordCheck");
+    }
+    if (turn === "dunno") return click("#ordDunno");
+    const right = c.kind === "fill" ? w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]) : w.bare || w.da;
+    const text = turn === "wrong" ? "qqqq xxx" : turn === "almost" && right.length >= 4 ? right.slice(0, -1) + (right.endsWith("x") ? "q" : "x") : right;
+    await ev(`(() => { const i = document.querySelector("#ordType"); i.value = ${J(text)}; i.dispatchEvent(new Event("input", { bubbles: true })); return 1; })()`);
+    return click("#ordCheck");
+  };
+  for (const [name, start] of [["Øv nu", "#ordGo"], ["Gentag", "#ordRepeat"], ["Øv mere", "#ordMore"]]) {
+    await click(start, 150);
+    for (let i = 0; i < 90 && !await vis("#ordEnd"); i++, n++) {
+      const c = await card();
+      if (!c) break;
+      if (c.word) used.add(c.word);
+      await markCard();
+      await answer(c);
+      if (c.kind !== "meet" && !await waitSheetFast()) { steps.push({ session: name, stuck: c }); break; }
+      const now = await state(), step = { session: name, kind: c.kind, word: c.word, step: c.step, retry: c.retry };
+      const changed = Object.fromEntries(Object.entries(now.items).filter(([k, v]) => !deq(v, prev.items[k])));
+      if (Object.keys(changed).length) step.items = changed;
+      if (!deq(now.repeat, prev.repeat)) step.repeat = now.repeat;
+      if (!deq(now.open, prev.open)) step.open = now.open;
+      steps.push(step);
+      prev = now;
+      if (c.kind !== "meet") await click("#ordCont");
+      if (!await nextCard()) { steps.push({ session: name, stuck: c }); break; }
+    }
+    if (!await vis("#ordEnd")) steps.push({ session: name, noEnd: true });
+    await click("#ordExit", 150);
+  }
+  const alt = await ev(`window.ORD_ALT || {}`);
+  const hash = createHash("sha256").update(JSON.stringify({ words: base.words, pool: base.pool, alt: [...used].sort().map(k => [k, alt[k] || null]) })).digest("hex");
+  return { hash, steps, progress: await ev(`JSON.parse(localStorage.getItem("pd3-ord:progress:v1"))`) };
+}
+const waitSheetFast = () => waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000);
+async function replayCheck(file) {
+  const e0 = consoleErrors.length, got = await playReplay();
+  const sane = got.steps.length > 25 && !got.steps.some(s => s.stuck || s.noEnd) && ["meet", "hear", "match", "sense", "build", "fill", "dict", "recall"].every(k => got.steps.some(s => s.kind === k));
+  check("R-1 the replay plays Øv nu, Gentag and Øv mere to their ends, with all 8 card kinds", sane, { cards: got.steps.length, kinds: [...new Set(got.steps.map(s => s.kind))], stuck: got.steps.find(s => s.stuck || s.noEnd) });
+  if (file) {
+    if (!existsSync(file)) { check("R-1 the recorded replay file exists", false, file); return; }
+    const want = JSON.parse(readFileSync(file, "utf8"));
+    if (want.hash !== got.hash) console.log("SKIP R-1: the words, pool or close choices changed since the replay was recorded: re-record from the page before your change (--record-replay).");
+    else {
+      const at = want.steps.findIndex((s, i) => !deq(s, got.steps[i]));
+      check(`R-1 same card order and same stored values after every card (${want.steps.length} cards)`, at < 0 && got.steps.length === want.steps.length, at < 0 ? [want.steps.length, got.steps.length] : { at, want: want.steps[at], got: got.steps[at] });
+      check("R-1 the same stored progress at the end", deq(want.progress, got.progress));
+    }
+  }
+  check("R-1 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 4));
+  return got;
+}
+if (recordTo || replayFrom) {
+  const got = await replayCheck(replayFrom ? path.resolve(replayFrom) : null);
+  if (recordTo) { writeFileSync(path.resolve(recordTo), JSON.stringify(got, null, 1) + "\n"); console.log(`recorded ${got.steps.length} cards to ${recordTo}`); }
+  chrome.kill();
+  console.log(failures ? `${failures} FAIL` : "all ok");
+  process.exit(failures ? 1 : 0);
 }
 
 // bootstrap: while the built data is v3, every check below runs on a hand-made v4 object (see the header)
@@ -3012,6 +3127,8 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await send("Network.setBlockedURLs", { urls: [] });
   await loadM();
 }
+
+await replayCheck(REPLAY_FILE);
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {
