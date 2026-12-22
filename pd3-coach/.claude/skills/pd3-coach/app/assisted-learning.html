@@ -978,7 +978,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .mkcell.sel { border-color: var(--kobolt); background: var(--kobolt-tint); color: var(--kobolt-text); font-weight: 600; }
 .mkcell.right { border-color: var(--ok); background: var(--ok-bg); color: inherit; } .mkcell.wrong { border-color: var(--bad); background: var(--bad-bg); color: inherit; }
 .mkcell:disabled { cursor: default; } .mkrow.ex .mkcell:not(.sel) { opacity: .7; }
-.mkresult { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+.mkresult { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 12px; }
 .mkreview { margin-top: 18px; display: grid; gap: 12px; } .mkreview h2 { margin: 0; font-size: 1.15rem; }
 .mkrev { padding: 14px 16px; border-radius: 20px; border-left: 6px solid var(--bad); background: var(--surface); } .mkrev.ok { border-left-color: var(--ok); }
 .mkok { color: var(--ok); } .mkrev header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mkrev p { margin: 8px 0 0; } .mkfull { line-height: 1.65; }
@@ -1049,7 +1049,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .lbclock { font-weight: 800; font-variant-numeric: tabular-nums; }
 .lbset3 .counter > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lbresult { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 12px; }
-.lbdone .score, .lbresult .score { display: block; font-size: 2rem; line-height: 1.2; }
+.lbdone .score, .lbresult .score, .mkresult .score { display: block; font-size: 2rem; line-height: 1.2; }
 .lbreview { margin-top: 18px; display: grid; gap: 12px; } .lbreview h2 { margin: 0; font-size: 1.15rem; }
 .lbrev { padding: 14px 16px; border-radius: 20px; border-left: 6px solid var(--bad); background: var(--surface); }
 .lbrev.ok { border-left-color: var(--ok); }
@@ -1637,7 +1637,7 @@ const I18N = {
   "mk.last": ["Seneste: {0}/8", "Last: {0}/8"],
   "mk.instr": ["Der er fjernet otte ord eller udtryk, og de otte huller er angivet med tallene 1–8. Vælg i svararket nedenfor det ord eller udtryk (A, B, C eller D), der passer til hvert hul. Der er et eksempel angivet som 0. Der gives 1 point for hvert korrekt svar.", "Eight words or phrases have been removed and the gaps are numbered 1–8. In the answer sheet below, choose the word or phrase (A, B, C or D) that fits each gap. Row 0 is an example. 1 point for each correct answer."],
   "mk.note": ["Det her er en mock: enkle sætninger, sat sammen som en Læsning 3. Sætningerne hænger ikke sammen som en tekst. Svarmulighederne ligner hinanden: kun ét ord passer både i betydning og ordstilling.", "This is a mock: simple sentences, put together like a Reading 3. The sentences don't form one text. The options look alike: only one word fits both the meaning and the word order."],
-  "mk.sheet": ["Svarark", "Answer sheet"], "mk.n": ["{0} af {1} besvaret", "{0} of {1} answered"], "mk.submit": ["Aflever", "Hand in"], "mk.score": ["{0} af {1} point", "{0} of {1} points"],
+  "mk.sheet": ["Svarark", "Answer sheet"], "mk.n": ["{0} af {1} besvaret", "{0} of {1} answered"], "mk.submit": ["Aflever", "Hand in"],
   "mk.new": ["Ny mock", "New mock"], "mk.gap": ["Hul {0}", "Gap {0}"], "mk.your": ["Dit svar: {0}", "Your answer: {0}"], "mk.right": ["Rigtigt: {0}", "Correct: {0}"], "mk.none": ["Ikke besvaret", "Not answered"],
   "mk.opts": ["Svarmulighederne:", "The options:"],
   "mk.sel": ["Kun ord fra de {0} valgte emner", "Only words from the {0} selected topics"], "mk.fill": ["{0} af hullerne er fra andre emner, fordi de valgte emner ikke har sætninger nok.", "{0} of the gaps are from other topics because the selected topics don't have enough sentences."],
@@ -1677,12 +1677,17 @@ const I18N = {
   "lb.nabo.t": ["stykket hører til hul {0}", "the piece belongs to gap {0}"], "lb.ekstra": ["Ekstra stykke", "Extra piece"],
   "lb.extra.q": ["Hvorfor passer de to sidste ikke?", "Why do the last two not fit?"], "lb.show": ["Vis", "Show"], "lb.retry": ["Prøv igen", "Try again"], "lb.sets.n": ["{0} sæt", "{0} sets"], "lb.held.go": ["Åbn sluttesten", "Open the final test"], "lb.again.n": ["Igen", "Again"],
 };
-function t(key, ...args) {
+// A sentence with markup in it, or with another label inside it, is not one piece of wording the language switch can match.
+// It is written through live(), and the switch writes it again.
+const LIVE = [];
+const live = write => `<span data-live="${LIVE.push(write) - 1}">${write()}</span>`;
+function fill(key, args) {
   const e = I18N[key];
   let s = e ? e[LANG === "en" ? 1 : 0] : key;
   args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
   return s;
 }
+const t = (key, ...args) => args.some(a => String(a).includes("<")) ? live(() => fill(key, args)) : fill(key, args);
 
 // ---------- reference data (mirrors references/connectors.md and vocab.md) ----------
 // id: [English name, Danish name, priority]
@@ -1895,6 +1900,7 @@ function flipLang() {
     if (keyed(k) != null) return keyed(k);
     if (k.split(" · ").length > 1 && k.split(" · ").some(w => keyed(w) != null)) return null;   // translated part by part
     if (exact.has(k)) return exact.get(k);
+    if (k.includes(" · ") && k.split(" · ").every(w => exact.has(w))) return null;   // each part is a label of its own
     for (const [re, b, idx] of pats) {
       const m = re.exec(k);
       if (m) return fill(b, idx, m);
@@ -1906,13 +1912,15 @@ function flipLang() {
   const bare = (k, el) => {
     const r = one(k, el);
     if (r != null) return r;
-    const m = /^([^\p{L}\p{N}“"(]*)(.*?)([\s:→←›…]*)$/u.exec(k);
+    const m = /^([^\p{L}\p{N}“"(]*)(.*?)([\s:·→←›…]*)$/u.exec(k);
     if (m && (m[1] || m[3]) && m[2]) { const x = one(m[2], el); if (x != null) return m[1] + x + m[3]; }
     return null;
   };
   // a group's two names, "Årsag · Cause", can end a longer line ("… → Årsag · Cause"): they swap as one, never name by name
   const duos = new Map(Object.values(GROUPS).filter(([en, da]) => en !== da).map(([en, da]) => fi ? [`${en} · ${da}`, `${da} · ${en}`] : [`${da} · ${en}`, `${en} · ${da}`]));
-  const duo = new RegExp(`(?<![\\p{L}\\p{N}])(${[...duos.keys()].map(x => x.replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\\p{N}])`, "u");
+  // and a name that holds " · " itself ("Top 1–16 · 3–7× siden 2020") swaps as one too, not split into its halves
+  for (const [en, da] of Object.values(GROUPS)) if (en !== da && da.includes(" · ")) duos.set(...(fi ? [en, da] : [da, en]));
+  const duo = new RegExp(`(?<![\\p{L}\\p{N}])(${[...duos.keys()].sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\\p{N}])`, "u");
   const tr = (s, el) => {
     const k = s.trim();
     if (!k) return null;
@@ -1927,6 +1935,9 @@ function flipLang() {
     return out == null ? null : s.replace(k, out);
   };
   const content = n => { if (n.closest("[data-ui]")) return false; const l = n.closest("[lang]"); return l && l !== document.documentElement; };
+  LANG = to;
+  const done = new Set();   // outer sentences first: one of them can hold another, still in the old language
+  for (let el; (el = [...document.body.querySelectorAll("[data-live]")].find(x => !done.has(x)));) { done.add(el); el.innerHTML = LIVE[+el.dataset.live](); }
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
     const el = n.parentElement;
@@ -1934,10 +1945,8 @@ function flipLang() {
     const r = tr(n.nodeValue, el); if (r != null) n.nodeValue = r;
   }
   document.body.querySelectorAll("[title], [aria-label], [placeholder]").forEach(el => {
-    if (content(el)) return;
-    for (const a of ["title", "aria-label", "placeholder"]) { const v = el.getAttribute(a); const r = v && tr(v, el); if (r != null) el.setAttribute(a, r); }
+    for (const a of content(el) ? ["placeholder"] : ["title", "aria-label", "placeholder"]) { const v = el.getAttribute(a); const r = v && tr(v, el); if (r != null) el.setAttribute(a, r); }
   });
-  LANG = to;
   try { localStorage.setItem("pd3.lang", to); } catch (e) { /* ignore */ }
   document.documentElement.lang = to;
   document.querySelectorAll("[data-ui]").forEach(e => { e.lang = to; });
@@ -2092,7 +2101,7 @@ function hlSentence(c, s, span) {
 }
 function examSentences(c) { return DB.sentences[c.id] || []; }
 // small tag on text written by AI for this tool; exLabel says where the card's example comes from (DDO, the exams, else AI)
-const AI = () => `<span class="ai" title="${esc(t("ai.title"))}">AI</span>`;
+const AI = () => `<span class="ai" data-ui title="${esc(t("ai.title"))}">AI</span>`;
 const lettersOf = s => String(s || "").toLowerCase().replace(/[^a-zæøå0-9]/g, "");
 function exLabel(c, s) {
   const k = lettersOf(s);
@@ -2519,8 +2528,9 @@ function startSession({ groups = null, reviews = REVIEW_LIMIT, fresh = BATCH }) 
   }
   practice.forEach(c => q.push({ kind: "ex", id: c.id, practice: true }));
   if (!q.length) { alert(groups ? t("g.empty") : t("h.empty")); return; }
-  const title = !groups ? t("s.session") : groups.length === 1 ? glabel(groups[0]) : groups.length <= 3 ? groups.map(gname).join(" · ") : t("s.groups", groups.length);
-  S = { queue: q, i: 0, results: [], lastType: null, graded: new Set(), title };
+  // a session's title is read each time it is shown, so it follows the language
+  const title = () => !groups ? t("s.session") : groups.length === 1 ? glabel(groups[0]) : groups.length <= 3 ? groups.map(gname).join(" · ") : t("s.groups", groups.length);
+  S = { queue: q, i: 0, results: [], lastType: null, graded: new Set(), get title() { return title(); } };
   step();
 }
 // ---------- Øvelse: extra B2 practice on words already learnt ----------
@@ -2534,7 +2544,7 @@ function startExercise(groups) {
   // weakest first (lapses, then ease), so the practice goes where it is needed; then mixed
   const pickd = pool.slice().sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || (a.ef || 2.5) - (b.ef || 2.5) || Math.random() - .5).slice(0, 15);
   S = { queue: shuffle(pickd).map(c => ({ kind: "ex", id: c.id, practice: true })), exercise: true, practiceResults: [], i: 0, results: [], lastType: null, graded: new Set(),
-        title: t("h.ex") + (groups ? ` · ${groups.length === 1 ? gname(groups[0]) : t("s.groups", groups.length)}` : "") };
+        get title() { return t("h.ex") + (groups ? ` · ${groups.length === 1 ? gname(groups[0]) : t("s.groups", groups.length)}` : ""); } };
   step();
 }
 // pairs with at least one word in the selected groups (all pairs when none are selected)
@@ -2544,7 +2554,7 @@ function confusablePairs(groups) {
 function startConfusables(groups) {
   const pairs = shuffle(confusablePairs(groups)).slice(0, 4);
   if (!pairs.length) { alert(t("h.conf.none")); return; }
-  S = { queue: pairs.flatMap(p => pairItems(p, 3)), drill: true, i: 0, results: [], lastType: null, graded: new Set(), title: t("s.conf") };
+  S = { queue: pairs.flatMap(p => pairItems(p, 3)), drill: true, i: 0, results: [], lastType: null, graded: new Set(), get title() { return t("s.conf"); } };
   step();
 }
 
@@ -2679,7 +2689,7 @@ function tipBlock(c) {
 function ruleBlock(c) {
   const w = wtype(c);
   if (!w) return "";
-  return w.split("/").map(k => RULES[k] ? `<div class="note"><b class="t">${RULES[k][0]}</b>${AI()}<div>${rule(k)}</div><div class="demo" lang="da">${RULES[k][3]}</div></div>` : "").join("");
+  return w.split("/").map(k => RULES[k] ? `<div class="note"><b class="t">${RULES[k][0]}</b>${AI()}<div>${live(() => rule(k))}</div><div class="demo" lang="da">${RULES[k][3]}</div></div>` : "").join("");
 }
 // the word-type label is shown as a tag already
 function noteText(c) { return (c.note || "").replace(/^(SUB\/PRÆP|SUB\/ADV|SUB|ADV|KOO|PRÆP)\s*(—\s*)?/, ""); }
@@ -3029,8 +3039,8 @@ function exOrder(c, label, it) {
     ["#chk", "#clr", "#idk"].forEach(s => $(s)?.remove());
     document.querySelectorAll(".tile").forEach(b => b.disabled = true);
     const built = [toks[0], ...placed.map(x => x.t)].join(" ");
-    feedback(c, it, q, ok, right + (ok ? `<div class="why">${rule(wtype(c).split("/")[0]) || ""}</div>` :
-      whyBox(`${placed.length ? `<div>${t("why.built")} <span lang="da" style="text-decoration:line-through">${esc(built)}</span></div>` : ""}<div class="test">${rule(wtype(c).split("/")[0]) || ""}</div>`)), sev, null, false, ok ? null : os.s);
+    feedback(c, it, q, ok, right + (ok ? `<div class="why">${live(() => rule(wtype(c).split("/")[0]) || "")}</div>` :
+      whyBox(`${placed.length ? `<div>${t("why.built")} <span lang="da" style="text-decoration:line-through">${esc(built)}</span></div>` : ""}<div class="test">${live(() => rule(wtype(c).split("/")[0]) || "")}</div>`)), sev, null, false, ok ? null : os.s);
   };
   $("#chk").onclick = () => {
     const ok = placed.map(x => x.t.toLowerCase()).join(" ") === rest.join(" ").toLowerCase();
@@ -3801,7 +3811,7 @@ function startGrammar(type, only) {
   // never answered right first, then the rest; a mixed round takes at most 2 of a kind
   let order = [...shuffle(pool.filter(x => !solved(x))), ...shuffle(pool.filter(solved))];
   if (type === "mix") { const n = {}; order = order.filter(x => (n[x.type] = (n[x.type] || 0) + 1) <= 2).slice(0, 12); order = shuffle(order); }
-  GS = { type, queue: order.slice(0, only ? 99 : 10), i: 0, results: [], title: type === "mix" ? t("gm.title") : t("gm." + type) };
+  GS = { type, queue: order.slice(0, only ? 99 : 10), i: 0, results: [], get title() { return type === "mix" ? t("gm.title") : t("gm." + type); } };
   grStep();
 }
 function grFrame(x, inner) {
@@ -4108,7 +4118,7 @@ function startLogic(only, kind) {
   }
   q = q.map(x => ({ ...x, flip: Math.random() < .5 }));   // flip decides once per round whether the answer is shown first or second
   if (!q.length) return;
-  GS = { type: "logic", queue: q, i: 0, results: [], title: kind ? t("lg.drill") + " · " + t("lg.c." + kind) : t("lg.drill"), kind: kind || null };
+  GS = { type: "logic", queue: q, i: 0, results: [], get title() { return kind ? t("lg.drill") + " · " + t("lg.c." + kind) : t("lg.drill"); }, kind: kind || null };
   grStep();
 }
 // the words shown for the kind you picked. Right kind: the answer and the item's one alt (same kind, never fits), in an order fixed for the round.
@@ -4155,19 +4165,19 @@ function grLogic(x) {
 function lgWhy(x, extra) {
   const c = DB.cards[x.card], [, cl, sym] = lgCat(x.cat), [, wt] = LG[x.card], w = x.w, b = esc;
   const mis = []; let nofit = "";
-  if (extra.cat && extra.cat !== x.cat) { const [, , s2] = lgCat(extra.cat); mis.push(t("lg.cat.miss", `${s2} ${t("lg.c." + extra.cat)}`, `${sym} ${t("lg.c." + x.cat)}`)); }
-  if (extra.word != null && lowFirst(w) !== extra.word && !(x.opts && x.opts[x.ans] === extra.word)) mis.push(t("lg.word.miss", extra.word, lowFirst(w)));
+  if (extra.cat && extra.cat !== x.cat) { const [, , s2] = lgCat(extra.cat); mis.push(live(() => b(t("lg.cat.miss", `${s2} ${t("lg.c." + extra.cat)}`, `${sym} ${t("lg.c." + x.cat)}`)))); }
+  if (extra.word != null && lowFirst(w) !== extra.word && !(x.opts && x.opts[x.ans] === extra.word)) mis.push(live(() => b(t("lg.word.miss", extra.word, lowFirst(w)))));
   if (extra.word != null && lowFirst(w) !== extra.word && !(x.opts && x.opts[x.ans] === extra.word)) {
     // why the word they picked does not fit: its meaning, its word order against the one this gap needs
     const wid = Object.keys(LG).find(id => DB.cards[id] && (lowFirst(DB.cards[id].word) === extra.word || variants(DB.cards[id].word).includes(norm(extra.word)))), wc = wid && DB.cards[wid];
     if (wc) {
-      const wwt = LG[wid][1], mine = lgWo(wid, wwt, extra.word);
-      nofit = wwt === wt ? `${t("lg.nofit.s", extra.word, wc.meaning)}${t("lg.nofit.r", lowFirst(w), c.meaning)}`
-        : `${t("lg.nofit.t", extra.word, wc.meaning)}${mine} ${t("lg.nofit.r", lowFirst(w), c.meaning)}`;
+      const wwt = LG[wid][1];
+      nofit = live(() => b(wwt === wt ? `${t("lg.nofit.s", extra.word, wc.meaning)}${t("lg.nofit.r", lowFirst(w), c.meaning)}`
+        : `${t("lg.nofit.t", extra.word, wc.meaning)}${lgWo(wid, wwt, extra.word)} ${t("lg.nofit.r", lowFirst(w), c.meaning)}`));
     }
   }
   const others = (extra.opts || []).filter(o => lowFirst(o) !== lowFirst(w) && !(x.opts && x.opts[x.ans] === o)).map(o => { const k = LGW[norm(o)], g = k ? lgCat(k)[2] : ""; return `<span lang="da">${b(o)}</span> ${g}`; });
-  return `${mis.map(m => `<p><b>${b(m)}</b></p>`).join("")}${nofit ? `<p>${b(nofit)}</p>` : ""}
+  return `${mis.map(m => `<p><b>${m}</b></p>`).join("")}${nofit ? `<p>${nofit}</p>` : ""}
     <p><span class="lgpill lg-${cl}">${sym} ${t("lg.c." + x.cat)}</span> ${t("lg.why." + x.cat)}</p>
     <p><b lang="da">${b(w)}</b> = ${b(c.meaning)}${AI()}</p>
     <p>${lgWo(x.card, wt, w)}</p>
@@ -4468,7 +4478,7 @@ function mkWhy(x) {
 }
 function startMock() {
   if (!mkReady()) { alert(t("mk.few")); return; }
-  S = null; FC = null; GS = null;
+  S = null; FC = null; GS = null; LBV = null; LB = null; lbStop();
   MK = mkBuild();
   mockView();
 }
@@ -4494,7 +4504,7 @@ function mockView() {
   $("#app").innerHTML = `<div class="narrow mock z-laes">
     <div class="counter"><span><span class="mkpill">${t("mk.pill")}</span> ${t("mk.title")}</span><button class="btn quiet" id="mkquit">${kIcon("x")}${t("s.end")}</button></div>
     <p class="mknote">${m.mine ? t("mn.mk.note", esc(m.avoid || t("mn.avoid.none")), esc(MINE.find(g => g.id === m.mine)?.name || "")) : t("mk.note")}${m.mine ? ` ${t("mn.mk.lv", t(m.level === "medium" ? "mn.lv.s.medium" : "mn.lv.s.hard"))}${m.relaxed ? ` ${t("mn.mk.relaxed")}` : ""}` : ""}${m.topics ? ` ${t("mk.sel", m.topics)}.` : ""}${m.outside ? ` ${t("mk.fill", m.outside)}` : ""}</p>
-    ${m.done ? `<div class="sheet q mkresult"><span class="score">${score}/${n}</span><span class="soft">${t("mk.score", score, n)}</span>${gapStrip(m.items.map((x, i) => m.ans[i] === x.right))}</div>` : `<div class="sheet q"><p class="small">${t(m.mine ? "mn.mk.instr" : "mk.instr", n)}</p></div>`}
+    ${m.done ? `<div class="sheet q mkresult"><span class="score">${t("lb.points", score, n)}</span>${gapStrip(m.items.map((x, i) => m.ans[i] === x.right))}</div>` : `<div class="sheet q"><p class="small">${t(m.mine ? "mn.mk.instr" : "mk.instr", n)}</p></div>`}
     <div class="sheet q mktext"><ol class="mksents">${m.items.map((x, i) => `<li value="${i + 1}" lang="da">${sent(x, gap(i + 1))}</li>`).join("")}</ol></div>
     <section class="sheet q mktable"><h2>${t("mk.sheet")}</h2><div class="mkgrid"><div class="mkrow head"><span class="mkn"></span>${MK_L.map(l => `<span>${l}</span>`).join("")}</div>${rows}</div>
       ${m.done ? `<div class="row next"><button class="btn solid" id="mknew">${t("mk.new")}</button><button class="btn quiet" id="mkhome">${t("gm.back")}</button></div>`
@@ -4621,7 +4631,7 @@ function mnPick(m, level, soft) {
 function startMineMock(gid) {
   const g = MINE.find(x => x.id === gid);
   if (!g) return;
-  S = null; FC = null; GS = null;
+  S = null; FC = null; GS = null; LBV = null; LB = null; lbStop();
   MK = mnMockBuild(g);
   if (!MK) { alert(t("mn.mk.few")); return; }
   mockView();
