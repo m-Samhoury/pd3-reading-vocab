@@ -26,7 +26,7 @@ await send("Runtime.enable"); await send("Emulation.setDeviceMetricsOverride", {
 await send("Page.navigate", { url: url + "#find" }); await sleep(4000); await ev(`window.alert = () => {}`);
 let failed = 0;
 const ok = (name, v) => { const bad = typeof v === "string" && v.startsWith("ERR"); if (bad) failed++; console.log((bad ? "FAIL " : "ok   ") + name + ": " + JSON.stringify(v).slice(0, 260)); };
-const chk = (name, cond, detail) => { if (!cond) failed++; console.log((cond ? "ok   " : "FAIL ") + name + (cond ? "" : ": " + JSON.stringify(detail).slice(0, 400))); };
+const chk = (name, cond, detail) => { if (!cond) failed++; console.log((cond ? "ok   " : "FAIL ") + name + (cond ? "" : ": " + JSON.stringify(detail).slice(0, name.startsWith("PD3-33 fault 9 answered") ? 6000 : 400))); };
 ok("find view", await ev(`(()=>{ const i=$("#fq"); i.value="blandet andet"; i.oninput(); return [$("#fmeta").textContent, [...document.querySelectorAll(".hit .gname")].map(x=>x.textContent).slice(0,2)]; })()`));
 ok("find → explain", await ev(`(()=>{ const i=$("#fq"); i.value="imidlertid"; i.oninput(); $("[data-explain]").click(); return [$("#explain").open, $("#explain .big").textContent, !!$("#explain .tipbox"), [...document.querySelectorAll("#explain .warnbox")].map(x=>x.innerText.slice(0,60))]; })()`));
 ok("translate button", await ev(`(async()=>{ const b=$("#explain button.tr"); b.click(); await new Promise(r=>setTimeout(r,2500)); return b.parentElement.querySelector(".trl")?.textContent; })()`));
@@ -709,6 +709,39 @@ await ev(`localStorage.clear()`);
         if (JSON.stringify(a) !== JSON.stringify(b)) { const i = a.findIndex((x, k) => x !== b[k]); bad.push([name, n, a[i], b[i]]); break; } }
     }
     chk(`PD3-33 fault 9 started in ${start}: every label the same after 2 and 4 switches (${names.length} screens)`, !bad.length, bad.slice(0, 4));
+  }
+  // answered and feedback states: group lines like "→ Årsag · Cause", explanations, results
+  const ANSWERED = await ev(`(() => { const out = {}, ex = (id, type) => "S = { queue: [{ kind: 'ex', id: " + JSON.stringify(id) + ", type: '" + type + "', practice: true }], i: 0, results: [], lastType: null, graded: new Set(), title: 't' }; step(); ";
+    const ways = { a: "", b: "[...document.querySelectorAll('.opt')].at(-1)?.click(); ", idk: "$c('#idk'); " };
+    const act = w => w === "a" ? "if ($('#ans')) { $('#ans').value = 'xyzzy'; $c('#chk'); } else if ($('.opt:not(:disabled)')) { $c('.opt'); document.querySelectorAll('.opt:not(:disabled)')[1]?.click(); } else $c('#idk'); "
+      : w === "b" ? "if ($('#ans')) { $('#ans').value = DB.cards[S.queue[0].id]?.word.replace(/^at /, '') || 'x'; $c('#chk'); } else { const o = [...document.querySelectorAll('.opt:not(:disabled)')]; o.at(-1)?.click(); o.at(-2)?.click(); } "
+      : "$c('#idk'); ";
+    const add = (name, code, ws = ["a", "b"]) => { for (const w of ws) out[name + " " + w] = code + act(w); };
+    for (const [id, type] of [["at_medføre", "meaning"], ["da", "sense"], ["da", "cloze"], ["mens", "odd"]]) add(type, ex(id, type));
+    add("produce", ex("at_skyldes", "produce"), ["a", "b", "idk"]); add("order", ex("fordi", "order"), ["idk"]);
+    const seen = new Set();
+    for (const c of Object.values(DB.cards)) if (GROUPS[c.group] && GROUPS[c.group][2] === 1 && !seen.has(c.group)) { seen.add(c.group); add("relation " + c.group, ex(c.id, "relation")); }
+    add("pairq", "S = { queue: pairItems(['eftersom', 'efter_at'], 1), drill: true, i: 0, results: [], graded: new Set(), title: t('s.conf') }; step(); ", ["a", "b", "idk"]);
+    add("pairsame", "S = { queue: [{ kind: 'pairsame', pair: ['imidlertid', 'dog'] }], drill: true, i: 0, results: [], graded: new Set(), title: t('s.conf') }; step(); ");
+    for (const type of [...GR_TOPICS, "mine"]) for (let k = 0; k < 6; k++) { out["grammar " + type + " " + k] = "startGrammar('" + type + "'); GS.i = " + k + " % GS.queue.length; grStep(); if ($('#idk')) $c('#idk'); else if ($('.ew')) $c('.ew'); else $c('.opt'); ";
+      if (k < 2) out["grammar wrong " + type + " " + k] = "startGrammar('" + type + "'); GS.i = " + k + " % GS.queue.length; grStep(); if ($('.opt')) $c('.opt'); else if ($('.ew')) $c('.ew'); else $c('#idk'); "; }
+    for (let k = 0; k < 8; k++) out["logic " + k] = "startLogic(); GS.i = " + k + "; grStep(); $c('.lgcat'); $c('.lgopt'); ";
+    for (let k = 0; k < 4; k++) out["sort " + k] = "soStart('" + (k < 2 ? "logic" : "order") + "'); document.querySelectorAll('.sob')[" + (k % 2) + "].click(); ";
+    out.summary = ex("at_medføre", "meaning") + act("a") + "S.i = 1; step(); ";
+    out.lb1why = "lbStart(1); $c('[data-pk]'); $c('[data-rs]'); ";
+    out.lb1pick = "lbStart(1); $c('[data-pk]'); ";
+    return out; })()`);
+  for (const start of ["da", "en"]) {
+    const bad = [];
+    for (const [name, code] of Object.entries(ANSWERED)) {
+      await ev(`localStorage.removeItem(GR_KEY); 1`); await lang(start);
+      const r = await ev(`(async () => { ${clickAll} lbStop(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); setHomeView("words"); setPicked([]); home(); ${code}; await w(30); return ${/^(lb1|summary)/.test(name)} || $(".feedback") ? 1 : "not answered"; })()`);
+      if (r !== 1) { bad.push([name, r]); continue; }
+      const a = await ev(LABELS);
+      for (const n of [2, 4]) { await flips(2); const b = await ev(LABELS);
+        if (JSON.stringify(a) !== JSON.stringify(b)) { const i = a.findIndex((x, k) => x !== b[k]); bad.push([name, n, a[i], b[i]]); break; } }
+    }
+    chk(`PD3-33 fault 9 answered, started in ${start}: every label the same after 2 and 4 switches (${Object.keys(ANSWERED).length} screens)`, !bad.length, [bad.length, bad.slice(0, 40).map(x => x.length > 2 ? [x[0], x[2], x[3]] : x)]);
   }
   // one switch: the ticket's nine wordings are right
   const ONE = [["teach", "#nx", "Forstået", "Got it"], ["gramDone", ".tvboard", "Kan det", "Got it"], ["gramDone", ".tvboard", "Øv igen", "Again"],

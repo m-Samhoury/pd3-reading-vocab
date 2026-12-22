@@ -1891,9 +1891,14 @@ function flipLang() {
     if (m && (m[1] || m[3]) && m[2]) { const x = one(m[2], el); if (x != null) return m[1] + x + m[3]; }
     return null;
   };
+  // a group's two names, "Årsag · Cause", can end a longer line ("… → Årsag · Cause"): they swap as one, never name by name
+  const duos = new Map(Object.values(GROUPS).filter(([en, da]) => en !== da).map(([en, da]) => fi ? [`${en} · ${da}`, `${da} · ${en}`] : [`${da} · ${en}`, `${en} · ${da}`]));
+  const duo = new RegExp(`(?<![\\p{L}\\p{N}])(${[...duos.keys()].map(x => x.replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\\p{N}])`, "u");
   const tr = (s, el) => {
     const k = s.trim();
     if (!k) return null;
+    const cut = k.split(duo);   // [before, names, after, …]
+    if (cut.length > 1) return s.replace(k, () => cut.map((x, i) => i % 2 ? duos.get(x) : tr(x, el) ?? x).join(""));
     let out = bare(k, el);
     for (const sep of [" · ", " — "]) {
       if (out != null || !k.includes(sep)) continue;
