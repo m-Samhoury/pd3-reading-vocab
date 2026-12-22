@@ -581,7 +581,7 @@ if (recordTo || replayFrom) {
   check("O-2 #ordTop is shown and holds exactly ✕, bar, 🔥, mute in that order", await vis("#ordTop") && JSON.stringify(order) === JSON.stringify(["ordExit", "ordProg", "ordStreak", "ordMute"]), order);
   const rs = await ev(`["#ordExit", "#ordProg", "#ordStreak", "#ordMute"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top + r.height / 2, w: r.width }; })`);
   check("O-2 the four sit left to right on one row (centres within 4 px)", rs.every((r, i) => i === 0 || r.x >= rs[i - 1].x + rs[i - 1].w - 1) && Math.max(...rs.map(r => r.y)) - Math.min(...rs.map(r => r.y)) <= 4, rs);
-  check("O-2 #ordMute's parent is #ordTop; ✕ reads ✕ with aria-label Afslut øvelsen", await attr("#ordMute", "id") === "ordMute" && await ev(`document.querySelector("#ordMute").parentElement.id`) === "ordTop" && await txt("#ordExit") === "✕" && await attr("#ordExit", "aria-label") === "Afslut øvelsen");
+  check("O-2 #ordMute's parent is #ordTop; ✕ is the x icon with aria-label Afslut øvelsen", await attr("#ordMute", "id") === "ordMute" && await ev(`document.querySelector("#ordMute").parentElement.id`) === "ordTop" && await exists('#ordExit .k-i[data-i="x"]') && await attr("#ordExit", "aria-label") === "Afslut øvelsen");
   check("O-2 #ordProg is a progressbar 0–100", await attr("#ordProg", "role") === "progressbar" && await attr("#ordProg", "aria-valuemin") === "0" && await attr("#ordProg", "aria-valuemax") === "100" && Number.isInteger(Number(await attr("#ordProg", "aria-valuenow"))), await attr("#ordProg", "aria-valuenow"));
   const c0 = await ev(`window.__cancel`);
   await tap("#ordExit", 250); await tap("#ordConfirmStop", 250);
@@ -883,7 +883,6 @@ let cleanLog;
 // ── layout, light and dark, at 375 and 1280: O-14 ────────────────────────────────────────────
 const dursZero = s => String(s).split(",").every(x => parseFloat(x) === 0);
 const durs = sel => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const s = getComputedStyle(e); return { t: s.transitionDuration, a: s.animationDuration }; })()`);
-const fillSel = () => ev(`(() => { const p = document.querySelector("#ordProg"); return p && p.firstElementChild ? "#ordProg > :first-child" : "#ordProg"; })()`);
 const maxSec = s => Math.max(...String(s).split(",").map(x => parseFloat(x)));
 const noScroll = () => ev(`document.documentElement.scrollWidth <= window.innerWidth`);
 const btnMin = () => ev(`(() => { const hs = [...document.querySelectorAll("#ordCard button, #ordSheet button, #ordTop button")].filter(${V}).map(b => b.getBoundingClientRect().height); return hs.length ? Math.min(...hs) : 0; })()`);
@@ -894,12 +893,12 @@ async function layoutPass(width, dark) {
   check(`${P} start: no horizontal scroll`, await noScroll());
   await shot(`${width}-${T}-start`);
   await tap("#ordList summary", 150);
-  check(`${P} start with the word list open: 17 rows, no horizontal scroll, export and import buttons at least 48 px high`, await ev(`document.querySelector("#ordList").open`) === true && await count("#ordList li") === 17 && await noScroll()
+  check(`${P} start with the word list open: 17 rows, no horizontal scroll, export and import buttons at least 48 px high`, await ev(`document.querySelector("#ordList").open`) === true && await count("#ordList tr[data-word]") === 17 && await noScroll()
     && await ev(`["#ordExport", "label[for=ordImportFile], label.ord-btn"].map(s => document.querySelector(s)).every(e => !!e && e.getBoundingClientRect().height >= 47.99)`), [await noScroll(), await rect("#ordExport")]);
-  await ev(`document.querySelector("#ordList li:last-child").scrollIntoView(); 1`); await shot(`${width}-${T}-start-list`);
+  await ev(`document.querySelector("#ordList tr[data-word]:last-child").scrollIntoView(); 1`); await shot(`${width}-${T}-start-list`);
   await tap("#ordList summary", 150);
   await goTap();
-  let didHear = false, didMatch = false, didMeet = false, sheetDone = false;
+  let didHear = false, didMatch = false, didMeet = false, sheetDone = false, didPunch = false;
   const log = await playSession({
     hear: (c, i) => i === 0 ? { right: false, via: "tap", pick: "high" } : { right: true, via: "tap" },
     onCard: async c => {
@@ -925,6 +924,15 @@ async function layoutPass(width, dark) {
       }
     },
     onSheet: async (c, info) => {
+      if (c.kind === "hear" && info.right && width === 375 && !dark && !didPunch) {
+        didPunch = true;
+        const f = await durs("#ordProg li.is-punched");
+        check(`${P} the slot just earned is punched: one animation of at most 0.5 s`, f && maxSec(f.a) > 0 && maxSec(f.a) <= 0.5, f);
+        await setMedia(dark, true); await sleep(80);
+        const f2 = await durs("#ordProg li.is-punched");
+        check(`${P} prefers-reduced-motion: the punched slot has no animation`, f2 && dursZero(f2.a), f2);
+        await setMedia(dark, false); await sleep(80);
+      }
       if (c.kind === "hear" && !sheetDone) {
         sheetDone = true;
         await ev(`window.scrollTo(0, 0); 1`); await sleep(500);
@@ -948,11 +956,9 @@ async function layoutPass(width, dark) {
         check(`${P} Fortsæt is inside the viewport`, cont.b <= await ev(`window.innerHeight`) + 0.5, cont);
         await shot(`${width}-${T}-sheet`);
         if (width === 375 && !dark) {
-          const fs = await fillSel(), f = await durs(fs);
-          check(`${P} the progress fill transition lasts at most 0.25 s`, f && maxSec(f.t) <= 0.25 && maxSec(f.t) > 0, f);
           await setMedia(dark, true); await sleep(80);
-          const f2 = await durs(fs), s2 = await durs("#ordSheet"), t2 = await durs("button.ord-choice");
-          check(`${P} prefers-reduced-motion: no transition or animation on the fill, the sheet and the choices`, f2 && dursZero(f2.t) && dursZero(f2.a) && s2 && dursZero(s2.t) && dursZero(s2.a) && t2 && dursZero(t2.t) && dursZero(t2.a), { f2, s2, t2 });
+          const s2 = await durs("#ordSheet"), t2 = await durs("button.ord-choice");
+          check(`${P} prefers-reduced-motion: no transition or animation on the sheet and the choices`, s2 && dursZero(s2.t) && dursZero(s2.a) && t2 && dursZero(t2.t) && dursZero(t2.a), { s2, t2 });
           await setMedia(dark, false); await sleep(80);
         }
       } else if (c.kind === "match") {
@@ -1045,9 +1051,9 @@ const rightAll = () => ({ right: true, via: "tap" });
   const e0 = consoleErrors.length;
   await load();
   check("L-1 fresh: start line 0 at gentage · 5 nye · ca. 4 min. and Runde 1 af 3 med nye ord i dag", await goLine() === "0 at gentage · 5 nye · ca. 4 min." && await txt("#ordRound") === "Runde 1 af 3 med nye ord i dag" && await vis("#ordGo") && !await vis("#ordRest"), [await goLine(), await txt("#ordRound")]);
-  check("L-1 #ordList is closed by default, Ordliste (17 ord), 17 rows in lesson order, every row Ny", await ev(`document.querySelector("details#ordList").open`) === false && await txt("#ordList summary") === "Ordliste (17 ord)" && await count("#ordList li[data-word]") === 17
-    && JSON.stringify(await ev(`[...document.querySelectorAll("#ordList li[data-word]")].map(l => l.dataset.word)`)) === JSON.stringify(ALL_IDS) && await ev(`[...document.querySelectorAll("#ordList .ord-li-box")].every(e => e.textContent.trim() === "Ny")`), await txt("#ordList summary"));
-  check("L-1 each list row has the Danish word, its English and no date or Kan udenad for a new word", await ev(`[...document.querySelectorAll("#ordList li[data-word]")].every(l => !!l.querySelector("b[lang=da]") && !!l.querySelector(".ord-li-en[lang=en]") && l.querySelector(".ord-li-due").textContent.trim() === "" && !l.querySelector(".ord-li-known"))`));
+  check("L-1 #ordList is closed by default, Ordliste (17 ord), 17 rows in lesson order, every row Ny", await ev(`document.querySelector("details#ordList").open`) === false && await txt("#ordList summary") === "Ordliste (17 ord)" && await count("#ordList tr[data-word]") === 17
+    && JSON.stringify(await ev(`[...document.querySelectorAll("#ordList tr[data-word]")].map(l => l.dataset.word)`)) === JSON.stringify(ALL_IDS) && await ev(`[...document.querySelectorAll("#ordList .ord-li-box")].every(e => e.textContent.trim() === "Ny")`), await txt("#ordList summary"));
+  check("L-1 each list row has the Danish word, its English and no date or Kan udenad for a new word", await ev(`[...document.querySelectorAll("#ordList tr[data-word]")].every(l => !!l.querySelector("b[lang=da]") && !!l.querySelector(".ord-li-en[lang=en]") && l.querySelector(".ord-li-due").textContent.trim() === "" && !l.querySelector(".ord-li-known"))`));
   check("L-13 the top bar's Ord link points to ord-fraser.html and is aria-current=page", await attr('.nav a[data-i18n="nav.words"]', "href") === "ord-fraser.html" && await attr('.nav a[data-i18n="nav.words"]', "aria-current") === "page", [await attr('.nav a[data-i18n="nav.words"]', "href"), await attr('.nav a[data-i18n="nav.words"]', "aria-current")]);
   check("L-13 a#ordOld links to assisted-learning.html: Den gamle Ord-side (Guidet læring)", await attr("a#ordOld", "href") === "assisted-learning.html" && await txt("a#ordOld") === "Den gamle Ord-side (Guidet læring)", await txt("a#ordOld"));
   check("L-1 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
@@ -1059,9 +1065,9 @@ const rightAll = () => ({ right: true, via: "tap" });
   await tap("#ordList summary", 150);
   const note = await txt("#ordListNote");
   check("P-1 the open list explains the boxes in one line (Kasse 0 = fejl, højere = sjældnere)", await vis("#ordListNote") && /højere kasse/i.test(note) && /Kasse 0/.test(note), note);
-  check("P-1 each seen word shows x af 3 rigtige i træk in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList li[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 rigtige i træk" && r("hyggelig").textContent.trim() === "0 af 3 rigtige i træk" && !r("weekend"); })()`));
+  check("P-1 each seen word shows x af 3 rigtige i træk in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList tr[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 rigtige i træk" && r("hyggelig").textContent.trim() === "0 af 3 rigtige i træk" && !r("weekend"); })()`));
   await tap(".langbtn", 250);
-  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList li[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 right in a row");
+  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList tr[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 right in a row");
   await tap(".langbtn", 250);
   check("P-6 the sound note keeps Øv nu together (no lone nu. on a line)", (await txt(".ord-soundnote")).includes("Øv\u00a0nu."), await txt(".ord-soundnote"));
   await exec7();
@@ -1091,7 +1097,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-2 the all-right final Match par sheet shows no dots", matchDots === 0, matchDots);
   check("L-2 after a clean round the 5 words are stored {box 1, due T+1, run 1, seen T, last T, fejl null, n 1, w 0}", st && st.v === 1 && IDS.every(id => st.items[id] && JSON.stringify(sub(st.items[id], ["box", "due", "run", "seen", "last", "fejl", "n", "w"])) === JSON.stringify({ box: 1, due: T1, run: 1, seen: T, last: T, fejl: null, n: 1, w: 0 })) && Object.keys(st.items).length === 5, st);
   await toStart();
-  check("L-2 the list now shows Kasse 1 and i morgen for those words, Ny for the rest", await ev(`(() => { const r = id => document.querySelector('#ordList li[data-word="' + id + '"]'); return r("laenge").querySelector(".ord-li-box").textContent.trim() === "Kasse 1" && r("laenge").querySelector(".ord-li-due").textContent.trim() === "i morgen" && r("sidst").querySelector(".ord-li-box").textContent.trim() === "Ny"; })()`) === true);
+  check("L-2 the list now shows Kasse 1 and i morgen for those words, Ny for the rest", await ev(`(() => { const r = id => document.querySelector('#ordList tr[data-word="' + id + '"]'); return r("laenge").querySelector(".ord-li-box").textContent.trim() === "Kasse 1" && r("laenge").querySelector(".ord-li-due").textContent.trim() === "i morgen" && r("sidst").querySelector(".ord-li-box").textContent.trim() === "Ny"; })()`) === true);
   void log;
   // second run: hyggelig right on Hør og vælg, then a wrong pair with its Danish tile in the final Match par
   await load(); await goTap();
@@ -1186,7 +1192,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-6 run 2 right, typed (step 5): the sheet says Kan udenad and shows 3 filled dots", o.kind === "fill" && o.dotsT === "Kan udenad" && o.on === 3, o);
   await toStart();
   await tap("#ordList summary", 150);
-  check("L-6 the list marks it Kan udenad (box 3, typed right)", await ev(`(() => { const l = document.querySelector('#ordList li[data-word="laenge"]'); return !!l.querySelector(".ord-li-known") && l.querySelector(".ord-li-known").textContent.trim() === "Kan udenad" && l.querySelector(".ord-li-box").textContent.trim() === "Kasse 3"; })()`));
+  check("L-6 the list marks it Kan udenad (box 3, typed right)", await ev(`(() => { const l = document.querySelector('#ordList tr[data-word="laenge"]'); return !!l.querySelector(".ord-li-known") && l.querySelector(".ord-li-known").textContent.trim() === "Kan udenad" && l.querySelector(".ord-li-box").textContent.trim() === "Kasse 3"; })()`));
   o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 1 }) });
   check("L-6 twin: run 2 right on step 1 (a pick, not typed): 3 filled dots and 3 af 3 – nu mangler en skriveøvelse, not Kan udenad", o.kind === "hear" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse", o);
 }
@@ -1306,7 +1312,7 @@ const rightAll = () => ({ right: true, via: "tap" });
 {
   await load(seedP({ forstaa: mk({ box: 2, due: addDays(T, 15), last: addDays(T, -5) }), sidst: mk({ box: 1, due: T1, last: T }) }));
   await tap("#ordList summary", 150);
-  const row = id => ev(`(() => { const l = document.querySelector('#ordList li[data-word="${id}"]'); return { box: l.querySelector(".ord-li-box").textContent.trim(), due: l.querySelector(".ord-li-due").textContent.trim() }; })()`);
+  const row = id => ev(`(() => { const l = document.querySelector('#ordList tr[data-word="${id}"]'); return { box: l.querySelector(".ord-li-box").textContent.trim(), due: l.querySelector(".ord-li-due").textContent.trim() }; })()`);
   const f1 = await row("forstaa"), s1 = await row("sidst");
   check("L-11 a box-2 word due 19 Jan reads Kasse 2 and 19. jan; a word due tomorrow reads i morgen", f1.box === "Kasse 2" && f1.due === "19. jan" && s1.due === "i morgen", [f1, s1]);
   await ev(`window.__mark = 1; 1`);
@@ -1374,7 +1380,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   const cancel0 = await ev(`window.__cancel`);
   await tap("#ordExit", 250); await tap("#ordConfirmStop", 250);
   check("L-16 Stop: the start screen, speech stopped, the answer so far is on the list (Kasse 1)", await vis("#ordStart") && !await vis("#ordCard") && !await confirmOpen() && await ev(`window.__cancel`) > cancel0
-    && await ev(`document.querySelector('#ordList li[data-word="${c.word}"] .ord-li-box').textContent.trim()`) === "Kasse 1" && /^0 at gentage · 5 nye/.test(await goLine()), [await goLine()]);
+    && await ev(`document.querySelector('#ordList tr[data-word="${c.word}"] .ord-li-box').textContent.trim()`) === "Kasse 1" && /^0 at gentage · 5 nye/.test(await goLine()), [await goLine()]);
   await load({}, { width: 320, height: 640 }); await goTap();
   await tap("#ordExit", 250);
   check("L-16 at 320 px both confirm buttons fit inside the viewport, at least 48 px high, no horizontal scroll", await confirmOpen() && await noScroll() && await ev(`["#ordConfirmStay", "#ordConfirmStop"].every(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.height >= 47.99 && r.left >= 0 && r.right <= window.innerWidth; })`), [await rect("#ordConfirmStay"), await rect("#ordConfirmStop")]);
@@ -1469,7 +1475,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("K-1 after one answer every stored PD3-13 item has the derived step (box 0→0, 1→1, 2→2, 3+→3) and rs null, all other fields equal, z kept", !!st && lines.length === 0 && st.laenge.z === "keep" && deq(st.weekend.z, { k: 1 }) && Number.isInteger(st[o.word] && st[o.word].step), lines.concat([o.word]));
   await toStart();
   await tap("#ordList summary", 150);
-  check("K-1 the list shows no Kan udenad for the two run-3 words (no typed right answer yet)", await count("#ordList .ord-li-known") === 0 && await count("#ordList li[data-word]") === 17, await count("#ordList .ord-li-known"));
+  check("K-1 the list shows no Kan udenad for the two run-3 words (no typed right answer yet)", await count("#ordList .ord-li-known") === 0 && await count("#ordList tr[data-word]") === 17, await count("#ordList .ord-li-known"));
   check("K-1 the list note carries the new rule: the last right answer in a typing exercise", (await txt("#ordListNote")).includes("det sidste i en skriveøvelse = Kan udenad."), await txt("#ordListNote"));
   const ex = await exportNow();
   const exItems = ex.json && ex.json.progress && ex.json.progress.items;
@@ -1715,12 +1721,12 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   let o = await firstAnswer({ laenge: mk({ box: 2, due: T, run: 2, step: 5 }) });
   check("K-9 run 2, step 5 (fill) right: the dots read Kan udenad", o.kind === "fill" && o.dotsT === "Kan udenad" && o.on === 3 && o.st.items.laenge.rs === 5, o);
   await toStart(); await tap("#ordList summary", 150);
-  check("K-9 and the list badge shows", await exists('#ordList li[data-word="laenge"] .ord-li-known'));
+  check("K-9 and the list badge shows", await exists('#ordList tr[data-word="laenge"] .ord-li-known'));
   o = await firstAnswer({ laenge: mk({ box: 2, due: T, run: 2, step: 4 }) });
   const it = o.st.items.laenge;
   check("K-9 run 2, step 4 (build) right: 3 dots and the typing line, no Kan udenad", o.kind === "build" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse" && it.run === 3 && it.rs === 4 && it.step === 5, [o.dotsT, it]);
   await toStart(); await tap("#ordList summary", 150);
-  check("K-9 and the list shows no badge", !await exists('#ordList li[data-word="laenge"] .ord-li-known'));
+  check("K-9 and the list shows no badge", !await exists('#ordList tr[data-word="laenge"] .ord-li-known'));
   o = await firstAnswer({ laenge: { ...it, due: T1 } }, { today: T1 });
   check("K-9 the next day at step 5 right: Kan udenad", o.kind === "fill" && o.dotsT === "Kan udenad" && o.st.items.laenge.rs === 5 && o.st.items.laenge.run === 4, [o.kind, o.dotsT, o.st && o.st.items.laenge]);
   await toStart();
@@ -1965,7 +1971,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await tap("#ordSlow", 150);
   check("A-2 🐢 plays the same file with playbackRate 0.7 and preservesPitch", await au(`a.src.endsWith(${J(file0)}) && a.playbackRate === 0.7 && a.preservesPitch === true`) === true, await au(`[a.src, a.playbackRate, a.preservesPitch]`));
   const sr = await rect("#ordSlowSent");
-  check("A-2 the example sentence has its own 🐢 next to its 🔊, at least 48 px", !!sr && sr.h >= 48 && sr.w >= 48 && await vis("#ordSlowSent") && (await txt("#ordSlowSent")).includes("🐢"), sr);
+  check("A-2 the example sentence has its own 🐢 next to its 🔊, at least 48 px", !!sr && sr.h >= 48 && sr.w >= 48 && await vis("#ordSlowSent") && await exists('#ordSlowSent .k-i[data-i="slow"]') && (await txt("#ordSlowSent")).length > 0, sr);
   await tap("#ordSlowSent", 150);
   const slowEx = await ev(`(window.ORD.slow || {})[${J(lenge.ex.da)}] || null`);   // "Det er længe siden!" is a Fraser phrase: it has a slow recording
   check("A-2 the sentence 🐢 plays the sentence's slow file at rate 1 when it has one, else its file at 0.7", slowEx
@@ -2355,10 +2361,10 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("M-5 #ordSub with every source before the reading date: 44 Fraser items, the oral words and topics, no reading part", /^44 hverdagsord og fraser fra Småsnak og høflighed · \d+ mundtlig-ord i \d+ emner$/.test(await txt("#ordSub")), await txt("#ordSub"));
   await loadM({});
   check("M-5 from 2027-01-04 the sub line also has the reading count", /læse-ord$/.test(await txt("#ordSub")) && (await txt("#ordSub")).includes(`${ORD.reading.length} læse-ord`), await txt("#ordSub"));
-  const nrows = await count("#ordList li");
+  const nrows = await count("#ordList tr[data-word]");
   check("M-5 the word list holds the 44 Fraser rows (oral and reading items only once they have progress); its heading counts them", nrows === 44 && (await txt("#ordList summary")) === "Ordliste (44 ord)", [nrows, await txt("#ordList summary")]);
   await loadM(seedP({ "o:hjaelpe_andre": mk({ box: 1 }), [ORD.reading[0].id]: mk({ box: 1 }) }));
-  check("M-5 an oral and a reading item with progress are listed after the Fraser items", await count("#ordList li") === 46 && await ev(`[...document.querySelectorAll("#ordList li")].slice(-2).map(l => l.dataset.word).join()`) === "o:hjaelpe_andre," + ORD.reading[0].id, await count("#ordList li"));
+  check("M-5 an oral and a reading item with progress are listed after the Fraser items", await count("#ordList tr[data-word]") === 46 && await ev(`[...document.querySelectorAll("#ordList tr[data-word]")].slice(-2).map(l => l.dataset.word).join()`) === "o:hjaelpe_andre," + ORD.reading[0].id, await count("#ordList tr[data-word]"));
   check("M-5 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -2520,7 +2526,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const keys0 = await ev(`Object.keys(localStorage).sort()`);
   await goTap(); await playSession({});
   const keys1 = await ev(`Object.keys(localStorage).sort()`);
-  check("M-8 a session adds no localStorage key (only the progress value changes)", deq(keys0, keys1) && keys1.includes("pd3-ord:progress:v1") && !keys1.some(k => /more|reading|v4|v2/i.test(k)), [keys0, keys1]);
+  check("M-8 a finished session adds only the klip key pd3.klip.v1 (PD3-28)", deq(keys1.filter(k => !keys0.includes(k)), ["pd3.klip.v1"]) && keys0.every(k => keys1.includes(k)) && keys1.includes("pd3-ord:progress:v1"), [keys0, keys1]);
   check("M-8 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -3129,6 +3135,281 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
 }
 
 await replayCheck(REPLAY_FILE);
+
+// ── PD3-28 Klip: the strip, the feedback block, the underline, klipDay, the ring, a11y and the tallest sheets ─────
+// the contrast audit of test-klip.mjs (K-5), copied
+const AUDIT = `(() => { if (window.__k) return 1;
+  const parse = c => { const m = c.match(/[\\d.]+/g).map(Number), k = c.startsWith('color(') ? 255 : 1; return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 }; };
+  const blend = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  // the colour a node sits on: opaque backgrounds of its ancestors blended top-down; null when a gradient or image is involved
+  const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e); let bg = { r: 255, g: 255, b: 255, a: 1 }, skip = false;
+    for (const e of chain) { const cs = getComputedStyle(e); if (cs.backgroundImage !== "none") skip = true; const c = parse(cs.backgroundColor); if (c.a > 0) { bg = blend(c, bg); if (cs.backgroundImage === "none") skip = false; } } return skip ? null : bg; };
+  const opacityOf = el => { let o = 1; for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+  const sel = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).slice(0, 2).join(".") : "");
+  window.__k = { parse, blend, ratio, bgOf, opacityOf, sel };
+  window.__k.audit = () => { const bad = [], seen = new Set(); let n = 0, skipped = 0;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) { const txt = t.nodeValue.trim(); if (!txt) continue; const el = t.parentElement; if (!el || el.closest("script,style,noscript,[hidden],.sr-only,option,svg")) continue;
+      const r = document.createRange(); r.selectNodeContents(t); const rc = r.getBoundingClientRect(); if (rc.width < 1 || rc.height < 1) continue;
+      const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none") continue;
+      if (el.closest(":disabled,[aria-disabled=true]") || el.closest("dialog:not([open])")) continue;
+      let hid = false; for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") hid = true; } if (hid) continue;
+      const bg = bgOf(el); if (!bg) { skipped++; continue; }
+      const fg0 = parse(cs.color), op = opacityOf(el), fg = blend({ ...fg0, a: fg0.a * op }, bg), ratioV = ratio(fg, bg);
+      const px = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight) >= 700, large = px >= 24 || (px >= 18.66 && bold), need = large ? 3 : 4.5; n++;
+      if (ratioV < need) { const key = sel(el) + "|" + cs.color + "|" + bg.r + bg.g + bg.b; if (!seen.has(key)) { seen.add(key); bad.push({ el: sel(el), text: txt.slice(0, 30), ratio: +ratioV.toFixed(2), need }); } } }
+    return { n, skipped, bad }; };
+  return 1; })()`;
+const fastAnswer = async (c, wrong = false) => {
+  if (c.kind === "meet") await ev(`document.querySelector("#ordNext").click(); 1`);
+  else if (c.kind === "hear") {
+    const cs = await choices(), rightN = cs.find(x => x.t === enOf(c.word))?.n;
+    await ev(`document.querySelector('#ordCard button.ord-choice[data-n="${wrong ? cs.find(x => x.n !== rightN).n : rightN}"]').click(); 1`);
+  } else if (c.kind === "match") {
+    for (const p of await tiles("da")) await ev(`document.querySelector('#ordCard button.ord-tile[data-side="da"][data-word="${p.w}"]').click(); document.querySelector('#ordCard button.ord-tile[data-side="en"][data-word="${p.w}"]').click(); 1`);
+  }
+};
+const strip = () => ev(`(() => { const p = document.querySelector("#ordProg"), ol = p.querySelector("ol.k-klip"), lis = [...ol.children], count = p.querySelector(".k-count"), r = p.getBoundingClientRect(), more = ol.querySelector(".ord-klip-more");
+  const [i, n] = count.textContent.split("/").map(Number);
+  return { cells: lis.length, i, n, w: lis[0].offsetWidth, gap: parseFloat(getComputedStyle(ol).columnGap) || 0, prog: p.clientWidth, cw: count.offsetWidth ? count.offsetWidth + (parseFloat(getComputedStyle(p).columnGap) || 0) : 0,
+    inside: lis.every(l => { const b = l.getBoundingClientRect(); return b.left >= r.left - .5 && b.right <= r.right + .5; }), now: !!ol.querySelector(".is-now"), more: more ? Number(more.textContent) : 0, vt: p.getAttribute("aria-valuetext"),
+    classes: lis.map(l => l.className), last: lis.filter(l => l.className.includes("is-done") || l.className.includes("is-again") || l.className.includes("is-almost")).map(l => l.className).pop() || "" }; })()`);
+const stripOk = s => {
+  const c = Math.max(2, Math.floor((s.prog - s.cw + s.gap) / (s.w + s.gap)));
+  const from = s.n > c ? Math.min(Math.max(0, s.i - 1 - (c < 5 ? 1 : 2)), s.n - c) : 0;
+  const more = s.n > c && from < s.n - c ? s.n - from - (c - 1) : 0;
+  return s.inside && s.cells === Math.min(s.n, c) && s.more === more && s.vt === `Kort ${s.i} af ${s.n}`;
+};
+const twenty = () => allItems().filter(w => w.src === "f" || w.src === "p").slice(0, 20).map(w => w.id);
+const due = ids => Object.fromEntries(ids.map(i => [i, mk({ box: 0, step: 0 })]));
+// plus 15 items introduced and done today: the day's new words are used up, so the session holds the reviews only
+const only = ids => ({ ...due(ids), ...Object.fromEntries(allItems().filter(w => (w.src === "f" || w.src === "p") && !ids.includes(w.id)).slice(0, 15).map(w => [w.id, mk({ box: 1, due: addDays(T, 1), seen: T, last: T })])) });
+
+// U-1 the strip
+for (const width of [320, 375, 1280]) {
+  const e0 = consoleErrors.length;
+  await load({}, { width, src: null });
+  await ev(`window.dispatchEvent(new Event("resize")); 1`);
+  await load(seedP(only(twenty())), { width, src: null });
+  await goTap();
+  const seen = [];
+  let total = 0, k = 0;
+  for (; k < 60 && !await vis("#ordEnd"); k++) {
+    const c = await card();
+    if (!c) break;
+    const s = await strip();
+    total = total || s.n;
+    if (k === 0 || k === 14 || k >= total - 3) seen.push({ card: k + 1, s, ok: stripOk(s) && s.now });
+    await markCard();
+    await fastAnswer(c);
+    if (c.kind !== "meet") {
+      await waitSheetFast();
+      const a = await strip();
+      if (k === 20) check(`U-1 ${width}: a right answer turns the current slot into is-done is-punched while the sheet is open`, /is-done is-punched/.test(a.last), a.classes);
+      if (k === 14) check(`U-1 ${width}: the strip with a two-digit streak still fits`, await streakNow() >= 10 && stripOk(await strip()), [await streakNow(), await strip()]);
+      await ev(`document.querySelector("#ordCont").click(); 1`);
+    } else if (k === 0) {
+      await nextCard();
+      const a = await strip();
+      check(`U-1 ${width}: a Mød ordet card fills its slot without the punch`, a.classes[0] === "is-done", a.classes);
+    }
+    await nextCard();
+  }
+  check(`U-1 ${width}: 44 cards; card 1, 15 and the last ones: nothing wider than the bar, the current card visible, +n and aria-valuetext right`, total === 44 && seen.length >= 4 && seen.every(x => x.ok), [total, seen.map(x => [x.card, x.ok, x.s.cells, x.s.more, x.s.i, x.s.n])]);
+  check(`U-1 ${width}: no console errors`, consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+{
+  await load(seedP(only(twenty())), { width: 375, src: null });
+  await goTap();
+  for (let i = 0; i < 8 && (await card()).kind !== "hear"; i++) { await markCard(); await fastAnswer(await card()); await nextCard(); }
+  const before = await strip(), c = await card();
+  await fastAnswer(c, true); await waitSheet();
+  const a = await strip();
+  check("U-1 a wrong answer is is-again, and the retry adds a slot at once", /is-again/.test(a.last) && a.n === before.n + 1 && await exists('#ordProg li.is-again .k-i[data-i="again"]'), [before.n, a.n, a.classes]);
+  await solo("glaede_sig_til", { step: 6, box: 2, run: 1, rs: 4 });
+  await typeIn("glaede sig til"); await tap("#ordCheck", 120); await waitSheet();
+  check("U-1 an almost-right answer is is-almost with the almost icon", await exists('#ordProg li.is-almost .k-i[data-i="almost"]'), await strip());
+}
+
+// U-2 one feedback block and one session bar for all seven kinds with an answer
+{
+  const parts = () => ev(`(() => { const q = s => document.querySelector(s); return { bar: !!q("#ordTop.k-session #ordProg ol.k-klip"), head: !!q("#ordCard .ord-head .k-tag.zone.z-ord") && !!q("#ordCard .ord-head h2.ord-kind"),
+    fb: !!q(".ord-sheet-in.k-fb.wrong"), h: !!q("#ordSheetH .k-fb-ico .k-i[data-i=x]") && q("#ordSheetH").textContent.trim(), answer: (q(".ord-sheet-answer") || {}).textContent, why: ((q(".ord-sheet-why") || {}).textContent || "").trim().length, cont: !!q("#ordCont"), comes: !!q(".ord-comes") }; })()`);
+  const cases = [["hear", "laenge", { step: 0 }], ["sense", "gentage", { step: 3 }], ["build", "laenge", { step: 4 }], ["fill", "laenge", { step: 5 }], ["dict", "laenge", { step: 6 }], ["recall", "laenge", { step: 7 }], ["match", null, null]];
+  for (const [kind, wid, o] of cases) {
+    let c;
+    if (wid) c = await solo(wid, o);
+    else {
+      await load(seedP(due(IDS.slice(0, 3)))); await goTap();
+      for (let i = 0; i < 12 && (await card()).kind !== "match"; i++) { await markCard(); const x = await card(); await fastAnswer(x); if (x.kind !== "meet") { await waitSheetFast(); await ev(`document.querySelector("#ordCont").click(); 1`); } await nextCard(); }
+      c = await card();
+    }
+    if (kind === "match") {
+      const t = await tiles("da");
+      await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${t[0].w}"]`, 60);
+      await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${t[1].w}"]`, 400);
+      await fastAnswer(c);
+    } else if (kind === "hear") await fastAnswer(c, true);
+    else if (kind === "sense") {
+      const w = wd(wid), shown = await txt("p.ord-ex"), right = w.senses.find(x => x.real && x.ex.da === shown).da;
+      await tap(`#ordCard button.ord-choice[data-n="${(await choices()).find(x => x.t !== right).n}"]`, 100);
+    } else if (kind === "build") { for (const tk of swap01((await curPhrase(c)).tiles)) await tapBank(tk); await tap("#ordCheck", 100); }
+    else await tap("#ordDunno", 100);
+    await waitSheet();
+    const p = await parts();
+    check(`U-2 ${kind}: the same session bar and feedback block, x icon and word, answer line, a why`, c.kind === kind && p.bar && p.head && p.fb && p.h === "Ikke helt" && !!p.answer && p.why > 0 && p.cont, [c.kind, p]);
+    check(`U-2 ${kind}: «Kortet kommer igen» shows, with a retry queued`, p.comes, p);
+    if (kind === "build") {
+      await tap("#ordCont", 200);
+      for (let i = 0; i < 6 && !(await card()).retry; i++) { await markCard(); const x = await card(); await fastAnswer(x); if (x.kind !== "meet") { await waitSheetFast(); await ev(`document.querySelector("#ordCont").click(); 1`); } await nextCard(); }
+      const r = await card();
+      await fastAnswer(r, true); await waitSheet();
+      check("U-2 a wrong answer on a retry that queues no new retry has no «comes back» line", r.retry && r.kind === "hear" && await attr("#ordSheet", "data-result") === "wrong" && !await exists(".ord-comes"), [r, await parts()]);
+    }
+  }
+}
+
+// U-3 the underline
+{
+  let c = await solo("glaede_sig_til", { step: 0, box: 0 });
+  const meet = await ev(`(() => { const m = document.querySelector("#ordCard .ord-ex mark.hl"); return m ? [m.textContent, getComputedStyle(m).textDecorationLine, getComputedStyle(m).backgroundColor] : null; })()`);
+  check("U-3 glaede_sig_til: «glæder mig til» underlined in the sentence, no fill", meet && meet[0] === "glæder mig til" && meet[1] === "underline" && meet[2] === "rgba(0, 0, 0, 0)", meet);
+  c = await solo("glaede_sig_til", { step: 7 });
+  await tap("#ordDunno", 100); await waitSheet();
+  const under = () => ev(`[...document.querySelectorAll(".ord-sheet-answer.k-rule b")].map(b => b.textContent)`);
+  check("U-3 the rule line underlines «til»", deq(await under(), ["til"]), [await under(), await txt(".ord-sheet-answer")]);
+  for (const [wid, why] of [["o:paa_landet", "starts with a preposition"], ["o:skrive_paa_sit_cv", "preposition in the middle"], ["laenge", "one word"]]) {
+    await solo(wid, { step: 7 }, { src: null }); await tap("#ordDunno", 100); await waitSheet();
+    check(`U-3 no underline in the rule line of ${wid} (${why})`, deq(await under(), []) && !!await txt(".ord-sheet-answer"), [await under(), await txt(".ord-sheet-answer")]);
+  }
+  const e0 = consoleErrors.length;
+  await load();
+  const v4 = makeV4(await ev(`window.ORD`));
+  await load(seedP({ "p:hvordan_gaar_det": mk({ box: 0, step: 0 }) }), { src: null, ordData: v4 }); await goTap();
+  check("U-3 an item without hl renders with no underline and no error", (await card()).word === "p:hvordan_gaar_det" && !await exists("#ordCard mark.hl") && consoleErrors.length === e0, [await card(), consoleErrors.slice(e0)]);
+}
+
+// U-4 klipDay
+{
+  const days = () => ev(`(() => { try { return JSON.parse(localStorage.getItem("pd3.klip.v1")).days; } catch (e) { return []; } })()`);
+  const finish = async () => { for (let i = 0; i < 40 && !await vis("#ordEnd"); i++) { const c = await card(); await markCard(); await fastAnswer(c); if (c.kind !== "meet") { await waitSheetFast(); await ev(`document.querySelector("#ordCont").click(); 1`); } await nextCard(); } return vis("#ordEnd"); };
+  for (const [name, sel, seed] of [["Øv nu", "#ordGo", due(IDS.slice(0, 3))], ["Gentag", "#ordRepeat", Object.fromEntries(IDS.slice(0, 3).map(i => [i, mk({ box: 4, step: 0, due: addDays(T, 9) })]))],
+    ["Øv mere", "#ordMore", Object.fromEntries(IDS.slice(0, 3).map(i => [i, mk({ box: 4, step: 0, due: addDays(T, 9), seen: T, last: T })]))]]) {
+    await load(seedP(seed));
+    await ev(`document.querySelector("${sel}").click(); 1`); await sleep(250);
+    const ended = await finish();
+    check(`U-4 the end of ${name} stores one day`, ended && (await days()).length === 1, [ended, await days()]);
+  }
+  await load(seedP(due(IDS.slice(0, 3)))); await goTap();
+  let c = await card(); await markCard(); await fastAnswer(c); await nextCard(); c = await card(); await fastAnswer(c); await sleep(200);
+  await tap("#ordExit", 200); await tap("#ordConfirmStop", 200);
+  check("U-4 ✕ after an answer stores no day", await lsGet("pd3.klip.v1") === null, await lsGet("pd3.klip.v1"));
+  const e0 = consoleErrors.length;
+  await load(seedP(due(IDS.slice(0, 3)))); await goTap();
+  await ev(`Storage.prototype.setItem = () => { throw new Error("blocked"); }; 1`);
+  const ended = await finish();
+  check("U-4 with setItem throwing the end screen still shows and nothing is logged", ended && consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
+
+// U-5 the ring
+{
+  const ring = () => ev(`(() => { const q = s => document.querySelector(s); return { pct: q("#ordRing .k-ringtxt b").textContent, of: q("#ordRing .k-ringtxt span").textContent, n: [...document.querySelectorAll("#ordRing .k-ringnums dd")].map(d => Number(d.textContent)),
+    arc: getComputedStyle(q("#ordRing .arc")).display !== "none", labels: [...document.querySelectorAll("#ordRing .k-ringnums dt")].map(d => [...d.children].map(x => x.textContent).join("|")), aria: q("#ordRing .k-ringpic").getAttribute("aria-label"),
+    badges: document.querySelectorAll("#ordList .ord-li-known").length }; })()`);
+  const all = () => allItems().length;
+  const known = mk({ box: 4, run: 3, rs: 5, step: 6, due: addDays(T, 9) }), going = mk({ box: 1, step: 2 });
+  for (const [name, seed, k, g] of [["empty", {}, 0, 0], ["mixed", { laenge: known, hyggelig: known, weekend: going }, 2, 1], ["all known", null, null, 0]]) {
+    await load({}, { src: null });
+    const items = seed === null ? Object.fromEntries(allItems().map(w => [w.id, known])) : seed;
+    const K = seed === null ? all() : k;
+    for (const lang of ["da", "en"]) {
+      await load(seedP(items), { src: null, lang });
+      const r = await ring(), pct = Math.floor(100 * K / all());
+      check(`U-5 ${name} (${lang}): known ${K}, started ${g}, the rest, the percentage, the arc and both label languages`, r.n.join() === [K, g, all() - K - g].join() && r.of === `${K} / ${all()}` && r.pct === `${pct} %` && r.arc === (K > 0) && r.labels[0] === "Kan udenad|Known by heart"
+        && r.aria === (lang === "da" ? `${pct} % – du kan ${K} af ${all()} ord og fraser udenad` : `${pct} % – you know ${K} of ${all()} words and phrases by heart`) && r.badges === K, r);
+    }
+  }
+  await load({}, { width: 375, height: 667, src: null });
+  const b = await ev(`[document.querySelector("#ordGo").getBoundingClientRect().bottom, innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom), scrollY]`);
+  check("U-5 at 375×667 Øv nu sits fully above the bottom bar", b[0] <= b[1] && b[2] === 0, b);
+}
+
+// U-6 contrast, target size, Tab outline, radius, reduced motion and the language switch
+{
+  const audit = async name => {
+    await ev(AUDIT);
+    const a = await ev(`window.__k.audit()`);
+    check(`U-6 ${name}: text contrast (${a.n} nodes)`, a.n > 3 && a.bad.length === 0, a.bad.slice(0, 6));
+    const small = await ev(`[...document.querySelectorAll("#ordStart button, #ordStart summary, #ordStart label.btn, #ordStart a.btn, #ordCard button, #ordCard summary, #ordSheet button, #ordTop button, #ordEnd button, #ordEnd a, #ordPick button, #ordPick summary")].filter(${V}).map(e => [e.id || e.className, Math.round(e.getBoundingClientRect().width), e.getBoundingClientRect().height]).filter(x => x[1] < 44 || x[2] < 47.9)`);
+    check(`U-6 ${name}: targets at least 48 px high and 44 px wide, no sideways scroll`, small.length === 0 && await noScroll(), small.slice(0, 5));
+  };
+  const tabOutline = async (name, sel) => {
+    const list = await ev(`(() => { const r = []; for (const e of document.querySelectorAll(${J(sel)})) { if (!(${V})(e) || e.disabled || e.closest("details:not([open]) > :not(summary)")) continue; document.activeElement.blur(); const before = getComputedStyle(e).borderRadius; e.focus({ focusVisible: true }); const s = getComputedStyle(e); r.push({ e: e.id || e.className, w: parseFloat(s.outlineWidth), style: s.outlineStyle, same: s.borderRadius === before }); e.blur(); } return r; })()`);
+    check(`U-6 ${name}: every control shows an outline of at least 2 px when focused and keeps its corner radius`, Array.isArray(list) && list.length > 0 && list.every(x => x.w >= 2 && x.style !== "none" && x.same), Array.isArray(list) ? list.filter(x => !(x.w >= 2 && x.style !== "none" && x.same)).slice(0, 4) : list);
+  };
+  for (const [width, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    const tag = `${width} ${dark ? "dark" : "light"}`;
+    await load(seedP({ laenge: mk({ box: 4, run: 3, rs: 5, step: 6, due: addDays(T, 9) }), hyggelig: mk({ box: 1, step: 2 }) }), { width, dark });
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    await tap("#ordList summary", 100); await audit(`start ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-start`);
+    await tabOutline(`start ${tag}`, "#ordStart button, #ordStart summary, #ordStart a.btn");
+    await tap("#ordPickBtn", 200); await ev(`document.querySelector("#ordPick details summary").click(); 1`); await sleep(150);
+    await audit(`picker ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-picker`);
+    await tabOutline(`picker ${tag}`, "#ordPick button, #ordPick summary");
+    await ev(`document.querySelector("#ordPick").close(); 1`);
+    for (const [kind, wid, o] of [["hear", "laenge", { step: 0 }], ["sense", "gentage", { step: 3 }], ["build", "laenge", { step: 4 }], ["fill", "laenge", { step: 5 }], ["dict", "laenge", { step: 6 }], ["recall", "laenge", { step: 7 }], ["meet", "gentage", { step: 0, box: 0 }]]) {
+      await solo(wid, o, { width, dark });
+      await audit(`${kind} ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-${kind}`);
+      await tabOutline(`${kind} ${tag}`, "#ordCard button, #ordTop button, #ordCard input");
+    }
+    for (const res of ["right", "almost", "wrong"]) {
+      await solo("glaede_sig_til", { step: 6, box: 2, run: 1, rs: 4 }, { width, dark });
+      await typeIn(res === "right" ? "glæde sig til" : res === "almost" ? "glaede sig til" : "xx"); await tap("#ordCheck", 100); await waitSheet();
+      await audit(`sheet ${res} ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-sheet-${res}`);
+      await tabOutline(`sheet ${res} ${tag}`, "#ordCont, #ordTop button");
+      check(`U-6 sheet ${res} ${tag}: an icon and a word`, await exists(`#ordSheetH .k-i[data-i="${res === "wrong" ? "x" : res === "right" ? "check" : "almost"}"]`) && (await txt("#ordSheetH")).length > 3, await txt("#ordSheetH"));
+    }
+    await load(seedP(due(IDS.slice(0, 1))), { width, dark }); await goTap();
+    for (let i = 0; i < 30 && !await vis("#ordEnd"); i++) { const c = await card(); await markCard(); await fastAnswer(c); if (c.kind !== "meet") { await waitSheetFast(); await ev(`document.querySelector("#ordCont").click(); 1`); } await nextCard(); }
+    await sleep(200); await audit(`end ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-end`);
+    await tabOutline(`end ${tag}`, "#ordEnd button, #ordEnd a");
+  }
+  await solo("laenge", { step: 7 }, { reduce: true }); await tap("#ordDunno", 100); await waitSheet();
+  const anim = () => ev(`[...document.querySelectorAll(".is-punched, .k-shake, #ordSheet")].map(e => getComputedStyle(e).animationName)`);
+  check("U-6 reduced motion: no animation on a punched slot, a shake or the sheet", (await anim()).every(a => a === "none"), await anim());
+  const e0 = consoleErrors.length, icons = () => ev(`[...document.querySelectorAll("#ordSheet .k-i, #ordTop .k-i, #ordCard .k-i")].map(i => i.dataset.i).join()`), ic = await icons(), w0 = (await card()).word;
+  await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(200);
+  check("U-6 a language switch with a sheet open keeps every icon and the card", await icons() === ic && (await card()).word === w0 && /Not quite/.test(await txt("#ordSheetH")) && await vis("#ordSheet") && consoleErrors.length === e0, [ic, await icons(), await txt("#ordSheetH")]);
+  await ev(`document.querySelector(".langbtn").click(); 1`);
+}
+
+// U-7 the tallest sheets at 375×667: Fortsæt stays in view
+{
+  await load();
+  const inView = () => ev(`(() => { const b = document.querySelector("#ordCont").getBoundingClientRect(); return [b.top, b.bottom, innerHeight, document.querySelector("#ordSheet").offsetHeight]; })()`);
+  const ok = r => r[0] >= 0 && r[1] <= r[2] + .5;
+  await load(seedP(due(IDS)), { width: 375, height: 667 }); await goTap();
+  for (let i = 0; i < 20 && (await card()).kind !== "match"; i++) { const c = await card(); await markCard(); await fastAnswer(c); if (c.kind !== "meet") { await waitSheetFast(); await ev(`document.querySelector("#ordCont").click(); 1`); } await nextCard(); }
+  const c = await card(), t = await tiles("da");
+  for (const n of [0, 1, 2]) {
+    await ev(`document.querySelector('#ordCard button.ord-tile[data-side="da"][data-word="${t[n].w}"]').click(); document.querySelector('#ordCard button.ord-tile[data-side="en"][data-word="${t[(n + 1) % t.length].w}"]').click(); 1`);
+    await sleep(300);
+  }
+  await fastAnswer(c); await waitSheet();
+  let r = await inView();
+  check("U-7 a Match par with 3 missed words: Fortsæt fully inside the viewport", await count("#ordSheet .ord-sheet-answer") === 3 && ok(r), r);
+  await shot("u7-375-match3");
+  await solo("langsom", { step: 4 }, { width: 375, height: 667 });
+  const ph = await curPhrase(await card()), trap = ph.traps.find(x => ph.trap_why && ph.trap_why[x]);
+  for (const tk of [...ph.tiles, trap].filter(Boolean)) await tapBank(tk);
+  await tap("#ordCheck", 100); await waitSheet();
+  r = await inView();
+  check("U-7 Byg sætningen with a trap and its why: Fortsæt fully inside the viewport", !!trap && await exists(".ord-trapwhy") && ok(r), [trap, r]);
+  await shot("u7-375-trap");
+}
+
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {
