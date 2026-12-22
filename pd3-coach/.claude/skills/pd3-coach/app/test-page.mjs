@@ -764,6 +764,23 @@ await ev(`localStorage.clear()`);
       chk(`PD3-33 fault 8 ${name} ${l}: the score once, readable, no sideways scroll`, r.n === 1 && (r.text.match(word) || []).length === 1 && (r.text.match(/\d+\/\d+/g) || []).length === (lvl === 3 ? 1 : 0) && !r.wide, r);
     }
   }
+  // PD3-37: Mock Læsning 3 shows its score once, and a finished mock is saved once
+  { const MKS = "pd3-assisted-learning:mock:v1", mk = () => ev(`(JSON.parse(localStorage.getItem(${JSON.stringify(MKS)}) || "{}").scores || []).length`);
+    for (const w of [375, 1280]) {
+      await size(w); await lang("da");
+      const n0 = await mk();
+      const done = await ev(`(async () => { ${clickAll} picked = []; startMock(); $c('.mkcell[data-r="0"][data-o="0"]'); $c("#mkdone"); return !!$(".mkresult"); })()`);
+      const counts = [await mk()];
+      for (const k of [1, 1, 2]) { await flips(k); counts.push(await mk()); }
+      chk(`PD3-37 mock ${w}: saved once, also after language switches`, done === true && counts.every(c => c === n0 + 1), { n0, counts });
+      for (const l of ["da", "en"]) {
+        await lang(l);
+        const r = await ev(`(() => { const e = $(".mkresult"), r = e.querySelector(".score").getBoundingClientRect(); return { text: e.textContent.trim(), saved: JSON.parse(localStorage.getItem(${JSON.stringify(MKS)})).scores.at(-1)[1], wide: document.documentElement.scrollWidth > document.documentElement.clientWidth || r.right > e.getBoundingClientRect().right + .5 }; })()`);
+        chk(`PD3-37 mock ${w} ${l}: the score once, readable, no sideways scroll`, r.text === `${r.saved}/8 point${l === "en" ? "s" : ""}` && !r.wide, r);
+      }
+    }
+    await size(375);
+  }
   // fault 9: labels
   const conf = `setHomeView("words"); setPicked([]); home(); $c("#conf")`;
   const X = {
