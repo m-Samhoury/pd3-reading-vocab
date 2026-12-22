@@ -1573,12 +1573,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const of = w => [w.topic, ...arr(w.topics)].filter(Boolean), tb = of(b);
     return of(a).some(x => tb.includes(x)) || (!!a.group && a.group === b.group);
   };
-  // the ids of a card's four pictures in their order, or null: the same topic first, never two that must not meet
+  // the ids of a card's four pictures in their order, or null; never two that must not meet. The other three are drawn
+  // anew each time from every allowed word, with the same topic weighing more, so a word is not stuck with one set
+  const SAME_TOPIC_WEIGHT = 3;
   function picChoices(id) {
     if (!picOf(id)) return null;
-    const w = byId[id], others = shuffle(Object.keys(window.ORD_PICS).filter(x => x !== id && picOf(x)));
+    const w = byId[id], others = Object.keys(window.ORD_PICS).filter(x => x !== id && picOf(x))
+      .map(x => [x, Math.random() ** (1 / (sameTopic(w, byId[x]) ? SAME_TOPIC_WEIGHT : 1))]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     const chosen = [id];
-    for (const x of [...others.filter(x => sameTopic(w, byId[x])), ...others.filter(x => !sameTopic(w, byId[x]))]) {
+    for (const x of others) {
       if (chosen.length === 4) break;
       const no = picOf(x).no;
       if (chosen.every(y => !no.includes(y) && !picOf(y).no.includes(x))) chosen.push(x);
@@ -2097,14 +2100,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   const kbNow = () => parseFloat(document.documentElement.style.getPropertyValue("--kb")) || 0;
   const marked = () => (S && S.lift || []).filter(b => b.dataset.state).map(b => b.getBoundingClientRect());
+  // a picture card's word and play buttons stay in view with the marked tiles
+  const wordRow = () => (S && S.lift && S.lift.some(b => b.classList.contains("ord-pic")) ? card.querySelector(".ord-picrow") : null);
   // cap the sheet's text (it scrolls) so the marked answers fit between the session row and the sheet
   function fitSheet() {
     sheetTxt.style.maxHeight = "";
-    const r = marked();
+    const r = marked(), row = wordRow();
     if (!r.length) return;
+    if (row) r.push(row.getBoundingClientRect());
     const span = Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top));
     const over = sheet.offsetHeight - (innerHeight - kbNow() - ordTop.offsetHeight - span - 16);
-    if (over > 0) sheetTxt.style.maxHeight = Math.min(innerHeight - kbNow() - 180, Math.max(140, sheetTxt.offsetHeight - over)) + "px";   // never above the CSS cap
+    if (over > 0) sheetTxt.style.maxHeight = Math.min(innerHeight - kbNow() - 180, Math.max(row ? 96 : 140, sheetTxt.offsetHeight - over)) + "px";   // never above the CSS cap
   }
   // keep the answered choices (or the typed answer) fully above the sheet, measured from the sheet's own top edge
   function liftNow() {
@@ -2112,6 +2118,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const edge = innerHeight - kbNow() - sheet.offsetHeight - 8;   // the sheet's resting place, also while it slides in
     const low = Math.max(...marked().map(x => x.bottom));
     if (low > edge) window.scrollBy(0, low - edge);
+    const row = wordRow();
+    if (!row) return;
+    const hidden = ordTop.getBoundingClientRect().bottom + 4 - row.getBoundingClientRect().top;
+    if (hidden > 0) window.scrollBy(0, -hidden);
   }
   // the on-screen keyboard (iOS): --kb is how much of the layout viewport it covers; the sheet rides above it
   const vv = window.visualViewport;
