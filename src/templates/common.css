@@ -73,6 +73,9 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow: 0 1px 2px rgba(0, 0, 0, .3); } }
 :root[data-theme="dark"] { --shadow: 0 1px 2px rgba(0, 0, 0, .3); }
 
+/* base focus ring: first, so the parts below keep their own corner radius when focused */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+
 /* area colours: set one on a page, door, tag or tab strip */
 .z-ord { --z: var(--kobolt); --z-on: var(--on-kobolt); --z-tint: var(--kobolt-tint); --z-text: var(--kobolt-text); }
 .z-mundtlig { --z: var(--fuchsia); --z-on: var(--on-fuchsia); --z-tint: var(--fuchsia-tint); --z-text: var(--fuchsia-text); }
@@ -384,11 +387,10 @@ dialog.k-dlg::backdrop { background: rgba(10, 11, 40, .6); }
 .btn:disabled, .btn[aria-disabled="true"] { background: var(--sunk); color: var(--ink-2); border-color: var(--line); box-shadow: none; cursor: not-allowed; transform: none; }
 .btn .k-en, .btn .en { color: inherit; }
 /* base focus: a 3 px outline in --focus (yellow in dark); on kobolt and yellow surfaces a colour that shows there */
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
 .band :focus-visible, .k-ticket.kobolt :focus-visible, .k-on-kobolt :focus-visible, .syncnote.kobolt :focus-visible { outline-color: var(--gul); }
 .k-ticket.gul :focus-visible { outline-color: var(--on-gul); }
 /* the parts in <p>, <h*> and lists start without browser margins (the prototype's reset) */
-:is(.k-card, .k-ticket, .k-fb, .k-empty, .k-stub, .k-dlg-in, .k-door, .k-field, .k-tbl-wrap) :is(h1, h2, h3, p, dl, dd, ol, ul) { margin: 0; }
+:where(.k-card, .k-ticket, .k-fb, .k-empty, .k-stub, .k-dlg-in, .k-door, .k-field, .k-tbl-wrap) :where(h1, h2, h3, p, dl, dd, ol, ul) { margin: 0; }   /* :where keeps it weak: a page class can set a margin */
 p.k-help, p.k-rule, p.k-phrase { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .k-choice.k-shake, .k-play.playing .k-bars i { animation: none !important; }

@@ -243,7 +243,7 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
   const bad = a.bad.filter(b => !CONTRAST_ALLOW.some(([p, s]) => tag.includes(p) && b.el.includes(s)));
   check(`K-5 ${tag}: text contrast (${a.n} nodes, ${a.skipped} on gradients skipped)`, bad.length === 0, bad.slice(0, 6));
   const small = await ev(CONTROLS);
-  check(`K-5 ${tag}: shared controls (top bar, .nav a, .btn, .pick button, .chipbtn) are at least 44 x 44; page-only controls are INFO below`, small.length === 0, small.slice(0, 6));
+  check(`K-5 ${tag}: shared controls (top bar, .nav a, .btn, .pick button, .chipbtn) are at least 44 x 44; `, small.length === 0, small.slice(0, 6));
   if (width === 375 || dark === false) {
     await ev(`document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); 1`);
     const rows = [];
@@ -291,6 +291,11 @@ for (const [file, prep, sel] of [["index.html", `document.querySelector("#cdEdit
     check(`K-6 ${tag}: no sideways scroll, no console errors`, !r.over && consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
     const a = await ev(`window.__k.audit()`); check(`K-6 ${tag}: fixture text contrast (${a.n} nodes)`, a.bad.length === 0, a.bad.slice(0, 6));
     const smallFx = await ev(CONTROLS); check(`K-6 ${tag}: every fixture control (.btn, .k- links, buttons and fields) is at least 44 x 44`, smallFx.length === 0, smallFx.slice(0, 6));
+    if (dark === false) {
+      await key("Tab");
+      const rad = await ev(`(() => { const out = {}; for (const [n, s] of [["btn", ".btn"], ["play", ".k-play"], ["choice", ".k-choice:not([disabled])"], ["door", ".k-door"]]) { const e = document.querySelector(s); const before = getComputedStyle(e).borderRadius; e.focus(); out[n] = [before, getComputedStyle(e).borderRadius, e.matches(":focus-visible")]; e.blur(); } return out; })()`);
+      check(`K-6 ${tag}: .btn, .k-play, .k-choice and .k-door keep their corner radius when focused`, Object.values(rad).every(([a, b, fv]) => a === b && fv), rad);
+    }
     const kids = await ev(`document.querySelectorAll(".k-fb, .k-choice, .k-ticket, .k-door, .k-klip, .k-play, .k-ringpic").length`);
     check(`K-6 ${tag}: the fixture renders its parts`, kids >= 25, kids);
     await shot(`parts-${width}-${dark ? "dark" : "light"}`);
