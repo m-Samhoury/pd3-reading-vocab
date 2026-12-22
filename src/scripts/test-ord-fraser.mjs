@@ -3411,6 +3411,38 @@ for (const width of [320, 375, 1280]) {
 }
 
 
+// U-8 a disabled button looks the same under the pointer (Q-1)
+for (const [width, dark] of [[1280, false], [375, true]]) {
+  await solo("laenge", { step: 4 }, { width, dark });
+  const look = () => ev(`(() => { const s = getComputedStyle(document.querySelector("#ordCheck")); return [s.backgroundColor, s.color, document.querySelector("#ordCheck").disabled]; })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 }); await sleep(300);
+  const rest = await look();
+  const at = await ev(`(() => { const b = document.querySelector("#ordCheck"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: at[0], y: at[1] }); await sleep(300);
+  const over = await look(), hovered = await ev(`document.querySelector("#ordCheck").matches(":hover")`);
+  check(`U-8 ${width} ${dark ? "dark" : "light"}: the disabled Tjek keeps its colours under the pointer`, hovered && rest[2] === true && deq(rest, over), { hovered, rest, over });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+}
+
+// U-9 a long Egne ord sentence: both marked choices stay between the session row and the sheet (Q-2)
+{
+  await load({}, { src: null, own: true });
+  const id = await ev(`(window.ORD.own || []).filter(w => w.src === "p").sort((a, b) => (b.da + b.en).length - (a.da + a.en).length)[0]?.id`);
+  for (const height of [812, 667]) {
+    await load(seedP({ [id]: mk({ box: 2, due: T, step: 1 }) }), { width: 375, height, src: null, own: true });
+    await goTap();
+    const c = await card(), en = await ev(`window.ORD.own.find(w => w.id === ${J(id)}).en`);
+    const wrong = (await choices()).filter(x => x.t !== en).pop();
+    await tap(`#ordCard button.ord-choice[data-n="${wrong.n}"]`, 100); await waitSheet();
+    const r = await ev(`(() => { const top = document.querySelector("#ordTop").getBoundingClientRect().bottom, sh = document.querySelector("#ordSheet").getBoundingClientRect().top;
+      return { top, sh, b: [...document.querySelectorAll("#ordCard .ord-choice[data-state]")].map(e => { const x = e.getBoundingClientRect(); return [x.top, x.bottom]; }), cont: document.querySelector("#ordCont").getBoundingClientRect().bottom, long: !!document.querySelector(".ord-sheet-answer.long") }; })()`);
+    check(`U-9 375×${height}: ${id} answered wrong: both marked choices in view, Fortsæt in view, the sentence set smaller`, c.kind === "hear" && r.b.length === 2 && r.b.every(([a, b]) => a >= r.top - .5 && b <= r.sh + .5) && r.cont <= height + .5 && r.long, { kind: c.kind, ...r });
+    await shot(`u9-375-${height}-long`);
+  }
+  await solo("laenge", { step: 7 }, { width: 375 }); await tap("#ordDunno", 100); await waitSheet();
+  check("U-9 a short word keeps the large answer line", !await exists(".ord-sheet-answer.long"), await txt(".ord-sheet-answer"));
+}
+
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {
   check("O-15 no console errors in the whole run", consoleErrors.length === 0, consoleErrors.slice(0, 5));

@@ -244,6 +244,9 @@ p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-si
 #ordSheetH .k-fb-ico .k-i { width: 18px; height: 18px; }
 .ord-sheet-answer { margin: 6px 0 0; font: 800 1.6rem/1.2 var(--head); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
 p.ord-sheet-answer.k-rule { display: flex; justify-self: start; margin: 6px 0 0; padding: 4px 10px; font-size: 1.6rem; font-weight: 800; }
+p.ord-sheet-answer.long { font-size: 1.15rem; }
+p.ord-sheet-answer.k-rule.long { display: block; font-size: 1.15rem; }
+p.ord-sheet-answer.k-rule.long .k-eq { margin: 0 6px; }
 .ord-sheet-why { display: grid; gap: 4px; font-size: .95rem; line-height: 1.4; color: var(--ink); }
 .ord-sheet-why p { margin: 0; }
 .ord-exrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
@@ -1959,21 +1962,37 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       }
     }
     sheetTxt.replaceChildren(...kids.filter(Boolean));
+    // a whole sentence as the answer is set smaller
+    for (const p of sheetTxt.querySelectorAll(".ord-sheet-answer"))
+      p.classList.toggle("long", Math.max(...(p.classList.contains("k-rule") ? [...p.children] : [p]).map(e => e.textContent.length)) > 30);
     sheet.dataset.result = result;
     sheetTxt.parentNode.className = "ord-sheet-in k-fb " + result;
     sheet.hidden = false;
     sheet.style.animation = "none"; void sheet.offsetWidth; sheet.style.animation = "";
+    S.lift = lift && lift.length ? lift : null;
+    fitSheet();
+    sheetTxt.scrollTop = 0;
     document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
     document.body.classList.add("ord-sheet-open");
     cont.focus({ preventScroll: true });
-    S.lift = lift && lift.length ? lift : null;
     liftNow();
+  }
+  const kbNow = () => parseFloat(document.documentElement.style.getPropertyValue("--kb")) || 0;
+  const marked = () => (S && S.lift || []).filter(b => b.dataset.state).map(b => b.getBoundingClientRect());
+  // cap the sheet's text (it scrolls) so the marked answers fit between the session row and the sheet
+  function fitSheet() {
+    sheetTxt.style.maxHeight = "";
+    const r = marked();
+    if (!r.length) return;
+    const span = Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top));
+    const over = sheet.offsetHeight - (innerHeight - kbNow() - ordTop.offsetHeight - span - 16);
+    if (over > 0) sheetTxt.style.maxHeight = Math.max(140, sheetTxt.offsetHeight - over) + "px";
   }
   // keep the answered choices (or the typed answer) fully above the sheet, measured from the sheet's own top edge
   function liftNow() {
     if (!S || !S.lift || sheet.hidden) return;
-    const edge = sheet.getBoundingClientRect().top - 8;
-    const low = Math.max(...S.lift.filter(b => b.dataset.state).map(b => b.getBoundingClientRect().bottom));
+    const edge = innerHeight - kbNow() - sheet.offsetHeight - 8;   // the sheet's resting place, also while it slides in
+    const low = Math.max(...marked().map(x => x.bottom));
     if (low > edge) window.scrollBy(0, low - edge);
   }
   // the on-screen keyboard (iOS): --kb is how much of the layout viewport it covers; the sheet rides above it
@@ -1981,7 +2000,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function syncKb() {
     const kb = vv && !(vv.scale > 1.01) ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;   // a pinch-zoomed page shrinks vv.height too: that is not a keyboard
     document.documentElement.style.setProperty("--kb", kb + "px");
-    if (!sheet.hidden) { document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
+    if (!sheet.hidden) { fitSheet(); document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
   }
   if (vv && vv.addEventListener) { vv.addEventListener("resize", syncKb); vv.addEventListener("scroll", syncKb); }
   function closeSheet() {
