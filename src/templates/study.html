@@ -141,7 +141,7 @@ section.group > .ghead button { margin-left: auto; }
     [s.da_definition, s.en_definition, s.example_da, s.example_en, ...s.collocations, ...s.synonyms, ...s.antonyms])].join(" ").toLowerCase()]));
 
   // Sections are created first, with their headings and empty sheets. Entries are built when a section is shown
-  // (the hash target and the first two groups at once, the rest one group per idle callback, or earlier on demand),
+  // (the groups down to the hash target and the first two at once, the rest one group per idle callback, or earlier on demand),
   // so the first paint does not wait for all 359 entries. Visibility and counts come from the data, not the DOM.
   const sections = [], sectionOf = {};
   for (const tr of [1, 2, 3]) {
@@ -246,8 +246,9 @@ section.group > .ghead button { margin-left: auto; }
   toolsH(); new ResizeObserver(toolsH).observe(tools);
 
   // what the page shows before the first paint: the hash target, then the first two groups
+  // A link to a group: every group above it is built too, or they would grow after the jump and push it far down.
   const target = groupForHash();
-  if (target) fillTo(target);
+  if (sectionOf[target]) sections.slice(0, sections.indexOf(sectionOf[target]) + 1).forEach(fill);
   sections.slice(0, 2).forEach(fill);
   apply();
 
