@@ -1877,7 +1877,25 @@ function langPairs() {
   for (const p of CONFUSABLES) pairs.push([p[3], p[2]]);
   return pairs;
 }
+// What is at the top of the screen, and how high: the first element of the page that starts below the top bar. It is found
+// again by its place among the elements, which a redraw in the other language does not change. Until the learner scrolls or
+// the screen changes, the next switch goes back to the same one: at the end of the page a shorter language cannot reach it.
+let PLACE = null;
+function placeNow() {
+  if (PLACE?.el?.isConnected && window.scrollY === PLACE.left) return PLACE.back;
+  const rows = () => $("#app").querySelectorAll(":not(svg *)"), bar = $(".topbar-in")?.getBoundingClientRect().bottom || 0;
+  const y = window.scrollY, i = y ? [...rows()].findIndex(e => !e.childElementCount && e.getBoundingClientRect().height && e.getBoundingClientRect().top >= bar) : -1;
+  const top = i < 0 ? 0 : rows()[i].getBoundingClientRect().top;
+  const back = () => {
+    const el = i < 0 ? null : rows()[i];
+    if (!el) return window.scrollTo(0, y);
+    window.scrollBy({ top: el.getBoundingClientRect().top - top, behavior: "instant" });
+    PLACE = { el, left: window.scrollY, back };
+  };
+  return back;
+}
 function flipLang() {
+  const place = placeNow();   // before any text changes: the browser moves the page to follow them
   const to = LANG === "en" ? "da" : "en", [fi, ti] = to === "en" ? [0, 1] : [1, 0];
   const exact = new Map(), pats = [];
   for (const p of langPairs()) {
@@ -1957,7 +1975,7 @@ function flipLang() {
   document.title = `${t("nav.assisted")} · ${t("brand")}`;
   const lb = $(".langbtn"); lb.lang = to === "en" ? "da" : "en"; lb.textContent = t("lang.button"); lb.title = t("lang.title"); themeButton();
   // screens that redraw without losing anything are drawn again, so nothing is left in the old language
-  if ($("#go") || $(".tvboard")) { const y = window.scrollY; home(); window.scrollTo(0, y); }
+  if ($("#go") || $(".tvboard")) { home(); place(); }
   else if ($("#lgboard")) { const y = window.scrollY; tankegang(); window.scrollTo(0, y); }
   else if ($("#mnbox")) { const y = window.scrollY, q = $("#mnq")?.value; mineView(); if (q) { $("#mnq").value = q; mnHits(); } window.scrollTo(0, y); }
   else if ($(".tvset")) { const y = window.scrollY; topicsView(); window.scrollTo(0, y); }
