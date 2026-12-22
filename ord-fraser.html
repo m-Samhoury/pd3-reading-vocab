@@ -189,6 +189,33 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 #ordCard.answered .ord-kind { order: 0; flex: 0 1 auto; font-size: 1.15rem; }
 @media (min-width: 1024px) { .ord-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* Vælg billedet (PD3-32) */
+.ord-kind .en { margin-top: 0; font: 500 .9rem var(--body); }
+#ordCard.answered .ord-kind .en { display: none; }
+.ord-picrow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
+.ord-picrow .ord-word { flex: 1 1 auto; min-width: 0; font-size: clamp(1.3rem, 6vw, 1.8rem); line-height: 1.15; }
+.ord-picrow #ordSlow { margin-left: auto; }
+.ord-picrow .k-play { width: 56px; height: 56px; }
+.ord-picrow .k-play .k-i { width: 26px; height: 26px; }
+.ord-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; }
+.k-choice.ord-pic { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 44px; padding: 6px; border-radius: 16px; }
+.ord-pic img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; }
+.ord-pic .ord-letter { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; }
+.k-choice.ord-pic:not([data-state]) .ord-letter { background: var(--surface); color: var(--ink); }
+.ord-pic-da { padding: 2px 2px 0; font: 700 1rem/1.2 var(--head); overflow-wrap: anywhere; }
+.ord-pic-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0 2px; color: var(--soft); font-size: .8rem; font-weight: 450; line-height: 1.25; }
+.ord-pic .k-note { padding: 0 2px; font-size: .75rem; }
+.ord-pic .k-note:empty { display: none; }
+#ordCard.answered .ord-picrow { gap: 10px; padding: 6px 10px; }
+#ordCard.answered .ord-picrow .k-play { width: 48px; height: 48px; }
+#ordCard.answered .ord-picrow .k-play .k-i { width: 22px; height: 22px; margin-left: 2px; }
+#ordCard.answered .ord-pics { gap: 8px; }
+#ordCard.answered .ord-pic img { width: auto; max-width: 100%; height: 112px; align-self: center; }
+@media (max-width: 599px) { #ordCard.answered .ord-pic img { height: 88px; } }
+@media (max-height: 699px) { #ordCard.answered .ord-pic img { height: 72px; } #ordCard.answered .ord-pic-en { -webkit-line-clamp: 1; } }
+p.ord-why .en { margin-top: 2px; }
+p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1.15rem; }
+
 /* Byg sætningen */
 p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-size: .98rem; line-height: 1.4; }
 #ordBuilt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; box-sizing: border-box; padding: 8px 10px; border-radius: 16px; background: var(--sunk); box-shadow: inset 0 2px 4px rgba(8,10,40,.18); }
@@ -385,7 +412,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <button type="button" id="ordConfirmStop" class="btn ord-btn" data-i18n="of.confirm.stop">Stop</button>
   </div>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="ord/data.32d2edacc0.js"></script>
 <script src="assets/common.d6e20adcf9.js"></script>
@@ -461,6 +488,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.meet": ["Mød ordet", "Meet the word"],
     "of.k.hear": ["Hør og vælg", "Hear and choose"],
     "of.k.match": ["Match par", "Match pairs"],
+    "of.pic.chose": ["Du valgte billedet af «{0}».", "You chose the picture of “{0}”."],
+    "of.pickeys": ["Taster: 1–4 vælger A–D · Enter går videre", "Keys: 1–4 choose A–D · Enter continues"],
     "of.k.sense": ["Hvilken betydning?", "Which meaning?"],
     "of.k.build": ["Byg sætningen", "Build the sentence"],
     "of.k.fill": ["Udfyld", "Fill in"],
@@ -527,8 +556,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
@@ -551,25 +580,34 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // never waits for it; each entry goes back on its item. A card drawn before it arrives, or when it fails, uses the pool.
   // window.__ordAltState: "wait" → "loading" → "done" | "failed" (the tests wait for it); a session start tries a failed file once more.
   const ALT_SRC = "ord/choices.06e697a590.js";
+  // PD3-32: the pictures of Vælg billedet come the same way (ord/pics.*.js, window.ORD_PICS, state in window.__ordPicState).
+  // Until they are there, or if the file fails, the word gets Hør og vælg.
+  const PICS_SRC = "ord/pics.82468bdb92.js";
   window.__ordAltState = "wait";
+  window.__ordPicState = "wait";
+  function loadFile(src, name, data, state, put) {
+    if (window[data] || !new RegExp("^ord/" + name + "\\.[0-9a-f]+\\.js$").test(src)) { put(); window[state] = window[data] ? "done" : "failed"; return; }
+    window[state] = "loading";
+    const s = document.createElement("script");
+    s.src = src; s.async = true;
+    s.addEventListener("load", () => { put(); window[state] = window[data] ? "done" : "failed"; });
+    s.addEventListener("error", () => { window[state] = "failed"; });
+    document.head.append(s);
+  }
   function loadAlt() {
-    const put = () => {
+    if (!window.ORD_ALT && window.__ordAltState !== "loading") window.__ordAltAt = performance.now();
+    loadFile(ALT_SRC, "choices", "ORD_ALT", "__ordAltState", () => {
       const A = window.ORD_ALT;
       if (A && typeof A === "object") for (const id of Object.keys(A)) {
         const w = byId[id], e = A[id];
         if (w && !w.alt && e && ["da", "en"].every(l => Array.isArray(e[l]) && e[l].length === 3 && e[l].every(x => typeof x === "string" && x))) w.alt = e;
       }
-    };
-    if (window.ORD_ALT || !/^ord\/choices\.[0-9a-f]+\.js$/.test(ALT_SRC)) { put(); window.__ordAltState = window.ORD_ALT ? "done" : "failed"; return; }
-    window.__ordAltState = "loading"; window.__ordAltAt = performance.now();
-    const s = document.createElement("script");
-    s.src = ALT_SRC; s.async = true;
-    s.addEventListener("load", () => { put(); window.__ordAltState = window.ORD_ALT ? "done" : "failed"; });
-    s.addEventListener("error", () => { window.__ordAltState = "failed"; });
-    document.head.append(s);
+    });
   }
-  if (document.readyState === "complete") setTimeout(loadAlt, 0);
-  else window.addEventListener("load", () => setTimeout(loadAlt, 0), { once: true });
+  const loadPics = () => loadFile(PICS_SRC, "pics", "ORD_PICS", "__ordPicState", () => {});
+  const loadLater = () => setTimeout(() => { loadAlt(); loadPics(); }, 0);
+  if (document.readyState === "complete") loadLater();
+  else window.addEventListener("load", loadLater, { once: true });
   const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
   const isFP = w => (w.src === "f" || w.src === "p") && !w.own;      // Fraser items; an own item is isOwn
   const isOwn = w => !!w.own;
@@ -810,7 +848,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
   const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
   const known = it => !!it && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5;   // run 3 and the last right answer typed (step 5 or higher)
-  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "match" ? 10000 : 25000));
+  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "pic" || kind === "match" ? 10000 : 25000));
 
   // ── typed answers: typ() / fold() / OSA distance / judge() ───────────────────────────────
   const typ = s => String(s == null ? "" : s).normalize("NFC").toLocaleLowerCase("da").trim().replace(/\s+/g, " ").replace(/[.!?]$/, "").trim();
@@ -950,7 +988,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return { say, stop, halt, reset, state, onLost: f => { lost = f; }, has: (text, alt) => !!fileOf(text, alt), isActive: () => active, prime: voices };
   })();
 
-  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice").forEach(p => { p.hidden = false; }); });
+  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice, #ordCard .ord-picrow .ord-word").forEach(p => { p.hidden = false; }); });
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
   let muted = false;
@@ -1343,6 +1381,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
     if (window.__ordAltState === "failed") loadAlt();      // e.g. a phone that was offline at open: later cards get the stored choices
+    if (window.__ordPicState === "failed") loadPics();
     Sound.init();
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();
@@ -1366,6 +1405,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     c.answered = false;
     S.lift = null;
     if (c.kind === "dict" && Speech.state() === "none" && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
+    // Vælg billedet instead of Hør og vælg at steps 0 and 2, when the word has a picture and the pictures are here
+    if (c.kind === "hear" && (c.step === 0 || c.step === 2)) {
+      const pics = picChoices(c.word);
+      if (pics) { c.kind = "pic"; c.choices = pics; }
+    }
     if (c.kind !== "match") S.shown.add(c.word);
     c.t0 = performance.now();
     endEl.hidden = true; card.hidden = false;
@@ -1386,12 +1430,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     // autoplay inside the tap that brought the card (iOS needs it)
     const w = c.word ? byId[c.word] : null;
     if (c.kind === "meet") Speech.say(w.da, norm(w.ex.da) !== norm(w.da) ? { then: () => Speech.say(w.ex.da, { chain: true }) } : {});   // a phrase is its own sentence: said once
-    else if (c.kind === "hear") Speech.say(spokenOf(w));
+    else if (c.kind === "hear" || c.kind === "pic") Speech.say(spokenOf(w));
     else if (c.kind === "sense") Speech.say(c.sense.ex.da);
     else if (c.kind === "dict") Speech.say(spokenOf(w), { alt: w.da });
   }
   function cardNodes(c) {
-    return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
+    return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "pic" ? picCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
       : c.kind === "fill" ? fillCard(c) : c.kind === "dict" ? dictCard(c) : c.kind === "recall" ? recallCard(c) : matchCard(c);
   }
 
@@ -1403,7 +1447,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return el("div", { class: "ord-head" }, el("span", { class: "k-tag zone z-ord", "data-i18n": "idx.ring.h" }, t("idx.ring.h")),
       c.retry ? el("span", { class: "k-tag almost ord-again" }, ico("again"), t("of.again")) : null,
       cw && cw.own ? el("span", { class: "k-tag line ord-own", "data-i18n": "of.own" }, t("of.own")) : null,
-      el("h2", { class: "ord-kind", tabindex: "-1" }, t("of.k." + c.kind)));
+      el("h2", { class: "ord-kind", tabindex: "-1" }, ...(c.kind === "pic"       // Danish first with small English, whatever the language
+        ? [el("span", { lang: "da" }, "Vælg billedet"), el("span", { class: "en", lang: "en" }, "Choose the picture")] : [t("of.k." + c.kind)])));
   }
   const novoice = () => el("p", { class: "ord-novoice", hidden: true }, t("of.novoice"));
 
@@ -1518,6 +1563,71 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       el("p", { class: "ord-keys" }, t("of.keys")));
   }
 
+  // ── Vælg billedet (PD3-32): four pictures, the word's own and three of other words ──
+  const picOf = id => {
+    if (window.__ordPics === false || window.__ordPicState !== "done") return null;     // __ordPics: test hook
+    const P = window.ORD_PICS, e = P && Object.prototype.hasOwnProperty.call(P, id) ? P[id] : null;
+    return e && typeof e.svg === "string" && e.desc && e.phrase && e.why && Array.isArray(e.no) && byId[id] ? e : null;
+  };
+  const sameTopic = (a, b) => {
+    const of = w => [w.topic, ...arr(w.topics)].filter(Boolean), tb = of(b);
+    return of(a).some(x => tb.includes(x)) || (!!a.group && a.group === b.group);
+  };
+  // the ids of a card's four pictures in their order, or null: the same topic first, never two that must not meet
+  function picChoices(id) {
+    if (!picOf(id)) return null;
+    const w = byId[id], others = shuffle(Object.keys(window.ORD_PICS).filter(x => x !== id && picOf(x)));
+    const chosen = [id];
+    for (const x of [...others.filter(x => sameTopic(w, byId[x])), ...others.filter(x => !sameTopic(w, byId[x]))]) {
+      if (chosen.length === 4) break;
+      const no = picOf(x).no;
+      if (chosen.every(y => !no.includes(y) && !picOf(y).no.includes(x))) chosen.push(x);
+    }
+    return chosen.length === 4 ? shuffle(chosen) : null;
+  }
+  window.__ordPicDraw = picChoices;     // test hook: the four ids of one draw
+  const picAlt = (img, id) => { const e = window.ORD_PICS[id]; img.lang = LANG === "en" ? "en" : "da"; img.alt = LANG === "en" ? e.desc.en : e.desc.da; };
+  function picLabels() {
+    card.querySelectorAll(".ord-pic img").forEach(img => picAlt(img, img.dataset.id));
+    const say = card.querySelector(".ord-picrow #ordSay"), slow = card.querySelector(".ord-picrow #ordSlow"), keys = card.querySelector(".ord-pickeys");
+    if (say) { say.setAttribute("aria-label", t("of.say")); say.title = t("of.say"); }
+    if (slow) { slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow"); }
+    if (keys) keys.textContent = t("of.pickeys");
+  }
+  function picCard(c) {
+    const w = byId[c.word], sp = spokenOf(w);
+    const say = speakBtn("ordSay", "play", null, "k-play", () => { Speech.say(sp); Sound.play("tap"); }, sp);
+    say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
+    const slow = speakBtn("ordSlow", "slow", null, "ord-ibtn", () => { Speech.say(sp, { slow: true }); Sound.play("tap"); }, sp);
+    slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
+    const tiles = el("div", { class: "ord-pics" }, ...c.choices.map((id, i) => {
+      const img = el("img", { "data-id": id, width: "400", height: "300", src: "data:image/svg+xml," + encodeURIComponent(window.ORD_PICS[id].svg) });
+      picAlt(img, id);
+      const b = el("button", { type: "button", class: "k-choice ord-pic", "data-n": String(i + 1), "data-id": id },
+        el("span", { class: "k-key ord-letter", "aria-hidden": "true" }, "ABCD"[i]), img, el("span", { class: "k-note" }));
+      b.addEventListener("click", () => pick(i + 1));
+      return b;
+    }));
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("div", { class: "ord-picrow" }, say, el("h3", { class: "ord-word", lang: "da", hidden: c.step === 2 }, ...wordNodes(w)), slow),
+      novoice(),
+      tiles,
+      el("p", { class: "ord-keys ord-pickeys" }, t("of.pickeys")));
+  }
+  // the sheet after a wrong picture: the phrase with its construction = English, what was chosen, why
+  function picWrong(id, chosen) {
+    const e = window.ORD_PICS[id];
+    return [
+      el("p", { class: "ord-sheet-answer k-rule ord-picphrase" },
+        el("span", { lang: "da" }, ...e.phrase.da.split(/\*([^*]+)\*/).map((x, i) => (i % 2 ? el("b", null, x) : x)).filter(Boolean)),
+        el("span", { class: "k-eq" }, "="), el("span", { lang: "en" }, e.phrase.en.replace(/\*/g, ""), ai())),
+      el("div", { class: "ord-sheet-why" },
+        el("p", { class: "ord-chose" }, t("of.pic.chose", byId[chosen].da)),
+        el("p", { class: "ord-why", lang: "da" }, e.why.da, el("span", { class: "en", lang: "en" }, e.why.en), ai())),
+    ];
+  }
+
   function grade(res) {   // true / "right", "almost", false / "wrong"
     const right = res === true || res === "right";
     if (res === "almost") { Sound.play("tap"); return; }          // a typo: no sound of success or failure, the streak stays
@@ -1580,22 +1690,28 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   function pick(n) {
     const c = S && S.cur;
-    if (!c || c.kind !== "hear" || c.answered) return;
+    if (!c || (c.kind !== "hear" && c.kind !== "pic") || c.answered) return;
     const ch = c.choices[n - 1]; if (!ch) return;
     c.answered = true;
     Sound.play("tap");
-    const w = byId[c.word], right = !!ch.right;
-    const btns = [...card.querySelectorAll(".ord-choice")];
+    const isPic = c.kind === "pic", w = byId[c.word], right = isPic ? ch === c.word : !!ch.right;
+    const btns = [...card.querySelectorAll(isPic ? ".ord-pic" : ".ord-choice")];
     btns.forEach((b, i) => {
       b.disabled = true;
-      markChoice(b, c.choices[i].right ? "right" : i === n - 1 ? "wrong" : "");
+      const good = isPic ? c.choices[i] === c.word : c.choices[i].right;
+      markChoice(b, good ? "right" : i === n - 1 ? "wrong" : "");
+      if (isPic) {       // each picture now says its word
+        const o = byId[c.choices[i]];
+        b.insertBefore(el("span", { class: "ord-pic-en", lang: "en" }, o.en), b.lastElementChild);
+        b.insertBefore(el("span", { class: "ord-pic-da", lang: "da" }, o.da), b.querySelector(".ord-pic-en"));
+      }
     });
     card.classList.add("answered");
     card.querySelector(".ord-word").hidden = false;
-    card.querySelector("p.ord-q").hidden = true;
+    const q = card.querySelector("p.ord-q"); if (q) q.hidden = true;
     card.querySelector(".ord-keys").hidden = true;
     grade(right);
-    const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs("hear");
+    const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
     gradeItem(w.id, right ? (slow ? "slow" : "right") : "wrong");
     if (!right) {
       markMissed(w.id);
@@ -1606,7 +1722,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     finishCard(right ? "right" : "wrong");
     const item = { w, dots: w.id, slow };
-    if (!right && c.lang === "en" && ch.da) item.chose = t("of.chose", ch.t, ch.da);    // a meaning from the pool: name its Danish
+    if (isPic) { if (!right) item.pic = ch; }
+    else if (!right && c.lang === "en" && ch.da) item.chose = t("of.chose", ch.t, ch.da);    // a meaning from the pool: name its Danish
     else if (!right) {
       const ans = c.lang === "da" ? w.da : w.en, part = { "\u0001": () => el("span", { lang: c.lang }, ...diffNodes(ch.t, ans)), "\u0002": () => el("span", { lang: c.lang }, ans) };
       item.chose = t(c.lang === "da" ? "of.chose.da" : "of.chose.en", "\u0001", "\u0002").split(/([\u0001\u0002])/).map(x => part[x] ? part[x]() : x).filter(Boolean);   // {0} and {1} in either order
@@ -1952,6 +2069,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         kids.push(el("p", { class: "ord-sheet-answer", lang: "da" }, it.all.map(w => w.da).join(" · ")), el("div", { class: "ord-sheet-why" }, el("p", null, t("of.match.all"))));
       } else {
         if (it.k) kids.push(...sheetEntry(it));
+        else if (it.pic) kids.push(...picWrong(it.w.id, it.pic));
         else kids.push(
           ruleLine(it.w),
           el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w)));
@@ -2071,8 +2189,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       b.hidden = gone; if (gone) lost = true;
     });
     card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !lost; });
-    const w = card.querySelector(".ord-hearrow .ord-word");
-    if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(lost || S.cur.answered);
+    const w = card.querySelector(".ord-hearrow .ord-word, .ord-picrow .ord-word");
+    if (w && S && S.cur && (S.cur.kind === "hear" || S.cur.kind === "pic")) w.hidden = !(lost || S.cur.answered || (S.cur.kind === "pic" && S.cur.step !== 2));
     // the voice list arrived late and holds no Danish voice: an unanswered Hør og skriv becomes Sig det / skriv det
     const c = S && S.cur;
     if (none && c && c.kind === "dict" && !c.answered && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) {
@@ -2167,7 +2285,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const c = S.cur;
     if (e.key >= "1" && e.key <= "4") {
       if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;      // digits typed into a field stay there
-      if (c && c.kind === "hear" && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
+      if (c && (c.kind === "hear" || c.kind === "pic") && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
       else if (c && c.kind === "sense" && !c.answered) { e.preventDefault(); pickSense(Number(e.key)); }
       return;
     }
@@ -2181,7 +2299,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // the AI tags sit inside Danish content, which the language button leaves alone: refresh their tooltip after it has run
   const langBtn = $(".langbtn");
-  if (langBtn) langBtn.addEventListener("click", () => { document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }); muteUI(); if (!startEl.hidden) renderStart(); else renderKlip(); });
+  if (langBtn) langBtn.addEventListener("click", () => { document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }); muteUI(); if (!startEl.hidden) renderStart(); else { renderKlip(); picLabels(); } });
 
   renderStart();
 

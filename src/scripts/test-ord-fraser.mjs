@@ -6,6 +6,7 @@
 // src/fixtures/ord-replay.json; if the built words, pool or close choices changed since it was recorded, R-1 prints SKIP and does not
 // fail: record it again from the page BEFORE your change with --record-replay. --record-replay <file> plays only R-1 and writes <file>;
 // --replay <file> plays only R-1 and compares with <file> (record from the old page, replay on the new one).
+// The pictures of Vælg billedet (PD3-32) are switched off (window.__ordPics = false) except in the V checks, which load with pics: true.
 // The checks are written against the DOM contract of spec PD3-12 only (ids, classes and data attributes, window.ORD, window.__ordFx),
 // with real mouse and key events through the DevTools protocol so that taps count as user gestures.
 // Covers: O-1 start screen and "nothing before the first tap", O-2 focus mode and the one-row bar, O-3 Mød ordet and the speech
@@ -170,11 +171,11 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand) => `(() => { ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand, pics) => `(() => { ${pics ? "" : "window.__ordPics = false;"} ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -184,7 +185,7 @@ async function load(seed = {}, { width = 1280, height = null, dark = false, lang
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, pageFile) });
-  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done")`, 15000)) check("harness: the page did not load " + pageFile, false);
+  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done") && /^(done|failed)$/.test(window.__ordPicState || "done")`, 15000)) check("harness: the page did not load " + pageFile, false);
   // the seed script runs for this load only; reloads and later loads keep just the stub
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hookStr + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
@@ -195,7 +196,7 @@ async function reload() {
   await ev(`window.__marker = 1; 1`);
   await send("Page.reload");
   await waitFor(`window.__marker === undefined`, 15000);
-  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done")`, 15000)) check("harness: the page did not reload", false);
+  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done") && /^(done|failed)$/.test(window.__ordPicState || "done")`, 15000)) check("harness: the page did not reload", false);
   await sleep(200);
 }
 const card = () => ev(`(() => { const c = document.querySelector("#ordCard"); if (!c || c.hidden) return null; const h = c.querySelector("h2.ord-kind"); return { kind: c.dataset.kind || "", word: c.dataset.word || "", step: c.dataset.step ?? null, retry: c.dataset.retry === "1", h: h ? h.textContent.trim() : null }; })()`);
@@ -301,6 +302,14 @@ async function playSession(opt = {}) {
       const info = { right: want.right, n, rightN, word: c.word, how: want.via || "tap" };
       log.sheets.push(info);
       if (opt.onSheet && await opt.onSheet(c, info, log) === "stop") { log.stopped = true; break; }
+      if (opt.contVia === "enter") await key("Enter", 160); else await tap("#ordCont", 160);
+    } else if (c.kind === "pic") {
+      log.pics = (log.pics || 0) + 1;
+      await waitFor(`[...document.querySelectorAll("#ordCard .ord-pic img")].every(i => i.complete)`, 3000);
+      log.decoded = (log.decoded ?? true) && await ev(`(() => { const im = [...document.querySelectorAll("#ordCard .ord-pic img")]; return im.length === 4 && im.every(i => i.naturalWidth > 0); })()`);
+      await tap(`#ordCard button.ord-pic[data-id="${c.word}"]`, 120);
+      if (!await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000)) { check("driver: the sheet opens after a picture", false, c); log.bad = "no sheet"; break; }
+      await sleep(450);
       if (opt.contVia === "enter") await key("Enter", 160); else await tap("#ordCont", 160);
     } else if (c.kind === "match") {
       const da = await tiles("da"), en = await tiles("en");
@@ -3454,6 +3463,170 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
   }
   await solo("laenge", { step: 7 }, { width: 375 }); await tap("#ordDunno", 100); await waitSheet();
   check("U-9 a short word keeps the large answer line", !await exists(".ord-sheet-answer.long"), await txt(".ord-sheet-answer"));
+}
+
+// ── V: Vælg billedet (PD3-32) ───────────────────────────────────────────────────────────────
+{
+  const e0 = consoleErrors.length;
+  const lp = (seed = {}, o = {}) => load(seed, { pics: true, src: null, own: true, ...o });
+  const one = async (id, step, o = {}) => { await lp(seedP({ [id]: mk({ box: 2, due: T, step }) }), o); await goTap(); return card(); };
+  const imgs = async () => { await waitFor(`[...document.querySelectorAll("#ordCard .ord-pic img")].every(i => i.complete)`, 3000);
+    return ev(`[...document.querySelectorAll("#ordCard .ord-pic img")].map(i => ({ id: i.dataset.id, ok: i.complete && i.naturalWidth > 0, alt: i.alt, lang: i.lang }))`); };
+  const wordShown = () => vis("#ordCard .ord-picrow .ord-word");
+  const names = () => ev(`[...document.querySelectorAll("#ordCard *")].flatMap(e => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title")]).filter(Boolean)`);
+  await lp();
+  const PICS = await ev(`window.ORD_PICS`), ids = Object.keys(PICS);
+  ORD.own = await ev(`window.ORD.own`);      // wd and enOf must know the own items here; removed at the end
+  check("V-0 155 pictures arrived after the page had opened, each with its four parts", ids.length === 155 && await ev(`window.__ordPicState`) === "done" && !await exists('script[src^="ord/pics."]:not([async])')
+    && ids.every(i => PICS[i].svg && PICS[i].desc.da && PICS[i].phrase.en && PICS[i].why.da && Array.isArray(PICS[i].no)), [ids.length, await ev(`window.__ordPicState`)]);
+  // V-1 which card at which step
+  for (const id of ["ferie", "o:genbrugsbutik"]) {
+    for (const step of [0, 1, 2, 3]) {
+      const c = await one(id, step), pic = step === 0 || step === 2;
+      check(`V-1 ${id} step ${step}: ${pic ? "Vælg billedet" : step === 1 ? "Hør og vælg" : "no picture card"}`, c.word === id && (pic ? c.kind === "pic" : step === 1 ? c.kind === "hear" : c.kind !== "pic"), c);
+      if (pic) {
+        const im = await imgs(), h = await ev(`(() => { const h = document.querySelector("#ordCard h2.ord-kind"); return [...h.children].map(x => [x.lang, x.textContent]); })()`);
+        check(`V-1 ${id} step ${step}: four decoded pictures, the word's own among them, letters A to D`, im.length === 4 && im.every(x => x.ok) && new Set(im.map(x => x.id)).size === 4 && im.some(x => x.id === id)
+          && await ev(`[...document.querySelectorAll("#ordCard .ord-letter")].map(e => e.textContent).join("")`) === "ABCD", im.map(x => [x.id, x.ok]));
+        check(`V-1 ${id} step ${step}: the title is Vælg billedet with small Choose the picture`, deq(h, [["da", "Vælg billedet"], ["en", "Choose the picture"]]), h);
+      }
+    }
+  }
+  for (const step of [0, 1, 2]) { const c = await one("laenge", step); check(`V-1 laenge (no picture) step ${step}: today's Hør og vælg`, c.kind === "hear" && !await exists("#ordCard .ord-pic"), c); }
+  // V-2 the word at step 2
+  {
+    await one("o:genbrugsbutik", 0);
+    check("V-2 step 0 shows the word", await wordShown() && (await txt("#ordCard .ord-picrow .ord-word")) === wd("o:genbrugsbutik").da, await txt("#ordCard .ord-picrow .ord-word"));
+    await one("o:genbrugsbutik", 2);
+    const w = wd("o:genbrugsbutik"), seen = (await names()).concat(await ev(`document.querySelector("#ordCard").innerText`)).join(" | ").toLowerCase();
+    check("V-2 step 2: the word is hidden, and no alt text, label, title or visible text holds it", !await wordShown() && await attr("#ordCard .ord-picrow .ord-word", "hidden") !== null && !seen.includes(w.bare.toLowerCase()) && !seen.includes(w.en.toLowerCase()), seen.slice(0, 250));
+    await tap('#ordCard button.ord-pic[data-id="o:genbrugsbutik"]', 100); await waitSheet();
+    check("V-2 step 2: the word appears after the answer and the small title line goes", await wordShown() && !await vis("#ordCard h2.ord-kind .en"));
+    await lp({ ...seedP({ "o:genbrugsbutik": mk({ box: 2, due: T, step: 2 }) }), "test.voices": "none" }); await goTap();
+    check("V-2 step 2 with no Danish voice and no voice file: the word shows", (await card()).kind === "pic" && await wordShown(), await card());
+  }
+  // V-3 every word drawn 20 times, seeded
+  {
+    await lp({}, { rand: 3232 });
+    const bad = await ev(`(() => { const P = window.ORD_PICS, all = [...window.ORD.words, ...window.ORD.phrases, ...window.ORD.oral, ...window.ORD.reading, ...(window.ORD.own || [])], by = Object.fromEntries(all.map(w => [w.id, w])), bad = []; let n = 0;
+      for (const id of Object.keys(P)) for (let k = 0; k < 20; k++) {
+        const d = window.__ordPicDraw(id); n++;
+        const ok = d && d.length === 4 && new Set(d).size === 4 && d.includes(id) && new Set(d.map(x => P[x].svg)).size === 4 && d.every(a => d.every(b => a === b || !P[a].no.includes(b)));
+        const w = by[id], said = d && d.some(x => ["da", "en"].some(l => (" " + P[x].desc[l].toLowerCase() + " ").includes(" " + (w.bare || w.da).toLowerCase() + " ")));
+        if (!ok || said) bad.push([id, d, said]);
+      }
+      return { n, bad: bad.slice(0, 5) }; })()`);
+    check("V-3 every word drawn 20 times: 4 different pictures, all allowed together, no alt text holds the word", bad.n === 155 * 20 && bad.bad.length === 0, bad);
+  }
+  // V-4 the two sheets
+  {
+    await one("o:genbrugsbutik", 0);
+    const other = await ev(`document.querySelector('#ordCard button.ord-pic:not([data-id="o:genbrugsbutik"])').dataset.id`);
+    await tap(`#ordCard button.ord-pic[data-id="${other}"]`, 100); await waitSheet();
+    const r = { h: await txt("#ordSheetH"), phrase: await txt(".ord-picphrase"), under: await txt(".ord-picphrase b"), chose: await txt(".ord-chose"), why: await txt("p.ord-why"), ai: await count("#ordSheet .ai"), ex: await exists("#ordSheet .ord-exrow"), comes: await exists("#ordSheet .ord-comes"), dots: await exists("#ordSheet .ord-dots") };
+    check("V-4 wrong: phrase with its construction = English, what was chosen, the reason, AI tags, dots, comes back, no example row", /Ikke helt/.test(r.h) && r.phrase.startsWith(`${PICS["o:genbrugsbutik"].phrase.da.replace(/\*/g, "")}=${PICS["o:genbrugsbutik"].phrase.en}`) && r.under === (PICS["o:genbrugsbutik"].phrase.da.match(/\*([^*]+)\*/) || [, ""])[1]
+      && r.chose === `Du valgte billedet af «${wd(other).da}».` && r.why.startsWith(PICS["o:genbrugsbutik"].why.da) && r.ai === 2 && !r.ex && r.comes && r.dots, r);
+    const marks = await ev(`[...document.querySelectorAll("#ordCard button.ord-pic")].map(b => ({ id: b.dataset.id, s: b.dataset.state || "", icon: b.querySelector(".ord-letter .k-i")?.dataset.i || "", note: b.querySelector(".k-note").textContent, da: b.querySelector(".ord-pic-da")?.textContent, en: b.querySelector(".ord-pic-en")?.textContent, off: b.disabled }))`);
+    check("V-4 wrong: every tile says its word; right has a check and Rigtigt, the chosen one an x and Dit svar", marks.every(m => m.off && m.da === wd(m.id).da && m.en === wd(m.id).en)
+      && marks.filter(m => m.s === "right" && m.id === "o:genbrugsbutik" && m.icon === "check" && m.note === "Rigtigt").length === 1 && marks.filter(m => m.s === "wrong" && m.id === other && m.icon === "x" && m.note === "Dit svar").length === 1, marks);
+    await one("o:genbrugsbutik", 0);
+    await tap('#ordCard button.ord-pic[data-id="o:genbrugsbutik"]', 100); await waitSheet();
+    check("V-4 right: the sheet is that of Hør og vælg (word = meaning, example)", /Rigtigt/.test(await txt("#ordSheetH")) && await exists("#ordSheet .k-rule .k-eq") && await exists("#ordSheet .ord-exrow") && !await exists(".ord-picphrase"));
+  }
+  // V-5 the same stored item as Hør og vælg
+  for (const step of [0, 2]) for (const how of ["right", "slow", "wrong"]) {
+    const got = [];
+    for (const pics of [false, true]) {
+      await one("ferie", step, { pics });
+      const c = await card();
+      await ev(`window.__ordSlowMs = ${how === "slow" ? -1 : 600000}; 1`);
+      if (pics) await tap(how === "wrong" ? '#ordCard button.ord-pic:not([data-id="ferie"])' : '#ordCard button.ord-pic[data-id="ferie"]', 100);
+      else { const cs = await choices(), r = cs.find(x => x.t === enOf("ferie")).n; await tap(`#ordCard button.ord-choice[data-n="${how === "wrong" ? cs.find(x => x.n !== r).n : r}"]`, 100); }
+      await waitSheet();
+      got.push({ kind: c.kind, item: (await stored()).items.ferie, keys: await ev(`Object.keys(localStorage).sort()`) });
+      if (pics && how === "wrong") {
+        let retry = null;
+        for (let i = 0; i < 4 && !retry; i++) {
+          await markCard(); if (await sheetOpen()) await tap("#ordCont", 120);
+          await nextCard(); const x = await card();
+          if (x.retry) retry = x; else { await markCard(); await fastAnswer(x); if (x.kind === "pic") await ev(`document.querySelector('#ordCard button.ord-pic[data-id="${x.word}"]').click(); 1`); await sleep(120); }
+        }
+        check(`V-5 step ${step}: the retry after a wrong picture is a Match par`, !!retry && retry.kind === "match" && retry.word === "ferie", retry);
+      }
+    }
+    check(`V-5 step ${step} ${how}: the stored item and the storage keys equal those of Hør og vælg`, got[0].kind === "hear" && got[1].kind === "pic" && deq(got[0].item, got[1].item) && deq(got[0].keys, got[1].keys), got);
+  }
+  // V-6 the file blocked, then late
+  {
+    await send("Network.setBlockedURLs", { urls: ["*ord/pics.*"] });
+    const e1 = consoleErrors.length;
+    await load({}, { pics: true });
+    check("V-6 the blocked file: state failed", await ev(`window.__ordPicState`) === "failed");
+    const q1 = requests.length;
+    await goTap();
+    const log = await playSession({});
+    await waitFor(`window.__ordPicState === "failed"`, 3000);
+    check("V-6 blocked: a whole session runs to its end with Hør og vælg cards, and the start tries the file once more", !log.bad && await vis("#ordEnd") && !log.pics && log.hears > 0 && requests.slice(q1).filter(u => u.includes("/ord/pics.")).length === 1, { bad: log.bad, hears: log.hears, pics: log.pics });
+    await load({}, { pics: true });
+    await send("Network.setBlockedURLs", { urls: [] });
+    await goTap();
+    await waitFor(`window.__ordPicState === "done"`, 5000);
+    const late = await playSession({});
+    check("V-6 late: the file arrives after the start, later cards are Vælg billedet", !late.bad && late.pics > 0, { bad: late.bad, pics: late.pics, hears: late.hears });
+    const mine = consoleErrors.splice(e1);
+    check("V-6 the blocked file logs nothing but its own failed requests", mine.every(x => /pics\./.test(x) && /ERR_BLOCKED|Failed to load/.test(x)), mine.slice(0, 3));
+  }
+  // V-7 keys, language and theme
+  {
+    await one("o:genbrugsbutik", 2);
+    const before = await imgs();
+    await ev(`window.__h2 = document.querySelector("#ordCard .ord-pics"); 1`);
+    // the site's top bar is hidden in a session: the switches are pressed by script
+    await ev(`document.querySelector(".langbtn").click(); document.querySelector(".themebtn").click(); 1`); await sleep(250);
+    const after = await imgs();
+    check("V-7 a language and theme switch keeps the card, its four pictures and their order; the alt texts change language", await ev(`window.__h2 === document.querySelector("#ordCard .ord-pics")`)
+      && deq(before.map(x => x.id), after.map(x => x.id)) && before.every((x, i) => x.lang === "da" && x.alt === PICS[x.id].desc.da && after[i].lang === "en" && after[i].alt === PICS[x.id].desc.en && after[i].ok)
+      && await txt(".ord-pickeys") === "Keys: 1–4 choose A–D · Enter continues" && await attr("#ordSlow", "aria-label") === "Slowly", [before.map(x => x.lang), after.map(x => x.lang), await txt(".ord-pickeys")]);
+    const n = before.findIndex(x => x.id === "o:genbrugsbutik") + 1;
+    await markCard(); await key(String(n)); await waitSheet();
+    check("V-7 the digit of the right letter answers right", await attr("#ordSheet", "data-result") === "right", [n, await attr("#ordSheet", "data-result")]);
+    await ev(`document.activeElement.blur(); 1`); await key("Enter", 200);
+    check("V-7 Enter goes on", await nextCard() && !await sheetOpen());
+  }
+  // V-8 layout
+  {
+    const size = id => wd(id).da.length + wd(id).en.length;
+    const long = [...ids].sort((a, b) => size(b) - size(a))[0], why = [...ids].sort((a, b) => (PICS[b].why.da + PICS[b].why.en).length - (PICS[a].why.da + PICS[a].why.en).length)[0];
+    for (const [width, height] of [[375, 812], [375, 667], [1280, 800]]) for (const dark of [false, true]) for (const id of [long, why]) {
+      const tag = `${width}×${height} ${dark ? "dark" : "light"} ${id}`;
+      await one(id, 0, { width, height, dark }); await imgs(); await ev(AUDIT);
+      const noScroll = () => ev(`document.documentElement.scrollWidth <= innerWidth`);
+      const small = () => ev(`[...document.querySelectorAll("#ordCard button, #ordTop button, #ordSheet:not([hidden]) button")].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return [b.id || b.className, r.width, r.height]; }).filter(x => x[1] < 44 || x[2] < 44)`);
+      let a = await ev(`window.__k.audit()`);
+      const low = await ev(`Math.max(...[...document.querySelectorAll("#ordCard .ord-pic")].map(b => b.getBoundingClientRect().bottom))`);
+      check(`V-8 ${tag}: before the answer contrast, 44 px targets, no sideways scroll${height > 700 ? ", all four pictures in view" : ""}`, a.bad.length === 0 && (await small()).length === 0 && await noScroll() && (height < 700 || low <= height + .5), { bad: a.bad.slice(0, 3), small: await small(), low });
+      if (!dark) await shot(`v8-${width}-${height}-${id.replace(/\W/g, "_")}-q`);
+      // the chosen picture diagonally opposite the right one, so the two marked tiles are in different rows
+      const at = await ev(`[...document.querySelectorAll("#ordCard .ord-pic")].findIndex(b => b.dataset.id === ${J(id)})`);
+      await tap(`#ordCard button.ord-pic[data-n="${4 - at}"]`, 100); await waitSheet(); await ev(AUDIT);
+      a = await ev(`window.__k.audit()`);
+      const r = await ev(`(() => { const top = document.querySelector("#ordTop").getBoundingClientRect().bottom, sh = document.querySelector("#ordSheet").getBoundingClientRect().top;
+        return { top, sh, b: [...document.querySelectorAll("#ordCard .ord-pic[data-state]")].map(e => { const x = e.getBoundingClientRect(); return [x.top, x.bottom]; }), cont: document.querySelector("#ordCont").getBoundingClientRect().bottom }; })()`);
+      await shot(`v8-${width}-${height}-${dark ? "dark" : "light"}-${id.replace(/\W/g, "_")}-a`);
+      check(`V-8 ${tag}: after a wrong answer both marked tiles between the session row and the sheet, Fortsæt in view`, r.b.length === 2 && r.b.every(([x, y]) => x >= r.top - .5 && y <= r.sh + .5) && r.cont <= height + .5, r);
+      check(`V-8 ${tag}: after the answer contrast, 44 px targets, no sideways scroll, a check and an x with their words`, a.bad.length === 0 && (await small()).length === 0 && await noScroll()
+        && await exists('#ordCard .ord-pic.is-right .k-i[data-i="check"]') && await exists('#ordCard .ord-pic.is-wrong .k-i[data-i="x"]'), { bad: a.bad.slice(0, 3), small: await small() });
+    }
+  }
+  // V-9 a whole session with pictures on, own words included
+  {
+    await lp();
+    await goTap();
+    const log = await playSession({});
+    check("V-9 a whole session with own words and pictures on runs to its end, every picture decodes", !log.bad && await vis("#ordEnd") && log.pics > 0 && log.decoded === true, { bad: log.bad, pics: log.pics, hears: log.hears, decoded: log.decoded });
+  }
+  delete ORD.own;
+  check("V no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
