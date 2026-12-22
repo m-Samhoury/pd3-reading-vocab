@@ -470,8 +470,14 @@ button, input, select { font: inherit; color: inherit; }
   .nav a[aria-current="page"], .nav a[aria-current="true"] { background: var(--surface); box-shadow: var(--shadow-1); }
   .iconbtn + .langbtn, .iconbtn + .iconbtn { margin-left: 0; }
 }
+@media (min-width: 641px) and (max-width: 859px) {
+  .topbar-in { gap: 0 4px; }
+  .nav { gap: 0; }
+  .nav a { padding: 0 8px; font-size: .95rem; }
+  .langbtn { min-width: 84px; padding: 6px 10px; }
+}
 @media (min-width: 1100px) {
-  .nav a { display: grid; grid-template-columns: 32px auto; align-items: center; column-gap: 8px; padding: 0 14px 0 8px; }
+  .nav a { display: grid; grid-template-columns: 32px auto; align-items: center; align-content: center; justify-items: start; column-gap: 8px; padding: 0 14px 0 8px; }
   .nav a::before, .nav a::after { display: block; grid-area: 1 / 1; }
   .nav a::before { width: 32px; height: 32px; }
   .nav a::after { width: 22px; height: 22px; }
@@ -677,7 +683,7 @@ dialog.info.fentry .entry { padding: 8px 0 0; }
 /* new progress arrived: a small yellow klip on the button */
 .syncbtn.on::after { content: ""; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--gul); box-shadow: 0 0 0 2px var(--paper), inset 0 0 0 2px color-mix(in srgb, var(--on-gul) 35%, transparent); }
 .syncpop { position: fixed; z-index: 60; top: 72px; right: 16px; width: 360px; max-height: calc(100vh - 88px - var(--k-navh)); padding: 16px; overflow-y: auto; border-radius: 24px; box-shadow: var(--shadow-2); }
-@media (max-width: 640px) { .syncpop { top: 68px; left: var(--gutter); right: var(--gutter) !important; width: auto; max-height: calc(100vh - 84px - var(--k-navh)); } }
+@media (max-width: 640px) { .syncpop { top: 68px; left: var(--gutter); right: var(--gutter) !important; width: auto; max-height: calc(100vh - 84px - var(--k-navh)) !important; } }   /* !important: syncui.js sets an inline max-height from the screen height only */
 .synchead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .synchead h2 { font-size: 1.2rem; }
 .syncpop .pick { display: flex; width: 100%; margin-bottom: 14px; }

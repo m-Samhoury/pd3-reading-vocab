@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.cbab0e8393.css">
+<link rel="stylesheet" href="assets/common.292c092892.css">
 <style>
 /* Mundtlig v3 · Trin for trin (PLAN-v3). Tokens come from common.css; shared pieces first, then the page layout. */
 /* Shared pieces for the Mundtlig redesign prototypes. Uses only the site tokens from common.css. */
@@ -38,16 +38,16 @@ body { background: var(--paper); }
 .enbtn[aria-pressed="true"] .sw::after { transform: translateX(12px); }
 
 /* structure parts: one colour per part, the same everywhere */
-.p-intro { --c: var(--faint); }
-.p-aarsag, .p-aarsag2, .p-side1 { --c: var(--accent); }
-.p-fordi, .p-side2, .p-konsekvens { --c: var(--blue); }
-.p-eksempel { --c: var(--violet); }
-.p-stilling { --c: var(--ok); }
-.p-konklusion { --c: var(--warn); }
+.p-intro { --c: var(--faint); --ct: var(--faint); --cn: var(--sheet); }     /* --c: the fill; --ct: the same colour as text; --cn: the number on the fill */
+.p-aarsag, .p-aarsag2, .p-side1 { --c: var(--accent); --ct: var(--accent-text); --cn: var(--on-kobolt); }
+.p-fordi, .p-side2, .p-konsekvens { --c: var(--blue); --ct: var(--blue-text); --cn: var(--on-turkis); }
+.p-eksempel { --c: var(--violet); --ct: var(--violet-text); --cn: var(--on-fuchsia); }
+.p-stilling { --c: var(--ok); --ct: var(--ok); --cn: var(--sheet); }
+.p-konklusion { --c: var(--warn); --ct: var(--warn); --cn: var(--sheet); }
 
 .segs { display: grid; gap: 8px; }
 .seg { margin: 0; padding: 10px 14px 11px; border-radius: 14px; background: color-mix(in srgb, var(--c) 13%, var(--sheet)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); font-size: 1.04rem; line-height: 1.5; transition: opacity .2s, box-shadow .2s; }
-.seg .seglbl { display: block; font: 700 .78rem/1.2 var(--body); color: color-mix(in srgb, var(--c) 80%, var(--ink)); margin-bottom: 3px; }
+.seg .seglbl { display: block; font: 700 .78rem/1.2 var(--body); color: var(--ct, var(--ink)); margin-bottom: 3px; }
 .seg .en { font-size: .86rem; }
 .segs.focus .seg:not(.hi) { opacity: .38; }
 .seg.hi { box-shadow: inset 0 0 0 2px var(--c); }
@@ -58,7 +58,7 @@ ol.smap button { cursor: pointer; }
 ol.smap button .en, ol.order li .en { font-size: .72rem; margin-top: 0; }
 ol.smap button.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 45%, transparent); }
 ol.smap li.off button { opacity: .45; border-style: dashed; }
-ol.smap .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: var(--sheet); font: 800 .75rem var(--body); }
+ol.smap .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: var(--cn, var(--sheet)); font: 800 .75rem var(--body); }
 
 .kws { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .kw { display: grid; gap: 1px; padding: 9px 12px; border-radius: 12px; background: var(--paper); border: 1px solid var(--rule); }
@@ -125,7 +125,7 @@ dialog.pv::backdrop { background: var(--paper); }
 .fix .pair .ic { color: var(--faint); }
 .fix .why { font-size: .92rem; color: var(--ink); }
 .fix .why .en { font-size: .82rem; }
-.st-fix .pair b { color: color-mix(in srgb, var(--c) 75%, var(--ink)); }
+.st-fix .pair b { color: var(--ct, var(--ink)); }
 ol.fsteps, ul.fkw { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 ol.fsteps li { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 4px 12px 4px 9px; border-radius: 12px; font-size: .88rem; font-weight: 600; background: color-mix(in srgb, var(--c) 14%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 ol.fsteps li .en { font-size: .72rem; margin: 0; }
@@ -240,7 +240,7 @@ textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-
 .step:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: var(--rule); }
 .step.done::before { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .step.now::before { border-color: var(--accent); color: var(--accent-text); background: var(--accent-soft); }
-.step.later { opacity: .55; }
+.step.later { opacity: .88; }   /* was .55: the greyed-out next steps were 2.5 to 3.8:1 */
 .step .sh { grid-column: 2; min-height: 40px; display: flex; align-items: center; }
 .step .sh h3 { font-size: 1.12rem; }
 .step .sh h3 .en { font: 500 .8rem var(--body); }
@@ -280,7 +280,7 @@ textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-
 .verdict li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1px solid var(--rule); font-size: .88rem; font-weight: 600; }
 .verdict li.bad { background: var(--bad-bg); border-color: transparent; color: var(--md-sys-color-on-error-container); }
 .verdict li.good { background: var(--ok-bg); border-color: transparent; color: var(--ok); }
-.verdict li .nb { font-weight: 500; opacity: .8; }
+.verdict li .nb { font-weight: 500; }
 .cmp { display: grid; gap: 16px; }
 @media (min-width: 820px) { .cmp { grid-template-columns: 1fr 1fr; } }
 .cmp h4 { margin: 0 0 8px; font: 700 1rem var(--head); }
@@ -328,7 +328,7 @@ textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-
 .card.tq { margin-top: 14px; }
 .tbar .count .en { font-weight: 500; color: var(--soft); font-size: .78rem; margin: 0; }
 .verdict { margin-top: 16px; }
-.verdict li .bi .en { font-size: .74rem; margin: 0; color: inherit; opacity: .8; }
+.verdict li .bi .en { font-size: .74rem; margin: 0; color: inherit; }   /* no opacity: right/wrong text on its tint is 4.7:1 and .8 takes it below 4.5 */
 ol.fbsteps { margin-top: 22px; }
 .cmp > .hint { grid-column: 1 / -1; }
 .endlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -483,7 +483,8 @@ a.bitem:hover { border-color: var(--rule-strong); }
 .sam-step.now { border-color: var(--accent); }
 .sam-step .sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .sam-step h3 { margin: 0; font-size: 1.05rem; }
-.sam-step .sam-clock, .sam-step .hint { font-variant-numeric: tabular-nums; }
+.sam-step .sam-clock { font-variant-numeric: tabular-nums; }
+.sam-step .hint.sam-clock { font-variant-numeric: normal; }   /* not on .hint: tabular figures space out punctuation in Schibsted Grotesk */
 .sam-step .fuq { margin: 0; font-size: 1.05rem; }
 .samact { display: flex; gap: 12px; flex-wrap: wrap; }
 .sam-end { display: grid; gap: 14px; padding: 18px; border-radius: 22px; background: var(--sheet); border: 1px solid var(--rule); }

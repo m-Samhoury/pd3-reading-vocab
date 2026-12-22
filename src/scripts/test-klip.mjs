@@ -202,6 +202,14 @@ if (insetsOk) {
     await insets(0);
   }
 }
+// the sync popup stays above the bottom bar (syncui.js sets an inline max-height from the screen height; the CSS must win)
+for (const file of ["index.html", "mundtlig.html"]) {
+  await load(file, { width: 375 });
+  await ev(`document.querySelector(".syncbtn").click(); 1`); await sleep(500);
+  const r = await ev(`(() => { const p = document.querySelector(".syncpop"), n = document.querySelector(".nav").getBoundingClientRect(), pr = p.getBoundingClientRect(), mh = parseFloat(getComputedStyle(p).maxHeight);
+    return { shown: !p.hidden, top: pr.top, bottom: pr.bottom, navTop: n.top, maxBottom: pr.top + mh, mh }; })()`);
+  check(`K-3 ${file} 375: the sync popup stays above the bottom bar (its max-height too)`, r.shown && r.bottom <= r.navTop + 1 && r.maxBottom <= r.navTop + 1, r);
+}
 // Ord & Fraser focus mode: the bar is gone and leaves no gap
 {
   await load("ord-fraser.html", { width: 375 });
@@ -216,14 +224,14 @@ if (insetsOk) {
 }
 
 // ── K-4 the computer: links in the top bar ──────────────────────────────────────────────
-for (const width of [768, 1024, 1100, 1280]) for (const file of width === 1280 ? PAGES : ["index.html", "mundtlig.html", "ord-fraser.html"]) {
-  await load(file, { width });
+for (const width of [641, 667, 700, 739, 768, 859, 860, 1024, 1100, 1280]) for (const lang of width < 860 ? ["da", "en"] : ["da"]) for (const file of width === 1280 ? PAGES : ["index.html", "mundtlig.html", "ord-fraser.html"]) {
+  await load(file, { width, lang });
   const r = await ev(`(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], cs = getComputedStyle(n), tb = document.querySelector(".topbar-in").getBoundingClientRect();
     const mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }, ys = [n, document.querySelector(".brand"), document.querySelector(".langbtn"), document.querySelector(".themebtn")].map(mid);
     const nr = n.getBoundingClientRect();
     return { pos: cs.position, inBar: nr.top >= tb.top - 1 && nr.bottom <= tb.bottom + 1, oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1, rowOK: Math.max(...ys) - Math.min(...ys) < 10,
-      fits: n.scrollWidth <= n.clientWidth, over: document.documentElement.scrollWidth > innerWidth, minH: Math.min(...as.map(a => a.getBoundingClientRect().height)), icons: getComputedStyle(as[0], "::after").display }; })()`);
-  check(`K-4 ${file} ${width}: five links in the top bar on one row with the tools, no sideways scroll`, r.pos !== "fixed" && r.inBar && r.oneRow && r.rowOK && r.fits && !r.over && r.minH >= 44 && (width >= 1100) === (r.icons !== "none"), r);
+      fits: n.scrollWidth <= n.clientWidth && as.every(a => a.getBoundingClientRect().right <= nr.right + 0.5), linkMid: Math.max(...as.map(a => Math.abs(mid(a) - mid(document.querySelector('.langbtn'))))), over: document.documentElement.scrollWidth > innerWidth, minH: Math.min(...as.map(a => a.getBoundingClientRect().height)), icons: getComputedStyle(as[0], "::after").display }; })()`);
+  check(`K-4 ${file} ${width} ${lang}: five links in the top bar on one row with the tools, every link fully visible, centred with the tools, no sideways scroll`, r.pos !== "fixed" && r.inBar && r.oneRow && r.rowOK && r.fits && r.linkMid <= 6 && !r.over && r.minH >= 44 && (width >= 1100) === (r.icons !== "none"), r);
 }
 
 // ── K-5 every page: sideways scroll, errors, contrast, 44 px, focus ─────────────────────
@@ -255,6 +263,39 @@ for (const file of PAGES) for (const width of [375, 1280]) for (const dark of [f
 }
 
 await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+// K-5c deeper Mundtlig views (the first view audit does not reach them): the model answer and the Test feedback, light and dark
+for (const dark of [false, true]) {
+  const tag = dark ? "dark" : "light";
+  await load("mundtlig.html", { width: 375, dark, hash: "#laer" });
+  const q = await ev(`(() => { const a = document.querySelector('a[href^="#q/"]'); return a && a.getAttribute("href"); })()`);
+  await ev(`location.hash = ${JSON.stringify(q + "/4")}; 1`); await sleep(500);
+  let a = await ev(`window.__k.audit()`);
+  check(`K-5c mundtlig model answer (${q}/4) ${tag}: text contrast (${a.n} nodes)`, a.n > 20 && a.bad.length === 0, a.bad.slice(0, 6));
+  for (const n of [1, 2, 3]) { await ev(`location.hash = ${JSON.stringify(q + "/" + n)}; 1`); await sleep(400); a = await ev(`window.__k.audit()`);
+    check(`K-5c mundtlig ${q}/${n} ${tag}: text contrast (${a.n} nodes)`, a.n > 10 && a.bad.length === 0, a.bad.slice(0, 6)); }
+  await ev(`location.hash = "#samtale/2025v-A"; 1`); await sleep(500); await ev(`[...document.querySelectorAll("button")].find(b => /start/i.test(b.textContent)) && [...document.querySelectorAll("button")].find(b => /start/i.test(b.textContent)).click(); 1`); await sleep(500);
+  a = await ev(`window.__k.audit()`); check(`K-5c mundtlig Fri samtale ${tag}: text contrast (${a.n} nodes)`, a.n > 10 && a.bad.length === 0, a.bad.slice(0, 6));
+  const hint = await ev(`(() => { const h = document.querySelector(".sam-step .hint"); return h ? getComputedStyle(h).fontVariantNumeric : null; })()`);
+  check(`K-5c mundtlig Fri samtale ${tag}: the hint text has no tabular figures (they space out punctuation)`, hint === null || !hint.includes("tabular"), hint);
+  await load("mundtlig.html", { width: 375, dark, hash: "#test" });
+  await ev(`document.querySelector("#tstart") && document.querySelector("#tstart").click(); 1`);
+  await waitFor(`document.querySelector("#ta")`, 4000);
+  await ev(`(() => { const t = document.querySelector("#ta"); t.value = "Jeg synes at jeg kan ikke lide det fordi jeg kan ikke komme i morgen. Derfor jeg bliver hjemme."; t.dispatchEvent(new Event("input")); document.querySelector(".actionbar .go").click(); return 1; })()`);
+  await waitFor(`location.hash === "#test/fb"`, 4000); await sleep(500);
+  a = await ev(`window.__k.audit()`);
+  check(`K-5c mundtlig Test feedback ${tag}: text contrast (${a.n} nodes)`, a.n > 20 && a.bad.length === 0, a.bad.slice(0, 6));
+}
+
+// K-5d Ord & Fraser in a session: the first card and the answer sheet, light and dark
+for (const dark of [false, true]) {
+  await load("ord-fraser.html", { width: 375, dark });
+  await ev(`document.querySelector("#ordGo") && document.querySelector("#ordGo").click(); 1`); await sleep(700);
+  let a = await ev(`window.__k.audit()`);
+  check(`K-5d ord-fraser session card ${dark ? "dark" : "light"}: text contrast (${a.n} nodes)`, a.n > 5 && a.bad.length === 0, a.bad.slice(0, 6));
+  const picked = await ev(`(() => { const c = document.querySelector(".ord-choice, .ord-tile"); if (!c) return false; c.click(); return true; })()`); await sleep(700);
+  if (picked) { a = await ev(`window.__k.audit()`); check(`K-5d ord-fraser answer sheet ${dark ? "dark" : "light"}: text contrast (${a.n} nodes)`, a.bad.length === 0, a.bad.slice(0, 6)); }
+}
+
 // K-5b keyboard focus on text fields in dark: a 2 px outline with 3:1 (textarea.ans, the I dag date fields)
 for (const [file, prep, sel] of [["index.html", `document.querySelector("#cdEdit").click()`, "#cdWritten"], ["praesentation.html", `1`, "textarea.ans"]]) {
   await load(file, { width: 375, dark: true }); await ev(prep); await sleep(200);
