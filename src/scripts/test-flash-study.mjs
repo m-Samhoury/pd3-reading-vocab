@@ -156,6 +156,9 @@ check("✕ asks first and stays on no", await ev(`!document.querySelector("#quiz
 await ev(`window.confirm = () => true; 1`); await click("#qclose");
 check("✕ leaves the test, no klip day, no history", (await ev(`document.querySelector("#quiz").hidden && !document.querySelector("#setup").hidden`)) && (await days()) === 0 && !(await get("pd3.test.v1"))?.history.length);
 await click("#newTest");
+await click(".langbtn"); await answer(true);
+check("language switched before answering: the next button is English", /Next question/.test(await ev(`document.querySelector("#qcard .k-fb .btn").textContent`)));
+await click(".langbtn"); await ev(`window.confirm = () => true; 1`); await click("#qclose"); await click("#newTest");
 for (let i = 0; i < 10; i++) { await answer(i !== 3); if (i === 0) await audit("test-375-light-right"); await click("#qcard .k-fb .btn"); }
 check("finishing the test gives one klip day", (await days()) === 1 && (await get("pd3.test.v1")).history[0].score === 9);
 await audit("test-375-light-result");

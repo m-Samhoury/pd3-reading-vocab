@@ -701,6 +701,7 @@ h2.sub { font-size: 1.1rem; margin: 26px 0 8px; }
       fb.append(el("span", { class: "k-fb-ico" }, el("i", { class: "k-i", "data-i": ok ? "check" : "x", "aria-hidden": "true" })),
         el("h3", null, ok ? t("fb.ok") : t("fb.bad", quiz.answers[quiz.i].correct)),
         el("div", { class: "k-fb-body" }, explain(q)), el("div", { class: "k-fb-act" }, next));
+      next.textContent = t(quiz.i + 1 < quiz.qs.length ? "q.next" : "q.result");   // it was off the page if the language changed
       $("#qscore").textContent = t("q.right", quiz.answers.filter(a => a.ok).length);
       renderQStrip(ok ? quiz.i : -1); next.focus();
     }
