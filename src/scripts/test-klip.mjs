@@ -46,6 +46,26 @@ const shared = readdirSync(assetsDir).filter(f => /^common\..*\.(css|js)$/.test(
   const defs = readdirSync(tpl).filter(f => /\.(html|js|css)$/.test(f)).filter(f => /function\s+klipDay\b|const\s+klipDay\b/.test(readFileSync(path.join(tpl, f), "utf8")));
   check("K-1 klipDay is defined only in common.js", defs.length === 1 && defs[0] === "common.js", defs);
 }
+// Guidet læring (PD3-30) is one self-contained page built in the data project: it carries copies of the Klip block and klipDay
+{
+  const page = read("assisted-learning.html"), css = readFileSync(path.join(siteRoot, "src/templates/common.css"), "utf8"), js = readFileSync(path.join(siteRoot, "src/templates/common.js"), "utf8");
+  const low = page.toLowerCase(), hits = [...OLD_HEX, "gabarito", "roboto flex", "system-ui"].filter(h => low.includes(h));
+  check("K-1 assisted-learning.html: no old token hex, no Gabarito, Roboto Flex or system-ui", hits.length === 0, hits);
+  const end = "@media print { body { padding-bottom: 0; } }", block = css.slice(0, css.indexOf(end) + end.length);
+  check("K-1 assisted-learning.html: the pasted Klip CSS equals common.css", block.length > 1000 && page.includes("<style>\n" + block + "\n"));
+  const from = js.indexOf("/* Klippekort day helper"), klip = js.slice(from, js.indexOf("\n}\n", js.indexOf("function klipDay(", from)) + 3);
+  check("K-1 assisted-learning.html: the pasted klippekort functions equal common.js", from >= 0 && klip.length > 500 && page.includes(klip));
+  const own = page.slice(page.indexOf(block) + block.length, page.indexOf("</style>"));
+  const again = own.match(/(^|[}\n,])\s*(\.topbar|\.nav|\.brand|\.iconbtn|\.langbtn|\.btn)\s*[{,:][^{}\n]*/g);
+  check("K-1 assisted-learning.html: its own CSS does not style the top bar, the links, the icon and language buttons or a bare .btn again", !again, again);
+  const copy = read("pd3-coach/assisted-learning.html");
+  check("K-1 assisted-learning.html and the pd3-coach/ copy are identical", page === copy);
+  for (const dir of ["", "pd3-coach/"]) {
+    const files = readdirSync(path.join(siteRoot, dir)).filter(f => /^assisted-learning-(core|extra)\.[0-9a-f]+\.js$/.test(f)).sort();
+    const named = [...page.matchAll(/(?:src|data-extra)="(assisted-learning-(?:core|extra)\.[0-9a-f]+\.js)"/g)].map(m => m[1]).sort();
+    check(`K-1 ${dir || "root"}: one core and one extra script, the ones the page names`, named.length === 2 && String(files) === String(named), { files, named });
+  }
+}
 
 // ── K-2 static: every var(--x) used is defined ──────────────────────────────────────────
 {

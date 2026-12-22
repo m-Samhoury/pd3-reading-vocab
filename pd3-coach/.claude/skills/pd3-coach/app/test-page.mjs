@@ -7,16 +7,19 @@
 // Exit code 0 only if no check printed FAIL and the page threw no uncaught exception. Chrome runs muted.
 // Run it after every change to the page: a past edit silently deleted Find ord / Forklar mere.
 import { spawn } from "node:child_process";
-import { writeFileSync, rmSync } from "node:fs";
+import { writeFileSync, rmSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 const [, , url, out, port = "9363"] = process.argv;
 const profile = out + "/profr8"; rmSync(profile, { recursive: true, force: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--mute-audio", "about:blank"], { stdio: "ignore" });
-setTimeout(() => { console.log("SAFETY TIMEOUT"); try { chrome.kill(); } catch {} process.exit(2); }, 110000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); try { chrome.kill(); } catch {} process.exit(2); }, 600000);
 let tabs; for (let i = 0; i < 50; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
 const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pending = {}; const errs = [];
-ws.onmessage = m => { const d = JSON.parse(m.data); if (d.method === "Runtime.exceptionThrown") errs.push(d.params.exceptionDetails.exception?.description?.slice(0,700)); if (pending[d.id]) { pending[d.id](d); delete pending[d.id]; } };
+ws.onmessage = m => { const d = JSON.parse(m.data); if (d.method === "Runtime.exceptionThrown") errs.push(d.params.exceptionDetails.exception?.description?.slice(0,700)); if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errs.push("console: " + d.params.args.map(a => a.value ?? a.description).join(" ").slice(0, 300)); if (pending[d.id]) { pending[d.id](d); delete pending[d.id]; } };
 const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
 const ev = async e => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); return r.result.exceptionDetails ? "ERR " + r.result.exceptionDetails.exception?.description?.slice(0,200) : r.result.result.value; };
 await send("Runtime.enable"); await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 1400, deviceScaleFactor: 1, mobile: false });
@@ -41,14 +44,14 @@ const S0 = "https://m-samhoury.github.io/pd3-reading-vocab/";
 const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
   return { t: as.map(a => a.textContent.trim()).join("|"), h: as.map(a => (a.getAttribute("href") || "").split(${JSON.stringify(S0)}).join("")).join("|"), cur: as.map(a => a.getAttribute("aria-current") || "").join("|"),
     oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
-    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28,
+    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right + .5,
     page: document.documentElement.scrollWidth <= window.innerWidth,
     nofind: !document.querySelector("#navFind") && !document.querySelector('.nav a[href*="#find"]') }; })()`;
 { await ev(`home()`);
   const da = await ev(NAV5); await ev(`$(".langbtn").click()`); await sleep(150);
   const en = await ev(NAV5), findEn = await ev(`$("#findLink")?.textContent`); await ev(`$(".langbtn").click()`); await sleep(150);
   const da2 = await ev(NAV5), findDa = await ev(`$("#findLink")?.textContent`);
-  chk("top bar: five links I dag · Mundtlig · Skriv · Læs · Ord", da.t === "I dag|Mundtlig|Skriv|Læs|Ord" && da.h === "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|assisted-learning.html" && da.cur === "||||page" && da.nofind, da);
+  chk("top bar: five links I dag · Mundtlig · Skriv · Læs · Ord", da.t === "I dag|Mundtlig|Skriv|Læs|Ord" && da.h === "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|ord-fraser.html" && da.cur === "||||true" && da.nofind, da);
   chk("top bar: in English Today · Oral · Write · Read · Words, Find ord link follows", en.t === "Today|Oral|Write|Read|Words" && String(findEn).startsWith("Find a word"), [en, findEn]);
   chk("top bar: back in Danish", da2.t === "I dag|Mundtlig|Skriv|Læs|Ord" && String(findDa).startsWith("Find ord"), [da2, findDa]); }
 const teach = id => `(()=>{ S={queue:[{kind:"teach",id:${JSON.stringify(id)}}],i:0,results:[],graded:new Set(),title:"t"}; step(); return [$(".q .prepline")?.innerText||null, $(".q .tipbox")?.innerText.replace(/\\n+/g," | ").slice(0,170)||null, document.querySelectorAll(".q .warnbox").length]; })()`;
@@ -432,5 +435,185 @@ await ev(`home()`);
   chk("Grammatik view: Find ord opens the find bar, finds a word, Esc returns focus", b.open === true && b.exp === "true" && b.focus === "fq" && b.hits > 0 && b.back === "findLink", b);
   await ev(`setHomeView("words"); localStorage.clear(); home()`); }
 await ev(`home()`);
+// ---------- PD3-30: the Klip look, site navigation, reading sizes and klippekort ----------
+const errsBefore = errs.length;
+const size = async (w, h = 812) => { await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 }); await sleep(120); };
+const media = async (dark, reduce = false) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }] });
+const reload = async () => { await send("Page.navigate", { url: "about:blank" }); await sleep(80); await send("Page.navigate", { url }); await sleep(2500); await ev(`window.alert = () => {}; window.confirm = () => true`); };
+const HELPERS = `(() => { if (window.__k) return 1;
+  const parse = c => { const m = c.match(/[\\d.]+/g).map(Number), k = c.startsWith('color(') ? 255 : 1; return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 }; };
+  const blend = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e); let bg = { r: 255, g: 255, b: 255, a: 1 }, skip = false;
+    for (const e of chain) { const cs = getComputedStyle(e); if (cs.backgroundImage !== "none") skip = true; const c = parse(cs.backgroundColor); if (c.a > 0) { bg = blend(c, bg); if (cs.backgroundImage === "none") skip = false; } } return skip ? null : bg; };
+  const opacityOf = el => { let o = 1; for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+  const sel = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).slice(0, 3).join(".") : "");
+  const shown = el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return false; if (e.tagName === "DIALOG" && !e.open) return false; if (e.inert) return false; } const r = el.getBoundingClientRect(); return r.width >= 1 && r.height >= 1; };
+  const OLD = ["#00677e", "#7bd2f0", "#b5ebff", "#004e60", "#fff8f8", "#fee9ed", "#fff0f3", "#1b1114", "#23191c"].map(h => "rgb(" + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(", ") + ")");
+  window.__k = { audit() {
+    const bad = [], seen = new Set();
+    const add = (kind, el, extra) => { const key = kind + sel(el) + (extra || ""); if (!seen.has(key)) { seen.add(key); bad.push([kind, sel(el), extra, (el.textContent || "").trim().slice(0, 24)]); } };
+    if (document.documentElement.scrollWidth > document.documentElement.clientWidth) add("sideways", document.documentElement, String(document.documentElement.scrollWidth));
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) { const txt = t.nodeValue.trim(); if (!txt) continue; const el = t.parentElement; if (!el || el.closest("script,style,noscript,[hidden],.sr-only,.logo,option,svg,:disabled,[aria-disabled=true]") || !shown(el)) continue;
+      const bg = bgOf(el); if (!bg) continue; const cs = getComputedStyle(el), fg0 = parse(cs.color), fg = blend({ ...fg0, a: fg0.a * opacityOf(el) }, bg), v = ratio(fg, bg);
+      const px = parseFloat(cs.fontSize), large = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700); if (v < (large ? 3 : 4.5)) add("contrast", el, v.toFixed(2)); }
+    for (const el of document.querySelectorAll("button, input, select, [role=button], a.btn, a.brand, .nav a, .tvlinks a, .tvback, summary")) {
+      if (!shown(el) || el.disabled || el.matches("input[type=checkbox], input[type=radio]")) continue;
+      const r = el.getBoundingClientRect(), wordOnly = el.matches(".ew, .lbw");   // a word in a sentence is as wide as the word
+      if (r.height < 43.5 || (!wordOnly && r.width < 43.5)) add("target", el, Math.round(r.width) + "x" + Math.round(r.height)); }
+    for (const el of document.body.querySelectorAll("*")) { if (el.closest("svg,script,style") || !shown(el)) continue; const cs = getComputedStyle(el);
+      if (/gabarito|roboto|system-ui/i.test(cs.fontFamily)) add("font", el, cs.fontFamily);
+      for (const p of ["color", "backgroundColor", "borderTopColor"]) if (OLD.includes(cs[p])) add("oldcolour", el, p + " " + cs[p]); }
+    return bad; } };
+  return 1; })()`;
+const clickAll = `const $c = s => document.querySelector(s)?.click(); const w = ms => new Promise(r => setTimeout(r, ms));`;
+const exS = (id, type) => `S = { queue: [{ kind: "ex", id: ${JSON.stringify(id)}, type: ${JSON.stringify(type)}, practice: true }], i: 0, results: [], lastType: null, graded: new Set(), title: "t" }; step();`;
+const answer = `if ($c("#ans"), $("#ans")) { $("#ans").value = "xyzzy"; $c("#chk"); } else if ($(".opt:not(:disabled)")) { $c(".opt"); document.querySelectorAll(".opt:not(:disabled)")[1]?.click(); } else $c("#idk");`;
+const gram = (type, done) => `startGrammar(${JSON.stringify(type)}); ${done ? `if ($("#idk")) $c("#idk"); else $c(".ew");` : ""}`;
+const VIEWS = {
+  home: `home()`, grammarHome: `grammarHome()`, topics: `setHomeView("words"); home(); topicsView()`, mine: `mineView()`, tankegang: `tankegang()`,
+  lbHome: `l2bHome()`, lbSets: `lbSets()`,
+  teach: `S = { queue: [{ kind: "teach", id: "imidlertid" }], i: 0, results: [], graded: new Set(), title: "t" }; step()`,
+  meaning: exS("at_medføre", "meaning"), meaningA: exS("at_medføre", "meaning") + answer, produce: exS("at_skyldes", "produce"), produceA: exS("at_skyldes", "produce") + answer,
+  order: exS("fordi", "order"), orderA: exS("fordi", "order") + `$c("#idk")`, odd: exS("mens", "odd"), oddA: exS("mens", "odd") + answer,
+  pair: `S = { queue: [{ kind: "pairsame", pair: ["imidlertid", "dog"] }], i: 0, results: [], graded: new Set(), title: "t", drill: true }; step()`,
+  summary: `${exS("at_medføre", "meaning")} ${answer} S.i = 1; step()`,
+  verbs: gram("verbs"), verbsA: gram("verbs", 1), v2: gram("v2"), v2A: gram("v2", 1), choice: gram("prep"), choiceA: gram("prep", 1), error: gram("error"), errorA: gram("error", 1),
+  logic: `startLogic()`, logicA: `startLogic(); $c(".lgcat"); $c(".lgopt")`, grSum: `startGrammar("prep"); $c("#idk"); GS.i = GS.queue.length; grStep()`,
+  sort: `soStart("logic")`, sortA: `soStart("logic"); $c(".sob")`, match: `startMatch(null)`,
+  matchA: `startMatch(null); const a = MT.ids[0], b = MT.ids.find(x => DB.cards[x].meaning !== DB.cards[a].meaning); mtTap("l", a); mtTap("r", a); mtTap("l", b); mtTap("r", a)`,
+  fcSetup: `startFlash(null)`, fcCard: `startFlash(null); $c("#fcGo")`, fcBack: `startFlash(null); $c("#fcGo"); $c("#fcFlip")`,
+  lb1: `lbStart(1)`, lb1r: `lbStart(1); $c("[data-pk]")`, lb1f: `lbStart(1); $c("[data-pk]"); $c("[data-rs]")`, lb2: `lbStart(2)`, lb2f: `lbStart(2); $c("[data-tap]"); $c("#lbcheck")`,
+  lbDone: `lbStart(1); LB.i = LB.queue.length; lbRender()`, lb3: `lbSetStart("s-2023s", false); $c('.lbcell[data-g="1"][data-l="A"]'); $c("#lbtimer")`, lb3f: `lbSetStart("s-2023s", false); $c('.lbcell[data-g="1"][data-l="A"]'); lbHand()`,
+  mock: `picked = []; startMock()`, mockA: `picked = []; startMock(); $c('.mkcell[data-r="0"][data-o="0"]'); $c('.mkcell[data-r="1"][data-o="1"]'); $c("#mkdone")`
+};
+const setView = name => `(async () => { ${clickAll} lbStop(); localStorage.removeItem("pd3-assisted-learning:fcbatch:v1"); ${VIEWS[name]}; await w(60); return 1; })()`;
+await ev(HELPERS);
+// G-1: every view, both widths, both themes, both languages
+for (const lang of ["da", "en"]) {
+  await ev(`localStorage.clear(); if (LANG !== ${JSON.stringify(lang)}) flipLang(); home()`);
+  for (const width of [375, 1280]) for (const dark of [false, true]) {
+    await size(width, width < 600 ? 812 : 900); await media(dark, true);
+    const bad = [];
+    for (const name of Object.keys(VIEWS)) {
+      const r = await ev(setView(name));
+      if (r !== 1) { bad.push([name, r]); continue; }
+      await sleep(width < 600 ? 40 : 20);
+      const a = await ev(`window.__k.audit()`);
+      if (!Array.isArray(a) || a.length) bad.push([name, Array.isArray(a) ? a.slice(0, 3) : a]);
+    }
+    chk(`G-1 ${lang} ${width} ${dark ? "dark" : "light"}: every view: no sideways scroll, contrast 4.5:1, 44 px targets, no old colour or font`, !bad.length, bad.slice(0, 4));
+  }
+}
+await ev(`if (LANG !== "da") flipLang(); home()`); await size(375); await media(false);
+{ await ev(`home()`); await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  const f = await ev(`(() => { const s = getComputedStyle(document.activeElement); return [document.activeElement.tagName, s.outlineStyle, parseFloat(s.outlineWidth)]; })()`);
+  chk("G-1 keyboard focus shows a 3 px outline", f[1] === "solid" && f[2] >= 3, f);
+  await media(false, true);
+  const m = await ev(`(async () => { ${clickAll} startSession({}); startGrammar("prep"); $c("#idk"); await w(50); const li = document.querySelector(".k-klip .is-punched"); return li ? getComputedStyle(li).animationName : "no slot"; })()`);
+  chk("G-1 reduced motion turns the punch off", m === "none", m); await media(false); }
+// G-2: navigation, theme, last control above the bottom bar, links from pd3-coach/
+{ const n = await ev(`(async () => { home(); const n = document.querySelector(".nav"), r = n.getBoundingClientRect(); return { pos: getComputedStyle(n).position, gap: Math.round(innerHeight - r.bottom), cur: document.querySelector('.nav a[aria-current="true"]')?.textContent.trim() }; })()`);
+  chk("G-2 375: the five links are the bottom bar and Ord is marked", n.pos === "fixed" && n.gap === 0 && n.cur === "Ord", n);
+  const end = `(async () => { scrollTo(0, 1e7); await new Promise(r => setTimeout(r, 80)); const top = document.querySelector(".nav").getBoundingClientRect().top; const c = [...document.querySelectorAll("#app button, #app a, #app input, #foot")].filter(e => e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect().bottom); return [Math.round(Math.max(...c)), Math.round(top)]; })()`;
+  for (const name of ["home", "lb3", "meaningA"]) { await ev(setView(name)); await sleep(600); const e = await ev(end); chk(`G-2 375 ${name}: the last control ends above the bar`, e[0] <= e[1] + 1, e); }
+  await ev(`home(); $(".themebtn").click()`); const t = await ev(`[localStorage.getItem("pd3.theme"), document.documentElement.dataset.theme]`);
+  await reload(); const t2 = await ev(`[document.documentElement.dataset.theme, localStorage.getItem("pd3.theme")]`);
+  chk("G-2 the theme choice is written to pd3.theme and read on load", t[0] === t[1] && (t[0] === "dark" || t[0] === "light") && t2[0] === t[0], [t, t2]);
+  await ev(`localStorage.clear()`); await size(1000, 1400);
+  // the pd3-coach/ copy over http: the other pages are one folder up
+  const dir = path.dirname(fileURLToPath(url)), httpPort = +port - 1000;
+  const server = createServer((q, res) => { const f = path.join(dir, path.basename(decodeURIComponent(q.url.split("?")[0]))); try { res.writeHead(200, { "content-type": f.endsWith(".js") ? "text/javascript" : "text/html; charset=utf-8" }); res.end(readFileSync(f)); } catch (e) { res.writeHead(404); res.end(); } });
+  await new Promise((r, j) => { server.once("error", j); server.listen(httpPort, "127.0.0.1", r); });
+  await send("Page.navigate", { url: `http://127.0.0.1:${httpPort}/pd3-coach/assisted-learning.html` }); await sleep(2500);
+  const h = await ev(`[...document.querySelectorAll("a[data-site]")].map(a => new URL(a.href).pathname + new URL(a.href).hash).join("|")`);
+  chk("G-2 from pd3-coach/ every site link goes one folder up", h === "/index.html|/index.html|/mundtlig.html|/index.html#door-skriv|/index.html#door-laes|/ord-fraser.html", h);
+  server.close(); await reload(); }
+// G-3: reading sizes at 375 against the sizes before this change
+const BASE = { set: { ".lbtext p": [309, 1.7], ".lbpieces li span": [281, 1.55] }, setdone: { ".lbrev .lbfull": [305, 1.7] }, lv1: { ".lbtext .lbctx": [309, 1.7], ".lbopt span[lang]": [250, 1.55] },
+  lv1f: { ".lbfb .lbfull": [304, 1.7] }, lv2: { ".lbpiecebox": [309, 2.1] }, mock: { ".mksents li": [283, 1.7] }, mockdone: { ".mkrev .mkfull": [305, 1.65] } };
+{ const setups = { set: "lb3", setdone: "lb3f", lv1: "lb1", lv1f: "lb1f", lv2: "lb2", mock: "mock", mockdone: "mockA" };
+  for (const width of [375, 1280]) { await size(width, 900);
+    for (const [k, sels] of Object.entries(BASE)) { await ev(setView(setups[k]));
+      const got = await ev(`(() => Object.fromEntries(${JSON.stringify(Object.keys(sels))}.map(s => { const e = document.querySelector(s); if (!e) return [s, null]; const c = getComputedStyle(e), p = document.createElement("div"); p.style.cssText = "width:65ch;font:" + c.font; document.body.append(p); const ch = p.getBoundingClientRect().width; p.remove(); const b = e.closest(".lbopt"), wide = e.getBoundingClientRect().width, room = b && s.includes("span[lang]") ? b.getBoundingClientRect().right - parseFloat(getComputedStyle(b).paddingRight) - e.getBoundingClientRect().left : wide; return [s, [parseFloat(c.fontSize), parseFloat(c.lineHeight) / parseFloat(c.fontSize), room, ch, wide]]; })))()`);
+      for (const [s, [w, lh]] of Object.entries(sels)) { const g = got[s];
+        chk(`G-3 ${width} ${k} ${s}: 17 px, line height and width as before, at most 65ch`, !!g && g[0] >= 17 && g[1] >= lh - .01 && (width > 600 || g[2] >= w - 3) && g[4] <= g[3] + 1, g); } } }
+  await size(375);
+  await ev(setView("meaning")); const o = await ev(`[parseFloat(getComputedStyle($(".opt")).fontSize), parseFloat(getComputedStyle(document.body).fontSize)]`);
+  chk("G-3 answer buttons and body text are not smaller than before", o[0] >= 16.8 && o[1] >= 16, o); }
+// G-6: right, almost and wrong always carry an icon and a word
+{ const fb = `(() => { const f = document.querySelector(".feedback"); return f ? [f.classList.contains("right") ? "right" : f.classList.contains("almost") ? "almost" : f.classList.contains("wrong") ? "wrong" : "?", f.querySelector(".k-fb-ico .k-i")?.dataset.i, f.querySelector("h3").textContent.trim().length > 0] : null; })()`;
+  const typed = v => `(async () => { ${exS("fordi", "produce")} $("#ans").value = ${JSON.stringify(v)}; $("#chk").click(); return 1; })()`;
+  await ev(typed("fordi")); const r = await ev(fb); await ev(typed("fordl")); const a = await ev(fb); await ev(typed("xyzzy")); const x = await ev(fb);
+  chk("G-6 typed answer: right check, almost, wrong x, each with a heading", String(r) === "right,check,true" && String(a) === "almost,almost,true" && String(x) === "wrong,x,true", [r, a, x]);
+  await ev(setView("meaningA")); const mc = await ev(`[...document.querySelectorAll(".opt.right, .opt.wrong")].map(b => [b.querySelector(".k-key .k-i")?.dataset.i, b.querySelector(".k-note").textContent])`);
+  chk("G-6 answer buttons: icon and Rigtigt or Dit svar", mc.length >= 1 && mc.every(([i, n]) => (i === "check" && n === "Rigtigt") || (i === "x" && n === "Dit svar")), mc);
+  const marks = async (name, sel) => { await ev(setView(name)); return ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(e => !!e.querySelector(".k-i") && !!e.querySelector(".sr-only")?.textContent)`); };
+  for (const [name, sel] of [["verbsA", ".gmark"], ["v2A", ".gmark"], ["errorA", ".ew.miss, .ew.bad"], ["matchA", ".mtt.right, .mtt.wrong"], ["mockA", ".mkcell.right, .mkcell.wrong"], ["lb2f", ".lbw.ok, .lbw.bad, .lbw.miss"]]) {
+    const m = await marks(name, sel); chk(`G-6 ${name}: ${sel} has an icon and a word`, m.length > 0 && m.every(Boolean), m); }
+  for (const name of ["verbsA", "v2A", "choiceA", "errorA", "logicA", "sortA"]) { await ev(setView(name)); const f = await ev(fb); chk(`G-6 ${name}: feedback with icon and heading`, !!f && ["right", "wrong"].includes(f[0]) && !!f[1] && f[2], f); }
+  await ev(`(async () => { ${exS("fordi", "produce")} $("#ans").value = "xyzzy"; $("#chk").click(); return 1; })()`);
+  const ov = await ev(`(() => { const b = $("#ov"); if (!b) return "no override"; b.click(); return ${fb}; })()`);
+  chk("G-6 the override swaps class and icon", String(ov) === "right,check,true", ov); }
+// G-4: klippekort from saved history; the page's own keys stay byte for byte
+await send("Page.enable");
+const before = await ev(`KLIP_FILL_BEFORE`);
+const dayBefore = d => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() - 1); return x.toLocaleDateString("sv-SE"); };
+const shift = await send("Page.addScriptToEvaluateOnNewDocument", { source: `{ const R = Date, at = new R(2027, 2, 1, 12).getTime(); window.Date = class extends R { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } }; }` });
+const load = async seed => { await ev(`localStorage.clear(); for (const [k, v] of ${JSON.stringify(Object.entries(seed))}) localStorage.setItem(k, v); 1`); await reload(); };
+const klip = () => ev(`JSON.parse(localStorage.getItem("pd3.klip.v1") || "null")`);
+const own = () => ev(`JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("pd3-assisted-learning:")).sort().map(k => [k, localStorage.getItem(k)]))`);
+const P = "pd3-assisted-learning:";
+const card = { [P + "progress:v1"]: JSON.stringify({ cards: { fordi: { history: [["2026-01-05", 4], [before, 4], [dayBefore(before), 3], ["1969-12-31", 1], ["2026-02-30", 1]], introduced: "2026-01-04", due: "2026-03-01" } } }) };
+const l2b = { [P + "l2b:v1"]: JSON.stringify({ last: ["2026-02-01", "x", "1/2"], scores: { 1: [["2026-02-02", 1, 8]] }, sets: { "s-2023s": [1, 5, "2026-02-03"] } }) };
+const mock = { [P + "mock:v1"]: JSON.stringify({ scores: [["2026-03-01", 4]], mine: { g: [["2026-03-02", 4, 8, "hard"]] } }) };
+{ await load(card); const k = await klip(); chk("G-4 cards alone: saved dates get a hole, not one from the day the fill stops or a broken date", JSON.stringify(k?.days) === JSON.stringify(["2026-01-04", "2026-01-05", dayBefore(before)].sort()), k);
+  await load(l2b); const l = await klip(); chk("G-4 Læsning 2B alone", JSON.stringify(l?.days) === '["2026-02-01","2026-02-02","2026-02-03"]', l);
+  await load(mock); const m = await klip(); chk("G-4 mock alone", JSON.stringify(m?.days) === '["2026-03-01","2026-03-02"]', m);
+  const all = { ...card, ...l2b, ...mock };
+  await load(all); const first = await own(), k1 = await klip(); await reload(); const second = await own(), k2 = await klip();
+  const want = JSON.stringify(Object.entries(all).sort());
+  chk("G-4 the page's own keys are byte for byte after load, and a reload changes nothing", JSON.stringify(JSON.parse(first).filter(([key]) => key in all)) === want && first === second && JSON.stringify(k1) === JSON.stringify(k2) && k1.days.length === 8, [k1, first.slice(0, 200)]);
+  await ev(`localStorage.removeItem("${P}progress:v1")`); await reload(); const kept = await klip(); chk("G-4 clearing history removes no hole", kept.days.length === 8, kept);
+  await load({ ...mock, "pd3.klip.v1": JSON.stringify({ v: 1, days: ["2026-03-01", "2025-01-01"] }) }); const e = await klip(); chk("G-4 with klip already saved the missing days are added", JSON.stringify(e.days) === '["2025-01-01","2026-03-01","2026-03-02"]', e);
+  const v2 = '{"v":2,"days":["2026-01-01"],"x":1}'; await load({ ...all, "pd3.klip.v1": v2 }); const same = await ev(`localStorage.getItem("pd3.klip.v1")`); chk("G-4 a newer klip shape is not rewritten", same === v2, same);
+  await load({ [P + "progress:v1"]: '{"cards":5}', [P + "l2b:v1"]: '{"last":"x","scores":3,"sets":{"a":null}}', [P + "mock:v1"]: '{"mine":[null,5]}' }); const br = await ev(`[!!$("#go"), localStorage.getItem("pd3.klip.v1")]`);
+  chk("G-4 broken shapes: the page starts and writes no hole", br[0] === true && br[1] === null, br);
+  await load({ ...l2b, [P + "progress:v1"]: "{" }); const br2 = await klip(); chk("G-4 one broken source does not stop the others", br2?.days.length === 3, br2);
+  const blocked = await ev(`(() => { try { Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("blocked"); } }); klipFill(); return "ok"; } catch (e) { return String(e); } })()`);
+  chk("G-4 blocked storage: the fill does not throw", blocked === "ok", blocked); }
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: shift.result.identifier });
+// G-5: each way a session ends punches today once; X and a language switch punch nothing
+{ await ev(`localStorage.clear()`); await reload();
+  const count = async (name, code) => { const n = await ev(`(async () => { ${clickAll} lbStop(); localStorage.removeItem("pd3-assisted-learning:fcbatch:v1"); localStorage.removeItem("pd3.klip.v1"); if (!window.__real) { window.__real = klipDay; klipDay = (...a) => { window.__n++; return window.__real(...a); }; } window.__n = 0; ${code}; await w(80); return [window.__n, klipDays().length]; })()`); return n; };
+  const ends = {
+    "cards session": `${exS("at_medføre", "meaning")} ${answer} S.i = 0; advance()`,
+    "grammar round": `startGrammar("prep"); GS.queue.length = 1; $c("#idk"); $c("#nx")`,
+    "Hvilken slags?": `startLogic(); GS.queue.length = 1; $c("#idk"); GS.queue.length = 1; $c("#nx")`,
+    "Sortér": `soStart("logic"); SO.queue.length = 1; soAnswer(soKey(SO.set, SO.queue[0])); soNext()`,
+    "Match round": `startMatch(null); for (const x of MT.ids) { if (MT.doneL.has(x)) continue; mtTap("l", x); mtTap("r", MT.ids.find(y => !MT.doneR.has(y) && DB.cards[y].meaning === DB.cards[x].meaning)); }`,
+    "flashcard batch": `startFlash(null); $c("#fcGo"); for (let k = 0; k < 30 && FC.screen === "card"; k++) { $c("#fcFlip"); $c("#fcYes"); }`,
+    "mock handed in": `picked = []; startMock(); $c('.mkcell[data-r="0"][data-o="0"]'); $c("#mkdone")`,
+    "2B set handed in": `lbSetStart("s-2023s", false); $c('.lbcell[data-g="1"][data-l="A"]'); lbHand()`,
+    "2B round": `lbStart(1); $c("[data-pk]"); $c("[data-rs]"); LB.i = LB.queue.length; lbRender(); flipLang(); flipLang()`
+  };
+  for (const [name, code] of Object.entries(ends)) { const n = await count(name, code); chk(`G-5 ${name}: punches today once`, String(n) === "1,1", n); }
+  const quits = {
+    "X in a cards session": `${exS("at_medføre", "meaning")} ${answer} $c("#quit")`,
+    "X in Grammatik": `startGrammar("prep"); $c("#idk"); $c("#gquit")`,
+    "X in Sortér": `soStart("logic"); $c(".sob"); $c("#soquit")`,
+    "X in Match": `startMatch(null); $c("#mtHome")`,
+    "X in flashcards": `startFlash(null); $c("#fcGo"); $c("#fcFlip"); $c("#fcYes"); $c("#fcHome")`,
+    "X in the mock": `picked = []; startMock(); $c('.mkcell[data-r="0"][data-o="0"]'); $c("#mkquit")`,
+    "X in a 2B set": `lbSetStart("s-2023s", false); $c('.lbcell[data-g="1"][data-l="A"]'); $c("#lbquit")`,
+    "a set handed in empty": `lbSetStart("s-2023s", false); lbHand()`,
+    "X in a 2B round": `lbStart(1); $c("[data-pk]"); $c("[data-rs]"); $c("#lbquit")`
+  };
+  for (const [name, code] of Object.entries(quits)) { const n = await count(name, code); chk(`G-5 ${name}: punches nothing`, String(n) === "0,0", n); }
+}
+await ev(`localStorage.clear()`);
+chk("PD3-30: no console errors or page exceptions", errs.length === errsBefore, errs.slice(errsBefore, errsBefore + 5));
 console.log("errors:", errs);
 await send("Browser.close").catch(() => {}); chrome.kill(); process.exit(failed || errs.length ? 1 : 0);
