@@ -466,6 +466,10 @@ const HELPERS = `(() => { if (window.__k) return 1;
     for (const el of document.body.querySelectorAll("*")) { if (el.closest("svg,script,style") || !shown(el)) continue; const cs = getComputedStyle(el);
       if (/gabarito|roboto|system-ui/i.test(cs.fontFamily)) add("font", el, cs.fontFamily);
       for (const p of ["color", "backgroundColor", "borderTopColor"]) if (OLD.includes(cs[p])) add("oldcolour", el, p + " " + cs[p]); }
+    // icons keep icon size (a deck drawing and the ring picture are not icons)
+    for (const el of document.body.querySelectorAll("svg, .k-i")) { if (el.closest(".fcpic, .k-ringpic") || !shown(el.parentElement) || getComputedStyle(el).display === "none") continue;
+      const r = el.getBoundingClientRect(), inBtn = el.closest("button, a, [role=button], summary"), min = inBtn ? 12 : 1, max = inBtn ? 32 : 48;
+      if (r.width < min || r.height < min || r.width > max || r.height > max) add("icon", el.parentElement, Math.round(r.width) + "x" + Math.round(r.height)); }
     return bad; } };
   return 1; })()`;
 const clickAll = `const $c = s => document.querySelector(s)?.click(); const w = ms => new Promise(r => setTimeout(r, ms));`;
@@ -584,6 +588,17 @@ for (const name of ["meaningA", "oddA", "pairA", "choiceA", "logicA", "sortA", "
   await ev(`flipLang()`); const da = await read(`["Right", "Your answer"]`);
   chk(`G-8 ${name}: answer words follow the language button`, en.n > 0 && da.n > 0 && ![en, da].some(r => r.left.length || r.wrongLang.length), { en, da });
 }
+// G-9: the session strip is one row at every width, and ends in "+n" when the cards do not fit
+for (const width of [320, 375, 859, 860, 1280]) {
+  await size(width, width < 600 ? 812 : 800);
+  for (const [name, code] of [["flashcards", `startFlash(null); $c("#fcGo")`], ["40 cards", `startSession({}); S.queue = Array.from({ length: 40 }, () => S.queue[0]); S.i = 3; step()`]]) {
+    const r = await ev(`(async () => { ${clickAll} lbStop(); localStorage.removeItem("pd3-assisted-learning:fcbatch:v1"); ${code}; await w(80);
+      const box = document.querySelector(".k-session .k-klip"), li = [...box.children], bar = box.closest(".k-session").getBoundingClientRect(), x = document.querySelector(".k-session .btn").getBoundingClientRect();
+      return { rows: new Set(li.map(e => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size, n: li.length, total: box.dataset.marks.length, last: li.at(-1).textContent, out: li.some(e => e.getBoundingClientRect().right > bar.right + .5 || e.getBoundingClientRect().left < x.right - .5) }; })()`);
+    chk(`G-9 ${width} ${name}: the strip is one row inside the bar`, r && r.rows === 1 && !r.out && r.total >= 20 && r.n >= 5 && (r.n >= r.total || r.last.startsWith("+")), r);
+  }
+}
+await size(375);
 // G-4: klippekort from saved history; the page's own keys stay byte for byte
 await send("Page.enable");
 const before = await ev(`KLIP_FILL_BEFORE`);

@@ -1106,6 +1106,8 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .z-laes .mksents { padding-left: 25.6px; }
 .z-laes .lbopt span[lang] { max-width: 65ch; }
 .tvback { min-height: 44px; }
+/* any button or link icon without a size rule of its own gets this one; :where keeps the rule weaker than those */
+:where(button, a.btn) svg { width: 20px; height: 20px; flex: none; }
 select { min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); max-width: 100%; }
 .z-laes .lbopt { gap: 8px; padding-inline: 11px; }
 .z-laes .lbopt .ab { display: grid; place-items: center; flex: none; width: 24px; min-width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--turkis-text); color: var(--turkis-text); font-size: .875rem; }
@@ -1216,7 +1218,10 @@ function sessionBar(quitId, marks, at, total) {
 function renderStrips(punch = -1) {
   document.querySelectorAll(".k-session .k-klip").forEach(box => {
     const m = box.dataset.marks, len = m.length, at = +box.dataset.at;
-    const fit = Math.max(4, Math.floor((box.clientWidth || 320) / 33) - 1);
+    box.innerHTML = "<li></li>";   // one empty slot, to measure what a slot and its gap take at this width
+    const gap = parseFloat(getComputedStyle(box).columnGap) || 0, slot = box.firstChild.offsetWidth || 28;
+    const room = Math.max(4, Math.floor(((box.clientWidth || 320) + gap) / (slot + gap)));
+    const fit = len <= room ? len : room - 1;   // the last place is for "+n"
     const a = Math.max(0, Math.min(at - 2, len - fit)), b = Math.min(len, a + fit);
     let html = "";
     for (let i = a; i < b; i++) {
