@@ -907,6 +907,35 @@ await ev(`localStorage.clear()`);
   const shared = await ev(`(() => { const out = []; for (const [f, t] of [[0, 1], [1, 0]]) { const m = new Map(); for (const v of Object.values(I18N)) { const k = v[f].trim().replace(/:$/, ""); if (!m.has(k)) m.set(k, new Set()); m.get(k).add(v[t].trim().replace(/:$/, "")); }
     for (const [k, s] of m) if (s.size > 1) out.push((f ? "en " : "da ") + k); } return out.sort(); })()`);
   chk("PD3-33 fault 9 guard: the shared wordings in I18N are the known ones", JSON.stringify(shared) === JSON.stringify(["da Forvekslingsord", "da i gang", "da Øvelse", "en Again", "en Choose a set", "en Clear", "en Got it", "en Hand in", "en Review"].sort()), shared);
+  // PD3-36: Grammatik is where it was after a switch there and back
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    await size(w, h); const moved = [];
+    for (const start of ["da", "en"]) for (const at of [200, 600, "end"]) {
+      await lang(start); await ev(`grammarHome()`); await sleep(1200);
+      await ev(`window.scrollTo(0, ${at === "end" ? "document.documentElement.scrollHeight - innerHeight - 40" : at})`); await sleep(300);
+      // an element in the middle of the screen, found again by its place among the elements
+      const i = await ev(`[...document.querySelectorAll("#app :not(svg *)")].findIndex(e => !e.childElementCount && e.getBoundingClientRect().height && e.getBoundingClientRect().top >= 300)`);
+      const read = () => ev(`[Math.round(document.querySelectorAll("#app :not(svg *)")[${i}].getBoundingClientRect().top), homeView, document.querySelectorAll("#app *").length]`);
+      const a = await read(); await ev(`flipLang()`); await sleep(400); await ev(`flipLang()`); await sleep(400);
+      const b = await read();
+      if (i < 0 || String(a) !== String(b)) moved.push([start, at, a, b]);
+    }
+    chk(`PD3-36 ${w}: Grammatik is at the same place after switching language and back`, !moved.length, moved);
+  }
+  // one switch: the first line on the screen stays where it is, on Grammatik and on I dag
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    await size(w, h); const moved = []; let n = 0;
+    for (const [name, open] of [["grammar", "grammarHome()"], ["home", `setHomeView("words"); home()`]]) for (const start of ["da", "en"]) for (const at of [200, 600, 900, 1300]) {
+      await lang(start); await ev(open); await sleep(1200); await ev(`window.scrollTo(0, ${at})`); await sleep(300);
+      const i = await ev(`[...document.querySelectorAll("#app :not(svg *)")].findIndex(e => !e.childElementCount && !e.closest(".big") && e.getBoundingClientRect().height && e.getBoundingClientRect().top >= 0)`);
+      const top = () => ev(`Math.round(document.querySelectorAll("#app :not(svg *)")[${i}].getBoundingClientRect().top)`);
+      if (i < 0 || !await ev(`window.scrollY === ${at} && document.documentElement.scrollHeight - innerHeight > ${at + 150}`)) continue;   // too short: a shorter language could not reach it
+      n++; const a = await top(); await ev(`flipLang()`); await sleep(900); const b = await top();
+      if (Math.abs(a - b) > 2) moved.push([name, start, at, a, b]);
+    }
+    chk(`PD3-36 ${w}: one switch leaves the first line on the screen where it is`, n >= 4 && !moved.length, { n, moved });
+  }
+  await size(375); await lang("da");
   // fault 10: the card numbers at the first frame of their animation
   await lang("da"); await ev(HELPERS);
   for (const dark of [false, true]) {
