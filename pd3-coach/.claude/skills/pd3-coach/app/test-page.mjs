@@ -26,7 +26,7 @@ await send("Runtime.enable"); await send("Emulation.setDeviceMetricsOverride", {
 await send("Page.navigate", { url: url + "#find" }); await sleep(4000); await ev(`window.alert = () => {}`);
 let failed = 0;
 const ok = (name, v) => { const bad = typeof v === "string" && v.startsWith("ERR"); if (bad) failed++; console.log((bad ? "FAIL " : "ok   ") + name + ": " + JSON.stringify(v).slice(0, 260)); };
-const chk = (name, cond, detail) => { if (!cond) failed++; console.log((cond ? "ok   " : "FAIL ") + name + (cond ? "" : ": " + JSON.stringify(detail).slice(0, name.startsWith("PD3-33 fault 9 answered") ? 6000 : 400))); };
+const chk = (name, cond, detail) => { if (!cond) failed++; console.log((cond ? "ok   " : "FAIL ") + name + (cond ? "" : ": " + JSON.stringify(detail).slice(0, name.startsWith("PD3-35") || name.startsWith("PD3-33 fault 9 answered") ? 6000 : 400))); };
 ok("find view", await ev(`(()=>{ const i=$("#fq"); i.value="blandet andet"; i.oninput(); return [$("#fmeta").textContent, [...document.querySelectorAll(".hit .gname")].map(x=>x.textContent).slice(0,2)]; })()`));
 ok("find → explain", await ev(`(()=>{ const i=$("#fq"); i.value="imidlertid"; i.oninput(); $("[data-explain]").click(); return [$("#explain").open, $("#explain .big").textContent, !!$("#explain .tipbox"), [...document.querySelectorAll("#explain .warnbox")].map(x=>x.innerText.slice(0,60))]; })()`));
 ok("translate button", await ev(`(async()=>{ const b=$("#explain button.tr"); b.click(); await new Promise(r=>setTimeout(r,2500)); return b.parentElement.querySelector(".trl")?.textContent; })()`));
@@ -844,6 +844,49 @@ await ev(`localStorage.clear()`);
         if (JSON.stringify(a) !== JSON.stringify(b)) { const i = a.findIndex((x, k) => x !== b[k]); bad.push([name, n, a[i], b[i]]); break; } }
     }
     chk(`PD3-33 fault 9 answered, started in ${start}: every label the same after 2 and 4 switches (${Object.keys(ANSWERED).length} screens)`, !bad.length, [bad.length, bad.slice(0, 40).map(x => x.length > 2 ? [x[0], x[2], x[3]] : x)]);
+  }
+  // PD3-35: after one switch a screen reads exactly as if it had been drawn in that language, on the screen itself and on
+  // the next one. The same random numbers and the same saved state for both, so only the language can differ.
+  { await ev(`(() => { const R = Math.random, cards = JSON.stringify(DB.cards), ls = JSON.stringify(Object.entries(localStorage));
+      window.__same = () => { for (const [id, c] of Object.entries(JSON.parse(cards))) { for (const k of Object.keys(DB.cards[id])) if (!(k in c)) delete DB.cards[id][k]; Object.assign(DB.cards[id], c); }
+        localStorage.clear(); for (const [k, v] of JSON.parse(ls)) localStorage.setItem(k, v);
+        let a = 7; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+      window.__rnd = () => { Math.random = R; }; return 1; })()`);
+    const run = (code, l) => ev(`(async () => { ${clickAll} lbStop(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); $("#findbar").classList.remove("open"); __same(); if (LANG !== "${l}") flipLang(); setHomeView("words"); setPicked([]); home(); ${code}; await w(40); return 1; })()`);
+    const NEXT = `(async () => { ${clickAll} const b = $("#nx") || $("#gnx") || $("#prev"); if (!b) return 0; b.click(); await w(40); return 1; })()`;
+    const scenes = { ...Object.fromEntries(names.map(n => [n, X[n] || VIEWS[n]])), ...ANSWERED,
+      "session fg": `["fordi", "da"].forEach(id => grade(id, 4)); startSession({ groups: [Object.keys(byGroup()).find(g => g.startsWith("fg_"))] }); if ($("#nx")) $c("#nx")`,
+      // the ticket's example: a frequency group's name holds "·"
+      ...Object.fromEntries(Object.entries({ gact: "groupActions(FG)", topics: "setPicked([FG]); home(); topicsView()", bar: "setPicked([FG]); home()", cards: "startFlash([FG])", match: "startMatch([FG])" })
+        .map(([k, c]) => ["fg " + k, `const FG = Object.keys(byGroup()).filter(g => g.startsWith("fg_")).sort()[0]; ${c}`])),
+      // titles that are only written once: a session-done screen, four groups in Match, and a "<" that is only text
+      "done one": `${["fordi", "da", "eftersom", "nemlig"].map(id => `grade("${id}", 4);`).join(" ")} startExercise(["årsag"]); summary()`,
+      "done two": `["fordi", "da", "eftersom", "nemlig", "når", "inden"].forEach(id => grade(id, 4)); startExercise(["årsag", "tid"]); summary()`,
+      "done four": `startSession({ groups: ["årsag", "tid", "formål", "kontrast"] }); summary()`,
+      "done dates": `["fordi", "da"].forEach(id => grade(id, 4)); startSession({ groups: ["årsag"] }); S.results = [{ id: "fordi", q: 4 }, { id: "da", q: 1 }]; summary()`,   // the next-review days
+      "match four": `startMatch(["årsag", "tid", "formål", "kontrast"])`,
+      "match four done": `startMatch(["årsag", "tid", "formål", "kontrast"]); MT.i = MT.rounds - 1; MT.roundDone = true; mtRender()`,
+      "search <": `findOpen("a<b")`,
+      "session one": `startSession({ groups: ["årsag"] })`, "session two": `startSession({ groups: ["årsag", "tid"] })`,
+      "exercise two": `["fordi", "da", "eftersom", "nemlig", "når", "inden"].forEach(id => grade(id, 4)); startExercise(["årsag", "tid"])` };
+    for (const n of Object.keys(scenes)) if (/^pair/.test(n) && scenes[n]) scenes[n] = scenes[n].replaceAll("title: t('s.conf')", "get title() { return t('s.conf'); }");   // as the app's own session does
+    const SAVED = `JSON.stringify([Object.entries(localStorage).filter(([k]) => k !== "pd3.lang").sort(), S && [S.i, S.results, S.queue.length], GS && [GS.i, GS.results]])`;
+    const diff = (a, b) => { const i = a.findIndex((x, k) => x !== b[k]); return i < 0 && a.length === b.length ? null : [a[i < 0 ? b.length : i], b[i < 0 ? a.length : i]]; };
+    for (const [from, to] of [["da", "en"], ["en", "da"]]) {
+      const bad = [], nextBad = [];
+      for (const [name, code] of Object.entries(scenes)) {
+        const a0 = await run(code, from), s0 = await ev(SAVED); await flips(1); if (await ev(SAVED) !== s0) bad.push([name, "saved state changed"]); const a = await ev(LABELS), an = await ev(NEXT), a2 = an ? await ev(LABELS) : null;
+        const b0 = await run(code, to); const b = await ev(LABELS), bn = await ev(NEXT), b2 = bn ? await ev(LABELS) : null;
+        if (a0 !== 1 || b0 !== 1) { bad.push([name, a0, b0]); continue; }
+        const d = diff(a, b); if (d) bad.push([name, ...d]);
+        if (a2 && b2) { const d2 = diff(a2, b2); if (d2) nextBad.push([name, ...d2]); }
+      }
+      await run(`findOpen("a<b")`, from); await flips(1);
+      chk(`PD3-35 ${from} to ${to}: a "<" typed into the search stays text`, await ev(`!document.body.innerText.includes("data-live")`), "markup shown");
+      chk(`PD3-35 ${from} to ${to}: the screen reads as if drawn in ${to} (${Object.keys(scenes).length} screens)`, !bad.length, [bad.length, bad.slice(0, 60)]);
+      chk(`PD3-35 ${from} to ${to}: the next screen reads as if drawn in ${to}`, !nextBad.length, [nextBad.length, nextBad.slice(0, 40)]);
+    }
+    await ev(`__same(); __rnd()`); await lang("da");
   }
   // one switch: the ticket's nine wordings are right
   const ONE = [["teach", "#nx", "Forstået", "Got it"], ["gramDone", ".tvboard", "Kan det", "Got it"], ["gramDone", ".tvboard", "Øv igen", "Again"],
