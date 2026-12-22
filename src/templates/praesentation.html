@@ -2,20 +2,20 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Præsentation · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Præsentation: øv delprøve 1 i PD3 mundtlig – din tekst i stykker, skjul og husk, uret og de fire typer opfølgende spørgsmål.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="{{CSS_HREF}}">
 <style>
 /* Præsentation (oral Delprøve 1). Tokens come from common.css; the shared pieces below are copied from mundtlig.html. */
 ::selection { background: var(--accent-soft); color: var(--accent-text); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
 body { background: var(--paper); }
 
 /* Danish first, English small under it */
@@ -34,7 +34,7 @@ body { background: var(--paper); }
 .ratebtn.r-i:hover { background: var(--bad-bg); border-color: var(--bad); }
 
 textarea.ans { width: 100%; min-height: 140px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: 1.04rem/1.55 var(--body); resize: vertical; caret-color: var(--accent); }
-textarea.ans:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea.ans:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 .foot { padding-top: 40px; padding-bottom: 48px; color: var(--faint); font-size: .82rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

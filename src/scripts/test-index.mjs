@@ -338,11 +338,15 @@ const BARE_2B_HITS = `(()=>{ const out=[]; const w=document.createTreeWalker(doc
   check("T-11 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
+/** WCAG contrast of two computed rgb()/rgba() colours (page side helper is rebuilt in the test) */
+const contrastJS = `((a, b) => { const p = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number), L = c => { const [r, g, bl] = p(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * bl; }; const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })`;
 // ── T-12 the five-link top bar on every page (T-I12) ────────────────────────────────
 const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
   return { t: as.map(a => a.textContent.trim()).join("|"), h: as.map(a => a.getAttribute("href")).join("|"), cur: as.map(a => a.getAttribute("aria-current") || "").join("|"),
     oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
-    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
+    fits: innerWidth <= 640   // phone: the bar is fixed to the bottom, every link inside the viewport and at least 44 px high (PD3-26)
+      ? getComputedStyle(n).position === "fixed" && Math.abs(r.bottom - innerHeight) <= 1 && as.every(a => { const q = a.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.height >= 44; })
+      : n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
 const NAV_DA = "I dag|Mundtlig|Skriv|Læs|Ord", NAV_EN = "Today|Oral|Write|Read|Words";
 const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|ord-fraser.html";
 {
@@ -362,8 +366,8 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     if (cur !== "||||") for (const dark of [false, true]) {
       await load({}, { file, dark });
       const st = await ev(`(() => { const m = document.querySelector('.nav a[aria-current]'), o = [...document.querySelectorAll('.nav a:not([aria-current])')][0], sm = getComputedStyle(m), so = getComputedStyle(o);
-        return { w: sm.fontWeight, bg: sm.backgroundColor, obg: so.backgroundColor, c: sm.color, oc: so.color }; })()`);
-      check(`T-12 ${entry} ${dark ? "dark" : "light"}: the marked link is weight 600 on a different background`, st.w === "600" && st.bg !== st.obg, st);
+        const pm = getComputedStyle(m, '::before'), po = getComputedStyle(o, '::before'); return { w: sm.fontWeight, bg: sm.backgroundColor, obg: so.backgroundColor, pb: pm.backgroundColor, opb: po.backgroundColor, c: sm.color, oc: so.color }; })()`);
+      check(`T-12 ${entry} ${dark ? "dark" : "light"}: the marked link is weight 700 or more on a different plate (the link or its ::before)`, +st.w >= 700 && (st.bg !== st.obg || st.pb !== st.opb), st);
     }
     for (const lang of ["da", "en"]) {
       await load({}, { file, width: 375, lang });
@@ -594,7 +598,7 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(), p = b("#ring"), c = b("#ringPic"), n = b(".ringnums"), y = b(".ringbody"), go = b("#ringGo"), cs = s => getComputedStyle(document.querySelector(s));
       return { line: Math.abs(b(".ringnums dt.left").right - b(".ringnums dd.left").left) < 1, over: document.documentElement.scrollWidth > innerWidth, beside: n.left >= c.right && n.top < c.bottom && n.bottom > c.top, inside: [c, n, y, go].every(x => x.left >= p.left && x.right <= p.right && x.bottom <= p.bottom),
         below: y.top >= c.bottom, right: y.left >= n.right, go: go.height, cut: [...document.querySelectorAll("#ring dt, #ring dd, #ring p, #ringPct, #ringOf")].some(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline"),
-        band: cs("#ring").backgroundColor === cs("#cd").backgroundColor, text: cs("#ringPct").color !== cs("#ring").backgroundColor, btn: cs("#ringGo").color === cs("#ring").backgroundColor && cs("#ringGo").backgroundColor === cs("#ring").color, small: parseFloat(cs("#ringLine .en").fontSize) < parseFloat(cs("#ringLine .da").fontSize) }; })()`);
+        band: cs("#ring").backgroundColor === cs("#cd").backgroundColor, text: cs("#ringPct").color !== cs("#ring").backgroundColor, btn: cs("#ringGo").backgroundColor !== cs("#ring").backgroundColor && ${contrastJS}(cs("#ringGo").color, cs("#ringGo").backgroundColor) >= 4.5, small: parseFloat(cs("#ringLine .en").fontSize) < parseFloat(cs("#ringLine .da").fontSize) }; })()`);
     check(`T-19 ${tag}: ring and counts side by side, line and button ${width === 375 ? "below" : "on the right"}, nothing cut`, !m.over && m.line && m.beside && m.inside && !m.cut && (width === 375 ? m.below : m.right) && m.go >= 44, m);
     check(`T-19 ${tag}: band colours, small English`, m.band && m.text && m.btn && m.small, m);
     await shotFull("ring-" + tag);

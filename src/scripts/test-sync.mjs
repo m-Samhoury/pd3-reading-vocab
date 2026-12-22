@@ -205,7 +205,9 @@ const seedB = () => ({
 const NEVER_SENT = ["mbp.", "other.key", "pd3.theme", "pd3.lang", "pd3-assisted-learning", "pd3-oral:rescue", "pd3-oral:group", "pd3-oral:famopen", "pd3.study.v1", "pd3.sync"];
 const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
   return { oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
-    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
+    fits: innerWidth <= 640   // phone: the bar is fixed to the bottom, every link inside the viewport and at least 44 px high (PD3-26)
+      ? getComputedStyle(n).position === "fixed" && Math.abs(r.bottom - innerHeight) <= 1 && as.every(a => { const q = a.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.height >= 44; })
+      : n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
 const TOPBAR = `(() => { const q = s => document.querySelector(s).getBoundingClientRect(), mid = r => r.y + r.height / 2;
   const row = ["brand", "syncbtn", "themebtn", "langbtn"].map(c => mid(q("." + c))), info = mid(document.querySelector(".iconbtn:not(.syncbtn):not(.themebtn)").getBoundingClientRect());
   const b = q(".langbtn");
@@ -254,6 +256,10 @@ const B = await new Device("B").init({ width: 1280 });
       check(`2 ${f} 375px ${lang}: aria-label in the page language`, label === (lang === "da" ? "Del og hent fremskridt" : "Share and restore progress"), label);
     }
     await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
+    await probe.ev(`document.querySelector(".syncbtn").click(); 1`); await sleep(500);
+    const pop = await probe.ev(`(() => { const p = document.querySelector(".syncpop"), n = document.querySelector(".nav").getBoundingClientRect(), r = p.getBoundingClientRect(), mh = parseFloat(getComputedStyle(p).maxHeight); return { shown: !p.hidden, bottom: r.bottom, navTop: n.top, maxBottom: r.top + mh }; })()`);
+    check(`2 ${f} 375px: the sync popup and its max-height stay above the bottom bar (PD3-26)`, pop.shown && pop.bottom <= pop.navTop + 1 && pop.maxBottom <= pop.navTop + 1, pop);
+    await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
     const before = await probe.ev(TOPBAR);
     await probe.ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(300);
     const after = await probe.ev(TOPBAR), label = await probe.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`);
@@ -283,7 +289,7 @@ const logStart = mockOpts.log.length;
   const want = await A.ev(`(() => { const qr = qrcode(0, "M"); qr.addData(location.origin + "/index.html#sync=${CODE}"); qr.make(); const n = qr.getModuleCount(); let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + 4) + " " + (r + 4) + "h1v1h-1z"; return d; })()`);
   check("3 the QR code encodes <site folder>/index.html#sync=<code without dashes>", want === svg.d);
   check("3 status says Synkroniseret", (await A.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret"), await A.text(".syncpop .syncmsg"));
-  check("3 the button shows the dot (class on)", await A.ev(`document.querySelector(".syncbtn").classList.contains("on") && getComputedStyle(document.querySelector(".syncbtn"), "::after").width === "8px"`) === true);
+  check("3 the button shows the dot (class on)", await A.ev(`document.querySelector(".syncbtn").classList.contains("on") && parseFloat(getComputedStyle(document.querySelector(".syncbtn"), "::after").width) >= 8 && (m => !!m && m[0] > 200 && m[1] > 150 && m[2] < 120)((getComputedStyle(document.querySelector(".syncbtn"), "::after").backgroundColor.match(/[\\d.]+/g) || []).map(Number))`) === true);
   check("3 aria-label says synkroniseret", await A.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`) === "Del og hent fremskridt (synkroniseret)");
   await A.click(".syncpop .synchead .btn");
 }

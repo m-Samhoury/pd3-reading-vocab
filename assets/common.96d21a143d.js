@@ -325,6 +325,40 @@ function infoDialog() {
   return [btn];
 }
 
+/* Klippekort day helper (PD3-26). Key pd3.klip.v1 = {"v":1,"days":["YYYY-MM-DD", ...]}: local dates, unique, sorted, at most 20000, far above daily use for many years (oldest dropped; a punched hole must not be lost).
+   Plain top-level functions, so they work even if PD3 below fails to start; they never throw. v > 1 is read but never written.
+   Pages 27-31 and Guidet læring (PD3-30) must read and write this same key with these same rules. Not synced (sync.js has an allowlist). */
+const KLIP_KEY = "pd3.klip.v1", KLIP_MAX = 20000;
+const klipValid = d => {            // YYYY-MM-DD and a real calendar day
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const y = +d.slice(0, 4), m = +d.slice(5, 7), day = +d.slice(8, 10), b = new Date(y, m - 1, day);
+  return b.getFullYear() === y && b.getMonth() === m - 1 && b.getDate() === day;
+};
+function klipRead() {
+  try {
+    const v = JSON.parse(localStorage.getItem(KLIP_KEY));
+    if (!v || typeof v !== "object" || Array.isArray(v) || typeof v.v !== "number") return null;
+    const days = Array.isArray(v.days) ? [...new Set(v.days.filter(klipValid))].sort() : null;
+    if (v.v > 1) return { v: v.v, days: days || [], ok: true };              // a newer shape: read what can be read, never write
+    return v.v === 1 && days ? { v: 1, days, ok: true } : null;
+  } catch (e) { return null; }
+}
+function klipDays() { try { const r = klipRead(); return r ? r.days : []; } catch (e) { return []; } }
+function klipDay(now = new Date()) {
+  try {
+    const p = n => String(n).padStart(2, "0");
+    const day = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+    if (!klipValid(day)) return klipDays();
+    const cur = klipRead();
+    if (cur && cur.v > 1) return cur.days;                       // never write over a newer shape, whatever its days look like
+    const days = cur ? cur.days : [];
+    if (days.includes(day)) return days;
+    const next = [...days, day].sort().slice(-KLIP_MAX);
+    localStorage.setItem(KLIP_KEY, JSON.stringify({ v: 1, days: next }));
+    return next;
+  } catch (e) { return []; }
+}
+
 /* Shared helpers – data access, DOM building, entry rendering and safe storage. */
 const PD3 = (() => {
   const raw = window.PD3_RAW || JSON.parse(document.getElementById("pd3-data").textContent);
@@ -498,7 +532,7 @@ const PD3 = (() => {
     || b.frequency.exams - a.frequency.exams || b.frequency.total - a.frequency.total || a.lemma.localeCompare(b.lemma, "da");
 
   return { raw, words, groups, byId, groupById, PARTS, EXAMS, el, gstyle, groupName, displayLemma, parts, freqText,
-           metaLine, highlight, ai, senseItem, wordOrderNote, entry, store, shuffle, priority };
+           metaLine, highlight, ai, senseItem, wordOrderNote, entry, store, shuffle, priority, klipDay, klipDays };
 })();
 
 /* "Find ord" in the top bar: a search bar that slides open under it on every page, so the page you're on stays put.

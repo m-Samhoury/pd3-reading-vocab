@@ -2,14 +2,14 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>I dag · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="I dag: days to the PD3 retake and four doors (Mundtlig, Skriv, Læs, Ord) with the date each was last practised.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="{{CSS_HREF}}">
 <style>
@@ -21,7 +21,7 @@
 .go a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 8px; flex: none; }
 .ic svg { width: 22px; height: 22px; }
-.ic.o { background: var(--accent-soft); color: var(--accent); }
+.ic.o { background: var(--accent-soft); color: var(--accent-text); }
 .ic.b { background: var(--blue-soft); color: var(--blue); }
 .ic.v { background: var(--violet-soft); color: var(--violet); }
 .ic.g { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
@@ -49,7 +49,7 @@
 #cdForm[hidden] { display: none; }
 #cdForm .fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 #cdForm input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: inherit; }
-#cdForm input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+#cdForm input[type="date"]:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--accent-soft); }
 #cdForm .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 #cdForm p { margin: 0; }
 /* Ord & Fraser: how much is known by heart */
@@ -59,28 +59,29 @@
 .ringrow { display: flex; align-items: center; gap: 18px; }
 .ringpic { position: relative; flex: none; width: 124px; height: 124px; }
 .ringpic svg { display: block; width: 100%; height: 100%; }
-.ringpic circle { fill: none; stroke: currentColor; stroke-width: 10; }
-.ringpic .track { stroke: color-mix(in srgb, currentColor 25%, transparent); }
-.ringpic .arc { stroke-linecap: round; }
+.ringpic circle { fill: none; }
+.ringpic .track { stroke: color-mix(in srgb, currentColor 55%, transparent); stroke-width: 5; stroke-linecap: round; stroke-dasharray: .1 9.9; }   /* dotted track, one klip hole per dot */
+.ringpic .arc { stroke: var(--gul); stroke-width: 12; stroke-linecap: round; }
 .ringtxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-variant-numeric: tabular-nums; }
-.ringtxt b { font: 700 1.7rem/1 var(--head); }
+.ringtxt b { font: 800 2.125rem/.9 var(--num); }
 .ringtxt span { font-size: .78rem; font-weight: 600; line-height: 1; }
 .ringnums { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 0; font-variant-numeric: tabular-nums; }
 .ringnums dt { min-width: 0; font-size: .93rem; font-weight: 600; line-height: 1.3; }
-.ringnums dd { margin: 0; padding-left: 10px; font-weight: 700; text-align: right; }
+.ringnums dd { margin: 0; padding-left: 10px; font: 800 1.375rem/1.1 var(--num); text-align: right; }
 .ringnums .left { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding-top: 8px; }
 .ringbody { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .ringbody h2 { font-size: 1.2rem; }
 .ringbody p { margin: 0; font-weight: 500; }
-#ringGo { min-height: 44px; padding-left: 24px; padding-right: 24px; background: var(--md-sys-color-on-primary); color: var(--md-sys-color-primary); }
-#ringGo:hover { background: color-mix(in srgb, var(--md-sys-color-on-primary) 88%, var(--md-sys-color-primary)); }
+#ringGo { min-height: 44px; padding-left: 24px; padding-right: 24px; background: var(--gul); color: var(--on-gul); border-color: var(--gul);   /* the yellow main action */
+  box-shadow: inset 0 -3px 0 rgba(90,55,0,.28), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 16px -10px rgba(90,55,0,.7); }
+#ringGo:hover { background: color-mix(in srgb, var(--gul) 90%, #7a4a00); border-color: color-mix(in srgb, var(--gul) 90%, #7a4a00); }
 #ringGo:focus-visible { outline: 3px solid var(--md-sys-color-on-primary); outline-offset: 3px; }   /* the site ring is primary on primary here */
 @media (max-width: 639px) { #ringGo { align-self: stretch; justify-content: center; text-align: center; } }
 @media (min-width: 760px) {
   #ring { flex-direction: row; align-items: center; gap: 40px; padding: 28px 32px; }
   .ringrow { flex: none; gap: 28px; }
   .ringpic { width: 148px; height: 148px; }
-  .ringtxt b { font-size: 2.1rem; }
+  .ringtxt b { font-size: 2.75rem; }
   .ringnums dd { padding-left: 28px; }
   .ringbody { flex: 1 1 auto; min-width: 0; padding-left: 40px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
 }
