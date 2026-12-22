@@ -25,7 +25,7 @@ const port = process.argv[4] || "9364";
 mkdirSync(out, { recursive: true });
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 1500000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 2400000);
 
 const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
@@ -1289,7 +1289,12 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
     wrong.why === "Lyt efter nøgleordene: bruger tid på · har travlt med" && /pension/.test(wrong.pick), wrong);
   check(`${tagL} · L5: after the pick the question text, its marked key words, the type card and "Vis modelsvar" appear`,
     (await vis("#s1 .qtext")) && wrong.marksInText >= 1 && (await vis("#s1 .typecard")) && (await vis("#s1 .say")) && /Vis modelsvar/.test(await text(".actionbar button.go")) && (await vis(".actionbar button.go")));
-  check(`${tagL} · L5: the unpicked, unmarked choice stays readable (opacity 0.75)`, await ev(`getComputedStyle(document.querySelector(".lfopt:disabled:not(.ok):not(.no)")).opacity`) === "0.75");
+  const offChoice = await ev(`(() => { const b = document.querySelector(".lfopt:disabled:not(.ok):not(.no)");
+    const rgb = c => c.match(/[\\d.]+/g).map(Number), lum = c => rgb(c).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    let bg = b; while (bg && /rgba\\(.*, 0\\)/.test(getComputedStyle(bg).backgroundColor)) bg = bg.parentElement;
+    const y = lum(getComputedStyle(bg).backgroundColor);
+    return { opacity: getComputedStyle(b).opacity, ratios: [...b.querySelectorAll(".da, .en")].map(e => { const x = lum(getComputedStyle(e).color); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }) }; })()`);
+  check(`${tagL} · L5: the unpicked, unmarked choice stays readable (opacity 1, contrast ≥ 4.5)`, !!offChoice && offChoice.opacity === "1" && offChoice.ratios.length > 0 && offChoice.ratios.every(r => r >= 4.5), offChoice);
   check(`${tagL} · L5: the verdict has focus (Lær)`, await ev(`document.activeElement === document.querySelector(".lfverdict")`) === true);
   check(`${tagL} · L5: the play button is still there ("Hør igen")`, /Hør igen/.test(await text(".lfplay")));
 
@@ -2188,6 +2193,280 @@ if (await ev(`((window.ORAL.audio || {})["2018s-A-1A"] || {}).q === "oral/audio/
 
   // P5 · no console errors in the block (this includes the praesentation.html load of P4)
   check(`${tagP} · P5: no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+  await setViewport(1280, false);
+}
+
+// ── K · the Klip look and the three-step Lyt først (PD3-29): AC-1 to AC-7. Uses only real questions and sittings, so it runs on both builds. ──
+{
+  const tagK = "K";
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });   // headless: :focus and :focus-visible only match on a focused page
+  const errorsBefore = consoleErrors.length;
+  const Q = "2018s-A-1A", SAM = "#samtale/2018s-A", HEARD = "pd3-oral:heard:v1", KLIP = "pd3.klip.v1";
+  const click = sel => ev(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+  const tap = async (sel, ms = 300) => { const ok = await click(sel); await sleep(ms); return ok; };
+  const num = sel => ev(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
+  const ls = k => ev(`localStorage.getItem(${JSON.stringify(k)})`);
+  const stub = async src => (await send("Page.addScriptToEvaluateOnNewDocument", { source: src })).result.identifier;
+  const unstub = id => send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id });
+  const wipe = () => ev(`(() => { ["${HEARD}", "${KLIP}", "pd3.oral.v1", "pd3-oral:rescue:v1", "pd3-oral-vocab:known:v1"].forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); return 1; })()`);
+  const todayIs = () => ev(`(() => { const d = new Date(); const t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    try { return JSON.parse(localStorage.getItem("${KLIP}")).days.includes(t); } catch (e) { return false; } })()`);
+  const VOICE = `try { window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    window.__spoken = []; speechSynthesis.getVoices = () => [{ lang: "da-DK", name: "Fake" }];
+    speechSynthesis.speak = u => { window.__spoken.push({ text: u.text, rate: u.rate || 1 }); setTimeout(() => u.onend && u.onend(), 50); }; speechSynthesis.cancel = () => {}; } catch (e) {}`;
+  // contrast (the audit of test-klip.mjs), target sizes, focus marks and sideways scroll of the view that is open
+  const AUDIT = `(() => {
+    const parse = c => { const m = c.match(/[\\d.]+/g).map(Number), k = c.startsWith('color(') ? 255 : 1; return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 }; };
+    const blend = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+    const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e); let bg = { r: 255, g: 255, b: 255, a: 1 }, skip = false;
+      for (const e of chain) { const cs = getComputedStyle(e); if (cs.backgroundImage !== "none") skip = true; const c = parse(cs.backgroundColor); if (c.a > 0) { bg = blend(c, bg); if (cs.backgroundImage === "none") skip = false; } } return skip ? null : bg; };
+    const opacityOf = el => { let o = 1; for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+    const name = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\\s+/).slice(0, 2).join(".") : "");
+    const shown = el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return false; } const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+    const contrast = [], small = [], nofocus = [];
+    const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) { const el = t.parentElement; if (!t.nodeValue.trim() || el.closest("[hidden],.sr-only,option,svg,dialog:not([open]),:disabled") || !shown(el)) continue;
+      const bg = bgOf(el); if (!bg) continue;
+      const cs = getComputedStyle(el), f0 = parse(cs.color), r = ratio(blend({ ...f0, a: f0.a * opacityOf(el) }, bg), bg), px = parseFloat(cs.fontSize);
+      if (r < (px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700) ? 3 : 4.5)) contrast.push(name(el) + " " + t.nodeValue.trim().slice(0, 24) + " " + r.toFixed(2)); }
+    for (const el of document.querySelectorAll("main a[href], main button, main summary, main textarea, main input:not([type=checkbox]):not([type=radio])")) {
+      if (!shown(el) || el.closest("[hidden],dialog:not([open])")) continue;
+      const r = el.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) small.push(name(el) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+      if (el.disabled) continue;
+      el.focus({ focusVisible: true, preventScroll: true }); if (document.activeElement !== el) continue;
+      const cs = getComputedStyle(el); if ((cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0) && cs.boxShadow === "none") nofocus.push(name(el)); el.blur(); }
+    return { contrast: contrast.slice(0, 6), small: small.slice(0, 6), nofocus: nofocus.slice(0, 6), scroll: document.documentElement.scrollWidth - innerWidth }; })()`;
+  // right / almost / wrong always come with an icon and a word
+  const MARKS = `[...document.querySelectorAll(".k-fb.right, .k-fb.wrong, .k-fb.almost, .lfopt.is-right .lfmark, .lfopt.is-wrong .lfmark, .verdict li.good, .verdict li.bad")]
+    .filter(e => !e.closest("[hidden]")).filter(e => !(e.querySelector("svg, .k-i") && e.textContent.trim().length > 1)).map(e => e.className)`;
+  const audit = async name => {
+    const a = await ev(AUDIT), m = await ev(MARKS);
+    check(`${tagK} · AC-6 ${name}: no sideways scroll, contrast ≥ 4.5, targets ≥ 44, visible focus, icon + word`,
+      !!a && a.scroll <= 0 && !a.contrast.length && !a.small.length && !a.nofocus.length && Array.isArray(m) && !m.length, { a, m });
+  };
+  const step = () => ev(`[...document.querySelectorAll(".lfsteps [aria-current=step]")].map(e => e.dataset.step).join()`);
+  const order = sel => ev(`[...document.querySelectorAll(${JSON.stringify(sel + " .lfstep")})].map(e => e.dataset.step).join()`);
+  const playToChoices = async (scope = "") => { await click(scope + " .lfplay"); await waitFor(`!!document.querySelector(${JSON.stringify(scope + " .lfopt")})`, 6000); await sleep(100); };
+
+  await setViewport(1280, false, "da", undefined, "1");
+  await open("#laer"); await wipe();
+
+  // AC-1: three steps in order, one current step, in the question, the follow-up and a Fri samtale step
+  for (const [name, hash, scope] of [["question", "#q/" + Q, "#s1"], ["follow-up", "#q/" + Q + "/3", ".fu"], ["Fri samtale step", SAM, ".sam-step.now"]]) {
+    await open(hash);
+    if (name === "Fri samtale step") await tap(".samstart", 500);
+    const a = await step(), o = await order(scope);
+    const n0 = await num(scope + " .lfsteps [aria-current=step]");
+    await playToChoices(scope);
+    const b = await step();
+    await tap(scope + " .lfopt", 300);
+    const c = await step();
+    check(`${tagK} · AC-1 ${name}: steps 1, 2, 3 in order; the one current step goes 1 → 2 → 3`,
+      o === "1,2,3" && n0 === 1 && a === "1" && b === "2" && c === "3", { o, n0, a, b, c });
+  }
+
+  // AC-2: before a pick the question is neither visible nor in the accessibility tree (during step 2 it is one of the three choices)
+  const leak = async () => {
+    const texts = await ev(`[...document.querySelectorAll("#s1 .qtext .da, #s1 .qtext .en")].map(e => e.textContent.trim()).filter(x => x.length > 12)`);
+    const vis = await ev(`(() => { const e = document.querySelector("#s1 .qtext"); return !!e && e.getClientRects().length > 0; })()`);
+    await ev(`document.querySelectorAll(".lfopts").forEach(e => e.setAttribute("aria-hidden", "true")); 1`);
+    const tree = await send("Accessibility.getFullAXTree");
+    await ev(`document.querySelectorAll(".lfopts").forEach(e => e.removeAttribute("aria-hidden")); 1`);
+    const names = tree.result.nodes.filter(n => !n.ignored).map(n => String((n.name && n.name.value) || ""));
+    return { n: texts.length, vis, hit: texts.filter(x => names.some(v => v.includes(x))) };
+  };
+  await open("#q/" + Q);
+  const l0 = await leak(), c0 = await num(".lfopt");
+  await playToChoices("#s1");
+  const l1 = await leak();
+  check(`${tagK} · AC-2 before the first play and between play and pick the question text is hidden and not in the accessibility tree; before play there are no choices`,
+    l0.n > 0 && !l0.vis && !l0.hit.length && c0 === 0 && !l1.vis && !l1.hit.length, { l0, l1, c0 });
+  await open("#q/" + Q);
+  await tap(".lfshow", 300);
+  const shownState = await ev(`({ text: document.querySelector("#s1 .lfstep[data-step='3'] .qtext") && document.querySelector("#s1 .lfstep[data-step='3'] .qtext").getClientRects().length > 0,
+    opts: document.querySelectorAll(".lfopt").length, verdict: !!document.querySelector(".lfverdict:not([hidden])"), skip: (document.querySelector(".lfskip .da") || {}).textContent, focus: document.activeElement.dataset.step })`);
+  check(`${tagK} · AC-2 "Vis spørgsmålet": the text is in step 3 (focused), step 2 reads "Sprunget over", no choices, no verdict`,
+    shownState.text === true && shownState.opts === 0 && !shownState.verdict && shownState.skip === "Sprunget over" && shownState.focus === "3" && (await step()) === "3", shownState);
+
+  // AC-4: "Langsomt" plays the same clip at 0.75 and counts as a play; the next normal play runs at 1
+  const rate = () => ev(`document.querySelector("body > audio").playbackRate`);
+  const cnt = () => ev(`(document.querySelector(".lfcount .da") || {}).textContent || ""`);
+  await open("#q/" + Q);
+  await tap(".lfslow", 300);
+  const r1 = await rate(), n1 = await cnt(), src1 = await ev(`document.querySelector("body > audio").getAttribute("src")`);
+  await tap(".lfplay", 300);
+  const r2 = await rate(), n2 = await cnt(), src2 = await ev(`document.querySelector("body > audio").getAttribute("src")`);
+  await open("#lyt"); await tap(".lytplay", 400);
+  const r3 = await rate();
+  check(`${tagK} · AC-4 "Langsomt": rate 0.75 and count 1; the next normal play (same clip) and the playlist run at 1`,
+    r1 === 0.75 && /1 gang/.test(n1) && r2 === 1 && /2 gange/.test(n2) && src1 === src2 && !!src1 && r3 === 1, { r1, r2, r3, n1, n2, src1, src2 });
+
+  // AC-3: the rescue phrase and its speaker are in the viewport, above the bottom bar, wherever the page is scrolled
+  let sid = await stub(VOICE);
+  const inView = () => ev(`(() => { const bar = document.querySelector(".rpbar"), b = bar && bar.querySelector(".au"), nav = document.querySelector(".nav"); if (!b) return "no rescue button";
+    const limit = getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().top : innerHeight;
+    return [bar, b].every(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= limit + 1; }) || JSON.stringify([bar.getBoundingClientRect(), limit]); })()`);
+  const sweep = async () => {
+    const bad = [];
+    for (const f of [0, 0.5, 1]) {
+      await ev(`window.scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * ${f}, behavior: "instant" }); 1`); await sleep(120);
+      const v = await inView(); if (v !== true) bad.push([f, v]);
+    }
+    return bad;
+  };
+  const startTest = async () => { await open("#test"); await click("#tstart"); await waitFor(`location.hash === "#test/q" && !!document.querySelector(".card.tq")`, 4000); await sleep(150); };
+  for (const [w, h] of [[375, 812], [1280, 800]]) {
+    await setViewport(w, false, "da", h, "1");
+    for (const [name, go] of [["Lær step 1", () => open("#q/" + Q)], ["Lær step 2", () => open("#q/" + Q + "/2")], ["Lær step 3", () => open("#q/" + Q + "/3")], ["Lær step 4", () => open("#q/" + Q + "/4")],
+      ["Test question", startTest], ["Fri samtale step", async () => { await open(SAM); await tap(".samstart", 500); }]]) {
+      await go();
+      const bad = await sweep();
+      await ev(`window.__spoken = []; document.querySelector(".rpbar .au").click(); 1`); await sleep(150);
+      const said = await ev(`window.__spoken.map(s => s.text)`);
+      check(`${tagK} · AC-3 ${w}px ${name}: rescue phrase and speaker in view at top, middle and end; a tap says the first phrase`,
+        !bad.length && said.length === 1 && /gentage spørgsmålet/.test(said[0]), { bad, said });
+    }
+  }
+
+  // AC-5 and AC-6: every view, 375 and 1280 px, light and dark
+  const PARTS = { "#laer": [".next.k-card", ".trow.k-door .k-tile", ".pbar.k-bar", ".heardstrip .k-klip"], "#lyt": [".lytplayer.k-card", ".btn.go.lytplay"], "#ord": [".vtopic.k-door"] };
+  for (const width of [375, 1280]) for (const dark of [false, true]) {
+    const tg = `${width}px ${dark ? "dark" : "light"}`;
+    await setViewport(width, dark, "da", undefined, "1");
+    for (const h of ["#laer", "#lyt", "#ord", "#bil", "#test", SAM]) {
+      await open(h);
+      if (PARTS[h] && width === 375 && !dark) {
+        const missing = [];
+        for (const p of PARTS[h]) if (!(await num(p))) missing.push(p);
+        check(`${tagK} · AC-5 ${h}: the shared Klip parts are used`, !missing.length, missing);
+      }
+      await audit(`${h} ${tg}`);
+    }
+    await open("#ord"); const oh = await ev(`(document.querySelector("#app .vtopic:not(.off)") || { getAttribute: () => null }).getAttribute("href")`);
+    if (oh) { await open(oh); await audit(`Emneord topic ${tg}`); }
+    await open("#bil/frivilligt-arbejde"); await audit(`Billeder topic ${tg}`);
+    await open("#q/" + Q); await audit(`question step 1 ${tg}`);
+    await playToChoices("#s1"); await audit(`choices ${tg}`);
+    await tap(".lfopt:not([data-key='" + Q + "'])", 300); await audit(`wrong answer ${tg}`);
+    for (const n of [2, 3, 4]) { await open(`#q/${Q}/${n}`); await audit(`question step ${n} ${tg}`); }
+    await tap("#s4 .ratebtn", 200); await audit(`rated ${tg}`);
+    await startTest(); await audit(`test question ${tg}`);
+    if (width === 375 && !dark) check(`${tagK} · AC-5 Test: session bar with punch slots, answer field, no choices`,
+      (await num(".tbar.k-session .k-klip li")) === await ev(`+document.querySelector(".tbar .count .da").textContent.split(" af ")[1]`) && (await num("textarea.k-input")) === 1 && (await num(".k-choice")) === 0);
+    await ev(`(() => { const t = document.querySelector("#ta"); t.value = "Jeg tror, er det fordi de vil spare penge."; return 1; })()`);
+    await tap(".actionbar button.go", 400); await audit(`test feedback ${tg}`);
+    await open(SAM); await tap(".samstart", 500); await audit(`samtale running ${tg}`);
+    if (width === 375 && !dark) check(`${tagK} · AC-5 Fri samtale: the big play disc, the rescue bar, no punch strip`,
+      (await num(".sam-step.now .au.lfplay .k-play")) === 1 && (await num(".rp.k-ticket.soft")) >= 1 && (await num("#app .k-klip")) === 0);
+    await playToChoices(".sam-step.now"); await tap(".sam-step.now .lfopt:not([data-key='" + Q + "'])", 300); await audit(`samtale answered ${tg}`);
+  }
+  await setViewport(375, false, "da", undefined, "1");
+  await open("#q/" + Q);
+  const radius = await ev(`[".au.lfplay", ".lfslow", ".actionbar .rpbar .au"].map(s => { const e = document.querySelector(s); const a = getComputedStyle(e).borderTopLeftRadius; e.focus({ focusVisible: true }); return [a, getComputedStyle(e).borderTopLeftRadius]; })`);
+  check(`${tagK} · AC-6 a focused control keeps its corner radius`, Array.isArray(radius) && radius.every(([a, b]) => a === b), radius);
+
+  // the clock keeps its width and its left edge each second, and the colon gets no extra room
+  await open(SAM); await tap(".samstart", 400);
+  const clockAt = ms => ev(`(async () => { const c = document.querySelector(".sam-clock"); const t0 = Date.now; Date.now = () => t0.call(Date) + ${ms}; await new Promise(r => setTimeout(r, 1100)); Date.now = t0;
+    const r = c.getBoundingClientRect(), [m, s] = c.querySelectorAll(".fig"); return { text: c.textContent, w: r.width, x: r.x, gap: s.getBoundingClientRect().left - m.getBoundingClientRect().right }; })()`);
+  const k1 = await clockAt(0), k2 = await clockAt(7000), k3 = await clockAt(10000);
+  check(`${tagK} · the samtale clock keeps width and left edge from second to second; the colon gap stays small`,
+    Math.abs(k1.w - k2.w) < 0.6 && Math.abs(k1.w - k3.w) < 0.6 && Math.abs(k1.x - k3.x) < 0.6 && k2.gap < 6, { k1, k2, k3 });
+
+  // reduced motion turns the punch off
+  await open("#laer"); await wipe();
+  await open("#q/" + Q);
+  await click(".lfplay"); await waitFor(`!!document.querySelector(".heardstrip .is-punched")`, 6000);
+  const moving = await ev(`getComputedStyle(document.querySelector(".heardstrip .is-punched")).animationName`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const still = await ev(`getComputedStyle(document.querySelector(".heardstrip .is-punched")).animationName`);
+  check(`${tagK} · AC-6 the new slot is punched; with reduced motion the animation is off`, moving !== "none" && still === "none", { moving, still });
+  await setViewport(375, false, "da", undefined, "1");
+
+  // heard today: only a natural end counts
+  const heardRaw = JSON.parse(await ls(HEARD) || "{}");
+  check(`${tagK} · a main question heard to the end is in ${HEARD} and on the strip`,
+    heardRaw.v === 1 && JSON.stringify(heardRaw.ids) === JSON.stringify([Q]) && (await ev(`document.querySelector(".heardstrip .heardn .da").textContent`)) === "1 hørt i dag", heardRaw);
+  for (const [what, act] of [["a tab", () => ev(`location.hash = "#lyt"; 1`)], ["the rescue button", () => click(".rpbar .au")], ["the switch", () => click(".lfcb")]]) {
+    await open("#laer"); await wipe();
+    await setViewport(375, false, "da", undefined, "1");
+    await open("#q/" + Q);
+    await click(".lfplay"); await sleep(200); await act(); await sleep(2600);
+    check(`${tagK} · AC-7 play, then ${what} at once: nothing counts as heard`, (await ls(HEARD)) === null, await ls(HEARD));
+  }
+  await ev(`localStorage.setItem("${HEARD}", '{"v":1,"d":5,"ids":"x"}'); 1`);
+  await open("#laer");
+  check(`${tagK} · AC-7 a wrong-shaped ${HEARD} does not break the page`, (await num(".heardstrip li")) === 6 && (await num(".heardstrip li.is-done")) === 0);
+
+  // AC-7: opening pages is not practice, and it rewrites no saved key
+  await wipe();
+  const SEED = { "pd3.oral.v1": '{"rate":{"2018s-A-1A":"k"}}', "pd3-oral-vocab:known:v1": '{"a":1}', "pd3-oral:rescue:v1": "0", "pd3.pres.v1": '{"v":1,"text":""}', "pd3.idag.v1": '{"v":1,"oral":"2030-01-01"}' };
+  await ev(`(() => { for (const [k, v] of Object.entries(${JSON.stringify(SEED)})) localStorage.setItem(k, v); return 1; })()`);
+  for (const h of ["#laer", "#lyt", "#ord", "#bil", "#test", SAM, "#q/" + Q, `#q/${Q}/4`]) await open(h);
+  const after = await ev(`Object.fromEntries(${JSON.stringify(Object.keys(SEED))}.map(k => [k, localStorage.getItem(k)]))`);
+  check(`${tagK} · AC-7 opening every view writes no day and leaves the saved keys byte for byte`, (await ls(KLIP)) === null && JSON.stringify(after) === JSON.stringify(SEED), { after, klip: await ls(KLIP) });
+
+  // AC-7: each finish writes today
+  const answerTest = async text => {
+    await startTest();
+    for (let i = 0; i < 8; i++) {
+      await ev(`(() => { document.querySelector("#ta").value = ${JSON.stringify(text)}; return 1; })()`);
+      await tap(".actionbar button.go", 250);
+      await waitFor(`location.hash === "#test/fb"`);
+      const last = await ev(`/Se resultatet/.test(document.querySelector(".actionbar button.go").textContent)`);
+      await tap(".actionbar button.go", 300);
+      if (last) return waitFor(`location.hash === "#test/done"`);
+      await waitFor(`location.hash === "#test/q" && !!document.querySelector("#ta")`);
+    }
+    return false;
+  };
+  await wipe(); const blank = await answerTest("  ");
+  check(`${tagK} · AC-7 a Test with only blank answers writes no day`, blank === true && (await ls(KLIP)) === null, await ls(KLIP));
+  await wipe(); const done = await answerTest(SAMPLE.clean);
+  check(`${tagK} · AC-7 a finished Test writes today`, done === true && await todayIs() === true, await ls(KLIP));
+  await wipe(); await open(`#q/${Q}/4`); await tap("#s4 .ratebtn", 200);
+  check(`${tagK} · AC-7 rating a question in step 4 writes today`, await todayIs() === true, await ls(KLIP));
+  const finishSam = async () => {
+    await setViewport(375, false, "da", undefined, "0");
+    await open(SAM); await tap(".samstart", 400);
+    for (let i = 0; i < 12 && await num(".samgo"); i++) await tap(".samgo", 250);
+    return num(".sam-end");
+  };
+  await wipe(); const end = await finishSam();
+  check(`${tagK} · AC-7 moving past the last Fri samtale step writes today`, end === 1 && await todayIs() === true, { end, klip: await ls(KLIP) });
+  await wipe(); await open("#laer");
+  await ev(`window.klipDay = undefined; 1`);
+  await ev(`location.hash = "#q/${Q}/4"; 1`); await sleep(400);
+  const nBefore = consoleErrors.length;
+  await tap("#s4 .ratebtn", 200);
+  check(`${tagK} · AC-7 with klipDay gone nothing throws`, consoleErrors.length === nBefore && (await num('.ratebtn[aria-pressed="true"]')) === 1, consoleErrors.slice(nBefore));
+
+  await setViewport(375, false, "da", undefined, "1");
+  await wipe(); await open("#lyt"); await tap(".lytplay", 300);
+  for (let i = 0; i < 3; i++) await tap(".lytnext", 300);
+  check(`${tagK} · AC-7 the playlist with "Næste" three times writes no day`, (await ls(KLIP)) === null, await ls(KLIP));
+  await open("#lyt"); await tap(".lytplay", 300);
+  for (let i = 0; i < 12; i++) { await ev(`document.querySelector("body > audio").dispatchEvent(new Event("error")); 1`); await sleep(250); }
+  check(`${tagK} · AC-7 a playlist whose clips fail writes no day`, (await ls(KLIP)) === null, await ls(KLIP));
+  await open("#lyt"); await tap('.gbtn[data-mode="all"]', 100); await click('.lytpause .pick button[data-s="10"]'); await tap(".lytplay", 300);
+  for (let i = 0; i < 240 && await ls(KLIP) === null; i++) {
+    await ev(`(() => { const a = document.querySelector("body > audio"); if (!a.paused && isFinite(a.duration) && a.currentTime < a.duration - 0.2) a.currentTime = a.duration - 0.05; return 1; })()`); await sleep(250);
+  }
+  check(`${tagK} · AC-7 three answers heard to the end in the playlist write today`, await todayIs() === true, await ls(KLIP));
+
+  // AC-7: the language button and the theme keep the current step
+  await open("#q/" + Q); await playToChoices("#s1");
+  const sBefore = await step();
+  await tap(".langbtn", 300); const sLang = await step();
+  await tap(".themebtn", 300); const sTheme = await step();
+  await tap(".langbtn", 300);
+  check(`${tagK} · AC-7 language and theme switches keep the current step`, sBefore === "2" && sLang === "2" && sTheme === "2", { sBefore, sLang, sTheme, theme: await num(".themebtn") });
+
+  await unstub(sid);
+  check(`${tagK} · no console errors`, consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore, errorsBefore + 5));
+  await wipe();
   await setViewport(1280, false);
 }
 
