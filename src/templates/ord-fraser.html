@@ -1986,7 +1986,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!r.length) return;
     const span = Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top));
     const over = sheet.offsetHeight - (innerHeight - kbNow() - ordTop.offsetHeight - span - 16);
-    if (over > 0) sheetTxt.style.maxHeight = Math.max(140, sheetTxt.offsetHeight - over) + "px";
+    if (over > 0) sheetTxt.style.maxHeight = Math.min(innerHeight - kbNow() - 180, Math.max(140, sheetTxt.offsetHeight - over)) + "px";   // never above the CSS cap
   }
   // keep the answered choices (or the typed answer) fully above the sheet, measured from the sheet's own top edge
   function liftNow() {

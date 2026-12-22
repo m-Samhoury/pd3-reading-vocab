@@ -3422,6 +3422,18 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
   const over = await look(), hovered = await ev(`document.querySelector("#ordCheck").matches(":hover")`);
   check(`U-8 ${width} ${dark ? "dark" : "light"}: the disabled Tjek keeps its colours under the pointer`, hovered && rest[2] === true && deq(rest, over), { hovered, rest, over });
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+  // an enabled word tile keeps its box under the pointer, in the bank and in the built strip
+  for (const [where, sel] of [["the bank", "#ordCard .ord-wt"], ["#ordBuilt", "#ordBuilt .ord-wt"]]) {
+    if (where === "#ordBuilt") { await ev(`document.querySelector("#ordCard .ord-wt").click(); 1`); await sleep(300); }
+    const tile = () => ev(`(() => { const e = document.querySelector(${J(sel)}), s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor, s.color, !!e.closest("#ordBuilt"), e.disabled]; })()`);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 }); await sleep(300);
+    const r0 = await tile();
+    const p = await ev(`(() => { const r = document.querySelector(${J(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: p[0], y: p[1] }); await sleep(300);
+    const r1 = await tile(), h = await ev(`document.querySelector(${J(sel)}).matches(":hover")`);
+    check(`U-8 ${width} ${dark ? "dark" : "light"}: an enabled word tile in ${where} keeps its background and border under the pointer`, h && r0[3] === (where === "#ordBuilt") && r0[4] === false && deq(r0, r1), { h, r0, r1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+  }
 }
 
 // U-9 a long Egne ord sentence: both marked choices stay between the session row and the sheet (Q-2)
