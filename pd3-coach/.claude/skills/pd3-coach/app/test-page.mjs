@@ -655,6 +655,35 @@ for (const width of [320, 360, 375]) {
   chk(`G-11 ${width}: a mock result with long words does not scroll sideways`, r === 0, r);
 }
 await size(375);
+// G-12: each half of the Ord / Grammatik switch keeps its label and its number on one line
+for (const [width, font] of [[320, 16], [360, 16], [375, 16], [320, 24], [375, 24]]) {
+  await size(width, 812); await send("Page.setFontSizes", { fontSizes: { standard: font } });
+  for (const lang of ["da", "en"]) for (const view of ["words", "grammar"]) {
+    const r = await ev(`(async () => { ${clickAll} lbStop(); if (LANG !== "${lang}") flipLang(); setHomeView("${view}"); home(); await w(60);
+      const split = [...document.querySelectorAll(".tvseg button")].map(b => { const rg = document.createRange(); rg.selectNodeContents(b);
+        const mids = [...rg.getClientRects()].filter(r => r.width > 1).map(r => r.top + r.height / 2); return [b.textContent.trim(), Math.round(Math.max(...mids) - Math.min(...mids))]; });
+      return { split, side: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`);
+    chk(`G-12 ${width} px, ${font} px text, ${lang} ${view}: the switch labels stay on one line, no sideways scroll`, r && r.split.length === 2 && r.split.every(x => x[1] < 10) && r.side <= 0, r);
+  }
+}
+await send("Page.setFontSizes", { fontSizes: { standard: 16 } }); await ev(`if (LANG !== "da") flipLang(); setHomeView("words"); 1`);
+// G-13: a word on the mock answer sheet breaks only when it is wider than its cell
+for (const width of [360, 375, 390, 1280]) {
+  await size(width, 812);
+  for (const handIn of [false, true]) {
+    const r = await ev(`(async () => { ${clickAll} lbStop(); picked = []; startMock(); await w(50);
+      const words = ["diskrimination", "arbejdsmarked", "uddannelse", "velfærdssamfund"];
+      MK.items.forEach(x => x.opts = x.opts.map((o, j) => words[j])); mockView();
+      MK.items.forEach((x, i) => document.querySelector('.mkcell[data-r="' + i + '"][data-o="' + (i % 4) + '"]')?.click()); await w(50);
+      if (${handIn}) document.querySelector("#mkdone").click(); await w(300);
+      return [...document.querySelectorAll(".mkcell span[lang]")].map(e => { const cell = e.parentElement, c = getComputedStyle(cell), room = cell.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+        const probe = e.cloneNode(true); probe.style.cssText = "position:absolute;white-space:nowrap"; cell.appendChild(probe); const need = probe.getBoundingClientRect().width; probe.remove();
+        const rg = document.createRange(); rg.selectNodeContents(e); const lines = new Set([...rg.getClientRects()].map(r => Math.round(r.top))).size;
+        return need <= room && lines > 1 ? [e.textContent, Math.round(need), Math.round(room)] : null; }).filter(Boolean); })()`);
+    chk(`G-13 ${width} ${handIn ? "handed in" : "answering"}: no word that fits its cell is broken`, Array.isArray(r) && !r.length, r && r.slice(0, 4));
+  }
+}
+await size(375);
 // G-4: klippekort from saved history; the page's own keys stay byte for byte
 await send("Page.enable");
 const before = await ev(`KLIP_FILL_BEFORE`);

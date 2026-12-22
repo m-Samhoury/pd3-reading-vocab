@@ -1113,10 +1113,13 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .dock .rtbox { flex: 0 0 100%; }
 /* narrow screens, large browser text and long words never widen the page */
 .nav a { overflow-wrap: anywhere; }
-.mkcell { overflow-wrap: anywhere; } .mkcell > * { min-width: 0; }
+/* a long word first moves to its own line under the letter and the mark; only one wider than the cell is cut */
+.mkcell { flex-wrap: wrap; overflow-wrap: anywhere; } .mkcell > * { min-width: 0; max-width: 100%; } .mkcell .mkx:empty { display: none; }
+.mkcell span[lang] { hyphens: auto; }
+@media (max-width: 420px) { .mkrow .mkcell { padding-inline: 5px; } }
 :has(> .mngroup) { grid-template-columns: minmax(0, 1fr); } .mngroup { min-width: 0; }
 .mnyear { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; } .mnyear select { min-width: 0; }
-.tvseg { flex-wrap: wrap; max-width: 100%; } .tvseg button { min-width: 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+.tvseg { flex-wrap: wrap; max-width: 100%; } .tvseg button { white-space: nowrap; }   /* a label and its number stay together; large text puts the halves under each other */
 #mnName { min-width: 0; max-width: 100%; box-sizing: border-box; }
 @media (max-width: 420px) { .tvseg button { padding: 0 12px; } }
 @media (max-width: 360px) {   /* large browser text on the narrowest phones: everything may wrap */
