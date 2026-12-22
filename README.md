@@ -75,10 +75,13 @@ questions and follow-ups use the browser's Danish voice (no button without a Dan
 Fixture: `--audio-map src/fixtures/oral-audio.sample.json` (placeholder tones in `src/fixtures/audio/`).
 
 **Lyt først** (Lær step 1 and the follow-up in step 3, and every step of Fri samtale; on by default): the exam gives the question by
-voice only, so the page plays it first with its text hidden. *Afspil spørgsmålet* plays the recording (or, with none, the browser's
-Danish voice); the button then reads *Hør igen*, replays from the start and the line next to it counts the plays. After the first
-play *Hvad blev der spurgt om?* offers three questions of the same topic (for a follow-up: the topic's follow-ups); a pick says
-*Rigtigt* or *Ikke helt*, lists the key words that tell the question apart (the Billeder words of the question that the other two
+voice only, so the page plays it first with its text hidden, in three numbered steps (the current one is marked yellow): *1 Lyt til
+spørgsmålet*, *2 Sig, hvad der blev spurgt om*, *3 Se spørgsmålet, og svar højt*. *Afspil spørgsmålet* plays the recording (or, with
+none, the browser's Danish voice); the button then reads *Hør igen*, replays from the start and the line next to it counts the plays.
+*Langsomt* plays the same clip at 0.75 speed (browser voice 0.7) and counts as a play. When the first
+playback ends (or is stopped), *Hvad blev der spurgt om?* offers three questions of the same topic (for a follow-up: the topic's
+follow-ups); say yours aloud, then pick. *Vis spørgsmålet* shows the text at any time without choosing (step 2 then reads *Sprunget
+over*). A pick says *Rigtigt* or *Ikke helt*, lists the key words that tell the question apart (the Billeder words of the question that the other two
 choices do not have, else up to four words that only this question has) and only then shows the question text with those words
 marked, the question type, the order of the answer and *Vis modelsvar*. In Fri samtale the step button and Space/Enter wait for the
 pick, and *Læs spørgsmål højt* counts as the first play. The switch *Lyt først* sits in Lær step 1 and on the Fri samtale start screen;
@@ -87,6 +90,17 @@ the device the text is shown at once with the note *Ingen lyd på denne enhed �
 (`test-oral.mjs`, block "lyt først") runs on the fixture build: render, then `build_oral.py --audio-map src/fixtures/oral-audio.sample.json
 --vocab src/fixtures/oral-vocab.sample.json --vocab-images src/fixtures/oral-vocab-images.sample.json --qwords src/fixtures/oral-question-words.sample.json`
 in a copy of the site (never commit that build), then `node src/scripts/test-oral.mjs <copy>/mundtlig.html <scratch> <port>`.
+
+**Redningssætning (always in reach):** on every Lær step, on the Test question and feedback screens and in Fri samtale a bar above the
+bottom bar shows the first rescue phrase with its speaker button (without a Danish voice the phrase stays, the button is hidden).
+
+**Heard today:** the Lær start and question screens show a strip of six slots: main questions whose recording played to its natural end
+today (from Lyt først, the plain speaker button or the next-question card; a stop or a tab change does not count). Key
+`pd3-oral:heard:v1` = `{"v":1,"d":"YYYY-MM-DD","ids":[...]}`, not synced, reset each day.
+
+**What counts as a finished session** (today gets its hole in `pd3.klip.v1`): rating a question in Lær step 4; the Test's *Se resultatet*
+with at least one written answer; moving past the last Fri samtale step; three answers heard to the end in the Lyt playlist; a finished
+round or a 30-second talk in Præsentation. Opening a page never counts.
 
 **Hvis du ikke forstår spørgsmålet** (a card under the question in Lær step 1 and in the Lyt først follow-up of step 3, in the current step
 of Fri samtale, and on the Test question screen, never in feedback or done steps): five phrases to say to the examiner (*Undskyld, vil du
@@ -130,7 +144,7 @@ that is not built on the site is listed as *Kommer snart*. Fixture for building 
 Delprøve 1 is the prepared presentation: about 2 minutes on your own topic, then about 2½ minutes of follow-up questions
 from the examiner. The page has four tabs (`#tekst`, `#oev`, `#tid`, `#spm`):
 
-- **Din tekst**: type or paste your presentation, press *Gem og del op*, and it is cut into short pieces. Each piece can be split in two (*Del i to*) or joined with the next one (*Sæt sammen med næste*). Without a text there is a 3-step start guide and an AI-written example presentation (*Brug eksemplet*).
+- **Din tekst**: type or paste your presentation, press *Gem og del op*, and it is cut into short pieces. Each piece has a speaker and a tick *Kan sige den udenad* (the same mark as *Kan den*; unticking clears it). Above the field the days to the oral exam are shown when I dag has a date (read from `pd3.idag.v1`). Each piece can be split in two (*Del i to*) or joined with the next one (*Sæt sammen med næste*). Without a text there is a 3-step start guide and an AI-written example presentation (*Brug eksemplet*).
 - **Øv udenad**: one piece at a time: read it aloud, hide it (only its first words show), say it from memory, show it again and mark *Kan den* or *Ikke endnu*. *Ny runde* starts the next round with the missed pieces first, then the rest.
 - **Hele talen**: a countdown for the whole talk (1:30, 2:00, 2:30 or 3:00; 2:00 is the default), counting up as "+m:ss" in the error colour when time is over. It stays on screen while the text below scrolls. Leaving the tab pauses it.
 - **Spørgsmål**: the four follow-up question types from the examiner's booklet (Opklarende, Uddybende, Forklaring og begrundelse, Stillingtagen og argumentation) with the booklet's template, two AI-written example questions each with a speaker button, a "Start dit svar" line, and an answer frame (årsag → fordi → fx → derfor) with a word-order note.
@@ -178,7 +192,7 @@ All pages built from `src/templates/` share the *Klip* design (colours and parts
 
 - **Fonts:** Schibsted Grotesk for all text, Big Shoulders Display (`--num`) only for big numbers, the sync code and the PD3 mark. One link in each template: `Big+Shoulders+Display:wght@800;900` and `Schibsted+Grotesk:wght@400..800`.
 - **`src/templates/common.css`:** the colour tokens (light, system dark, chosen dark; one area colour each: Ord kobolt, Mundtlig fuchsia, Skriv gul, Læs turkis) and the shared `k-` parts sit in one block marked `/* ==== Klip parts: copy as a block ==== */`. The site's old token names (`--paper --sheet --ink --soft --accent* ...`) point at it. `.btn` is the quiet outlined button, `.btn.solid` the kobolt primary, `.btn.quiet` the transparent one, `.btn.go` the yellow main action (one per view). The parts are shown in every state in `src/fixtures/klip-parts.html` (a test fixture, not a page).
-- **Klippekort days, key `pd3.klip.v1`:** `klipDay()` saves today's local date once, `klipDays()` reads the saved days (both on `PD3` and as plain functions at the top of `common.js`; they never throw). Stored as `{"v":1,"days":["YYYY-MM-DD", ...]}`: unique, sorted, at most 20000 (far above daily use for years). A value with `v > 1` is read but never written. The key is not in the sync allowlist, so phone and Mac keep their own days. Ord & Fraser and the flashcards call it at the end of a practice session; I dag saves the earlier days it finds in the other pages' histories with `klipDay()` (only dates before today and before 2027-01-01), so clearing or trimming a history never removes a hole. Guidet læring (PD3-30) must read and write it with these same rules.
+- **Klippekort days, key `pd3.klip.v1`:** `klipDay()` saves today's local date once, `klipDays()` reads the saved days (both on `PD3` and as plain functions at the top of `common.js`; they never throw). Stored as `{"v":1,"days":["YYYY-MM-DD", ...]}`: unique, sorted, at most 20000 (far above daily use for years). A value with `v > 1` is read but never written. The key is not in the sync allowlist, so phone and Mac keep their own days. Mundtlig, Præsentation (see above for what counts), Ord & Fraser and the flashcards call it when a practice session ends; I dag saves the earlier days it finds in the other pages' histories with `klipDay()` (only dates before today and before 2027-01-01), so clearing or trimming a history never removes a hole. Guidet læring (PD3-30) must read and write it with these same rules.
 - **Test:** `node src/scripts/test-klip.mjs . <scratch> <cdp port> [<evidence dir>]` covers the palette and fonts, the bottom bar (with safe-area insets) and top bar, contrast, 44 px controls, keyboard focus, the fixture and `klipDay`.
 - **Flashcards and Studieark (PD3-31):** a flashcard round shows a strip of punch slots (a window plus *+n* when long), the test shares the session bar (✕ asks before it drops answers) and the feedback block, and the study sheet prints black on white. `klipDay()` runs when a round with a graded card ends and when a test reaches its result. Test: `node src/scripts/test-flash-study.mjs . <scratch> <port>`.
 

@@ -644,5 +644,116 @@ const clock = () => txt("#prClock");
   check("P-11 broken values: no console errors", errsFrom(e1).length === 0, errsFrom(e1).slice(0, 4));
 }
 
+// ── K · the Klip look (PD3-29): parts per tab, the tick, the days ticket, contrast and targets, the punch ──
+{
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });   // headless: :focus and :focus-visible only match on a focused page
+  const e0 = consoleErrors.length;
+  const AUDIT = `(() => {
+    const parse = c => { const m = c.match(/[\\d.]+/g).map(Number), k = c.startsWith('color(') ? 255 : 1; return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 }; };
+    const blend = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+    const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    const bgOf = el => { const chain = []; for (let e = el; e; e = e.parentElement) chain.unshift(e); let bg = { r: 255, g: 255, b: 255, a: 1 }, skip = false;
+      for (const e of chain) { const cs = getComputedStyle(e); if (cs.backgroundImage !== "none") skip = true; const c = parse(cs.backgroundColor); if (c.a > 0) { bg = blend(c, bg); if (cs.backgroundImage === "none") skip = false; } } return skip ? null : bg; };
+    const opacityOf = el => { let o = 1; for (let e = el; e; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity); return o; };
+    const name = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\\s+/).slice(0, 2).join(".") : "");
+    const shown = el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.display === "none" || c.visibility === "hidden") return false; } const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+    const contrast = [], small = [], nofocus = [];
+    const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) { const el = t.parentElement; if (!t.nodeValue.trim() || el.closest("[hidden],.sr-only,option,svg,dialog:not([open]),:disabled") || !shown(el)) continue;
+      const bg = bgOf(el); if (!bg) continue;
+      const cs = getComputedStyle(el), f0 = parse(cs.color), r = ratio(blend({ ...f0, a: f0.a * opacityOf(el) }, bg), bg), px = parseFloat(cs.fontSize);
+      if (r < (px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700) ? 3 : 4.5)) contrast.push(name(el) + " " + t.nodeValue.trim().slice(0, 24) + " " + r.toFixed(2)); }
+    for (const el of document.querySelectorAll("main a[href], main button, main summary, main textarea, main input:not([type=checkbox]):not([type=radio])")) {
+      if (!shown(el) || el.closest("[hidden],dialog:not([open])")) continue;
+      const r = el.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) small.push(name(el) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+      if (el.disabled) continue;
+      el.focus({ focusVisible: true, preventScroll: true }); if (document.activeElement !== el) continue;
+      const cs = getComputedStyle(el); if ((cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0) && cs.boxShadow === "none") nofocus.push(name(el)); el.blur(); }
+    return { contrast: contrast.slice(0, 6), small: small.slice(0, 6), nofocus: nofocus.slice(0, 6), scroll: document.documentElement.scrollWidth - innerWidth }; })()`;
+  const audit = async name => {
+    const a = await ev(AUDIT);
+    check(`K AC-6 ${name}: no sideways scroll, contrast ≥ 4.5, targets ≥ 44, visible focus`, !!a && a.scroll <= 0 && !a.contrast.length && !a.small.length && !a.nofocus.length, a);
+  };
+  const KLIP = "pd3.klip.v1";
+  const klipRaw = () => ev(`localStorage.getItem("${KLIP}")`);
+  const dayFrom = n => ev(`(() => { const d = new Date(); d.setDate(d.getDate() + ${n}); const p = x => String(x).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); })()`);
+  const marks = () => ev(`[...document.querySelectorAll("#prChunks .cmark:not([hidden])")].map(m => [m.dataset.m, !!m.querySelector("svg"), m.textContent])`);
+
+  // AC-5 and AC-6: every tab, 375 and 1280 px, light and dark
+  const marked = stored({ round: { n: 1, order: [0, 1, 2, 3], pos: 0 } });
+  marked[KEY].chunks[0].m = "kan"; marked[KEY].chunks[1].m = "ikke";
+  for (const width of [375, 1280]) for (const dark of [false, true]) {
+    const tg = `${width}px ${dark ? "dark" : "light"}`;
+    await load(marked, { width, dark, hash: "#tekst" });
+    const m = await marks();
+    check(`K AC-6 ${tg}: the two piece marks come with an icon and a word`, JSON.stringify(m) === JSON.stringify([["kan", true, "Kan den"], ["ikke", true, "Ikke endnu"]]), m);
+    if (width === 375 && !dark) check("K AC-5 Din tekst: pieces are cards with a speaker and a tick; the tabs are the sub-nav", await count("#prChunks li.chunk.k-card button.prtick") === 4 && await count("#prChunks li.chunk button.au.tts .k-play") === 4 && await count("#tabs.k-subnav button") === 4);
+    await audit(`Din tekst ${tg}`);
+    await go("#oev");
+    if (width === 375 && !dark) check("K AC-5 Øv udenad: a card and a bar", await exists("#prCard.k-card") && await exists(".k-bar i"));
+    await audit(`Øv udenad ${tg}`);
+    await click("#prStep"); await click("#prStep");
+    check(`K AC-6 ${tg}: the two answers carry an icon and a word`, await ev(`["#prKan", "#prIkke"].every(s => !!document.querySelector(s + " .k-i") && document.querySelector(s).textContent.trim().length > 2)`) === true);
+    await audit(`Øv udenad answers ${tg}`);
+    await go("#tid");
+    if (width === 375 && !dark) { await click("#prShowAll", 100);
+      check("K AC-5 Hele talen: plain reading page, no cards and no tick", await count("#app .k-card") === 0 && await count("#app .prtick") === 0 && await exists("#prFull p")); }
+    await audit(`Hele talen ${tg}`);
+    await go("#spm");
+    if (width === 375 && !dark) check("K AC-5 Spørgsmål: cards", await count("#app .qtype.k-card") === 4);
+    await audit(`Spørgsmål ${tg}`);
+  }
+
+  // the tick is the piece's mark: it toggles "kan", survives a reload and leaves the round, the days and the text alone
+  await load(stored({ round: { n: 2, order: [1, 0, 2, 3], pos: 1 }, days: ["2026-01-02"] }), { hash: "#tekst" });
+  const before = await store();
+  await click('.chunk[data-i="1"] .prtick', 100);
+  const ticked = await store();
+  check("K tick: pressed, the mark reads 'Kan den', m = kan; round, days, text unchanged; no punched day",
+    await attr('.chunk[data-i="1"] .prtick', "aria-pressed") === "true" && await txt('.chunk[data-i="1"] .cmark') === "Kan den" && ticked.chunks[1].m === "kan"
+    && J([ticked.round, ticked.days, ticked.text]) === J([before.round, before.days, before.text]) && await klipRaw() === null, ticked);
+  await reload();
+  check("K tick: still pressed after a reload", await attr('.chunk[data-i="1"] .prtick', "aria-pressed") === "true");
+  await click('.chunk[data-i="1"] .prtick', 100);
+  const unticked = await store();
+  check("K tick: a second tap clears the mark", unticked.chunks[1].m === null && await attr('.chunk[data-i="1"] .prtick', "aria-pressed") === "false" && !await vis('.chunk[data-i="1"] .cmark'), unticked.chunks);
+
+  // days to the oral exam, read from the I dag page's key
+  for (const [name, off, want] of [["in 5 days", 5, "5 dage til mundtlig prøve"], ["tomorrow", 1, "1 dag til mundtlig prøve"], ["today", 0, "Mundtlig prøve i dag"], ["past", -1, null]]) {
+    await load({}, { hash: "#tekst" });
+    const d = await dayFrom(off);
+    await load({ "pd3.idag.v1": { v: 1, oral: d } }, { hash: "#tekst" });
+    check(`K days ticket, exam ${name}`, await txt(".prdays.k-ticket") === want && await ev(`localStorage.getItem("pd3.idag.v1")`) === J({ v: 1, oral: d }), await txt(".prdays"));
+  }
+  await load({ "pd3.idag.v1": { v: 1, oral: "2027-02-31" } }, { hash: "#tekst" });
+  check("K days ticket: an impossible date shows no ticket", !await exists(".prdays"));
+
+  // AC-7: opening the tabs writes no day; a finished round does; with klipDay gone nothing throws
+  await load(stored(), { hash: "#tekst" });
+  for (const h of ["#oev", "#tid", "#spm", "#tekst"]) await go(h);
+  check("K AC-7 opening every tab writes no day", await klipRaw() === null, await klipRaw());
+  await go("#oev");
+  for (let i = 0; i < 4; i++) await doPiece("kan");
+  const t = await today();
+  check("K AC-7 a finished round writes today", (await klipRaw() || "").includes(t), await klipRaw());
+  await load(stored(), { hash: "#oev" });
+  await ev(`window.klipDay = undefined; 1`);
+  const e1 = consoleErrors.length;
+  for (let i = 0; i < 4; i++) await doPiece("kan");
+  check("K AC-7 with klipDay gone nothing throws", await exists("#prDone") && consoleErrors.length === e1, consoleErrors.slice(e1));
+  check("K no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── K · the pieces stop reading when they are drawn anew (split, join, save) ──
+for (const [name, sel] of [["Del i to", '.chunk[data-i="0"] .split'], ["Sæt sammen", '.chunk[data-i="0"] .merge'], ["Gem og del op", "#prSave"]]) {
+  await load(stored(), { hash: "#tekst" });
+  await click('.chunk[data-i="0"] .au.tts');
+  const on = await count(".au.on"), c0 = await ev(`window.__cancel`);
+  await click(sel, 150);
+  check(`K "${name}" while a piece is read: the speech is cancelled and no speaker stays on`,
+    on === 1 && await ev(`window.__cancel`) > c0 && await count(".au.on") === 0, { on, c0, c1: await ev(`window.__cancel`) });
+}
+
 console.log(failures ? `\n${failures} check(s) FAILED. Screenshots in ${out}` : `\nall checks passed. Screenshots in ${out}`);
 process.exit(failures ? 1 : 0);
