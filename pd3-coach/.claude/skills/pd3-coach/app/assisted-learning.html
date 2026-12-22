@@ -1680,14 +1680,16 @@ const I18N = {
 // A sentence with markup in it, or with another label inside it, is not one piece of wording the language switch can match.
 // It is written through live(), and the switch writes it again.
 const LIVE = [];
-const live = write => `<span data-live="${LIVE.push(write) - 1}">${write()}</span>`;
+const live = (write, mark = " data-whole") => `<span data-live="${LIVE.push(write) - 1}"${mark}>${write()}</span>`;
+const liveText = write => live(() => esc(write()));   // a title made of several labels
 function fill(key, args) {
   const e = I18N[key];
   let s = e ? e[LANG === "en" ? 1 : 0] : key;
   args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
   return s;
 }
-const t = (key, ...args) => args.some(a => String(a).includes("<")) ? live(() => fill(key, args)) : fill(key, args);
+// markup has a closing tag; "a<b" typed into the search is only text
+const t = (key, ...args) => args.some(a => /<\/[a-z]+>/i.test(String(a))) ? live(() => fill(key, args), "") : fill(key, args);
 
 // ---------- reference data (mirrors references/connectors.md and vocab.md) ----------
 // id: [English name, Danish name, priority]
@@ -1912,7 +1914,9 @@ function flipLang() {
   const bare = (k, el) => {
     const r = one(k, el);
     if (r != null) return r;
-    const m = /^([^\p{L}\p{N}“"(]*)(.*?)([\s:·→←›…]*)$/u.exec(k);
+    const dot = k.endsWith(" ·") && /^([^\p{L}\p{N}“"(]*)(.*)$/u.exec(k.slice(0, -2));   // "Datid · " before a Danish tag: only a whole label keeps its dot
+    if (dot && exact.has(dot[2])) return dot[1] + exact.get(dot[2]) + " ·";
+    const m = /^([^\p{L}\p{N}“"(]*)(.*?)([\s:→←›…]*)$/u.exec(k);
     if (m && (m[1] || m[3]) && m[2]) { const x = one(m[2], el); if (x != null) return m[1] + x + m[3]; }
     return null;
   };
@@ -1941,7 +1945,7 @@ function flipLang() {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
     const el = n.parentElement;
-    if (!el || el.closest("script, style") || content(el)) continue;
+    if (!el || el.closest("script, style, [data-whole]") || content(el)) continue;
     const r = tr(n.nodeValue, el); if (r != null) n.nodeValue = r;
   }
   document.body.querySelectorAll("[title], [aria-label], [placeholder]").forEach(el => {
@@ -2563,7 +2567,7 @@ function frame(kindLabel, inner) {
   const done = S.i - (S.back || 0), total = S.queue.length;
   $("#app").innerHTML = `<div class="narrow">
     ${sessionBar("quit", S.marks || (S.marks = []), done, total)}
-    <div class="counter"><span data-keys="h.ex s.conf">${esc(S.title)}<span class="ct"> · ${t("s.count", done + 1, total)}</span></span>
+    <div class="counter"><span data-keys="h.ex s.conf">${(s => liveText(() => s.title))(S)}<span class="ct"> · ${t("s.count", done + 1, total)}</span></span>
       ${prevIndex() >= 0 ? `<button class="btn quiet" id="prev" title="${esc(t("b.prev.t"))}">← ${t("b.prev")}</button>` : ""}</div>
     <div class="sheet q"><div class="kind" data-keys="k.practice k.review s.conf">${esc(kindLabel)}</div>${inner}</div></div>`;
   renderStrips();
@@ -3817,7 +3821,7 @@ function startGrammar(type, only) {
 function grFrame(x, inner) {
   $("#app").innerHTML = `<div class="narrow">
     ${sessionBar("gquit", GS.marks || (GS.marks = []), GS.i, GS.queue.length)}
-    <div class="counter"><span>${esc(GS.title)}<span class="ct"> · ${t("s.count", GS.i + 1, GS.queue.length)}</span></span></div>
+    <div class="counter"><span>${(g => liveText(() => g.title))(GS)}<span class="ct"> · ${t("s.count", GS.i + 1, GS.queue.length)}</span></span></div>
     <div class="sheet q"><div class="kind">${t("gm." + x.type)} · <span lang="da">${esc(x.src)}</span>${x.ai ? " " + AI() : ""}${x.type === "logic" && x.retry ? ` · ${t("lg.retry")}` : ""}</div>
       <p class="prompt">${t(x.type === "mine" ? "gm.q.mine." + x.mode : "gm.q." + x.type)}</p>${inner}
       <div class="trrow">${trLink(x.s).replace(t("m.tr"), t("tr.sent"))}</div>
@@ -4015,7 +4019,7 @@ function grSummary() {
   const byId = Object.fromEntries(GS.queue.map(x => [x.id, x]));
   const miss = [...new Set(GS.results.filter(r => !r.ok).map(r => r.id))].map(id => byId[id]);
   $("#app").innerHTML = `<div class="narrow"><div class="sheet q">
-    <div class="kind">${esc(GS.title)}</div><h2 style="margin-top:6px">${t("gm.sum", right, n)}</h2>
+    <div class="kind">${(g => liveText(() => g.title))(GS)}</div><h2 style="margin-top:6px">${t("gm.sum", right, n)}</h2>
     ${miss.length ? `<div class="block"><span class="lbl">${t("gm.list")}</span><ul class="list">${miss.map(x => `<li lang="da">${esc(x.s)}</li>`).join("")}</ul></div>` : ""}
     <div class="row next"><button class="btn solid" id="gagain">${t("gm.again")}</button>
       ${miss.length ? `<button class="btn" id="gmiss">${t("gm.redo", miss.length)}</button>` : ""}
@@ -4364,12 +4368,12 @@ function mtTap(col, id) {
   const run = MT;
   setTimeout(() => { if (MT !== run || !$("#mtroot")) return; MT.busy = false; MT.flash = null; mtRender(); }, MT_FLASH);
 }
-const mtTitle = () => `${t("mt.title")} · ${!MT.groups ? t("tv.topics") : MT.groups.length === 1 ? gname(MT.groups[0]) : MT.groups.length <= 3 ? MT.groups.map(gname).join(" · ") : t("s.groups", MT.groups.length)}`;
+const mtTitle = groups => `${t("mt.title")} · ${!groups ? t("tv.topics") : groups.length === 1 ? gname(groups[0]) : groups.length <= 3 ? groups.map(gname).join(" · ") : t("s.groups", groups.length)}`;
 function mtRender(focus) {
   if (!MT) return;
   const marks = MT.ids.map(id => MT.doneL.has(id) ? (MT.wrong.has(id) ? "again" : "done") : "");
   marks.sort((a, b) => (a === "" ? 1 : 0) - (b === "" ? 1 : 0));   // matched pairs first, then the open slots
-  const head = `${sessionBar("mtHome", marks, MT.doneL.size, MT.ids.length)}<div class="fctop"><span class="kind">${esc(mtTitle())}</span></div>`;
+  const head = `${sessionBar("mtHome", marks, MT.doneL.size, MT.ids.length)}<div class="fctop"><span class="kind">${(g => liveText(() => mtTitle(g)))(MT.groups)}</span></div>`;
   if (MT.roundDone && MT.i + 1 >= MT.rounds) {
     const wrong = MT.pool.filter(id => MT.wrong.has(id)).sort((a, b) => DB.cards[a].word.localeCompare(DB.cards[b].word, "da"));
     $("#app").innerHTML = `<div class="narrow" id="mtroot">${head}<div class="sheet q" style="margin-top:28px">
@@ -4965,10 +4969,10 @@ function summary() {
   const next = {};
   if (!ex) r.forEach(x => { const d = DB.cards[x.id].due; next[d] = (next[d] || 0) + 1; });
   const fmt = d => new Date(d + "T12:00").toLocaleDateString(LANG === "en" ? "en-GB" : "da-DK", { weekday: "short", day: "numeric", month: "short" });
-  const title = S.title;
+  const done = S;
   S = null;
   $("#app").innerHTML = `<div class="narrow"><div class="sheet q" style="margin-top:28px">
-    <div class="kind">${t("r.done", esc(title))}</div>
+    <div class="kind">${live(() => t("r.done", esc(done.title)))}</div>
     ${n ? `<div class="row" style="align-items:baseline;margin-top:10px"><span class="score">${Math.round(100 * right / n)}%</span><span class="soft">${t("r.score", right, n)}</span></div>` : `<p>${t("r.practice")}</p>`}
     ${shaky.length ? `<div class="block"><span class="lbl">${t("r.shaky")}</span><ul class="list">${shaky.map(c => `<li><b lang="da">${esc(c.word)}</b><span class="soft">${esc(c.meaning)}</span><span class="spacer"></span><span class="small soft">${ex ? "" : t("r.tomorrow")}</span></li>`).join("")}</ul></div>` : n ? `<div class="block">${t("r.none")}</div>` : ""}
     ${ex ? `<p class="small soft block">${t("r.ex")}</p>` : ""}
