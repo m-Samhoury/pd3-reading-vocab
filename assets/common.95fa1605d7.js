@@ -89,6 +89,8 @@ const I18N = {
   "hist.none": ["Ingen tests endnu.", "No tests yet."], "hist.acc": ["Træfsikkerhed: ", "Accuracy: "],
   "hist.date": ["Dato", "Date"], "hist.scope": ["Ord", "Words"], "hist.score": ["Point", "Score"], "hist.tier": ["Pr. tier", "Per tier"],
   "hist.clear": ["Slet historik", "Clear history"], "hist.confirm": ["Slet testhistorik og statistik pr. ord?", "Clear test history and per-word statistics?"],
+  "q.close": ["Afslut testen", "Quit the test"], "q.quit": ["Vil du afslutte testen? Dine svar i denne runde tæller ikke med i resultatet.", "Quit the test? Your answers in this round will not count in the results."],
+  "q.note.right": ["Rigtigt svar", "Correct answer"], "q.note.yours": ["Dit svar", "Your answer"],
   "t.notenough": ["Der er ikke nok ord til en test med disse indstillinger.", "Not enough words for a test with these settings."],
   // overview
   "idx.title": ["PD3 ordforråd · læseforståelse", "PD3 vocabulary · reading"],

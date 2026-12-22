@@ -1,0 +1,187 @@
+// Flashcards and Studieark (flashcards.html, study-sheet.html), headless Chrome over CDP (Node 22+).
+//   node src/scripts/test-flash-study.mjs [site-root] [scratch-dir] [port]
+// Covers: grading and spacing as stored, the klip strip, the 10-question test (share bar, feedback block, ✕), klipDay()
+// at the end of a round and of a test only, the language switch mid-test, Studieark search and print, and layout, contrast,
+// target size, reduced motion and console errors at 375 and 1280 px, light and dark. Chrome is muted and killed.
+import { spawn } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const root = path.resolve(process.argv[2] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."));
+const out = process.argv[3] || path.join(tmpdir(), "flash-study-test");
+const port = process.argv[4] || "9368";
+mkdirSync(out, { recursive: true });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)) { console.log(`port ${port} in use. Nothing was run.`); process.exit(2); }
+const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
+const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
+  "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
+process.on("exit", () => { try { chrome.kill(); } catch { /* gone */ } });
+setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 300000);
+let tabs;
+for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
+const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
+await new Promise(r => { ws.onopen = r; });
+let id = 0; const pending = {}; const errors = [];
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.method === "Runtime.exceptionThrown") errors.push((d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text || "").slice(0, 200));
+  if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errors.push(d.params.args.map(a => a.value ?? a.description).join(" ").slice(0, 200));
+  if (pending[d.id]) { pending[d.id](d); delete pending[d.id]; }
+};
+const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+const ev = async expr => {
+  const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.result.exceptionDetails) return "ERR " + (r.result.exceptionDetails.exception?.description || "").slice(0, 200);
+  return r.result.result.value;
+};
+let failures = 0;
+const check = (name, ok, detail) => { if (!ok) failures++; console.log((ok ? "ok   " : "FAIL ") + name + (detail !== undefined ? ": " + JSON.stringify(detail).slice(0, 260) : "")); };
+await send("Runtime.enable"); await send("Page.enable");
+
+const url = f => "file://" + path.join(root, f);
+const size = async (w, dark) => {
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: w < 600 ? 812 : 800, deviceScaleFactor: 1, mobile: w < 600 });
+  await send("Emulation.setEmulatedMedia", { media: "", features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }, { name: "prefers-reduced-motion", value: "no-preference" }] });
+};
+const load = async (f, store = {}) => {
+  await send("Page.navigate", { url: url(f) }); await sleep(300);
+  await ev(`localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(store)})) localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); 1`);
+  await send("Page.navigate", { url: "about:blank" }); await sleep(80); await send("Page.navigate", { url: url(f) }); await sleep(900);
+};
+const click = sel => ev(`document.querySelector(${JSON.stringify(sel)}).click(); 1`);
+const get = k => ev(`JSON.parse(localStorage.getItem(${JSON.stringify(k)}))`);
+const days = async () => (await get("pd3.klip.v1"))?.days.length || 0;
+const shot = async name => {
+  const h = await ev(`Math.ceil(document.documentElement.scrollHeight)`), w = await ev(`window.innerWidth`);
+  const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 3000), scale: 1 } });
+  writeFileSync(path.join(out, name + ".png"), Buffer.from(r.result.data, "base64"));
+};
+// every visible text against the nearest painted background, and every control's size
+const AUDIT = `(() => {
+  const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgba = s => { c.clearRect(0, 0, 1, 1); c.fillStyle = "#000"; c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (top, bot) => [0, 1, 2].map(i => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
+  const bgOf = el => { const stack = []; for (let e = el; e; e = e.parentElement) { const b = rgba(getComputedStyle(e).backgroundColor); if (b[3] > 0) { stack.push(b); if (b[3] === 1) break; } }
+    return stack.reverse().reduce((a, b) => over(b, a), rgba(getComputedStyle(document.body).backgroundColor)); };
+  const lum = ([r, g, b]) => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const low = [], small = [];
+  for (const el of document.querySelectorAll("body *")) {
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest(".sr-only, .logo, .gap, [disabled], dialog:not([open])")) continue;   // .logo and .gap hide their text on purpose
+    const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (own && el.getBoundingClientRect().width > 1) {
+      const s = getComputedStyle(el), bg = bgOf(el), fg = over(rgba(s.color), bg), a = lum(fg), b = lum(bg);
+      const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && +s.fontWeight >= 700);
+      if (ratio < (large ? 3 : 4.5)) low.push([el.tagName + "." + el.className, el.textContent.trim().slice(0, 30), ratio.toFixed(2)]);
+    }
+  }
+  for (const el of document.querySelectorAll("main button, main summary, .tools button, .tools select, .tools input[type=search]")) {
+    if (!el.checkVisibility() || el.closest(".entry, .sr-only")) continue;
+    const r = el.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) small.push([el.className || el.id, Math.round(r.width), Math.round(r.height)]);
+  }
+  return { wide: document.documentElement.scrollWidth - window.innerWidth, low: low.slice(0, 6), small: small.slice(0, 6) };
+})()`;
+const audit = async name => {
+  const a = await ev(AUDIT);
+  check(`${name}: no sideways scroll`, a.wide <= 0, a.wide);
+  check(`${name}: text contrast`, a.low?.length === 0, a.low);
+  check(`${name}: targets 44 px`, a.small?.length === 0, a.small);
+  await shot(name.replace(/[^\w-]+/g, "-"));
+};
+
+// ── flashcards: a small round, one word group ──
+await size(375, false);
+await load("flashcards.html");
+const gid = await ev(`PD3.groups.map(g => [g.id, PD3.words.filter(w => w.groups.includes(g.id)).length]).filter(x => x[1] >= 3 && x[1] <= 8)[0]?.[0] || PD3.groups.slice().sort((a, b) => a.words.length - b.words.length).find(g => g.words.length >= 3).id`);
+const ONE = { "pd3.flash.v1": { cards: {}, settings: { groups: [gid] } } };
+await load("flashcards.html", ONE);
+const strip = () => ev(`[...document.querySelectorAll("#strip li")].map(li => li.className.trim() + "|" + li.textContent)`);
+const total = await ev(`PD3_DEBUG.buildSession(), +document.querySelector("#cnt").textContent.match(/(\\d+)\\D*$/)[1]`);
+await click("#next"); await click("#next");
+check("stepping without grading leaves no klip day", (await days()) === 0);
+await load("flashcards.html", ONE);
+check("first slot is the current card", (await strip())[0].startsWith("is-now"), (await strip()).slice(0, 3));
+await click("#card"); await click("#grade [data-g='5']");
+let cards = (await get("pd3.flash.v1")).cards, c = Object.values(cards)[0];
+check("Kan den stores the same fields as before", c.ef === 2.6 && c.interval === 1 && c.reps === 1 && c.last === 5 && c.seen === 1 && c.lapses === 0, c);
+check("a right card punches its slot", (await strip())[0].startsWith("is-done is-punched"), (await strip()).slice(0, 2));
+await click("#card"); await click("#grade [data-g='1']");
+check("Kan ikke shows the repeat sign", (await strip())[1].startsWith("is-again"), (await strip()).slice(0, 3));
+check("Kan ikke brings the card back", await ev(`+document.querySelector("#cnt").textContent.match(/(\\d+)\\D*$/)[1]`) === total + 1);
+check("no klip day in the middle of a round", (await days()) === 0);
+await audit("flash-375-light-front");
+await click("#card"); await audit("flash-375-light-back"); await click("#card");
+for (let i = 0; i < 60; i++) { if (!(await ev(`!!document.querySelector("#card .done")`))) { await click("#card"); await click("#grade [data-g='5']"); } }
+check("the round's end gives one klip day", (await ev(`!!document.querySelector("#card .done")`)) && (await days()) === 1);
+
+// long round: the strip is a window with "+n" and fits
+await load("flashcards.html");
+const s0 = await strip();
+check("a long round ends the strip with +n", /\|\+\d+$/.test(s0.at(-1)), s0.length);
+check("the strip fits", await ev(`(() => { const b = document.querySelector("#strip"); return b.scrollWidth <= b.clientWidth; })()`));
+await click("#card"); await click("#grade [data-g='5']");
+await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+check("reduced motion stops the punch", await ev(`getComputedStyle(document.querySelector("#strip .is-punched")).animationName`) === "none");
+
+// ── the test ──
+await size(375, false);
+await load("flashcards.html#test");
+await click("#newTest");
+check("test strip has a slot per question", await ev(`document.querySelectorAll("#qstrip li").length`) === 10);
+const answer = right => ev(`(() => { const q = PD3_DEBUG.quiz.qs[PD3_DEBUG.quiz.i], k = q.options.findIndex(o => o.correct === ${right}); document.querySelectorAll("#qcard .k-choice")[k].click(); return 1; })()`);
+await audit("test-375-light-question");
+await answer(false);
+const fb = await ev(`({ cls: document.querySelector("#qcard .k-fb").className, icon: !!document.querySelector("#qcard .k-fb-ico [data-i=x]"), h: document.querySelector("#qcard .k-fb h3").textContent, why: document.querySelector("#qcard .k-fb-body").textContent.length, notes: [...document.querySelectorAll("#qcard .k-choice.is-wrong .k-note, #qcard .k-choice.is-right .k-note")].map(n => n.textContent), icons: document.querySelectorAll("#qcard .k-key .k-i").length })`);
+check("a wrong answer: x icon, a word, why", fb.cls === "k-fb wrong" && fb.icon && /rigtige svar/.test(fb.h) && fb.why > 40, fb);
+check("both marked choices have icon and word", fb.icons === 2 && fb.notes.length === 2, fb.notes);
+check("wrong answer shows the repeat sign", await ev(`document.querySelector("#qstrip li").classList.contains("is-again")`));
+await audit("test-375-light-wrong");
+await click("#langBtn, .langbtn");
+check("language switch keeps the answered question", await ev(`document.querySelector("#qcard .k-choice.is-right .k-note").textContent === "Correct answer" && !!document.querySelector("#qcard .k-fb.wrong")`));
+await click(".langbtn");
+await ev(`window.confirm = () => false; 1`); await click("#qclose");
+check("✕ asks first and stays on no", await ev(`!document.querySelector("#quiz").hidden`));
+await ev(`window.confirm = () => true; 1`); await click("#qclose");
+check("✕ leaves the test, no klip day, no history", (await ev(`document.querySelector("#quiz").hidden && !document.querySelector("#setup").hidden`)) && (await days()) === 0 && !(await get("pd3.test.v1"))?.history.length);
+await click("#newTest");
+for (let i = 0; i < 10; i++) { await answer(i !== 3); if (i === 0) await audit("test-375-light-right"); await click("#qcard .k-fb .btn"); }
+check("finishing the test gives one klip day", (await days()) === 1 && (await get("pd3.test.v1")).history[0].score === 9);
+await audit("test-375-light-result");
+await click("#result .btn.quiet"); await click("#histBox summary");
+await audit("test-375-light-history");
+
+for (const [w, dark] of [[375, true], [1280, false], [1280, true]]) {
+  const n = `${w}-${dark ? "dark" : "light"}`;
+  await size(w, dark);
+  await load("flashcards.html"); await audit(`flash-${n}-front`); await click("#card"); await audit(`flash-${n}-back`);
+  await load("flashcards.html#test"); await click("#newTest"); await answer(false); await audit(`test-${n}-wrong`);
+}
+
+// ── study sheet ──
+for (const [w, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+  await size(w, dark); await load("study-sheet.html"); await audit(`study-${w}-${dark ? "dark" : "light"}`);
+}
+await size(375, false); await load("study-sheet.html");
+const shown = () => ev(`[...document.querySelectorAll("section.group:not([hidden]) .count")].reduce((a, e) => a + parseInt(e.textContent), 0)`);
+const all = await shown();
+await ev(`const q = document.querySelector("#q"); q.value = "fordi"; q.dispatchEvent(new Event("input")); 1`); await sleep(300);
+const some = await shown();
+check("search filters the words", some > 0 && some < all, [all, some]);
+await ev(`const q = document.querySelector("#q"); q.value = ""; q.dispatchEvent(new Event("input")); 1`); await sleep(300);
+await click(".pick [data-tier='1']");
+check("tier filter", (await shown()) < all);
+await click("#toggleFilters"); await audit("study-375-light-filters");
+await size(1280, true); await load("study-sheet.html");
+await send("Emulation.setEmulatedMedia", { media: "print", features: [{ name: "prefers-color-scheme", value: "dark" }] });
+await ev(`window.dispatchEvent(new Event("beforeprint")); 1`);
+const painted = await ev(`(() => { const bad = []; for (const el of document.querySelectorAll("body, body *")) { if (!el.checkVisibility()) continue; const s = getComputedStyle(el);
+  if (!["rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"].includes(s.backgroundColor) || s.color !== "rgb(0, 0, 0)") bad.push([el.tagName + "." + el.className, s.backgroundColor, s.color]); } return bad.slice(0, 5); })()`);
+check("print: no coloured background, black text (from dark)", painted.length === 0, painted);
+await shot("study-print");
+
+check("no console errors", errors.length === 0, errors.slice(0, 4));
+console.log(failures ? `${failures} FAIL` : "all checks passed");
+process.exit(failures ? 1 : 0);
