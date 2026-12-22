@@ -978,7 +978,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .mkcell.sel { border-color: var(--kobolt); background: var(--kobolt-tint); color: var(--kobolt-text); font-weight: 600; }
 .mkcell.right { border-color: var(--ok); background: var(--ok-bg); color: inherit; } .mkcell.wrong { border-color: var(--bad); background: var(--bad-bg); color: inherit; }
 .mkcell:disabled { cursor: default; } .mkrow.ex .mkcell:not(.sel) { opacity: .7; }
-.mkresult { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+.mkresult { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 12px; }
 .mkreview { margin-top: 18px; display: grid; gap: 12px; } .mkreview h2 { margin: 0; font-size: 1.15rem; }
 .mkrev { padding: 14px 16px; border-radius: 20px; border-left: 6px solid var(--bad); background: var(--surface); } .mkrev.ok { border-left-color: var(--ok); }
 .mkok { color: var(--ok); } .mkrev header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .mkrev p { margin: 8px 0 0; } .mkfull { line-height: 1.65; }
@@ -1049,7 +1049,7 @@ input.vgap.right { border-color: var(--ok); background: var(--ok-bg); } input.vg
 .lbclock { font-weight: 800; font-variant-numeric: tabular-nums; }
 .lbset3 .counter > span:first-child { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lbresult { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 12px; }
-.lbdone .score, .lbresult .score { display: block; font-size: 2rem; line-height: 1.2; }
+.lbdone .score, .lbresult .score, .mkresult .score { display: block; font-size: 2rem; line-height: 1.2; }
 .lbreview { margin-top: 18px; display: grid; gap: 12px; } .lbreview h2 { margin: 0; font-size: 1.15rem; }
 .lbrev { padding: 14px 16px; border-radius: 20px; border-left: 6px solid var(--bad); background: var(--surface); }
 .lbrev.ok { border-left-color: var(--ok); }
@@ -1637,7 +1637,7 @@ const I18N = {
   "mk.last": ["Seneste: {0}/8", "Last: {0}/8"],
   "mk.instr": ["Der er fjernet otte ord eller udtryk, og de otte huller er angivet med tallene 1–8. Vælg i svararket nedenfor det ord eller udtryk (A, B, C eller D), der passer til hvert hul. Der er et eksempel angivet som 0. Der gives 1 point for hvert korrekt svar.", "Eight words or phrases have been removed and the gaps are numbered 1–8. In the answer sheet below, choose the word or phrase (A, B, C or D) that fits each gap. Row 0 is an example. 1 point for each correct answer."],
   "mk.note": ["Det her er en mock: enkle sætninger, sat sammen som en Læsning 3. Sætningerne hænger ikke sammen som en tekst. Svarmulighederne ligner hinanden: kun ét ord passer både i betydning og ordstilling.", "This is a mock: simple sentences, put together like a Reading 3. The sentences don't form one text. The options look alike: only one word fits both the meaning and the word order."],
-  "mk.sheet": ["Svarark", "Answer sheet"], "mk.n": ["{0} af {1} besvaret", "{0} of {1} answered"], "mk.submit": ["Aflever", "Hand in"], "mk.score": ["{0} af {1} point", "{0} of {1} points"],
+  "mk.sheet": ["Svarark", "Answer sheet"], "mk.n": ["{0} af {1} besvaret", "{0} of {1} answered"], "mk.submit": ["Aflever", "Hand in"],
   "mk.new": ["Ny mock", "New mock"], "mk.gap": ["Hul {0}", "Gap {0}"], "mk.your": ["Dit svar: {0}", "Your answer: {0}"], "mk.right": ["Rigtigt: {0}", "Correct: {0}"], "mk.none": ["Ikke besvaret", "Not answered"],
   "mk.opts": ["Svarmulighederne:", "The options:"],
   "mk.sel": ["Kun ord fra de {0} valgte emner", "Only words from the {0} selected topics"], "mk.fill": ["{0} af hullerne er fra andre emner, fordi de valgte emner ikke har sætninger nok.", "{0} of the gaps are from other topics because the selected topics don't have enough sentences."],
@@ -4468,7 +4468,7 @@ function mkWhy(x) {
 }
 function startMock() {
   if (!mkReady()) { alert(t("mk.few")); return; }
-  S = null; FC = null; GS = null;
+  S = null; FC = null; GS = null; LBV = null; LB = null; lbStop();
   MK = mkBuild();
   mockView();
 }
@@ -4494,7 +4494,7 @@ function mockView() {
   $("#app").innerHTML = `<div class="narrow mock z-laes">
     <div class="counter"><span><span class="mkpill">${t("mk.pill")}</span> ${t("mk.title")}</span><button class="btn quiet" id="mkquit">${kIcon("x")}${t("s.end")}</button></div>
     <p class="mknote">${m.mine ? t("mn.mk.note", esc(m.avoid || t("mn.avoid.none")), esc(MINE.find(g => g.id === m.mine)?.name || "")) : t("mk.note")}${m.mine ? ` ${t("mn.mk.lv", t(m.level === "medium" ? "mn.lv.s.medium" : "mn.lv.s.hard"))}${m.relaxed ? ` ${t("mn.mk.relaxed")}` : ""}` : ""}${m.topics ? ` ${t("mk.sel", m.topics)}.` : ""}${m.outside ? ` ${t("mk.fill", m.outside)}` : ""}</p>
-    ${m.done ? `<div class="sheet q mkresult"><span class="score">${score}/${n}</span><span class="soft">${t("mk.score", score, n)}</span>${gapStrip(m.items.map((x, i) => m.ans[i] === x.right))}</div>` : `<div class="sheet q"><p class="small">${t(m.mine ? "mn.mk.instr" : "mk.instr", n)}</p></div>`}
+    ${m.done ? `<div class="sheet q mkresult"><span class="score">${t("lb.points", score, n)}</span>${gapStrip(m.items.map((x, i) => m.ans[i] === x.right))}</div>` : `<div class="sheet q"><p class="small">${t(m.mine ? "mn.mk.instr" : "mk.instr", n)}</p></div>`}
     <div class="sheet q mktext"><ol class="mksents">${m.items.map((x, i) => `<li value="${i + 1}" lang="da">${sent(x, gap(i + 1))}</li>`).join("")}</ol></div>
     <section class="sheet q mktable"><h2>${t("mk.sheet")}</h2><div class="mkgrid"><div class="mkrow head"><span class="mkn"></span>${MK_L.map(l => `<span>${l}</span>`).join("")}</div>${rows}</div>
       ${m.done ? `<div class="row next"><button class="btn solid" id="mknew">${t("mk.new")}</button><button class="btn quiet" id="mkhome">${t("gm.back")}</button></div>`
@@ -4621,7 +4621,7 @@ function mnPick(m, level, soft) {
 function startMineMock(gid) {
   const g = MINE.find(x => x.id === gid);
   if (!g) return;
-  S = null; FC = null; GS = null;
+  S = null; FC = null; GS = null; LBV = null; LB = null; lbStop();
   MK = mnMockBuild(g);
   if (!MK) { alert(t("mn.mk.few")); return; }
   mockView();
