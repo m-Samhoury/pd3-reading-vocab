@@ -215,6 +215,8 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 @media (max-height: 699px) { #ordCard.answered .ord-pic img { height: 48px; } #ordCard.answered .ord-pic-en { -webkit-line-clamp: 1; } }
 p.ord-why .en { margin-top: 2px; }
 p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1.15rem; }
+/* a short screen: a smaller phrase, and the reason before what was chosen (the marked tile shows that already) */
+@media (max-height: 699px) { p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1rem; } .ord-sheet-why { display: flex; flex-direction: column; } .ord-sheet-why .ord-chose { order: 1; } }
 
 /* Byg sætningen */
 p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-size: .98rem; line-height: 1.4; }

@@ -3628,6 +3628,15 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
       check(`V-8 ${tag}: after a wrong answer both marked tiles between the session row and the sheet, Fortsæt in view`, r.b.length === 2 && r.b.every(([x, y]) => x >= r.top - .5 && y <= r.sh + .5) && r.cont <= height + .5, r);
       check(`V-8 ${tag}: after a wrong answer the word row and play button are fully below the top bar and above the sheet`, r.row[0] >= r.top - .5 && r.play >= r.top - .5 && r.row[1] <= r.sh + .5, r);
       check(`V-8 ${tag}: after a wrong answer the reason's first line shows in the sheet`, r.why + 18 <= r.txt, r);
+      // every word's phrase and reason in this sheet: the reason's first line must show (the text box is at its smallest here)
+      if (height < 700 && !dark && id === long) {
+        const hidden = await ev(`(() => { const txt = document.querySelector("#ordSheetTxt"), ph = txt.querySelector(".ord-picphrase"), why = txt.querySelector(".ord-why"), keep = [ph.innerHTML, why.innerHTML], h = txt.style.maxHeight, bad = [];
+          const spans = ph.querySelectorAll("span[lang]"); txt.style.maxHeight = "140px";
+          for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; txt.scrollTop = 0;
+            const over = why.getBoundingClientRect().top + 18 - txt.getBoundingClientRect().bottom; if (over > 0) bad.push([k, Math.round(over)]); }
+          [ph.innerHTML, why.innerHTML] = keep; txt.style.maxHeight = h; return { n: Object.keys(window.ORD_PICS).length, bad: bad.slice(0, 8), count: bad.length }; })()`);
+        check(`V-8 ${tag}: for every one of the 155 words the reason's first line shows`, hidden.n === 155 && hidden.count === 0, hidden);
+      }
       check(`V-8 ${tag}: after the answer contrast, 44 px targets, no sideways scroll, a check and an x with their words`, a.bad.length === 0 && (await small()).length === 0 && await noScroll()
         && await exists('#ordCard .ord-pic.is-right .k-i[data-i="check"]') && await exists('#ordCard .ord-pic.is-wrong .k-i[data-i="x"]'), { bad: a.bad.slice(0, 3), small: await small() });
     }
