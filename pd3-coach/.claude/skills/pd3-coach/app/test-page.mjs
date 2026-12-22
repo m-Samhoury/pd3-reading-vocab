@@ -863,6 +863,7 @@ await ev(`localStorage.clear()`);
       "done one": `${["fordi", "da", "eftersom", "nemlig"].map(id => `grade("${id}", 4);`).join(" ")} startExercise(["årsag"]); summary()`,
       "done two": `["fordi", "da", "eftersom", "nemlig", "når", "inden"].forEach(id => grade(id, 4)); startExercise(["årsag", "tid"]); summary()`,
       "done four": `startSession({ groups: ["årsag", "tid", "formål", "kontrast"] }); summary()`,
+      "done dates": `["fordi", "da"].forEach(id => grade(id, 4)); startSession({ groups: ["årsag"] }); S.results = [{ id: "fordi", q: 4 }, { id: "da", q: 1 }]; summary()`,   // the next-review days
       "match four": `startMatch(["årsag", "tid", "formål", "kontrast"])`,
       "match four done": `startMatch(["årsag", "tid", "formål", "kontrast"]); MT.i = MT.rounds - 1; MT.roundDone = true; mtRender()`,
       "search <": `findOpen("a<b")`,
