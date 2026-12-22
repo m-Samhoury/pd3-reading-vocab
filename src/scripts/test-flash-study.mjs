@@ -1,7 +1,7 @@
 // Flashcards and Studieark (flashcards.html, study-sheet.html), headless Chrome over CDP (Node 22+).
 //   node src/scripts/test-flash-study.mjs [site-root] [scratch-dir] [port]
 // Covers: grading and spacing as stored, the klip strip, the 10-question test (share bar, feedback block, ✕), klipDay()
-// at the end of a round and of a test only, the language switch mid-test, Studieark search and print, and layout, contrast,
+// at the end of a round and of a test only, the language switch mid-test, Studieark search, print and word-group links, and layout, contrast,
 // target size, reduced motion and console errors at 375 and 1280 px, light and dark. Chrome is muted and killed.
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, fo
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
   "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
 process.on("exit", () => { try { chrome.kill(); } catch { /* gone */ } });
-setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 300000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); process.exit(2); }, 420000);
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
 const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
@@ -252,6 +252,26 @@ for (const w of [375, 1280]) for (const open of [false, true]) {
     await sleep(400);
     const p = await landing(`#${word}`);
     check(`PD3-33 studieark ${w} filters open: a link to a word is not covered`, p.top >= p.bar && p.top < p.h, p);
+  }
+}
+
+// ── PD3-34: a word-group link from I dag, the address itself and a reload all land on the group ──
+const landed = async (name, h) => {
+  await sleep(2500);   // every group filled
+  const p = await landing(`#${h} .ghead h3`), wide = await ev(`document.documentElement.scrollWidth - innerWidth`);
+  check(`PD3-34 ${name}: the group heading is just below the toolbar`, p.top >= p.bar && p.top <= p.bar + 60 && wide <= 0, { ...p, wide });
+};
+for (const w of [375, 1280]) {
+  await size(w, false); await load("index.html");
+  const hrefs = await ev(`[...document.querySelectorAll("#groups a")].map(a => a.getAttribute("href"))`);
+  for (const [name, href] of [["first", hrefs[0]], ["middle", hrefs[hrefs.length >> 1]], ["last", hrefs.at(-1)]]) {
+    const [file, h] = href.split("#");
+    await load("index.html"); await click(`#groups a[href="${href}"]`);
+    await landed(`${w} ${name} group from I dag`, h);
+    await send("Page.reload"); await sleep(300);
+    await landed(`${w} ${name} group after a reload`, h);
+    await send("Page.navigate", { url: "about:blank" }); await sleep(100); await send("Page.navigate", { url: url(file) + "#" + h }); await sleep(300);
+    await landed(`${w} ${name} group opened by its address`, h);
   }
 }
 
