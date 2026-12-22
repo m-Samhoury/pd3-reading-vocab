@@ -3476,8 +3476,7 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
   const names = () => ev(`[...document.querySelectorAll("#ordCard *")].flatMap(e => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title")]).filter(Boolean)`);
   await lp();
   const PICS = await ev(`window.ORD_PICS`), ids = Object.keys(PICS);
-  // the page's own items: an earlier block leaves the test's copy of the data without the own words
-  const BY = await ev(`Object.fromEntries([window.ORD.words, window.ORD.phrases, window.ORD.oral, window.ORD.reading, window.ORD.own || []].flat().map(w => [w.id, w]))`), wd = id => BY[id];
+  ORD.own = await ev(`window.ORD.own`);      // wd and enOf must know the own items here; removed at the end
   check("V-0 155 pictures arrived after the page had opened, each with its four parts", ids.length === 155 && await ev(`window.__ordPicState`) === "done" && !await exists('script[src^="ord/pics."]:not([async])')
     && ids.every(i => PICS[i].svg && PICS[i].desc.da && PICS[i].phrase.en && PICS[i].why.da && Array.isArray(PICS[i].no)), [ids.length, await ev(`window.__ordPicState`)]);
   // V-1 which card at which step
@@ -3626,6 +3625,7 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
     const log = await playSession({});
     check("V-9 a whole session with own words and pictures on runs to its end, every picture decodes", !log.bad && await vis("#ordEnd") && log.pics > 0 && log.decoded === true, { bad: log.bad, pics: log.pics, hears: log.hears, decoded: log.decoded });
   }
+  delete ORD.own;
   check("V no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
