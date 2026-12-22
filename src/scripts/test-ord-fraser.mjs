@@ -3476,6 +3476,8 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
   const names = () => ev(`[...document.querySelectorAll("#ordCard *")].flatMap(e => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title")]).filter(Boolean)`);
   await lp();
   const PICS = await ev(`window.ORD_PICS`), ids = Object.keys(PICS);
+  // the page's own items: an earlier block leaves the test's copy of the data without the own words
+  const BY = await ev(`Object.fromEntries([window.ORD.words, window.ORD.phrases, window.ORD.oral, window.ORD.reading, window.ORD.own || []].flat().map(w => [w.id, w]))`), wd = id => BY[id];
   check("V-0 155 pictures arrived after the page had opened, each with its four parts", ids.length === 155 && await ev(`window.__ordPicState`) === "done" && !await exists('script[src^="ord/pics."]:not([async])')
     && ids.every(i => PICS[i].svg && PICS[i].desc.da && PICS[i].phrase.en && PICS[i].why.da && Array.isArray(PICS[i].no)), [ids.length, await ev(`window.__ordPicState`)]);
   // V-1 which card at which step
@@ -3523,8 +3525,8 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
     const other = await ev(`document.querySelector('#ordCard button.ord-pic:not([data-id="o:genbrugsbutik"])').dataset.id`);
     await tap(`#ordCard button.ord-pic[data-id="${other}"]`, 100); await waitSheet();
     const r = { h: await txt("#ordSheetH"), phrase: await txt(".ord-picphrase"), under: await txt(".ord-picphrase b"), chose: await txt(".ord-chose"), why: await txt("p.ord-why"), ai: await count("#ordSheet .ai"), ex: await exists("#ordSheet .ord-exrow"), comes: await exists("#ordSheet .ord-comes"), dots: await exists("#ordSheet .ord-dots") };
-    check("V-4 wrong: phrase with its construction = English, what was chosen, the reason, AI tags, dots, comes back, no example row", /Ikke helt/.test(r.h) && r.phrase.startsWith("købe tøj i en genbrugsbutik=buy clothes") && r.under === "i"
-      && r.chose === `Du valgte billedet af «${wd(other).da}».` && r.why.startsWith("I en genbrugsbutik køber man brugte ting.") && r.ai === 2 && !r.ex && r.comes && r.dots, r);
+    check("V-4 wrong: phrase with its construction = English, what was chosen, the reason, AI tags, dots, comes back, no example row", /Ikke helt/.test(r.h) && r.phrase.startsWith(`${PICS["o:genbrugsbutik"].phrase.da.replace(/\*/g, "")}=${PICS["o:genbrugsbutik"].phrase.en}`) && r.under === (PICS["o:genbrugsbutik"].phrase.da.match(/\*([^*]+)\*/) || [, ""])[1]
+      && r.chose === `Du valgte billedet af «${wd(other).da}».` && r.why.startsWith(PICS["o:genbrugsbutik"].why.da) && r.ai === 2 && !r.ex && r.comes && r.dots, r);
     const marks = await ev(`[...document.querySelectorAll("#ordCard button.ord-pic")].map(b => ({ id: b.dataset.id, s: b.dataset.state || "", icon: b.querySelector(".ord-letter .k-i")?.dataset.i || "", note: b.querySelector(".k-note").textContent, da: b.querySelector(".ord-pic-da")?.textContent, en: b.querySelector(".ord-pic-en")?.textContent, off: b.disabled }))`);
     check("V-4 wrong: every tile says its word; right has a check and Rigtigt, the chosen one an x and Dit svar", marks.every(m => m.off && m.da === wd(m.id).da && m.en === wd(m.id).en)
       && marks.filter(m => m.s === "right" && m.id === "o:genbrugsbutik" && m.icon === "check" && m.note === "Rigtigt").length === 1 && marks.filter(m => m.s === "wrong" && m.id === other && m.icon === "x" && m.note === "Dit svar").length === 1, marks);
