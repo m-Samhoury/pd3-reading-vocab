@@ -584,6 +584,67 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
 }
 await reset({ lessons: [] });
 
+// ── PD3-47: the marked text ────────────────────────────────────────────────────────
+const v1text = "I går jeg gik en tur i skoven.\nDer var mange træ, og jeg så en stor hund som løb meget hurtigt forbi mig og væk.";
+const mk = (id, quote, type, mode, answer = "", comment = "") => ({ id, start: v1text.indexOf(quote), end: v1text.indexOf(quote) + quote.length, quote, type, mode, answer, comment });
+const items = [mk("m2", "træ", 9, "type"), mk("m1", "jeg gik", 5, "answer", "gik jeg", "Husk ordstillingen."), mk("m3", "en stor hund som", 7, "answer", "en stor hund, som")];
+const markedState = (over = {}) => ({ lessons: [NOW({ work: { ticks: {}, texts: { c: { v1: { rev: 1, text: v1text, words: 25, updatedAt: stamp44, sentAt: stamp44 }, v2: null } } },
+  marks: { c: { rev: 1, openedAt: stamp44, sentBackAt: stamp44, overall: "Godt skrevet. Se på ordstillingen.", items, v2: { openedAt: null, decisions: {}, comment: "", closedAt: null }, ...over } } })] });
+const page = () => q(`document.querySelector(".lk-desk").textContent`);
+const noteText = () => q(`document.querySelector(".lk-notebar").textContent`);
+const answerThere = a => q(`document.documentElement.innerHTML.includes(${JSON.stringify(a)})`);
+await reset(markedState());
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("47 the row and the tag say marked with the number of places", await row() === "Rettet · 3 steder" && /Rettet · 3 steder/.test(await page()), await row());
+check("47 AC-1 the overall comment, the whole text and three places in order", /Godt skrevet/.test(await page()) && await q(`[...document.querySelectorAll(".lk-marked mark")].map(m => m.dataset.m).join()`) === "m1,m2,m3"
+  && await q(`(() => { const p = document.querySelector(".lk-marked .lk-paper").cloneNode(true); p.querySelectorAll(".lk-n").forEach(n => n.remove()); return p.textContent; })()`) === v1text);
+check("47 AC-1 a place has a name for a screen reader", await q(`document.querySelector('mark[data-m="m1"]').getAttribute("aria-label")`) === "jeg gik: sted 1, Omvendt ordstilling");
+check("47 AC-1 the first note, with its comment", /1 af 3/.test(await noteText()) && /Husk ordstillingen/.test(await noteText()));
+check("47 AC-3 no answer in the page before it is asked for", !(await answerThere("gik jeg")) && !(await answerThere("hund, som")));
+check("47 AC-4 nothing to edit", await q(`!document.querySelector(".lk-desk textarea, .lk-desk input, .lk-desk [contenteditable], #send, #takeBack, #taskDone")`) === true);
+await click("#showAnswer");
+check("47 AC-3 Vis svar shows this answer only", await answerThere("gik jeg") && !(await answerThere("hund, som")));
+await click("#nNext");
+check("47 AC-2 only the type: no answer and no button", /2 af 3/.test(await noteText()) && /Kun type/.test(await noteText()) && await q(`!document.getElementById("showAnswer")`) === true && await q(`document.activeElement.id`) === "nNext");
+await click("#nNext");
+check("47 AC-3 the next answer stays hidden", await q(`!!document.getElementById("showAnswer")`) === true && !(await answerThere("hund, som")));
+await click("#nNext");
+check("47 AC-3 the opened one is still open, and the arrows go round", /1 af 3/.test(await noteText()) && await answerThere("gik jeg"));
+await q(`(() => { const m = document.querySelector('mark[data-m="m3"]'); m.focus(); m.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); })()`);
+check("47 AC-1 a key press on a place opens its note", /3 af 3/.test(await noteText()));
+check("47 AC-1 a screen reader hears which place is open", await q(`[...document.querySelectorAll(".lk-marked mark")].map(m => m.getAttribute("aria-current")).join()`) === ",,true");
+await click("#showAnswer");
+await reset(markedState({ rev: 2 }));
+await q(`document.querySelector(".lk-said").focus(); document.dispatchEvent(new Event("visibilitychange"))`);
+await sleep(600);
+check("47 AC-5 a redraw keeps the focus on the answer", await q(`document.activeElement.classList.contains("lk-said")`) === true);
+await q(`document.dispatchEvent(new Event("visibilitychange"))`);
+await reset(markedState({ rev: 3, overall: "Ny kommentar." }));
+await q(`document.dispatchEvent(new Event("visibilitychange"))`);
+await waitFor(`/Ny kommentar/.test(document.querySelector(".lk-desk").textContent)`, 4000);
+check("47 a redraw keeps the open note", /3 af 3/.test(await noteText()), await noteText());
+await reset(markedState({ items: [] }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("47 a comment alone: marked, no note bar", await row() === "Rettet" && await q(`!document.querySelector(".lk-notebar")`) === true);
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await reset(markedState());
+  await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
+  await settled();
+  await looksRight(`47 AC-5 ${width} ${scheme}: width, contrast, targets`);
+  check(`47 ${width} ${scheme}: the legend explains the two kinds`, /Kun type/.test(await q(`document.querySelector(".lk-legend").textContent`)) && /Med svar/.test(await q(`document.querySelector(".lk-legend").textContent`)));
+  await click('mark[data-m="m1"]');
+  check(`47 ${width} ${scheme}: a tap on a place brings its note on screen`, await q(`(() => { const r = document.querySelector(".lk-notebar").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`) === true, await q(`[Math.round(document.querySelector(".lk-notebar").getBoundingClientRect().top), innerHeight]`));
+  noErrors(`47 AC-5 ${width} ${scheme}: no console errors`);
+  await shot(`47-marked-${width}-${scheme}`);
+}
+await reset(markedState());
+await open("index.html", { code: OWNER });
+await waitFor(`!!document.getElementById("lk")`, 5000);
+check("47 I dag says marked with the places", /Rettet af din lærer · 3 steder/.test(await q(`document.getElementById("lk").textContent`)));
+await reset({ lessons: [] });
+
 console.log(failures ? `${failures} FAIL` : "all ok");
 stop(); site.close();
 process.exit(failures ? 1 : 0);
