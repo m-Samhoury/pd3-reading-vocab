@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lektier · PD3</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Lektier: the homework for the PD3 retake.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
+<script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
+<link rel="stylesheet" href="{{CSS_HREF}}">
+<style>
+.lk-page { display: grid; gap: 18px; padding-top: 16px; align-content: start; }
+.lk-narrow { max-width: 720px; }
+.lk-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.lk-side a { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; min-width: 72px; padding: 4px 14px; border-radius: 10px; color: var(--ink); font-weight: 600; line-height: 1.2; text-decoration: none; }
+.lk-side a[aria-current="page"] { background: var(--sheet); box-shadow: var(--shadow-1), inset 0 -3px 0 var(--gul); font-weight: 800; }
+.lk-page h1 { font-size: clamp(1.75rem, 5.5vw, 2.5rem); }
+.lk-page h2 { font-size: 1.2rem; }
+.bi > .da, .bi > .en { display: block; }
+.bi > .en { font-size: .8125rem; font-weight: 450; line-height: 1.35; color: var(--ink-2); letter-spacing: 0; }
+.btn .bi { text-align: center; }
+.btn .bi > .en { color: inherit; }
+.lk-stack { display: grid; gap: 12px; justify-items: start; padding: 20px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
+.lk-stack p, .lk-page .k-empty p, .lk-page .k-fb p { margin: 0; }
+.lk-md { display: grid; gap: 16px; }
+@media (min-width: 860px) { .lk-md { grid-template-columns: 304px minmax(0, 1fr); gap: 24px; } }
+.lk-skel { min-height: 240px; border-radius: 18px; background: var(--sunk); }
+.lk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lk-list li { padding: 12px 16px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1); overflow-wrap: anywhere; }
+.lk-list b { display: block; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
+    <nav class="nav" aria-label="Pages">
+      <a href="index.html" data-i18n="nav.overview">I dag</a>
+      <a href="mundtlig.html" data-i18n="nav.oral">Mundtlig</a>
+      <a href="index.html#door-skriv" aria-current="page" data-i18n="nav.write">Skriv</a>
+      <a href="index.html#door-laes" data-i18n="nav.read">Læs</a>
+      <a href="ord-fraser.html" data-i18n="nav.words">Ord</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap lk-page z-skriv">
+  <div class="lk-top">
+    <a class="k-back" href="index.html"><i class="k-i" data-i="back" aria-hidden="true"></i><span data-i18n="nav.overview">I dag</span></a>
+    <nav class="pick lk-side" aria-label="Elev / Lærer · Student / Teacher">
+      <a href="lektier.html" aria-current="page"><span class="bi"><span class="da" lang="da">Elev</span><span class="en" lang="en">Student</span></span></a>
+      <a href="lektier-laerer.html"><span class="bi"><span class="da" lang="da">Lærer</span><span class="en" lang="en">Teacher</span></span></a>
+    </nav>
+  </div>
+  <h1 class="bi"><span class="da" lang="da">Lektier</span><span class="en" lang="en">Homework</span></h1>
+  <div id="app"></div>
+</main>
+<footer class="wrap foot" id="foot"></footer>
+<script src="{{DATA_SRC}}"></script>
+<script src="{{JS_SRC}}"></script>
+<script src="{{LEKTIER_SRC}}"></script>
+<script>
+(() => {
+  const { el, store } = PD3;
+  const app = document.getElementById("app");
+  // the side this device used last (not synced): I dag links to it
+  store.set("pd3.lektier.side.v1", "elev");
+
+  const T = {
+    off: ["Lektier er ikke sat op endnu.", "Homework is not set up yet."],
+    loading: ["Henter dine lektier …", "Loading your homework …"],
+    nocode: ["Lektier vises, når synkronisering er sat op.", "Homework shows when sync is set up."],
+    nocodeHow: ["Scan koden fra din anden enhed, eller åbn synkroniseringslinket.", "Scan the code from your other device, or open the sync link."],
+    setup: ["Sæt synkronisering op", "Set up sync"],
+    other: ["Der er ingen lektier til denne kode.", "There is no homework for this code."],
+    otherHow: ["Tjek, at du har forbundet den rigtige kode.", "Check that you have connected the right code."],
+    change: ["Åbn synkronisering", "Open sync"],
+    down: ["Lektierne kunne ikke hentes.", "The homework could not be loaded."],
+    downHow: ["Serveren svarer ikke. Resten af siden virker som før.", "The server does not answer. The rest of the site works as before."],
+    again: ["Prøv igen", "Try again"],
+    none: ["Ingen lektier lige nu.", "No homework right now."],
+  };
+  const bi = (key, tag = "span") => el(tag, { class: "bi" },
+    el("span", { class: "da", lang: "da" }, T[key][0]), el("span", { class: "en", lang: "en" }, T[key][1]));
+  const icon = name => el("i", { class: "k-i", "data-i": name, "aria-hidden": "true" });
+
+  function syncButton(key) {
+    const open = document.querySelector(".syncbtn");       // syncui.js; missing where sync cannot run
+    if (!open) return null;
+    const b = el("button", { type: "button", class: "btn solid" }, icon("sync"), bi(key));
+    b.addEventListener("click", e => { e.stopPropagation(); if (open.getAttribute("aria-expanded") !== "true") open.click(); });
+    return b;
+  }
+  const box = (...kids) => el("section", { class: "lk-stack lk-narrow" }, ...kids);
+
+  const VIEWS = {
+    off: () => box(bi("off", "h2")),
+    nocode: () => box(bi("nocode", "h2"), bi("nocodeHow", "p"), syncButton("setup")),
+    other: () => box(bi("other", "h2"), bi("otherHow", "p"), syncButton("change")),
+    loading: () => el("div", null, el("p", { class: "sr-only", role: "status" }, T.loading.join(" ")),
+      el("div", { class: "lk-md", "aria-hidden": "true" }, el("div", { class: "lk-skel" }), el("div", { class: "lk-skel" }))),
+    down: () => {
+      const again = el("button", { type: "button", class: "btn solid" }, icon("again"), bi("again"));
+      again.addEventListener("click", load);
+      return el("div", { class: "k-fb almost lk-narrow", role: "alert" },
+        el("span", { class: "k-fb-ico" }, icon("almost")), el("h3", null, bi("down")),
+        el("div", { class: "k-fb-body" }, bi("downHow", "p")), el("div", { class: "k-fb-act" }, again));
+    },
+    empty: () => el("div", { class: "k-empty lk-narrow" },
+      el("ol", { class: "k-klip lg", "aria-hidden": "true" }, ...Array.from({ length: 5 }, () => el("li"))), bi("none", "h2")),
+    lessons: lessons => el("ul", { class: "lk-list lk-narrow" }, ...lessons.map(l =>
+      el("li", null, el("b", null, String(l.topic || "")), el("span", { class: "soft small" }, String(l.date || ""))))),
+  };
+
+  let shown = "", asked = null, turn = 0;
+  function show(name, data) {
+    shown = name;
+    app.dataset.state = name;
+    app.replaceChildren(VIEWS[name](data));
+  }
+
+  const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
+  async function load() {
+    const c = code(), mine = ++turn;
+    asked = c;
+    if (c === null) return show("off");
+    if (!c) return show("nocode");
+    if (shown !== "lessons" && shown !== "empty") show("loading");
+    const r = await PD3Lektier.call("get", { as: "elev" });
+    if (mine !== turn) return;                       // a newer load has started
+    if (r.status === 403) return show("other");
+    const lessons = r.ok && r.data && Array.isArray(r.data.lessons) ? r.data.lessons.filter(l => l && typeof l === "object") : null;
+    if (!lessons) return show("down");
+    show(lessons.length ? "lessons" : "empty", lessons);
+  }
+
+  document.title = "Lektier · PD3";
+  load();
+  // the code can change while the page is open (sync panel, another tab)
+  if (window.PD3Sync && PD3Sync.enabled()) PD3Sync.onState(() => { if (code() !== asked) load(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+  addEventListener("pageshow", e => { if (e.persisted) load(); });
+  addEventListener("storage", () => { if (code() !== asked) load(); });
+})();
+</script>
+</body>
+</html>
