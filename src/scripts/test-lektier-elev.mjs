@@ -1,0 +1,185 @@
+// Whole-page test for the learner's Lektier screen (lektier.html) and its link on I dag, headless Chrome over CDP (Node 22+).
+//   node src/scripts/test-lektier-elev.mjs [site-root] [scratch-dir] [chrome-port] [http-port]
+// It serves the built site itself and starts lektier-api/mock-server.mjs (on http-port + 10). Every text here is made up.
+// Prints one "ok"/"FAIL" line per check, writes screenshots into the scratch dir, counts console errors as failures
+// (except the failed request a check asks for). Exit code 1 on any failure. Chrome is always muted and always killed.
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const root = path.resolve(process.argv[2] || repo);
+const out = process.argv[3] || path.join(tmpdir(), "lektier-elev-test");
+const port = process.argv[4] || "9401", httpPort = Number(process.argv[5] || 8401), apiPort = httpPort + 10;
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+mkdirSync(out, { recursive: true });
+if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)) { console.log(`port ${port} in use. Nothing was run.`); process.exit(2); }
+if (!existsSync(path.join(root, "lektier.html"))) { console.log("lektier.html missing: run python3 src/scripts/render.py"); process.exit(2); }
+
+// the site, and a stand-in for the progress sync so that no test ever calls the real one
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
+const site = createServer((req, res) => {
+  if (req.url.startsWith("/sync")) {
+    res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" });
+    return res.end(JSON.stringify({ v: 1, keys: {} }));
+  }
+  const file = path.join(root, decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "") || "index.html");
+  if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
+  // "not set up" is tested with the address empty, also after the deploy, so that no test ever calls the real server
+  if (/assets\/lektier\.\w+\.js$/.test(file)) return res.end(readFileSync(file, "utf8").replace(/const LEKTIER_URL = "[^"]*"/, 'const LEKTIER_URL = ""'));
+  res.end(readFileSync(file));
+}).listen(httpPort, "127.0.0.1");
+const mock = spawn(process.execPath, [path.join(repo, "lektier-api/mock-server.mjs"), String(apiPort)], { stdio: "ignore" });
+const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
+const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const stop = () => { try { chrome.kill(); } catch { /* gone */ } try { mock.kill(); } catch { /* gone */ } };
+process.on("exit", stop);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 300000);
+
+let tabs;
+for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
+const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
+await new Promise(r => { ws.onopen = r; });
+let id = 0; const pending = {}; const errors = []; let requests = [];
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.method === "Runtime.exceptionThrown") errors.push("exception: " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text || "").slice(0, 300));
+  if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errors.push("console: " + d.params.args.map(a => a.value ?? a.description).join(" ").slice(0, 300));
+  if (d.method === "Log.entryAdded" && d.params.entry.level === "error") errors.push("log: " + d.params.entry.text.slice(0, 200) + " " + (d.params.entry.url || ""));
+  if (d.method === "Network.requestWillBeSent") requests.push(d.params.request);
+  if (pending[d.id]) { pending[d.id](d); delete pending[d.id]; }
+};
+const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+const ev = async expr => {
+  const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.result.exceptionDetails) return "ERR " + (r.result.exceptionDetails.exception?.description || "").slice(0, 300);
+  return r.result.result.value;
+};
+let failures = 0;
+const check = (name, ok, detail) => { if (!ok) failures++; console.log((ok ? "ok   " : "FAIL ") + name + (detail !== undefined ? ": " + JSON.stringify(detail).slice(0, 260) : "")); };
+const waitFor = async (expr, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await ev(`!!(${expr})`) === true) return true; await sleep(80); } return false; };
+await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable"); await send("Network.enable");
+
+const base = `http://127.0.0.1:${httpPort}/`;
+const api = `http://127.0.0.1:${apiPort}/`, deadApi = `http://127.0.0.1:${apiPort + 1}/`;
+const OWNER = "AAAABBBBCCCCDDDD", STRANGER = "EEEEFFFFGGGGHHHH";
+let hook = null;
+/** open a page with a seeded storage; `url` is the Lektier server for the test hook, null = the built-in setting */
+async function open(page, { code, url = api, extra = {}, width = 1280, scheme = "light" } = {}) {
+  if (hook) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: hook });
+  const seed = { ...(code ? { "pd3.sync.v1": { code } } : {}), ...extra };
+  const r = await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.PD3_SYNC_URL = "${base}sync";
+    ${url ? `window.PD3_LEKTIER_URL = "${url}";` : ""}
+    if (location.origin === "${base.slice(0, -1)}" && !sessionStorage.getItem("seeded")) { localStorage.clear(); sessionStorage.setItem("seeded", "1");
+      for (const [k, v] of Object.entries(${JSON.stringify(seed)})) localStorage.setItem(k, JSON.stringify(v)); }` });
+  hook = r.result.identifier;
+  await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 812 : 800, deviceScaleFactor: 1, mobile: width < 600 });
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+  await send("Page.navigate", { url: "about:blank" }); await sleep(100);
+  await ev("1"); requests = []; errors.length = 0;
+  await send("Page.navigate", { url: base + "lektier.html?reset" }); await sleep(100);
+  await ev("sessionStorage.clear()");
+  requests = []; errors.length = 0;
+  await send("Page.navigate", { url: base + page });
+  await waitFor(`document.readyState === "complete"`);
+}
+const state = () => ev(`document.getElementById("app")?.dataset.state`);
+const settled = () => waitFor(`(s => s && s !== "loading")(document.getElementById("app")?.dataset.state)`);
+const text = () => ev(`document.getElementById("app").textContent`);
+const apiCalls = () => requests.filter(r => r.url.startsWith(api) || r.url.startsWith(deadApi));
+const shot = async name => { const r = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(path.join(out, name + ".png"), Buffer.from(r.result.data, "base64")); };
+const noErrors = (name, expected = null) => check(name, errors.filter(e => !expected || !expected.test(e)).length === 0, errors.slice(0, 3));
+/** sideways scroll, small touch targets in the page's own part, and weak text contrast */
+const look = () => ev(`(() => {
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  const cv = document.createElement("canvas"); cv.width = cv.height = 1; const cx = cv.getContext("2d", { willReadFrequently: true });
+  const rgba = s => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = s; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3]]; };
+  const bg = n => { for (; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 200) return c; } return rgba(getComputedStyle(document.body).backgroundColor); };
+  const weak = [], small = [];
+  const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  for (let t; (t = walk.nextNode());) {
+    const n = t.parentElement; if (!t.nodeValue.trim() || n.closest(".sr-only") || !n.getClientRects().length) continue;
+    const a = lum(rgba(getComputedStyle(n).color).slice(0, 3)), b = lum(bg(n).slice(0, 3));
+    const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (ratio < 4.5) weak.push(t.nodeValue.trim().slice(0, 30) + " " + ratio.toFixed(2));
+  }
+  for (const n of document.querySelectorAll("main a, main button, main input, main textarea")) {
+    const r = n.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) small.push(n.textContent.trim().slice(0, 30) + " " + Math.round(r.width) + "x" + Math.round(r.height));
+  }
+  return { sideways: document.documentElement.scrollWidth > innerWidth, weak, small };
+})()`);
+const looksRight = async name => { const l = await look(); check(name, !l.sideways && !l.weak.length && !l.small.length, l); };
+const lektierLink = () => ev(`[...document.querySelectorAll('[data-door="skriv"] .acts a')].map(a => a.getAttribute("href")).filter(h => h.startsWith("lektier"))`);
+
+await sleep(400);
+// PD3-39: not set up
+await open("lektier.html", { code: OWNER, url: null });
+await settled();
+check("39 not set up: says so", await state() === "off", await state());
+const posts = () => requests.filter(r => r.method === "POST" && !r.url.startsWith(base + "sync"));
+check("39 not set up: nothing is posted anywhere", !posts().length, posts().map(r => r.url));
+await open("index.html", { code: OWNER, url: null });
+check("39 not set up: no Lektier link on I dag", (await lektierLink()).length === 0);
+
+// PD3-39: no sync code
+await open("lektier.html", {});
+await settled();
+check("39 AC-2 no code: says that sync is needed", await state() === "nocode" && /synkronisering/.test(await text()));
+check("39 AC-2 no code: no request is sent", apiCalls().length === 0, apiCalls().map(r => r.url));
+await ev(`document.querySelector("#app .btn").click()`);
+check("39 no code: the button opens the sync panel", await ev(`!document.querySelector(".syncpop").hidden`) === true);
+noErrors("39 no code: no console errors");
+
+// PD3-39: another code
+await open("lektier.html", { code: STRANGER });
+await settled();
+check("39 AC-2 another code: no homework for this code", await state() === "other", await state());
+noErrors("39 another code: no other console errors", /403/);
+
+// PD3-39: the owner's code, the empty state, the switch
+await open("lektier.html", { code: OWNER });
+await settled();
+check("39 AC-1 owner: empty state", await state() === "empty", await state());
+check("39 AC-3 the code is in no address", apiCalls().length > 0 && apiCalls().every(r => !r.url.toUpperCase().includes("AAAA")), apiCalls().map(r => r.url));
+check("39 AC-3 the code goes in the body as elev", apiCalls().some(r => r.postData?.includes(OWNER) && r.postData.includes('"elev"')));
+check("39 AC-1 the switch goes to the teacher's screen", await ev(`document.querySelector('.lk-side a[href="lektier-laerer.html"]') !== null`) === true);
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 English: the back link and the button text follow the language", await ev(`document.querySelector(".k-back").textContent`) === "Today");
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 AC-1 the side is remembered", await ev(`PD3.store.get("pd3.lektier.side.v1")`) === "elev");
+noErrors("39 owner: no console errors");
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  for (const [name, o] of [["empty", { code: OWNER }], ["nocode", {}], ["other", { code: STRANGER }], ["down", { code: OWNER, url: deadApi }], ["off", { url: null }]]) {
+    await open("lektier.html", { ...o, width, scheme });
+    await settled();
+    check(`39 ${name} ${width} ${scheme}: state`, await state() === name, await state());
+    await looksRight(`39 AC-9 ${name} ${width} ${scheme}: width, contrast, targets`);
+    await shot(`${name}-${width}-${scheme}`);
+  }
+}
+await open("index.html", { code: OWNER });
+check("39 I dag: the Skriv door links to Lektier", JSON.stringify(await lektierLink()) === '["lektier.html"]', await lektierLink());
+const label = () => ev(`document.querySelector('[data-door="skriv"] .acts a[href^="lektier"]').textContent`);
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 I dag in English: the button says Homework", await label() === "Homework", await label());
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 I dag back in Danish", await label() === "Lektier", await label());
+await open("index.html", { extra: { "pd3.lektier.side.v1": "laerer" } });
+check("39 AC-1 I dag links to the side used last, also without sync", JSON.stringify(await lektierLink()) === '["lektier-laerer.html"]', await lektierLink());
+
+// PD3-39: server down
+await open("lektier.html", { code: OWNER, url: deadApi });
+await settled();
+check("39 AC-6 server down: says so, with a retry", await state() === "down" && await ev(`!!document.querySelector("#app button")`) === true);
+noErrors("39 server down: no other console errors", /ERR_CONNECTION_REFUSED/);
+await open("index.html", { code: OWNER, url: deadApi });
+check("39 AC-6 server down: I dag works", await ev(`document.querySelectorAll("#doors .door").length`) === 4);
+
+console.log(failures ? `${failures} FAIL` : "all ok");
+stop(); site.close();
+process.exit(failures ? 1 : 0);
