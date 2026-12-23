@@ -462,7 +462,6 @@ const work = async () => (await post({ as: "elev", op: "get" })).lessons[0].work
 const why = () => q(`document.getElementById("why")?.querySelector(".da")?.textContent || ""`);
 const off = () => q(`document.getElementById("send").getAttribute("aria-disabled") === "true"`);
 const gone = () => waitFor(`!!document.getElementById("takeBack")`, 6000);
-const sends = () => requests.filter(r => r.method === "POST" && /"op":"send"/.test(r.postData || "")).length;
 await reset({ lessons: [NOW()] });
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();
@@ -508,6 +507,47 @@ await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, 
 await click("#send");
 await sleep(600);
 check("44 a text changed elsewhere is not sent unread", !(await work()).sentAt && await q(`${ta}.value.split(" ").length`) === 30, await why());
+// sent from another device while this box is open: nothing typed is lost, and nothing is sent unread
+const elev = (op, more) => post({ as: "elev", op, lessonId: "now", taskId: "c", ...more });
+const freshBox = async () => { await reset({ lessons: [NOW()] }); await open("lektier.html#o=now/c", { code: OWNER }); await settled(); await type(words(41)); await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000); };
+const back = () => q(`document.dispatchEvent(new Event("visibilitychange"))`);
+await freshBox();
+await elev("send", { version: 1, rev: (await work()).rev });
+await type(words(50));
+await waitFor(`!!document.getElementById("unsent")`, 6000);
+check("44 sent elsewhere: what was typed here is shown as not sent", await q(`document.getElementById("unsent")?.textContent.split(" ").length`) === 50 && (await work()).words === 41);
+await elev("takeback");
+await back();
+await waitFor(`!!${ta}`, 5000);
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await sleep(1500);
+check("44 and taken back there: the typed text is saved, not only said to be", await q(`${ta}.value.split(" ").length`) === 50 && (await work()).words === 50, (await work()).words);
+await freshBox();
+await elev("draft", { version: 1, text: words(43), rev: (await work()).rev });
+await elev("send", { version: 1, rev: (await work()).rev });
+await click("#send");
+await gone();
+check("44 already sent with another text: said so, no punch", /allerede sendt/.test(await text()) && !/Et klip/.test(await text()));
+// the server does it, the answer is lost
+const lost = op => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => { const r = await real(o, a); if (o !== ${JSON.stringify(op)}) return r; PD3Lektier.call = real; return { ok: false, status: 0, data: null, error: "down" }; }; })()`);
+await freshBox();
+await lost("send");
+await click("#send");
+await gone();
+check("44 a lost answer on send: the page shows it as sent", !!(await work()).sentAt && await q(`!${ta}`) === true);
+await lost("takeback");
+await click("#takeBack");
+await waitFor(`!!${ta}`, 5000);
+check("44 a lost answer on take back: the box is back", !(await work()).sentAt && !/Ikke trukket/.test(await text()));
+await click("#send");
+await gone();
+await q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => (o === "takeback" ? { ok: false, status: 0, data: null, error: "down" } : real(o, a)); })()`);
+await click("#takeBack");
+await sleep(600);
+check("44 a failed take back says so", /Ikke trukket tilbage/.test(await q(`document.getElementById("note").textContent`)) && !!(await work()).sentAt, await q(`[document.getElementById("note").textContent, !!document.getElementById("takeBack"), document.querySelector(".lk-desk").textContent.slice(0, 300)]`));
+await open("index.html", { code: OWNER });
+await waitFor(`!!document.getElementById("lk")`, 5000);
+check("44 AC-6 I dag counts the sent text", /1 af 4 færdige/.test(await q(`document.getElementById("lk").textContent`)));
 // late: undone counts to today, sent keeps the day it was sent
 const stamp44 = new Date().toISOString();
 const sentText = { c: { v1: { rev: 1, text: words(25), words: 25, updatedAt: stamp44, sentAt: stamp44 }, v2: null } };

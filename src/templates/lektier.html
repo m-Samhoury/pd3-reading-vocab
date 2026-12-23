@@ -168,6 +168,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     takeBack: ["Træk tilbage", "Take it back"], until: ["Du kan trække teksten tilbage, indtil han åbner den.", "You can take the text back until he opens it."],
     opened: ["Din lærer har åbnet teksten, så den kan ikke trækkes tilbage.", "Your teacher has opened the text, so it cannot be taken back."],
     notBack: ["Ikke trukket tilbage. Serveren svarer ikke. Prøv igen.", "Not taken back. The server does not answer. Try again."],
+    sentElsewhere: ["Teksten var allerede sendt fra en anden enhed. Det er denne tekst, han ser.", "The text was already sent from another device. This is the text he sees."],
+    unsent: ["Det her er ikke sendt:", "This has not been sent:"],
     kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
     nWords: ["I gang · {0} ord", "In progress · {0} words"],
     notSaved: ["Ikke gemt. Serveren svarer ikke. Prøv igen.", "Not saved. The server does not answer. Try again."],
@@ -334,7 +336,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const serverText = (l, tid) => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x.v1) || null; };
   const MIN_WORDS = 20;                                    // the server refuses less
   const tooLate = new Set();                               // "lessonId/taskId": he has opened it
-  let justSent = "";
+  let justSent = "", sentElsewhere = "";
   const editors = new Map();                              // "lessonId/taskId" -> editor
   const currentText = (l, t) => {
     const k = l.id + "/" + t.id, ed = editors.get(k), d = draftOf(k), s = serverText(l, t.id);
@@ -404,13 +406,15 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const i = lessons.findIndex(x => x.id === lid);
       if (got && i >= 0) { lessons[i] = got; applyPending(); }
       if (r.ok && got) {
+        const same = String(serverText(got, tid)?.text || "") === input.value;    // else it was sent from elsewhere
         editors.delete(k);                                 // a text taken back starts a new box
-        justSent = k;
+        justSent = same ? k : ""; sentElsewhere = same ? "" : k;
         if (shown === "lessons") { const open = sel.tid === tid; render(); if (open) app.querySelector("#deskH")?.focus({ preventScroll: true }); }
         return;
       }
       stop(r.status === 409 ? "changedSend" : "notSent");
       if (r.status === 409 && shown === "lessons") render();
+      else if (!(r.status >= 400 && r.status < 500)) load();      // the answer may only be lost: show what is true
     }
     sendBtn.addEventListener("click", () => {
       const n = countWords(input.value);
@@ -418,7 +422,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       send();
     });
     const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev, ...(ed.sent.length ? { sent: ed.sent } : {}) });
-    const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; ed.sent = []; setDraft(k, null); };
+    const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; ed.sent = []; ed.note = ""; setDraft(k, null); };
     const plan = ms => { clearTimeout(ed.timer); ed.timer = setTimeout(save, ms); };
 
     async function save() {
@@ -445,7 +449,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         else if (rec && before.includes(rec.text)) { ed.rev = rec.rev; ed.sent = []; keepLocal(); plan(300); }    // our own, unanswered
         else if (rec) { ed.other = rec; ed.sent = []; keepLocal(); }
         else { ed.rev = 0; plan(300); }
-      } else if (r.error === "too-late") { ed.dirty = false; load(); }
+      } else if (r.error === "too-late") load();           // sent elsewhere: what was typed stays unsaved and is shown
       else { ed.failed = true; plan(15000); }              // still on this device; try again
       paint();
     }
@@ -476,7 +480,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       if (ed.dirty && !ed.other && !ed.busy) plan(ed.failed ? 15000 : 1200);
     };
 
-    input.addEventListener("input", () => { ed.dirty = true; ed.failed = false; keepLocal(); paint(); listStatus(tid, input.value); plan(1200); });
+    input.addEventListener("input", () => { if (ed.note !== "underGoal") ed.note = ""; ed.dirty = true; ed.failed = false; keepLocal(); paint(); listStatus(tid, input.value); plan(1200); });
     input.addEventListener("blur", () => save());
     return ed;
   }
@@ -500,10 +504,12 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         back = [el("div", { class: "lk-acts" }, b), bi("until", "p")];
       }
     }
-    return el("div", { class: "lk-write" }, el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)),
+    const mine = draftOf(k), unsent = mine && rec && mine.text.trim() && mine.text !== rec.text ? mine.text : "";   // typed here, never sent
+    return el("div", { class: "lk-write" }, sentElsewhere === k ? bi("sentElsewhere", "p") : null, el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)),
       Number.isNaN(at.getTime()) ? null : el("p", { class: "lk-meta" }, bi("sentOn", "span", `${at.getDate()}/${at.getMonth() + 1}`, `${two0(at.getHours())}.${two0(at.getMinutes())}`),
         late ? el("span", { class: "k-tag almost" }, icon("clock"), two(...lateBy(late))) : null),
-      justSent === k ? el("p", { role: "status" }, el("b", null, bi("punch"))) : null, back);
+      justSent === k ? el("p", { role: "status" }, el("b", null, bi("punch"))) : null, back,
+      unsent ? [bi("unsent", "p"), el("p", { class: "lk-paper", id: "unsent", lang: "da", translate: "no" }, unsent)] : null);
   }
   async function takeBack(lid, tid, button) {
     if (button.getAttribute("aria-disabled") === "true") return;
@@ -513,9 +519,15 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     writes++; seen = "";
     const i = lessons.findIndex(x => x.id === lid);
     if (i < 0) return;
-    if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = ""; editors.delete(lid + "/" + tid); }
+    if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = sentElsewhere = ""; editors.delete(lid + "/" + tid); }
     else if (r.error === "too-late") tooLate.add(lid + "/" + tid);
-    else { button.removeAttribute("aria-disabled"); return say("notBack"); }
+    else {                                             // the answer may only be lost: show what is true
+      await load();
+      button.removeAttribute("aria-disabled");
+      const now = lessons.find(x => x.id === lid);
+      if (now && PD3Lektier.taskStatus(now, tid) === "sent") say("notBack");
+      return;
+    }
     if (shown === "lessons") { render(); if (sel.tid === tid) app.querySelector("#deskH")?.focus({ preventScroll: true }); }
   }
   /** the list follows the typing: the row's words, without a redraw */
@@ -598,7 +610,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   });
   /** opens a task: only the right side is new; the list stays and marks the open task */
   function open(lid, tid) {
-    sel = { lid, tid }; justSent = "";
+    sel = { lid, tid }; justSent = sentElsewhere = "";
     history.pushState(null, "", href(lid, tid));
     allTasks = false;
     const l = lesson(), box = app.querySelector(".lk-list");
@@ -628,7 +640,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); justSent = ""; }
+    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); justSent = sentElsewhere = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
