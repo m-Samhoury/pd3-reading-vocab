@@ -558,7 +558,8 @@ check("44 AC-6 I dag counts the sent text", /1 af 4 færdige/.test(await q(`docu
 const answerLost = () => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => (o === "takeback" ? { ok: false, status: 0, data: null, error: "down" } : real(o, a)); window.__up = () => { PD3Lektier.call = real; }; })()`);
 const failedBack = async () => { await freshBox(); await click("#send"); await gone(); await answerLost(); await click("#takeBack"); await waitFor(`!!document.getElementById("backWhy")`, 5000); await q(`window.__up()`); };
 await failedBack();
-await click(`a[data-task="a"]`);
+await q(`location.hash = "#o=now/a"`);                      // by the address: a click on the task clears the line by itself
+await waitFor(`document.querySelector(".lk-desk").dataset.task === "a"`, 4000);
 await q(`history.back()`);
 await waitFor(`document.querySelector(".lk-desk").dataset.task === "c"`, 4000);
 check("44 the old error line is gone after browser Back", await q(`!document.getElementById("backWhy")`) === true);
