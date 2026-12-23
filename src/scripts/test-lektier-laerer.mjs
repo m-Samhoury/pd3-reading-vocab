@@ -133,6 +133,7 @@ const each = async (name, fn) => {
 
 // ── PD3-39: the sync code opens the screen ───────────────────────────────────────────────
 await view(1280, false);
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [] }) });
 await open({ code: OWNER });
 check("39 owner's code: empty state", await state() === "empty", await text());
 check("39 the side is remembered", await ev(`PD3.store.get("pd3.lektier.side.v1", "elev")`) === "laerer");
@@ -168,6 +169,135 @@ await view(1280, false);
 await open({ code: OWNER, url: null });
 check("39 no server set up: says so, no request", await state() === "off" && toLektier().length === 0, await text());
 noErrors("39 off");
+
+// ── PD3-40: he sets homework ─────────────────────────────────────────────────────────────
+const inDays = n => { const d = new Date(Date.now() + n * 864e5); const p = x => String(x).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const seed = async lessons => fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons }) });
+const server = async () => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "get" }) })).json()).lessons;
+const put = (sel, value) => ev(`(() => { const n = document.querySelector(${JSON.stringify(sel)}); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+const click = sel => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
+const saved = () => waitFor(`/Saved\./.test(document.querySelector("#tMsg")?.textContent)`);
+const titles = () => ev(`[...document.querySelectorAll("#tPrev .lk-title")].map(n => n.textContent)`);
+const kinds = () => ev(`[...document.querySelectorAll(".t-kinds select")].map(n => n.value)`);
+const LINES = ["Læs tekst 1 om cykler", "Skriv en kort tekst om en rejse (100 ord)", "Prepare 5 questions", "Se en video om vejret"];
+
+await seed([]); await view(1280, false); await open({ code: OWNER });
+await click(`#app a[href="#new"]`);
+await waitFor(`document.querySelector("#tLines")`);
+await put("#tLines", LINES[0] + "\n\n  " + LINES[1] + "\n" + LINES[2] + "\n\n" + LINES[3] + "\n");
+check("40 AC-1 four lines give four tasks, words unchanged", JSON.stringify(await titles()) === JSON.stringify(LINES), await titles());
+check("40 AC-2 kinds", JSON.stringify(await kinds()) === '["read","write","prepare","watch"]', await kinds());
+check("40 AC-2 the writing task has goal 100", /100 ord · tekstfelt/.test(await text()));
+await click("#tForm button[type=submit]");
+check("40 AC-6 no date: a clear message", /Choose the date/.test(await ev(`document.querySelector("#tDateErr").textContent`)) && (await server()).length === 0);
+await put("#tDate", inDays(-3)); await click("#tForm button[type=submit]");
+check("40 AC-6 a past date: a clear message", /in the past/.test(await ev(`document.querySelector("#tDateErr").textContent`)) && (await server()).length === 0);
+await put("#tDate", inDays(5)); await put("#tTopic", "På stationen");
+await click("#tForm button[type=submit]"); await saved();
+let ls = await server();
+check("40 saved: four tasks in order", ls.length === 1 && JSON.stringify(ls[0].tasks.map(t => t.text)) === JSON.stringify(LINES) && ls[0].tasks[1].goal === 100 && ls[0].tasks[2].goal === null, ls);
+check("40 AC-3 the list shows the lesson, marked", await ev(`document.querySelector(".lk-li.is-cur")?.dataset.key`) === ls[0].id);
+
+// the learner has a tick and a text; he edits a line, the order and the date
+const [t1, t2, t3] = ls[0].tasks.map(t => t.id);
+const lesson = { ...ls[0], work: { ticks: { [t1]: true }, texts: { [t2]: { v1: { rev: 1, text: "Jeg tog toget til en by ved havet og så en gammel havn der.", words: 14, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } }, marks: {} };
+const older = { id: "oldlesson", rev: 1, date: inDays(-7), topic: "Om vejret", docUrl: "", tasks: [{ id: "o1", kind: "other", text: "Tal om vejret", goal: null, removed: false }], work: { ticks: {}, texts: {} }, marks: {} };
+await seed([lesson, older]); await open({ code: OWNER });
+check("40 AC-8 the list and the preview count the same", /2 of 4 done/.test(await ev(`document.querySelector(".lk-li.is-cur small").textContent`)) && await ev(`document.querySelector("#tCount").textContent`) === "2 af 4 færdige", await text());
+await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#tLines").value === "Tal om vejret"`);
+check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li").length === 2 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
+await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector("#tLines").value.startsWith("Læs")`);
+await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
+await click("#tForm button[type=submit]");
+await waitFor(`!document.querySelector("#tAsk").hidden`);
+await click(`#tAsk input[value="same"]`); await click("#tAsk .btn"); await saved();
+ls = (await server()).find(l => l.id === lesson.id);
+check("40 AC-4 ids stay with their tasks", JSON.stringify(ls.tasks.map(t => t.id).slice(0, 3)) === JSON.stringify([t2, t1, t3]) && ls.tasks[0].goal === 120, ls.tasks);
+check("40 AC-4 ticks and texts are kept", ls.work.ticks[t1] === true && !!ls.work.texts[t2].v1 && ls.date === inDays(6), ls.work);
+
+// removing a task with an answer asks first
+await put("#tLines", [LINES[0], LINES[2], LINES[3]].join("\n"));
+await click("#tForm button[type=submit]");
+await waitFor(`!document.querySelector("#tAsk").hidden`);
+check("40 AC-5 asks before removing a task with an answer", await ev(`!document.querySelector("#tAsk").hidden && /has an answer/.test(document.querySelector("#tAsk").textContent)`));
+check("40 AC-5 nothing saved before the answer", (await server()).find(l => l.id === lesson.id).tasks.filter(t => !t.removed).length === 4);
+await click("#tAsk button"); await saved();
+ls = (await server()).find(l => l.id === lesson.id);
+check("40 AC-5 removed and the answer is kept", ls.tasks.find(t => t.id === t2).removed === true && !!ls.work.texts[t2].v1, ls);
+
+// cancel and a failed save
+await put("#tLines", "Noget helt andet"); await click("#tForm .btn.quiet");
+check("40 AC-7 Cancel changes nothing", await ev(`document.querySelector("#tLines").value`) === [LINES[0], LINES[2], LINES[3]].join("\n"));
+await put("#tLines", LINES[0] + "\nRing til biblioteket");
+errors = [];
+await send("Network.setBlockedURLs", { urls: [MOCK + "*"] });
+await click("#tForm button[type=submit]");
+await waitFor(`/Not saved/.test(document.querySelector("#tMsg").textContent)`);
+check("40 AC-7 a failed save keeps what he typed", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket" && /Not saved/.test(await text()), await text());
+await click(`a[href="#l=oldlesson"]`); await sleep(200); await click(`a[href="#l=${lesson.id}"]`); await sleep(200);
+check("40 AC-7 and it is still there after a look at another lesson", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket");
+await send("Network.setBlockedURLs", { urls: [] });
+noErrors("40", /ERR_BLOCKED_BY_CLIENT|Failed to load resource/);
+
+// an edited line with work on it: he says whether it is the same task
+const trip = { id: "trip", rev: 1, date: inDays(5), topic: "Ferien", docUrl: "", marks: {},
+  tasks: [{ id: "w1", kind: "write", text: "Skriv 100 ord om din ferie", goal: 100, removed: false }, { id: "p1", kind: "read", text: "Læs side 4", goal: null, removed: false }],
+  work: { ticks: { p1: true }, texts: { w1: { v1: { rev: 1, text: "Vi kørte til skoven og sov i telt.", words: 8, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } } };
+const tripOpen = async () => { await seed([trip]); await open({ code: OWNER, hash: "#l=trip" }); };
+const saveForm = () => click("#tForm button[type=submit]");
+const asked = () => waitFor(`!document.querySelector("#tAsk").hidden`);
+const tripNow = async () => (await server())[0];
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din familie\nLæs side 4"); await saveForm(); await asked();
+check("40 an edited line with an answer asks", await ev(`document.querySelectorAll("#tAsk input[type=radio]").length`) === 2 && (await tripNow()).rev === 1);
+await click("#tAsk .btn");
+check("40 it saves only after a choice", await ev(`document.querySelector("#tAsk [role=alert]").hidden`) === false && (await tripNow()).rev === 1);
+await click(`#tAsk input[value="new"]`); await click("#tAsk .btn"); await saved();
+let t = (await tripNow()).tasks;
+check("40 New task: a new id, the old one kept as removed", t.find(x => x.text === "Skriv 100 ord om din familie").id !== "w1" && t.find(x => x.id === "w1").removed === true, t);
+await tripOpen(); await put("#tLines", "Skriv om din ferie\nLæs side 4"); await saveForm(); await asked();
+await click(`#tAsk input[value="same"]`); await click("#tAsk .btn"); await saved();
+t = (await tripNow()).tasks;
+check("40 Same task: the id stays, and it is still a writing task without the goal", t[0].id === "w1" && t[0].kind === "write" && t[0].goal === null, t);
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 5\nLæs side 6"); await saveForm(); await asked();
+check("40 a ticked line that changed asks too", /Læs side 4/.test(await ev(`document.querySelector("#tAsk").textContent`)) && (await tripNow()).rev === 1);
+
+// a kind he chose survives cut and paste
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 4\nRing til biblioteket");
+await ev(`(() => { const s = document.querySelectorAll(".t-kinds select")[2]; s.value = "prepare"; s.dispatchEvent(new Event("change")); })()`);
+await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 4"); await put("#tLines", "Ring til biblioteket\nSkriv 100 ord om din ferie\nLæs side 4");
+check("40 a chosen kind survives a move", (await kinds())[0] === "prepare", await kinds());
+
+// changed in another window
+await tripOpen(); await put("#tTopic", "Min ferie");
+await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "lesson.save", lesson: { ...trip, topic: "Fra et andet vindue", work: undefined, marks: undefined } }) });
+await saveForm(); await waitFor(`/another window/.test(document.querySelector("#tMsg").textContent)`);
+check("40 409: his text stays and nothing is replaced yet", await ev(`document.querySelector("#tTopic").value`) === "Min ferie" && (await tripNow()).topic === "Fra et andet vindue");
+await click("#tForm .btn.quiet");
+check("40 409: Cancel shows the other change", await ev(`document.querySelector("#tTopic").value`) === "Fra et andet vindue");
+
+// while a save is on its way nothing can be cancelled or typed, also after a look at another lesson
+await seed([trip, older]); await open({ code: OWNER, hash: "#l=trip" }); await put("#tTopic", "Ny titel");
+await ev(`(() => { const call = PD3Lektier.call; PD3Lektier.call = async (op, a) => { await new Promise(r => setTimeout(r, 900)); return call(op, a); }; })()`);
+await saveForm(); await sleep(100);
+check("40 the form is locked while saving", await ev(`document.querySelector("#tForm").inert`) === true);
+await click(`a[href="#l=oldlesson"]`); await sleep(100); await click(`a[href="#l=trip"]`); await sleep(100);
+check("40 and still locked after a look elsewhere", await ev(`document.querySelector("#tForm").inert`) === true);
+await click(`a[href="#l=oldlesson"]`);
+check("40 it is saved, and he stays where he went", await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "trip").topic === "Ny titel") return true; await sleep(150); } return false; })() && await ev(`document.querySelector("#tLines").value`) === "Tal om vejret");
+
+// a kind saved earlier survives a cut and paste
+await seed([{ ...older, date: inDays(3), tasks: [{ id: "k1", kind: "write", text: "Prepare 5 questions", goal: null, removed: false }] }]); await open({ code: OWNER });
+await put("#tLines", ""); await put("#tLines", "Prepare 5 questions");
+check("40 a saved kind survives cut and paste", (await kinds())[0] === "write", await kinds());
+
+await seed([lesson, older]);
+await each("40-homework", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
+await view(375, false); await open({ code: OWNER });
+check("40 375 px: the list shows only the open lesson", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 1);
+await click(".lk-all");
+check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 2);
+await view(1280, false);
+await each("40-new", async n => { await seed([]); await open({ code: OWNER, hash: "#new" }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);
