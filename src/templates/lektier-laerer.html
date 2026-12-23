@@ -880,7 +880,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const again = !!old && (!!comment || Object.keys(decisions).length > 0);
       v2s.set(x.key, d = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: sent, rev: marks.rev, decisions, comment, items: marks.items,
         first: null, n: unsaved ? 1 : 0, savedN: 0, saving: null, timer: 0, failed: false, clash: false, busy: false, hold: !!unsaved,
-        said: again ? "A new version 2 has come. Your choices and comment are kept: check them against the new text, then send again." : "" });
+        said: !old ? "" : again ? "A new version 2 has come. Your choices and comment are kept: check them against the new text, then send again."
+          : "A new version 2 has come. Nothing was sent: check the new text, then send again." });
     }
     return d;
   }
@@ -906,10 +907,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       keep(cur2);
       if (cur !== d.key) relist();
       else {
+        const typing = document.activeElement?.id === "tComment";
         render();
         const msg = !now2 && document.querySelector("#tMsg");
         if (msg) msg.textContent = "Not saved: your student took version 2 back. Your choices and comment are kept for when it comes again.";
-        document.querySelector("#deskH")?.focus();
+        document.querySelector(typing && document.querySelector("#tComment") ? "#tComment" : "#deskH")?.focus();
       }
       return false;
     }
