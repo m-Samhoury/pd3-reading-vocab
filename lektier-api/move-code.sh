@@ -16,7 +16,7 @@ NEW=$(hash_of "New")
 [ "$OLD" != "$NEW" ] || { echo "The two codes are the same."; exit 1; }
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 BUCKET="pd3-lektier-${ACCOUNT_ID}"
-[ "$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "lektier/${OLD}/" --max-keys 1 --region "$REGION" --query 'length(Contents || `[]`)' --output text)" != "0" ] ||
+[ "$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "lektier/${OLD}/" --max-keys 1 --region "$REGION" --query 'length(Contents || `[]`)' --output text)" = "1" ] ||
   { echo "The old code has no homework. Nothing was moved: check the old code."; exit 1; }
 aws s3 mv "s3://${BUCKET}/lektier/${OLD}/" "s3://${BUCKET}/lektier/${NEW}/" --recursive --region "$REGION" --only-show-errors
 echo "Done."
