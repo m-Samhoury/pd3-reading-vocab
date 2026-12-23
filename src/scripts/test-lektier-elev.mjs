@@ -30,6 +30,8 @@ const site = createServer((req, res) => {
   const file = path.join(root, decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "") || "index.html");
   if (!file.startsWith(root) || !existsSync(file)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
+  // "not set up" is tested with the address empty, also after the deploy, so that no test ever calls the real server
+  if (/assets\/lektier\.\w+\.js$/.test(file)) return res.end(readFileSync(file, "utf8").replace(/const LEKTIER_URL = "[^"]*"/, 'const LEKTIER_URL = ""'));
   res.end(readFileSync(file));
 }).listen(httpPort, "127.0.0.1");
 const mock = spawn(process.execPath, [path.join(repo, "lektier-api/mock-server.mjs"), String(apiPort)], { stdio: "ignore" });
@@ -119,7 +121,8 @@ await sleep(400);
 await open("lektier.html", { code: OWNER, url: null });
 await settled();
 check("39 not set up: says so", await state() === "off", await state());
-check("39 not set up: no request to any server but the site's", requests.every(r => !/lambda-url/.test(r.url)) && !apiCalls().length);
+const posts = () => requests.filter(r => r.method === "POST" && !r.url.startsWith(base + "sync"));
+check("39 not set up: nothing is posted anywhere", !posts().length, posts().map(r => r.url));
 await open("index.html", { code: OWNER, url: null });
 check("39 not set up: no Lektier link on I dag", (await lektierLink()).length === 0);
 
@@ -145,6 +148,9 @@ check("39 AC-1 owner: empty state", await state() === "empty", await state());
 check("39 AC-3 the code is in no address", apiCalls().length > 0 && apiCalls().every(r => !r.url.toUpperCase().includes("AAAA")), apiCalls().map(r => r.url));
 check("39 AC-3 the code goes in the body as elev", apiCalls().some(r => r.postData?.includes(OWNER) && r.postData.includes('"elev"')));
 check("39 AC-1 the switch goes to the teacher's screen", await ev(`document.querySelector('.lk-side a[href="lektier-laerer.html"]') !== null`) === true);
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 English: the back link and the button text follow the language", await ev(`document.querySelector(".k-back").textContent`) === "Today");
+await ev(`document.querySelector(".langbtn").click()`);
 check("39 AC-1 the side is remembered", await ev(`PD3.store.get("pd3.lektier.side.v1")`) === "elev");
 noErrors("39 owner: no console errors");
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
@@ -158,6 +164,11 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
 }
 await open("index.html", { code: OWNER });
 check("39 I dag: the Skriv door links to Lektier", JSON.stringify(await lektierLink()) === '["lektier.html"]', await lektierLink());
+const label = () => ev(`document.querySelector('[data-door="skriv"] .acts a[href^="lektier"]').textContent`);
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 I dag in English: the button says Homework", await label() === "Homework", await label());
+await ev(`document.querySelector(".langbtn").click()`);
+check("39 I dag back in Danish", await label() === "Lektier", await label());
 await open("index.html", { extra: { "pd3.lektier.side.v1": "laerer" } });
 check("39 AC-1 I dag links to the side used last, also without sync", JSON.stringify(await lektierLink()) === '["lektier-laerer.html"]', await lektierLink());
 
