@@ -204,7 +204,7 @@
 
   // ── sent texts ──────────────────────────────────────────────────────────────────────
   const textOf = (lesson, id) => lesson.work?.texts?.[id]?.v1 || null;
-  const sentTexts = () => lessons.flatMap(l => l.tasks.filter(t => textOf(l, t.id)?.sentAt).map(t => ({ key: `t=${l.id}/${t.id}`, lesson: l, task: t, text: textOf(l, t.id) })))
+  const sentTexts = () => lessons.flatMap(l => live(l).filter(t => textOf(l, t.id)?.sentAt).map(t => ({ key: `t=${l.id}/${t.id}`, lesson: l, task: t, text: textOf(l, t.id) })))
     .sort((a, b) => a.text.sentAt.localeCompare(b.text.sentAt));
   const waiting = () => sentTexts().filter(x => !x.lesson.marks?.[x.task.id]?.sentBackAt);
   const sentAt = iso => { const d = new Date(iso); return `${enDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -368,7 +368,7 @@
       const res = await api.call("lesson.save", { as: "laerer", lesson });
       hold(false);
       if (res.ok) {
-        drafts.delete(key);
+        drafts.delete(key); writes++;
         lessons = [...lessons.filter(l => l.id !== lesson.id), res.data.lesson];
         if (cur !== key) return relist();              // he is looking at another lesson: leave him there
         cur = lesson.id; history.replaceState(null, "", "#l=" + lesson.id);
@@ -463,17 +463,30 @@
           tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", "Sent back", "right")),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
       el("p", { class: "lk-task-line" }, x.task.text),
+      el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
       el("div", { class: "lk-text", id: "tText", lang: "da" }, x.text.text));
   }
   // "opened" means the text was shown to him: from then on the learner cannot take it back
-  const opening = new Set();
+  const opening = new Set(), refused = new Set();
+  let writes = 0;                                   // saves of his own: an older answer must not undo them
   async function markOpened(x) {
-    if (x.lesson.marks?.[x.task.id]?.openedAt || opening.has(x.key) || document.visibilityState !== "visible") return;
-    opening.add(x.key);
+    const once = x.key + " " + x.text.sentAt;       // a text the server refused is not asked about again
+    if (x.lesson.marks?.[x.task.id]?.openedAt || opening.has(once) || refused.has(once) || document.visibilityState !== "visible") return;
+    opening.add(once);
     const res = await api.call("open", { as: "laerer", lessonId: x.lesson.id, taskId: x.task.id });
-    opening.delete(x.key);
-    if (res.ok && res.data.lesson) lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
-    else if (res.status === 400) refresh();          // taken back before he saw it
+    opening.delete(once);
+    const note = cur === x.key && document.querySelector("#tOpenNote");
+    if (res.ok && res.data.lesson) {
+      writes++;
+      lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
+      if (note) note.hidden = true;
+      if (textOf(res.data.lesson, x.task.id)?.text !== x.text.text) render();      // taken back and sent again meanwhile
+    } else if (res.status === 400) {                // taken back before he saw it
+      refused.add(once); refresh();
+    } else {                                        // not saved: the learner could still take back what he has read
+      if (note) note.hidden = false;
+      setTimeout(() => { const now = cur === x.key && sentTexts().find(i => i.key === x.key); if (now) markOpened(now); }, 4000);
+    }
   }
 
   // what to open when the address names nothing: a waiting text, else the next lesson, else the latest
@@ -496,11 +509,16 @@
   }
   // back on the tab: fetch what the learner has sent since, without touching anything he has typed
   async function refresh() {
-    if (!ready || [...drafts.values()].some(changed)) return;
-    const me = run, res = await api.call("get", { as: "laerer" });
-    if (me !== run || !res.ok || !Array.isArray(res.data?.lessons) || [...drafts.values()].some(changed)) return;
-    if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons)) return cur?.startsWith("t=") ? render() : undefined;
-    lessons = res.data.lessons; drafts.clear(); render();
+    if (!ready) return;
+    const me = run, before = writes, res = await api.call("get", { as: "laerer" });
+    if (me !== run || before !== writes || !res.ok || !Array.isArray(res.data?.lessons)) return;
+    if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons)) {   // nothing new: leave the page as it is
+      const x = sentTexts().find(i => i.key === cur);
+      return x ? markOpened(x) : undefined;
+    }
+    lessons = res.data.lessons;
+    for (const [key, f] of drafts) if (!changed(f) && !f.busy) drafts.delete(key);
+    if (drafts.has(cur)) relist(); else render();   // what he is typing stays as it is
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
   addEventListener("hashchange", () => {

@@ -292,7 +292,7 @@ check("40 a saved kind survives cut and paste", (await kinds())[0] === "write", 
 
 await seed([]); await open({ code: OWNER, hash: "#new" });
 await put("#tLines", "- Skriv 100 ord om vejret\n• Læs side 2\n3) Se en video\nSkriv 0 ord her");
-check("40 list marks are skipped, and a goal of 0 is none", JSON.stringify(await kinds()) === '["write","read","watch","other"]' && !/0 ord · tekstfelt$/.test(await ev(`document.querySelectorAll("#tPrev .lk-task")[3].querySelector(".lk-tags").textContent`)), await kinds());
+check("40 list marks are skipped, and a goal of 0 is none", JSON.stringify(await kinds()) === '["write","read","watch","words"]' && !/0 ord · tekstfelt$/.test(await ev(`document.querySelectorAll("#tPrev .lk-task")[3].querySelector(".lk-tags").textContent`)), await kinds());
 
 await seed([lesson, older]);
 await each("40-homework", async n => { await open({ code: OWNER, hash: "#l=" + lesson.id }); await layout(n); await shot(n); });
@@ -331,6 +331,26 @@ check("44 nothing sent: nothing waiting", !/Waiting for you/.test(await text()))
 // he keeps the tab open while the learner sends
 await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
 check("44 back on the tab, a new text shows", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`));
+
+// a task he removed: its unread text is not shown, and nothing is asked about it again and again
+const removed = { ...sentL, tasks: [{ ...sentL.tasks[0], removed: true }, sentL.tasks[1]] };
+await seed([removed]); await open({ code: OWNER }); await sleep(1500);
+check("44 a removed task: no text waiting, no flood of requests", !/Waiting for you/.test(await text()) && toLektier().length <= 3, toLektier().length);
+
+// opened only when shown
+await seed([sentL]);
+await send("Page.navigate", { url: "about:blank" });
+const hid = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(Document.prototype, "visibilityState", { get: () => window.__seen ? "visible" : "hidden", configurable: true });` })).result.identifier;
+await open({ code: OWNER }); await sleep(500);
+check("44 a hidden tab does not open the text", !(await server())[0].marks.sw?.openedAt);
+await ev(`window.__seen = true; document.dispatchEvent(new Event("visibilitychange"))`); await sleep(700);
+check("44 it is opened when the tab is shown", !!(await server())[0].marks.sw?.openedAt);
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: hid });
+
+// typed homework is not touched when new work arrives
+await seed([draftL]); await open({ code: OWNER }); await put("#tTopic", "Min egen titel");
+await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
+check("44 a new text is listed and what he typed stays", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`) && await ev(`document.querySelector("#tTopic").value`) === "Min egen titel");
 
 await each("44-text", async n => { await seed([sentL, draftL]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
