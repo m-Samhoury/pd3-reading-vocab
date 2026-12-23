@@ -19,25 +19,12 @@
       "Sid": "LektierRole",
       "Effect": "Allow",
       "Action": [
-        "iam:CreateRole",
         "iam:GetRole",
-        "iam:PutRolePolicy",
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
         "iam:ListAttachedRolePolicies"
       ],
       "Resource": "arn:aws:iam::*:role/pd3-lektier-role"
-    },
-    {
-      "Sid": "LektierRoleOnlyBasicLambdaPolicy",
-      "Effect": "Allow",
-      "Action": "iam:AttachRolePolicy",
-      "Resource": "arn:aws:iam::*:role/pd3-lektier-role",
-      "Condition": {
-        "ArnEquals": {
-          "iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-        }
-      }
     },
     {
       "Sid": "PassLektierRoleToLambdaOnly",
