@@ -290,6 +290,10 @@ await seed([{ ...older, date: inDays(3), tasks: [{ id: "k1", kind: "write", text
 await put("#tLines", ""); await put("#tLines", "Prepare 5 questions");
 check("40 a saved kind survives cut and paste", (await kinds())[0] === "write", await kinds());
 
+await seed([]); await open({ code: OWNER, hash: "#new" });
+await put("#tLines", "- Skriv 100 ord om vejret\n• Læs side 2\n3) Se en video\nSkriv 0 ord her");
+check("40 list marks are skipped, and a goal of 0 is none", JSON.stringify(await kinds()) === '["write","read","watch","other"]' && !/0 ord · tekstfelt$/.test(await ev(`document.querySelectorAll("#tPrev .lk-task")[3].querySelector(".lk-tags").textContent`)), await kinds());
+
 await seed([lesson, older]);
 await each("40-homework", async n => { await open({ code: OWNER, hash: "#l=" + lesson.id }); await layout(n); await shot(n); });
 await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });

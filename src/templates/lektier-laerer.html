@@ -161,9 +161,10 @@
   // ── tasks ───────────────────────────────────────────────────────────────────────────
   const KINDS = { read: ["Læs", "Read", "book"], watch: ["Se", "Watch", "play"], words: ["Ord", "Words", "cards"],
     write: ["Skriv", "Write", "pen"], prepare: ["Forbered", "Prepare", "talk"], other: ["Andet", "Other", "check"] };
-  const goalOf = line => { const m = line.match(/(\d+)\s*(ord|words)(?![a-zæøå])/i); return m ? Number(m[1]) : null; };
+  const goalOf = line => { const m = line.match(/(\d+)\s*(ord|words)(?![a-zæøå])/i); return m && Number(m[1]) >= 1 && Number(m[1]) <= 100000 ? Number(m[1]) : null; };
   const starts = (line, words) => new RegExp(`^\\s*(${words})(?![a-zæøå])`, "i").test(line);
-  const kindOf = line => {
+  const kindOf = full => {
+    const line = full.replace(/^\s*(?:[-•*–]|\d+[.)])\s*/, "");        // a pasted list mark is not the first word
     if (starts(line, "skriv|write") && goalOf(line)) return "write";
     if (starts(line, "læs|read")) return "read";
     if (starts(line, "se|watch")) return "watch";
