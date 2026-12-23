@@ -137,6 +137,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-hit { padding: 3px 2px; border-radius: 6px; background: var(--almost-tint); text-decoration: underline dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .t-hit.answer { text-decoration-style: solid; }
 .t-hit.fixed { background: var(--right-tint); }
+.t-hit.still { background: var(--wrong-tint); }
+.t-dec .t-pick button.fixed[aria-pressed="true"] { background: var(--right-tint); box-shadow: inset 0 0 0 2px var(--right); }
+.t-dec .t-pick button.notyet[aria-pressed="true"] { background: var(--wrong-tint); box-shadow: inset 0 0 0 2px var(--wrong); }
 .t-hit .t-n { display: inline-grid; width: 17px; height: 17px; margin-left: 2px; border-radius: 5px; font-size: .6875rem; vertical-align: super; }
 .t-dec { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .t-dec li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-content: start; justify-items: start; padding: 12px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px transparent; overflow-wrap: anywhere; }
@@ -766,8 +769,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       side.replaceChildren(el("h3", null, `Your marks (${m.items.length})`), clash || "", undo || "",
         rows.length ? el("ul", { class: "t-marks" }, rows) : el("p", { class: "lk-sub" }, "No marks yet."),
         el("div", { class: "k-field" }, el("label", { for: "tOverall" }, "Overall comment"), overall),
-        m.sentBackAt ? el("p", { class: "lk-sub" }, "Sent back. A change you make now is shown to your student at once.")
-          : m.closed ? "" : el("div", { class: "lk-row-btns" }, back, later),
+        m.closed ? "" : m.sentBackAt ? el("p", { class: "lk-sub" }, "Sent back. A change you make now is shown to your student at once.")
+          : el("div", { class: "lk-row-btns" }, back, later),
         m.sentBackAt && !m.closed ? closing() : "",
         el("p", { class: "k-help", id: "tMsg", role: "status" }));
       if (scrolled) side.querySelector(".t-marks").scrollTop = scrolled;
@@ -786,6 +789,17 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       yes.addEventListener("click", async () => {
         yes.disabled = true;
         if (!await save(m)) return wrap.replaceChildren(start);                     // the status line says why
+        // version 2 may have come since the page was read: then there is something to look at first
+        const came = async () => {
+          const got = await api.call("get", { as: "laerer" });
+          const lesson = got.ok && got.data?.lessons?.find(l => l.id === m.lessonId);
+          if (!lesson?.work?.texts?.[m.taskId]?.v2?.sentAt) return false;
+          lessons = got.data.lessons; writes++;
+          if (cur !== m.key) { relist(); return true; }
+          render(); document.querySelector("#tMsg").textContent = "Not closed: version 2 has just come. Look at it first.";
+          document.querySelector("#deskH")?.focus(); return true;
+        };
+        if (await came()) return;
         const res = await api.call("v2.save", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev, decisions: {}, comment: "", close: true });
         if (res.ok && res.data.lesson) {
           keep(res.data.lesson); follow(m, res.data.lesson); m.rev = res.data.lesson.marks[m.taskId].rev; m.said = "Closed. Your student cannot send a version 2.";
@@ -793,6 +807,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           render(); return document.querySelector("#deskH")?.focus();
         }
         wrap.replaceChildren(start);
+        if ((res.status === 409 || res.status === 400) && await came()) return;
         if (res.status === 409 || res.status === 400) { await refresh(); m.said = "Not closed: something changed. Look again."; status(m); }
         else { m.said = "Not closed: the server does not answer. Try again."; status(m); }
       });
@@ -884,7 +899,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const l = own ? res.data.current : res.data.lesson; keep(l);
       d.rev = l.marks[d.taskId].rev; d.savedN = n; d.failed = false;
     } else if (res.status === 409 || res.status === 400) d.clash = true;
-    else { d.failed = true; if (!close) d.timer = setTimeout(() => saveDecisions(d), 5000); }
+    else { d.failed = true; if (decisionsDirty(d)) d.timer = setTimeout(() => saveDecisions(d), 5000); }   // a failed close keeps what he chose
     d.say();
     return !decisionsDirty(d) && !d.failed && !d.clash;
   }
@@ -930,10 +945,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     let at = 0, last = null;
     for (const p of [...places].sort((a, b) => a.start - b.start)) {
       if (p.end > text.length) continue;
-      const fixed = p.decision === "fixed";
-      const badge = [el("span", { class: "t-n", role: "img", "aria-label": `${TYPES[p.mark.type - 1][0]}${fixed ? ", fixed" : ""}` }, String(p.mark.type)), fixed && icon("check")];
+      const fixed = p.decision === "fixed", still = p.decision === "notyet";
+      const badge = [el("span", { class: "t-n", role: "img", "aria-label": `${TYPES[p.mark.type - 1][0]}${fixed ? ", fixed" : still ? ", not yet" : ""}` }, String(p.mark.type)), fixed && icon("check"), still && icon("x")];
       if (p.start < at) { last?.append(...badge.filter(Boolean)); continue; }        // shares words with the mark before
-      last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : ""}` }, text.slice(p.start, p.end), ...badge);
+      last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : still ? " still" : ""}` }, text.slice(p.start, p.end), ...badge.filter(Boolean));
       box.append(text.slice(at, p.start), last);
       at = p.end;
     }
@@ -959,9 +974,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     function draw() {
       const all = d.all(), n = open(), had = document.activeElement?.dataset?.k;
       count.textContent = n ? `${n} for you to decide` : "All decided";
-      head.textContent = n ? `${n} ${n === 1 ? "mark" : "marks"} for you to decide` : `${d.items.length} marks, all decided`;
+      head.textContent = n ? `${n} ${n === 1 ? "mark" : "marks"} for you to decide` : d.items.length ? `${d.items.length} ${d.items.length === 1 ? "mark" : "marks"}, all decided` : "No marks to decide";
       need.textContent = n ? `Decide the ${n === 1 ? "1 open mark" : n + " open marks"} first.` : "";
       send.setAttribute("aria-disabled", String(!!n || d.busy));
+      comment.readOnly = d.busy;                    // what is being sent does not change under him
       texts.replaceChildren(
         el("section", null, el("h3", null, "Version 1 with your marks"), passage(v1, items.map(m => ({ start: m.start, end: m.end, mark: m })))),
         el("section", null, el("h3", null, "Version 2 ", tag(null, `${words} words`)), passage(v2.text, items.map(m => ({ ...found[m.id], mark: m, decision: all[m.id] })))));
@@ -969,7 +985,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         const m = d.items.find(i => i.id === id), now = found[id], mine = d.decisions[id];
         const why = !mine && auto(m) ? "Same as your answer. Set for you."
           : `${m.answer.trim() ? "Your answer: " + m.answer + "." : "Only type."} ${!now.text ? "The words are gone." : now.changed ? "Changed." : "Not changed."}`;
-        const pick = (v, i, label) => { const b = el("button", { type: "button", "aria-pressed": String(all[id] === v), "data-k": id + v }, icon(i), label);
+        const pick = (v, i, label) => { const b = el("button", { type: "button", "aria-pressed": String(all[id] === v), "data-k": id + v, class: v, disabled: d.busy }, icon(i), label);
           b.addEventListener("click", () => { d.decisions[id] = v; changeDecision(d); draw(); }); return b; };
         return el("li", { class: all[id] ? null : "is-open", "data-mark": id },
           el("span", { class: "t-n" }, String(m.type)), el("strong", null, TYPES[m.type - 1][0]),

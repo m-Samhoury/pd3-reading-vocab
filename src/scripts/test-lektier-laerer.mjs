@@ -467,29 +467,37 @@ const V2 = "Jeg føler mig meget træt i dag. Vi gik til lægen og så ventede v
 const mark = (id, word, type, answer) => ({ id, start: V1.indexOf(word), end: V1.indexOf(word) + word.length, quote: word, type, mode: answer ? "answer" : "type", answer, comment: "" });
 const two = (items, v2 = V2) => { const l = mk("v", inDays(-3), { ticks: {}, texts: { vw: { v1: textAt(V1, at(-3)), v2: v2 && textAt(v2, at(-1)) } } });
   l.marks = { vw: { rev: 3, openedAt: at(-2), sentBackAt: at(-2), overall: "Fint", items, v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } }; return l; };
-const ITEMS = [mark("a", "jeg meget", 1, "mig meget."), mark("b", "læge", 3, ""), mark("c", "ventede", 2, "")];
+const ITEMS = [mark("a", "jeg meget", 1, "mig meget."), mark("b", "læge", 3, ""), mark("c", "ventede", 2, ""), mark("e", "længe", 7, "laenge")];
 await seed([two(ITEMS)]); await view(1280, false); await open({ code: OWNER });
 const txt = sel => ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(n => n.textContent.trim()).join("|")`);
 const has = async (sel, re) => re.test(await txt(sel));
 check("52 version 2 is waiting for him", await has(".t-listcol", /Waiting for you1.*version 2.*Came back/), await txt(".t-listcol"));
-check("52 both texts, and only the marked places are lit", await ev(`[...document.querySelectorAll(".t-cmp .t-marktext")].map(b => [...b.querySelectorAll(".t-hit")].length).join()`) === "3,3");
-check("52 AC-3 only the answer match starts as Fixed, and the open ones come first", await ev(`[...document.querySelectorAll(".t-dec li")].map(l => l.dataset.mark + (l.querySelector('[aria-pressed="true"]') ? "+" : "-")).join()`) === "b-,c-,a+");
+check("52 both texts, and only the marked places are lit", await ev(`[...document.querySelectorAll(".t-cmp .t-marktext")].map(b => [...b.querySelectorAll(".t-hit")].length).join()`) === "4,4");
+check("52 AC-3 only the answer match starts as Fixed, and the open ones come first", await ev(`[...document.querySelectorAll(".t-dec li")].map(l => l.dataset.mark + (l.querySelector('[aria-pressed="true"]') ? "+" : "-")).join()`) === "b-,c-,e-,a+");
 const count = () => ev(`[document.querySelector(".lk-dh .today").textContent, document.querySelector(".t-desk-h").textContent, document.querySelector("#tNeed").textContent].map(t => t.match(/[0-9]+/)?.[0]).join()`);
-check("52 AC-4 the same count at the top, over the list and by the button", await count() === "2,2,2", await count());
-await click('[data-k="bfixed"]');
+check("52 AC-4 the same count at the top, over the list and by the button", await count() === "3,3,3", await count());
+await click('[data-k="bfixed"]'); await click('[data-k="efixed"]');
 await click("#tClose"); await sleep(300);
 check("52 AC-4 with one open mark it does not send", await has("#tMsg", /Not sent: decide the open mark/) && await has(".lk-dh .today", /^1 for/), await txt("#tMsg"));
 await click("#tLater"); await sleep(500); await put("#tComment", "Godt gået"); await sleep(1500);
 await open({ code: OWNER });
 check("52 decisions and comment are kept, and it still waits", await has('[data-mark="b"] [aria-pressed="true"]', /^Fixed$/) && await ev(`document.querySelector("#tComment").value`) === "Godt gået" && await has(".t-listcol", /version 2/));
-await click('[data-k="cnotyet"]'); await click("#tClose"); await sleep(1200);
+await click('[data-k="cnotyet"]');
+check("52 not yet shows in the text too", await ev(`document.querySelectorAll(".t-hit.still").length`) === 1 && await ev(`!!document.querySelector('.t-hit.still [aria-label$=", not yet"]')`));
+await click("#tClose"); await sleep(1200);
 check("52 closed: in Sent back with Closed, nothing waiting", await has(".t-listcol", /Sent back.*Closed/) && !await has(".t-listcol", /Waiting for you/), await txt(".t-listcol"));
-check("52 AC-1 version 1 and its marks are unchanged", await ev(`document.querySelector("#tText").textContent`) === V1 && await ev(`document.querySelectorAll(".t-mark").length`) === 3 && !await ev(`document.querySelector("#tNoV2")`));
+check("52 AC-1 version 1 and its marks are unchanged", await ev(`document.querySelector("#tText").textContent`) === V1 && await ev(`document.querySelectorAll(".t-mark").length`) === 4 && !await ev(`document.querySelector("#tNoV2")`));
+check("52 a closed task does not say a change is shown", !/A change you make now/.test(await ev(`document.querySelector(".t-side").textContent`)));
 await seed([two([mark("a", "jeg meget", 1, "")], null)]); await open({ code: OWNER, hash: "#t=v/vw" });
 await click("#tNoV2"); await click(".t-close .quiet");
 check("52 AC-7 closing asks, and can be left", await ev(`document.activeElement.id`) === "tNoV2");
 await click("#tNoV2"); await click("#tNoV2Yes"); await sleep(1200);
 check("52 AC-7 closed without a version 2", await has(".t-listcol", /Closed/) && await has("#tMsg", /Closed/) && !await ev(`document.querySelector("#tNoV2")`), await txt("#tMsg"));
+for (const items of [[mark("a", "jeg meget", 1, "")], []]) {
+  await seed([two(items, null)]); await open({ code: OWNER, hash: "#t=v/vw" });
+  await seed([two(items)]); await click("#tNoV2"); await click("#tNoV2Yes"); await sleep(1500);
+  check(`52 version 2 arrived meanwhile (${items.length} marks): not closed, and said`, await has("#tMsg", /version 2 has just come/) && await has(".t-listcol", /version 2/) && !!await ev(`document.querySelector("#tClose")`), await txt("#tMsg"));
+}
 await each("52-v2", async n => { await seed([two(ITEMS)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
