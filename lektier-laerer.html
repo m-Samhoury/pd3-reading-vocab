@@ -136,6 +136,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-cmp .t-marktext { cursor: auto; line-height: 2.2; }
 .t-hit { padding: 3px 2px; border-radius: 6px; background: var(--almost-tint); text-decoration: underline dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .t-hit.answer { text-decoration-style: solid; }
+.t-hit .k-i { width: 12px; height: 12px; margin-left: 2px; }
+.t-nw { white-space: nowrap; }                 /* the badge and its tick stay with the last word */
 .t-hit.fixed { background: var(--right-tint); }
 .t-hit.still { background: var(--wrong-tint); }
 .t-dec .t-pick button.fixed[aria-pressed="true"] { background: var(--right-tint); box-shadow: inset 0 0 0 2px var(--right); }
@@ -956,8 +958,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (p.end > text.length) continue;
       const fixed = p.decision === "fixed", still = p.decision === "notyet";
       const badge = [el("span", { class: "t-n", role: "img", "aria-label": `${TYPES[p.mark.type - 1][0]}${fixed ? ", fixed" : still ? ", not yet" : ""}` }, String(p.mark.type)), fixed && icon("check"), still && icon("x")];
-      if (p.start < at) { last?.append(...badge.filter(Boolean)); continue; }        // shares words with the mark before
-      last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : still ? " still" : ""}` }, text.slice(p.start, p.end), ...badge.filter(Boolean));
+      if (p.start < at) { last?.lastChild.append(...badge.filter(Boolean)); continue; }   // shares words with the mark before
+      const words = text.slice(p.start, p.end), cut = words.search(/\S*$/);
+      last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : still ? " still" : ""}` }, words.slice(0, cut),
+        el("span", { class: "t-nw" }, words.slice(cut), ...badge.filter(Boolean)));
       box.append(text.slice(at, p.start), last);
       at = p.end;
     }
@@ -968,7 +972,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   function comparing(x) {
     const d = decisionsFor(x), v2 = second(x), v1 = x.text.text, items = [...d.items].sort((a, b) => a.start - b.start);
     const found = Object.fromEntries(placesIn(v1, v2.text, items).map(p => [p.id, { ...p, text: v2.text.slice(p.start, p.end) }]));
-    const auto = m => !!m.answer.trim() && bare(found[m.id].text) === bare(m.answer);
+    const given = m => m.mode === "answer" ? m.answer.trim() : "";   // "Only type" keeps a typed answer, unused
+    const auto = m => !!given(m) && bare(found[m.id].text) === bare(given(m));
     d.all = () => Object.fromEntries(d.items.map(m => [m.id, d.decisions[m.id] || (auto(m) ? "fixed" : "")]).filter(e => e[1]));
     d.first ||= [...items].sort((a, b) => !!d.all()[a.id] - !!d.all()[b.id]).map(m => m.id);    // the open ones first, and they stay put
     const open = () => d.items.length - Object.keys(d.all()).length;
@@ -982,7 +987,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const words = v2.words;
     function draw() {
       const all = d.all(), n = open(), had = document.activeElement?.dataset?.k;
-      count.textContent = n ? `${n} for you to decide` : "All decided";
+      count.textContent = n ? `${n} for you to decide` : `${Object.values(all).filter(v => v === "fixed").length} of ${d.items.length} fixed`;
       head.textContent = n ? `${n} ${n === 1 ? "mark" : "marks"} for you to decide` : d.items.length ? `${d.items.length} ${d.items.length === 1 ? "mark" : "marks"}, all decided` : "No marks to decide";
       need.textContent = n ? `Decide the ${n === 1 ? "1 open mark" : n + " open marks"} first.` : "";
       send.setAttribute("aria-disabled", String(!!n || d.busy));
@@ -993,7 +998,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       list.replaceChildren(...d.first.map(id => {
         const m = d.items.find(i => i.id === id), now = found[id], mine = d.decisions[id];
         const why = !mine && auto(m) ? "Same as your answer. Set for you."
-          : `${m.answer.trim() ? "Your answer: " + m.answer + "." : "Only type."} ${!now.text ? "The words are gone." : now.changed ? "Changed." : "Not changed."}`;
+          : `${given(m) ? "Your answer: " + given(m) + "." : "Only type."} ${!now.text ? "The words are gone." : now.changed ? "Changed." : "Not changed."}`;
         const pick = (v, i, label) => { const b = el("button", { type: "button", "aria-pressed": String(all[id] === v), "data-k": id + v, class: v, disabled: d.busy }, icon(i), label);
           b.addEventListener("click", () => { d.decisions[id] = v; changeDecision(d); draw(); }); return b; };
         return el("li", { class: all[id] ? null : "is-open", "data-mark": id },

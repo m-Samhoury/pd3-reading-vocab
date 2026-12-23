@@ -501,6 +501,14 @@ for (const items of [[mark("a", "jeg meget", 1, "")], []]) {
 // two changed words side by side each keep their own place
 await seed([two([mark("a", "læge", 3, "lægen"), mark("b", "og", 4, "men")], V1.replace("læge og", "lægen men"))]); await open({ code: OWNER });
 check("52 neighbouring fixes both start as Fixed", await ev(`document.querySelectorAll('.t-dec [data-k$="fixed"][aria-pressed="true"].fixed').length`) === 2, await txt(".t-dec"));
+// an answer typed before "Only type" was chosen is not used
+await seed([two([{ ...mark("a", "jeg meget", 1, "mig meget"), mode: "type" }])]); await open({ code: OWNER });
+check("52 Only type starts open, whatever was typed", !await ev(`document.querySelector('.t-dec [aria-pressed="true"]')`) && !/Your answer|Set for you/.test(await txt(".t-dec")), await txt(".t-dec"));
+await click('[data-k="afixed"]');
+check("52 all decided: how many are fixed", await has(".lk-dh .today", /^1 of 1 fixed$/), await txt(".lk-dh .today"));
+await view(375, false); await seed([two(ITEMS)]); await open({ code: OWNER });
+check("52 the tick stays beside its word, and small", await ev(`[...document.querySelectorAll(".t-hit .k-i")].every(i => i.getBoundingClientRect().width <= 14 && Math.abs(i.getBoundingClientRect().top - i.previousElementSibling.getBoundingClientRect().top) < 14)`));
+await view(1280, false);
 await each("52-v2", async n => { await seed([two(ITEMS)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
