@@ -1,6 +1,6 @@
 // Local stand-in for the pd3-lektier function URL: the real handler on an in-memory storage. For tests and for building the pages.
 //   node lektier-api/mock-server.mjs <port>      then set window.PD3_LEKTIER_URL = "http://127.0.0.1:<port>/" before the page scripts
-// The accepted sync code is AAAABBBBCCCCDDDD. POST /__reset seeds the storage (empty body = empty):
+// Every sync code has its own homework. POST /__reset empties the storage and seeds that of AAAABBBBCCCCDDDD:
 //   {"lessons": [Lesson, ...]}   each Lesson as in the contract: homework fields, plus optional "work" and "marks"
 import http from "node:http";
 import { pathToFileURL } from "node:url";
@@ -24,10 +24,10 @@ export function memoryStorage() {
   };
 }
 
-export async function seed(storage, state) {
+export async function seed(storage, state, code = MOCK_CODE) {
   storage.files.clear();
   for (const { work, marks, ...homework } of state?.lessons || []) {
-    const put = (part, data) => storage.put(`lektier/${homework.id}/${part}.json`, JSON.stringify(data));
+    const put = (part, data) => storage.put(`lektier/${hashCode(code)}/${homework.id}/${part}.json`, JSON.stringify(data));
     await put("homework", { rev: 1, docUrl: "", topic: "", ...homework });
     if (work) await put("work", { ticks: {}, texts: {}, ...work });
     if (marks) await put("marks", marks);
@@ -37,7 +37,7 @@ export async function seed(storage, state) {
 /** opts.down (mutable): "refuse" drops the connection, a number answers that status. opts.log: every request {url, body}. */
 export function createMock(opts = {}) {
   const storage = memoryStorage();
-  const handler = createHandler(storage, { codeHash: hashCode(MOCK_CODE) });
+  const handler = createHandler(storage);
   const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "content-type" };
   const server = http.createServer((req, res) => {
     if (req.method === "OPTIONS") { res.writeHead(204, cors); res.end(); return; }

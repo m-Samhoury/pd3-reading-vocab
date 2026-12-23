@@ -1,12 +1,11 @@
 // pd3-lektier endpoint: the homework loop behind lektier.html (elev) and lektier-laerer.html (laerer).
 // One POST per request, the body is text/plain JSON {code, as, op, ...args}; the sync code is never in the URL and is never logged.
-// Only one sync code is accepted: its SHA-256 is in the environment (CODE_HASH). The data is not stored under the code,
-// so a new code needs no move. `as` picks what the answer shows; it is not checked (see the README).
+// Each sync code has its own homework, stored under the code's SHA-256 (never under the code itself). `as` picks what the answer shows; it is not checked (see the README).
 // Three files per lesson, so the two sides never write the same one:
-//   lektier/<id>/homework.json (laerer)   work.json (elev)   marks.json (laerer)
+//   lektier/<code hash>/<id>/homework.json (laerer)   work.json (elev)   marks.json (laerer)
 // Every write is conditional (ETag). CORS is set on the function URL, so no CORS headers here.
 // The AWS SDK is loaded on first use, so this file imports in plain Node (tests and the mock use a memory storage).
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 const MAX_BODY = 200000;
 const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{16}$/;
@@ -15,6 +14,7 @@ const KINDS = ["read", "watch", "words", "write", "prepare", "other"];
 const PREFIX = "lektier/";
 const MIN_WORDS = 20;
 const TRIES = 4;
+const MAX_LESSONS = 200;              // per code: anyone can make a code
 
 export const hashCode = code => createHash("sha256").update(code).digest("hex");
 
@@ -139,8 +139,11 @@ export function view(rec, as) {
   return { ...rec.homework, work, marks };
 }
 
-export function createHandler(storage, { codeHash, now = () => new Date().toISOString() } = {}) {
-  const key = (lid, part) => `${PREFIX}${lid}/${part}.json`;
+export function createHandler(storage, { now = () => new Date().toISOString() } = {}) {
+  /** everything one request may touch lies under its own code's prefix */
+  function space(prefix) {
+  const key = (lid, part) => `${prefix}${lid}/${part}.json`;
+  const lessonIds = async () => (await storage.list(prefix)).filter(k => k.endsWith("/homework.json")).map(k => k.slice(prefix.length).split("/")[0]);
 
   async function read(k) {
     const f = await storage.get(k);
@@ -307,6 +310,7 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
       if (!got) throw bad();
       throw conflict(got.rec, as);
     }
+    if (!got && (await lessonIds()).length >= MAX_LESSONS) throw new Fail(400, "full");
     const homework = { id: lid, rev: rev + 1, ...cleanLesson(l, got?.rec.homework) };
     try {
       await storage.put(key(lid, "homework"), JSON.stringify(homework), got ? { ifMatch: got.etags.homework } : { ifNoneMatch: "*" });
@@ -318,16 +322,12 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
   }
 
   async function getAll(as) {
-    const ids = (await storage.list(PREFIX)).filter(k => k.endsWith("/homework.json")).map(k => k.slice(PREFIX.length).split("/")[0]);
-    const lessons = (await Promise.all(ids.map(load))).filter(Boolean).map(g => view(g.rec, as));
+    const lessons = (await Promise.all((await lessonIds()).map(load))).filter(Boolean).map(g => view(g.rec, as));
     lessons.sort((x, y) => (x.date + x.id < y.date + y.id ? -1 : 1));
     return { v: 1, lessons };
   }
 
-  function allowed(code) {
-    if (!codeHash) return false;
-    const a = Buffer.from(hashCode(code)), b = Buffer.from(String(codeHash).toLowerCase());
-    return a.length === b.length && timingSafeEqual(a, b);
+  return { elev, laerer, change, lessonSave, getAll };
   }
 
   return async function handler(event) {
@@ -342,10 +342,10 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
       if (!isObj(a)) throw bad();
       const code = String(a.code || "").toUpperCase().replace(/-/g, "");
       if (!CODE_RE.test(code)) throw bad();
-      if (!allowed(code)) throw new Fail(403, "other-code");
       const as = a.as;
       if (as !== "elev" && as !== "laerer") throw bad();
       op = String(a.op);
+      const { elev, laerer, change, lessonSave, getAll } = space(`${PREFIX}${hashCode(code)}/`);
 
       if (op === "get") return reply(200, await getAll(as));
       if (op === "lesson.save") {
@@ -365,4 +365,4 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
   };
 }
 
-export const handler = createHandler(s3Storage(process.env.BUCKET), { codeHash: process.env.CODE_HASH });
+export const handler = createHandler(s3Storage(process.env.BUCKET));

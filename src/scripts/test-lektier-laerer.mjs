@@ -155,8 +155,8 @@ noErrors("39 no code");
 await each("39-nosync", async n => { await open({}); await layout(n); await shot(n); });
 
 await open({ code: OTHER });
-check("39 another code: no homework for this code", await state() === "other" && /no homework for this code/.test(await text()), await text());
-noErrors("39 other code", /403/);
+check("39 another code: its own homework, none yet", await state() === "empty", await text());
+noErrors("39 other code");
 await each("39-other", async n => { await open({ code: OTHER }); await layout(n); await shot(n); });
 
 await open({ code: OWNER, url: DEAD });
