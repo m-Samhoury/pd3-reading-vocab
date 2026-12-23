@@ -37,7 +37,9 @@ const site = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, ORIGIN).pathname);
   const f = path.join(siteRoot, p);
   if (!f.startsWith(siteRoot) || !existsSync(f) || p === "/") { res.writeHead(404); res.end("not found"); return; }
-  res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
+  res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" });
+  // whatever server the build names, the test never calls it: only its own hook address
+  res.end(/lektier\.[0-9a-f]+\.js$/.test(f) ? readFileSync(f, "utf8").replace(/const LEKTIER_URL = "[^"]*"/, 'const LEKTIER_URL = ""') : readFileSync(f));
 });
 await new Promise((ok, no) => { site.once("error", no); site.listen(httpPort, "127.0.0.1", ok); });
 const mock = spawn("node", [path.join(siteRoot, "lektier-api/mock-server.mjs"), String(mockPort)], { stdio: "ignore" });
@@ -112,7 +114,7 @@ const toLektier = () => requests.filter(u => u.startsWith(MOCK) || u.startsWith(
 const noErrors = (name, allow) => { const left = errors.filter(e => !(allow && allow.test(e))); check(name + ": no console errors", left.length === 0, left); };
 const layout = async name => {
   const r = await ev(`(() => {
-    const wide = document.documentElement.scrollWidth - window.innerWidth;
+    const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
     const small = [...document.querySelectorAll("a[href], button, input, select, textarea, summary")].filter(e => e.offsetParent && !e.closest(".sr-only"))
       .map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30), w: Math.round(b.width), h: Math.round(b.height) }; })
       .filter(b => b.w > 0 && (b.h < 44 || b.w < 44));
@@ -123,7 +125,8 @@ const layout = async name => {
 };
 const each = async (name, fn) => {
   for (const [w, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
-    await view(w, dark); await fn(`${name}-${w}-${dark ? "dark" : "light"}`);
+    await view(w, dark); const n = `${name}-${w}-${dark ? "dark" : "light"}`; await fn(n);
+    noErrors(n, /403|ERR_CONNECTION_REFUSED|ERR_UNSAFE_PORT|Failed to load resource/);
   }
   await view(1280, false);
 };
@@ -133,7 +136,8 @@ await view(1280, false);
 await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [] }) });
 await open({ code: OWNER });
 check("39 owner's code: empty state", await state() === "empty", await text());
-check("39 the side is remembered", await ev(`localStorage.getItem("pd3.lektier.side.v1")`) === "laerer");
+check("39 the side is remembered", await ev(`PD3.store.get("pd3.lektier.side.v1", "elev")`) === "laerer");
+check("39 the page and its buttons are English", await ev(`document.documentElement.lang + "|" + document.querySelector(".themebtn").title + "|" + document.querySelector(".syncbtn").title`) === "en|Switch to dark|Sync code");
 check("39 the switch goes to the learner's screen", await ev(`document.querySelector('.t-side-switch a[lang="da"]:not([aria-current])')?.getAttribute("href")`) === "lektier.html?side=elev");
 check("39 the code is in no address sent to the homework server", toLektier().length > 0 && !toLektier().some(u => u.includes(OWNER)), toLektier());
 noErrors("39 empty");
@@ -144,19 +148,22 @@ check("39 no sync code: says so", await state() === "nosync" && /sync is set up/
 check("39 no sync code: no request", toLektier().length === 0, toLektier());
 await ev(`document.querySelector("#app .btn.go").click()`);
 check("39 no sync code: the button opens the sync panel", await waitFor(`document.querySelector(".syncpop") && !document.querySelector(".syncpop").hidden`));
+check("39 no sync code: it opens on Scan", await ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected")`) === "true");
 noErrors("39 no code");
 await each("39-nosync", async n => { await open({}); await layout(n); await shot(n); });
 
 await open({ code: OTHER });
 check("39 another code: no homework for this code", await state() === "other" && /no homework for this code/.test(await text()), await text());
 noErrors("39 other code", /403/);
-await each("39-other", async n => { await open({ code: OTHER }); await shot(n); });
+await each("39-other", async n => { await open({ code: OTHER }); await layout(n); await shot(n); });
 
 await open({ code: OWNER, url: DEAD });
 check("39 server down: says so", await state() === "down", await text());
 noErrors("39 down", /ERR_CONNECTION_REFUSED|ERR_UNSAFE_PORT|Failed to load resource/);
 await each("39-down", async n => { await open({ code: OWNER, url: DEAD }); await layout(n); await shot(n); });
 
+for (const width of [320, 360]) { await view(width, false); await open({ code: OWNER }); await layout("39 at " + width); }
+await view(1280, false);
 await open({ code: OWNER, url: null });
 check("39 no server set up: says so, no request", await state() === "off" && toLektier().length === 0, await text());
 noErrors("39 off");

@@ -16,10 +16,11 @@
 /* Lektier, the teacher's screen (PD3-39 on). English, laptop first. Tokens and k- parts come from common.css.
    Classes: lk- shared layout, t- teacher only. */
 .langbtn { display: none; }                 /* his page is English only */
+.syncnote { display: none; }                /* progress from the learner's sync is not his: nothing to reload for */
 .wrap { max-width: 1320px; }
 .t-role { font-weight: 700; margin-right: auto; white-space: nowrap; }
 .brand { margin-right: 0; }
-.t-side-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--sunk); order: 1; }
+.t-side-switch { margin-left: auto; display: inline-flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--sunk); order: 1; }
 .t-side-switch a { display: inline-flex; align-items: center; min-height: 44px; min-width: 56px; justify-content: center; padding: 0 12px; border-radius: 12px; font-weight: 700; color: var(--ink); text-decoration: none; }
 .t-side-switch a[aria-current="page"] { background: var(--surface); box-shadow: var(--shadow-1); font-weight: 800; }
 .lk-page { padding-top: 18px; padding-bottom: 48px; display: grid; gap: 16px; }
@@ -84,7 +85,7 @@
 .lk-task.is-done .lk-tick .k-i { visibility: visible; }
 .t-ask { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--almost-tint); }
 .t-ask ul { margin: 0; padding-left: 20px; }
-@media (max-width: 480px) { .t-role { font-size: .8125rem; } .brand > span:not(.logo) { display: none; } }
+@media (max-width: 480px) { .t-role, .brand > span:not(.logo) { display: none; } }
 </style>
 </head>
 <body class="z-skriv">
@@ -109,7 +110,7 @@
   const app = document.querySelector("#app");
   const api = window.PD3Lektier;
   const SIDE_KEY = "pd3.lektier.side.v1";
-  try { localStorage.setItem(SIDE_KEY, "laerer"); } catch (e) { /* ignore */ }
+  PD3.store.set(SIDE_KEY, "laerer");
 
   // light / dark: the site adds this button only next to its page nav, which his page does not have
   document.querySelector(".themebtn").addEventListener("click", () => {
@@ -121,9 +122,22 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeButton);
   themeButton();
 
+  // his page is English only; the shared top bar buttons are built in the site's language, so name them again
+  const english = () => {
+    document.documentElement.lang = "en";
+    const name = (sel, label) => { const b = document.querySelector(sel); if (b) { b.title = label; b.setAttribute("aria-label", label); } };
+    name(".themebtn", isDark() ? "Switch to light" : "Switch to dark");
+    name(".syncbtn", "Sync code");
+  };
+  english();
+  document.querySelector(".themebtn").addEventListener("click", english);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", english);
+  window.PD3Sync?.onState?.(english);
+
   const icon = n => el("i", { class: "k-i", "data-i": n, "aria-hidden": "true" });
   const tag = (i, text, cls = "line") => el("span", { class: "k-tag " + cls }, i && icon(i), text);
-  const openSync = () => document.querySelector(".syncbtn")?.click();
+  // straight to the Scan tab: the other tab makes a new code, which would be the wrong one
+  const openSync = () => { document.querySelector(".syncbtn")?.click(); document.querySelector("#syncTab-scan")?.click(); };
 
   // ── dates: stored as local "YYYY-MM-DD" ─────────────────────────────────────────────
   const pad = n => String(n).padStart(2, "0");
@@ -222,7 +236,7 @@
     other: () => notice("There is no homework for this code", ["This browser has a sync code, but not your student’s. Ask your student for the sync link or QR code."],
       { kind: "other", button: { tag: "Other code", icon: "lock", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
     down: () => notice("The homework server does not answer", ["Nothing is lost. Try again in a moment. The rest of the site works as before."],
-      { kind: "down", button: { tag: "Server down", icon: "x", label: "Try again", run: () => load() } }),
+      { kind: "down", button: { tag: "Server down", icon: "x", label: "Try again", run: () => { app.focus(); load(); } } }),
     loading: () => el("div", { class: "lk-page lk-narrow" }, el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
       el("p", { class: "lk-sub", role: "status", "data-state": "loading" }, "Loading the lessons …")),
   };
