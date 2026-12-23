@@ -468,6 +468,7 @@
   }
   // "opened" means the text was shown to him: from then on the learner cannot take it back
   const opening = new Set(), refused = new Set();
+  let retry = 0;                                    // one timer, however often the tab comes back
   let writes = 0;                                   // saves of his own: an older answer must not undo them
   async function markOpened(x) {
     const once = x.key + " " + x.text.sentAt;       // a text the server refused is not asked about again
@@ -480,12 +481,15 @@
       writes++;
       lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
       if (note) note.hidden = true;
-      if (textOf(res.data.lesson, x.task.id)?.text !== x.text.text) render();      // taken back and sent again meanwhile
+      const now = textOf(res.data.lesson, x.task.id);
+      if (now?.text !== x.text.text || now?.sentAt !== x.text.sentAt) render();    // taken back and sent again meanwhile
+      else relist();                                // another text may have come with the answer
     } else if (res.status === 400) {                // taken back before he saw it
       refused.add(once); refresh();
     } else {                                        // not saved: the learner could still take back what he has read
       if (note) note.hidden = false;
-      setTimeout(() => { const now = cur === x.key && sentTexts().find(i => i.key === x.key); if (now) markOpened(now); }, 4000);
+      clearTimeout(retry);
+      retry = setTimeout(() => { const now = cur === x.key && sentTexts().find(i => i.key === x.key); if (now) markOpened(now); }, 4000);
     }
   }
 
