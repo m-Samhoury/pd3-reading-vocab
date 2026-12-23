@@ -118,7 +118,6 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
 }
 /* Lektier: the homework ticket, only with the owner's sync code and homework set */
 #lk { margin-top: 14px; }
-#lk[hidden] { display: none; }
 #lk h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
 #lk p { margin: 0; overflow-wrap: anywhere; }
 #lk .bi > .da { display: block; }
@@ -213,7 +212,6 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
   </div>
   <p id="todayline"></p>
   <section class="k-ticket kobolt k-on-kobolt" id="ring" aria-labelledby="ringh" hidden><div class="k-part ringpart"></div><div class="k-perf"></div><div class="k-part" id="klip"></div></section>
-  <section class="k-ticket soft k-side" id="lk" aria-labelledby="lkh" hidden></section>
   <div id="doors"></div>
   <div class="section" id="more"><h2 data-i18n="idx.more">Flere sider</h2>
   <div class="go">
@@ -514,8 +512,10 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
   // without an answer there is no ticket. The newest homework, as on lektier.html (change the two together).
   let lkLessons = [], lkAsked = 0, lkShown = "";
   function renderLektier() {
-    const box = $("#lk"), l = lkLessons[lkLessons.length - 1];
-    if (!l) { box.hidden = true; lkShown = ""; return; }
+    // in the page only while there is homework
+    const l = lkLessons[lkLessons.length - 1], old = $("#lk");
+    if (!l) { if (old) old.remove(); lkShown = ""; return; }
+    const box = old || el("section", { class: "k-ticket soft k-side", id: "lk", "aria-labelledby": "lkh" });
     const tasks = (Array.isArray(l.tasks) ? l.tasks : []).filter(x => x && !x.removed), done = PD3Lektier.doneCount(l);
     const states = tasks.map(x => PD3Lektier.taskStatus(l, x));
     const marked = states.includes("marked");
@@ -524,7 +524,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     const all = tasks.length > 0 && done === tasks.length;
     const sig = JSON.stringify([l, days]);
-    if (sig === lkShown) return;
+    if (old && sig === lkShown) return;
     lkShown = sig;
     const WEEK = [["søndag", "Sunday"], ["mandag", "Monday"], ["tirsdag", "Tuesday"], ["onsdag", "Wednesday"], ["torsdag", "Thursday"], ["fredag", "Friday"], ["lørdag", "Saturday"]];
     const day = WEEK[at.getDay()];
@@ -547,7 +547,6 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     // above Ord & Fraser when the homework is new or marked, otherwise under it
     const ring = $("#ring");
     if (fresh || marked) ring.before(box); else ring.after(box);
-    box.hidden = false;
   }
   async function loadLektier() {
     if (!lektierOn() || !PD3Lektier.code()) { lkLessons = []; return renderLektier(); }
@@ -572,7 +571,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     $("#klip").hidden = !klipOk;
     $("#ring").hidden = !(ringOk || klipOk);
     renderDoors();
-    try { renderLektier(); } catch (e) { $("#lk").hidden = true; }   // the days left, after midnight too
+    try { renderLektier(); } catch (e) { $("#lk")?.remove(); }   // the days left, after midnight too
     // an open page turns the day over by itself, just after local midnight
     clearTimeout(midnight);
     const n = new Date();

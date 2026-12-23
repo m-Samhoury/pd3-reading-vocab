@@ -253,8 +253,8 @@ await sleep(200);
 check("41 AC-8 days left change with the day", /1 dag for sent/.test(await text()), (await text()).slice(0, 120));
 
 // I dag
-const card = () => q(`(() => { const c = document.getElementById("lk"); return c.hidden ? null : { text: c.textContent, above: !!(c.compareDocumentPosition(document.getElementById("ring")) & 4), done: c.querySelectorAll(".k-klip .is-done").length, slots: c.querySelectorAll(".k-klip li").length }; })()`);
-const idag = async (lessons, o = { code: OWNER }) => { await reset({ lessons }); await open("index.html", o); await waitFor(`!document.getElementById("lk").hidden`, 2500); return card(); };
+const card = () => q(`(() => { const c = document.getElementById("lk"); return !c ? null : { text: c.textContent, above: !!(c.compareDocumentPosition(document.getElementById("ring")) & 4), done: c.querySelectorAll(".k-klip .is-done").length, slots: c.querySelectorAll(".k-klip li").length }; })()`);
+const idag = async (lessons, o = { code: OWNER }) => { await reset({ lessons }); await open("index.html", o); await waitFor(`document.getElementById("lk")`, 2500); return card(); };
 let c = await idag([NOW()]);
 check("41 AC-5 new homework: the ticket is above Ord & Fraser", c && c.above && /Nye lektier/.test(c.text), c);
 c = await idag([NOW({ work: { ticks: { a: true, b: true }, texts: {} } })]);
@@ -283,7 +283,7 @@ const look2 = async (name, page, ready) => {
 };
 await reset({ lessons: [OLD, NOW({ work: { ticks: { a: true }, texts: {} } })] });
 await look2("list", "lektier.html", `document.getElementById("count")`);
-await look2("idag", "index.html", `!document.getElementById("lk").hidden`);
+await look2("idag", "index.html", `document.getElementById("lk")`);
 await open("lektier.html", { code: OWNER, width: 375 });
 await settled();
 const visible = () => q(`[...document.querySelectorAll(".lk-li")].filter(n => n.getClientRects().length).length`);
