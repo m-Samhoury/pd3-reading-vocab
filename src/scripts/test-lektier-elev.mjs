@@ -653,11 +653,13 @@ const fixedText = "Forresten: " + v1text.replace("jeg gik", "gik jeg").replace("
 const start2 = async (opts = {}) => { await reset(markedState()); await open("lektier.html#o=now/c", { code: OWNER, ...opts }); await settled(); await click("#write2"); };
 await start2();
 check("52 version 2 starts from version 1, beside the marked text", await q(`${ta}.value`) === v1text && await vers() === 2 && await counter() === "0 af 3 steder ændret", await counter());
+check("52 the two columns are named apart", /^Version 1 med rettelser.*\|Version 2 Your new text$/i.test(await q(`[...document.querySelectorAll(".lk-ver h3")].map(h => h.innerText.replace(/\\s+/g, " ")).join("|")`)), await q(`[...document.querySelectorAll(".lk-ver h3")].map(h => h.innerText.replace(/\\s+/g, " ")).join("|")`));
 check("52 AC-8 the answer is still hidden beside the new text", !(await answerThere("gik jeg")));
 await type("Forresten: " + v1text);
 check("52 words added elsewhere change no place", await counter() === "0 af 3 steder ændret", await counter());
 await type(fixedText);
 check("52 AC-2 two places changed, said only as changed", await counter() === "2 af 3 steder ændret" && !/Rettet endnu|2 af 3 rettet/.test(await q(`document.querySelector(".lk-write .lk-ver:last-child").textContent`)), await counter());
+check("52 the bar follows the places changed", Math.round(await q(`parseFloat(document.querySelector(".lk-write .k-bar i").style.width)`)) === 67 && await q(`!document.querySelector(".lk-write .k-bar").hidden`) === true, String(await q(`parseFloat(document.querySelector(".lk-write .k-bar i").style.width)`)));
 await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
 await reload();
 check("52 the new text is there after a reload, and version 1 is as it was", await q(`${ta}.value`) === fixedText && (await work()).text === v1text && (await two2()).text === fixedText);
@@ -668,6 +670,9 @@ await waitFor(`!!document.getElementById("takeBack")`, 6000);
 check("52 sent: both versions, the status and no box", await vers() === 2 && await row() === "Version 2 set" && await q(`!${ta}`) === true && !!(await two2()).sentAt, await row());
 check("52 AC-5 AC-2 only the marked places say changed or not", await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => m.className.match(/is-(changed|same|fixed|still)/)[1]).join()`) === "changed,changed,same"
   && await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => m.firstChild.textContent).join("|")`) === "gik jeg|træer,|en stor hund som");
+const tags = await q(`["first", "last"].map(v => [...document.querySelectorAll(".lk-ver:" + v + "-child mark")].map(m => m.querySelector(".lk-n").textContent + (m.querySelector(".k-i") ? "+" : "")).join()).join(" / ")`);
+check("52 version 2 places keep their type number beside the sign", tags === "5,9,7 / 5+,9+,7", tags);
+check("52 each version heading is said once", !/Version ([12]) Version \1/i.test(await q(`[...document.querySelectorAll(".lk-ver h3")].map(h => h.innerText).join(" ").replace(/\\s+/g, " ")`)));
 check("52 AC-1 version 1 and its marks are unchanged", (await work()).text === v1text && JSON.stringify((await post({ as: "laerer", op: "get" })).lessons[0].marks.c.items) === JSON.stringify(items));
 await click("#takeBack");
 await waitFor(`!!${ta}`, 5000);

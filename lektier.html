@@ -107,7 +107,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-m.is-same { background: var(--sunk); text-decoration-style: dotted; text-decoration-color: var(--ink); }
 .lk-m.is-fixed { background: var(--right-tint); text-decoration-color: var(--right); }
 .lk-m.is-still { background: var(--wrong-tint); text-decoration-style: wavy; text-decoration-color: var(--wrong); text-decoration-thickness: 2px; }
-.lk-n .k-i { width: 12px; height: 12px; }
+.lk-n .k-i, .lk-vb .k-i { width: 12px; height: 12px; }
+.lk-vb .k-i { vertical-align: super; margin-left: 2px; }
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -208,6 +209,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     showAnswer: ["Vis svar", "Show the answer"], heWrites: ["Din lærer skriver:", "Your teacher writes:"], place: ["sted {0}", "place {0}"],
     write2: ["Skriv version 2", "Write version 2"], go2: ["Fortsæt version 2", "Continue version 2"], backRead: ["Tilbage", "Back"],
     send2: ["Send version 2", "Send version 2"], yourNew: ["Din nye tekst", "Your new text"], v1h: ["Version 1", "Version 1"], v2h: ["Version 2", "Version 2"],
+    v1w: ["Version 1 med rettelser", "Version 1 with marks"], v2w: ["Version 2", "Your new text"],
     nChanged: ["{0} af {1} steder ændret", "{0} of {1} places changed"], changedOne: ["Ændret", "Changed"], unchangedOne: ["Ikke ændret", "Not changed"],
     fixedOne: ["Rettet", "Fixed"], missingOne: ["Ikke rettet endnu", "Not fixed yet"], nFixed: ["{0} af {1} rettet", "{0} of {1} fixed"], nMissing: ["{0} mangler", "{0} left"],
     emptyNew: ["Skriv noget, før du sender.", "Write something before you send."],
@@ -418,9 +420,11 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const n = countWords(input.value);
       const places = v === 2 && ed.items.length ? placesIn(ed.v1, input.value, ed.items).filter(x => x.changed).length : -1;
       count.textContent = places >= 0 ? pair("nChanged", places, ed.items.length)[0] : ed.goal ? `${n} / ${ed.goal} ord` : `${n} ord`;
-      barBox.hidden = !ed.goal;
-      bar.style.width = ed.goal ? Math.min(100, 100 * n / ed.goal) + "%" : "0";
-      barBox.classList.toggle("full", !!ed.goal && n >= ed.goal);
+      // version 1 fills toward the word goal, version 2 toward every marked place changed
+      const [got, goal] = places >= 0 ? [places, ed.items.length] : [n, ed.goal];
+      barBox.hidden = !goal;
+      bar.style.width = goal ? Math.min(100, 100 * got / goal) + "%" : "0";
+      barBox.classList.toggle("full", !!goal && got >= goal);
       const at = new Date(ed.savedAt), time = Number.isNaN(at.getTime()) ? "" : `${String(at.getHours()).padStart(2, "0")}.${String(at.getMinutes()).padStart(2, "0")}`;
       const state = ed.other ? ["choose"] : ed.failed ? ["onDevice"] : ed.dirty ? ["saving"] : input.value.trim() && time ? ["savedAt", time] : null;
       const sig = JSON.stringify(state);
@@ -656,7 +660,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     if (sent2) {
       second = marked(String(two2.text || ""), found, i => {
         const [cls, ic, key] = verdict(i);
-        return { cls, rank: ["is-still", "is-same", "is-changed", "is-fixed"].indexOf(cls), id: String(items[i].id), key: "n-", badge: badge(ic ? icon(ic) : String(items[i].type)), name: `${pair("place", i + 1)[0]}, ${pair(key)[0]}` };
+        return { cls, rank: ["is-still", "is-same", "is-changed", "is-fixed"].indexOf(cls), id: String(items[i].id), key: "n-", badge: el("span", { class: "lk-b lk-vb", "aria-hidden": "true" }, el("span", { class: "lk-n sm" }, String(items[i].type)), ic ? icon(ic) : null), name: `${pair("place", i + 1)[0]}, ${pair(key)[0]}` };
       }, show1);
       spots.push(...second.spots);
     }
@@ -696,7 +700,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     const notSent = x => (x ? [bi("unsent", "p"), el("p", { class: "lk-paper lk-unsent", lang: "da", translate: "no" }, x)] : null);
     const overall = m && m.overall ? el("div", { class: "lk-overall" }, el("h3", null, bi("overall")), el("p", { lang: "da", translate: "no" }, String(m.overall))) : null;
     const notes = items.length ? [bar, legend([["only", "3", "onlyType"], ["ans", "6", "withAnswer"]])] : null;
-    const column = (head, ...inner) => el("div", { class: "lk-ver" }, el("h3", { class: "lk-mini" }, bi(head)), ...inner);
+    const column = (head, ...inner) => el("div", { class: "lk-ver" }, el("h3", { class: "lk-mini" }, T[head][0] === T[head][1] ? T[head][0] : bi(head)), ...inner);   // one "Version 2", not twice
 
     if (sent2) {                                           // both versions side by side
       const decided = closed ? items.filter(x => v2m.decisions && v2m.decisions[x.id]) : [], fixed = decided.filter(x => v2m.decisions[x.id] === "fixed").length;
@@ -723,7 +727,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         back, notSent(unsent2), notSent(unsent));
     }
     if (writing) return el("div", { class: "lk-write lk-marked" }, overall,
-      el("div", { class: "lk-vers" }, column("v1h", first.node, notes), column("v2h", editor(l, t, 2))), notSent(unsent));
+      el("div", { class: "lk-vers" }, column("v1w", first.node, notes), column("v2w", editor(l, t, 2))), notSent(unsent));
 
     let start = null;
     if (!closed) {
