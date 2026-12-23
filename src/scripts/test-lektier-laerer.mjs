@@ -193,10 +193,10 @@ check("40 AC-3 the list shows the lesson, marked", await ev(`document.querySelec
 const [t1, t2, t3] = ls[0].tasks.map(t => t.id);
 const lesson = { ...ls[0], work: { ticks: { [t1]: true }, texts: { [t2]: { v1: { rev: 1, text: "Jeg tog toget til en by ved havet og så en gammel havn der.", words: 14, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } }, marks: {} };
 const older = { id: "oldlesson", rev: 1, date: inDays(-7), topic: "Om vejret", docUrl: "", tasks: [{ id: "o1", kind: "other", text: "Tal om vejret", goal: null, removed: false }], work: { ticks: {}, texts: {} }, marks: {} };
-await seed([lesson, older]); await open({ code: OWNER });
+await seed([lesson, older]); await open({ code: OWNER, hash: "#l=" + lesson.id });
 check("40 AC-8 the list and the preview count the same", /2 of 4 done/.test(await ev(`document.querySelector(".lk-li.is-cur small").textContent`)) && await ev(`document.querySelector("#tCount").textContent`) === "2 af 4 færdige", await text());
 await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#tLines").value === "Tal om vejret"`);
-check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li").length === 2 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
+check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li").length === 3 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
 await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector("#tLines").value.startsWith("Læs")`);
 await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
 await click("#tForm button[type=submit]"); await saved();
@@ -228,13 +228,44 @@ await send("Network.setBlockedURLs", { urls: [] });
 noErrors("40", /ERR_BLOCKED_BY_CLIENT|Failed to load resource/);
 
 await seed([lesson, older]);
-await each("40-homework", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
-await view(375, false); await open({ code: OWNER });
+await each("40-homework", async n => { await open({ code: OWNER, hash: "#l=" + lesson.id }); await layout(n); await shot(n); });
+await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });
 check("40 375 px: the list shows only the open lesson", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 1);
 await click(".lk-all");
-check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 2);
+check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 3);
 await view(1280, false);
 await each("40-new", async n => { await seed([]); await open({ code: OWNER, hash: "#new" }); await layout(n); await shot(n); });
+
+// ── PD3-44: the sent text on his screen ──────────────────────────────────────────────────
+const SENT = "Kære ven\n\nI går tog jeg toget til en lille by ved havet.\nDer var en gammel havn, og jeg spiste en is mens det regnede lidt.";
+const mk = (id, date, work) => ({ id, rev: 1, date, topic: "Rejsen " + id, docUrl: "", tasks: [{ id: id + "w", kind: "write", text: "Skriv 100 ord om en rejse", goal: 100, removed: false }, { id: id + "r", kind: "read", text: "Læs tekst 2", goal: null, removed: false }], work, marks: {} });
+const textAt = (text, sentAt) => ({ rev: 2, text, words: text.split(/\s+/).filter(Boolean).length, updatedAt: sentAt || "2026-01-05T10:00:00Z", sentAt });
+const at = n => new Date(Date.now() + n * 864e5).toISOString();
+const sentL = mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(SENT, at(-1)), v2: null } } });
+const draftL = mk("d", inDays(4), { ticks: {}, texts: { dw: { v1: textAt("Hemmelig kladde om en cykeltur", null), v2: null } } });
+
+await seed([sentL, draftL]); await view(1280, false); await open({ code: OWNER });
+check("44 the waiting text opens by itself", await ev(`document.querySelector(".lk-li.is-cur")?.dataset.key`) === "t=s/sw");
+check("44 AC-1 exactly the sent text, line breaks included", await ev(`document.querySelector("#tText").textContent`) === SENT && await ev(`getComputedStyle(document.querySelector("#tText")).whiteSpace`) === "pre-wrap");
+check("44 AC-1 with date and word count", /27 of 100 words/.test(await text()) && /Sent (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+\/\d+, \d\d:\d\d/.test(await text()), await text());
+check("44 the task is above the text", await ev(`document.querySelector(".lk-task-line").textContent`) === "Skriv 100 ord om en rejse");
+check("44 AC-2 a draft is nowhere on his screen", !/Hemmelig|cykeltur/.test(await ev(`document.body.textContent`)));
+check("44 AC-6 one text waiting, and the counts", await ev(`document.querySelector(".lk-mini .k-tag").textContent`) === "1" && /1 of 2 done/.test(await ev(`document.querySelector('[data-key="s"]').textContent`)) && /0 of 2 done/.test(await ev(`document.querySelector('[data-key="d"]').textContent`)));
+check("44 AC-7 late: the list and the text", /3 days late/.test(await ev(`document.querySelector('[data-key="s"]').textContent`)) && /2 days late/.test(await ev(`document.querySelector('[data-key="t=s/sw"]').textContent`)) && /2 days late/.test(await ev(`document.querySelector("#deskH").parentElement.textContent`)), await text());
+check("44 opening it is saved on the server", await waitFor(`true`) && await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "s").marks.sw?.openedAt) return true; await sleep(100); } return false; })());
+noErrors("44");
+
+const onTime = mk("o", inDays(2), { ticks: { or: true }, texts: { ow: { v1: textAt(SENT, at(0)), v2: null } } });
+await seed([onTime]); await open({ code: OWNER });
+check("44 AC-7 a text sent in time is never shown as late", !/late/.test(await text()), await text());
+await seed([draftL]); await open({ code: OWNER });
+check("44 nothing sent: nothing waiting", !/Waiting for you/.test(await text()));
+
+// he keeps the tab open while the learner sends
+await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
+check("44 back on the tab, a new text shows", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`));
+
+await each("44-text", async n => { await seed([sentL, draftL]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);
