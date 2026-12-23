@@ -130,6 +130,7 @@ const each = async (name, fn) => {
 
 // ── PD3-39: the sync code opens the screen ───────────────────────────────────────────────
 await view(1280, false);
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [] }) });
 await open({ code: OWNER });
 check("39 owner's code: empty state", await state() === "empty", await text());
 check("39 the side is remembered", await ev(`localStorage.getItem("pd3.lektier.side.v1")`) === "laerer");
@@ -159,6 +160,81 @@ await each("39-down", async n => { await open({ code: OWNER, url: DEAD }); await
 await open({ code: OWNER, url: null });
 check("39 no server set up: says so, no request", await state() === "off" && toLektier().length === 0, await text());
 noErrors("39 off");
+
+// ── PD3-40: he sets homework ─────────────────────────────────────────────────────────────
+const inDays = n => { const d = new Date(Date.now() + n * 864e5); const p = x => String(x).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const seed = async lessons => fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons }) });
+const server = async () => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "get" }) })).json()).lessons;
+const put = (sel, value) => ev(`(() => { const n = document.querySelector(${JSON.stringify(sel)}); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+const click = sel => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
+const saved = () => waitFor(`/Saved\./.test(document.querySelector("#tMsg")?.textContent)`);
+const titles = () => ev(`[...document.querySelectorAll("#tPrev .lk-title")].map(n => n.textContent)`);
+const kinds = () => ev(`[...document.querySelectorAll(".t-kinds select")].map(n => n.value)`);
+const LINES = ["Læs tekst 1 om cykler", "Skriv en kort tekst om en rejse (100 ord)", "Prepare 5 questions", "Se en video om vejret"];
+
+await seed([]); await view(1280, false); await open({ code: OWNER });
+await click(`#app a[href="#new"]`);
+await waitFor(`document.querySelector("#tLines")`);
+await put("#tLines", LINES[0] + "\n\n  " + LINES[1] + "\n" + LINES[2] + "\n\n" + LINES[3] + "\n");
+check("40 AC-1 four lines give four tasks, words unchanged", JSON.stringify(await titles()) === JSON.stringify(LINES), await titles());
+check("40 AC-2 kinds", JSON.stringify(await kinds()) === '["read","write","prepare","watch"]', await kinds());
+check("40 AC-2 the writing task has goal 100", /100 ord · tekstfelt/.test(await text()));
+await click("#tForm button[type=submit]");
+check("40 AC-6 no date: a clear message", /Choose the date/.test(await ev(`document.querySelector("#tDateErr").textContent`)) && (await server()).length === 0);
+await put("#tDate", inDays(-3)); await click("#tForm button[type=submit]");
+check("40 AC-6 a past date: a clear message", /in the past/.test(await ev(`document.querySelector("#tDateErr").textContent`)) && (await server()).length === 0);
+await put("#tDate", inDays(5)); await put("#tTopic", "På stationen");
+await click("#tForm button[type=submit]"); await saved();
+let ls = await server();
+check("40 saved: four tasks in order", ls.length === 1 && JSON.stringify(ls[0].tasks.map(t => t.text)) === JSON.stringify(LINES) && ls[0].tasks[1].goal === 100 && ls[0].tasks[2].goal === null, ls);
+check("40 AC-3 the list shows the lesson, marked", await ev(`document.querySelector(".lk-li.is-cur")?.dataset.key`) === ls[0].id);
+
+// the learner has a tick and a text; he edits a line, the order and the date
+const [t1, t2, t3] = ls[0].tasks.map(t => t.id);
+const lesson = { ...ls[0], work: { ticks: { [t1]: true }, texts: { [t2]: { v1: { rev: 1, text: "Jeg tog toget til en by ved havet og så en gammel havn der.", words: 14, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } }, marks: {} };
+const older = { id: "oldlesson", rev: 1, date: inDays(-7), topic: "Om vejret", docUrl: "", tasks: [{ id: "o1", kind: "other", text: "Tal om vejret", goal: null, removed: false }], work: { ticks: {}, texts: {} }, marks: {} };
+await seed([lesson, older]); await open({ code: OWNER });
+check("40 AC-8 the list and the preview count the same", /2 of 4 done/.test(await ev(`document.querySelector(".lk-li.is-cur small").textContent`)) && await ev(`document.querySelector("#tCount").textContent`) === "2 af 4 færdige", await text());
+await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#tLines").value === "Tal om vejret"`);
+check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li").length === 2 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
+await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector("#tLines").value.startsWith("Læs")`);
+await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
+await click("#tForm button[type=submit]"); await saved();
+ls = (await server()).find(l => l.id === lesson.id);
+check("40 AC-4 ids stay with their tasks", JSON.stringify(ls.tasks.map(t => t.id).slice(0, 3)) === JSON.stringify([t2, t1, t3]) && ls.tasks[0].goal === 120, ls.tasks);
+check("40 AC-4 ticks and texts are kept", ls.work.ticks[t1] === true && !!ls.work.texts[t2].v1 && ls.date === inDays(6), ls.work);
+
+// removing a task with an answer asks first
+await put("#tLines", [LINES[0], LINES[2], LINES[3]].join("\n"));
+await click("#tForm button[type=submit]");
+check("40 AC-5 asks before removing a task with an answer", await ev(`!document.querySelector("#tAsk").hidden && /has an answer/.test(document.querySelector("#tAsk").textContent)`));
+check("40 AC-5 nothing saved before the answer", (await server()).find(l => l.id === lesson.id).tasks.filter(t => !t.removed).length === 4);
+await click("#tAsk button"); await saved();
+ls = (await server()).find(l => l.id === lesson.id);
+check("40 AC-5 removed and the answer is kept", ls.tasks.find(t => t.id === t2).removed === true && !!ls.work.texts[t2].v1, ls);
+
+// cancel and a failed save
+await put("#tLines", "Noget helt andet"); await click("#tForm .btn.quiet");
+check("40 AC-7 Cancel changes nothing", await ev(`document.querySelector("#tLines").value`) === [LINES[0], LINES[2], LINES[3]].join("\n"));
+await put("#tLines", LINES[0] + "\nRing til biblioteket");
+errors = [];
+await send("Network.setBlockedURLs", { urls: [MOCK + "*"] });
+await click("#tForm button[type=submit]");
+await waitFor(`/Not saved/.test(document.querySelector("#tMsg").textContent)`);
+check("40 AC-7 a failed save keeps what he typed", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket" && /Not saved/.test(await text()), await text());
+await click(`a[href="#l=oldlesson"]`); await sleep(200); await click(`a[href="#l=${lesson.id}"]`); await sleep(200);
+check("40 AC-7 and it is still there after a look at another lesson", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket");
+await send("Network.setBlockedURLs", { urls: [] });
+noErrors("40", /ERR_BLOCKED_BY_CLIENT|Failed to load resource/);
+
+await seed([lesson, older]);
+await each("40-homework", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
+await view(375, false); await open({ code: OWNER });
+check("40 375 px: the list shows only the open lesson", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 1);
+await click(".lk-all");
+check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 2);
+await view(1280, false);
+await each("40-new", async n => { await seed([]); await open({ code: OWNER, hash: "#new" }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);
