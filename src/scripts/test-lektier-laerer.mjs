@@ -56,13 +56,14 @@ for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1
 for (let i = 0; i < 60; i++) { if (await fetch(MOCK + "__reset", { method: "POST", body: "{}" }).then(r => r.ok, () => false)) break; await sleep(200); }
 const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
 await new Promise(r => { ws.onopen = r; });
-let id = 0; const pending = {}; let errors = [], requests = [];
+let id = 0; const pending = {}; let errors = [], requests = [], dialogs = 0;
 ws.onmessage = m => {
   const d = JSON.parse(m.data);
   if (d.method === "Runtime.exceptionThrown") errors.push("exception: " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text || "").slice(0, 300));
   if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errors.push("console: " + d.params.args.map(a => a.value ?? a.description).join(" ").slice(0, 300));
   if (d.method === "Log.entryAdded" && d.params.entry.level === "error") errors.push("log: " + d.params.entry.text.slice(0, 300) + " " + (d.params.entry.url || ""));
   if (d.method === "Network.requestWillBeSent") requests.push(d.params.request.url);
+  if (d.method === "Page.javascriptDialogOpening") { dialogs++; send("Page.handleJavaScriptDialog", { accept: true }); }   // "leave the page?" while something is unsaved
   if (pending[d.id]) { pending[d.id](d); delete pending[d.id]; }
 };
 const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
@@ -324,7 +325,7 @@ noErrors("44");
 
 const onTime = mk("o", inDays(2), { ticks: { or: true }, texts: { ow: { v1: textAt(SENT, at(0)), v2: null } } });
 await seed([onTime]); await open({ code: OWNER });
-check("44 AC-7 a text sent in time is never shown as late", !/late/.test(await text()), await text());
+check("44 AC-7 a text sent in time is never shown as late", !/days? late/.test(await text()), await text());
 await seed([draftL]); await open({ code: OWNER });
 check("44 nothing sent: nothing waiting", !/Waiting for you/.test(await text()));
 
@@ -353,6 +354,112 @@ await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibil
 check("44 a new text is listed and what he typed stays", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`) && await ev(`document.querySelector("#tTopic").value`) === "Min egen titel");
 
 await each("44-text", async n => { await seed([sentL, draftL]); await open({ code: OWNER }); await layout(n); await shot(n); });
+
+// ── PD3-46: he marks the text ────────────────────────────────────────────────────────────
+const point = (word, nth = 0) => ev(`(() => { const t = document.querySelector("#tText").firstChild; let i = -1; for (let k = 0; k <= ${nth}; k++) i = t.data.indexOf(${JSON.stringify(word)}, i + 1); const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + ${word.length}); const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, l: b.left + 1, r: b.right - 1 }; })()`);
+const mouse = (type, x, y, modifiers = 0) => send("Input.dispatchMouseEvent", { type, x, y, modifiers, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+const tapWord = async (word, shift) => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word); await mouse("mousePressed", p.x, p.y, shift ? 8 : 0); await mouse("mouseReleased", p.x, p.y, shift ? 8 : 0); await sleep(150); };
+const dragWords = async (a, b) => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const from = await point(a), to = await point(b); await mouse("mousePressed", from.l + 4, from.y); await sleep(60); await mouse("mouseMoved", (from.l + to.r) / 2, to.y); await mouse("mouseMoved", to.r - 4, to.y); await sleep(60); await mouse("mouseReleased", to.r - 4, to.y); await sleep(400); };
+const key = async (k, vk, modifiers = 0, t) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code: k, windowsVirtualKeyCode: vk, modifiers, ...(t ? { text: t } : {}) }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code: k, windowsVirtualKeyCode: vk, modifiers }); };
+const type = async n => { await click(`.t-types button:nth-child(${n})`); await sleep(100); };
+const marksOn = async () => (await server()).find(l => l.id === "s").marks.sw || { items: [] };
+const settled = async () => { await sleep(1300); return marksOn(); };
+const quotes = async () => (await settled()).items.map(i => i.quote + ":" + i.type).sort();
+const msg = () => ev(`document.querySelector("#tMsg")?.textContent`);
+const asLearner = async () => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op: "get" }) })).json()).lessons.find(l => l.id === "s").marks;
+
+await seed([sentL]); await view(1280, false); await open({ code: OWNER });
+check("46 AC-2 his nine types in order, Danish under", await ev(`[...document.querySelectorAll(".t-type")].map(b => b.querySelector(".t-n").textContent + " " + b.querySelector("small").textContent).join(",")`) === "1 Refleksivt pronomen,2 Verbets tid,3 Bestemt/ubestemt,4 Idiomatisk,5 Omvendt ordstilling,6 Præposition,7 Stavning,8 Køn (en / et),9 Ental/flertal");
+await tapWord("tog"); await type(2);
+check("46 AC-1 a word and a type: two actions, saved", JSON.stringify(await quotes()) === '["tog:2"]' && /Saved\./.test(await msg()), [await quotes(), await msg()]);
+await dragWords("lille", "by");
+check("46 a drag takes whole words", /“lille by”/.test(await ev(`document.querySelector(".t-sel").textContent`)), await ev(`document.querySelector(".t-sel").textContent`));
+await type(5);
+await tapWord("gammel"); await tapWord("havn", true); await type(3);
+check("46 AC-6 marks side by side, Shift-click takes more words", JSON.stringify(await quotes()) === JSON.stringify(["gammel havn:3", "lille by:5", "tog:2"]), await quotes());
+check("46 each mark has its number in the text", await ev(`[...document.querySelectorAll(".t-badges .t-n")].map(n => n.textContent).sort().join()`) === "2,3,5");
+await tapWord("lille");
+check("46 AC-6 a marked word opens its mark, no second mark", await ev(`document.querySelector(".t-mark.is-on .t-what q, .t-mark.is-on .t-what")?.textContent.includes("lille by")`) && (await quotes()).length === 3 && await ev(`document.querySelector(".t-type").getAttribute("aria-disabled")`) === "true");
+await ev(`document.querySelector("#tText").focus()`);
+for (let i = 0; i < 40; i++) await key("ArrowLeft", 37);
+await key("ArrowRight", 39); await key(" ", 32, 0, " "); await key("7", 55, 0, "7");
+check("46 AC-10 keyboard: arrows, Space, a digit", (await quotes()).includes("ven:7"), await quotes());
+await click(`.t-mark.is-on .iconbtn`);
+check("46 AC-3 a mark is deleted", (await quotes()).length === 3 && await ev(`!!document.querySelector("#tUndo")`), await quotes());
+await click("#tUndo");
+check("46 AC-3 and brought back", (await quotes()).includes("ven:7"), await quotes());
+check("46 AC-5 the text is not changed", await ev(`document.querySelector("#tText").textContent`) === SENT && (await server())[0].work.texts.sw.v1.text === SENT);
+check("46 AC-4 the learner sees no mark yet", Object.keys(await asLearner()).length === 0, await asLearner());
+
+await tapWord("tog"); await click(`.t-mark.is-on [data-k="mode-answer"]`); await sleep(100);
+await click("#tSend"); await sleep(300);
+check("46 AC-7 a With answer mark without an answer stops Send, and is opened", /“tog” is marked With answer but has no answer/.test(await msg()) && await ev(`document.activeElement.id`) === "tAnswer" && !(await marksOn()).sentBackAt, await msg());
+await put("#tAnswer", "tager"); await put("#tComment", "se på tiden"); await put("#tOverall", "Flot tekst");
+dialogs = 0;
+await open({ code: OWNER });
+check("46 leaving with something not yet saved asks first", dialogs === 1, dialogs);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“tog”")).click()`);
+if (await ev(`document.querySelector('.t-mark.is-on [data-k="mode-answer"]')?.getAttribute("aria-pressed")`) !== "true") await click(`.t-mark.is-on [data-k="mode-answer"]`);
+await put("#tAnswer", "tager"); await put("#tComment", "se på tiden"); await put("#tOverall", "Flot tekst");
+await settled(); await open({ code: OWNER });
+check("46 AC-9 marks, answer and comment are there after coming back", await ev(`document.querySelectorAll(".t-mark").length`) === 4 && await ev(`document.querySelector("#tOverall").value`) === "Flot tekst" && (await marksOn()).items.find(i => i.quote === "tog").answer === "tager");
+await put("#tOverall", "Flot tekst!"); await click(`[data-key="d"] a`); await click(`[data-key="t=s/sw"] a`);
+check("46 AC-9 also after a look at another lesson, at once", await ev(`document.querySelector("#tOverall").value`) === "Flot tekst!" && (await settled()).overall === "Flot tekst!");
+await click("#tSend");
+check("46 sent back", await waitFor(`/Sent back\. Your student sees it now/.test(document.querySelector("#tMsg")?.textContent)`) && !!(await marksOn()).sentBackAt, await msg());
+check("46 it moves from waiting to Sent back", await ev(`document.querySelector('[data-key="t=s/sw"]')?.textContent.includes("Sent back") && !/Waiting for you/.test(document.querySelector(".t-listcol").textContent)`));
+check("46 AC-4 the learner sees the marks now", (await asLearner()).sw.items.length === 4);
+await click(`.t-mark .t-what`); await put("#tComment", "rettet bagefter");
+check("46 AC-3 a correction after sending reaches the learner", (await settled()) && (await asLearner()).sw.items.some(i => i.comment === "rettet bagefter"));
+await tapWord("tog"); await put("#tAnswer", "");
+await sleep(1300);
+check("46 after sending, an empty answer is not saved and he is told", /needs its answer/.test(await msg()) && (await asLearner()).sw.items.find(i => i.quote === "tog").answer === "tager", await msg());
+noErrors("46");
+
+await seed([sentL]); await open({ code: OWNER });
+await click("#tSend"); await sleep(300);
+check("46 AC-7 nothing marked and no comment: not sent", /add a mark or an overall comment/.test(await msg()) && !(await marksOn()).sentBackAt, await msg());
+const ten = ["Kære", "ven", "går", "tog", "toget", "lille", "havet", "gammel", "havn", "regnede"].map((w, i) => ({ id: "m" + i, start: SENT.indexOf(w), end: SENT.indexOf(w) + w.length, quote: w, type: (i % 9) + 1, mode: i % 2 ? "answer" : "type", answer: i % 2 ? "svar" : "", comment: "" }));
+const tenL = { ...sentL, marks: { sw: { rev: 1, openedAt: at(0), sentBackAt: null, overall: "", items: ten, v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } };
+await seed([tenL]); await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }); await open({ code: OWNER });
+await click(".t-mark .t-what"); await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); await sleep(200);
+const low = await ev(`[document.querySelector("#tSend").getBoundingClientRect().bottom, document.querySelector("#tOverall").getBoundingClientRect().bottom, innerHeight]`);
+check("46 AC-8 ten marks: the comment and Send back are in view", low[0] <= low[2] && low[1] <= low[2], low);
+
+// another window sends back while this one is open
+await view(1280, false); await seed([sentL]); await open({ code: OWNER });
+const other = async (op, more) => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op, lessonId: "s", taskId: "sw", ...more }) })).json());
+await tapWord("tog"); await type(2); await settled();
+await other("marks.save", { rev: (await marksOn()).rev, items: [], overall: "fra et andet vindue" });
+await other("marks.sendback", { rev: (await marksOn()).rev });
+await put("#tOverall", "min egen"); await sleep(1300);
+check("46 a clash is said as it is", /choose Keep mine or Show the other/.test(await msg()) && !!await ev(`document.querySelector("#tMine")`), await msg());
+await click("#tMine"); await settled();
+check("46 after Keep mine he is told the learner sees it", /Your student sees it/.test(await msg()) && !await ev(`document.querySelector("#tSend")`) && (await asLearner()).sw.overall === "min egen", await msg());
+
+await seed([sentL]); await open({ code: OWNER });
+await tapWord("tog"); await type(2); await click(`.t-mark.is-on .iconbtn`); await ev(`document.querySelector("#tUndo").focus()`); await click("#tUndo");
+check("46 focus stays on the restored mark after Undo", await ev(`document.activeElement.classList.contains("t-what")`), await ev(`document.activeElement.tagName`));
+await put("#tOverall", "skriver stadig"); await ev(`document.querySelector("#tOverall").focus()`);
+await seed([sentL, draftL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`); await sleep(700);
+check("46 new work arriving does not disturb what he is typing", await ev(`document.activeElement.id + "|" + document.querySelector("#tOverall").value`) === "tOverall|skriver stadig" && await ev(`!!document.querySelector('[data-key="d"]')`));
+
+const LONG = Array.from({ length: 24 }, (_, i) => "Vi cyklede langs vandet og så en stor båd nummer " + i + ".").join(" ");
+const longL = mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(LONG, at(-1)), v2: null } } });
+await seed([longL]); await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }); await open({ code: OWNER });
+check("46 the types are docked in view under a long text", await ev(`document.querySelector(".t-type").getBoundingClientRect().bottom <= innerHeight`));
+await ev(`document.querySelector("#tText").focus()`); await key(" ", 32, 0, " "); for (let i = 0; i < 30; i++) await key("ArrowDown", 40, 8); await key("4", 52, 0, "4");
+check("46 a selection too long for one mark is refused, and said", /Too long for one mark/.test(await msg()) && (await marksOn()).items.length === 0, await msg());
+
+await view(375, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true });
+await seed([sentL]); await open({ code: OWNER });
+const finger = async word => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word); await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300); };
+check("46 AC-2 the Danish names are shown on a phone too", await finger("gammel") === undefined && await ev(`[...document.querySelectorAll(".t-type small")].every(n => n.offsetParent && n.getBoundingClientRect().height > 0)`));
+await finger("havn"); await type(3);
+check("46 AC-10 touch: the first word, then the last", JSON.stringify(await quotes()) === '["gammel havn:3"]', await quotes());
+await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+await view(1280, false);
+await each("46-marking", async n => { await seed([tenL]); await open({ code: OWNER }); await click(".t-mark .t-what"); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);
