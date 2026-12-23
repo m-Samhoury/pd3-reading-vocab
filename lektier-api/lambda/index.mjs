@@ -294,10 +294,12 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
     "v2.save"(a) {
       const rev = int(a.rev, 0, 1e9), comment = str(a.comment ?? "", 5000), close = bool(a.close);
       if (!isObj(a.decisions)) throw bad();
+      const seen = a.v2SentAt === null ? null : str(a.v2SentAt, 40);     // the version 2 he was looking at; null: none had come
       return marking(a, (m, rec, as, tid) => {
         if (!m.sentBackAt) throw new Fail(400, "not-sent");
         if (m.v2.closedAt) throw tooLate();
         checkRev(m, rev, rec, as);
+        if ((rec.work.texts[tid].v2?.sentAt || null) !== seen) throw conflict(rec, as);   // never save his decisions on another text
         const decisions = {};
         for (const [mid, d] of Object.entries(a.decisions)) {
           if (!m.items.some(x => x.id === mid) || (d !== "fixed" && d !== "notyet")) throw bad();
