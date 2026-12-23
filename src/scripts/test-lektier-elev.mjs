@@ -390,6 +390,28 @@ await type("Min egen");
 await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
 await click("#takeOther");
 check("42 AC-4 take the other one", await q(`${ta}.value`) === "Endnu en anden" && await q(`document.querySelector(".lk-other").hidden`) === true);
+// the question is still open: typing and two reloads must not answer it
+rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "Den nyeste paa telefonen", rev: rec.rev });
+await type("Gammel tekst her");
+await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
+await reload();
+await type("Gammel tekst her og mere");
+await reload();
+await sleep(2000);
+check("42 AC-4 typing with the question open never overwrites, also after two reloads", (await serverDraft()).text === "Den nyeste paa telefonen" && await q(`!document.querySelector(".lk-other").hidden && ${ta}.value === "Gammel tekst her og mere"`) === true);
+await click("#takeOther");
+// the server saves, but the answer is lost
+const lose = `(() => { const real = PD3Lektier.call; PD3Lektier.call = async (op, a) => { const r = await real(op, a); if (op !== "draft") return r; PD3Lektier.call = real; return { ok: false, status: 0, data: null, error: "down" }; }; })()`;
+for (const [name, again] of [["on the same page", false], ["after a reload", true]]) {
+  await q(lose);
+  await type(`Svar tabt ${name}`);
+  await waitFor(`/denne enhed/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+  if (again) await reload();
+  await type(`Svar tabt ${name} og videre`);
+  const done = await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 8000);
+  check(`42 a lost answer ${name}: saved without a false question`, done && await q(`document.querySelector(".lk-other").hidden`) === true && (await serverDraft()).text === `Svar tabt ${name} og videre`, (await serverDraft()).text);
+}
 errors.length = 0;
 
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
