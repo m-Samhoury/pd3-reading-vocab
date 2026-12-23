@@ -51,6 +51,24 @@ ok(c.taskStatus({ work: { texts: { b: { v2: { sentAt: "x" } } } }, marks: {} }, 
 ok(c.doneCount(lesson) === 2, "doneCount: ticked or sent, removed tasks not counted");
 ok(c.daysLate(lesson, "2027-01-04T12:00:00") === 0 && c.daysLate(lesson, "2027-01-06T12:00:00") === 2 && c.daysLate(lesson, "2027-01-01T12:00:00") === 0, "daysLate");
 
+// ── Tjek selv (PD3-43) through the client ──
+opts.down = undefined;
+await fetch(url + "__reset", { method: "POST", body: JSON.stringify({ lessons: [{ id: "k", date: "2027-01-04", tasks: [{ id: "w", kind: "write", text: "Skriv", goal: 100, removed: false }] }] }) });
+await c.call("draft", { lessonId: "k", taskId: "w", version: 1, rev: 0, text: "Jeg bor i en hus på landet og jeg har en hund og to katte som leger i haven hver dag efter skole." });
+r = await c.call("check.run", { lessonId: "k", taskId: "w", rev: 1 });
+ok(r.ok && r.data.check.counts[8] === 2 && r.data.check.counts[6] === 1 && r.data.left === 4, "the mock's fake check");
+r = await c.call("check.places", { lessonId: "k", taskId: "w", checkId: r.data.check.id, type: 6 });
+ok(r.ok && r.data.places.length === 1 && r.data.places[0].quote === "på", "and its places");
+await fetch(url + "__reset", { method: "POST", body: JSON.stringify({ check: { used: 5 }, lessons: [{ id: "k", date: "2027-01-04", tasks: [{ id: "w", kind: "write", text: "Skriv", goal: 100, removed: false }] }] }) });
+const long = "ord ".repeat(30);
+await c.call("draft", { lessonId: "k", taskId: "w", version: 1, rev: 0, text: long });
+r = await c.call("check.run", { lessonId: "k", taskId: "w", rev: 1 });
+ok(!r.ok && r.error === "day-limit" && r.data.left === 0, "seeded day limit");
+await fetch(url + "__reset", { method: "POST", body: JSON.stringify({ check: { fail: "down" }, lessons: [{ id: "k", date: "2027-01-04", tasks: [{ id: "w", kind: "write", text: "Skriv", goal: 100, removed: false }] }] }) });
+await c.call("draft", { lessonId: "k", taskId: "w", version: 1, rev: 0, text: long });
+r = await c.call("check.run", { lessonId: "k", taskId: "w", rev: 1 });
+ok(!r.ok && r.error === "down" && r.data.left === 4, "a failed check arrives as down");
+
 server.close();
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);

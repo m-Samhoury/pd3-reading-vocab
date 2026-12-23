@@ -19,4 +19,9 @@ BUCKET="pd3-lektier-${ACCOUNT_ID}"
 [ "$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "lektier/${OLD}/" --max-keys 1 --region "$REGION" --query 'length(Contents || `[]`)' --output text)" = "1" ] ||
   { echo "The old code has no homework. Nothing was moved: check the old code."; exit 1; }
 aws s3 mv "s3://${BUCKET}/lektier/${OLD}/" "s3://${BUCKET}/lektier/${NEW}/" --recursive --region "$REGION" --only-show-errors
+# Tjek selv follows the code (check-setup.sh); the function picks it up on its next cold start
+if [ "$(aws ssm get-parameter --name /pd3-lektier/check-owner --region "$REGION" --query Parameter.Value --output text 2>/dev/null || true)" = "$OLD" ]; then
+  aws ssm put-parameter --name /pd3-lektier/check-owner --type String --value "$NEW" --overwrite --region "$REGION" >/dev/null
+  echo "Tjek selv now belongs to the new code."
+fi
 echo "Done."

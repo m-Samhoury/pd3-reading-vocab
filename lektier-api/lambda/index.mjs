@@ -1,11 +1,13 @@
 // pd3-lektier endpoint: the homework loop behind lektier.html (elev) and lektier-laerer.html (laerer).
 // One POST per request, the body is text/plain JSON {code, as, op, ...args}; the sync code is never in the URL and is never logged.
 // Each sync code has its own homework, stored under the code's SHA-256 (never under the code itself). `as` picks what the answer shows; it is not checked (see the README).
-// Three files per lesson, so the two sides never write the same one:
-//   lektier/<code hash>/<id>/homework.json (laerer)   work.json (elev)   marks.json (laerer)
+// Separate files per lesson, so the two sides never write the same one:
+//   lektier/<code hash>/<id>/homework.json (laerer)   work.json (elev)   marks.json (laerer)   checks.json (Tjek selv, private)
+// Tjek selv (PD3-43, check.mjs) costs money, so only the one code set up for it may use it; a day counter lies in <code hash>/.check/.
 // Every write is conditional (ETag). CORS is set on the function URL, so no CORS headers here.
 // The AWS SDK is loaded on first use, so this file imports in plain Node (tests and the mock use a memory storage).
 import { createHash, randomBytes } from "node:crypto";
+import { awsChecker, locate, countByType, countChanged, DAY_LIMIT, MIN_CHECK_WORDS, MAX_CHECK_WORDS, MAX_CHECK_CHARS } from "./check.mjs";
 
 const MAX_BODY = 200000;
 const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{16}$/;
@@ -136,10 +138,19 @@ export function view(rec, as) {
       marks[tid] = { ...m, items, v2: m.v2.closedAt ? m.v2 : { ...m.v2, decisions: {}, comment: "" } };
     }
   }
-  return { ...rec.homework, work, marks };
+  if (as !== "laerer") return { ...rec.homework, work, marks };
+  const checks = {};        // only how often, how many and how many changed; only for a text he has received
+  for (const [tid, list] of Object.entries(rec.checks?.tasks || {})) {
+    const v1 = rec.work.texts[tid]?.v1;
+    if (v1?.sentAt && list.length) checks[tid] = { used: list.length, total: list[0].places.length, changed: countChanged(list[0].text, v1.text, list[0].places) };
+  }
+  return { ...rec.homework, work, marks, ...(Object.keys(checks).length ? { checks } : {}) };
 }
 
-export function createHandler(storage, { now = () => new Date().toISOString() } = {}) {
+const copenhagenDay = iso => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date(iso));
+
+/** checker: {owner() -> the allowed code's hash or null, ask(text) -> {marks}}; without one there is no Tjek selv */
+export function createHandler(storage, { now = () => new Date().toISOString(), checker = null } = {}) {
   /** everything one request may touch lies under its own code's prefix */
   function space(prefix) {
   const key = (lid, part) => `${prefix}${lid}/${part}.json`;
@@ -151,9 +162,10 @@ export function createHandler(storage, { now = () => new Date().toISOString() } 
   }
 
   async function load(lid) {
-    const [h, w, m] = await Promise.all(["homework", "work", "marks"].map(p => read(key(lid, p))));
+    const [h, w, m, c] = await Promise.all(["homework", "work", "marks", "checks"].map(p => read(key(lid, p))));
     if (!h) return null;
-    return { rec: { homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {} }, etags: { homework: h.etag, work: w?.etag, marks: m?.etag } };
+    return { rec: { homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {}, checks: c?.data || { tasks: {} } },
+      etags: { homework: h.etag, work: w?.etag, marks: m?.etag, checks: c?.etag } };
   }
 
   /** read the lesson, let fn change one of its files, write it if nobody else did in between, else try again */
@@ -327,7 +339,63 @@ export function createHandler(storage, { now = () => new Date().toISOString() } 
     return { v: 1, lessons };
   }
 
-  return { elev, laerer, change, lessonSave, getAll };
+  // ── Tjek selv ──
+  const dayKey = () => `${prefix}.check/${copenhagenDay(now())}.json`;    // "." is in no lesson id
+  const usedToday = async (k = dayKey()) => (await read(k))?.data.n || 0;
+
+  /** add by (+1 before a check, -1 to give it back); false when the day is full */
+  async function count(by, k = dayKey()) {
+    for (let attempt = 0; attempt < TRIES; attempt++) {
+      const got = await read(k), n = (got?.data.n || 0) + by;
+      if (n > DAY_LIMIT) return false;
+      try {
+        await storage.put(k, JSON.stringify({ n: Math.max(0, n) }), got ? { ifMatch: got.etag } : { ifNoneMatch: "*" });
+        return Math.max(0, DAY_LIMIT - n);
+      } catch (e) {
+        if (e.status !== 412) throw e;
+      }
+    }
+    throw new Fail(500, "busy");
+  }
+
+  async function checkRun(a) {
+    const lid = id(a.lessonId), tid = id(a.taskId), rev = int(a.rev, 0, 1e9);
+    const got = await load(lid);
+    if (!got) throw bad();
+    task(got.rec, tid);
+    const v1 = got.rec.work.texts[tid]?.v1;
+    if (v1?.sentAt) throw tooLate();
+    if (rev !== (v1?.rev || 0)) throw conflict(got.rec, "elev");
+    const text = v1?.text || "";
+    if (countWords(text) < MIN_CHECK_WORDS) throw new Fail(400, "too-short");
+    if (countWords(text) > MAX_CHECK_WORDS || text.length > MAX_CHECK_CHARS) throw new Fail(400, "too-long", { max: MAX_CHECK_WORDS });
+
+    const day = dayKey();                            // the same day for taking and giving back
+    let left = await count(1, day);                  // taken before the call, so parallel taps cannot pass the limit
+    if (left === false) throw new Fail(429, "day-limit", { left: 0 });
+    let answer;
+    try { answer = await checker.ask(text); }
+    catch (e) {
+      console.error("pd3-lektier check failed", e?.kind || "", e?.reason || e?.name || "");   // never the text
+      if (e?.refund) left = await count(-1, day);
+      if (e?.kind === "month-cap") throw new Fail(429, "month-cap");
+      throw new Fail(503, "down", { left });
+    }
+    const places = locate(text, answer.marks);
+    const check = { id: "c" + randomBytes(8).toString("hex"), at: now(), rev, text, places };
+    await change(lid, "checks", rec => { (rec.checks.tasks[tid] ||= []).push(check); });
+    return { v: 1, check: { id: check.id, rev, total: places.length, counts: countByType(places) }, left };
+  }
+
+  async function checkPlaces(a) {
+    const lid = id(a.lessonId), tid = id(a.taskId), checkId = id(a.checkId), type = int(a.type, 1, 9);
+    const got = await load(lid);
+    const check = got?.rec.checks.tasks[tid]?.find(c => c.id === checkId);
+    if (!check) throw bad();
+    return { v: 1, checkId, type, places: check.places.filter(p => p.type === type).map(({ start, end, quote }) => ({ start, end, quote })) };
+  }
+
+  return { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces };
   }
 
   return async function handler(event) {
@@ -345,9 +413,18 @@ export function createHandler(storage, { now = () => new Date().toISOString() } 
       const as = a.as;
       if (as !== "elev" && as !== "laerer") throw bad();
       op = String(a.op);
-      const { elev, laerer, change, lessonSave, getAll } = space(`${PREFIX}${hashCode(code)}/`);
+      const { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces } = space(`${PREFIX}${hashCode(code)}/`);
+      const mayCheck = async () => !!checker && as === "elev" && (await checker.owner()) === hashCode(code);
 
-      if (op === "get") return reply(200, await getAll(as));
+      if (op === "get") {
+        const all = await getAll(as);
+        if (as !== "elev") return reply(200, all);
+        return reply(200, { ...all, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
+      }
+      if (op === "check.run" || op === "check.places") {
+        if (!(await mayCheck())) throw new Fail(403, "no-check");
+        return reply(200, await (op === "check.run" ? checkRun(a) : checkPlaces(a)));
+      }
       if (op === "lesson.save") {
         if (as !== "laerer") throw bad();
         return reply(200, { v: 1, lesson: view(await lessonSave(a, as), as) });
@@ -365,4 +442,4 @@ export function createHandler(storage, { now = () => new Date().toISOString() } 
   };
 }
 
-export const handler = createHandler(s3Storage(process.env.BUCKET));
+export const handler = createHandler(s3Storage(process.env.BUCKET), { checker: awsChecker() });
