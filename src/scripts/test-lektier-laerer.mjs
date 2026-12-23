@@ -147,6 +147,8 @@ check("39 no sync code: says so", await state() === "nosync" && /sync is set up/
 check("39 no sync code: no request", toLektier().length === 0, toLektier());
 await ev(`document.querySelector("#app .btn.go").click()`);
 check("39 no sync code: the button opens the sync panel", await waitFor(`document.querySelector(".syncpop") && !document.querySelector(".syncpop").hidden`));
+await ev(`document.querySelector("#app .btn.go").click()`);
+check("39 no sync code: a second press keeps the panel open", await ev(`document.querySelector(".syncpop").hidden`) === false);
 check("39 no sync code: it opens on Scan", await ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected")`) === "true");
 noErrors("39 no code");
 await each("39-nosync", async n => { await open({}); await layout(n); await shot(n); });
