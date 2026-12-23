@@ -74,6 +74,10 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
 .lk-other { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border-radius: 16px; background: var(--almost-tint); color: var(--ink); }
 .lk-other[hidden] { display: none; }
 .lk-other > .bi > .en { color: var(--ink); }
+.lk-why { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .9375rem; color: var(--ink-2); }
+.lk-why:empty { display: none; }
+span.lk-tick { cursor: default; }
+span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .lk-narrowonly { display: none; }
@@ -129,8 +133,6 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     onlyYou: ["Kun du og din lærer ser dine tekster. Alle med synkroniseringskoden kan se dem.", "Only you and your teacher see your texts. Anyone with the sync code can see them."],
     nocodeHow: ["Scan koden fra din anden enhed, eller åbn synkroniseringslinket.", "Scan the code from your other device, or open the sync link."],
     setup: ["Sæt synkronisering op", "Set up sync"],
-    other: ["Der er ingen lektier til denne kode.", "There is no homework for this code."],
-    otherHow: ["Tjek, at du har forbundet den rigtige kode.", "Check that you have connected the right code."],
     change: ["Åbn synkronisering", "Open sync"],
     down: ["Lektierne kunne ikke hentes.", "The homework could not be loaded."],
     downHow: ["Serveren svarer ikke. Resten af siden virker som før.", "The server does not answer. The rest of the site works as before."],
@@ -157,6 +159,15 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     choose: ["Ikke gemt: vælg først en tekst.", "Not saved: choose a text first."],
     changed: ["Teksten er også ændret på en anden enhed. Her er den anden tekst:", "The text was also changed on another device. Here is the other text:"],
     keepMine: ["Behold min tekst", "Keep my text"], takeOther: ["Brug den anden", "Use the other one"],
+    sendIt: ["Send til lærer", "Send to teacher"], sendAnyway: ["Send alligevel", "Send anyway"],
+    tooShort: ["Skriv mindst 20 ord, før du sender.", "Write at least 20 words before you send."],
+    underGoal: ["Du har {0} af {1} ord.", "You have {0} of {1} words."],
+    notSent: ["Ikke sendt. Serveren svarer ikke. Din tekst er her endnu. Prøv igen.", "Not sent. The server does not answer. Your text is still here. Try again."],
+    changedSend: ["Ikke sendt: teksten er ændret på en anden enhed. Læs den, og send igen.", "Not sent: the text was changed on another device. Read it and send again."],
+    sentOn: ["Sendt {0} kl. {1}", "Sent {0} at {1}"], punch: ["Sendt til din lærer. Et klip!", "Sent to your teacher. One punch!"],
+    takeBack: ["Træk tilbage", "Take it back"], until: ["Du kan trække teksten tilbage, indtil han åbner den.", "You can take the text back until he opens it."],
+    opened: ["Din lærer har åbnet teksten, så den kan ikke trækkes tilbage.", "Your teacher has opened the text, so it cannot be taken back."],
+    notBack: ["Ikke trukket tilbage. Serveren svarer ikke. Prøv igen.", "Not taken back. The server does not answer. Try again."],
     kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
     nWords: ["I gang · {0} ord", "In progress · {0} words"],
     notSaved: ["Ikke gemt. Serveren svarer ikke. Prøv igen.", "Not saved. The server does not answer. Try again."],
@@ -180,7 +191,6 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
   const VIEWS = {
     off: () => box(bi("off", "h2")),
     nocode: () => box(bi("nocode", "h2"), bi("nocodeHow", "p"), syncButton("setup"), bi("onlyYou", "p")),
-    other: () => box(bi("other", "h2"), bi("otherHow", "p"), syncButton("change")),
     loading: () => el("div", null, el("p", { class: "sr-only", role: "status" }, T.loading.join(" ")),
       el("div", { class: "lk-md", "aria-hidden": "true" }, el("div", { class: "lk-skel" }), el("div", { class: "lk-skel" }))),
     down: () => {
@@ -217,6 +227,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     return m ? { lid: dec(m[1]), tid: dec(m[2]) } : { lid: "", tid: "" };
   }
 
+  const lateBy = n => (n === 1 ? pair("late1") : pair("late", n));
   /** the due date in words, and how long until then or since then; whole local days */
   function due(l) {
     const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d);
@@ -224,9 +235,12 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     const now = new Date(), days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     const all = tasksOf(l).length, finished = all > 0 && PD3Lektier.doneCount(l) === all;
     const text = pair("due", WEEK[at.getDay()], `${d}/${m}`);
-    if (finished) return { text, when: pair("allDone"), late: false, finished };
+    if (finished) {        // as on the teacher's page: by the latest text sent
+      const n = Math.max(0, ...tasksOf(l).map(t => serverText(l, t.id)?.sentAt).filter(Boolean).map(at => PD3Lektier.daysLate(l, at)));
+      return { text, when: n === 0 ? pair("allDone") : lateBy(n), late: n > 0, finished };
+    }
     if (days >= 0) return { text, when: days === 0 ? pair("today") : days === 1 ? pair("tomorrow") : pair("inDays", days), late: false };
-    return { text, when: days === -1 ? pair("late1") : pair("late", -days), late: true };
+    return { text, when: lateBy(-days), late: true };
   }
   const shortDate = l => { const [, m, d] = String(l.date).split("-").map(Number); return m && d ? `${d}/${m}` : ""; };
   const topic = (l, tag, extra = {}) => (l.topic ? el(tag, { lang: "da", translate: "no", ...extra }, String(l.topic)) : el(tag, extra, bi("lesson")));
@@ -243,12 +257,13 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     if (n) return pair("nWords", n);
     return ticked(l, t) ? pair("done") : pair("none_");
   }
+  const byHand = (l, t) => !isSent(l, t) && (t.kind !== "write" || ticked(l, t));
   const tickButton = (l, t) => {
-    const sent = isSent(l, t);                    // a sent text counts as done; there is nothing to tick or undo
+    if (!byHand(l, t)) return el("span", { class: "lk-tick", "aria-hidden": "true", "aria-checked": String(isDone(l, t)) }, el("span", null, icon("check")));
     const b = el("button", { type: "button", class: "lk-tick", role: "checkbox", "aria-checked": String(isDone(l, t)), "data-focus": "tick-" + t.id,
-      "aria-label": String(t.text), lang: "da", translate: "no", "aria-disabled": sent || pendingTicks.has(l.id + "/" + t.id) ? "true" : null },
+      "aria-label": String(t.text), lang: "da", translate: "no", "aria-disabled": pendingTicks.has(l.id + "/" + t.id) ? "true" : null },
       el("span", null, icon("check")));
-    if (!sent) b.addEventListener("click", () => tick(l.id, t.id, !ticked(l, t)));
+    b.addEventListener("click", () => tick(l.id, t.id, !ticked(l, t)));
     return b;
   };
   function row(l, t, cur) {
@@ -275,7 +290,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
       el("div", { class: "k-part lk-head2" }, topic(l, "h1"),
         d ? el("p", { class: "lk-meta" }, el("span", { class: "k-tag " + (d.late ? "almost" : "line") }, d.late ? [icon("clock"), two(...d.when)] : two(...d.text)),
           d.late ? two(...d.text) : two(...d.when)) : null,
-        d && d.late ? bi("still", "p") : null,
+        d && d.late && !d.finished ? bi("still", "p") : null,
         el("div", { class: "lk-prog" }, slots(tasks.length, done), el("b", { id: "count" }, bi("of", "span", done, tasks.length)))),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, allBtn, tasks.length ? el("ul", { class: "lk-lis", id: "tasks" }, ...tasks.map(t => row(l, t, t === cur))) : bi("noTasks", "p"),
@@ -317,6 +332,9 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
   }
   const countWords = s => String(s || "").split(/\s+/).filter(Boolean).length;
   const serverText = (l, tid) => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x.v1) || null; };
+  const MIN_WORDS = 20;                                    // the server refuses less
+  const tooLate = new Set();                               // "lessonId/taskId": he has opened it
+  let justSent = "";
   const editors = new Map();                              // "lessonId/taskId" -> editor
   const currentText = (l, t) => {
     const k = l.id + "/" + t.id, ed = editors.get(k), d = draftOf(k), s = serverText(l, t.id);
@@ -326,16 +344,19 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
 
   function makeEditor(lid, tid) {
     const k = lid + "/" + tid;
-    const ed = { rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
+    const ed = { sending: false, note: "", rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
     const input = el("textarea", { class: "k-input lk-ta", id: "text-" + tid, lang: "da", spellcheck: "false", autocomplete: "off",
       autocorrect: "off", autocapitalize: "off", writingsuggestions: "false", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
     const bar = el("i"), barBox = el("div", { class: "k-bar", "aria-hidden": "true" }, bar), count = el("span", { class: "lk-count" });
     const saved = el("p", { class: "lk-saved", role: "status" }), other = el("div", { class: "lk-other", role: "alert", hidden: true });
+    const sendBtn = el("button", { type: "button", class: "btn go", id: "send", "data-focus": "send" }, bi("sendIt"));
+    const why = el("div", { class: "lk-why", id: "why", role: "status" });
+    sendBtn.setAttribute("aria-describedby", "why");
     ed.input = input;
     ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T.yourText.join(" · ")), input,
-      el("div", { class: "k-meter" }, barBox, count), saved, other);
+      el("div", { class: "k-meter" }, barBox, count), saved, other, why, el("div", { class: "lk-acts" }, sendBtn));
 
-    let said = "", otherShown = null;
+    let said = "", otherShown = null, whySaid = "";
     const paint = () => {
       const n = countWords(input.value);
       count.textContent = ed.goal ? `${n} / ${ed.goal} ord` : `${n} ord`;
@@ -346,6 +367,16 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
       const state = ed.other ? ["choose"] : ed.failed ? ["onDevice"] : ed.dirty ? ["saving"] : input.value.trim() && time ? ["savedAt", time] : null;
       const sig = JSON.stringify(state);
       if (sig !== said) { said = sig; saved.replaceChildren(...(state ? [bi(state[0], "span", ...state.slice(1))] : [])); }
+      sendBtn.setAttribute("aria-disabled", String(n < MIN_WORDS || !!ed.other || ed.sending));
+      if (ed.note === "underGoal" && n >= ed.goal) ed.note = "";
+      const line = n < MIN_WORDS ? ["tooShort"] : ed.note === "underGoal" ? ["underGoal", n, ed.goal] : ed.note ? [ed.note] : null;
+      const whySig = JSON.stringify(line);
+      if (whySig !== whySaid) {
+        whySaid = whySig;
+        const anyway = line && line[0] === "underGoal" ? el("button", { type: "button", class: "btn sm", id: "sendAnyway" }, bi("sendAnyway")) : null;
+        if (anyway) anyway.addEventListener("click", send);
+        why.replaceChildren(...(line ? [bi(line[0], "span", ...line.slice(1)), ...(anyway ? [anyway] : [])] : []));
+      }
       if (ed.other !== otherShown) {
         otherShown = ed.other;
         other.hidden = !ed.other;
@@ -356,6 +387,36 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
         other.replaceChildren(bi("changed", "p"), el("p", { class: "lk-paper", lang: "da", translate: "no" }, String(ed.other.text || "")), el("div", { class: "lk-acts" }, keep, take));
       }
     };
+    async function send() {
+      if (ed.sending || ed.other || countWords(input.value) < MIN_WORDS) return;
+      ed.sending = true; ed.note = ""; input.readOnly = true; paint();
+      const stop = note => { ed.sending = false; ed.note = note; input.readOnly = false; paint(); };
+      while (ed.busy) await new Promise(r => setTimeout(r, 100));
+      if (ed.dirty) await save();                          // what is sent is what the server has
+      if (editors.get(k) !== ed) return;
+      if (ed.other) return stop("");                       // the question is shown
+      if (ed.dirty) return stop("notSent");
+      writes++; seen = "";
+      const r = await PD3Lektier.call("send", { as: "elev", lessonId: lid, taskId: tid, version: 1, rev: ed.rev });
+      writes++; seen = "";
+      if (editors.get(k) !== ed) return;
+      const got = r.ok ? r.data && r.data.lesson : r.status === 409 && r.data && r.data.current;
+      const i = lessons.findIndex(x => x.id === lid);
+      if (got && i >= 0) { lessons[i] = got; applyPending(); }
+      if (r.ok && got) {
+        editors.delete(k);                                 // a text taken back starts a new box
+        justSent = k;
+        if (shown === "lessons") { const open = sel.tid === tid; render(); if (open) app.querySelector("#deskH")?.focus({ preventScroll: true }); }
+        return;
+      }
+      stop(r.status === 409 ? "changedSend" : "notSent");
+      if (r.status === 409 && shown === "lessons") render();
+    }
+    sendBtn.addEventListener("click", () => {
+      const n = countWords(input.value);
+      if (ed.goal && n >= MIN_WORDS && n < ed.goal && !ed.sending && !ed.other) { ed.note = "underGoal"; paint(); return; }
+      send();
+    });
     const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev, ...(ed.sent.length ? { sent: ed.sent } : {}) });
     const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; ed.sent = []; setDraft(k, null); };
     const plan = ms => { clearTimeout(ed.timer); ed.timer = setTimeout(save, ms); };
@@ -426,6 +487,37 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     ed.update(l, t);
     return ed.node;
   }
+  /** the sent text: read only; taken back until he opens it */
+  function sentView(l, t) {
+    const k = l.id + "/" + t.id, rec = serverText(l, t.id), at = new Date(rec && rec.sentAt), two0 = n => String(n).padStart(2, "0");
+    const late = rec && rec.sentAt ? PD3Lektier.daysLate(l, rec.sentAt) : 0;
+    let back = null;
+    if (PD3Lektier.taskStatus(l, t) === "sent") {
+      if (tooLate.has(k)) back = bi("opened", "p");
+      else {
+        const b = el("button", { type: "button", class: "btn", id: "takeBack", "data-focus": "back" }, icon("again"), bi("takeBack"));
+        b.addEventListener("click", () => takeBack(l.id, t.id, b));
+        back = [el("div", { class: "lk-acts" }, b), bi("until", "p")];
+      }
+    }
+    return el("div", { class: "lk-write" }, el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)),
+      Number.isNaN(at.getTime()) ? null : el("p", { class: "lk-meta" }, bi("sentOn", "span", `${at.getDate()}/${at.getMonth() + 1}`, `${two0(at.getHours())}.${two0(at.getMinutes())}`),
+        late ? el("span", { class: "k-tag almost" }, icon("clock"), two(...lateBy(late))) : null),
+      justSent === k ? el("p", { role: "status" }, el("b", null, bi("punch"))) : null, back);
+  }
+  async function takeBack(lid, tid, button) {
+    if (button.getAttribute("aria-disabled") === "true") return;
+    button.setAttribute("aria-disabled", "true");
+    say(""); writes++; seen = "";
+    const r = await PD3Lektier.call("takeback", { as: "elev", lessonId: lid, taskId: tid });
+    writes++; seen = "";
+    const i = lessons.findIndex(x => x.id === lid);
+    if (i < 0) return;
+    if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = ""; editors.delete(lid + "/" + tid); }
+    else if (r.error === "too-late") tooLate.add(lid + "/" + tid);
+    else { button.removeAttribute("aria-disabled"); return say("notBack"); }
+    if (shown === "lessons") { render(); if (sel.tid === tid) app.querySelector("#deskH")?.focus({ preventScroll: true }); }
+  }
   /** the list follows the typing: the row's words, without a redraw */
   function listStatus(tid, text) {
     const a = [...app.querySelectorAll("a[data-task]")].find(x => x.dataset.task === tid);
@@ -451,10 +543,10 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     mark.addEventListener("click", () => tick(l.id, t.id, !ticked(l, t)));
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
-        done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
+        isSent(l, t) ? el("span", { class: "k-tag line" }, icon("check"), bi(PD3Lektier.taskStatus(l, t))) : done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, String(t.text)),
-      t.kind !== "write" ? null : isSent(l, t) ? el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)) : editor(l, t),
-      el("div", { class: "lk-acts" }, isSent(l, t) ? null : mark, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
+      t.kind !== "write" ? null : isSent(l, t) ? sentView(l, t) : editor(l, t),
+      el("div", { class: "lk-acts" }, byHand(l, t) ? mark : null, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
   }
 
   function screen() {
@@ -506,7 +598,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
   });
   /** opens a task: only the right side is new; the list stays and marks the open task */
   function open(lid, tid) {
-    sel = { lid, tid };
+    sel = { lid, tid }; justSent = "";
     history.pushState(null, "", href(lid, tid));
     allTasks = false;
     const l = lesson(), box = app.querySelector(".lk-list");
@@ -536,7 +628,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); }
+    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); justSent = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
@@ -544,7 +636,6 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     const before = writes, r = await PD3Lektier.call("get", { as: "elev" });
     if (mine !== turn) return;                       // a newer load has started
     if (before !== writes) return load();            // something was saved meanwhile: this answer may be older than the screen
-    if (r.status === 403) return show("other");
     const got = r.ok && r.data && Array.isArray(r.data.lessons) ? r.data.lessons.filter(l => l && typeof l === "object") : null;
     if (!got) return shown === "lessons" ? say("stale", "almost") : show("down");      // keep what is already on the screen
     say("");
