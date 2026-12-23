@@ -453,6 +453,8 @@ Texts without a file use the browser voice (🔊 and 🐢 are hidden when there 
 
 He marks a sent text with nine mistake types and sends it back (PD3-46). The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
 
+When version 2 comes back it waits for him: both versions with only the marked places lit, *Fixed* or *Not yet* for each mark, an optional comment, and *Send back and close*. A new word equal to his answer starts as *Fixed*. After *Send back* he can also close a task without a version 2.
+
 ## Layout
 
 | Path | What |
