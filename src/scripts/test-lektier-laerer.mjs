@@ -32,20 +32,20 @@ for (const p of [port, mockPort]) if (await fetch(`http://127.0.0.1:${p}/json/ve
 
 const sync = syncListener(createHandler(memoryStorage()), { prefix: "/__sync/", down: null, delay: 0, log: [] });
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
-const server = http.createServer((req, res) => {
+const site = http.createServer((req, res) => {
   if (sync(req, res)) return;
   const p = decodeURIComponent(new URL(req.url, ORIGIN).pathname);
   const f = path.join(siteRoot, p);
   if (!f.startsWith(siteRoot) || !existsSync(f) || p === "/") { res.writeHead(404); res.end("not found"); return; }
   res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
 });
-await new Promise((ok, no) => { server.once("error", no); server.listen(httpPort, "127.0.0.1", ok); });
+await new Promise((ok, no) => { site.once("error", no); site.listen(httpPort, "127.0.0.1", ok); });
 const mock = spawn("node", [path.join(siteRoot, "lektier-api/mock-server.mjs"), String(mockPort)], { stdio: "ignore" });
 
 const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
   "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
-const cleanup = () => { for (const k of [() => chrome.kill(), () => mock.kill(), () => server.close()]) try { k(); } catch { /* gone */ } };
+const cleanup = () => { for (const k of [() => chrome.kill(), () => mock.kill(), () => site.close()]) try { k(); } catch { /* gone */ } };
 process.on("exit", cleanup);
 setTimeout(() => { console.log("SAFETY TIMEOUT"); cleanup(); process.exit(2); }, 600000);
 

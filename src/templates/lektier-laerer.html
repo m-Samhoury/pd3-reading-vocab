@@ -17,7 +17,7 @@
    Classes: lk- shared layout, t- teacher only. */
 .langbtn { display: none; }                 /* his page is English only */
 .wrap { max-width: 1320px; }
-.t-role { font-weight: 700; margin-right: auto; }
+.t-role { font-weight: 700; margin-right: auto; white-space: nowrap; }
 .brand { margin-right: 0; }
 .t-side-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--sunk); order: 1; }
 .t-side-switch a { display: inline-flex; align-items: center; min-height: 44px; min-width: 56px; justify-content: center; padding: 0 12px; border-radius: 12px; font-weight: 700; color: var(--ink); text-decoration: none; }
@@ -29,7 +29,7 @@
 .lk-page p { margin: 0; }
 .lk-sub { color: var(--ink-2); }
 .lk-wait { display: grid; gap: 10px; }
-@media (max-width: 480px) { .t-role { font-size: .875rem; } .brand > span:not(.logo) { display: none; } }
+@media (max-width: 480px) { .t-role { font-size: .8125rem; } .brand > span:not(.logo) { display: none; } }
 </style>
 </head>
 <body class="z-skriv">
@@ -41,12 +41,13 @@
       <a href="lektier.html?side=elev" lang="da">Elev</a>
       <a href="lektier-laerer.html" lang="da" aria-current="page">Lærer</a>
     </nav>
+    <button type="button" class="iconbtn themebtn"></button>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <script src="{{DATA_SRC}}"></script>
 <script src="{{JS_SRC}}"></script>
-<script src="{{CLIENT_SRC}}"></script>
+<script src="{{LEKTIER_SRC}}"></script>
 <script>
 (() => {
   const { el } = PD3;
@@ -54,6 +55,16 @@
   const api = window.PD3Lektier;
   const SIDE_KEY = "pd3.lektier.side.v1";
   try { localStorage.setItem(SIDE_KEY, "laerer"); } catch (e) { /* ignore */ }
+
+  // light / dark: the site adds this button only next to its page nav, which his page does not have
+  document.querySelector(".themebtn").addEventListener("click", () => {
+    const to = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = to;
+    try { localStorage.setItem("pd3.theme", to); } catch (e) { /* ignore */ }
+    themeButton();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeButton);
+  themeButton();
 
   const icon = n => el("i", { class: "k-i", "data-i": n, "aria-hidden": "true" });
   const tag = (i, text, cls = "line") => el("span", { class: "k-tag " + cls }, i && icon(i), text);
