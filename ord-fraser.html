@@ -84,13 +84,13 @@ body.ord-focus .foot { display: none; }
 .ord-x section { display: grid; gap: 8px; min-width: 0; }
 .ord-x h4 { justify-self: start; margin: 0; padding: 4px 10px; border-radius: 8px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
 .ord-x ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
-.ord-x li { font: 600 1.02rem/1.35 var(--body); overflow-wrap: anywhere; }
-.ord-x-ddo { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 44px; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ord-x li { display: list-item; font: 600 1.02rem/1.35 var(--body); overflow-wrap: anywhere; }
+.ord-x-ddo { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 48px; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ord-x-row { display: grid; gap: 6px; justify-items: start; padding: 10px 0 4px; border-top: 2px dashed var(--line); }
 .ord-x-row p.ord-ex { font-size: 1.15rem; overflow-wrap: anywhere; }
 .ord-x-src { color: var(--soft); font-size: .8rem; }
 .ord-x-ref::before { content: " · "; }
-.ord-x-row .ord-sentrow .btn.ord-btn { min-height: 44px; font-size: .92rem; }
+.ord-x-row .ord-sentrow .btn.ord-btn { font-size: .92rem; }
 .ord-x dl { margin: 0; display: grid; gap: 2px; }
 .ord-x dt { margin-top: 8px; font: 700 .82rem var(--head); color: var(--soft); }
 .ord-x dd { margin: 0; font-size: .98rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -98,8 +98,8 @@ body.ord-focus .foot { display: none; }
 .ord-x-wait, .ord-x-err { margin: 0; color: var(--soft); font-size: .95rem; }
 .ord-x-err { color: var(--ink); }
 .ord-x-retry { justify-self: start; }
-.btn.ord-btn.ord-li-more { min-height: 44px; padding: 0 12px; font-size: .88rem; }
-.btn.ord-btn.ord-sheet-more { justify-self: start; min-height: 44px; }
+.btn.ord-btn.ord-li-more { padding: 0 12px; font-size: .88rem; }
+.btn.ord-btn.ord-sheet-more { justify-self: start; }
 .ord-io { display: grid; gap: 10px; }
 .ord-io label.ord-btn { position: relative; overflow: hidden; }
 .ord-io input[type="file"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; }
@@ -242,7 +242,7 @@ p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 p.ord-why .en { margin-top: 2px; }
 p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1.15rem; }
 /* a short screen: a smaller phrase, and the reason before what was chosen (the marked tile shows that already) */
-@media (max-height: 699px) { p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1rem; } .ord-sheet-why { display: flex; flex-direction: column; } .ord-sheet-why .ord-chose { order: 1; } }
+@media (max-height: 699px) { p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1rem; } .ord-sheet-why { display: flex; flex-direction: column; } .ord-sheet-why .ord-chose { order: 1; } .ord-sheet-why .ord-sheet-more { order: 2; align-self: flex-start; } }
 
 /* Byg sætningen */
 p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-size: .98rem; line-height: 1.4; }
