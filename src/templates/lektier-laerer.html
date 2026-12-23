@@ -386,7 +386,7 @@
         .filter(x => x.was && x.was.text !== x.now.text && (hasAnswer(f.base, x.was.id) || f.base.work?.ticks?.[x.was.id]));
       if (!lost.length && !edited.length) return send();
       if (cur !== key) { f.said = "Not saved yet: your student has worked on a task you changed. Press Save again."; return relist(); }
-      if (!form.isConnected) return render();          // he left and came back: press Save again on the form in view
+      if (!form.isConnected) { f.said = "Not saved yet: press Save again."; return render(); }          // he left and came back
       const picks = new Map();
       const radio = (x, value, label) => { const r = el("input", { type: "radio", name: "edit-" + x.was.id, value }); r.addEventListener("change", () => picks.set(x.was.id, value)); return el("label", null, r, label); };
       const yes = el("button", { type: "button", class: "btn" }, edited.length ? "Save" : "Remove and save"), no = el("button", { type: "button", class: "btn quiet" }, "Keep editing");
@@ -412,9 +412,9 @@
       if (f.busy || problems()) return;
       f.split.clear();
       if (f.base.id) {                                  // what the learner has sent since the page was loaded
-        hold(true);
+        hold(true); msg.textContent = "Saving …";
         const res = await api.call("get", { as: "laerer" });
-        hold(false);
+        hold(false); msg.textContent = "";
         const now = res.ok && res.data.lessons?.find(l => l.id === f.base.id);
         if (now) f.base = { ...f.base, work: now.work };
       }
