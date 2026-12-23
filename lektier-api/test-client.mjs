@@ -5,7 +5,9 @@ import { createMock, MOCK_CODE } from "./mock-server.mjs";
 
 let fails = 0;
 const ok = (cond, name) => { console.log(`${cond ? "ok  " : "FAIL"} ${name}`); if (!cond) fails++; };
-const src = readFileSync(new URL("../src/templates/lektier-client.js", import.meta.url), "utf8");
+// the address is blanked, so no test ever calls the real server
+const src = readFileSync(new URL("../src/templates/lektier-client.js", import.meta.url), "utf8")
+  .replace(/const LEKTIER_URL = "[^"]*"/, 'const LEKTIER_URL = ""');
 
 const opts = { log: [] };
 const { server } = createMock(opts);
