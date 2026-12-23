@@ -83,6 +83,9 @@
 .lk-tick .k-i { width: 18px; height: 18px; visibility: hidden; }
 .lk-task.is-done .lk-tick > span { border: 0; background: var(--ink); color: var(--paper); }
 .lk-task.is-done .lk-tick .k-i { visibility: visible; }
+.lk-text { padding: 14px 16px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.125rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lk-desk .lk-task-line { font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.lk-mini .k-tag { margin-left: 4px; }
 .t-ask { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--almost-tint); }
 .t-ask ul { margin: 0; padding-left: 20px; }
 .t-ask fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
@@ -158,9 +161,10 @@
   // ── tasks ───────────────────────────────────────────────────────────────────────────
   const KINDS = { read: ["Læs", "Read", "book"], watch: ["Se", "Watch", "play"], words: ["Ord", "Words", "cards"],
     write: ["Skriv", "Write", "pen"], prepare: ["Forbered", "Prepare", "talk"], other: ["Andet", "Other", "check"] };
-  const goalOf = line => { const m = line.match(/(\d+)\s*(ord|words)(?![a-zæøå])/i); return m ? Number(m[1]) : null; };
+  const goalOf = line => { const m = line.match(/(\d+)\s*(ord|words)(?![a-zæøå])/i); return m && Number(m[1]) >= 1 && Number(m[1]) <= 100000 ? Number(m[1]) : null; };
   const starts = (line, words) => new RegExp(`^\\s*(${words})(?![a-zæøå])`, "i").test(line);
-  const kindOf = line => {
+  const kindOf = full => {
+    const line = full.replace(/^\s*(?:[-•*–]|\d+[.)])\s*/, "");        // a pasted list mark is not the first word
     if (starts(line, "skriv|write") && goalOf(line)) return "write";
     if (starts(line, "læs|read")) return "read";
     if (starts(line, "se|watch")) return "watch";
@@ -198,8 +202,22 @@
   const doneOf = (lesson, ids) => ids.filter(id => isDone(lesson, id)).length;
   const hasAnswer = (lesson, id) => !!(lesson.work?.texts?.[id]?.v1 || lesson.work?.texts?.[id]?.v2);
 
+  // ── sent texts ──────────────────────────────────────────────────────────────────────
+  const textOf = (lesson, id) => lesson.work?.texts?.[id]?.v1 || null;
+  const sentTexts = () => lessons.flatMap(l => live(l).filter(t => textOf(l, t.id)?.sentAt).map(t => ({ key: `t=${l.id}/${t.id}`, lesson: l, task: t, text: textOf(l, t.id) })))
+    .sort((a, b) => a.text.sentAt.localeCompare(b.text.sentAt));
+  const waiting = () => sentTexts().filter(x => !x.lesson.marks?.[x.task.id]?.sentBackAt);
+  const sentAt = iso => { const d = new Date(iso); return `${enDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const lateText = n => n === 1 ? "1 day late" : `${n} days late`;
+  // days late for a lesson: while something is undone, counted to today; after that, by its latest text
+  const lateOf = lesson => {
+    const ids = live(lesson).map(t => t.id);
+    if (doneOf(lesson, ids) < ids.length) return api.daysLate(lesson);
+    return Math.max(0, ...ids.map(id => textOf(lesson, id)?.sentAt).filter(Boolean).map(at => api.daysLate(lesson, at)));
+  };
+
   // ── state ───────────────────────────────────────────────────────────────────────────
-  let lessons = [], cur = null, listOpen = false;       // cur: a lesson id, "new", or null
+  let lessons = [], cur = null, listOpen = false;       // cur: a lesson id, "new", "t=lesson/task" (a sent text), or null
   const drafts = new Map();                              // what he has typed and not saved, per lesson
   const BLANK = () => ({ id: null, rev: 0, date: "", topic: "", docUrl: "", tasks: [], work: null });
   const lessonOf = key => key === "new" ? BLANK() : lessons.find(l => l.id === key);
@@ -271,16 +289,20 @@
     const coming = byDate.filter(l => l.date >= today()), past = byDate.filter(l => l.date < today()).reverse();
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
-      el("a", { class: "lk-lia", href: key === "new" ? "#new" : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
+      el("a", { class: "lk-lia", href: key === "new" ? "#new" : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), n = doneOf(l, ids);
-      const unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
-      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
-    const group = (name, items) => items.length ? [el("h2", { class: "lk-mini" }, name), el("ul", { class: "lk-lis" }, items)] : [];
+      const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
+      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
+    const textRow = x => { const late = api.daysLate(x.lesson, x.text.sentAt);
+      return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: text to mark`, `Sent ${sentAt(x.text.sentAt)}${late ? " · " + lateText(late) : ""}`); };
+    const todo = waiting();
+    const group = (name, items, count) => items.length ? [el("h2", { class: "lk-mini" }, name, count && el("span", { class: "k-tag today" }, count)), el("ul", { class: "lk-lis" }, items)] : [];
     const all = el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(listOpen), "aria-controls": "tLists" }, listOpen ? "Hide lessons" : "All lessons");
     const col = el("aside", { class: "k-ticket t-listcol" + (listOpen ? " is-open" : ""), "aria-label": "Lessons" },
       el("div", { class: "k-part t-listhead" }, el("h1", null, "Lessons"), el("a", { class: "btn sm", href: "#new" }, "+ New lesson")),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, all, el("div", { id: "tLists" },
+        group("Waiting for you", todo.map(textRow), todo.length),
         group(coming.length > 1 ? "Coming lessons" : "Next lesson", coming.map(l => lessonRow(l, "book"))),
         group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
         group("Earlier", past.map(l => lessonRow(l, "check"))))));
@@ -346,7 +368,7 @@
       const res = await api.call("lesson.save", { as: "laerer", lesson });
       hold(false);
       if (res.ok) {
-        drafts.delete(key);
+        drafts.delete(key); writes++;
         lessons = [...lessons.filter(l => l.id !== lesson.id), res.data.lesson];
         if (cur !== key) return relist();              // he is looking at another lesson: leave him there
         cur = lesson.id; history.replaceState(null, "", "#l=" + lesson.id);
@@ -433,21 +455,76 @@
       el("div", { class: "t-two" }, form, el("div", { class: "t-prev" }, el("h3", null, "What your student will see"), prev)));
   }
 
-  // the lesson to open when the address names none: the next one, else the latest
-  const fallback = () => { const byDate = [...lessons].sort((a, b) => a.date.localeCompare(b.date)); return (byDate.find(l => l.date >= today()) || byDate.at(-1))?.id || null; };
+  function reading(x) {
+    const late = api.daysLate(x.lesson, x.text.sentAt), goal = x.task.goal, back = x.lesson.marks?.[x.task.id]?.sentBackAt;
+    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
+      el("header", { class: "lk-dh" },
+        el("p", { class: "lk-meta" }, tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
+          tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", "Sent back", "right")),
+        el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
+      el("p", { class: "lk-task-line" }, x.task.text),
+      el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
+      el("div", { class: "lk-text", id: "tText", lang: "da" }, x.text.text));
+  }
+  // "opened" means the text was shown to him: from then on the learner cannot take it back
+  const opening = new Set(), refused = new Set();
+  let retry = 0;                                    // one timer, however often the tab comes back
+  let writes = 0;                                   // saves of his own: an older answer must not undo them
+  async function markOpened(x) {
+    const once = x.key + " " + x.text.sentAt;       // a text the server refused is not asked about again
+    if (x.lesson.marks?.[x.task.id]?.openedAt || opening.has(once) || refused.has(once) || document.visibilityState !== "visible") return;
+    opening.add(once);
+    const res = await api.call("open", { as: "laerer", lessonId: x.lesson.id, taskId: x.task.id });
+    opening.delete(once);
+    const note = cur === x.key && document.querySelector("#tOpenNote");
+    if (res.ok && res.data.lesson) {
+      writes++;
+      lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
+      if (note) note.hidden = true;
+      const now = textOf(res.data.lesson, x.task.id);
+      if (now?.text !== x.text.text || now?.sentAt !== x.text.sentAt) render();    // taken back and sent again meanwhile
+      else relist();                                // another text may have come with the answer
+    } else if (res.status === 400) {                // taken back before he saw it
+      refused.add(once); refresh();
+    } else {                                        // not saved: the learner could still take back what he has read
+      if (note) note.hidden = false;
+      clearTimeout(retry);
+      retry = setTimeout(() => { const now = cur === x.key && sentTexts().find(i => i.key === x.key); if (now) markOpened(now); }, 4000);
+    }
+  }
+
+  // what to open when the address names nothing: a waiting text, else the next lesson, else the latest
+  const fallback = () => { const byDate = [...lessons].sort((a, b) => a.date.localeCompare(b.date)); return waiting()[0]?.key || (byDate.find(l => l.date >= today()) || byDate.at(-1))?.id || null; };
+  const exists = key => key === "new" || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
   function fromHash() {
     const h = location.hash;
     if (h === "#new") return "new";
-    const id = h.startsWith("#l=") ? h.slice(3) : null;
-    return lessons.some(l => l.id === id) ? id : fallback();
+    const key = h.startsWith("#l=") ? h.slice(3) : h.startsWith("#t=") ? h.slice(1) : null;
+    return key && exists(key) ? key : fallback();
   }
   // the list alone, so that the form in view keeps its focus
   const relist = () => { const old = document.querySelector(".t-listcol"); if (old) old.replaceWith(listColumn()); };
   function render(said) {
-    if (!cur || (cur !== "new" && !lessons.some(l => l.id === cur))) cur = fromHash();
+    if (!cur || !exists(cur)) cur = fromHash();
     if (!cur) return show(emptyScreen());
-    show(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), homework(cur, said))));
+    const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
+    show(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : homework(cur, said))));
+    if (x) markOpened(x);
   }
+  // back on the tab: fetch what the learner has sent since, without touching anything he has typed
+  async function refresh() {
+    if (!ready) return;
+    const me = run, before = writes, res = await api.call("get", { as: "laerer" });
+    if (me !== run || before !== writes || !res.ok || !Array.isArray(res.data?.lessons)) return;
+    if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons)) {   // nothing new: leave the page as it is
+      const x = sentTexts().find(i => i.key === cur);
+      return x ? markOpened(x) : undefined;
+    }
+    lessons = res.data.lessons;
+    for (const [key, f] of drafts) if (!changed(f) && !f.busy) drafts.delete(key);
+    if (drafts.has(cur)) relist(); else render();   // what he is typing stays as it is
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
   addEventListener("hashchange", () => {
     if (!ready || location.hash.startsWith("#sync=")) return;
     cur = fromHash(); listOpen = false; render();
