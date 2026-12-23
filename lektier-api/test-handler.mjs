@@ -7,7 +7,7 @@ let fails = 0;
 const ok = (cond, name) => { console.log(`${cond ? "ok  " : "FAIL"} ${name}`); if (!cond) fails++; };
 
 const storage = memoryStorage();
-const handler = createHandler(storage, { codeHash: hashCode(MOCK_CODE) });
+const handler = createHandler(storage);
 const post = async (body, method = "POST") => {
   const r = await handler({ requestContext: { http: { method } }, body: typeof body === "string" ? body : JSON.stringify(body) });
   return { status: r.statusCode, data: JSON.parse(r.body) };
@@ -16,15 +16,11 @@ const as = side => (op, args = {}) => post({ code: MOCK_CODE, as: side, op, ...a
 const elev = as("elev"), laerer = as("laerer");
 
 // ── the code ──
-ok((await post({ code: "ZZZZYYYYXXXXWWWW", as: "elev", op: "get" })).data.error === "other-code", "another code: 403 other-code, no data");
 ok((await post({ as: "elev", op: "get" })).status === 400, "no code: 400");
 ok((await post({ code: "aaaa-bbbb-cccc-dddd", as: "elev", op: "get" })).status === 200, "dashes and lower case are accepted");
 ok((await post("{", "POST")).status === 400, "bad JSON: 400");
 ok((await post({}, "GET")).status === 405, "GET: 405");
 ok((await post("x".repeat(200001))).status === 413, "too large: 413");
-const closed = createHandler(storage, {});
-ok((await closed({ requestContext: { http: { method: "POST" } }, body: JSON.stringify({ code: MOCK_CODE, as: "elev", op: "get" }) })).statusCode === 403, "no CODE_HASH set: nobody gets in");
-
 // ── homework ──
 const lesson = { rev: 0, date: "2027-01-04", topic: "I haven", docUrl: "", tasks: [
   { id: "t1", kind: "read", text: "Læs side 4", goal: null, removed: false },
@@ -117,15 +113,25 @@ await Promise.all([elev("tick", { lessonId: "s1", taskId: "t1", done: true }), e
 r = await elev("get");
 ok(r.data.lessons.map(l => l.id).join() === "s0,s1", "lessons sorted by date");
 ok(r.data.lessons[1].work.ticks.t1 && r.data.lessons[1].work.ticks.t2, "two ticks at once: both kept (AC-4)");
-const renewed = createHandler(storage, { codeHash: hashCode("EEEEFFFFGGGGHHHH") });
-const ask = async code => renewed({ requestContext: { http: { method: "POST" } }, body: JSON.stringify({ code, as: "elev", op: "get" }) });
-ok((await ask(MOCK_CODE)).statusCode === 403 && JSON.parse((await ask("EEEEFFFFGGGGHHHH")).body).lessons.length === 2, "new code: old one gets nothing, homework stays (AC-5)");
+const OTHER = "EEEEFFFFGGGGHHHH";
+const stranger = (op, args = {}) => post({ code: OTHER, as: "laerer", op, ...args });
+ok((await stranger("get")).data.lessons.length === 0, "another code sees none of this homework (AC-2)");
+r = await stranger("lesson.save", { lesson: { ...lesson, id: "s1", rev: 0 } });
+ok(r.status === 200 && (await elev("get")).data.lessons[1].topic !== "I haven", "the same lesson id under another code is another lesson");
+await stranger("lesson.save", { lesson: { ...lesson, id: "s1", rev: 1, topic: "Fremmed", tasks: lesson.tasks } });
+await post({ code: OTHER, as: "elev", op: "tick", lessonId: "s1", taskId: "t1", done: false });
+ok((await elev("get")).data.lessons[1].work.ticks.t1 === true, "another code's write does not touch this homework");
+ok([...storage.files.keys()].every(k => !k.includes(MOCK_CODE) && !k.includes(OTHER)), "no code in any stored name (AC-3)");
+for (let i = 0; i < 199; i++) await stranger("lesson.save", { lesson: { ...lesson, id: "n" + i, rev: 0 } });
+ok((await stranger("lesson.save", { lesson: { ...lesson, id: "one-more", rev: 0 } })).data.error === "full", "200 lessons per code");
+ok((await elev("get")).data.lessons.length === 2, "that limit is per code");
+const brokenKey = `lektier/${hashCode(MOCK_CODE)}/s1/work.json`;
 const logged = [], wasError = console.error;
 console.error = (...x) => logged.push(x.join(" "));
-storage.files.set("lektier/s1/work.json", { text: "not json", etag: '"x"' });
+storage.files.set(brokenKey, { text: "not json", etag: '"x"' });
 r = await elev("tick", { lessonId: "s1", taskId: "t1", done: false });
 console.error = wasError;
-ok(r.status === 500 && storage.files.get("lektier/s1/work.json").text === "not json", "a broken file: 500, not overwritten");
+ok(r.status === 500 && storage.files.get(brokenKey).text === "not json", "a broken file: 500, not overwritten");
 ok(logged.length === 1 && !logged[0].includes(MOCK_CODE) && !logged[0].includes("JSON at"), "the log holds no code and no content (AC-3)");
 
 console.log(fails ? `${fails} FAIL` : "all ok");

@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   // The Lambda function URL. Empty = Lektier is not set up: no link, no request.
-  const LEKTIER_URL = "";
+  const LEKTIER_URL = "https://hrfp2sz7fngee64uuouci53fve0umqky.lambda-url.eu-north-1.on.aws/";
   const hook = window.PD3_LEKTIER_URL;       // test hook: only a local http address replaces LEKTIER_URL
   const URL_ = typeof hook === "string" && (hook.startsWith("http://127.0.0.1:") || hook.startsWith("http://localhost:")) ? hook : LEKTIER_URL;
   const TIMEOUT = 10000;

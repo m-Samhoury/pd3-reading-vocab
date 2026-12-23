@@ -188,7 +188,7 @@ The pd3-sync Lambda (`sync/`, see `sync/README.md`) keeps one merged snapshot pe
 
 ## Lektier (homework)
 
-`lektier.html` (the learner) and `lektier-laerer.html` (the teacher) keep homework on a small private server that answers only the owner's sync code. Setup, deploy and changing the code: `lektier-api/README.md`. The pages are public and hold no homework.
+`lektier.html` (the learner) and `lektier-laerer.html` (the teacher) keep homework on a small private server, separately for each sync code. Setup, deploy and moving to a new code: `lektier-api/README.md`. The pages are public and hold no homework.
 
 The learner's screen (`lektier.html`) shows the newest homework as a checklist with the open task beside it, and I dag shows a homework ticket, both only with the owner's sync code. Its test: `node src/scripts/test-lektier-elev.mjs . <scratch> <chrome port> <http port>` (after `render.py`; it starts the mock server itself).
 

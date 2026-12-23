@@ -2,9 +2,9 @@
 
 The server behind `lektier.html` (the learner) and `lektier-laerer.html` (the teacher): one Lambda function, `pd3-lektier`, with a public function URL and its **own private, versioned S3 bucket**. It is separate from `pd3-sync`; nothing here touches `pd3-sync` or `mbp-sync`. Region `eu-north-1`.
 
-It answers only one sync code. The function holds the SHA-256 of that code (`CODE_HASH`), never the code itself. Without `CODE_HASH` it lets nobody in.
+**Each sync code has its own homework**, stored under the SHA-256 of the code, never under the code itself. There is nothing to set: a code sees what was saved with it.
 
-**Who can see what, in plain words:** anyone who has the sync code can see and change both sides, the learner's and the teacher's. The server does not check who is who. The two agree not to open each other's side.
+**Who can see what, in plain words:** anyone who has the sync code can see and change both sides, the learner's and the teacher's. The server does not check who is who. The two agree not to open each other's side. Anyone who visits the site can make a code and so store homework of their own in this AWS account (at most 200 lessons per code; no limit on the number of codes).
 
 | File | What |
 |---|---|
@@ -12,7 +12,7 @@ It answers only one sync code. The function holds the SHA-256 of that code (`COD
 | `mock-server.mjs` | the same handler on an in-memory storage, for building and testing the pages |
 | `test-handler.mjs`, `test-client.mjs` | tests, no AWS: `node lektier-api/test-handler.mjs && node lektier-api/test-client.mjs` |
 | `admin-setup.sh`, `deploy-policy.json` | the one-time administrator step: the function's role and the deploying user's permissions |
-| `set-code.sh` | sets which sync code is accepted |
+| `move-code.sh` | moves homework to a new sync code |
 
 Every deploy or change in AWS needs the site owner's yes at that moment. Invented texts only in tests and examples.
 
@@ -83,27 +83,25 @@ aws lambda add-permission --function-name "$FUNC" --region "$AWS_REGION" \
 aws lambda put-function-concurrency --function-name "$FUNC" --region "$AWS_REGION" --reserved-concurrent-executions 5
 ```
 
-A small account quota refuses this (it did for `pd3-sync`). Then note it and go on. A request without the right code is answered at once and reads nothing from the bucket. Request bodies are capped at 200 000 bytes.
+A small account quota refuses this (it did for `pd3-sync`). Then note it and go on. A request reads only the files under its own code. Request bodies are capped at 200 000 bytes.
 
-### 5. Set the sync code
-
-```bash
-./lektier-api/set-code.sh
-```
-
-Copy the code from the sync panel on the site (*Del*) and paste it at the hidden prompt.
-
-### 6. Check it, then connect the site
+### 5. Check it, then connect the site
 
 ```bash
 curl -i -X POST "<url>" -H 'content-type: text/plain' -d '{"code":"ZZZZYYYYXXXXWWWW","as":"elev","op":"get"}'
 ```
 
-Expected: `403` with `{"error":"other-code"}`. (This shows that a wrong code is refused; that your own code works you see on the site.) Then set `LEKTIER_URL` in `src/templates/lektier-client.js` to the function URL, run `python3 src/scripts/render.py` (with `PD3_EXAMS` set) and open a PR. With `LEKTIER_URL = ""` the site shows no link and sends no request.
+Expected: `200` with `{"v":1,"lessons":[]}`: a code nobody has used has no homework. Then set `LEKTIER_URL` in `src/templates/lektier-client.js` to the function URL, run `python3 src/scripts/render.py` (with `PD3_EXAMS` set) and open a PR. With `LEKTIER_URL = ""` the site shows no link and sends no request.
 
 ## A new sync code
 
-Run `./lektier-api/set-code.sh` with the new code. The homework stays, and the old code gets nothing. The teacher then opens the new sync link once.
+A new code starts with no homework. To take the homework along, sign in as administrator (`aws login --profile admin`), run this from the repo root, and sign out again:
+
+```bash
+AWS_PROFILE=admin ./lektier-api/move-code.sh
+```
+
+The old code then sees nothing. The teacher opens the new sync link once.
 
 ## Change the code later
 
@@ -115,11 +113,11 @@ aws lambda update-function-code --function-name pd3-lektier --region eu-north-1 
 
 ## Data, and undoing a bad save
 
-Per lesson, so the two sides never write the same file: `lektier/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's). The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
+Per code and lesson, so the two sides never write the same file: `lektier/<code hash>/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's). The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
 
 ## The wire
 
-`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `other-code`; 405 not POST; 409 `conflict` (with the current lesson) or `too-late`; 413 too large; 500.
+`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 405 not POST; 409 `conflict` (with the current lesson) or `too-late`; 413 too large; 500.
 
 ## Known limit
 
