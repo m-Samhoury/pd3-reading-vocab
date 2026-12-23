@@ -554,6 +554,21 @@ check("44 a failed take back says so by the button, on screen", await q(`(() => 
 await open("index.html", { code: OWNER });
 await waitFor(`!!document.getElementById("lk")`, 5000);
 check("44 AC-6 I dag counts the sent text", /1 af 4 færdige/.test(await q(`document.getElementById("lk").textContent`)));
+// an old "not taken back" does not follow to the next send, nor back to the task
+const answerLost = () => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => (o === "takeback" ? { ok: false, status: 0, data: null, error: "down" } : real(o, a)); window.__up = () => { PD3Lektier.call = real; }; })()`);
+const failedBack = async () => { await freshBox(); await click("#send"); await gone(); await answerLost(); await click("#takeBack"); await waitFor(`!!document.getElementById("backWhy")`, 5000); await q(`window.__up()`); };
+await failedBack();
+await click(`a[data-task="a"]`);
+await q(`history.back()`);
+await waitFor(`document.querySelector(".lk-desk").dataset.task === "c"`, 4000);
+check("44 the old error line is gone after browser Back", await q(`!document.getElementById("backWhy")`) === true);
+await failedBack();
+await elev("takeback");
+await back();
+await waitFor(`!!${ta}`, 5000);
+await click("#send");
+await gone();
+check("44 a later send shows no old error line", await q(`!document.getElementById("backWhy")`) === true && /Et klip/.test(await text()));
 // late: undone counts to today, sent keeps the day it was sent
 const stamp44 = new Date().toISOString();
 const sentText = { c: { v1: { rev: 1, text: words(25), words: 25, updatedAt: stamp44, sentAt: stamp44 }, v2: null } };

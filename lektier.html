@@ -391,7 +391,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     };
     async function send() {
       if (ed.sending || ed.other || countWords(input.value) < MIN_WORDS) return;
-      ed.sending = true; ed.note = ""; input.readOnly = true; paint();
+      ed.sending = true; ed.note = ""; backFailed = ""; input.readOnly = true; paint();
       const stop = note => {
         ed.sending = false; ed.note = note; input.readOnly = false; paint();
         if (document.activeElement === document.body && sendBtn.isConnected) sendBtn.focus({ preventScroll: true });   // "Send alligevel" is gone
@@ -632,7 +632,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     app.querySelector("#deskH").focus({ preventScroll: true });
     if (matchMedia("(max-width: 859px)").matches) box.scrollIntoView({ block: "nearest" });
   }
-  addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid) { sel = h; if (shown === "lessons") { render(); app.querySelector("#deskH")?.focus(); } } });
+  addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid) { sel = h; justSent = sentElsewhere = backFailed = ""; if (shown === "lessons") { render(); app.querySelector("#deskH")?.focus(); } } });
 
   let shown = "", asked = null, turn = 0, seen = "", midnight = 0, writes = 0;
   function show(name) {
