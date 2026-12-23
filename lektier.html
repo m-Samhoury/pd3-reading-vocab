@@ -94,6 +94,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-ty { font-weight: 700; }
 .lk-nb-nav .iconbtn { order: 0; }
 .lk-quote { font-size: 1.0625rem; }
+.lk-say { font-size: .9375rem; color: var(--ink-2); }
 .lk-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -557,14 +558,15 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     function answer(x) {
       if (x.mode !== "answer") return [el("span", { class: "k-tag line" }, bi("onlyType")), bi("findIt")];
       const tag = el("span", { class: "k-tag right" }, icon("check"), bi("withAnswer"));
-      if (answers.has(k + "/" + x.id)) return [tag, el("span", { class: "lk-said", tabindex: "-1" }, bi("heWrites"), el("strong", { lang: "da", translate: "no" }, String(x.answer || "")))];
+      if (answers.has(k + "/" + x.id)) return [tag, el("span", { class: "lk-said", tabindex: "-1", "data-focus": "answer" }, bi("heWrites"), el("strong", { lang: "da", translate: "no" }, String(x.answer || "")))];
       const b = el("button", { type: "button", class: "btn sm", id: "showAnswer", "data-focus": "answer" }, icon("eye"), bi("showAnswer"));
       b.addEventListener("click", () => { answers.add(k + "/" + x.id); paint(); bar.querySelector(".lk-said").focus(); });
       return [tag, b];
     }
     function paint() {
       const x = items[at], [da, en] = typeName(x);
-      spots.forEach(([i, spot]) => { spot.classList.toggle("is-on", i === at); spot.toggleAttribute("aria-current", i === at); });
+      noteAt.set(k, x.id);
+      spots.forEach(([i, spot]) => { spot.classList.toggle("is-on", i === at); if (i === at) spot.setAttribute("aria-current", "true"); else spot.removeAttribute("aria-current"); });
       bar.replaceChildren(
         el("div", { class: "lk-nb-top" }, el("span", { class: "lk-ty" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(x.type)), two(da, en)),
           el("span", { class: "lk-nb-nav" }, step("nPrev", "back", "prevPlace", -1), el("b", null, bi("nOf", "span", at + 1, items.length)), step("nNext", "chev", "nextPlace", 1))),
@@ -572,7 +574,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         el("p", { class: "lk-ansline" }, ...answer(x)),
         x.comment ? el("p", { class: "lk-say", lang: "da", translate: "no" }, String(x.comment)) : "");
     }
-    function go(i) { at = i; noteAt.set(k, items[i].id); paint(); }
+    function go(i) { at = i; paint(); }
     if (items.length) paint();
 
     const mine = draftOf(k), unsent = mine && rec && mine.text.trim() && mine.text !== rec.text ? mine.text : "";
