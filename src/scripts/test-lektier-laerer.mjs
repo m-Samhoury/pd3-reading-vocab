@@ -208,7 +208,9 @@ await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#t
 check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li").length === 2 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
 await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector("#tLines").value.startsWith("Læs")`);
 await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
-await click("#tForm button[type=submit]"); await saved();
+await click("#tForm button[type=submit]");
+await waitFor(`!document.querySelector("#tAsk").hidden`);
+await click(`#tAsk input[value="same"]`); await click("#tAsk .btn"); await saved();
 ls = (await server()).find(l => l.id === lesson.id);
 check("40 AC-4 ids stay with their tasks", JSON.stringify(ls.tasks.map(t => t.id).slice(0, 3)) === JSON.stringify([t2, t1, t3]) && ls.tasks[0].goal === 120, ls.tasks);
 check("40 AC-4 ticks and texts are kept", ls.work.ticks[t1] === true && !!ls.work.texts[t2].v1 && ls.date === inDays(6), ls.work);
@@ -216,6 +218,7 @@ check("40 AC-4 ticks and texts are kept", ls.work.ticks[t1] === true && !!ls.wor
 // removing a task with an answer asks first
 await put("#tLines", [LINES[0], LINES[2], LINES[3]].join("\n"));
 await click("#tForm button[type=submit]");
+await waitFor(`!document.querySelector("#tAsk").hidden`);
 check("40 AC-5 asks before removing a task with an answer", await ev(`!document.querySelector("#tAsk").hidden && /has an answer/.test(document.querySelector("#tAsk").textContent)`));
 check("40 AC-5 nothing saved before the answer", (await server()).find(l => l.id === lesson.id).tasks.filter(t => !t.removed).length === 4);
 await click("#tAsk button"); await saved();
@@ -235,6 +238,42 @@ await click(`a[href="#l=oldlesson"]`); await sleep(200); await click(`a[href="#l
 check("40 AC-7 and it is still there after a look at another lesson", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket");
 await send("Network.setBlockedURLs", { urls: [] });
 noErrors("40", /ERR_BLOCKED_BY_CLIENT|Failed to load resource/);
+
+// an edited line with work on it: he says whether it is the same task
+const trip = { id: "trip", rev: 1, date: inDays(5), topic: "Ferien", docUrl: "", marks: {},
+  tasks: [{ id: "w1", kind: "write", text: "Skriv 100 ord om din ferie", goal: 100, removed: false }, { id: "p1", kind: "read", text: "Læs side 4", goal: null, removed: false }],
+  work: { ticks: { p1: true }, texts: { w1: { v1: { rev: 1, text: "Vi kørte til skoven og sov i telt.", words: 8, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } } };
+const tripOpen = async () => { await seed([trip]); await open({ code: OWNER, hash: "#l=trip" }); };
+const saveForm = () => click("#tForm button[type=submit]");
+const asked = () => waitFor(`!document.querySelector("#tAsk").hidden`);
+const tripNow = async () => (await server())[0];
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din familie\nLæs side 4"); await saveForm(); await asked();
+check("40 an edited line with an answer asks", await ev(`document.querySelectorAll("#tAsk input[type=radio]").length`) === 2 && (await tripNow()).rev === 1);
+await click("#tAsk .btn");
+check("40 it saves only after a choice", await ev(`document.querySelector("#tAsk [role=alert]").hidden`) === false && (await tripNow()).rev === 1);
+await click(`#tAsk input[value="new"]`); await click("#tAsk .btn"); await saved();
+let t = (await tripNow()).tasks;
+check("40 New task: a new id, the old one kept as removed", t.find(x => x.text === "Skriv 100 ord om din familie").id !== "w1" && t.find(x => x.id === "w1").removed === true, t);
+await tripOpen(); await put("#tLines", "Skriv om din ferie\nLæs side 4"); await saveForm(); await asked();
+await click(`#tAsk input[value="same"]`); await click("#tAsk .btn"); await saved();
+t = (await tripNow()).tasks;
+check("40 Same task: the id stays, and it is still a writing task without the goal", t[0].id === "w1" && t[0].kind === "write" && t[0].goal === null, t);
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 5\nLæs side 6"); await saveForm(); await asked();
+check("40 a ticked line that changed asks too", /Læs side 4/.test(await ev(`document.querySelector("#tAsk").textContent`)) && (await tripNow()).rev === 1);
+
+// a kind he chose survives cut and paste
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 4\nRing til biblioteket");
+await ev(`(() => { const s = document.querySelectorAll(".t-kinds select")[2]; s.value = "prepare"; s.dispatchEvent(new Event("change")); })()`);
+await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 4"); await put("#tLines", "Ring til biblioteket\nSkriv 100 ord om din ferie\nLæs side 4");
+check("40 a chosen kind survives a move", (await kinds())[0] === "prepare", await kinds());
+
+// changed in another window
+await tripOpen(); await put("#tTopic", "Min ferie");
+await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "lesson.save", lesson: { ...trip, topic: "Fra et andet vindue", work: undefined, marks: undefined } }) });
+await saveForm(); await waitFor(`/another window/.test(document.querySelector("#tMsg").textContent)`);
+check("40 409: his text stays and nothing is replaced yet", await ev(`document.querySelector("#tTopic").value`) === "Min ferie" && (await tripNow()).topic === "Fra et andet vindue");
+await click("#tForm .btn.quiet");
+check("40 409: Cancel shows the other change", await ev(`document.querySelector("#tTopic").value`) === "Fra et andet vindue");
 
 await seed([lesson, older]);
 await each("40-homework", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
