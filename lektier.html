@@ -73,7 +73,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
 .lk-saved { display: flex; align-items: center; gap: 6px; min-height: 1.4em; font-size: .875rem; color: var(--ink-2); }
 .lk-other { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border-radius: 16px; background: var(--almost-tint); color: var(--ink); }
 .lk-other[hidden] { display: none; }
-.lk-other .bi > .en { color: var(--ink); }
+.lk-other > .bi > .en { color: var(--ink); }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .lk-narrowonly { display: none; }
@@ -293,25 +293,42 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
   // What is typed is kept on this device until the server has it. The box is built once for each task and put back at
   // every redraw, so a redraw never loses typing. Two devices: the server refuses a save made on an older text, and
   // the learner chooses which text to keep.
-  const DRAFTS = "pd3.lektier.drafts.v1";                  // "lessonId/taskId" -> {text, base: the rev it was typed on, sent?: texts sent without an answer}
+  const DRAFTS = "pd3.lektier.drafts.v1";                  // "lessonId/taskId|tab" -> {text, base: the rev it was typed on, sent?: texts sent without an answer}
   const isObj = x => x !== null && typeof x === "object" && !Array.isArray(x);
   const drafts = () => { const o = store.get(DRAFTS, {}); return isObj(o) ? o : {}; };
-  const draftOf = k => { const d = drafts()[k]; return isObj(d) && typeof d.text === "string" ? d : null; };
-  const setDraft = (k, d) => { const o = drafts(); if (d) o[k] = d; else delete o[k]; store.set(DRAFTS, o); };
+  // each tab keeps its own draft, so one tab's save never drops what another tab has not sent; a reload keeps the tab's name
+  const TAB = (() => {
+    const fresh = Math.random().toString(36).slice(2, 8);
+    try { const had = sessionStorage.getItem("pd3.lektier.tab"); if (had) return had; sessionStorage.setItem("pd3.lektier.tab", fresh); } catch (e) { }
+    return fresh;
+  })();
+  const draftKeys = (o, k) => Object.keys(o).filter(x => x.startsWith(k + "|") && isObj(o[x]) && typeof o[x].text === "string")
+    .sort((a, b) => (b === k + "|" + TAB) - (a === k + "|" + TAB));        // this tab's first
+  const draftOf = k => { const o = drafts(), x = draftKeys(o, k)[0]; return x ? o[x] : null; };
+  const setDraft = (k, d) => { const o = drafts(); if (d) o[k + "|" + TAB] = d; else delete o[k + "|" + TAB]; store.set(DRAFTS, o); };
+  /** what a new text box starts from: this tab's draft, else one left by another tab; drafts the server already has go */
+  function takeDraft(k, serverHas) {
+    const o = drafts();
+    for (const x of draftKeys(o, k)) if (o[x].text === serverHas) delete o[x];
+    const x = draftKeys(o, k)[0], d = x ? o[x] : null;
+    if (x) { delete o[x]; o[k + "|" + TAB] = d; }
+    store.set(DRAFTS, o);
+    return d;
+  }
   const countWords = s => String(s || "").split(/\s+/).filter(Boolean).length;
   const serverText = (l, tid) => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x.v1) || null; };
   const editors = new Map();                              // "lessonId/taskId" -> editor
   const currentText = (l, t) => {
     const k = l.id + "/" + t.id, ed = editors.get(k), d = draftOf(k), s = serverText(l, t.id);
     if (isSent(l, t)) return s ? String(s.text || "") : "";
-    return ed ? ed.input.value : d ? d.text : s ? String(s.text || "") : "";
+    return ed && (ed.dirty || !s || s.rev <= ed.rev) ? ed.input.value : d ? d.text : s ? String(s.text || "") : "";   // else written elsewhere since
   };
 
   function makeEditor(lid, tid) {
     const k = lid + "/" + tid;
     const ed = { rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
     const input = el("textarea", { class: "k-input lk-ta", id: "text-" + tid, lang: "da", spellcheck: "false", autocomplete: "off",
-      autocorrect: "off", autocapitalize: "sentences", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
+      autocorrect: "off", autocapitalize: "off", writingsuggestions: "false", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
     const bar = el("i"), barBox = el("div", { class: "k-bar", "aria-hidden": "true" }, bar), count = el("span", { class: "lk-count" });
     const saved = el("p", { class: "lk-saved", role: "status" }), other = el("div", { class: "lk-other", role: "alert", hidden: true });
     ed.input = input;
@@ -378,22 +395,23 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
       const s = serverText(l, tid);
       if (!ed.started) {
         ed.started = true;
-        const d = draftOf(k);
+        const d = takeDraft(k, s ? String(s.text || "") : "");
         ed.rev = s ? s.rev : 0; ed.savedAt = s ? s.updatedAt : "";
-        if (d && d.text !== (s ? String(s.text || "") : "")) {
+        if (d) {
           input.value = d.text; ed.dirty = true;
           ed.sent = Array.isArray(d.sent) ? d.sent.filter(x => typeof x === "string") : [];
           if (s && ed.sent.includes(s.text)) ed.sent = [];  // our own text whose answer never came: carry on from it
           else if (s && d.base !== s.rev) {                 // typed on an older text than the server's
             ed.other = s; ed.rev = Number.isInteger(d.base) ? d.base : 0;       // only "keep mine" moves past the other text
           }
-        } else { input.value = s ? String(s.text || "") : ""; if (d) setDraft(k, null); }
+        } else input.value = s ? String(s.text || "") : "";
       } else if (s && s.rev > ed.rev && !ed.busy) {         // written on another device
         if (!ed.dirty || input.value === s.text) adopt(s);
         else if (ed.sent.includes(s.text)) { ed.rev = s.rev; ed.sent = []; keepLocal(); }
         else if (!ed.other || ed.other.rev !== s.rev) ed.other = s;
       }
       paint();
+      if (countWords(input.value)) listStatus(tid, input.value);
       if (ed.dirty && !ed.other && !ed.busy) plan(ed.failed ? 15000 : 1200);
     };
 
@@ -415,7 +433,10 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     const n = countWords(text), st = n ? pair("nWords", n) : pair("none_");
     a.querySelector(".lk-st").textContent = st[0];
     a.querySelector(".lk-sten").textContent = ` (${st[1]})`;
+    const tag = app.querySelector(".lk-desk .lk-state");
+    if (tag && tag.closest(".lk-desk").dataset.task === tid) tag.replaceWith(stateTag(n));
   }
+  const stateTag = n => el("span", { class: "k-tag lk-state " + (n ? "almost" : "line") }, bi(n ? "started" : "none_"));
   const flush = () => editors.forEach(ed => ed.save());
   addEventListener("pagehide", flush);
   addEventListener("online", flush);
@@ -430,7 +451,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
     mark.addEventListener("click", () => tick(l.id, t.id, !ticked(l, t)));
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
-        done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : null),
+        done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, String(t.text)),
       t.kind !== "write" ? null : isSent(l, t) ? el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)) : editor(l, t),
       el("div", { class: "lk-acts" }, isSent(l, t) ? null : mark, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));

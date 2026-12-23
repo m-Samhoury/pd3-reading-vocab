@@ -373,6 +373,7 @@ await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, 
 await type("Fra denne enhed");
 await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
 check("42 AC-4 the newer text is not overwritten, and is shown", (await serverDraft()).text === "Fra den anden enhed" && /Fra den anden enhed/.test(await q(`document.querySelector(".lk-other").textContent`)) && await q(`${ta}.value`) === "Fra denne enhed" && /vælg/.test(await savedLine()));
+await looksRight("42 AC-7 the two-texts question: width, contrast, targets");
 await shot("42-two-devices");
 await reload();
 check("42 AC-4 still asked after a reload", await q(`!document.querySelector(".lk-other").hidden && ${ta}.value === "Fra denne enhed"`) === true);
@@ -390,6 +391,25 @@ await type("Min egen");
 await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
 await click("#takeOther");
 check("42 AC-4 take the other one", await q(`${ta}.value`) === "Endnu en anden" && await q(`document.querySelector(".lk-other").hidden`) === true);
+// another device while the page is open: the list and the tag follow
+const tag = () => q(`document.querySelector(".lk-desk .lk-state .da").textContent`);
+rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "et to tre fire fem", rev: rec.rev });
+await q(`${ta}.blur(); document.dispatchEvent(new Event("visibilitychange"))`);
+await waitFor(`${ta}.value === "et to tre fire fem"`, 4000);
+check("42 AC-5 another device's text: list and counter agree", await row() === "I gang · 5 ord" && await meter() === "5 / 40 ord" && await tag() === "I gang", await row());
+await type("");
+check("42 an empty box is tagged not started", await tag() === "Ikke startet" && await row() === "Ikke startet");
+await waitFor(`/Gemt/.test(document.querySelector(".lk-saved").textContent) || !document.querySelector(".lk-saved").textContent`, 5000);
+await sleep(1600);
+// what another tab has not sent survives this tab's saves
+await q(`(() => { const k = "pd3.lektier.drafts.v1", o = JSON.parse(localStorage.getItem(k) || "{}"); o["now/c|other"] = { text: "Fane to har en lang tekst", base: 0 }; localStorage.setItem(k, JSON.stringify(o)); })()`);
+await type("Fane en skriver videre");
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+check("42 AC-3 another tab's unsent text is kept", /Fane to har/.test(await q(`localStorage.getItem("pd3.lektier.drafts.v1")`)));
+await reload();
+check("42 AC-3 and offered, with the question", await q(`!document.querySelector(".lk-other").hidden && ${ta}.value === "Fane to har en lang tekst"`) === true);
+await click("#takeOther");
 // the question is still open: typing and two reloads must not answer it
 rec = await serverDraft();
 await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "Den nyeste paa telefonen", rev: rec.rev });
