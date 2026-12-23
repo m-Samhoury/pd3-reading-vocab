@@ -1284,7 +1284,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function listMore(w) {
     const b = el("button", { type: "button", class: "btn ord-btn ord-li-more", "aria-label": t("of.x.aria", w.da) }, t("of.x.short"));
-    b.addEventListener("click", () => openExplain(w, b, "#ordList li[data-word=" + JSON.stringify(w.id) + "] .ord-li-more"));
+    b.addEventListener("click", () => openExplain(w, b, "#ordList tr[data-word=" + JSON.stringify(w.id) + "] .ord-li-more"));
     return b;
   }
   function renderStart() {
@@ -2273,6 +2273,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       answer = ruleLine(w);
       why.push(...[it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(w)]);
     }
+    if (it.more) why.push(moreBtn(w));
     kids.push(answer, el("div", { class: "ord-sheet-why" }, ...why.filter(Boolean)));
     return kids;
   }
@@ -2291,11 +2292,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         else if (it.pic) kids.push(...picWrong(it.w.id, it.pic));
         else kids.push(
           ruleLine(it.w),
-          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w)));
+          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w), it.more ? moreBtn(it.w) : null));
         kids.push(result === "almost" ? el("p", { class: "ord-almost" }, t("of.almostnote")) : null,
           it.slow ? el("p", { class: "ord-slow" }, t("of.slownote")) : null,
           it.dots ? dotsFor(it.dots) : null,
-          it.more ? moreBtn(it.w) : null,
+          it.pic && it.more ? moreBtn(it.w) : null,
           result === "wrong" && S.q.some(q => q.retry && q.word === it.w.id) ? el("p", { class: "ord-comes" }, t("of.comesback")) : null);
       }
     }

@@ -645,23 +645,23 @@ const MORE = {
       if (!c || c.kind !== "meet") break;
       const w = wd(c.word), id = c.word;
       seen[id] = true;
-      const pos = await ev(`(() => { const b = document.querySelector("#ordCard .ord-body"); const sel = [".ord-word", ".ord-wordrow", ".ord-forms", "p.ord-mean", ".ord-chunk", ".ord-sent", "details.ord-explain"]; return sel.map(s => { const e = b.querySelector(":scope > " + s); return e ? [...b.children].indexOf(e) : -1; }); })()`);
+      const pos = await ev(`(() => { const all = [...document.querySelectorAll("#ordCard .ord-body *")]; const sel = [".ord-word", ".ord-wordrow", ".ord-forms", ".ord-chunk", "p.ord-mean", ".ord-sent", "details.ord-explain"]; return sel.map(s => { const e = document.querySelector("#ordCard .ord-body " + s); return e ? all.indexOf(e) : -1; }); })()`);
       const present = pos.filter(x => x >= 0);
       if (FOUR.includes(id)) {
-        check(`X-1 ${id}: p.ord-mean holds the English, after the word row and the forms line, before the Brug chip and the sentence box`,
-          (await ev(`document.querySelector("p.ord-mean").firstChild.textContent`)) === w.en && pos[0] >= 0 && pos[1] >= 0 && pos[3] >= 0 && present.every((x, k) => k === 0 || x > present[k - 1]), pos);
+        check(`X-1 ${id}: p.ord-mean holds the English, after the word row, the forms line and the Brug chip, before the sentence box`,
+          (await ev(`document.querySelector("p.ord-mean").firstChild.textContent`)) === w.en && pos[0] >= 0 && pos[1] >= 0 && pos[4] >= 0 && present.every((x, k) => k === 0 || x > present[k - 1]), pos);
         check(`X-1 ${id}: the AI tag on the English only for Fraser words and phrases`, (await exists("p.ord-mean .ai")) === (id === "laenge" || id.startsWith("p:")), await exists("p.ord-mean .ai"));
-        check(`X-2 ${id}: Forklar mere is a closed details with the summary text; no Andre betydninger`, await ev(`(() => { const d = document.querySelector("details.ord-explain#ordExplainD"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more"), await txt("details.ord-explain summary"));
-        check(`X-10 (P-6) ${id}: the summary has a chevron`, await ev(`getComputedStyle(document.querySelector("details.ord-explain summary"), "::after").content !== "none"`), null);
+        check(`X-2 ${id}: Forklar mere is a closed details with the summary text; no Andre betydninger`, await ev(`(() => { const d = document.querySelector("details.ord-explain#ordExplainD"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more:not(.ord-explain)"), await txt("details.ord-explain summary"));
+        check(`X-10 (P-6) ${id}: the summary has a chevron`, await ev(`!!document.querySelector('details.ord-explain summary .k-i[data-i="chev"]')`), null);
         check(`X-2 ${id}: the summary is at least 48 px high`, (await rect("details.ord-explain summary")).h >= 48, await rect("details.ord-explain summary"));
       }
       if (id === "laenge") {
         // X-3 a tap on the summary plays and stores nothing
         const before = { sp: (await spokenAll()).length, au: await ev(`window.__audios.length`), aev: await ev(`(window.__aev || []).length`), ls: await lsSnap(), fx: (await fxAll()).length };
-        const chev0 = await ev(`getComputedStyle(document.querySelector("details.ord-explain summary"), "::after").transform`);
+        const chev0 = await ev(`getComputedStyle(document.querySelector("details.ord-explain summary .k-i")).transform`);
         await tap("details.ord-explain summary", 150);
         await sleep(300);
-        check("X-10 (P-6) the chevron turns when the section opens", await ev(`getComputedStyle(document.querySelector("details.ord-explain summary"), "::after").transform`) !== chev0, chev0);
+        check("X-10 (P-6) the chevron turns when the section opens", await ev(`getComputedStyle(document.querySelector("details.ord-explain summary .k-i")).transform`) !== chev0, chev0);
         await waitFor(`document.querySelector("#ordCard .ord-x section")`, 4000);
         const fx = (await fxAll()).length;
         check("X-3 opening Forklar mere plays nothing: no utterance, no <audio> played or created", (await spokenAll()).length === before.sp && await ev(`window.__audios.length`) === before.au && await ev(`(window.__aev || []).length`) === before.aev, [before, (await spokenAll()).length]);
@@ -850,12 +850,12 @@ const MORE = {
     await xLoad(seedP({ laenge: mk({ box: 1 }), "o:hjaelpe_andre": mk({ box: 1 }), "r:fordi": mk({ box: 1 }), [NOXM.id]: mk({ box: 1 }) }), {});
     await ev(`document.querySelector("#ordList").open = true; 1`);
     const da = wd("laenge").da;
-    check("X-8 the row of an xm item has .ord-li-more with text Forklar and aria-label Forklar mere: <da>; a row without xm has none", await txt(`#ordList li[data-word="laenge"] .ord-li-more`) === "Forklar" && await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label") === "Forklar mere: " + da && await exists(`#ordList li[data-word=${J(NOXM.id)}]`) && !await exists(`#ordList li[data-word=${J(NOXM.id)}] .ord-li-more`), await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label"));
-    check("X-8 the button is at least 44 px high", (await rect(`#ordList li[data-word="laenge"] .ord-li-more`)).h >= 44, await rect(`#ordList li[data-word="laenge"] .ord-li-more`));
-    await tap(`#ordList li[data-word="laenge"] .ord-li-more`, 250);
+    check("X-8 the row of an xm item has .ord-li-more with text Forklar and aria-label Forklar mere: <da>; a row without xm has none", await txt(`#ordList tr[data-word="laenge"] .ord-li-more`) === "Forklar" && await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label") === "Forklar mere: " + da && await exists(`#ordList tr[data-word=${J(NOXM.id)}]`) && !await exists(`#ordList tr[data-word=${J(NOXM.id)}] .ord-li-more`), await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label"));
+    check("X-8 the button is at least 44 px high", (await rect(`#ordList tr[data-word="laenge"] .ord-li-more`)).h >= 44, await rect(`#ordList tr[data-word="laenge"] .ord-li-more`));
+    await tap(`#ordList tr[data-word="laenge"] .ord-li-more`, 250);
     check("X-8 it opens the same dialog with the Danish h2 and the panel", await ev(`document.querySelector("dialog#ordExplain").open && document.querySelector("#ordExplainH").textContent === ${J(da)}`) && await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000), await txt("#ordExplainH"));
     await tap("#ordExplainClose", 250);
-    check("X-8 Luk returns focus to that row's button", await ev(`(() => { const a = document.activeElement; return !!a && a.classList.contains("ord-li-more") && a.closest("li").dataset.word === "laenge"; })()`), await ev(`document.activeElement.outerHTML.slice(0, 80)`));
+    check("X-8 Luk returns focus to that row's button", await ev(`(() => { const a = document.activeElement; return !!a && a.classList.contains("ord-li-more") && a.closest("tr").dataset.word === "laenge"; })()`), await ev(`document.activeElement.outerHTML.slice(0, 80)`));
   }
 
   // ── X-10 (P-5) the Ordliste buttons sit in one place at 375 px: the same right edge on every row ──
@@ -888,14 +888,14 @@ const MORE = {
     // the dialog from the Ordliste, switched while it is open
     await xLoad(seedP({ laenge: mk({ box: 1 }) }), {});
     await ev(`document.querySelector("#ordList").open = true; 1`);
-    await tap(`#ordList li[data-word="laenge"] .ord-li-more`, 250);
+    await tap(`#ordList tr[data-word="laenge"] .ord-li-more`, 250);
     await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
     await ev(`window.__marker9 = 1; 1`);
     await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(300);
     const dl = await ev(`(() => { const d = document.querySelector("#ordExplain"); return { open: d.open, close: d.querySelector("#ordExplainClose").textContent.trim(), h4: [...d.querySelectorAll("h4")].map(h => h.textContent), h2: d.querySelector("h2").textContent, ddo: d.querySelector("a.ord-x-ddo").textContent.trim() }; })()`);
     check("X-9 the language switch with the dialog open: labels English in place, still open, the Danish h2 unchanged, no reload", dl.open && dl.close === "Close" && dl.h4.join("|") === "Meaning|More examples|Grammar" && dl.h2 === wd("laenge").da && /^See the word/.test(dl.ddo) && await ev(`window.__marker9`) === 1, dl);
     await tap("#ordExplainClose", 250);
-    check("X-9 after the switch the list button has the English aria-label, and Luk still returns focus to it", await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label") === "Explain more: " + wd("laenge").da && await ev(`!!document.activeElement && document.activeElement.classList.contains("ord-li-more")`), await attr(`#ordList li[data-word="laenge"] .ord-li-more`, "aria-label"));
+    check("X-9 after the switch the list button has the English aria-label, and Luk still returns focus to it", await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label") === "Explain more: " + wd("laenge").da && await ev(`!!document.activeElement && document.activeElement.classList.contains("ord-li-more")`), await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label"));
   }
 
   // ── X-9 / AC-17 screenshots at 375 and 1280, light and dark ────────────────────────────────────────
@@ -922,7 +922,7 @@ const MORE = {
     // the dialog from the Ordliste
     await xLoad(seedP({ "o:hjaelpe_andre": mk({ box: 1 }) }), { width, dark });
     await ev(`document.querySelector("#ordList").open = true; 1`);
-    await tap(`#ordList li[data-word="o:hjaelpe_andre"] .ord-li-more`, 250); await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
+    await tap(`#ordList tr[data-word="o:hjaelpe_andre"] .ord-li-more`, 250); await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
     await shotView("dialog-list");
     // the loading line and the error line
     await xLoad(rev(["laenge"]), { width, dark, ordMore: null });
@@ -2728,7 +2728,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   let c = await meet("p:hvordan_gaar_det");
   const ph = wd("p:hvordan_gaar_det");
   check("M-5 phrase Mød ordet: 🔊 🐢, the phrase, its construction line, the English (.ord-mean) with an AI tag, no sentence box, no Andre betydninger", c.kind === "meet" && c.word === ph.id && await vis("#ordSay") && await vis("#ordSlow") && await txt(".ord-word") === ph.da
-    && !(await txt(".ord-forms") || "").includes(ph.da) && !(await txt(".ord-forms") || "").includes(":") && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more"), [c, await txt("p.ord-mean")]);
+    && !(await txt(".ord-forms") || "").includes(ph.da) && !(await txt(".ord-forms") || "").includes(":") && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more:not(.ord-explain)"), [c, await txt("p.ord-mean")]);
   check("M-5 the phrase is spoken once by the auto-speak (the sentence is not chained after it)", await (async () => { await ev(`window.__endSpeech(); 1`); await sleep(150); return (await spokenAll()).filter(s => s.text === ph.da).length === 1 && (await spokenAll()).length === 1; })(), await spokenAll());
   c = await meet("o:hjaelpe_andre");
   const ow = wd("o:hjaelpe_andre");
@@ -2738,12 +2738,12 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const rn = ORD.reading.find(w => !w.chunk && !w.forms);
   if (rn) { await meet(rn.id); check("M-5 a reading item without forms or construction shows neither line", !await exists(".ord-forms") && !await exists(".ord-chunk"), null); }
   await meet("gentage", { xm: ["gentage"], ordMore: MORE });
-  check("M-5 f gentage: Forklar mere is a closed details (it replaces Andre betydninger)", await ev(`(() => { const d = document.querySelector("details.ord-explain"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more"), await txt("details.ord-explain"));
+  check("M-5 f gentage: Forklar mere is a closed details (it replaces Andre betydninger)", await ev(`(() => { const d = document.querySelector("details.ord-explain"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more:not(.ord-explain)"), await txt("details.ord-explain"));
   await tap("details.ord-explain summary", 250);
   check("M-5 and it opens on a tap: the senses are in the panel's list, at least 2 of them, each Danish with small English", await ev(`(() => { const lis = [...document.querySelectorAll("details.ord-explain .ord-x-mean ol li")]; return lis.length >= 2 && lis.every(li => li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`) && await vis("details.ord-explain .ord-x-mean li"), await txt("details.ord-explain"));
   const nx5 = [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading].find(w => !w.xm);   // an item of the real data without a Forklar mere entry
   await meet(nx5.id);
-  check("M-5 an item without xm in the real data (" + nx5.id + ") has no Andre betydninger and no Forklar mere, but the English line", !await exists("details.ord-more") && !await exists("details.ord-explain") && (await txt("p.ord-mean")).startsWith(nx5.en), await txt("p.ord-mean"));
+  check("M-5 an item without xm in the real data (" + nx5.id + ") has no Andre betydninger and no Forklar mere, but the English line", !await exists("details.ord-more:not(.ord-explain)") && !await exists("details.ord-explain") && (await txt("p.ord-mean")).startsWith(nx5.en), await txt("p.ord-mean"));
   await load({});
   check("M-5 #ordSub with only the Fraser source: 17 everyday words and phrases, no oral or reading part", await txt("#ordSub") === "17 hverdagsord og fraser fra Småsnak og høflighed", await txt("#ordSub"));
   await loadM({}, { today: "2026-12-20" });
