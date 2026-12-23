@@ -209,6 +209,7 @@ await q(`window.__list = document.querySelector(".lk-list")`);
 await click(`a[data-task="c"]`);
 check("41 AC-2 only the right side changes; the open task is marked", await q(`window.__list === document.querySelector(".lk-list") && document.querySelector('a[aria-current="true"]').dataset.task === "c" && document.querySelector(".lk-desk").dataset.task === "c" && document.querySelectorAll(".lk-list a[aria-current]").length === 1`) === true);
 check("41 a writing task shows its goal and the document", /Mål: 40 ord/.test(await q(`document.querySelector(".lk-desk").textContent`)) && await q(`!!document.querySelector(".lk-desk a[href='https://example.com/dokument']")`) === true);
+check("41 the list is not a scroll box of its own", await q(`(() => { const l = document.querySelector(".lk-list"), s = getComputedStyle(l); return s.overflowY === "visible" && s.position !== "sticky"; })()`) === true);
 check("41 focus moves to the task's heading", await q(`document.activeElement.id`) === "deskH");
 await q(`document.querySelector('[data-focus="tick-a"]').focus()`);
 await click(`[data-focus="tick-a"]`);

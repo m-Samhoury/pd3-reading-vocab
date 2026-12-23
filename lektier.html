@@ -69,7 +69,7 @@
 .lk-desk p { margin: 0; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .lk-narrowonly { display: none; }
-@media (min-width: 860px) { .lk-list { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; } .k-card.lk-desk { padding: 24px 28px; } }
+@media (min-width: 860px) { .k-card.lk-desk { padding: 24px 28px; } }
 @media (max-width: 859px) {
   .lk-wide { display: none !important; }
   .lk-narrowonly { display: block; }
@@ -286,7 +286,7 @@
         done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : null),
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, String(t.text)),
       t.kind === "write" && Number.isInteger(t.goal) && t.goal > 0 ? bi("goal", "p", t.goal) : null,
-      t.kind === "write" ? bi(url ? "writeDoc" : "writeHand", "p") : null,
+      t.kind === "write" && !isSent(l, t) ? bi(url ? "writeDoc" : "writeHand", "p") : null,
       el("div", { class: "lk-acts" }, isSent(l, t) ? null : mark, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
   }
 
@@ -322,7 +322,7 @@
     writes++; seen = "";                                            // the screen is no longer what was last fetched
     pendingTicks.set(k, done); applyPending(); render();
     const r = await PD3Lektier.call("tick", { as: "elev", lessonId: lid, taskId: tid, done });
-    pendingTicks.delete(k); writes++;
+    pendingTicks.delete(k); writes++; seen = "";
     const i = lessons.findIndex(x => x.id === lid);
     if (i < 0) return;
     if (r.ok && r.data && r.data.lesson) lessons[i] = r.data.lesson;
