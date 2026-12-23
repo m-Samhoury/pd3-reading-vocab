@@ -118,7 +118,9 @@ const stranger = (op, args = {}) => post({ code: OTHER, as: "laerer", op, ...arg
 ok((await stranger("get")).data.lessons.length === 0, "another code sees none of this homework (AC-2)");
 r = await stranger("lesson.save", { lesson: { ...lesson, id: "s1", rev: 0 } });
 ok(r.status === 200 && (await elev("get")).data.lessons[1].topic !== "I haven", "the same lesson id under another code is another lesson");
-ok((await post({ code: OTHER, as: "elev", op: "tick", lessonId: "s0", taskId: "t1", done: true })).status === 400, "another code cannot write to this homework");
+await stranger("lesson.save", { lesson: { ...lesson, id: "s1", rev: 1, topic: "Fremmed", tasks: lesson.tasks } });
+await post({ code: OTHER, as: "elev", op: "tick", lessonId: "s1", taskId: "t1", done: false });
+ok((await elev("get")).data.lessons[1].work.ticks.t1 === true, "another code's write does not touch this homework");
 ok([...storage.files.keys()].every(k => !k.includes(MOCK_CODE) && !k.includes(OTHER)), "no code in any stored name (AC-3)");
 for (let i = 0; i < 199; i++) await stranger("lesson.save", { lesson: { ...lesson, id: "n" + i, rev: 0 } });
 ok((await stranger("lesson.save", { lesson: { ...lesson, id: "one-more", rev: 0 } })).data.error === "full", "200 lessons per code");
