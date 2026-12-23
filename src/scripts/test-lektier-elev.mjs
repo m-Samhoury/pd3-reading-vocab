@@ -699,6 +699,38 @@ check("52 AC-6 nothing changed asks once", /ikke ændret noget/.test(await why()
 await click("#sendAnyway");
 await waitFor(`!!document.getElementById("takeBack")`, 6000);
 check("52 AC-6 and sends on the second yes", !!(await two2())?.sentAt);
+// two neighbouring places, one fixed and one not: each keeps its own verdict
+const near = [mk("k1", "meget", 7, "type"), mk("k2", "hurtigt", 2, "type")];
+const newText = v1text.replace("meget hurtigt", "vældig langsomt");
+for (const [name, text] of [["", newText], [", with a word added there too", v1text.replace("meget hurtigt", "så vældig langsomt")]]) {
+  await reset(markedState({ items: near }));
+  await elev("draft", { version: 2, text, rev: 0 });
+  await elev("send", { version: 2, rev: 1 });
+  await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", rev: 1, decisions: { k1: "fixed", k2: "notyet" }, comment: "", close: true });
+  await open("lektier.html#o=now/c", { code: OWNER });
+  await settled();
+  const seen2 = await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => [m.firstChild.textContent, m.className.match(/is-(changed|same|fixed|still)/)[1], m.getAttribute("aria-label")])`);
+  check(`52 AC-2 neighbouring places never show an unfixed one as fixed${name}`, name ? seen2.length === 1 && seen2[0][1] === "still" && /sted 1.*sted 2/.test(seen2[0][2])
+    : JSON.stringify(seen2.map(x => x.slice(0, 2))) === JSON.stringify([["vældig", "fixed"], ["langsomt", "still"]]), seen2);
+}
+// he closes while the learner writes
+await start2();
+await type(fixedText);
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", rev: 1, decisions: {}, comment: "", close: true });
+await click("#send");
+await waitFor(`!${ta}`, 5000);
+check("52 closed while writing: says so, no box, no false reason", /har lukket opgaven/.test(await page()) && !/anden enhed/.test(await page()));
+// taken back elsewhere, then take back here
+await start2();
+await type(fixedText);
+await click("#send");
+await waitFor(`!!document.getElementById("takeBack")`, 6000);
+await elev("takeback");
+await click("#takeBack");
+await waitFor(`!document.getElementById("takeBack")`, 5000);
+await sleep(400);
+check("52 taken back elsewhere: never says he opened it", !/har åbnet/.test(await page()) && await q(`!!${ta} || !!document.getElementById("write2")`) === true, await page());
 await reset(markedState({ v2: { openedAt: stamp44, decisions: {}, comment: "", closedAt: stamp44 } }));
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();

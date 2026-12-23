@@ -472,6 +472,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         if (shown === "lessons") { const open = sel.tid === tid; render(); if (open) app.querySelector("#deskH")?.focus({ preventScroll: true }); }
         return;
       }
+      if (r.error === "too-late") { stop(""); return load(); }   // closed meanwhile: show what is true
       stop(r.status === 409 ? "changedSend" : "notSent");
       if (r.status === 409 && shown === "lessons") render();
       else if (!(r.status >= 400 && r.status < 500)) load();      // the answer may only be lost: show what is true
@@ -579,13 +580,22 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       if (a[head + i].w === b[head + j].w) { at[head + i] = head + j; i++; j++; }
       else if (len[i + 1][j] >= len[i][j + 1]) i++; else j++;
     }
+    const pair = at.slice();     // a gap with as many new words as old: word for word, so neighbouring places stay apart
+    for (let i = 0; i < n;) {
+      if (at[i] >= 0) { i++; continue; }
+      let q = i; while (q < n && at[q] < 0) q++;
+      const lo = i ? at[i - 1] + 1 : 0, hi = q < n ? at[q] : m;
+      if (hi - lo === q - i) for (let k = i; k < q; k++) pair[k] = lo + k - i;
+      i = q;
+    }
     return items.map(x => {
       const own = a.map((t, i) => (t.end > x.start && t.start < x.end ? i : -1)).filter(i => i >= 0);
       if (!own.length) return { id: x.id, changed: false, start: 0, end: 0 };
       const i = own[0], j = own[own.length - 1];
       const changed = own.some((q, o) => at[q] < 0 || (o && at[q] !== at[own[o - 1]] + 1));
       let from = at[i], to = at[j];
-      if (changed) {               // everything between the nearest words that stayed
+      if (changed && pair[i] >= 0 && pair[j] >= 0) { from = pair[i]; to = pair[j]; }
+      else if (changed) {          // everything between the nearest words that stayed
         let p = i - 1, q = j + 1;
         while (p >= 0 && at[p] < 0) p--;
         while (q < n && at[q] < 0) q++;
@@ -604,19 +614,23 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       if (!(Number.isInteger(p.start) && Number.isInteger(p.end) && p.end >= p.start && p.end <= text.length)) return;
       const last = spots[spots.length - 1];
       if (last && p.start < done) {                       // shares words with the mark before: one mark, both badges
-        last.ids.push(i); last.node.append(look(i).badge);
+        const more = look(i);
+        last.ids.push(i); last.node.append(more.badge);
+        last.names.push(more.name);
+        if (more.rank < last.rank) { last.rank = more.rank; last.node.className = "lk-m " + more.cls; }
         if (p.end > done) { last.node.insertBefore(document.createTextNode(text.slice(done, p.end)), last.node.querySelector(".lk-b")); done = p.end; }
         return;
       }
       if (p.start < done) return;
       const it = look(i), words = text.slice(p.start, p.end) || "–";
       const node = el("mark", { class: "lk-m " + it.cls, tabindex: "0", role: "button", "data-m": it.id, "data-focus": it.key + it.id, "aria-label": `${words}: ${it.name}` }, words, it.badge);
-      const spot = { ids: [i], node };
+      const spot = { ids: [i], node, rank: it.rank, names: [it.name], words };
       node.addEventListener("click", () => show(i));
       node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(i); } });
       parts.push(text.slice(done, p.start), node); spots.push(spot); done = p.end;
     });
     parts.push(text.slice(done));
+    for (const x of spots) if (x.names.length > 1) x.node.setAttribute("aria-label", `${x.words}: ${x.names.join("; ")}`);
     return { node: el("p", { class: "lk-paper", lang: "da", translate: "no" }, ...parts), spots };
   }
   const badge = (...inner) => el("span", { class: "lk-n sm lk-b", "aria-hidden": "true" }, ...inner);
@@ -642,7 +656,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     if (sent2) {
       second = marked(String(two2.text || ""), found, i => {
         const [cls, ic, key] = verdict(i);
-        return { cls, id: String(items[i].id), key: "n-", badge: badge(ic ? icon(ic) : String(items[i].type)), name: `${pair("place", i + 1)[0]}, ${pair(key)[0]}` };
+        return { cls, rank: ["is-still", "is-same", "is-changed", "is-fixed"].indexOf(cls), id: String(items[i].id), key: "n-", badge: badge(ic ? icon(ic) : String(items[i].type)), name: `${pair("place", i + 1)[0]}, ${pair(key)[0]}` };
       }, show1);
       spots.push(...second.spots);
     }
@@ -750,7 +764,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     const i = lessons.findIndex(x => x.id === lid);
     if (i < 0) return;
     if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = sentElsewhere = ""; editors.delete(key); if (v === 2) rewrite.set(lid + "/" + tid, true); }
-    else if (r.error === "too-late") tooLate.add(key);
+    else if (r.error === "too-late" && v === 1) tooLate.add(key);
     else {                                             // the answer may only be lost: show what is true
       await load();
       button.removeAttribute("aria-disabled");
