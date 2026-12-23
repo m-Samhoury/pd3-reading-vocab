@@ -78,6 +78,24 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
 .lk-why:empty { display: none; }
 span.lk-tick { cursor: default; }
 span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, transparent); }
+.lk-overall { display: grid; gap: 6px; justify-self: stretch; padding: 16px 18px; border-radius: 18px; background: var(--gul-tint); color: var(--ink); }
+.lk-overall h3 { font-size: 1rem; margin: 0; }
+.lk-overall p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lk-marked .lk-paper { line-height: 2.6; }
+.lk-m { padding: 11px 2px; border-radius: 5px; background: var(--gul-tint); color: var(--ink); text-decoration: underline; text-decoration-color: var(--gul-text); text-decoration-thickness: 3px; text-underline-offset: 5px; cursor: pointer; }
+.lk-m.only { text-decoration-style: dashed; }
+.lk-m.is-on { box-shadow: 0 0 0 3px var(--focus); }
+.lk-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 800 .875rem/1 var(--body); font-variant-numeric: tabular-nums; }
+.lk-n.sm { width: 18px; height: 18px; border-radius: 5px; font-size: .6875rem; vertical-align: super; margin-left: 2px; }
+.lk-notebar { display: grid; gap: 10px; justify-self: stretch; padding: 14px 16px; border-radius: 18px; box-shadow: inset 0 0 0 2px var(--line); overflow-wrap: anywhere; }
+.lk-notebar p { margin: 0; }
+.lk-nb-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lk-ty, .lk-nb-nav, .lk-ansline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lk-ty { font-weight: 700; }
+.lk-nb-nav .iconbtn { order: 0; }
+.lk-quote { font-size: 1.0625rem; }
+.lk-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .lk-narrowonly { display: none; }
@@ -170,6 +188,11 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     notBack: ["Ikke trukket tilbage. Serveren svarer ikke. Prøv igen.", "Not taken back. The server does not answer. Try again."],
     sentElsewhere: ["Teksten var allerede sendt fra en anden enhed. Det er denne tekst, han ser.", "The text was already sent from another device. This is the text he sees."],
     unsent: ["Det her er ikke sendt:", "This has not been sent:"],
+    markedN: ["Rettet · {0} steder", "Marked · {0} places"], marked1: ["Rettet · 1 sted", "Marked · 1 place"],
+    overall: ["Din lærers kommentar", "Your teacher's comment"], nOf: ["{0} af {1}", "{0} of {1}"],
+    prevPlace: ["Forrige sted", "Previous place"], nextPlace: ["Næste sted", "Next place"],
+    onlyType: ["Kun type", "Only the type"], withAnswer: ["Med svar", "With his answer"], findIt: ["Find selv det rigtige.", "Find the right form yourself."],
+    showAnswer: ["Vis svar", "Show the answer"], heWrites: ["Din lærer skriver:", "Your teacher writes:"], place: ["sted {0}", "place {0}"],
     kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
     nWords: ["I gang · {0} ord", "In progress · {0} words"],
     notSaved: ["Ikke gemt. Serveren svarer ikke. Prøv igen.", "Not saved. The server does not answer. Try again."],
@@ -252,9 +275,15 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       el("li", { class: i < done ? "is-done" : i === done ? "is-now" : null }, el("i", { class: "k-i", "data-i": "check" }), i < done ? null : el("span", { "aria-hidden": "true" }, String(i + 1)))));
   }
 
+  const marksOf = (l, t) => (l.marks && l.marks[t.id]) || null;
+  const itemsOf = m => (m && Array.isArray(m.items) ? m.items.filter(isObj) : []).slice().sort((a, b) => a.start - b.start);
+  function sentState(l, t) {
+    const st = PD3Lektier.taskStatus(l, t), n = itemsOf(marksOf(l, t)).length;
+    return st === "marked" && n ? (n === 1 ? pair("marked1") : pair("markedN", n)) : pair(st);
+  }
   function statusOf(l, t) {
     if (t.kind !== "write") return pair(kindOf(t)[1]);
-    if (isSent(l, t)) return pair(PD3Lektier.taskStatus(l, t));
+    if (isSent(l, t)) return sentState(l, t);
     const n = countWords(currentText(l, t));
     if (n) return pair("nWords", n);
     return ticked(l, t) ? pair("done") : pair("none_");
@@ -281,7 +310,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     if (!rest.length) return null;
     return el("div", { class: tag }, el("h2", { class: "lk-mini" }, bi(l === newest() ? "earlier" : "others")),
       el("ul", { class: "lk-old" }, ...rest.map(x => el("li", null, el("a", { href: href(x.id), "data-focus": `old-${tag}-${x.id}` },
-        topic(x, "span"), el("small", null, `${shortDate(x)} · ${pair("of", PD3Lektier.doneCount(x), tasksOf(x).length)[0]}`))))));
+        topic(x, "span"), el("small", null, `${shortDate(x)} · ${pair("of", PD3Lektier.doneCount(x), tasksOf(x).length)[0]}${tasksOf(x).some(t => PD3Lektier.taskStatus(x, t) === "marked") ? " · " + pair("marked")[0] : ""}`))))));
   }
 
   function list(l) {
@@ -494,6 +523,66 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     ed.update(l, t);
     return ed.node;
   }
+  // ── the marked text: his comment, the text with its places, one note at a time ──
+  const TYPES = [["Refleksivt pronomen", "Reflexive pronoun"], ["Verbets tid", "Verb tense"], ["Bestemt/ubestemt", "Definite / indefinite"],
+    ["Idiomatisk", "Idiomatic"], ["Omvendt ordstilling", "Inversion"], ["Præposition", "Preposition"], ["Stavning", "Spelling"],
+    ["Køn (en / et)", "Gender"], ["Ental/flertal", "Singular / plural"]];
+  const typeName = x => TYPES[x.type - 1] || ["Andet", "Other"];
+  const noteAt = new Map();                                // "lessonId/taskId" -> the id of the open note
+  const answers = new Set();                               // "lessonId/taskId/markId": answers asked for
+  function markedView(l, t) {
+    const k = l.id + "/" + t.id, m = marksOf(l, t), items = itemsOf(m), rec = serverText(l, t.id), text = String((rec && rec.text) || "");
+    let at = Math.max(0, items.findIndex(x => x.id === noteAt.get(k)));
+    const bar = el("div", { class: "lk-notebar", "aria-live": "polite" });
+
+    // the text, cut at the places; a place that does not fit the text is still in the notes
+    const parts = [], spots = [];
+    let done = 0;
+    items.forEach((x, i) => {
+      if (!(Number.isInteger(x.start) && Number.isInteger(x.end) && x.start >= done && x.end > x.start && x.end <= text.length)) return;
+      const words = text.slice(x.start, x.end);
+      const spot = el("mark", { class: "lk-m " + (x.mode === "answer" ? "ans" : "only"), tabindex: "0", role: "button", "data-m": String(x.id), "data-focus": "m-" + x.id,
+        "aria-label": `${words}: ${pair("place", i + 1)[0]}, ${typeName(x)[0]}` }, words, el("span", { class: "lk-n sm", "aria-hidden": "true" }, String(x.type)));
+      spot.addEventListener("click", () => go(i));
+      spot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(i); } });
+      parts.push(text.slice(done, x.start), spot); spots.push([i, spot]); done = x.end;
+    });
+    parts.push(text.slice(done));
+
+    const step = (id, ic, key, by) => {
+      const b = el("button", { type: "button", class: "iconbtn", id, "data-focus": id, "aria-label": T[key].join(" · ") }, icon(ic));
+      b.addEventListener("click", () => { go((at + by + items.length) % items.length); bar.querySelector("#" + id).focus(); });
+      return b;
+    };
+    function answer(x) {
+      if (x.mode !== "answer") return [el("span", { class: "k-tag line" }, bi("onlyType")), bi("findIt")];
+      const tag = el("span", { class: "k-tag right" }, icon("check"), bi("withAnswer"));
+      if (answers.has(k + "/" + x.id)) return [tag, el("span", { class: "lk-said", tabindex: "-1" }, bi("heWrites"), el("strong", { lang: "da", translate: "no" }, String(x.answer || "")))];
+      const b = el("button", { type: "button", class: "btn sm", id: "showAnswer", "data-focus": "answer" }, icon("eye"), bi("showAnswer"));
+      b.addEventListener("click", () => { answers.add(k + "/" + x.id); paint(); bar.querySelector(".lk-said").focus(); });
+      return [tag, b];
+    }
+    function paint() {
+      const x = items[at], [da, en] = typeName(x);
+      spots.forEach(([i, spot]) => { spot.classList.toggle("is-on", i === at); spot.toggleAttribute("aria-current", i === at); });
+      bar.replaceChildren(
+        el("div", { class: "lk-nb-top" }, el("span", { class: "lk-ty" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(x.type)), two(da, en)),
+          el("span", { class: "lk-nb-nav" }, step("nPrev", "back", "prevPlace", -1), el("b", null, bi("nOf", "span", at + 1, items.length)), step("nNext", "chev", "nextPlace", 1))),
+        el("p", { class: "lk-quote", lang: "da", translate: "no" }, `“${x.quote || ""}”`),
+        el("p", { class: "lk-ansline" }, ...answer(x)),
+        x.comment ? el("p", { class: "lk-say", lang: "da", translate: "no" }, String(x.comment)) : "");
+    }
+    function go(i) { at = i; noteAt.set(k, items[i].id); paint(); }
+    if (items.length) paint();
+
+    const mine = draftOf(k), unsent = mine && rec && mine.text.trim() && mine.text !== rec.text ? mine.text : "";
+    return el("div", { class: "lk-write lk-marked" },
+      m && m.overall ? el("div", { class: "lk-overall" }, el("h3", null, bi("overall")), el("p", { lang: "da", translate: "no" }, String(m.overall))) : null,
+      el("p", { class: "lk-paper", lang: "da", translate: "no" }, ...parts),
+      items.length ? bar : null,
+      unsent ? [bi("unsent", "p"), el("p", { class: "lk-paper", id: "unsent", lang: "da", translate: "no" }, unsent)] : null);
+  }
+
   /** the sent text: read only; taken back until he opens it */
   function sentView(l, t) {
     const k = l.id + "/" + t.id, rec = serverText(l, t.id), at = new Date(rec && rec.sentAt), two0 = n => String(n).padStart(2, "0");
@@ -561,9 +650,9 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     mark.addEventListener("click", () => tick(l.id, t.id, !ticked(l, t)));
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
-        isSent(l, t) ? el("span", { class: "k-tag line" }, icon("check"), bi(PD3Lektier.taskStatus(l, t))) : done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
+        isSent(l, t) ? el("span", { class: "k-tag line" }, icon("check"), two(...sentState(l, t))) : done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, String(t.text)),
-      t.kind !== "write" ? null : isSent(l, t) ? sentView(l, t) : editor(l, t),
+      t.kind !== "write" ? null : ["marked", "v2sent"].includes(PD3Lektier.taskStatus(l, t)) ? markedView(l, t) : isSent(l, t) ? sentView(l, t) : editor(l, t),
       el("div", { class: "lk-acts" }, byHand(l, t) ? mark : null, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
   }
 
@@ -646,7 +735,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); justSent = sentElsewhere = backFailed = ""; }
+    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); justSent = sentElsewhere = backFailed = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
