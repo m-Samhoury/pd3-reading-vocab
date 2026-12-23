@@ -100,6 +100,16 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-legend .lk-m { padding: 1px 4px; cursor: default; }
 .lk-say { font-size: .9375rem; color: var(--ink-2); }
 .lk-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lk-vers { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); justify-self: stretch; align-items: start; }
+.lk-ver { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.lk-vers .lk-paper, .lk-unsent { justify-self: stretch; margin: 0; }
+.lk-m.is-changed { background: var(--kobolt-tint); text-decoration-color: var(--ink); }
+.lk-m.is-same { background: var(--sunk); text-decoration-style: dotted; text-decoration-color: var(--ink); }
+.lk-m.is-fixed { background: var(--right-tint); text-decoration-color: var(--right); }
+.lk-m.is-still { background: var(--wrong-tint); text-decoration-style: wavy; text-decoration-color: var(--wrong); text-decoration-thickness: 2px; }
+.lk-n .k-i, .lk-vb .k-i { width: 12px; height: 12px; }
+.lk-vb { white-space: nowrap; }
+.lk-vb .k-i { vertical-align: super; margin-left: 2px; }
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -198,6 +208,16 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     prevPlace: ["Forrige sted", "Previous place"], nextPlace: ["Næste sted", "Next place"],
     onlyType: ["Kun type", "Only the type"], withAnswer: ["Med svar", "With his answer"], findIt: ["Find selv det rigtige.", "Find the right form yourself."],
     showAnswer: ["Vis svar", "Show the answer"], heWrites: ["Din lærer skriver:", "Your teacher writes:"], place: ["sted {0}", "place {0}"],
+    write2: ["Skriv version 2", "Write version 2"], go2: ["Fortsæt version 2", "Continue version 2"], backRead: ["Tilbage", "Back"],
+    send2: ["Send version 2", "Send version 2"], yourNew: ["Din nye tekst", "Your new text"], v1h: ["Version 1", "Version 1"], v2h: ["Version 2", "Version 2"],
+    v1w: ["Version 1 med rettelser", "Version 1 with marks"], v2w: ["Version 2", "Your new text"],
+    nChanged: ["{0} af {1} steder ændret", "{0} of {1} places changed"], changedOne: ["Ændret", "Changed"], unchangedOne: ["Ikke ændret", "Not changed"],
+    fixedOne: ["Rettet", "Fixed"], missingOne: ["Ikke rettet endnu", "Not fixed yet"], nFixed: ["{0} af {1} rettet", "{0} of {1} fixed"], nMissing: ["{0} mangler", "{0} left"],
+    emptyNew: ["Skriv noget, før du sender.", "Write something before you send."],
+    sameAsV1: ["Du har ikke ændret noget. Vil du sende den alligevel?", "You have not changed anything. Send it anyway?"],
+    punch2: ["Version 2 er sendt til din lærer.", "Version 2 is sent to your teacher."],
+    opened2: ["Din lærer har åbnet version 2, så den kan ikke trækkes tilbage.", "Your teacher has opened version 2, so it cannot be taken back."],
+    closed: ["Din lærer har lukket opgaven.", "Your teacher has closed the task."], v2Comment: ["Din lærers kommentar til version 2", "Your teacher's comment on version 2"],
     kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
     nWords: ["I gang · {0} ord", "In progress · {0} words"],
     notSaved: ["Ikke gemt. Serveren svarer ikke. Prøv igen.", "Not saved. The server does not answer. Try again."],
@@ -367,7 +387,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     return d;
   }
   const countWords = s => String(s || "").split(/\s+/).filter(Boolean).length;
-  const serverText = (l, tid) => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x.v1) || null; };
+  const serverText = (l, tid, v = "v1") => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x[v]) || null; };
   const MIN_WORDS = 20;                                    // the server refuses less
   const tooLate = new Set();                               // "lessonId/taskId": he has opened it
   let justSent = "", sentElsewhere = "", backFailed = "";
@@ -378,38 +398,45 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     return ed && (ed.dirty || !s || s.rev <= ed.rev) ? ed.input.value : d ? d.text : s ? String(s.text || "") : "";   // else written elsewhere since
   };
 
-  function makeEditor(lid, tid) {
-    const k = lid + "/" + tid;
+  function makeEditor(lid, tid, v = 1) {
+    const k = lid + "/" + tid + (v === 2 ? "/v2" : ""), ver = "v" + v, min = v === 2 ? 1 : MIN_WORDS;
     const ed = { sending: false, note: "", rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
     const input = el("textarea", { class: "k-input lk-ta", id: "text-" + tid, lang: "da", spellcheck: "false", autocomplete: "off",
       autocorrect: "off", autocapitalize: "off", writingsuggestions: "false", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
     const bar = el("i"), barBox = el("div", { class: "k-bar", "aria-hidden": "true" }, bar), count = el("span", { class: "lk-count" });
     const saved = el("p", { class: "lk-saved", role: "status" }), other = el("div", { class: "lk-other", role: "alert", hidden: true });
-    const sendBtn = el("button", { type: "button", class: "btn go", id: "send", "data-focus": "send" }, bi("sendIt"));
+    const sendBtn = el("button", { type: "button", class: "btn go", id: "send", "data-focus": "send" }, bi(v === 2 ? "send2" : "sendIt"));
+    if (v === 2) {
+      ed.backBtn = el("button", { type: "button", class: "btn", id: "backRead", "data-focus": "back2" }, bi("backRead"));
+      ed.backBtn.addEventListener("click", () => { flush(); rewrite.set(lid + "/" + tid, false); render(); app.querySelector("#write2")?.focus(); });
+    }
     const why = el("div", { class: "lk-why", id: "why", role: "status" });
     sendBtn.setAttribute("aria-describedby", "why");
     ed.input = input;
-    ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T.yourText.join(" · ")), input,
-      el("div", { class: "k-meter" }, barBox, count), saved, other, why, el("div", { class: "lk-acts" }, sendBtn));
+    ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T[v === 2 ? "yourNew" : "yourText"].join(" · ")), input,
+      el("div", { class: "k-meter" }, barBox, count), saved, other, why, el("div", { class: "lk-acts" }, v === 2 ? ed.backBtn : null, sendBtn));
 
     let said = "", otherShown = null, whySaid = "";
     const paint = () => {
       const n = countWords(input.value);
-      count.textContent = ed.goal ? `${n} / ${ed.goal} ord` : `${n} ord`;
-      barBox.hidden = !ed.goal;
-      bar.style.width = ed.goal ? Math.min(100, 100 * n / ed.goal) + "%" : "0";
-      barBox.classList.toggle("full", !!ed.goal && n >= ed.goal);
+      const places = v === 2 && ed.items.length ? placesIn(ed.v1, input.value, ed.items).filter(x => x.changed).length : -1;
+      count.textContent = places >= 0 ? pair("nChanged", places, ed.items.length)[0] : ed.goal ? `${n} / ${ed.goal} ord` : `${n} ord`;
+      // version 1 fills toward the word goal, version 2 toward every marked place changed
+      const [got, goal] = places >= 0 ? [places, ed.items.length] : [n, ed.goal];
+      barBox.hidden = !goal;
+      bar.style.width = goal ? Math.min(100, 100 * got / goal) + "%" : "0";
+      barBox.classList.toggle("full", !!goal && got >= goal);
       const at = new Date(ed.savedAt), time = Number.isNaN(at.getTime()) ? "" : `${String(at.getHours()).padStart(2, "0")}.${String(at.getMinutes()).padStart(2, "0")}`;
       const state = ed.other ? ["choose"] : ed.failed ? ["onDevice"] : ed.dirty ? ["saving"] : input.value.trim() && time ? ["savedAt", time] : null;
       const sig = JSON.stringify(state);
       if (sig !== said) { said = sig; saved.replaceChildren(...(state ? [bi(state[0], "span", ...state.slice(1))] : [])); }
-      sendBtn.setAttribute("aria-disabled", String(n < MIN_WORDS || !!ed.other || ed.sending));
+      sendBtn.setAttribute("aria-disabled", String(n < min || !!ed.other || ed.sending));
       if (ed.note === "underGoal" && n >= ed.goal) ed.note = "";
-      const line = n < MIN_WORDS ? ["tooShort"] : ed.note === "underGoal" ? ["underGoal", n, ed.goal] : ed.note ? [ed.note] : null;
+      const line = n < min ? [v === 2 ? "emptyNew" : "tooShort"] : ed.note === "underGoal" ? ["underGoal", n, ed.goal] : ed.note ? [ed.note] : null;
       const whySig = JSON.stringify(line);
       if (whySig !== whySaid) {
         whySaid = whySig;
-        const anyway = line && line[0] === "underGoal" ? el("button", { type: "button", class: "btn sm", id: "sendAnyway" }, bi("sendAnyway")) : null;
+        const anyway = line && (line[0] === "underGoal" || line[0] === "sameAsV1") ? el("button", { type: "button", class: "btn sm", id: "sendAnyway" }, bi("sendAnyway")) : null;
         if (anyway) anyway.addEventListener("click", send);
         why.replaceChildren(...(line ? [bi(line[0], "span", ...line.slice(1)), ...(anyway ? [anyway] : [])] : []));
       }
@@ -419,43 +446,46 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         if (!ed.other) return other.replaceChildren();
         const keep = el("button", { type: "button", class: "btn solid", id: "keepMine" }, bi("keepMine")), take = el("button", { type: "button", class: "btn", id: "takeOther" }, bi("takeOther"));
         keep.addEventListener("click", () => { ed.rev = ed.other.rev; ed.other = null; keepLocal(); paint(); input.focus(); save(); });
-        take.addEventListener("click", () => { adopt(ed.other); paint(); listStatus(tid, input.value); input.focus(); });
+        take.addEventListener("click", () => { adopt(ed.other); paint(); if (v === 1) listStatus(tid, input.value); input.focus(); });
         other.replaceChildren(bi("changed", "p"), el("p", { class: "lk-paper", lang: "da", translate: "no" }, String(ed.other.text || "")), el("div", { class: "lk-acts" }, keep, take));
       }
     };
     async function send() {
-      if (ed.sending || ed.other || countWords(input.value) < MIN_WORDS) return;
+      if (ed.sending || ed.other || countWords(input.value) < min) return;
       ed.sending = true; ed.note = ""; backFailed = ""; input.readOnly = true; paint();
       const stop = note => {
         ed.sending = false; ed.note = note; input.readOnly = false; paint();
         if (document.activeElement === document.body && sendBtn.isConnected) sendBtn.focus({ preventScroll: true });   // "Send alligevel" is gone
       };
       while (ed.busy) await new Promise(r => setTimeout(r, 100));
+      if (v === 2 && !ed.rev) ed.dirty = true;             // an unchanged version 2 is not on the server yet
       if (ed.dirty) await save();                          // what is sent is what the server has
       if (editors.get(k) !== ed) return;
       if (ed.other) return stop("");                       // the question is shown
       if (ed.dirty) return stop("notSent");
       writes++; seen = "";
-      const r = await PD3Lektier.call("send", { as: "elev", lessonId: lid, taskId: tid, version: 1, rev: ed.rev });
+      const r = await PD3Lektier.call("send", { as: "elev", lessonId: lid, taskId: tid, version: v, rev: ed.rev });
       writes++; seen = "";
       if (editors.get(k) !== ed) return;
       const got = r.ok ? r.data && r.data.lesson : r.status === 409 && r.data && r.data.current;
       const i = lessons.findIndex(x => x.id === lid);
       if (got && i >= 0) { lessons[i] = got; applyPending(); }
       if (r.ok && got) {
-        const same = String(serverText(got, tid)?.text || "") === input.value;    // else it was sent from elsewhere
+        const same = String(serverText(got, tid, ver)?.text || "") === input.value;    // else it was sent from elsewhere
         editors.delete(k);                                 // a text taken back starts a new box
         justSent = same ? k : ""; sentElsewhere = same ? "" : k;
         if (shown === "lessons") { const open = sel.tid === tid; render(); if (open) app.querySelector("#deskH")?.focus({ preventScroll: true }); }
         return;
       }
+      if (r.error === "too-late") { stop(""); return load(); }   // closed meanwhile: show what is true
       stop(r.status === 409 ? "changedSend" : "notSent");
       if (r.status === 409 && shown === "lessons") render();
       else if (!(r.status >= 400 && r.status < 500)) load();      // the answer may only be lost: show what is true
     }
     sendBtn.addEventListener("click", () => {
       const n = countWords(input.value);
-      if (ed.goal && n >= MIN_WORDS && n < ed.goal && !ed.sending && !ed.other) { ed.note = "underGoal"; paint(); return; }
+      if (ed.goal && n >= min && n < ed.goal && !ed.sending && !ed.other) { ed.note = "underGoal"; paint(); return; }
+      if (v === 2 && n >= min && plain(input.value) === plain(ed.v1) && !ed.sending && !ed.other) { ed.note = "sameAsV1"; paint(); return; }   // asked once
       send();
     });
     const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev, ...(ed.sent.length ? { sent: ed.sent } : {}) });
@@ -470,13 +500,13 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const before = ed.sent.slice();                      // any of these may be on the server, unanswered
       if (!before.includes(text)) ed.sent = [...before.slice(0, 9), text];      // the oldest stay: one of them landed, if any
       keepLocal(); paint();
-      const r = await PD3Lektier.call("draft", { as: "elev", lessonId: lid, taskId: tid, version: 1, text, rev: ed.rev });
+      const r = await PD3Lektier.call("draft", { as: "elev", lessonId: lid, taskId: tid, version: v, text, rev: ed.rev });
       ed.busy = false; writes++; seen = "";
       if (editors.get(k) !== ed) return;                   // the sync code changed meanwhile
       const got = r.ok ? r.data && r.data.lesson : r.status === 409 && r.data && r.data.current;
       const i = lessons.findIndex(x => x.id === lid);
       if (got && i >= 0) { lessons[i] = got; applyPending(); }
-      const rec = got ? serverText(got, tid) : null;
+      const rec = got ? serverText(got, tid, ver) : null;
       if (r.ok && rec) {
         ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.failed = false; ed.sent = [];
         if (input.value === text) { ed.dirty = false; setDraft(k, null); } else { keepLocal(); plan(1200); }
@@ -493,11 +523,12 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     ed.save = save;
 
     ed.update = (l, t) => {
-      ed.goal = Number.isInteger(t.goal) && t.goal > 0 ? t.goal : 0;
-      const s = serverText(l, tid);
+      ed.goal = v === 1 && Number.isInteger(t.goal) && t.goal > 0 ? t.goal : 0;
+      const s = serverText(l, tid, ver), first = serverText(l, tid);
+      ed.v1 = v === 2 ? String((first && first.text) || "") : ""; ed.items = v === 2 ? itemsOf(marksOf(l, t)) : [];
       if (!ed.started) {
         ed.started = true;
-        const d = takeDraft(k, s ? String(s.text || "") : "");
+        const d = takeDraft(k, s ? String(s.text || "") : ed.v1);
         ed.rev = s ? s.rev : 0; ed.savedAt = s ? s.updatedAt : "";
         if (d) {
           input.value = d.text; ed.dirty = true;
@@ -506,25 +537,25 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
           else if (s && d.base !== s.rev) {                 // typed on an older text than the server's
             ed.other = s; ed.rev = Number.isInteger(d.base) ? d.base : 0;       // only "keep mine" moves past the other text
           }
-        } else input.value = s ? String(s.text || "") : "";
+        } else input.value = s ? String(s.text || "") : ed.v1;       // version 2 starts from version 1
       } else if (s && s.rev > ed.rev && !ed.busy) {         // written on another device
         if (!ed.dirty || input.value === s.text) adopt(s);
         else if (ed.sent.includes(s.text)) { ed.rev = s.rev; ed.sent = []; keepLocal(); }
         else if (!ed.other || ed.other.rev !== s.rev) ed.other = s;
       }
       paint();
-      if (countWords(input.value)) listStatus(tid, input.value);
+      if (v === 1 && countWords(input.value)) listStatus(tid, input.value);
       if (ed.dirty && !ed.other && !ed.busy) plan(ed.failed ? 15000 : 1200);
     };
 
-    input.addEventListener("input", () => { if (ed.note !== "underGoal") ed.note = ""; ed.dirty = true; ed.failed = false; keepLocal(); paint(); listStatus(tid, input.value); plan(1200); });
+    input.addEventListener("input", () => { if (ed.note !== "underGoal") ed.note = ""; ed.dirty = true; ed.failed = false; keepLocal(); paint(); if (v === 1) listStatus(tid, input.value); plan(1200); });
     input.addEventListener("blur", () => save());
     return ed;
   }
-  function editor(l, t) {
-    const k = l.id + "/" + t.id;
+  function editor(l, t, v = 1) {
+    const k = l.id + "/" + t.id + (v === 2 ? "/v2" : "");
     let ed = editors.get(k);
-    if (!ed) editors.set(k, ed = makeEditor(l.id, t.id));
+    if (!ed) editors.set(k, ed = makeEditor(l.id, t.id, v));
     ed.update(l, t);
     return ed.node;
   }
@@ -535,26 +566,105 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const typeName = x => TYPES[x.type - 1] || ["Andet", "Other"];
   const noteAt = new Map();                                // "lessonId/taskId" -> the id of the open note
   const answers = new Set();                               // "lessonId/taskId/markId": answers asked for
-  const legend = () => el("ul", { class: "lk-legend" }, ...[["only", "3", "onlyType"], ["ans", "6", "withAnswer"]].map(([cls, n, key]) =>
-    el("li", null, el("span", { class: "lk-m " + cls, "aria-hidden": "true" }, "ord", el("span", { class: "lk-n sm" }, n)), bi(key))));
-  function markedView(l, t) {
-    const k = l.id + "/" + t.id, m = marksOf(l, t), items = itemsOf(m), rec = serverText(l, t.id), text = String((rec && rec.text) || "");
-    let at = Math.max(0, items.findIndex(x => x.id === noteAt.get(k)));
-    const bar = el("div", { class: "lk-notebar", "aria-live": "polite" });
+  const rewrite = new Map();                               // "lessonId/taskId" -> is the version 2 box open
+  const plain = x => String(x || "").split(/\s+/).filter(Boolean).join(" ");
+  const wordsOf = x => [...String(x || "").matchAll(/\S+/g)].map(m => ({ w: m[0], start: m.index, end: m.index + m[0].length }));
+  /** finds each marked place of version 1 again in version 2: {id, changed, start, end} with offsets in version 2 (a
+      deleted place has start === end). Word by word (longest common run), so words added elsewhere move nothing. */
+  function placesIn(v1, v2, items) {
+    const a = wordsOf(v1), b = wordsOf(v2), n = a.length, m = b.length;
+    let head = 0, tail = 0;
+    while (head < n && head < m && a[head].w === b[head].w) head++;
+    while (tail < n - head && tail < m - head && a[n - 1 - tail].w === b[m - 1 - tail].w) tail++;
+    const h = n - head - tail, w = m - head - tail, at = new Array(n).fill(-1);
+    for (let i = 0; i < head; i++) at[i] = i;
+    for (let i = 0; i < tail; i++) at[n - 1 - i] = m - 1 - i;
+    const len = Array.from({ length: h + 1 }, () => new Uint16Array(w + 1));
+    for (let i = h - 1; i >= 0; i--) for (let j = w - 1; j >= 0; j--) len[i][j] = a[head + i].w === b[head + j].w ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+    for (let i = 0, j = 0; i < h && j < w;) {
+      if (a[head + i].w === b[head + j].w) { at[head + i] = head + j; i++; j++; }
+      else if (len[i + 1][j] >= len[i][j + 1]) i++; else j++;
+    }
+    const pair = at.slice();     // a gap with as many new words as old: word for word, so neighbouring places stay apart
+    for (let i = 0; i < n;) {
+      if (at[i] >= 0) { i++; continue; }
+      let q = i; while (q < n && at[q] < 0) q++;
+      const lo = i ? at[i - 1] + 1 : 0, hi = q < n ? at[q] : m;
+      if (hi - lo === q - i) for (let k = i; k < q; k++) pair[k] = lo + k - i;
+      i = q;
+    }
+    return items.map(x => {
+      const own = a.map((t, i) => (t.end > x.start && t.start < x.end ? i : -1)).filter(i => i >= 0);
+      if (!own.length) return { id: x.id, changed: false, start: 0, end: 0 };
+      const i = own[0], j = own[own.length - 1];
+      const changed = own.some((q, o) => at[q] < 0 || (o && at[q] !== at[own[o - 1]] + 1));
+      let from = at[i], to = at[j];
+      if (changed && pair[i] >= 0 && pair[j] >= 0) { from = pair[i]; to = pair[j]; }
+      else if (changed) {          // everything between the nearest words that stayed
+        let p = i - 1, q = j + 1;
+        while (p >= 0 && at[p] < 0) p--;
+        while (q < n && at[q] < 0) q++;
+        from = p < 0 ? 0 : at[p] + 1; to = q >= n ? m - 1 : at[q] - 1;
+      }
+      if (from > to) { const c = from < m ? b[from].start : String(v2).length; return { id: x.id, changed, start: c, end: c }; }
+      return { id: x.id, changed, start: b[from].start, end: b[to].end };
+    });
+  }
 
-    // the text, cut at the places; a place that does not fit the text is still in the notes
+  /** a text cut at its places; places that share words are one mark; `look(i)` gives a place's class, badge and name */
+  function marked(text, places, look, show) {
     const parts = [], spots = [];
     let done = 0;
-    items.forEach((x, i) => {
-      if (!(Number.isInteger(x.start) && Number.isInteger(x.end) && x.start >= done && x.end > x.start && x.end <= text.length)) return;
-      const words = text.slice(x.start, x.end);
-      const spot = el("mark", { class: "lk-m " + (x.mode === "answer" ? "ans" : "only"), tabindex: "0", role: "button", "data-m": String(x.id), "data-focus": "m-" + x.id,
-        "aria-label": `${words}: ${pair("place", i + 1)[0]}, ${typeName(x)[0]}` }, words, el("span", { class: "lk-n sm", "aria-hidden": "true" }, String(x.type)));
-      spot.addEventListener("click", () => show1(i));
-      spot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show1(i); } });
-      parts.push(text.slice(done, x.start), spot); spots.push([i, spot]); done = x.end;
+    places.forEach((p, i) => {
+      if (!(Number.isInteger(p.start) && Number.isInteger(p.end) && p.end >= p.start && p.end <= text.length)) return;
+      const last = spots[spots.length - 1];
+      if (last && p.start < done) {                       // shares words with the mark before: one mark, both badges
+        const more = look(i);
+        last.ids.push(i); last.node.append(more.badge);
+        last.names.push(more.name);
+        if (more.rank < last.rank) { last.rank = more.rank; last.node.className = "lk-m " + more.cls; }
+        if (p.end > done) { last.node.insertBefore(document.createTextNode(text.slice(done, p.end)), last.node.querySelector(".lk-b")); done = p.end; }
+        return;
+      }
+      if (p.start < done) return;
+      const it = look(i), words = text.slice(p.start, p.end) || "–";
+      const node = el("mark", { class: "lk-m " + it.cls, tabindex: "0", role: "button", "data-m": it.id, "data-focus": it.key + it.id, "aria-label": `${words}: ${it.name}` }, words, it.badge);
+      const spot = { ids: [i], node, rank: it.rank, names: [it.name], words };
+      node.addEventListener("click", () => show(i));
+      node.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(i); } });
+      parts.push(text.slice(done, p.start), node); spots.push(spot); done = p.end;
     });
     parts.push(text.slice(done));
+    for (const x of spots) if (x.names.length > 1) x.node.setAttribute("aria-label", `${x.words}: ${x.names.join("; ")}`);
+    return { node: el("p", { class: "lk-paper", lang: "da", translate: "no" }, ...parts), spots };
+  }
+  const badge = (...inner) => el("span", { class: "lk-n sm lk-b", "aria-hidden": "true" }, ...inner);
+  const legend = pairs => el("ul", { class: "lk-legend" }, ...pairs.map(([cls, mark, key]) =>
+    el("li", null, el("span", { class: "lk-m " + cls, "aria-hidden": "true" }, "ord", badge(mark)), bi(key))));
+
+  function markedView(l, t) {
+    const k = l.id + "/" + t.id, m = marksOf(l, t), items = itemsOf(m), rec = serverText(l, t.id), text = String((rec && rec.text) || "");
+    const two2 = serverText(l, t.id, "v2"), sent2 = !!(two2 && two2.sentAt), v2m = (m && m.v2) || {}, closed = !!v2m.closedAt;
+    const writing = !sent2 && !closed && (rewrite.has(k) ? rewrite.get(k) : !!(two2 || draftOf(k + "/v2")));
+    let at = Math.max(0, items.findIndex(x => x.id === noteAt.get(k)));
+    const bar = el("div", { class: "lk-notebar", "aria-live": "polite" });
+    const found = sent2 ? placesIn(text, String(two2.text || ""), items) : [];
+    const verdict = i => {
+      if (closed && v2m.decisions && v2m.decisions[items[i].id]) return v2m.decisions[items[i].id] === "fixed" ? ["is-fixed", "check", "fixedOne"] : ["is-still", "x", "missingOne"];
+      return found[i].changed ? ["is-changed", "pen", "changedOne"] : ["is-same", "", "unchangedOne"];
+    };
+    const spots = [];
+    const first = marked(text, items, i => ({ cls: items[i].mode === "answer" ? "ans" : "only", id: String(items[i].id), key: "m-",
+      badge: badge(String(items[i].type)), name: `${pair("place", i + 1)[0]}, ${typeName(items[i])[0]}` }), show1);
+    spots.push(...first.spots);
+    let second = null;
+    if (sent2) {
+      second = marked(String(two2.text || ""), found, i => {
+        const [cls, ic, key] = verdict(i);
+        return { cls, rank: ["is-still", "is-same", "is-changed", "is-fixed"].indexOf(cls), id: String(items[i].id), key: "n-", badge: el("span", { class: "lk-b lk-vb", "aria-hidden": "true" }, el("span", { class: "lk-n sm" }, String(items[i].type)), ic ? icon(ic) : null), name: `${pair("place", i + 1)[0]}, ${pair(key)[0]}` };
+      }, show1);
+      spots.push(...second.spots);
+    }
 
     const step = (id, ic, key, by) => {
       const b = el("button", { type: "button", class: "iconbtn", id, "data-focus": id, "aria-label": T[key].join(" · ") }, icon(ic));
@@ -572,11 +682,13 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     function paint() {
       const x = items[at], [da, en] = typeName(x);
       noteAt.set(k, x.id);
-      spots.forEach(([i, spot]) => { spot.classList.toggle("is-on", i === at); if (i === at) spot.setAttribute("aria-current", "true"); else spot.removeAttribute("aria-current"); });
+      spots.forEach(({ ids, node }) => { const on = ids.includes(at); node.classList.toggle("is-on", on); if (on) node.setAttribute("aria-current", "true"); else node.removeAttribute("aria-current"); });
+      const v = sent2 ? verdict(at) : null, now = sent2 ? String(two2.text || "").slice(found[at].start, found[at].end) : "";
       bar.replaceChildren(
         el("div", { class: "lk-nb-top" }, el("span", { class: "lk-ty" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(x.type)), two(da, en)),
           el("span", { class: "lk-nb-nav" }, step("nPrev", "back", "prevPlace", -1), el("b", null, bi("nOf", "span", at + 1, items.length)), step("nNext", "chev", "nextPlace", 1))),
-        el("p", { class: "lk-quote", lang: "da", translate: "no" }, `“${x.quote || ""}”`),
+        el("p", { class: "lk-quote", lang: "da", translate: "no" }, `“${x.quote || ""}”`, sent2 && found[at].changed ? ` → “${now || "–"}”` : ""),
+        v ? el("p", { class: "lk-ansline" }, el("span", { class: "k-tag " + (v[0] === "is-fixed" ? "right" : v[0] === "is-still" ? "wrong" : "line") }, v[1] ? icon(v[1]) : null, bi(v[2]))) : "",
         el("p", { class: "lk-ansline" }, ...answer(x)),
         x.comment ? el("p", { class: "lk-say", lang: "da", translate: "no" }, String(x.comment)) : "");
     }
@@ -585,11 +697,46 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     if (items.length) paint();
 
     const mine = draftOf(k), unsent = mine && rec && mine.text.trim() && mine.text !== rec.text ? mine.text : "";
-    return el("div", { class: "lk-write lk-marked" },
-      m && m.overall ? el("div", { class: "lk-overall" }, el("h3", null, bi("overall")), el("p", { lang: "da", translate: "no" }, String(m.overall))) : null,
-      el("p", { class: "lk-paper", lang: "da", translate: "no" }, ...parts),
-      items.length ? [bar, legend()] : null,
-      unsent ? [bi("unsent", "p"), el("p", { class: "lk-paper", id: "unsent", lang: "da", translate: "no" }, unsent)] : null);
+    const mine2 = draftOf(k + "/v2"), unsent2 = sent2 && mine2 && mine2.text.trim() && mine2.text !== two2.text ? mine2.text : closed && !sent2 ? String((mine2 || two2 || {}).text || "") : "";
+    const notSent = x => (x ? [bi("unsent", "p"), el("p", { class: "lk-paper lk-unsent", lang: "da", translate: "no" }, x)] : null);
+    const overall = m && m.overall ? el("div", { class: "lk-overall" }, el("h3", null, bi("overall")), el("p", { lang: "da", translate: "no" }, String(m.overall))) : null;
+    const notes = items.length ? [bar, legend([["only", "3", "onlyType"], ["ans", "6", "withAnswer"]])] : null;
+    const column = (head, ...inner) => el("div", { class: "lk-ver" }, el("h3", { class: "lk-mini" }, T[head][0] === T[head][1] ? T[head][0] : bi(head)), ...inner);   // one "Version 2", not twice
+
+    if (sent2) {                                           // both versions side by side
+      const decided = closed ? items.filter(x => v2m.decisions && v2m.decisions[x.id]) : [], fixed = decided.filter(x => v2m.decisions[x.id] === "fixed").length;
+      const when = new Date(two2.sentAt), two0 = n => String(n).padStart(2, "0");
+      let back = null;
+      if (!closed) {
+        if (v2m.openedAt || tooLate.has(k + "/v2")) back = bi("opened2", "p");
+        else {
+          const b = el("button", { type: "button", class: "btn", id: "takeBack", "data-focus": "back" }, icon("again"), bi("takeBack"));
+          b.addEventListener("click", () => takeBack(l.id, t.id, b, 2));
+          back = [el("div", { class: "lk-acts" }, b), backFailed === k ? el("p", { class: "lk-why", id: "backWhy", role: "alert" }, bi("notBack")) : null, bi("until", "p")];
+        }
+      }
+      return el("div", { class: "lk-write lk-marked" },
+        decided.length ? el("p", { class: "lk-meta" }, el("span", { class: "k-tag right" }, icon("check"), bi("nFixed", "span", fixed, decided.length)),
+          decided.length > fixed ? el("span", { class: "k-tag wrong" }, icon("x"), bi("nMissing", "span", decided.length - fixed)) : null) : null,
+        closed && v2m.comment ? el("div", { class: "lk-overall" }, el("h3", null, bi("v2Comment")), el("p", { lang: "da", translate: "no" }, String(v2m.comment))) : null,
+        overall,
+        sentElsewhere === k + "/v2" ? bi("sentElsewhere", "p") : null,
+        el("div", { class: "lk-vers" }, column("v1h", first.node), column("v2h", second.node)),
+        Number.isNaN(when.getTime()) ? null : el("p", { class: "lk-meta" }, bi("sentOn", "span", `${when.getDate()}/${when.getMonth() + 1}`, `${two0(when.getHours())}.${two0(when.getMinutes())}`)),
+        justSent === k + "/v2" ? el("p", { role: "status" }, el("b", null, bi("punch2"))) : null,
+        items.length ? [bar, legend(closed ? [["is-fixed", icon("check"), "fixedOne"], ["is-still", icon("x"), "missingOne"]] : [["is-changed", icon("pen"), "changedOne"], ["is-same", "3", "unchangedOne"]])] : null,
+        back, notSent(unsent2), notSent(unsent));
+    }
+    if (writing) return el("div", { class: "lk-write lk-marked" }, overall,
+      el("div", { class: "lk-vers" }, column("v1w", first.node, notes), column("v2w", editor(l, t, 2))), notSent(unsent));
+
+    let start = null;
+    if (!closed) {
+      const b = el("button", { type: "button", class: "btn go", id: "write2", "data-focus": "write2" }, bi(two2 || draftOf(k + "/v2") ? "go2" : "write2"));
+      b.addEventListener("click", () => { rewrite.set(k, true); render(); app.querySelector(".lk-ta")?.focus(); });
+      start = el("div", { class: "lk-acts" }, b);
+    }
+    return el("div", { class: "lk-write lk-marked" }, overall, first.node, notes, closed ? bi("closed", "p") : null, start, notSent(unsent2), notSent(unsent));
   }
 
   /** the sent text: read only; taken back until he opens it */
@@ -612,7 +759,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       justSent === k ? el("p", { role: "status" }, el("b", null, bi("punch"))) : null, back,
       unsent ? [bi("unsent", "p"), el("p", { class: "lk-paper", id: "unsent", lang: "da", translate: "no" }, unsent)] : null);
   }
-  async function takeBack(lid, tid, button) {
+  async function takeBack(lid, tid, button, v = 1) {
+    const key = lid + "/" + tid + (v === 2 ? "/v2" : "");
     if (button.getAttribute("aria-disabled") === "true") return;
     button.setAttribute("aria-disabled", "true");
     say(""); backFailed = ""; writes++; seen = "";
@@ -620,13 +768,13 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     writes++; seen = "";
     const i = lessons.findIndex(x => x.id === lid);
     if (i < 0) return;
-    if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = sentElsewhere = ""; editors.delete(lid + "/" + tid); }
-    else if (r.error === "too-late") tooLate.add(lid + "/" + tid);
+    if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = sentElsewhere = ""; editors.delete(key); if (v === 2) rewrite.set(lid + "/" + tid, true); }
+    else if (r.error === "too-late" && v === 1) tooLate.add(key);
     else {                                             // the answer may only be lost: show what is true
       await load();
       button.removeAttribute("aria-disabled");
       const now = lessons.find(x => x.id === lid);
-      if (now && PD3Lektier.taskStatus(now, tid) === "sent") {
+      if (now && PD3Lektier.taskStatus(now, tid) === (v === 2 ? "v2sent" : "sent")) {
         backFailed = lid + "/" + tid;
         if (shown === "lessons") { render(); app.querySelector("#backWhy")?.scrollIntoView({ block: "nearest" }); }
       }
@@ -744,7 +892,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); justSent = sentElsewhere = backFailed = ""; }
+    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
