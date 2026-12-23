@@ -215,6 +215,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
+<script src="assets/lektier.dc876e2f1a.js"></script>
 <script>
 (() => {
   const { words, groups, el, gstyle, store, byId, displayLemma } = PD3;
@@ -332,13 +333,22 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
   const bi = (da, en, tag = "span", cls = "") => el(tag, { class: ("bi " + cls).trim() },
     el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
   const SVAR = "https://claude.ai/artifact/3apW5Lj8X4m1uoGqupfNCX", TB = "https://claude.ai/artifact/SXEFENpnAmgsepgXqPA3py";
+  Object.assign(I18N, { "idx.go.lektier": ["Lektier", "Homework"] });
+  // Lektier: no link until its server is set up (lektier-client.js); it goes to the side this device used last
+  const lektierOn = () => !!(window.PD3Lektier && PD3Lektier.enabled());
+  const lektierHref = () => {
+    let side = "";
+    try { side = localStorage.getItem("pd3.lektier.side.v1") || ""; } catch (e) { /* learner side */ }
+    return side.replace(/"/g, "") === "laerer" ? "lektier-laerer.html" : "lektier.html";   // stored plain or as JSON
+  };
   const DOORS = [
     { key: "mundtlig", icon: "talk",
       title: ["Mundtlig", "Oral"], line: ["Lyt til dit næste spørgsmål, svar højt, og bedøm dig selv.", "Listen to your next question, answer aloud and rate yourself."],
       acts: [{ href: "mundtlig.html", key: "idx.go.oral" }, { href: "praesentation.html", key: "idx.go.pres" }] },
     { key: "skriv", icon: "pen",
       title: ["Skriv", "Write"], line: ["5 minutter med Svar-træneren, så en kommentar til punkt 2 i Skriv 2B.", "5 minutes in Svar-træner, then a comment on bullet 2 in Skriv 2B."],
-      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar" }, { href: TB, text: "Skriv 2B ↗", open: "2b" }],
+      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar" }, { href: TB, text: "Skriv 2B ↗", open: "2b" },
+        ...(lektierOn() ? [{ href: lektierHref(), key: "idx.go.lektier" }] : [])],
       extra: ["Coachen: skriv en hel mail eller et essay, og få det rettet (/pd3-coach mail · essay).", "With the coach: write a full mail or essay and have it graded (/pd3-coach mail · essay)."], count: true },
     { key: "laes", icon: "book",
       title: ["Læs", "Read"], line: ["Læsning 2B: sæt tekststykkerne ind, og tjek ordene før og efter hullet.", "Reading 2B: put the pieces back and check the words before and after each gap."],
@@ -375,6 +385,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     for (const sec of document.querySelectorAll("#doors .door")) {
       const k = sec.dataset.door, v = seen[k], p = sec.querySelector(".seen");
       p.dataset.date = v || "";
+      for (const a of sec.querySelectorAll('.acts a[href^="lektier"]')) a.href = lektierHref();   // the side may have changed since
       p.textContent = v ? t("idx.seen.on", fmt(v)) : t("idx.seen.never");
       const isMark = k === mark, pill = sec.querySelector(".mark");
       sec.classList.toggle("today", isMark);
