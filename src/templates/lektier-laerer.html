@@ -130,6 +130,21 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-gone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 4px 12px; border-radius: 14px; border: 2px dashed var(--line-strong); font-size: .875rem; }
 .t-marktext.r6o-annotatable:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-height: 500px) { .t-pal { position: static; } }    /* a phone on its side: docked, the types would cover the text */
+.t-cmp { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.t-cmp > section { display: grid; gap: 8px; min-width: 0; }
+.t-cmp h3, .t-desk-h { font-size: 1rem; margin: 0; }
+.t-cmp .t-marktext { cursor: auto; line-height: 2.2; }
+.t-hit { padding: 3px 2px; border-radius: 6px; background: var(--almost-tint); text-decoration: underline dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.t-hit.answer { text-decoration-style: solid; }
+.t-hit.fixed { background: var(--right-tint); }
+.t-hit .t-n { display: inline-grid; width: 17px; height: 17px; margin-left: 2px; border-radius: 5px; font-size: .6875rem; vertical-align: super; }
+.t-dec { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.t-dec li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-content: start; justify-items: start; padding: 12px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px transparent; overflow-wrap: anywhere; }
+.t-dec li.is-open { box-shadow: inset 0 0 0 2px var(--almost); }
+.t-dec li > :not(.t-n) { grid-column: 2; }
+.t-dec p { margin: 0; }
+.t-pick .k-i { margin-right: 4px; }
+@media (min-width: 1100px) { .t-cmp, .t-dec { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) {
   .t-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
   .t-marks { overflow: auto; min-height: 80px; flex: 0 1 auto; }
@@ -257,7 +272,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const textOf = (lesson, id) => lesson.work?.texts?.[id]?.v1 || null;
   const sentTexts = () => lessons.flatMap(l => live(l).filter(t => textOf(l, t.id)?.sentAt).map(t => ({ key: `t=${l.id}/${t.id}`, lesson: l, task: t, text: textOf(l, t.id) })))
     .sort((a, b) => a.text.sentAt.localeCompare(b.text.sentAt));
-  const waiting = () => sentTexts().filter(x => !x.lesson.marks?.[x.task.id]?.sentBackAt);
+  const marksOf = x => x.lesson.marks?.[x.task.id];
+  const second = x => { const t = x.lesson.work?.texts?.[x.task.id]?.v2; return t?.sentAt ? t : null; };
+  const toDecide = x => !!second(x) && !marksOf(x)?.v2?.closedAt;           // version 2 has come back
+  const waiting = () => sentTexts().filter(x => !marksOf(x)?.sentBackAt || toDecide(x));
   const sentAt = iso => { const d = new Date(iso); return `${enDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const lateText = n => n === 1 ? "1 day late" : `${n} days late`;
   // days late for a lesson: while something is undone, counted to today; after that, by its latest text
@@ -301,7 +319,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   }
   const changed = f => f.date !== f.base.date || f.topic !== f.base.topic || f.docUrl !== f.base.docUrl || f.lines !== live(f.base).map(t => t.text).join("\n")
     || f.rows.some(r => r.over && r.over !== live(f.base).find(t => t.text === r.text)?.kind);
-  addEventListener("beforeunload", e => { if ([...drafts.values()].some(changed) || [...marking.values()].some(dirty)) e.preventDefault(); });
+  addEventListener("beforeunload", e => { if ([...drafts.values()].some(changed) || [...marking.values()].some(dirty) || [...v2s.values()].some(decisionsDirty)) e.preventDefault(); });
 
   // ── screens ─────────────────────────────────────────────────────────────────────────
   function notice(h, lines, { kind, button } = {}) {
@@ -342,7 +360,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), n = doneOf(l, ids);
       const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
       return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
-    const textRow = x => { const late = api.daysLate(x.lesson, x.text.sentAt);
+    const textRow = x => { if (toDecide(x)) return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: version 2`, `Came back ${sentAt(second(x).sentAt)}${v2s.get(x.key)?.failed ? " · not saved" : ""}`);
+      const late = api.daysLate(x.lesson, x.text.sentAt);
       const m = marking.get(x.key), unsaved = m && dirty(m) && (m.failed || m.refused || m.clash || held(m)) ? " · not saved" : "";
       return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: text to mark`, `Sent ${sentAt(x.text.sentAt)}${late ? " · " + lateText(late) : ""}${unsaved}`); };
     const todo = waiting();
@@ -355,8 +374,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         group("Waiting for you", todo.map(textRow), todo.length),
         group(coming.length > 1 ? "Coming lessons" : "Next lesson", coming.map(l => lessonRow(l, "book"))),
         group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
-        group("Sent back", sentTexts().filter(x => x.lesson.marks?.[x.task.id]?.sentBackAt).reverse().map(x =>
-          row(x.key, "check", `${x.lesson.topic || "Lesson"}: marked text`, `Sent back ${sentAt(x.lesson.marks[x.task.id].sentBackAt)}`))),
+        group("Sent back", sentTexts().filter(x => marksOf(x)?.sentBackAt && !toDecide(x)).reverse().map(x =>
+          row(x.key, "check", `${x.lesson.topic || "Lesson"}: marked text`, marksOf(x).v2?.closedAt ? `Closed ${sentAt(marksOf(x).v2.closedAt)}` : `Sent back ${sentAt(marksOf(x).sentBackAt)}`))),
         group("Earlier", past.map(l => lessonRow(l, "check"))))));
     all.addEventListener("click", () => { listOpen = !listOpen; col.classList.toggle("is-open", listOpen); all.setAttribute("aria-expanded", String(listOpen)); all.textContent = listOpen ? "Hide lessons" : "All lessons"; });
     return col;
@@ -749,11 +768,36 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("div", { class: "k-field" }, el("label", { for: "tOverall" }, "Overall comment"), overall),
         m.sentBackAt ? el("p", { class: "lk-sub" }, "Sent back. A change you make now is shown to your student at once.")
           : m.closed ? "" : el("div", { class: "lk-row-btns" }, back, later),
+        m.sentBackAt && !m.closed ? closing() : "",
         el("p", { class: "k-help", id: "tMsg", role: "status" }));
       if (scrolled) side.querySelector(".t-marks").scrollTop = scrolled;
       const again = had && side.querySelector(`[data-k="${had}"], #${had}`);
       if (again) { again.focus(); if (caret) again.setSelectionRange(...caret); }
       status(m, side.querySelector("#tMsg"));          // a new view is not on the page yet
+    }
+    // he may end the task although no version 2 came
+    function closing() {
+      const wrap = el("div", { class: "t-close" });
+      const start = el("button", { type: "button", class: "btn quiet", id: "tNoV2" }, "Close without version 2");
+      const yes = el("button", { type: "button", class: "btn sm", id: "tNoV2Yes" }, "Close the task"), no = el("button", { type: "button", class: "btn sm quiet" }, "Keep it open");
+      const ask = el("div", { class: "t-ask" }, el("p", null, el("strong", null, "Close without a version 2?"), " Your student can then not send one."), el("div", { class: "lk-row-btns" }, yes, no));
+      start.addEventListener("click", () => { wrap.replaceChildren(ask); yes.focus(); });
+      no.addEventListener("click", () => { wrap.replaceChildren(start); start.focus(); });
+      yes.addEventListener("click", async () => {
+        yes.disabled = true;
+        if (!await save(m)) return wrap.replaceChildren(start);                     // the status line says why
+        const res = await api.call("v2.save", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev, decisions: {}, comment: "", close: true });
+        if (res.ok && res.data.lesson) {
+          keep(res.data.lesson); follow(m, res.data.lesson); m.rev = res.data.lesson.marks[m.taskId].rev; m.said = "Closed. Your student cannot send a version 2.";
+          if (cur !== m.key) return relist();
+          render(); return document.querySelector("#deskH")?.focus();
+        }
+        wrap.replaceChildren(start);
+        if (res.status === 409 || res.status === 400) { await refresh(); m.said = "Not closed: something changed. Look again."; status(m); }
+        else { m.said = "Not closed: the server does not answer. Try again."; status(m); }
+      });
+      wrap.append(start);
+      return wrap;
     }
     function draw() { drawPal(); drawSide(); paint(); }
 
@@ -804,12 +848,168 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return { m, node, mount, draw, paint, destroy() { watch?.disconnect(); anno?.destroy(); anno = null; } };
   }
 
+  // ── version 2 ───────────────────────────────────────────────────────────────────────
+  const v2s = new Map();                            // per sent text: his decisions on version 2, saved or on their way
+  const bare = t => t.trim().replace(/[.,]+$/, "").trim();
+  const decisionsDirty = d => d.n !== d.savedN;
+  function decisionsFor(x) {
+    const marks = marksOf(x), sent = second(x).sentAt;
+    let d = v2s.get(x.key);
+    if (!d || d.sentAt !== sent || !decisionsDirty(d) && !d.saving && marks.rev !== d.rev) {
+      v2s.set(x.key, d = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: sent, rev: marks.rev, decisions: { ...marks.v2.decisions },
+        comment: marks.v2.comment || "", items: marks.items, first: null, n: 0, savedN: 0, saving: null, timer: 0, failed: false, clash: false, busy: false, said: "" });
+    }
+    return d;
+  }
+  function changeDecision(d) {
+    d.n++; d.failed = false; d.said = "";
+    clearTimeout(d.timer); d.timer = setTimeout(() => saveDecisions(d), 800);
+  }
+  // true when the server has what is on screen
+  async function saveDecisions(d, close = false) {
+    clearTimeout(d.timer);
+    if (d.saving) { await d.saving; return saveDecisions(d, close); }
+    if (!close && !decisionsDirty(d)) return true;
+    if (d.clash || v2s.get(d.key) !== d) return false;
+    const n = d.n, sent = { decisions: d.all(), comment: d.comment, close };
+    d.saving = api.call("v2.save", { as: "laerer", lessonId: d.lessonId, taskId: d.taskId, rev: d.rev, ...sent });
+    d.say();
+    const res = await d.saving;
+    d.saving = null;
+    const cur2 = res.status === 409 && res.data?.current, theirs = cur2 && cur2.marks?.[d.taskId];
+    // an answer lost on the way: the server already has what was sent
+    const own = theirs && theirs.v2.comment === sent.comment && !!theirs.v2.closedAt === close
+      && Object.keys(theirs.v2.decisions).length === Object.keys(sent.decisions).length && Object.entries(sent.decisions).every(([id, v]) => theirs.v2.decisions[id] === v);
+    if (res.ok && res.data.lesson || own) {
+      const l = own ? res.data.current : res.data.lesson; keep(l);
+      d.rev = l.marks[d.taskId].rev; d.savedN = n; d.failed = false;
+    } else if (res.status === 409 || res.status === 400) d.clash = true;
+    else { d.failed = true; if (!close) d.timer = setTimeout(() => saveDecisions(d), 5000); }
+    d.say();
+    return !decisionsDirty(d) && !d.failed && !d.clash;
+  }
+
+  // the same function as on the learner's page (lektier.html), so both sides see the same places
+  const wordsOf = x => [...String(x || "").matchAll(/\S+/g)].map(m => ({ w: m[0], start: m.index, end: m.index + m[0].length }));
+  /** finds each marked place of version 1 again in version 2: {id, changed, start, end} with offsets in version 2 (a
+      deleted place has start === end). Word by word (longest common run), so words added elsewhere move nothing. */
+  function placesIn(v1, v2, items) {
+    const a = wordsOf(v1), b = wordsOf(v2), n = a.length, m = b.length;
+    let head = 0, tail = 0;
+    while (head < n && head < m && a[head].w === b[head].w) head++;
+    while (tail < n - head && tail < m - head && a[n - 1 - tail].w === b[m - 1 - tail].w) tail++;
+    const h = n - head - tail, w = m - head - tail, at = new Array(n).fill(-1);
+    for (let i = 0; i < head; i++) at[i] = i;
+    for (let i = 0; i < tail; i++) at[n - 1 - i] = m - 1 - i;
+    const len = Array.from({ length: h + 1 }, () => new Uint16Array(w + 1));
+    for (let i = h - 1; i >= 0; i--) for (let j = w - 1; j >= 0; j--) len[i][j] = a[head + i].w === b[head + j].w ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+    for (let i = 0, j = 0; i < h && j < w;) {
+      if (a[head + i].w === b[head + j].w) { at[head + i] = head + j; i++; j++; }
+      else if (len[i + 1][j] >= len[i][j + 1]) i++; else j++;
+    }
+    return items.map(x => {
+      const own = a.map((t, i) => (t.end > x.start && t.start < x.end ? i : -1)).filter(i => i >= 0);
+      if (!own.length) return { id: x.id, changed: false, start: 0, end: 0 };
+      const i = own[0], j = own[own.length - 1];
+      const changed = own.some((q, o) => at[q] < 0 || (o && at[q] !== at[own[o - 1]] + 1));
+      let from = at[i], to = at[j];
+      if (changed) {               // everything between the nearest words that stayed
+        let p = i - 1, q = j + 1;
+        while (p >= 0 && at[p] < 0) p--;
+        while (q < n && at[q] < 0) q++;
+        from = p < 0 ? 0 : at[p] + 1; to = q >= n ? m - 1 : at[q] - 1;
+      }
+      if (from > to) { const c = from < m ? b[from].start : String(v2).length; return { id: x.id, changed, start: c, end: c }; }
+      return { id: x.id, changed, start: b[from].start, end: b[to].end };
+    });
+  }
+
+  // a text with its marked places lit, and nothing else
+  function passage(text, places) {
+    const box = el("div", { class: "t-marktext", lang: "da" });
+    let at = 0, last = null;
+    for (const p of [...places].sort((a, b) => a.start - b.start)) {
+      if (p.end > text.length) continue;
+      const fixed = p.decision === "fixed";
+      const badge = [el("span", { class: "t-n", role: "img", "aria-label": `${TYPES[p.mark.type - 1][0]}${fixed ? ", fixed" : ""}` }, String(p.mark.type)), fixed && icon("check")];
+      if (p.start < at) { last?.append(...badge.filter(Boolean)); continue; }        // shares words with the mark before
+      last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : ""}` }, text.slice(p.start, p.end), ...badge);
+      box.append(text.slice(at, p.start), last);
+      at = p.end;
+    }
+    box.append(text.slice(at));
+    return box;
+  }
+
+  function comparing(x) {
+    const d = decisionsFor(x), v2 = second(x), v1 = x.text.text, items = [...d.items].sort((a, b) => a.start - b.start);
+    const found = Object.fromEntries(placesIn(v1, v2.text, items).map(p => [p.id, { ...p, text: v2.text.slice(p.start, p.end) }]));
+    const auto = m => !!m.answer.trim() && bare(found[m.id].text) === bare(m.answer);
+    d.all = () => Object.fromEntries(d.items.map(m => [m.id, d.decisions[m.id] || (auto(m) ? "fixed" : "")]).filter(e => e[1]));
+    d.first ||= [...items].sort((a, b) => !!d.all()[a.id] - !!d.all()[b.id]).map(m => m.id);    // the open ones first, and they stay put
+    const open = () => d.items.length - Object.keys(d.all()).length;
+    const head = el("h3", { class: "t-desk-h" }), count = tag(null, "", "today"), texts = el("div", { class: "t-cmp" }), list = el("ul", { class: "t-dec" });
+    const need = el("p", { class: "k-help", id: "tNeed" }), msg = el("p", { class: "k-help", id: "tMsg", role: "status" });
+    const comment = el("textarea", { class: "k-input", id: "tComment", maxlength: "5000" }); comment.value = d.comment;
+    const send = el("button", { type: "button", class: "btn go", id: "tClose", "aria-describedby": "tNeed" }, "Send back and close");
+    const later = el("button", { type: "button", class: "btn quiet", id: "tLater" }, "Finish later");
+    d.say = () => { msg.textContent = d.clash ? "Not saved: this text was changed elsewhere. Reload the page to see the newest."
+      : d.said || (d.failed ? "Not saved: the server does not answer. Your choices are still here." : d.saving ? "Saving …" : d.n && !decisionsDirty(d) ? "Saved. Your student sees it when you send back and close." : ""); };
+    const words = v2.words;
+    function draw() {
+      const all = d.all(), n = open(), had = document.activeElement?.dataset?.k;
+      count.textContent = n ? `${n} for you to decide` : "All decided";
+      head.textContent = n ? `${n} ${n === 1 ? "mark" : "marks"} for you to decide` : `${d.items.length} marks, all decided`;
+      need.textContent = n ? `Decide the ${n === 1 ? "1 open mark" : n + " open marks"} first.` : "";
+      send.setAttribute("aria-disabled", String(!!n || d.busy));
+      texts.replaceChildren(
+        el("section", null, el("h3", null, "Version 1 with your marks"), passage(v1, items.map(m => ({ start: m.start, end: m.end, mark: m })))),
+        el("section", null, el("h3", null, "Version 2 ", tag(null, `${words} words`)), passage(v2.text, items.map(m => ({ ...found[m.id], mark: m, decision: all[m.id] })))));
+      list.replaceChildren(...d.first.map(id => {
+        const m = d.items.find(i => i.id === id), now = found[id], mine = d.decisions[id];
+        const why = !mine && auto(m) ? "Same as your answer. Set for you."
+          : `${m.answer.trim() ? "Your answer: " + m.answer + "." : "Only type."} ${!now.text ? "The words are gone." : now.changed ? "Changed." : "Not changed."}`;
+        const pick = (v, i, label) => { const b = el("button", { type: "button", "aria-pressed": String(all[id] === v), "data-k": id + v }, icon(i), label);
+          b.addEventListener("click", () => { d.decisions[id] = v; changeDecision(d); draw(); }); return b; };
+        return el("li", { class: all[id] ? null : "is-open", "data-mark": id },
+          el("span", { class: "t-n" }, String(m.type)), el("strong", null, TYPES[m.type - 1][0]),
+          el("p", { lang: "da" }, m.quote, " → ", el("strong", null, now.text || "–")),
+          el("p", { class: "lk-sub" }, why), m.comment && el("p", { class: "lk-sub" }, m.comment),
+          el("div", { class: "t-pick", role: "group", "aria-label": `Decision on “${m.quote}”` }, pick("fixed", "check", "Fixed"), pick("notyet", "x", "Not yet")));
+      }));
+      if (had) list.querySelector(`[data-k="${had}"]`)?.focus();
+      d.say();
+    }
+    comment.addEventListener("input", () => { d.comment = comment.value; changeDecision(d); d.say(); });
+    send.addEventListener("click", async () => {
+      if (open()) { d.said = `Not sent: decide the ${open() === 1 ? "open mark" : "open marks"} first.`; return d.say(); }
+      if (d.busy) return;
+      d.busy = true; draw();
+      const done = await saveDecisions(d, true);
+      d.busy = false;
+      if (!done) return draw();
+      if (cur !== d.key) return relist();
+      render(); document.querySelector("#deskH")?.focus();
+    });
+    later.addEventListener("click", async () => { if (await saveDecisions(d)) { d.said = "Saved. Your student sees nothing until you send it back."; d.say(); relist(); } });
+    draw();
+    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
+      el("header", { class: "lk-dh" },
+        el("p", { class: "lk-meta" }, tag("pen", "Version 2"), tag(null, `Sent ${sentAt(v2.sentAt)}`), count),
+        el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: version 2 came back`)),
+      el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
+      texts, head, list,
+      el("div", { class: "k-field" }, el("label", { for: "tComment" }, "Comment on version 2 (optional)"), comment),
+      need, el("div", { class: "lk-row-btns" }, send, later), msg);
+  }
+
   function reading(x) {
+    if (toDecide(x)) return comparing(x);
     const late = api.daysLate(x.lesson, x.text.sentAt), goal = x.task.goal, back = x.lesson.marks?.[x.task.id]?.sentBackAt;
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
       el("header", { class: "lk-dh" },
         el("p", { class: "lk-meta" }, tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
-          tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", "Sent back", "right")),
+          tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", marksOf(x).v2?.closedAt ? "Closed" : "Sent back", "right")),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
       el("p", { class: "lk-task-line" }, x.task.text),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
@@ -820,8 +1020,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   let retry = 0;                                    // one timer, however often the tab comes back
   let writes = 0;                                   // saves of his own: an older answer must not undo them
   async function markOpened(x) {
-    const once = x.key + " " + x.text.sentAt;       // a text the server refused is not asked about again
-    if (x.lesson.marks?.[x.task.id]?.openedAt || opening.has(once) || refused.has(once) || document.visibilityState !== "visible") return;
+    const two = toDecide(x), once = x.key + " " + (two ? second(x).sentAt : x.text.sentAt);   // a text the server refused is not asked about again
+    if ((two ? marksOf(x).v2.openedAt : marksOf(x)?.openedAt) || opening.has(once) || refused.has(once) || document.visibilityState !== "visible") return;
     opening.add(once);
     const res = await api.call("open", { as: "laerer", lessonId: x.lesson.id, taskId: x.task.id });
     opening.delete(once);
@@ -831,7 +1031,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
       if (note) note.hidden = true;
       const now = textOf(res.data.lesson, x.task.id);
-      if (now?.text !== x.text.text || now?.sentAt !== x.text.sentAt) render();    // taken back and sent again meanwhile
+      const now2 = res.data.lesson.work?.texts?.[x.task.id]?.v2;
+      if (now?.text !== x.text.text || now?.sentAt !== x.text.sentAt || two && now2?.sentAt !== second(x).sentAt) render();    // taken back and sent again meanwhile
       else relist();                                // another text may have come with the answer
     } else if (res.status === 400) {                // taken back before he saw it
       refused.add(once); refresh();
@@ -860,7 +1061,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
     view?.destroy(); view = null;
     app.replaceChildren(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : homework(cur, said))));
-    if (x) { view.mount(); markOpened(x); }
+    if (x) { view?.mount(); markOpened(x); }
   }
   // back on the tab: fetch what the learner has sent since, without touching anything he has typed
   async function refresh() {
@@ -874,9 +1075,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     lessons = res.data.lessons;
     for (const [key, f] of drafts) if (!changed(f) && !f.busy) drafts.delete(key);
     const x = view && sentTexts().find(i => i.key === cur);
-    if (drafts.has(cur) || x && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
+    const two = !view && sentTexts().find(i => i.key === cur), d = two && toDecide(two) && v2s.get(cur);
+    if (d && d.sentAt === second(two).sentAt && (decisionsDirty(d) || marksOf(two).rev === d.rev)) return relist();
+    if (drafts.has(cur) || x && !toDecide(x) && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); else marking.forEach(m => { if (dirty(m)) save(m); }); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); else { marking.forEach(m => { if (dirty(m)) save(m); }); v2s.forEach(d => { if (decisionsDirty(d)) saveDecisions(d); }); } });
   addEventListener("hashchange", () => {
     if (!ready || location.hash.startsWith("#sync=")) return;
     cur = fromHash(); listOpen = false; render();
@@ -889,7 +1092,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     ready = false;
     if (!api || !api.enabled()) { asked = ""; return show(SCREENS.off()); }
     const code = api.code();
-    if (code !== asked) { drafts.clear(); marking.forEach(m => clearTimeout(m.timer)); marking.clear(); cur = null; }
+    if (code !== asked) { drafts.clear(); marking.forEach(m => clearTimeout(m.timer)); marking.clear(); v2s.forEach(d => clearTimeout(d.timer)); v2s.clear(); cur = null; }
     asked = code;
     if (!code) return show(SCREENS.nosync());
     show(SCREENS.loading());
