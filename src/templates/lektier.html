@@ -293,7 +293,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
   // What is typed is kept on this device until the server has it. The box is built once for each task and put back at
   // every redraw, so a redraw never loses typing. Two devices: the server refuses a save made on an older text, and
   // the learner chooses which text to keep.
-  const DRAFTS = "pd3.lektier.drafts.v1";                  // "lessonId/taskId" -> {text, base: the rev it was typed on, sent?: a text whose answer never came}
+  const DRAFTS = "pd3.lektier.drafts.v1";                  // "lessonId/taskId" -> {text, base: the rev it was typed on, sent?: texts sent without an answer}
   const isObj = x => x !== null && typeof x === "object" && !Array.isArray(x);
   const drafts = () => { const o = store.get(DRAFTS, {}); return isObj(o) ? o : {}; };
   const draftOf = k => { const d = drafts()[k]; return isObj(d) && typeof d.text === "string" ? d : null; };
@@ -309,7 +309,7 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
 
   function makeEditor(lid, tid) {
     const k = lid + "/" + tid;
-    const ed = { rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: null, savedAt: "", timer: 0, started: false };
+    const ed = { rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
     const input = el("textarea", { class: "k-input lk-ta", id: "text-" + tid, lang: "da", spellcheck: "false", autocomplete: "off",
       autocorrect: "off", autocapitalize: "sentences", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
     const bar = el("i"), barBox = el("div", { class: "k-bar", "aria-hidden": "true" }, bar), count = el("span", { class: "lk-count" });
@@ -339,8 +339,8 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
         other.replaceChildren(bi("changed", "p"), el("p", { class: "lk-paper", lang: "da", translate: "no" }, String(ed.other.text || "")), el("div", { class: "lk-acts" }, keep, take));
       }
     };
-    const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev, ...(ed.sent === null ? {} : { sent: ed.sent }) });
-    const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = ed.sent = null; setDraft(k, null); };
+    const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev, ...(ed.sent.length ? { sent: ed.sent } : {}) });
+    const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; ed.sent = []; setDraft(k, null); };
     const plan = ms => { clearTimeout(ed.timer); ed.timer = setTimeout(save, ms); };
 
     async function save() {
@@ -348,8 +348,9 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
       if (!ed.dirty || ed.busy || ed.other || editors.get(k) !== ed) return;
       const text = input.value;
       ed.busy = true; writes++; seen = "";
-      const before = ed.sent;                              // an earlier send that was never answered may be on the server
-      ed.sent = text; keepLocal(); paint();
+      const before = ed.sent.slice();                      // any of these may be on the server, unanswered
+      if (!before.includes(text)) ed.sent = [...before.slice(0, 9), text];      // the oldest stay: one of them landed, if any
+      keepLocal(); paint();
       const r = await PD3Lektier.call("draft", { as: "elev", lessonId: lid, taskId: tid, version: 1, text, rev: ed.rev });
       ed.busy = false; writes++; seen = "";
       if (editors.get(k) !== ed) return;                   // the sync code changed meanwhile
@@ -358,13 +359,13 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
       if (got && i >= 0) { lessons[i] = got; applyPending(); }
       const rec = got ? serverText(got, tid) : null;
       if (r.ok && rec) {
-        ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.failed = false; ed.sent = null;
+        ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.failed = false; ed.sent = [];
         if (input.value === text) { ed.dirty = false; setDraft(k, null); } else { keepLocal(); plan(1200); }
       } else if (r.status === 409 && got) {
         ed.failed = false;
         if (rec && rec.text === input.value) adopt(rec);   // the same text got there another way
-        else if (rec && rec.text === before) { ed.rev = rec.rev; ed.sent = null; keepLocal(); plan(300); }    // our own, unanswered
-        else if (rec) { ed.other = rec; ed.sent = null; keepLocal(); }
+        else if (rec && before.includes(rec.text)) { ed.rev = rec.rev; ed.sent = []; keepLocal(); plan(300); }    // our own, unanswered
+        else if (rec) { ed.other = rec; ed.sent = []; keepLocal(); }
         else { ed.rev = 0; plan(300); }
       } else if (r.error === "too-late") { ed.dirty = false; load(); }
       else { ed.failed = true; plan(15000); }              // still on this device; try again
@@ -381,15 +382,15 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
         ed.rev = s ? s.rev : 0; ed.savedAt = s ? s.updatedAt : "";
         if (d && d.text !== (s ? String(s.text || "") : "")) {
           input.value = d.text; ed.dirty = true;
-          ed.sent = typeof d.sent === "string" ? d.sent : null;
-          if (s && s.text === ed.sent) ed.sent = null;      // our own text whose answer never came: carry on from it
+          ed.sent = Array.isArray(d.sent) ? d.sent.filter(x => typeof x === "string") : [];
+          if (s && ed.sent.includes(s.text)) ed.sent = [];  // our own text whose answer never came: carry on from it
           else if (s && d.base !== s.rev) {                 // typed on an older text than the server's
             ed.other = s; ed.rev = Number.isInteger(d.base) ? d.base : 0;       // only "keep mine" moves past the other text
           }
         } else { input.value = s ? String(s.text || "") : ""; if (d) setDraft(k, null); }
       } else if (s && s.rev > ed.rev && !ed.busy) {         // written on another device
         if (!ed.dirty || input.value === s.text) adopt(s);
-        else if (s.text === ed.sent) { ed.rev = s.rev; ed.sent = null; keepLocal(); }
+        else if (ed.sent.includes(s.text)) { ed.rev = s.rev; ed.sent = []; keepLocal(); }
         else if (!ed.other || ed.other.rev !== s.rev) ed.other = s;
       }
       paint();

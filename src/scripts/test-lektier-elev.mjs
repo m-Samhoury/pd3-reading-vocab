@@ -414,6 +414,16 @@ for (const [name, again] of [["on the same page", false], ["after a reload", tru
 }
 errors.length = 0;
 
+// the server saves, the answer is lost, and the next send does not get through either
+await q(`(() => { const real = PD3Lektier.call; let n = 0; window.__back = () => { PD3Lektier.call = real; }; PD3Lektier.call = async (op, a) => { if (op !== "draft") return real(op, a); if (!n++) await real(op, a); return { ok: false, status: 0, data: null, error: "down" }; }; })()`);
+await type("Foerste forsoeg");
+await waitFor(`/denne enhed/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await type("Foerste forsoeg og andet");
+await sleep(2000);
+await q(`window.__back()`);
+await type("Foerste forsoeg og andet og tredje");
+check("42 a lost answer and then no connection: no false question", await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 8000) && await q(`document.querySelector(".lk-other").hidden`) === true && (await serverDraft()).text === "Foerste forsoeg og andet og tredje", (await serverDraft()).text);
+
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
   await reset({ lessons: [NOW()] });
   await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
