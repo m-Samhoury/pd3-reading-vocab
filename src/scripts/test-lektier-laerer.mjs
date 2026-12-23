@@ -426,6 +426,31 @@ await click(".t-mark .t-what"); await ev(`document.querySelector("#tText").scrol
 const low = await ev(`[document.querySelector("#tSend").getBoundingClientRect().bottom, document.querySelector("#tOverall").getBoundingClientRect().bottom, innerHeight]`);
 check("46 AC-8 ten marks: the comment and Send back are in view", low[0] <= low[2] && low[1] <= low[2], low);
 
+// another window sends back while this one is open
+await view(1280, false); await seed([sentL]); await open({ code: OWNER });
+const other = async (op, more) => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op, lessonId: "s", taskId: "sw", ...more }) })).json());
+await tapWord("tog"); await type(2); await settled();
+await other("marks.save", { rev: (await marksOn()).rev, items: [], overall: "fra et andet vindue" });
+await other("marks.sendback", { rev: (await marksOn()).rev });
+await put("#tOverall", "min egen"); await sleep(1300);
+check("46 a clash is said as it is", /choose Keep mine or Show the other/.test(await msg()) && !!await ev(`document.querySelector("#tMine")`), await msg());
+await click("#tMine"); await settled();
+check("46 after Keep mine he is told the learner sees it", /Your student sees it/.test(await msg()) && !await ev(`document.querySelector("#tSend")`) && (await asLearner()).sw.overall === "min egen", await msg());
+
+await seed([sentL]); await open({ code: OWNER });
+await tapWord("tog"); await type(2); await click(`.t-mark.is-on .iconbtn`); await ev(`document.querySelector("#tUndo").focus()`); await click("#tUndo");
+check("46 focus stays on the restored mark after Undo", await ev(`document.activeElement.classList.contains("t-what")`), await ev(`document.activeElement.tagName`));
+await put("#tOverall", "skriver stadig"); await ev(`document.querySelector("#tOverall").focus()`);
+await seed([sentL, draftL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`); await sleep(700);
+check("46 new work arriving does not disturb what he is typing", await ev(`document.activeElement.id + "|" + document.querySelector("#tOverall").value`) === "tOverall|skriver stadig" && await ev(`!!document.querySelector('[data-key="d"]')`));
+
+const LONG = Array.from({ length: 24 }, (_, i) => "Vi cyklede langs vandet og så en stor båd nummer " + i + ".").join(" ");
+const longL = mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(LONG, at(-1)), v2: null } } });
+await seed([longL]); await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }); await open({ code: OWNER });
+check("46 the types are docked in view under a long text", await ev(`document.querySelector(".t-type").getBoundingClientRect().bottom <= innerHeight`));
+await ev(`document.querySelector("#tText").focus()`); await key(" ", 32, 0, " "); for (let i = 0; i < 30; i++) await key("ArrowDown", 40, 8); await key("4", 52, 0, "4");
+check("46 a selection too long for one mark is refused, and said", /Too long for one mark/.test(await msg()) && (await marksOn()).items.length === 0, await msg());
+
 await view(375, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true });
 await seed([sentL]); await open({ code: OWNER });
 const finger = async word => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word); await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300); };

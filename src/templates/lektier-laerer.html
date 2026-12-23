@@ -100,7 +100,8 @@
 .t-badges { position: absolute; inset: 0; pointer-events: none; }
 .t-n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 800 .875rem/1 var(--body); }
 .t-badges .t-n { position: absolute; width: 17px; height: 17px; border-radius: 5px; font-size: .6875rem; }
-.t-pal { display: grid; gap: 8px; padding: 12px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong), var(--shadow-2); }
+html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-to-refresh off for the whole page */
+.t-pal { position: sticky; bottom: 8px; z-index: 30; display: grid; gap: 8px; padding: 12px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong), var(--shadow-2); }
 .t-sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: .9375rem; }
 .t-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .t-type { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); text-align: left; font: 700 .8125rem/1.2 var(--body); cursor: pointer; box-shadow: inset 0 0 0 2px var(--line-strong); }
@@ -132,7 +133,7 @@
   .t-marks { overflow: auto; min-height: 80px; flex: 0 1 auto; }
 }
 @media (max-width: 859px) {
-  .t-pal { position: sticky; bottom: 8px; z-index: 30; padding: 8px; }
+  .t-pal { padding: 8px; }
   .t-pal:not(.has-sel) .t-types, .t-pal:not(.has-sel) .t-mode, .t-keys { display: none; }
   .t-type { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 3px; padding: 6px 4px; font-size: .75rem; }
   .t-type small { display: none; }
@@ -342,7 +343,8 @@
       const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
       return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
     const textRow = x => { const late = api.daysLate(x.lesson, x.text.sentAt);
-      return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: text to mark`, `Sent ${sentAt(x.text.sentAt)}${late ? " · " + lateText(late) : ""}`); };
+      const m = marking.get(x.key), unsaved = m && dirty(m) && (m.failed || m.refused || m.clash || held(m)) ? " · not saved" : "";
+      return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: text to mark`, `Sent ${sentAt(x.text.sentAt)}${late ? " · " + lateText(late) : ""}${unsaved}`); };
     const todo = waiting();
     const group = (name, items, count) => items.length ? [el("h2", { class: "lk-mini" }, name, count && el("span", { class: "k-tag today" }, count)), el("ul", { class: "lk-lis" }, items)] : [];
     const all = el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(listOpen), "aria-controls": "tLists" }, listOpen ? "Hide lessons" : "All lessons");
@@ -531,32 +533,39 @@
     : !m.items.length && !m.overall.trim() ? "Not saved: your student already sees this, so keep at least one mark or a comment." : "";
   function status(m, out = view?.m === m && document.querySelector("#tMsg")) {
     if (!out) return;
-    out.textContent = m.said || (m.closed ? "This task is closed. The marks can no longer change."
+    out.textContent = m.clash ? "Not saved: choose Keep mine or Show the other." : m.said || (m.closed ? "This task is closed. The marks can no longer change."
+      : m.refused ? "Not saved: the server refused these marks. Shorten or delete the last thing you added."
       : dirty(m) && held(m) ? held(m)
       : m.failed ? "Not saved: the server does not answer. Your marks are still here. Trying again."
       : dirty(m) || m.saving ? "Saving …"
       : !m.rev ? "" : m.sentBackAt ? "Saved. Your student sees it." : "Saved. Your student sees nothing until you send it back.");
   }
   function change(m) {
-    m.n++; m.said = ""; m.failed = false;
+    m.n++; m.said = ""; m.failed = m.refused = false;
     clearTimeout(m.timer); m.timer = setTimeout(() => save(m), 800);
     status(m);
   }
   const keep = lesson => { writes++; lessons = lessons.map(l => l.id === lesson.id ? lesson : l); };
+  const follow = (m, lesson) => { const s = lesson.marks?.[m.taskId]; m.sentBackAt = s?.sentBackAt || null; m.closed = !!s?.v2?.closedAt; };
   // true when everything he has done is on the server
   async function save(m) {
     clearTimeout(m.timer);
     if (m.saving) { await m.saving; return save(m); }
     if (!dirty(m)) return true;
     if (m.clash || m.closed || held(m) || marking.get(m.key) !== m) { status(m); return false; }
-    const n = m.n;
-    m.saving = api.call("marks.save", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev, overall: m.overall, items: m.items.map(i => ({ ...i })) });
+    if (m.refused) { status(m); return false; }
+    const n = m.n, sent = { overall: m.overall, items: m.items.map(i => ({ ...i })) };
+    m.saving = api.call("marks.save", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev, ...sent });
     status(m);
     const res = await m.saving;
     m.saving = null;
-    if (res.ok && res.data.lesson) { keep(res.data.lesson); m.rev = res.data.lesson.marks[m.taskId].rev; m.savedN = n; m.failed = false; }
+    const theirs = res.status === 409 && res.data?.current?.marks?.[m.taskId];
+    // an answer that got lost on the way: what the server has is what was sent, so it was his own save
+    const own = theirs && theirs.overall === sent.overall && JSON.stringify(theirs.items) === JSON.stringify(sent.items);
+    if (res.ok && res.data.lesson || own) { const l = own ? res.data.current : res.data.lesson; keep(l); follow(m, l); m.rev = l.marks[m.taskId].rev; m.savedN = n; m.failed = false; }
     else if (res.status === 409 && res.data?.current) { m.clash = res.data.current; if (view?.m === m) view.draw(); }
     else if (res.status === 409) { m.closed = true; if (view?.m === m) view.draw(); }
+    else if (res.status === 400 || res.status === 413) { m.refused = true; }
     else { m.failed = true; m.timer = setTimeout(() => save(m), 5000); }
     status(m);
     return !dirty(m);
@@ -570,13 +579,16 @@
     if (!m.items.length && !m.overall.trim()) { m.said = "Not sent: add a mark or an overall comment first."; status(m); return; }
     m.busy = true; view.draw();
     let res = null;
-    if (await save(m)) res = await api.call("marks.sendback", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev });
+    const saved = await save(m);
+    if (!saved) { m.busy = false; m.said = ""; if (view?.m === m) view.draw(); return; }          // the status line says why
+    if (saved) res = await api.call("marks.sendback", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev });
     m.busy = false;
     if (res?.ok && res.data.lesson) {
       keep(res.data.lesson);
       const s = res.data.lesson.marks[m.taskId];
       m.rev = s.rev; m.sentBackAt = s.sentBackAt; m.said = "Sent back. Your student sees it now.";
-      return cur === m.key ? render() : relist();
+      if (cur !== m.key) return relist();
+      render(); return document.querySelector("#deskH")?.focus();
     }
     if (res?.status === 409 && res.data?.current) m.clash = res.data.current;
     else m.said = "Not sent: the server does not answer. Your marks are kept. Try again.";
@@ -586,7 +598,7 @@
   // the text with its marks, the nine types and the list beside it
   function marker(x) {
     const m = stateFor(x), text = x.text.text;
-    const W = [...text.matchAll(/[\p{L}\p{N}]+(?:[-'’.][\p{L}\p{N}]+)*/gu)].map(w => ({ start: w.index, end: w.index + w[0].length }));
+    const W = [...text.matchAll(/[\p{L}\p{M}\p{N}]+(?:[-'’.][\p{L}\p{M}\p{N}]+)*/gu)].map(w => ({ start: w.index, end: w.index + w[0].length }));
     const locked = () => m.closed || m.busy;
     const box = el("div", { class: "t-marktext", id: "tText", lang: "da", tabindex: "0", role: "group", "aria-label": "The text. Arrows move, Space selects, 1 to 9 marks." }, text);
     const badges = el("div", { class: "t-badges", "aria-hidden": "true" });
@@ -647,6 +659,7 @@
     function tag(type) {
       const v = value();
       if (!v || locked()) { if (!locked()) live.textContent = "Select a word in the text first."; return; }
+      if (v.quote.length > 1000) { m.said = "Too long for one mark. Select fewer words."; return status(m); }
       const k = { id: newId(), ...v, type, mode: newMode, answer: "", comment: "" };
       m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
       live.textContent = `Marked ${v.quote}: ${TYPES[type - 1][0]}`;
@@ -701,33 +714,35 @@
           field("tComment", `Comment on “${k.quote}”`, "comment", 2000, "Short comment (optional)")));
     }
     function drawSide() {
-      const had = side.contains(document.activeElement) && document.activeElement.dataset.k;
+      const on = side.contains(document.activeElement) ? document.activeElement : null;
+      const had = on && (on.dataset.k || on.id), caret = on && "selectionStart" in on ? [on.selectionStart, on.selectionEnd] : null;
       const scrolled = side.querySelector(".t-marks")?.scrollTop;
       const overall = el("textarea", { class: "k-input", id: "tOverall", maxlength: "5000", placeholder: "What should your student look at first?", disabled: locked() });
       overall.value = m.overall;
       overall.addEventListener("input", () => { m.overall = overall.value; change(m); });
       let undo = null;
       if (m.gone && !locked()) {
-        const b = el("button", { type: "button", class: "btn sm", id: "tUndo" }, "Undo");
+        const b = el("button", { type: "button", class: "btn sm", id: "tUndo", "data-k": "undo" }, "Undo");
         b.addEventListener("click", () => {
           const k = m.gone;
           m.gone = null;
           if (!m.items.some(i => i.start < k.end && i.end > k.start)) { m.items.push(k); m.open = k.id; change(m); }
           draw();
+          side.querySelector(`[data-k="open-${k.id}"]`)?.focus();
         });
         undo = el("div", { class: "t-gone" }, el("span", null, `Mark on “${m.gone.quote}” deleted.`), b);
       }
       let clash = null;
       if (m.clash) {
-        const mine = el("button", { type: "button", class: "btn", id: "tMine" }, "Keep mine"), theirs = el("button", { type: "button", class: "btn quiet" }, "Show the other");
-        mine.addEventListener("click", () => { m.rev = m.clash.marks?.[m.taskId]?.rev || 0; keep(m.clash); m.clash = null; change(m); draw(); });
+        const mine = el("button", { type: "button", class: "btn", id: "tMine", "data-k": "mine" }, "Keep mine"), theirs = el("button", { type: "button", class: "btn quiet", "data-k": "theirs" }, "Show the other");
+        mine.addEventListener("click", () => { m.rev = m.clash.marks?.[m.taskId]?.rev || 0; follow(m, m.clash); keep(m.clash); m.clash = null; change(m); draw(); });
         theirs.addEventListener("click", () => { keep(m.clash); marking.delete(m.key); render(); });
         clash = el("div", { class: "t-ask", role: "alert" }, el("p", null, el("strong", null, "These marks were changed in another window.")), el("div", { class: "lk-row-btns" }, mine, theirs));
       }
-      const back = el("button", { type: "button", class: "btn go", id: "tSend", disabled: m.busy }, m.busy ? "Sending …" : "Send back to student");
+      const back = el("button", { type: "button", class: "btn go", id: "tSend", "data-k": "send", disabled: m.busy }, m.busy ? "Sending …" : "Send back to student");
       back.addEventListener("click", () => sendBack(m));
-      const later = el("button", { type: "button", class: "btn quiet", id: "tLater" }, "Finish later");
-      later.addEventListener("click", async () => { m.sel = null; if (await save(m)) m.said = "Saved. Your student sees nothing until you send it back."; draw(); });
+      const later = el("button", { type: "button", class: "btn quiet", id: "tLater", "data-k": "later" }, "Finish later");
+      later.addEventListener("click", async () => { select(null); if (await save(m)) { m.said = "Saved. Your student sees nothing until you send it back."; status(m); } });
       const rows = [...m.items].sort((a, b) => a.start - b.start).map(row);
       side.replaceChildren(el("h3", null, `Your marks (${m.items.length})`), clash || "", undo || "",
         rows.length ? el("ul", { class: "t-marks" }, rows) : el("p", { class: "lk-sub" }, "No marks yet."),
@@ -736,7 +751,8 @@
           : m.closed ? "" : el("div", { class: "lk-row-btns" }, back, later),
         el("p", { class: "k-help", id: "tMsg", role: "status" }));
       if (scrolled) side.querySelector(".t-marks").scrollTop = scrolled;
-      if (had) side.querySelector(`[data-k="${had}"]`)?.focus();
+      const again = had && side.querySelector(`[data-k="${had}"], #${had}`);
+      if (again) { again.focus(); if (caret) again.setSelectionRange(...caret); }
       status(m, side.querySelector("#tMsg"));          // a new view is not on the page yet
     }
     function draw() { drawPal(); drawSide(); paint(); }
@@ -756,6 +772,8 @@
         e.preventDefault(); e.stopPropagation();
         const next = Math.max(0, Math.min(W.length - 1, m.cursor + step)), from = m.sel ? m.sel.a : m.cursor;
         m.cursor = next; keys = true;
+        const r = rangeOf(W[next].start, W[next].end).getBoundingClientRect(), floor = Math.min(innerHeight, pal.getBoundingClientRect().top);
+        if (r.bottom > floor - 12) scrollBy(0, r.bottom - floor + 24); else if (r.top < 12) scrollBy(0, r.top - 24);
         if (e.shiftKey && !locked() && free(from, next)) select({ a: from, b: next });
         else { live.textContent = text.slice(W[next].start, W[next].end) + (markAt(next) ? ", marked" : ""); paint(); }
       } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); keys = true; pick(m.cursor, e.shiftKey, false); }
@@ -858,7 +876,7 @@
     const x = view && sentTexts().find(i => i.key === cur);
     if (drafts.has(cur) || x && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); else marking.forEach(m => { if (dirty(m)) save(m); }); });
   addEventListener("hashchange", () => {
     if (!ready || location.hash.startsWith("#sync=")) return;
     cur = fromHash(); listOpen = false; render();
