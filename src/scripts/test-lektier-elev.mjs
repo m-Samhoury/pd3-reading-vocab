@@ -138,8 +138,8 @@ noErrors("39 no code: no console errors");
 // PD3-39: another code
 await open("lektier.html", { code: STRANGER });
 await settled();
-check("39 AC-2 another code: no homework for this code", await state() === "other", await state());
-noErrors("39 another code: no other console errors", /403/);
+check("39 AC-2 another code: its own homework, none yet", await state() === "empty", await state());
+noErrors("39 another code: no console errors");
 
 // PD3-39: the owner's code, the empty state, the switch
 await open("lektier.html", { code: OWNER });
@@ -154,7 +154,7 @@ await ev(`document.querySelector(".langbtn").click()`);
 check("39 AC-1 the side is remembered", await ev(`PD3.store.get("pd3.lektier.side.v1")`) === "elev");
 noErrors("39 owner: no console errors");
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
-  for (const [name, o] of [["empty", { code: OWNER }], ["nocode", {}], ["other", { code: STRANGER }], ["down", { code: OWNER, url: deadApi }], ["off", { url: null }]]) {
+  for (const [name, o] of [["empty", { code: OWNER }], ["nocode", {}], ["down", { code: OWNER, url: deadApi }], ["off", { url: null }]]) {
     await open("lektier.html", { ...o, width, scheme });
     await settled();
     check(`39 ${name} ${width} ${scheme}: state`, await state() === name, await state());

@@ -34,8 +34,8 @@ r = await load({ page: "lektier-laerer.html" }).call("lesson.save", { lesson: { 
 ok(r.ok && r.data.lesson.rev === 1, "the teacher page is laerer");
 r = await c.call("lesson.save", { as: "laerer", lesson: { ...r.data.lesson, rev: 0 } });
 ok(!r.ok && r.status === 409 && r.error === "conflict" && r.data.current.rev === 1, "409 comes with current");
-ok((await load({ code: "ZZZZ-YYYY-XXXX-WWWW" }).call("get")).error === "other-code", "another code");
-ok((await c.call("get", { code: "ZZZZYYYYXXXXWWWW" })).ok, "args cannot replace the code");
+ok((await load({ code: "ZZZZ-YYYY-XXXX-WWWW" }).call("get")).data.lessons.length === 0, "another code has its own, empty homework");
+ok((await c.call("get", { code: "ZZZZYYYYXXXXWWWW" })).data.lessons.length === 1, "args cannot replace the code");
 opts.down = 500;
 ok((await c.call("get")).error === "down", "500: down");
 opts.down = "refuse";
