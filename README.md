@@ -449,6 +449,8 @@ Texts without a file use the browser voice (🔊 and 🐢 are hidden when there 
 
 `lektier-laerer.html` (from `src/templates/lektier-laerer.html`, English only) opens with the learner's sync code (open the sync link or scan the QR code once in his browser). Anyone who has that code can see both sides: the homework, the texts and the marks. The server is `lektier-api/`. Test, after `render.py`: `node src/scripts/test-lektier-laerer.mjs . <scratch> <chrome port> <http port>` (the mock runs on http port + 1).
 
+He marks a sent text with nine mistake types and sends it back (PD3-46). The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
+
 ## Layout
 
 | Path | What |
