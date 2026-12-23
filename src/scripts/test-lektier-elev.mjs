@@ -39,7 +39,7 @@ const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, fo
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
 const stop = () => { try { chrome.kill(); } catch { /* gone */ } try { mock.kill(); } catch { /* gone */ } };
 process.on("exit", stop);
-setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 300000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 480000);
 
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
@@ -179,6 +179,120 @@ check("39 AC-6 server down: says so, with a retry", await state() === "down" && 
 noErrors("39 server down: no other console errors", /ERR_CONNECTION_REFUSED/);
 await open("index.html", { code: OWNER, url: deadApi });
 check("39 AC-6 server down: I dag works", await ev(`document.querySelectorAll("#doors .door").length`) === 4);
+
+// ── PD3-41: the checklist and the ticket on I dag ──────────────────────────────────────
+const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const TASKS = [
+  { id: "a", kind: "read", text: "Læs den korte tekst om cykler", goal: null, removed: false },
+  { id: "b", kind: "watch", text: "Se filmen om haven", goal: null, removed: false },
+  { id: "x", kind: "other", text: "En fjernet opgave", goal: null, removed: true },
+  { id: "c", kind: "write", text: "Skriv 40 ord om en tur i skoven", goal: 40, removed: false },
+  { id: "d", kind: "prepare", text: "Forbered tre sætninger om vejret", goal: null, removed: false },
+];
+const OLD = { id: "old", date: day(-9), topic: "På biblioteket", tasks: [{ id: "o1", kind: "read", text: "Læs en side", goal: null, removed: false }], work: { ticks: { o1: true }, texts: {} } };
+const NOW = (over = {}) => ({ id: "now", date: day(5), topic: "En tur i skoven", docUrl: "https://example.com/dokument", tasks: TASKS, ...over });
+const reset = state => fetch(api + "__reset", { method: "POST", body: JSON.stringify(state) });
+const q = expr => ev(expr);
+const count = () => q(`document.getElementById("count").querySelector(".da").textContent`);
+const slotsDone = sel => q(`document.querySelectorAll("${sel} .k-klip .is-done").length`);
+const click = async css => { await q(`document.querySelector(${JSON.stringify(css)}).click()`); await sleep(250); };
+
+await reset({ lessons: [OLD, NOW()] });
+await open("lektier.html", { code: OWNER });
+await settled();
+check("41 AC-1 every task, in the teacher's order and words", JSON.stringify(await q(`[...document.querySelectorAll(".lk-lia > span")].map(n => n.textContent)`)) === JSON.stringify(TASKS.filter(t => !t.removed).map(t => t.text)));
+check("41 the newest lesson is shown, with its topic as the heading", await q(`document.querySelector("h1:not([hidden])").textContent`) === "En tur i skoven");
+check("41 due date and days left", /Til \S+ \d+\/\d+/.test(await text()) && /om 5 dage/.test(await text()));
+check("41 the teacher's document is linked", await q(`document.querySelector(".lk-doc a").getAttribute("href")`) === "https://example.com/dokument");
+check("41 earlier lessons under the checklist", /På biblioteket/.test(await q(`document.querySelector(".k-ticket .lk-old").textContent`)));
+await q(`window.__list = document.querySelector(".lk-list")`);
+await click(`a[data-task="c"]`);
+check("41 AC-2 only the right side changes; the open task is marked", await q(`window.__list === document.querySelector(".lk-list") && document.querySelector('a[aria-current="true"]').dataset.task === "c" && document.querySelector(".lk-desk").dataset.task === "c" && document.querySelectorAll(".lk-list a[aria-current]").length === 1`) === true);
+check("41 a writing task shows its goal and the document", /Mål: 40 ord/.test(await q(`document.querySelector(".lk-desk").textContent`)) && await q(`!!document.querySelector(".lk-desk a[href='https://example.com/dokument']")`) === true);
+check("41 focus moves to the task's heading", await q(`document.activeElement.id`) === "deskH");
+await q(`document.querySelector('[data-focus="tick-a"]').focus()`);
+await click(`[data-focus="tick-a"]`);
+await waitFor(`document.querySelector('[data-focus="tick-a"]').getAttribute("aria-disabled") !== "true"`);
+check("41 AC-3 a tick from the list counts", await count() === "1 af 4", await count());
+check("41 the focus stays on the tick", await q(`document.activeElement.dataset.focus`) === "tick-a");
+await click(`#taskDone`);
+await waitFor(`!document.querySelector("#taskDone[aria-disabled]")`);
+check("41 AC-3 a tick from the open task counts", await count() === "2 af 4" && await slotsDone(".lk-list") === 2);
+check("41 the open task stays open after its tick", await q(`document.querySelector(".lk-desk").dataset.task`) === "c");
+await open("lektier.html#o=now/c", { code: OWNER });           // another device: a fresh page with nothing stored
+await settled();
+check("41 AC-3 the tick is there on another device", await count() === "2 af 4" && await q(`document.querySelector(".lk-desk").dataset.task`) === "c", await count());
+await click(`#taskDone`);
+await waitFor(`!document.querySelector("#taskDone[aria-disabled]")`);
+check("41 AC-3 and can be undone", await count() === "1 af 4", await count());
+noErrors("41 checklist: no console errors");
+
+// a tick that cannot be saved
+await q(`window.PD3Lektier.call = async () => ({ ok: false, status: 0, data: null, error: "down" })`);
+await click(`#taskDone`);
+check("41 a tick that cannot be saved is taken back and said", await count() === "1 af 4" && /Ikke gemt/.test(await q(`document.getElementById("note").textContent`)));
+
+await q(`document.querySelector(".langbtn").click()`);
+check("41 AC-9 the language switch keeps the open task", await q(`document.querySelector(".lk-desk").dataset.task`) === "c" && await q(`document.querySelector(".lk-lia > span").textContent`) === TASKS[0].text);
+await q(`document.querySelector(".langbtn").click()`);
+
+await open("lektier.html#o=old", { code: OWNER });
+await settled();
+check("41 an earlier lesson opens in the same screen", await q(`document.querySelector("h1:not([hidden])").textContent`) === "På biblioteket");
+await reset({ lessons: [NOW({ date: day(-2) })] });
+await open("lektier.html", { code: OWNER });
+await settled();
+check("41 AC-8 a passed date says so without blame", /2 dage for sent/.test(await text()) && /Du kan stadig/.test(await text()));
+await reset({ lessons: [NOW({ date: day(0) })] });
+await open("lektier.html", { code: OWNER });
+await settled();
+check("41 AC-8 due today", /i dag/.test(await q(`document.querySelector(".lk-head2").textContent`)));
+// midnight: the clock jumps a day and the page is shown again
+await q(`(() => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [R.now() + 864e5])); } static now() { return R.now() + 864e5; } }; document.dispatchEvent(new Event("visibilitychange")); })()`);
+await sleep(200);
+check("41 AC-8 days left change with the day", /1 dag for sent/.test(await text()), (await text()).slice(0, 120));
+
+// I dag
+const card = () => q(`(() => { const c = document.getElementById("lk"); return c.hidden ? null : { text: c.textContent, above: !!(c.compareDocumentPosition(document.getElementById("ring")) & 4), done: c.querySelectorAll(".k-klip .is-done").length, slots: c.querySelectorAll(".k-klip li").length }; })()`);
+const idag = async (lessons, o = { code: OWNER }) => { await reset({ lessons }); await open("index.html", o); await waitFor(`!document.getElementById("lk").hidden`, 2500); return card(); };
+let c = await idag([NOW()]);
+check("41 AC-5 new homework: the ticket is above Ord & Fraser", c && c.above && /Nye lektier/.test(c.text), c);
+c = await idag([NOW({ work: { ticks: { a: true, b: true }, texts: {} } })]);
+check("41 AC-4 AC-5 started: under Ord & Fraser, same count and date as the list", c && !c.above && c.done === 2 && c.slots === 4 && /2 af 4 færdige/.test(c.text) && /om 5 dage/.test(c.text), c);
+const stamp = new Date().toISOString();
+c = await idag([NOW({ work: { ticks: {}, texts: { c: { v1: { rev: 1, text: "Vi gik en lang tur.", words: 5, updatedAt: stamp, sentAt: stamp }, v2: null } } },
+  marks: { c: { rev: 2, openedAt: stamp, sentBackAt: stamp, overall: "Fint.", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } })]);
+check("41 AC-5 marked: above Ord & Fraser", c && c.above && /Rettet/.test(c.text) && c.done === 1, c);
+check("41 AC-5 no homework: no ticket", await idag([]) === null);
+check("41 AC-6 no code: the link, no ticket, no request", await idag([NOW()], {}) === null && !apiCalls().length && (await lektierLink()).length === 1);
+errors.length = 0;
+await reset({ lessons: [NOW()] });
+await open("index.html", { code: OWNER, url: deadApi });
+await sleep(600);
+check("41 AC-7 no server: I dag opens without the ticket", await card() === null && await q(`document.querySelectorAll("#doors .door").length`) === 4);
+noErrors("41 AC-7 no errors of the page's own", /ERR_CONNECTION_REFUSED/);
+
+const look2 = async (name, page, ready) => {
+  for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+    await open(page, { code: OWNER, width, scheme });
+    await waitFor(ready);
+    await looksRight(`41 AC-10 ${name} ${width} ${scheme}: width, contrast, targets`);
+    noErrors(`41 AC-10 ${name} ${width} ${scheme}: no console errors`);
+    await shot(`41-${name}-${width}-${scheme}`);
+  }
+};
+await reset({ lessons: [OLD, NOW({ work: { ticks: { a: true }, texts: {} } })] });
+await look2("list", "lektier.html", `document.getElementById("count")`);
+await look2("idag", "index.html", `!document.getElementById("lk").hidden`);
+await open("lektier.html", { code: OWNER, width: 375 });
+await settled();
+const visible = () => q(`[...document.querySelectorAll(".lk-li")].filter(n => n.getClientRects().length).length`);
+check("41 375: only the open task in the list", await visible() === 1);
+await click(".lk-all");
+check("41 375: a button shows the list", await visible() === 4 && await q(`document.querySelector(".lk-all").getAttribute("aria-expanded")`) === "true");
+await click(`a[data-task="d"]`);
+check("41 375: choosing a task closes the list on it", await visible() === 1 && await q(`document.querySelector(".lk-desk").dataset.task`) === "d");
+await reset({ lessons: [] });
 
 console.log(failures ? `${failures} FAIL` : "all ok");
 stop(); site.close();
