@@ -2,61 +2,127 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>I dag · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="I dag: days to the PD3 retake and four doors (Mundtlig, Skriv, Læs, Ord) with the date each was last practised.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.a922613be0.css">
+<link rel="stylesheet" href="assets/common.369ec4b9e4.css">
 <style>
-.top { padding-top: 44px; }
-.go { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 0; }
-@media (min-width: 640px) { .go { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .go { grid-template-columns: repeat(3, 1fr); } }
-.go a { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
-.go a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.head { display: flex; flex-direction: column; gap: 14px; }
+.head .top { padding: 20px 0 0; }
+.todayen, .lblen { display: block; }
+html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
+@media (min-width: 860px) {
+  .head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+  .head:has(#cdForm:not([hidden])) #cd { flex: 1 0 100%; }
+  .head .top { flex: 1 1 13rem; min-width: 0; }
+}
+#more .go { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 0; }
+@media (min-width: 640px) { #more .go { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { #more .go { grid-template-columns: repeat(3, 1fr); } }
+#more .go a { display: flex; flex-direction: column; gap: 6px; padding: 20px; text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
+#more .go a:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 8px; flex: none; }
 .ic svg { width: 22px; height: 22px; }
-.ic.o { background: var(--accent-soft); color: var(--accent); }
+.ic.o { background: var(--accent-soft); color: var(--accent-text); }
 .ic.b { background: var(--blue-soft); color: var(--blue); }
 .ic.v { background: var(--violet-soft); color: var(--violet); }
 .ic.g { background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); }
-.go h2 { font-size: 1.1rem; }
-.go p { margin: 0; color: var(--soft); font-size: .93rem; }
-.go .more { margin-top: auto; padding-top: 8px; color: var(--accent-text); font-weight: 600; font-size: .9rem; }
+#more .go h2 { font-size: 1.1rem; }
+#more .go p { margin: 0; color: var(--soft); font-size: .93rem; }
+#more .go .more { margin-top: auto; padding-top: 8px; color: var(--accent-text); font-weight: 600; font-size: .9rem; }
 .section { margin-top: 40px; }
 .section > p.soft { margin: -6px 0 14px; max-width: 62ch; }
 .section > h2 { font-size: 1.35rem; margin-bottom: 14px; }
-.band { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-radius: 32px; padding: 24px; }
-/* I dag: countdown band, doors */
+/* I dag: countdown stubs, ring ticket with klippekort, doors */
 .bi { display: inline; }
 .bi > .da { display: block; }
 .door .en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
-#cd { margin-top: 22px; }
-.cdtiles { display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-.cdtile .lbl { font-size: .82rem; font-weight: 600; opacity: .85; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; }
-.cdtile .cdv { display: block; font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
-.cdtile .cdd { display: block; font-size: .85rem; opacity: .85; min-height: 1.3em; }
-.cdbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-#cdEdit { color: inherit; background: transparent; border-color: color-mix(in srgb, currentColor 55%, transparent); }
-#cdEdit:hover { border-color: currentColor; }
-#cdEdit:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }   /* the site ring is primary on primary here */
-#cdForm { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--sheet); color: var(--ink); display: grid; gap: 12px; }
+.cdtiles { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cdtile { min-width: 0; align-content: start; gap: 2px; }
+.cdtile .lbl { font-size: .9375rem; font-weight: 700; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; line-height: 1.3; }
+.cdtile .k-en { margin: 0; }
+.cdtile .cdv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; order: -1; }
+.cdtile .cdnum { font-size: 2.75rem; }
+.cdtile .cdword { font-size: 1.25rem; }
+.cdtile .cdd { display: block; font-size: .8125rem; color: var(--ink-2); min-height: 1.3em; }
+.cdbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+@media (min-width: 860px) {
+  #cd { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 12px; }
+  .cdtiles { grid-template-columns: repeat(2, minmax(210px, auto)); }
+  .cdtile { grid-template-columns: auto auto; column-gap: 14px; align-items: center; }
+  .cdtile .cdv { grid-row: 1 / span 3; grid-column: 1; order: 0; }
+  .cdtile .lbl, .cdtile .lblen, .cdtile .cdd { grid-column: 2; }
+  #cdForm { grid-column: 1 / -1; }
+}
+#cdEdit:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }   /* the page's own ring, in the button's text colour */
+#cdForm { margin-top: 10px; padding: 14px; border-radius: 16px; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-1); display: grid; gap: 12px; }
 #cdForm[hidden] { display: none; }
 #cdForm .fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 #cdForm input[type="date"] { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); font: inherit; }
-#cdForm input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+#cdForm input[type="date"]:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--accent-soft); }
 #cdForm .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 #cdForm p { margin: 0; }
+/* Ord & Fraser: how much is known by heart */
+#ring { margin-top: 14px; }
+#ring[hidden], #ring [hidden] { display: none; }
+.ringpart { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+#klip p { margin: 0; }
+#klip .bi > .da { display: block; }
+#klip .klip-h .da { font-weight: 700; }
+#klip .klip-s { margin-top: 6px; }
+#klip .k-klip { display: grid; grid-template-columns: repeat(5, 36px); gap: 10px; margin-top: 14px; }
+#ring .en { display: block; font-size: .8rem; font-weight: 450; line-height: 1.3; opacity: .85; }
+.ringrow { display: flex; align-items: center; gap: 18px; }
+.ringpic { position: relative; flex: none; width: 124px; height: 124px; }
+.ringpic svg { display: block; width: 100%; height: 100%; }
+.ringpic circle { fill: none; }
+.ringpic .track { stroke: color-mix(in srgb, currentColor 55%, transparent); stroke-width: 5; stroke-linecap: round; stroke-dasharray: .1 9.9; }   /* dotted track, one klip hole per dot */
+.ringpic .arc { stroke: var(--gul); stroke-width: 12; stroke-linecap: round; }
+.ringtxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.ringtxt b { font: 800 2.125rem/.9 var(--num); }
+.ringtxt span { font-size: .78rem; font-weight: 600; line-height: 1; }
+.ringnums { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 0; font-variant-numeric: tabular-nums; }
+.ringnums dt { min-width: 0; font-size: .93rem; font-weight: 600; line-height: 1.3; }
+.ringnums dd { margin: 0; padding-left: 10px; font: 800 1.375rem/1.1 var(--num); text-align: right; }
+.ringnums .left { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); padding-top: 8px; }
+.ringbody { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ringbody h2 { font-size: 1.2rem; }
+.ringbody p { margin: 0; font-weight: 500; }
+#ringGo { min-height: 44px; padding-left: 24px; padding-right: 24px; background: var(--gul); color: var(--on-gul); border-color: var(--gul);   /* the yellow main action */
+  box-shadow: inset 0 -3px 0 rgba(90,55,0,.28), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 16px -10px rgba(90,55,0,.7); }
+#ringGo:hover { background: color-mix(in srgb, var(--gul) 90%, #7a4a00); border-color: color-mix(in srgb, var(--gul) 90%, #7a4a00); }
+#ringGo:focus-visible { outline: 3px solid var(--md-sys-color-on-primary); outline-offset: 3px; }   /* the site ring is primary on primary here */
+@media (max-width: 639px) { #ringGo { align-self: stretch; justify-content: center; text-align: center; } }
+@media (min-width: 760px) {
+  .ringpart { flex-direction: row; align-items: center; gap: 40px; }
+  #ring > .k-part { padding: 28px 32px; }
+  .ringrow { flex: none; gap: 28px; }
+  .ringpic { width: 148px; height: 148px; }
+  .ringtxt b { font-size: 2.75rem; }
+  .ringnums dd { padding-left: 28px; }
+  .ringbody { flex: 1 1 auto; min-width: 0; padding-left: 40px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+}
+@media (min-width: 1040px) {
+  #ring { flex-direction: row; align-items: stretch; }
+  #ring > .ringpart { flex: 1 1 auto; }
+  #ring > .k-perf { height: auto; width: 0; border-top: 0; border-left: 2px dashed color-mix(in srgb, currentColor 45%, transparent); margin: 16px 0; }
+  #ring > .k-perf::before, #ring > .k-perf::after { left: -12px; right: auto; top: auto; }
+  #ring > .k-perf::before { top: -27px; } #ring > .k-perf::after { bottom: -27px; }
+  #ring > #klip { flex: 0 0 280px; align-self: center; }
+}
 #doors { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 18px; }
 @media (min-width: 640px) { #doors { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { #doors { grid-template-columns: repeat(4, 1fr); } }
-.door { display: flex; flex-direction: column; gap: 8px; padding: 20px; min-width: 0; border: 2px solid var(--rule); }
-.door.today { border-color: var(--accent); }
+.door { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 6px 14px; padding: 16px 18px; min-width: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
+.door.today { background: var(--z-tint); box-shadow: inset 0 0 0 2px var(--z), var(--shadow-1); }
+.door .tile { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--z); color: var(--z-on); box-shadow: inset 0 -3px 0 rgba(8,10,40,.2); }
+.door > :not(.tile) { grid-column: 2; }
+.door > .acts, .door > .extra, .door > .count { grid-column: 1 / -1; }
 .door .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .door h2 { font-size: 1.2rem; scroll-margin-top: 80px; }
 .door h2:focus { outline: none; }
@@ -65,23 +131,30 @@
 #todayline a:hover .da { text-decoration: underline; }
 #todayline .en { display: block; margin-top: 0; color: var(--soft); font-size: .8rem; font-weight: 450; }
 .door p { margin: 0; }
-.door .mark { background: var(--accent-soft); color: var(--accent-text); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .8rem; }
 .door .todo { font-weight: 500; }
 .door .seen { color: var(--soft); font-size: .88rem; font-weight: 600; }
-.door .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+.door.today .seen { color: var(--ink); }
+.door .acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
 .door .acts .btn { min-height: 44px; }
 .door .extra { margin-top: 4px; }
 .door .extra .en { font-size: .84em; }
+/* a phone: tighter, so Øv nu is above the bottom bar when the page opens */
+@media (max-width: 640px) {
+  .head { gap: 8px; }
+  .head .top { padding-top: 12px; }
+  #todayline { margin-top: 6px; }
+  .ringpart { gap: 14px; }
+}
 .door .soft { color: var(--soft); }
+.progcard { padding: 20px; }
 .prog { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .prog .m .lbl { font-size: .82rem; font-weight: 600; opacity: .85; color: inherit; letter-spacing: 0; text-transform: none; margin: 0; }
-.prog .m b { display: block; font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.prog .m b { display: block; font: 800 2.25rem/1.05 var(--num); }
 .prog .m .s { font-size: .85rem; opacity: .85; }
-.prog .bar { margin-top: 8px; background: color-mix(in srgb, currentColor 25%, transparent); }
-.prog .bar > span { background: currentColor; }
+.prog .k-bar { margin-top: 8px; }
 .glist .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 18px; align-items: center; }
 .glist .row + .row { border-top: 1px solid var(--rule); }
-.glist .row a { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: 32px; color: var(--ink); }
+.glist .row a { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); }
 .glist .row a:hover { color: var(--accent-text); }
 .glist .row .n { color: var(--soft); font-size: .78rem; font-weight: 600; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; }
 .glist .row .ws { grid-column: 1 / -1; color: var(--soft); font-size: .9rem; padding-left: 20px; }
@@ -101,18 +174,20 @@
     </nav>
   </div>
 </header>
-<div class="wrap top">
-  <h1 data-i18n="idx.h1">I dag</h1>
-  <p data-i18n="idx.lead">Fire døre. Den, du har øvet længst siden, er markeret «I dag».</p>
-</div>
 <main class="wrap">
-  <section class="band" id="cd" aria-labelledby="cdh">
+  <div class="head">
+  <div class="top">
+    <h1 data-i18n="idx.h1">I dag</h1>
+    <span class="k-en todayen" lang="en">Today</span>
+    <p data-i18n="idx.lead">Fire døre. Den, du har øvet længst siden, er markeret «I dag».</p>
+  </div>
+  <section id="cd" aria-labelledby="cdh">
     <h2 class="sr-only" id="cdh" data-i18n="idx.cd.h">Dage til prøven</h2>
     <div class="cdtiles">
-      <div class="cdtile" data-cd="written"><div class="lbl"></div><b class="cdv"></b><span class="cdd"></span></div>
-      <div class="cdtile" data-cd="oral"><div class="lbl"></div><b class="cdv"></b><span class="cdd"></span></div>
+      <div class="cdtile k-stub" data-cd="written"><div class="lbl"></div><span class="k-en lblen" lang="en">Written exam</span><b class="cdv"></b><span class="cdd"></span></div>
+      <div class="cdtile k-stub" data-cd="oral"><div class="lbl"></div><span class="k-en lblen" lang="en">Oral exam</span><b class="cdv"></b><span class="cdd"></span></div>
     </div>
-    <div class="cdbar"><button type="button" class="btn" id="cdEdit" aria-expanded="false" aria-controls="cdForm" data-i18n="idx.cd.edit">Ret datoer</button></div>
+    <div class="cdbar"><button type="button" class="btn text" id="cdEdit" aria-expanded="false" aria-controls="cdForm" data-i18n="idx.cd.edit">Ret datoer</button></div>
     <form id="cdForm" hidden>
       <div class="fields">
         <label class="field"><span data-i18n="idx.cd.written">Skriftlig prøve</span><input type="date" id="cdWritten"></label>
@@ -122,7 +197,9 @@
       <p class="soft small" data-i18n="idx.cd.hint">Gemmes kun i denne browser. Tøm et felt for at fjerne datoen.</p>
     </form>
   </section>
+  </div>
   <p id="todayline"></p>
+  <section class="k-ticket kobolt k-on-kobolt" id="ring" aria-labelledby="ringh" hidden><div class="k-part ringpart"></div><div class="k-perf"></div><div class="k-part" id="klip"></div></section>
   <div id="doors"></div>
   <div class="section" id="more"><h2 data-i18n="idx.more">Flere sider</h2>
   <div class="go">
@@ -131,13 +208,13 @@
     <a class="sheet" href="flashcards.html#test"><span class="ic v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><h2 data-i18n="idx.test.h">Test · 10 spørgsmål</h2><p data-i18n="idx.test.p">Opgavetyper som til prøven – også de rigtige huller fra Læseforståelse 3.</p><span class="more" data-i18n="idx.open">Åbn</span></a>
   </div>
   </div>
-<div class="section"><h2 data-i18n="idx.progress">Dit fremskridt</h2><p class="soft small" id="intro"></p><div class="band"><div class="prog" id="progress"></div></div></div>
+<div class="section"><h2 data-i18n="idx.progress">Dit fremskridt</h2><p class="soft small" id="intro"></p><div class="sheet progcard"><div class="prog" id="progress"></div></div></div>
   <div class="section"><h2 data-i18n="idx.groups">Grupper</h2><div id="groups"></div></div>
   <div class="section"><h2 data-i18n="idx.sources">Kilder</h2><p class="soft small" id="exams"></p></div>
 </main>
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="assets/common.ed0adbdf6e.js"></script>
+<script src="assets/common.d6e20adcf9.js"></script>
 <script>
 (() => {
   const { words, groups, el, gstyle, store, byId, displayLemma } = PD3;
@@ -147,15 +224,18 @@
   $("#intro").textContent = t("idx.intro", words.length, meta.exams.length, n(1), n(2), n(3));
   $("#exams").textContent = meta.exam_labels.join(" · ") + ". " + meta.thresholds;
   $("#foot").textContent = t("footer");
-  const F = store.get("pd3.flash.v1", { cards: {} }), T = store.get("pd3.test.v1", { history: [] });
+  // broken stored values must not stop the page before the doors are built
+  const asObj = x => (x !== null && typeof x === "object" && !Array.isArray(x)) ? x : {};
+  const F = { cards: asObj(asObj(store.get("pd3.flash.v1", {})).cards) };
+  const hist = asObj(store.get("pd3.test.v1", {})).history, T = { history: Array.isArray(hist) ? hist : [] };
   for (const tr of [1, 2, 3]) {
     const ws = words.filter(w => w.tier === tr); if (!ws.length) continue;
     const known = ws.filter(w => F.cards[w.id] && F.cards[w.id].last === 5).length;
     $("#progress").append(el("div", { class: "m" }, el("div", { class: "lbl" }, `Tier ${tr}`),
       el("b", null, `${known} / ${ws.length}`), el("span", { class: "s" }, t("m.known")),
-      el("div", { class: "bar" }, el("span", { style: `width:${(100 * known / ws.length).toFixed(1)}%` }))));
+      el("div", { class: "k-bar" }, el("i", { style: `width:${(100 * known / ws.length).toFixed(1)}%` }))));
   }
-  const last = T.history[0];
+  const last = T.history[0] && typeof T.history[0] === "object" ? T.history[0] : null;
   $("#progress").append(el("div", { class: "m" }, el("div", { class: "lbl" }, t("idx.tests")),
     el("b", null, String(T.history.length)), el("span", { class: "s" }, (last ? t("idx.last", last.score, last.total) : t("idx.none")).replace(/^ · /, ""))));
   const names = { 1: t("idx.t1"), 2: t("idx.t2"), 3: t("idx.t3") };
@@ -204,12 +284,12 @@
       return newest(out);
     } catch (e) { return null; }
   }
+  // the Ord door: Guidet læring's words and Ord & Fraser together; each source on its own, so one broken store does not hide the other
   function seenOrd() {
-    try {
-      const out = [];
-      for (const c of Object.values(obj(obj(store.get("pd3-assisted-learning:progress:v1", {})).cards))) for (const h of arr(obj(c).history)) out.push(at(h, 0));
-      return newest(out);
-    } catch (e) { return null; }
+    const out = [];
+    try { for (const c of Object.values(obj(obj(store.get("pd3-assisted-learning:progress:v1", {})).cards))) for (const h of arr(obj(c).history)) out.push(at(h, 0)); } catch (e) { /* skip */ }
+    try { for (const i of Object.values(obj(obj(store.get("pd3-ord:progress:v1", {})).items))) out.push(obj(i).seen, obj(i).last, obj(i).fejl); } catch (e) { /* skip */ }
+    return newest(out);
   }
   function seenLaes() {
     try {
@@ -242,42 +322,42 @@
       const days = date ? dayDiff(today, date) : null;
       tile.dataset.days = days === null ? "" : String(days);
       tile.querySelector(".lbl").textContent = t(k === "written" ? "idx.cd.written" : "idx.cd.oral");
-      tile.querySelector(".cdv").textContent = days === null ? t("idx.cd.none") : days > 1 ? t("idx.cd.days", days) : days === 1 ? t("idx.cd.day1") : days === 0 ? t("idx.cd.today") : t("idx.cd.past");
+      const v = tile.querySelector(".cdv");
+      if (days !== null && days >= 1) v.replaceChildren(el("span", { class: "cdnum k-num" }, String(days)), " ", el("span", { class: "cdunit" }, t(days === 1 ? "idx.cd.unit1" : "idx.cd.unit")));
+      else v.replaceChildren(el("span", { class: "cdword" }, t(days === null ? "idx.cd.none" : days === 0 ? "idx.cd.today" : "idx.cd.past")));
       tile.querySelector(".cdd").textContent = date ? fmt(date) : "";
     }
   }
 
   const bi = (da, en, tag = "span", cls = "") => el(tag, { class: ("bi " + cls).trim() },
     el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
-  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const SVAR = "https://claude.ai/artifact/3apW5Lj8X4m1uoGqupfNCX", TB = "https://claude.ai/artifact/SXEFENpnAmgsepgXqPA3py";
   const DOORS = [
-    { key: "mundtlig", cls: "o", icon: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+    { key: "mundtlig", icon: "talk",
       title: ["Mundtlig", "Oral"], line: ["Lyt til dit næste spørgsmål, svar højt, og bedøm dig selv.", "Listen to your next question, answer aloud and rate yourself."],
-      acts: [{ href: "mundtlig.html", key: "idx.go.oral", solid: true }, { href: "praesentation.html", key: "idx.go.pres" }] },
-    { key: "skriv", cls: "b", icon: icon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+      acts: [{ href: "mundtlig.html", key: "idx.go.oral" }, { href: "praesentation.html", key: "idx.go.pres" }] },
+    { key: "skriv", icon: "pen",
       title: ["Skriv", "Write"], line: ["5 minutter med Svar-træneren, så en kommentar til punkt 2 i Skriv 2B.", "5 minutes in Svar-træner, then a comment on bullet 2 in Skriv 2B."],
-      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar", solid: true }, { href: TB, text: "Skriv 2B ↗", open: "2b" }],
+      acts: [{ href: SVAR, text: "Svar-træner ↗", open: "svar" }, { href: TB, text: "Skriv 2B ↗", open: "2b" }],
       extra: ["Coachen: skriv en hel mail eller et essay, og få det rettet (/pd3-coach mail · essay).", "With the coach: write a full mail or essay and have it graded (/pd3-coach mail · essay)."], count: true },
-    { key: "laes", cls: "v", icon: icon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+    { key: "laes", icon: "book",
       title: ["Læs", "Read"], line: ["Læsning 2B: sæt tekststykkerne ind, og tjek ordene før og efter hullet.", "Reading 2B: put the pieces back and check the words before and after each gap."],
-      acts: [{ href: "assisted-learning.html#l2b", text: "Læsning 2B", solid: true }],
+      acts: [{ href: "assisted-learning.html#l2b", text: "Læsning 2B" }],
       extra: ["Coachen: en tidsbestemt Læsning 1 eller 2A (/pd3-coach l1 · l2a).", "With the coach: a timed Reading 1 or 2A (/pd3-coach l1 · l2a)."] },
-    { key: "ord", cls: "g", icon: icon('<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>'),
+    { key: "ord", icon: "cards",
       title: ["Ord", "Words"], line: ["5 minutter: gentag de ord, der skal gentages i dag.", "5 minutes: review the words that are due today."],
-      acts: [{ href: "assisted-learning.html", key: "idx.go.ord", solid: true }] },
+      acts: [{ href: "assisted-learning.html", key: "idx.go.ord" }] },
   ];
 
   function buildDoors() {
     const host = $("#doors");
     host.replaceChildren(...DOORS.map(d => {
-      const ic = el("span", { class: "ic " + d.cls });
-      ic.innerHTML = d.icon;
+      const ic = el("span", { class: "tile", "aria-hidden": "true" }, el("i", { class: "k-i", "data-i": d.icon }));
       const acts = el("div", { class: "acts" }, ...d.acts.map(a => el("a", {
-        class: "btn" + (a.solid ? " solid" : ""), href: a.href, "data-open": a.open,
+        class: "btn", href: a.href, "data-open": a.open,
         target: a.open ? "_blank" : null, rel: a.open ? "noopener" : null }, a.key ? t(a.key) : a.text,
         a.open ? el("span", { class: "sr-only" }, t("idx.newtab")) : null)));
-      return el("section", { class: "sheet door", "data-door": d.key, "aria-labelledby": "door-" + d.key },
+      return el("section", { class: "door z-" + d.key, "data-door": d.key, "aria-labelledby": "door-" + d.key },
         ic, el("div", { class: "hd" }, el("h2", { id: "door-" + d.key, class: "bi", tabindex: "-1" },
           el("span", { class: "da", lang: "da" }, d.title[0]), el("span", { class: "en", lang: "en" }, d.title[1]))),
         bi(d.line[0], d.line[1], "p", "todo"), el("p", { class: "seen", "data-date": "" }), acts,
@@ -299,13 +379,131 @@
       const isMark = k === mark, pill = sec.querySelector(".mark");
       sec.classList.toggle("today", isMark);
       if (isMark && !pill) {
-        const m = el("span", { class: "mark", title: t("idx.mark.t") }, t("idx.mark"));
+        const m = el("span", { class: "mark k-tag today", title: t("idx.mark.t") }, t("idx.mark"));
         sec.querySelector(".hd").append(m);
       } else if (!isMark && pill) pill.remove();
+      // only the marked door's first action is filled; the others stay quiet, so "Øv nu" is the one yellow button
+      sec.querySelectorAll(".acts .btn").forEach((b, i) => b.classList.toggle("solid", isMark && i === 0));
     }
   }
+
+  // ── Ord & Fraser: the "Kan udenad" ring ─────────────────────────────────────────────
+  // The build writes the ids of every Ord & Fraser item here (render.py, from ord/data.<hash>.js), so this page never loads the
+  // big data file. The progress is only read. ordStats repeats the rules of ord-fraser.html (normalizeObj, known, and plan with
+  // the choice "all"): change them there and here together; T-19 in test-index.mjs compares the two pages.
+  const ORD_IDS = "e:gul e:gul_1 e:gul_2 e:gul_3 e:gul_4 e:undersoegelse e:undersoegelse_1 e:undersoegelse_2 e:undersoegelse_3 e:undersoegelse_4 e:indlaeggelse e:indlaeggelse_1 e:indlaeggelse_2 e:indlaeggelse_3 e:indlaeggelse_4 e:vederlagsfri e:vederlagsfri_1 e:vederlagsfri_2 e:vederlagsfri_3 e:vederlagsfri_4 e:henvise e:henvise_1 e:henvise_2 e:henvise_3 e:henvise_4 e:yderligere e:yderligere_1 e:yderligere_2 e:yderligere_3 e:yderligere_4 e:behov e:behov_1 e:behov_2 e:behov_3 e:behov_4 e:tilskudsberettiget e:tilskudsberettiget_1 e:tilskudsberettiget_2 e:tilskudsberettiget_3 e:tilskudsberettiget_4 e:sundhedsvaesen e:sundhedsvaesen_1 e:sundhedsvaesen_2 e:sundhedsvaesen_3 e:sundhedsvaesen_4 e:sundhedsydelse e:sundhedsydelse_1 e:sundhedsydelse_2 e:sundhedsydelse_3 e:sundhedsydelse_4 e:grundlaeggende e:grundlaeggende_1 e:grundlaeggende_2 e:grundlaeggende_3 e:grundlaeggende_4 e:bopael e:bopael_1 e:bopael_2 e:bopael_3 e:bopael_4 e:omfattet e:omfattet_1 e:omfattet_2 e:omfattet_3 e:omfattet_4 e:sygesikring e:sygesikring_1 e:sygesikring_2 e:sygesikring_3 e:sygesikring_4 e:udgangspunkt e:udgangspunkt_1 e:udgangspunkt_2 e:udgangspunkt_3 e:udgangspunkt_4 e:mistanke e:mistanke_1 e:mistanke_2 e:mistanke_3 e:mistanke_4 e:behandling e:behandling_1 e:behandling_2 e:behandling_3 e:behandling_4 e:gaelde e:gaelde_1 e:gaelde_2 e:gaelde_3 e:gaelde_4 e:samraad e:samraad_1 e:samraad_2 e:samraad_3 e:samraad_4 e:klarhed e:klarhed_1 e:klarhed_2 e:klarhed_3 e:klarhed_4 e:slippe e:slippe_1 e:slippe_2 e:slippe_3 e:slippe_4 e:ufoedt e:ufoedt_1 e:ufoedt_2 e:ufoedt_3 e:ufoedt_4 e:afdoed e:afdoed_1 e:afdoed_2 e:afdoed_3 e:afdoed_4 e:kiste e:kiste_1 e:kiste_2 e:kiste_3 e:kiste_4 e:saakaldt e:saakaldt_1 e:saakaldt_2 e:saakaldt_3 e:saakaldt_4 e:perifer e:perifer_1 e:perifer_2 e:perifer_3 e:perifer_4 e:vedroere e:vedroere_1 e:vedroere_2 e:vedroere_3 e:vedroere_4 e:gebyr e:gebyr_1 e:gebyr_2 e:gebyr_3 e:gebyr_4 e:gribe e:gribe_1 e:gribe_2 e:gribe_3 e:gribe_4 e:afgoerende e:afgoerende_1 e:afgoerende_2 e:afgoerende_3 e:afgoerende_4 e:lomme e:lomme_1 e:lomme_2 e:lomme_3 e:lomme_4 e:sundhedsordfoerer e:sundhedsordfoerer_1 e:sundhedsordfoerer_2 e:sundhedsordfoerer_3 e:sundhedsordfoerer_4 e:hidtil e:hidtil_1 e:hidtil_2 e:hidtil_3 e:hidtil_4 e:brugerbetaling e:brugerbetaling_1 e:brugerbetaling_2 e:brugerbetaling_3 e:brugerbetaling_4 e:laegehjaelp e:laegehjaelp_1 e:laegehjaelp_2 e:laegehjaelp_3 e:laegehjaelp_4 e:foreslaa e:foreslaa_1 e:foreslaa_2 e:foreslaa_3 e:foreslaa_4 e:ulempe e:ulempe_1 e:ulempe_2 e:ulempe_3 e:ulempe_4 e:leder e:leder_1 e:leder_2 e:leder_3 e:leder_4 laenge hyggelig weekend glaede_sig_til ferie sidst forstaa gentage spoergsmaal langsom mene lyde taenke_over komme_an_paa vejr forkoelet passe_paa p:hvordan_gaar_det p:det_gaar_fint p:laenge_siden p:hyggeligt_at_se p:hvad_lavede_du p:hvad_skal_du p:glaeder_mig_ferien p:god_weekend p:i_lige_maade p:tak_for_i_dag p:tak_for_sidst p:tak_for_mad p:velbekomme p:selv_tak p:det_var_saa_lidt p:forstod_det_ikke p:gentage_spoergsmaalet p:lidt_langsommere p:hvad_betyder_det p:hvad_mener_du_med p:lyder_godt p:ikke_taenkt_over p:ved_ikke_rigtig p:kommer_an_paa_vejret p:lidt_forkoelet p:pas_godt_paa p:vi_ses o:hjaelpe_andre o:goere_noget_nyttigt_for o:faa_erfaring_med o:sociale_faerdigheder o:skrive_paa_sit_cv o:bruge_tid_paa o:gaa_paa_pension o:holde_sig_i_gang o:vaere_godt_for o:mental_og_fysisk_sundhed o:foele_sig_alene o:social_kontakt o:spare_penge_paa o:have_travlt o:kvaliteten_af o:mangel_paa o:en_balance_mellem o:hvis_jeg_skal_tage_stilling o:vaere_rollemodel_for o:vise_nogen o:vaere_med_til o:hjaelpe_til o:fritidsaktivitet o:socialt_engagement o:have_god_tid o:noget_meningsfuldt o:foele_sig_nyttig o:bidrage_til o:et_socialt_faellesskab o:ligesom o:goere_brug_af o:faa_konsekvenser_for o:erstatte o:selskab o:aeldrepleje o:svigte_nogen o:have_daarlig_samvittighed o:blive_hjemme o:vaere_forkoelet o:foele_sig_syg o:pligtfoelelse o:sygefravaer o:blive_smittet o:arbejde_taet_sammen_med o:fysisk_og_psykisk_haardt o:faa_ondt_i o:arbejdsforhold o:reducere_sygefravaeret o:blande_sig_i o:en_privat_sag o:kost_og_motion o:opdage_noget_tidligt o:saa_laenge o:skabe_sammenhold o:laere_nogen_at_kende o:vaere_med_til_at o:arbejdsatmosfaere o:vaere_glad_for o:samarbejde_med o:styrke_samarbejdet o:tillid_til o:loese_en_opgave o:vaere_god_til o:forbedre_kommunikationen o:misforstaaelse o:goere_en_saerlig_indsats o:yde_sit_bedste o:en_beloenning_for o:konkurrence_mellem o:foele_sig_presset o:vaere_retfaerdig o:arbejde_paa_deltid o:balance_mellem o:tid_til o:klare o:handle_om o:faa_hverdagen_til_at_haenge_sammen o:foele_sig_forpligtet_til o:vaere_tilgaengelig o:gaa_glip_af o:vaere_bange_for o:forvente o:det_skyldes o:saette_arbejdstiden_ned o:blive_produktiv o:lavere_loen o:naa_opgaverne o:for_lidt o:livskvalitet o:koensroller o:rollemodel o:der_mangler o:se_sig_selv_i o:vaere_noget_for o:forsoerger o:lav_loen o:forbillede o:boernepasning o:taenke_paa o:spille_en_rolle o:ligestilling o:mangfoldighed o:begraense o:paa_grund_af o:blive_afvist_fra o:blive_optaget_paa o:blive_integreret_i o:forstaa_kulturen o:beholde o:trives o:samarbejde_mellem o:en_investering_i o:globalisering o:tiltraekke o:foregaa_paa o:studiesprog o:karrieremuligheder o:blive_almindelig o:tiltraekke_talent o:kraeve o:blive_integreret o:laere_sproget o:paa_laengere_sigt o:klare_sig_paa o:vente_med o:faa_boern o:fast_arbejde o:stabilitet o:foer o:finde_balancen_mellem o:fleksibel o:planlaegge o:oekonomisk_stoette o:et_godt_tidspunkt o:tage_ansvar o:et_personligt_valg o:holde_orlov o:et_taet_baand_til o:skade_karrieren o:blive_forfremmet o:dele_noget_lige o:vaere_paa_orlov o:mangle_erfaring o:have_svaert_ved o:oplaering o:et_netvaerk o:blive_besat o:konkurrence_paa o:laere_noget_nyt o:udvikle_sig o:koste_i_loen o:fordomme_om o:oekonomisk_tryghed o:passe_til o:modtage_dagpenge o:mindske o:motivation_for o:stille_krav_til o:skifte_job o:proeve_forskellige o:ligge_i o:have_mange_aars_erfaring o:nye_udfordringer o:blive_kedelig o:blive_leder_for o:tryg o:uden_at o:rekruttere o:laere_nogen_op o:miste_viden o:dele_viden o:arbejdsliv o:fleksibilitet o:komme_i_job o:laere_nye_ting o:vaere_fleksibel o:vaere_tilfreds_med o:helbredsproblemer o:fastlaast_i o:taet_paa o:pendle o:koste_tid_og_penge o:hente o:et_velkendt_omraade o:lokale_jobmuligheder o:miste_sit_job o:passende o:blive_afhaengig_af o:krav_om o:en_ordning o:blive_ved_med o:en_aktiv_livsstil o:en_struktur_i_hverdagen o:en_positiv_paavirkning_paa o:mening o:tjene_penge o:komme_ud_paa_arbejdsmarkedet o:uden_uddannelse o:mangle_motivation o:stoette_fra o:praktisk_erfaring o:pensionsalder o:retfaerdig o:forskellige_behov o:afhaengig_af o:fysisk_haardt_arbejde o:plads_til o:arbejdsvilkaar o:have_ansvar_for o:i_forhold_til o:behov_for_pleje o:forbedre o:efterspoergsel_paa o:staa_stille o:haandvaerksfag o:haarde_arbejdsvilkaar o:loese_et_problem o:vaekst o:hjaelp_til o:balance o:interesse o:oekonomi o:deltid o:indkomst o:laan o:ansvar o:oekonomisk_pres o:opleve_en_anden_kultur o:faa_nye_perspektiver o:aabne_op_for o:international_erfaring o:tale_flydende o:erfaring_fra o:inden o:vaere_traet_af o:finde_ud_af o:vaelge_forkert o:et_klogt_valg o:uanset o:fremme_lighed o:koste_samfundet_penge o:skatteyderne o:have_mulighed_for o:en_begraensning_paa o:faciliteter o:ressourcer o:have_brug_for o:kvalitet o:lave_loenninger o:hoeje_krav o:have_status o:ledige_studiepladser o:jobgaranti o:holde_pause o:taenke_over o:vende_tilbage_til o:et_sabbataar o:vaenne_sig_til o:forstaa_stoffet o:klare_sig o:et_klart_billede_af o:afspejle o:maale_med o:selvom o:kunne_ikke_staa_alene o:karaktergennemsnit o:motivere_nogen_til o:skabe_pres_paa o:se_daarlig_ud o:sige_noget_om o:uddannelsesmuligheder o:jobmuligheder o:en_venteliste_til o:studiebolig o:opleve o:acceptere o:koebe_til o:huslejen_er_hoej o:stige_i_pris o:en_god_investering o:tryghed o:en_god_start o:bygge_boliger_til o:opstaa o:et_skel_mellem o:pres_paa_boligmarkedet o:tage_ansvar_for o:konkurrence_om o:komme_ind_paa o:et_hoejt_gennemsnit o:forventninger_fra o:perfektionist o:oekonomisk_uafhaengig o:et_fritidsjob o:spare_op_til o:udvikle_faerdigheder o:selvstaendighed o:uddannelsesniveau o:laese_videre o:ubalance_paa o:attraktiv o:en_erhvervsuddannelse o:ved_siden_af o:su o:betale_husleje o:faa_erfaring o:hjaelpe_nogen_med o:laane_penge o:et_studielaan o:udgifter_til o:daekke o:gaa_i_byen o:lige_muligheder o:bestemme o:tage_noget_serioest o:offentlige_udgifter o:kvalificeret_arbejdskraft o:uro_i_klassen o:have_tid_til o:saerlige_behov o:faa_stoette o:mangle_ressourcer o:disciplin_og_struktur o:have_fokus_paa o:i_stedet_for o:have_lyst_til o:miste_modet o:trivsel o:nysgerrighed o:fagligt_niveau o:styrke_faellesskabet o:blive_overset o:foelge_med o:kede_sig o:paa_forskellige_niveauer o:et_alternativ_til o:fysisk_kraevende o:isaer o:lang_afstand o:transportmiddel o:blive_populaer o:oege_sikkerheden o:der_sker_ulykker o:et_bedre_sted_at_bo o:stoej_og_forurening o:bevaege_sig o:en_sund_livsstil o:investere_i o:co2_udledning o:det_tager_lang_tid o:forbinde o:vaere_godt_for_miljoeet o:udlede_co2 o:bevidst_om o:klimaforandringer o:koebe_brugt o:genbrugsbutik o:miljoevenlig o:baeredygtighed o:en_unik_stil o:stoette_til_velgoerenhed o:skifte_til o:konkurrencedygtig o:afhaenge_af o:hoeje_omkostninger o:udvikle o:vaere_noedvendig o:smide_ud o:madspild o:faa_nogen_til_at o:naa_at o:vaere_opmaerksom_paa o:overflod_af o:den_nyeste_teknologi o:komme_paa_markedet o:markedsfoering o:et_behov_for o:en_afgift_paa o:vaere_forbundet_med o:reducere o:ramme o:oekonomisk_ulighed o:gaa_til o:infrastruktur_til o:cykelsti o:cykle_til o:sundhedsmaessige_fordele o:tage_lang_tid o:skifte_bus o:komme_til_tiden o:komfort o:offentlig_transport o:paa_landet o:billigere_offentlig_transport o:tilgaengelighed o:trafikbelastning o:betale_med_skat o:lade_bilen_staa o:pendler o:hjaelpe_klimaet o:blive_vegetar o:de_senere_aar o:vaere_skadelig_for o:komme_til o:billigere_end o:tage_paa_ferie o:taenke_paa_konsekvenserne o:vaere_vigtigere_end o:leve_klimavenligt o:presse_nogen_til o:klimaangst o:oekonomisk_pres_paa o:let_tilgaengelig o:en_vane o:slappe_af o:spise_usundt o:socialt_pres o:bekymring_for o:dyrevelfaerd o:indeholde o:have_det_daarligt o:blive_veganer o:plantebaseret_mad o:inspirere_nogen_til o:urealistiske_idealer o:kropsopfattelse o:sammenligne_sig_med o:blive_fremstillet_som o:skade o:indfoere_et_gebyr o:unoedvendige_besoeg o:gaa_over_af_sig_selv o:spare_penge o:misbrug_af o:ventetid_paa o:vente_paa o:have_ondt o:betale_for o:komme_tilbage_paa_arbejde o:personlig_service o:specialist o:langt_til o:skulle_til_kontrol o:behandling o:vaere_en_del_af o:hjaelpe_mod o:holde_op_med o:gaa_op_i o:vaere_i_god_form o:se_godt_ud o:et_kropsideal o:give_energi o:paavirke o:saette_prisen_op o:folkesundhed o:begraense_friheden o:gaa_til_laege o:foele_sig_rask o:gaa_over o:prioritere_tid_til o:spare_tid o:tage_fri_fra o:ventevaerelse o:vaere_vant_til o:moede_fysisk_op o:ret_til o:blive_behandlet o:gaa_privat o:skabe_ulighed o:lige_for_alle o:overbelastet o:distrahere o:koncentrere_sig_om o:sociale_relationer o:opmaerksomhed o:underholdende o:et_faellesskab o:mangle o:lege_udenfor o:en_del_af o:holde_kontakt_med o:en_risiko_for o:blive_mobbet o:i_virkeligheden o:proeve_graenser o:vise_sig_over_for o:begaa_tyveri o:gruppepres o:opdragelse o:imponere o:stoette_hjemmefra o:begaa_kriminalitet o:forventninger_til o:aggressiv o:beskytte o:komme_i_faengsel o:begaa_kriminalitet_igen o:en_straf o:rehabilitering o:laere_af o:dele o:pasning o:vente_paa_tur o:taettere o:tradition o:kontrol o:passe o:ventelister o:vaere_gratis o:behoeve o:laese_nyheder_paa o:med_det_samme o:holde_en_avis o:det_skyldes_at o:online_medier o:have_noget_med o:tjekke_nyhederne o:blive_opdateret o:hele_tiden o:i_fremtiden o:deltage_i_debatten o:sige_sin_mening o:blive_hoert o:sprede o:vaere_kritisk o:vaere_godt_for_demokratiet o:koebe_og_saelge_via o:naa_mange_mennesker o:lettere_adgang_til o:dele_med o:laegge_billeder_ud o:holde_forbindelsen_med o:soege_opmaerksomhed o:blive_set o:gemme_minder o:hurtig_adgang_til o:misinformation o:vaere_enig_i o:blive_delt o:en_kilde o:give_udtryk_for o:vaere_tilgaengelig_for o:have_raad_til o:interesse_for o:brugerbetaling o:gratis_adgang o:adgang_til o:laane_boeger o:lav_indkomst o:fremme_laeselyst o:vaere_vigtig_for o:kulturtilbud o:bruge_penge_paa o:prioritere o:det_sociale_liv o:flytte_hjemmefra o:flytte_til o:uafhaengig o:moede_andre o:et_tilbud o:en_nemmere_hverdag o:tilbud o:lokalsamfund o:miste o:skattekroner o:oekonomisk_aktivitet o:der_er_ikke_nok o:et_godt_sted_at_bo o:gratis_adgang_til o:faa_rabat o:skabe_interesse_for o:kulturinstitution o:faa_stoette_af o:stoette o:tjene_penge_paa o:skabe_arbejdspladser o:et_nyt_talent o:bevare o:turisme o:den_lokale_oekonomi o:international_opmaerksomhed o:bruges_paa o:belastning_paa o:tyveri o:sikkerhed o:opklare o:kraenke o:misbrug o:tillid r:ellers r:i_forhold_til r:derfor r:dermed r:således r:følgelig r:desuden r:derudover r:ligeledes r:blandt_andet r:fordi r:nemlig r:alligevel r:imidlertid r:derimod r:selvom r:omvendt r:til_gengæld r:hvorimod r:at_skyldes r:da r:eftersom r:idet r:for r:på_grund_af r:som_følge_af r:derved r:af_den_grund r:så r:hvilket_betyder_at r:endvidere r:ydermere r:tilmed r:samt r:ikke_kun_men_også r:både_og r:tilsvarende r:ligesom r:til_sammenligning r:sammenlignet_med r:heller_ikke r:hverken_eller r:men r:dog r:mens r:tværtimod r:i_modsætning_til r:i_stedet_for r:på_den_ene_side_på_den_anden_side r:skønt r:ikke_desto_mindre r:ganske_vist r:trods_på_trods_af r:hvis r:såfremt r:forudsat_at r:medmindre r:for_at r:så_at r:med_henblik_på r:undtagen r:bortset_fra r:frem_for r:snarere r:for_eksempel_fx r:eksempelvis r:især r:navnlig r:det_vil_sige_dvs r:med_andre_ord r:herunder r:heldigvis r:desværre r:naturligvis r:faktisk r:overraskende_nok r:når r:inden r:efter_at r:efterhånden_som r:siden r:derefter r:herefter r:til_sidst r:endelig r:alt_i_alt r:samlet_set r:kort_sagt r:for_at_konkludere r:eller r:næppe r:næsten_ikke r:kunne r:skulle r:måtte r:ville r:at_betyde r:at_anbefale r:at_fremhæve r:at_vare r:at_ansøge_om r:at_bestille r:at_optage r:at_undlade r:at_udelukke r:at_omfatte r:at_uddele r:at_fordele r:et_udsagn r:i_overensstemmelse_med r:at_give_udtryk_for r:at_afgøre r:afgørende r:en_årsag r:et_vilkår r:et_forhold r:om_hvorvidt r:at_forhindre r:at_begrænse r:at_forebygge r:at_undgå r:at_medføre r:at_føre_til r:at_resultere_i r:at_betinge r:at_sikre r:at_garantere r:at_understrege r:at_kræve r:at_forårsage r:at_fremkalde r:at_afvise r:at_indrømme r:et_formål_med r:problemer_med r:effekten_af r:indflydelse_på r:at_påpege r:at_bekræfte r:at_benægte r:at_modsige r:at_fortryde r:at_beklage r:at_opleve r:at_reducere r:at_muliggøre r:at_udvide r:at_forlænge r:at_forenkle r:at_investere_i r:at_offentliggøre r:en_mulighed r:en_udfordring r:et_ansvar r:et_behov r:en_modstand r:en_opbakning r:en_forudsætning r:en_påstand r:en_tendens r:en_omkostning r:en_undtagelse r:en_målsætning r:en_forklaring r:typisk r:karakteristisk r:sjældent r:overraskende r:logisk r:forventeligt r:nødvendigt r:hensigtsmæssig r:tvivlsomt r:bæredygtig r:at_afskaffe r:at_advare_mod r:et_miljoemaerke r:at_spare_paa r:en_pligt_til r:et_problem_for r:et_eksempel_paa r:et_overskud_af r:en_mangel_paa r:en_tilstroemning_af r:masser_af r:forventninger_til r:tillid_til r:uenighed_om r:en_vaernepligt r:vaernepligtig r:at_aftjene r:at_indkalde r:en_forsvarsdag r:en_lodtraekning r:et_forsvar r:at_forsvare r:en_soldat r:en_militaernaegter r:koensneutral r:en_ligestilling r:en_trussel r:en_sikkerhed r:en_oprustning r:et_forsvarsforlig r:et_beredskab r:at_afskraekke r:en_tvang r:at_bidrage r:et_faellesskab r:egnet r:en_krig r:en_alliance r:at_rekruttere r:en_skole r:en_uddannelse r:et_dagtilbud r:en_vuggestue r:en_børnehave r:en_dagpleje r:et_arbejdsmarked r:et_erhvervsliv r:et_velfærdssamfund r:et_foreningsliv r:et_fritidsliv r:en_sundhed r:en_sygdom r:et_demokrati r:en_grundlov r:et_retssamfund r:et_folketing r:en_regering r:et_selvstyre r:et_folkestyre r:et_valg r:et_parti r:en_pligt r:en_religion r:en_kirke r:en_omverden r:en_geografi r:en_befolkning r:en_historie r:en_kultur r:en_tradition r:en_mærkedag r:en_helligdag r:en_forsvarspolitik r:en_sikkerhedspolitik r:en_diskrimination r:en_antisemitisme r:en_hadforbrydelse r:en_ekstremisme r:et_klima r:fjerde r:at_deltage r:at_uddybe r:en_konsekvens_af r:som_nævnt r:en_grund_til r:en_fordel_ved r:en_holdning_til r:modsat r:en_betingelse_for r:hermed r:et_argument_for_imod r:at_behandle r:herudover r:en_interesse_for r:et_mål r:en_plan_for r:at_have_tid_til r:vanskelig r:en_fleksibilitet r:at_overholde r:afhængig_af r:en_følge_af r:en_husleje r:en_konklusion r:en_løsning_på r:muligvis r:et_resultat_af r:en_rettighed r:samtidig r:tilfældigvis r:at_undersøge r:at_åbne_for r:acceptabel r:en_advarsel_om_mod r:alene r:altså r:en_anbefaling r:en_ansøgning_om r:arbejdsmæssigt_set r:bekymrende r:at_beskytte_mod r:at_bevise r:dernæst r:en_eksponent_for r:at_erkende r:en_evne_til r:at_fastholde r:et_forbud_mod r:en_forhindring_for r:forkert r:at_forkorte r:en_forpligtelse_til r:en_forsikring r:forskellig_fra r:et_forslag_til_om r:for_det_første r:fysisk_set r:en_gevinst_ved r:at_glemme r:at_idyllisere r:at_ignorere r:imens r:at_klage_over r:en_kontrast_til r:kulturelt_set r:langt_fra r:at_lette r:en_livskvalitet r:at_lukke r:mentalt_set r:at_misforstå r:næsten_aldrig r:at_omtale r:et_ønske_om r:en_opfordring_til r:at_påstå r:primært r:en_problematik r:problematisk r:at_have_råd_til r:en_reklame r:en_rente r:risikabel r:en_service r:et_spørgsmål_om r:en_udbetaling r:en_udskrift r:et_udvalg_af r:uproblematisk r:urimelig r:en_kvalitet r:en_vejledning r:en_velstand r:at_vise r:at_vurdere r:at_acceptere r:at_ændre r:attraktiv r:at_dokumentere r:at_foreslå r:at_fravælge r:en_hensigt_med r:indtil r:at_være_nødt_til r:at_overveje r:at_planlægge r:at_aflaste r:en_aftale r:allerførst r:almindelig r:at_analysere r:en_baggrund_for r:at_belaste r:en_beliggenhed r:at_droppe r:foreløbig r:at_foretrække r:at_forstyrre r:frivillig r:god_til_for r:at_håndtere r:imod r:en_indretning r:en_information r:at_klare r:lignende r:en_loyalitet r:en_mening_med r:en_mobilitet r:en_motivation r:at_ødelægge r:at_øge r:opmærksom_på r:at_overkomme r:at_problematisere r:relevant r:rigtig r:en_sandsynlighed r:skeptisk_over_for r:en_solidaritet r:en_stabilitet r:at_stamme_fra r:en_størrelse r:at_støtte r:at_styrke r:at_svække r:at_tilbyde r:tryg r:uforståelig r:at_undvære r:at_vælge r:at_værdsætte r:væsentlig r:vant_til".split(" ").filter(Boolean);
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const ordDay = s => (isIso(s) && s >= "1970" ? s : null);
+  const isoPlus = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
+  function ordStats(T, items) {
+    const lo = isoPlus(T, -7), hi = isoPlus(T, -1);
+    let known = 0, started = 0, due = 0, newToday = 0, reviewedToday = 0;
+    for (const id of ORD_IDS) {
+      const it = own(items, id) ? items[id] : null;
+      if (it === null || typeof it !== "object" || Array.isArray(it)) continue;      // not started
+      const seen = ordDay(it.seen), fejl = ordDay(it.fejl), next = ordDay(it.due);
+      // Kan udenad: 3 right in a row and the last right answer typed (step 5 to 7)
+      if (Number.isInteger(it.run) && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5 && it.rs <= 7) known++; else started++;
+      if (seen === T) newToday++;
+      if (ordDay(it.last) === T) { if (seen !== T) reviewedToday++; continue; }
+      if ((fejl !== null && fejl >= lo && fejl <= hi) || next === null || next <= T) due++;
+    }
+    // the day's cap of new items with its safety valve; every item not started can be picked, so no more than those left
+    const total = ORD_IDS.length, left = total - known - started, load = due + reviewedToday, cap = load > 100 ? 0 : load > 60 ? 5 : 15;
+    return { total, known, started, left, due, fresh: Math.min(left, Math.max(0, cap - newToday)) };
+  }
+  const RING_R = 52, RING_C = 2 * Math.PI * RING_R;
+  /** a text in both languages, Danish first: [da, en] with the numbers filled in */
+  const both = (key, ...args) => I18N[key].map(s => args.reduce((x, a, i) => x.split(`{${i}}`).join(String(a)), s));
+  function buildRing() {
+    const pic = el("div", { class: "ringpic", id: "ringPic", role: "img" });
+    pic.innerHTML = `<svg viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="${RING_R}"/><circle class="arc" cx="62" cy="62" r="${RING_R}" transform="rotate(-90 62 62)"/></svg>`;
+    pic.append(el("div", { class: "ringtxt" }, el("b", { id: "ringPct" }), el("span", { id: "ringOf" })));
+    const row = (key, id, cls) => [el("dt", { class: cls }, bi(...both(key))), el("dd", { class: cls, id })];
+    $("#ring .ringpart").append(
+      el("div", { class: "ringrow" }, pic,
+        el("dl", { class: "ringnums" }, ...row("idx.ring.known", "ringKnown"), ...row("idx.ring.started", "ringStarted"), ...row("idx.ring.left", "ringLeft", "left"))),
+      el("div", { class: "ringbody" }, el("h2", { id: "ringh" }, t("idx.ring.h")), el("p", { id: "ringLine" }),
+        el("a", { class: "btn solid", id: "ringGo", href: "ord-fraser.html" }, t("idx.ring.go"))));
+  }
+  function renderRing(today, items) {
+    if (!ORD_IDS.length) return false;           // built without Ord & Fraser: no ring
+    if (!$("#ringPic")) buildRing();
+    const s = ordStats(today, items), pct = Math.floor(100 * s.known / s.total), arc = $("#ring .arc");
+    $("#ringPct").textContent = `${pct} %`;
+    $("#ringOf").textContent = `${s.known} / ${s.total}`;
+    $("#ringPic").setAttribute("aria-label", t("idx.ring.aria", pct, s.known, s.total));
+    arc.style.display = s.known ? "" : "none";   // a round cap would draw a dot at zero
+    arc.setAttribute("stroke-dasharray", `${(RING_C * s.known / s.total).toFixed(1)} ${RING_C.toFixed(1)}`);
+    $("#ringKnown").textContent = s.known; $("#ringStarted").textContent = s.started; $("#ringLeft").textContent = s.left;
+    $("#ringLine").replaceChildren(bi(...both(s.fresh === 1 ? "idx.ring.line1" : "idx.ring.line", s.fresh, s.due)));
+    return true;
+  }
+
+  // ── Klippekort: one hole for each day of practice ─────────────────────────────────
+  // Earlier days that only the other pages' histories know are saved into the klip key with klipDay(), so a hole never
+  // disappears when a history is trimmed or cleared. From KLIP_FILL_BEFORE only finished sessions count (each page calls
+  // klipDay itself). That date must be after the day the last practice page goes live.
+  const KLIP_FILL_BEFORE = "2027-01-01";
+  function fillKlip(today, ordItems) {
+    const add = new Set();
+    const want = d => { if (isIso(d) && d >= "1970" && d < today && d < KLIP_FILL_BEFORE) add.add(d); };
+    const tryIt = f => { try { f(); } catch (e) { /* one broken source never hides the others */ } };
+    tryIt(() => { for (const v of Object.values(obj(store.get("pd3.oral.v1", {})))) for (const r of arr(obj(v).ratings)) want(obj(r).d); });
+    tryIt(() => { for (const d of arr(obj(store.get("pd3.pres.v1", {})).days)) want(d); });
+    tryIt(() => { for (const h of arr(obj(store.get("pd3.test.v1", {})).history)) { const ts = obj(h).ts; if (Number.isFinite(ts)) want(iso(new Date(ts))); } });
+    tryIt(() => { for (const it of Object.values(ordItems)) { const o = obj(it); want(o.seen); want(o.last); want(o.fejl); } });
+    const have = new Set(klipDays().filter(isIso));
+    for (const d of [...add].sort()) if (!have.has(d)) { const [y, m, day] = d.split("-").map(Number); klipDay(new Date(y, m - 1, day, 12)); }
+    // if saving failed (full or blocked storage, or a newer shape) the days still show, from memory
+    return new Set([...klipDays().filter(isIso), ...add]);
+  }
+  /** ten days to a card: a full card stays until the eleventh day */
+  function klipCard(days, today) {
+    const n = days.size, card = Math.max(1, Math.ceil(n / 10));
+    return { card, holes: n - 10 * (card - 1), done: days.has(today) };
+  }
+  let klipShown = "";
+  function renderKlip(today, days) {
+    const c = klipCard(days, today), sig = `${c.card}|${c.holes}|${c.done}`;
+    if (sig === klipShown) return;               // a redraw would cut the punch animation off
+    let punch = false;
+    if (c.done) try {
+      if (sessionStorage.getItem("pd3.klip.shown") !== today) { sessionStorage.setItem("pd3.klip.shown", today); punch = true; }
+    } catch (e) { /* no tab storage: no animation */ }
+    const slots = [];
+    for (let i = 0; i < 10; i++) {
+      const done = i < c.holes, now = !done && !c.done && i === c.holes;
+      slots.push(el("li", { class: ((done ? "is-done" : "") + (now ? " is-now" : "") + (punch && done && i === c.holes - 1 ? " is-punched" : "")).trim() || null },
+        el("i", { class: "k-i", "data-i": "check", "aria-hidden": "true" }), el("span", { "aria-hidden": "true" }, String(i + 1))));
+    }
+    $("#klip").replaceChildren(
+      el("p", { class: "klip-h" }, bi(...both("idx.klip.h", c.card, c.holes))),
+      el("p", { class: "klip-s small" }, bi(...both("idx.klip.sub"))),
+      el("ol", { class: "k-klip lg", role: "img", "aria-label": t(c.done ? "idx.klip.aria.done" : "idx.klip.aria.open", c.card, c.holes) }, ...slots));
+    klipShown = sig;
+  }
   function renderDoors() { if (!$("#doors").firstChild) buildDoors(); updateDoors(); }
-  function refresh() { renderCountdown(); renderDoors(); }
+  let midnight = 0;
+  function refresh() {
+    renderCountdown();
+    const today = iso(new Date());
+    let ordItems = {};
+    try { ordItems = obj(obj(store.get("pd3-ord:progress:v1", {})).items); } catch (e) { /* ring and card treat it as empty */ }
+    // the ring, the card and the doors never keep each other away
+    let klipOk = false, ringOk = false;
+    try { renderKlip(today, fillKlip(today, ordItems)); klipOk = true; } catch (e) { klipShown = ""; }
+    try { ringOk = renderRing(today, ordItems); } catch (e) { /* the card shows alone */ }
+    $("#ring .ringpart").hidden = !ringOk;
+    $("#ring .k-perf").hidden = !(ringOk && klipOk);
+    $("#klip").hidden = !klipOk;
+    $("#ring").hidden = !(ringOk || klipOk);
+    renderDoors();
+    // an open page turns the day over by itself, just after local midnight
+    clearTimeout(midnight);
+    const n = new Date();
+    midnight = setTimeout(refresh, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 1) - n);
+  }
 
   document.title = t("idx.doctitle");
   refresh();

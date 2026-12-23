@@ -692,11 +692,12 @@ def gram_problems(more):
 
 
 def more_data(data, content, words_json, wordinfo, phrases, corpus=None, sources=None):
-    """(ORD_MORE without audio, xm ids). The shape is in the spec's shared contract."""
+    """(ORD_MORE without audio, xm ids). The shape is in the spec's shared contract.
+    Only the four built lists: the owner's own words (PD3-22) have no checked explanations."""
     import build_ord as B
     sources = sources or {}
     out, xm = {}, []
-    for it in B.all_items(data):
+    for it in items_by_id(data).values():
         iid, src = it["id"], it["src"]
         e = content.get(iid) or {}
         key = iid[2:] if src in ("r",) else iid

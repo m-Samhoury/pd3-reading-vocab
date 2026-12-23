@@ -21,8 +21,27 @@ Since v 3 (optional key, no version bump: the page treats a missing key as no fi
   slow    {text: file}: a slower recording (the voice's own slower speech) of some texts that have a file in audio, from the
           manifest's "slow" map (build_tts.py: the Fraser phrases). 🐢 plays it at rate 1; a text without one plays its
           audio file at 0.7. Optional like audio: a missing key or manifest gives {}.
-Everything is checked first; only when all checks pass are the old ord/data.*.js files removed and the new file
-written, so a failed run leaves the committed file in place.
+Since PD3-22 (optional key "own", no version bump) the data also has own: the owner's own words and their phrases from
+pd3-data/egne-ord.json (--own; written by import_egne_ord.py after the owner approved each phrase): each word an item src "f" and
+each phrase an item src "p", both with own: true, topics (oral topic keys, [] = none) and batch; a phrase also reg ("h"/"n").
+Since PD3-23 (optional key "alt", no version bump) a Fraser or own word or phrase may also have
+  alt     {"da": [3], "en": [3]}: its own close wrong choices for Hør og vælg (Danish: what else it could have sounded
+          like; English: what else it could mean), from src/ord-choices.json (--choices). Each entry needs 3 + 3 distinct
+          strings, none equal to the item's da / en, or the build stops. An entry whose item is not in this build (a dropped
+          own word, a build with --own '') is skipped and counted. An item without an entry has no alt (the page then draws
+          its choices from the pool) and is listed in the "choices:" line.
+Since PD3-24 the alt entries are not written into the data file: split_alt() takes them off the items and they go to their
+own file, ord/choices.<hash>.js, one line: window.ORD_ALT = {"<item id>": {"da": [3], "en": [3]}, ...};  The page loads it
+after it has opened and puts each entry back on its item as alt (until then, and if it fails, cards use the pool).
+Since PD3-32 the pictures of Vælg billedet have their own file too, ord/pics.<hash>.js, one line: window.ORD_PICS =
+{"<item id>": {"svg", "desc": {da, en}, "phrase": {da, en}, "why": {da, en}, "no": [ids]}, ...};  They come from
+src/ord-pics.json (--pics, '' for none: no file) and the folder of the same name, src/ord-pics/, one SVG per item (the id with
+':' -> '_', æ -> ae, ø -> oe, å -> aa). "no" lists the items that must not share a card with this one: the lists of the json
+(groups, pairs, unsure / clear) and every picture whose description names the other word. The build stops on a bad list, a
+missing or unsafe SVG, a missing text, a description that names its own word, or a word that can end with fewer than 3 wrong
+pictures. Pictures of items that are not in this build are skipped and counted.
+Everything is checked first; only when all checks pass are the old ord/data.*.js, ord/choices.*.js and ord/pics.*.js files removed and the
+new files written, so a failed run leaves the committed files in place.
 
 Run order (render.py stitches the data file into the page):
   python3 src/scripts/build_ord.py && python3 src/scripts/render.py
@@ -540,6 +559,205 @@ def reading_items(vocab_path, words_json, info_path=None):
     return out, notes
 
 
+def own_items(path, topic_keys):
+    """The owner's own words (PD3-22, pd3-data/egne-ord.json) as items: each word (src "f", own) and each of its phrases
+    (src "p", own). A word and its phrases carry the oral topics they were tagged with (an empty list: no topic), the batch
+    date and, for a phrase, reg "h" (hverdag) or "n" (nyhed). Words come in file order, each followed by its phrases.
+    The owner's word is always kept, so nothing here drops a word; a phrase of 3-7 words also gets a Byg sætningen build."""
+    d = _read_json(path, "own words", "--own", dict)
+    try:
+        words, phrases = d["words"], d["phrases"]
+        out = []
+        for k, p in phrases.items():
+            if not any(x in words for x in (p.get("words") or [])):
+                raise SystemExit(f"own phrase {k} is not linked to any own word")
+        for wid, w in words.items():
+            for k in ("da", "en"):
+                if not isinstance(w.get(k), str) or not w[k].strip():
+                    raise SystemExit(f"own word {wid}: empty or missing {k}")
+            topics = list(w.get("topics") or [])
+            for t in topics:
+                if t not in topic_keys:
+                    raise SystemExit(f"own word {wid}: unknown oral topic {t!r}")
+            wd = {"da": w["da"], "forms": w.get("forms") or ""}
+            mine = [(k, p) for k, p in phrases.items() if wid in (p.get("words") or [])]
+            for k, p in mine:
+                if p.get("register") not in ("neutral", "news"):
+                    raise SystemExit(f"own phrase {k}: register must be neutral or news, not {p.get('register')!r}")
+                for f in ("da", "en"):
+                    if not isinstance(p.get(f), str) or not p[f].strip():
+                        raise SystemExit(f"own phrase {k}: empty or missing {f}")
+            if not mine:
+                raise SystemExit(f"own word {wid} has no approved phrase")
+            bld, items = [], []
+            for k, p in mine:
+                hl = find_highlight(p["da"], wd)
+                b = build_phrase("e:" + k, p)
+                if b and not b["traps"]:
+                    raise SystemExit(f"no trap tile for own phrase {k}")
+                if b:
+                    bld.append(b)
+                items.append({"id": "e:" + k, "src": "p", "own": True, "reg": "n" if p.get("register") == "news" else "h",
+                              "da": p["da"], "en": p["en"], "forms": "", "chunk": "", "bare": p["da"].rstrip().rstrip(".?!").rstrip(),
+                              "accept": list(p.get("accept") or []), "ex": {"id": "e:" + k, "da": p["da"], "en": p["en"], "hl": hl},
+                              "build": [b] if b else [], "senses": [], "topics": topics, "batch": w.get("batch") or "", "word": "e:" + wid})
+            first = next((i for i in items if i["ex"]["hl"]), items[0])
+            out.append({"id": "e:" + wid, "src": "f", "own": True, "da": w["da"], "en": w["en"], "forms": w.get("forms") or "",
+                        "chunk": w.get("chunk") or "", "bare": strip_prefix(w["da"]), "accept": [],
+                        "ex": dict(first["ex"]), "build": bld, "senses": [], "tips": [str(x) for x in w.get("tips") or []],
+                        "topics": topics, "batch": w.get("batch") or ""})
+            out.extend(items)
+    except (KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"own words file not readable ({type(e).__name__}: {e}): {path}")
+    return out
+
+
+def attach_choices(path, items):
+    """PD3-23: put each item's stored close choices (src/ord-choices.json) on it as alt; returns (ids without any, skipped entries)."""
+    d = _read_json(path, "choices", "--choices", dict)
+    entries = d.get("items")
+    if d.get("v") != 1 or not isinstance(entries, dict):
+        raise SystemExit(f"choices file needs v 1 and an items object: {path}")
+    by, skipped = {w["id"]: w for w in items}, 0
+    for k, e in entries.items():
+        w = by.get(k)
+        if not w:
+            skipped += 1
+            continue
+        if not isinstance(e, dict) or set(e) != {"da", "en"}:
+            raise SystemExit(f"choices for {k} need exactly da and en")
+        for lang in ("da", "en"):
+            xs = e[lang]
+            if not isinstance(xs, list) or len(xs) != 3 or not all(isinstance(x, str) and x.strip() for x in xs):
+                raise SystemExit(f"choices for {k} ({lang}) need 3 texts")
+            ns = [collapse(x).lower() for x in [w[lang]] + xs]
+            if len(set(ns)) != 4:
+                raise SystemExit(f"choices for {k} ({lang}) repeat each other or the answer: {xs}")
+        w["alt"] = {"da": [collapse(x) for x in e["da"]], "en": [collapse(x) for x in e["en"]]}
+    return [w["id"] for w in items if w["src"] in ("f", "p") and "alt" not in w], skipped
+
+
+# ── PD3-32 Vælg billedet: the pictures ────────────────────────────────────────────────────────
+# function words and light verbs that may stand in a description although they are also in the word ("have ondt", "be busy")
+PIC_STOP = set("""sig med til for fra der det den dem man sin sit sine ens the and with from one ones someone something their your his her its
+not out off over down away put hand stand being are has have had get gets got give gives giving keep keeps make makes take takes does goes going
+være har havde får gå går gik stå står tage tager give giver holde holder blive bliver komme kommer lade lader""".split())
+PIC_MIN_PARTNERS = 10
+PIC_BAD_SVG = re.compile(r"<\s*(script|text|a|image|foreignObject|use|style)\b|\bhref\s*=|\son\w+\s*=|url\((?!#)", re.IGNORECASE)
+
+
+def pic_file(iid):
+    return iid.replace(":", "_").replace("æ", "ae").replace("ø", "oe").replace("å", "aa") + ".svg"
+
+
+def pic_words(item):
+    """The content words of an item (da, bare, en without the brackets): 3+ letters or all capitals, no function word or light verb."""
+    out = set()
+    for f in ("da", "bare", "en"):
+        for t in TOKEN.findall(re.sub(r"\([^)]*\)", " ", item.get(f) or "")):
+            if (len(t) >= 3 or (len(t) == 2 and t.isupper())) and t.lower() not in PIC_STOP:
+                out.add(t.lower())
+    return out
+
+
+def pic_names(desc, words):
+    """The content word that a word of the description starts with ("kirken" for "kirke"), or in Danish is the base form
+    of ("bil" for "bilen"), or None."""
+    for lang in ("da", "en"):
+        for t in TOKEN.findall(desc[lang].lower()):
+            for w in words:
+                base = lang == "da" and len(t) >= 3 and w.startswith(t) and w[len(t):] in ("en", "et", "n", "t", "ene", "erne")
+                if t.startswith(w) or base:
+                    return w
+    return None
+
+
+def pic_partners(ids, no):
+    """Stops when some word can end with fewer than 3 wrong pictures, however they are picked; returns the smallest number
+    of allowed partners."""
+    bit = {i: 1 << k for k, i in enumerate(ids)}
+    full = (1 << len(ids)) - 1
+    ok = [full & ~(sum(bit[x] for x in no[i]) | bit[i]) for i in ids]
+    def bits(m):
+        while m:
+            low = m & -m
+            yield low.bit_length() - 1
+            m ^= low
+    for k, i in enumerate(ids):
+        for a in [None, *bits(ok[k])]:
+            left = ok[k] if a is None else ok[k] & ok[a]
+            if not left:
+                raise SystemExit(f"picture {i}: picking can end with fewer than 3 partners")
+            if a is None:
+                continue
+            for b in bits(left):
+                if not left & ok[b]:
+                    raise SystemExit(f"picture {i}: picking can end with fewer than 3 partners")
+    low = min(bin(m).count("1") for m in ok)
+    if low < PIC_MIN_PARTNERS:
+        raise SystemExit(f"a picture has only {low} allowed partners (fewer than {PIC_MIN_PARTNERS})")
+    return low
+
+
+def build_pics(path, items):
+    """({item id: entry}, note) of src/ord-pics.json for the items of this build."""
+    d = _read_json(path, "pictures", "--pics", dict)
+    entries = d.get("items")
+    if d.get("v") != 1 or not isinstance(entries, dict):
+        raise SystemExit(f"pictures file needs v 1 and an items object: {path}")
+    folder = os.path.splitext(path)[0]
+    by = {w["id"]: w for w in items}
+    try:
+        groups = [set(g) for g in d["groups"].values()]
+        pairs = [frozenset(p) for p in d["pairs"]]
+        unsure, clear = set(d["unsure"]), set(d["clear"])
+    except (KeyError, TypeError, AttributeError) as e:
+        raise SystemExit(f"pictures file needs groups, pairs, unsure and clear ({type(e).__name__}: {e}): {path}")
+    for x in sorted(set().union(*groups, *pairs, unsure, clear)):
+        if x not in entries:
+            raise SystemExit(f"unknown picture id in the look-alike lists: {x}")
+    ids, svgs, skipped = [], {}, 0
+    for iid, e in entries.items():
+        for k in ("desc", "phrase", "why"):
+            v = e.get(k) if isinstance(e, dict) else None
+            if not isinstance(v, dict) or not all(isinstance(v.get(l), str) and v[l].strip() for l in ("da", "en")):
+                raise SystemExit(f"picture {iid}: missing text {k} (da and en)")
+        f = os.path.join(folder, pic_file(iid))
+        if not os.path.isfile(f):
+            raise SystemExit(f"picture {iid}: missing SVG {f}")
+        svg = open(f, encoding="utf-8").read()
+        if not svg.startswith("<svg ") or 'viewBox="0 0 400 300"' not in svg.split(">", 1)[0] or PIC_BAD_SVG.search(svg):
+            raise SystemExit(f"picture {iid}: the SVG needs viewBox 0 0 400 300 and no script, text or link: {f}")
+        if iid not in by:
+            skipped += 1
+            continue
+        ids.append(iid)
+        svgs[iid] = svg
+    words = {i: pic_words(by[i]) for i in ids}
+    no = {i: set() for i in ids}
+    named = 0
+    for a in ids:
+        own = pic_names(entries[a]["desc"], words[a])
+        if own:
+            raise SystemExit(f"picture {a}: the description names its own word ({own})")
+        for b in ids:
+            if a == b:
+                continue
+            x = pic_names(entries[a]["desc"], words[b])
+            if x:
+                named += 1
+            if (x or any(a in g and b in g for g in groups) or frozenset((a, b)) in pairs
+                    or (a in unsure and b not in clear) or (b in unsure and a not in clear)):
+                no[a].add(b)
+                no[b].add(a)
+    if not ids:
+        return {}, f"pictures: none ({skipped} skipped)"
+    low = pic_partners(ids, no)
+    out = {i: {"svg": svgs[i], **{k: entries[i][k] for k in ("desc", "phrase", "why")}, "no": sorted(no[i])} for i in ids}
+    return out, (f"pictures: {len(out)} items, smallest number of partners {low}, {named} descriptions name another word"
+                 + (f", {skipped} pictures of items not in this build skipped" if skipped else ""))
+
+
 def check_ids(items):
     seen = {}
     for it in items:
@@ -548,12 +766,14 @@ def check_ids(items):
         seen[it["id"]] = it["src"]
 
 
-def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, forklar_dir=None):
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, own_path=None, choices_path=None, forklar_dir=None):
     words_path = words_path or os.path.join(ROOT, "data", "words.json")
     oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
     answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
     vocab_path = vocab_path or os.path.join(EXAMS, "pd3-data", "vocab.json")
     info_path = info_path or os.path.join(EXAMS, "pd3-data", "wordinfo.json")
+    own_default = os.path.join(EXAMS, "pd3-data", "egne-ord.json")
+    own_path = own_path if own_path is not None else (own_default if os.path.isfile(own_default) else "")   # own words are optional
     for p_, what, flag in ((path, "phrases", "--phrases"), (words_path, "words", "--words"), (oral_path, "oral vocab", "--oral"),
                            (answers_path, "oral answers", "--answers"), (vocab_path, "vocab", "--vocab"),
                            (info_path, "wordinfo", "--wordinfo")):
@@ -614,10 +834,18 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
     oral, topics = oral_items(oral_path, answers_path)
     reading, rnotes = reading_items(vocab_path, words_json, info_path)
     notes += rnotes
-    check_ids(out + ph + oral + reading)
+    own = own_items(own_path, {t["key"] for t in topics}) if own_path else []
+    check_ids(out + ph + oral + reading + own)
+    choices_path = choices_path if choices_path is not None else os.path.join(ROOT, "src", "ord-choices.json")
+    if choices_path:
+        bare_ids, skipped = attach_choices(choices_path, out + ph + oral + reading + own)
+        notes.append(f"choices: {sum(1 for x in out + ph + oral + reading + own if 'alt' in x)} items have their own, "
+                     f"{len(bare_ids)} Fraser/own items have none" + (f" ({', '.join(bare_ids[:8])}{' …' if len(bare_ids) > 8 else ''})" if bare_ids else "")
+                     + (f", {skipped} entries for items not in this build skipped" if skipped else ""))
     data = ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
              "units": [{"n": u["n"], "title": u["title"], "title_en": u["title_en"]} for u in units],
-             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool})
+             "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool,
+             **({"own": own} if own else {})})
     if forklar_dir:                               # PD3-18: the English of the main sentences and the word class of 28 reading words
         n_r, n_o, n_p = forklar.apply_main(data, forklar.load_content(forklar_dir))
         notes.append(f"forklar: main sentence English from the content files: reading {n_r}, oral {n_o}; word class on the card: {n_p}")
@@ -625,7 +853,21 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
 
 
 def all_items(data):
-    return data["words"] + data["phrases"] + data["oral"] + data["reading"]
+    return data["words"] + data["phrases"] + data["oral"] + data["reading"] + data.get("own", [])
+
+
+def split_alt(data):
+    """PD3-24: (data without alt on any item, {item id: alt}); data itself is left as it is."""
+    out, alt = dict(data), {}
+    for key in ("words", "phrases", "oral", "reading", "own"):
+        if key in data:
+            out[key] = [({k: v for k, v in w.items() if k != "alt"} if "alt" in w else w) for w in data[key]]
+            alt.update({w["id"]: w["alt"] for w in data[key] if "alt" in w})
+    return out, alt
+
+
+def js_of(var, obj):
+    return f"window.{var} = " + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
 
 
 MAIN_MAX, MORE_MAX = 900 * 1024, 1536 * 1024
@@ -667,6 +909,9 @@ def main():
     ap.add_argument("--answers", default=os.path.join(EXAMS, "pd3-data", "oral-answers.json"))
     ap.add_argument("--vocab", default=os.path.join(EXAMS, "pd3-data", "vocab.json"))
     ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
+    ap.add_argument("--own", default=None, help="egne-ord.json (the owner's own words); default pd3-data/egne-ord.json when it exists, '' for none")
+    ap.add_argument("--choices", default=None, help="ord-choices.json (PD3-23 close choices); default src/ord-choices.json, '' for none")
+    ap.add_argument("--pics", default=None, help="ord-pics.json (PD3-32 pictures); default src/ord-pics.json, '' for none")
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     ap.add_argument("--forklar", default=forklar.FORKLAR_DIR, help="the Forklar mere content files (src/lexicon/forklar)")
     ap.add_argument("--exam-sentences", default=os.path.join(EXAMS, "pd3-data", "exam-sentences.json"))
@@ -681,17 +926,19 @@ def main():
             raise SystemExit(f"{what} file missing: {p_} (set PD3_EXAMS or pass {flag})")
     if not os.path.isdir(a.forklar):
         raise SystemExit(f"content folder missing: {a.forklar} (pass --forklar)")
-    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, forklar_dir=a.forklar)
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own, a.choices, forklar_dir=a.forklar)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
     data["slow"] = load_slow(a.manifest, data["audio"])
     cov, miss_src = [], {}
-    for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading")):
+    for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral"), ("r", "reading"), ("e", "own")):
+        if key not in data:
+            continue
         _, m, t = load_audio(a.manifest, data[key])
         cov.append(f"{src} {t - len(m)}/{t}")
         miss_src[src] = m
     print("audio: " + " · ".join(cov) + f" · slow {len(data['slow'])}")
-    for src in "fpo":
-        for t in miss_src[src]:
+    for src in "fpoe":
+        for t in miss_src.get(src, []):
             print(f"  no file ({src}): {t}")
     for n in notes:
         print("note: " + n)
@@ -737,22 +984,40 @@ def main():
         more_js = "window.ORD_MORE = " + json.dumps(mo, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
         more_name = f"more.{hashlib.sha1(more_js.encode('utf-8')).hexdigest()[:10]}.js"
         data["more"] = "ord/" + more_name
-    js = "window.ORD = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+    pics_path = a.pics if a.pics is not None else os.path.join(ROOT, "src", "ord-pics.json")
+    pics = {}
+    if pics_path:
+        pics, pnote = build_pics(pics_path, all_items(data))
+        print("note: " + pnote)
+    data, alt = split_alt(data)
+    js, ajs = js_of("ORD", data), js_of("ORD_ALT", alt)
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
+    aname = f"choices.{hashlib.sha1(ajs.encode('utf-8')).hexdigest()[:10]}.js"
     sz, mz = len(js.encode("utf-8")), len(more_js.encode("utf-8")) if more_js else 0
     print(f"sizes: ord/{name} {sz / 1024:.0f} KB (max {MAIN_MAX // 1024}) · more {mz / 1024:.0f} KB (max {MORE_MAX // 1024})")
     if sz >= MAIN_MAX or mz >= MORE_MAX:
         raise SystemExit("data file too large")
+    out_dir = os.path.join(ROOT, "ord")
     os.makedirs(out_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")):  # only now, after every check has passed
+    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")) + glob.glob(os.path.join(out_dir, "pics.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")):    # only now, after every check has passed
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
+    with open(os.path.join(out_dir, aname), "w", encoding="utf-8") as f:
+        f.write(ajs)
     if more_js:
         with open(os.path.join(out_dir, more_name), "w", encoding="utf-8") as f:
             f.write(more_js)
+        print(f"ord/{more_name}: {len(more)} entries, {mz / 1024:.0f} KB (loaded on the first Forklar mere)")
+    if pics:
+        pjs = js_of("ORD_PICS", pics)
+        pname = f"pics.{hashlib.sha1(pjs.encode('utf-8')).hexdigest()[:10]}.js"
+        with open(os.path.join(out_dir, pname), "w", encoding="utf-8") as f:
+            f.write(pjs)
+        print(f"ord/{pname}: {len(pics)} pictures, {len(pjs.encode('utf-8')) / 1024:.0f} KB (loaded after the page has opened)")
+    print(f"ord/{aname}: close choices of {len(alt)} items, {len(ajs.encode('utf-8')) / 1024:.0f} KB (loaded after the page has opened)")
     print(f"ord/{name}: {len(data['words'])} words, {len(ph)} phrases, {len(ora)} oral, {len(rd)} reading, {len(data['topics'])} topics, "
-          f"{sz / 1024:.0f} KB" + (f"; ord/{more_name}: {len(more)} entries, {mz / 1024:.0f} KB" if more_js else ""))
+          f"{len(js.encode('utf-8')) / 1024:.0f} KB" + (f", {len(data['own'])} own items" if data.get("own") else ""))
 
 
 if __name__ == "__main__":

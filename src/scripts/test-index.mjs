@@ -4,7 +4,7 @@
 // Covers: the page order and exact words, the countdown and its "Ret datoer" form (storage key pd3.idag.v1), "Sidst øvet" read
 // from pd3.oral.v1 and the Guidet læring keys, the "I dag" mark and its tie rule, broken or old stored data, Skriv opens, links,
 // the tier progress and word groups below the doors, the five-link top bar on every page (marking, 375 px fit, Skriv/Læs into their doors, the dropped pages still load), the language switch in place, English at
-// load, and layout at 375/768/1024/1280 px in light and dark. Prints one "ok"/"FAIL" line per check, writes screenshots into the
+// load, the "Kan udenad" ring of Ord & Fraser (compared with ord-fraser.html's own plan and list), and layout at 375/768/1024/1280 px in light and dark. Prints one "ok"/"FAIL" line per check, writes screenshots into the
 // scratch dir, counts console errors as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
@@ -31,7 +31,7 @@ const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, fo
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
   "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
 process.on("exit", () => { try { chrome.kill(); } catch { /* already gone */ } });
-setTimeout(() => { console.log("SAFETY TIMEOUT"); try { chrome.kill(); } catch { /* ignore */ } process.exit(2); }, 600000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); try { chrome.kill(); } catch { /* ignore */ } process.exit(2); }, 900000);
 
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
@@ -79,6 +79,7 @@ async function load(seed = {}, { width = 1280, dark = false, lang = "da", file =
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   const url = "file://" + path.join(siteRoot, file);
   if (!visited) { await send("Page.navigate", { url }); await sleep(400); visited = true; }
+  await ev(`try { sessionStorage.clear(); } catch (e) {} 1`);
   const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, ...seed })
     .map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
   await ev(`try { localStorage.clear(); for (const [k, v] of ${JSON.stringify(entries)}) localStorage.setItem(k, v); } catch (e) {} 1`);
@@ -129,7 +130,7 @@ const BARE_2B_HITS = `(()=>{ const out=[]; const w=document.createTreeWalker(doc
   check("T-1 only Mundtlig is marked I dag", marked(ds) === "mundtlig" && ds.filter(d => d.mark).length === 1 && ds[0].mark === "I dag", ds.map(d => d.mark));
   check("T-1 mark has an explaining title", await ev(`document.querySelector(".mark").title`) === "Det er længst siden, du har øvet her – start her i dag.");
   await lineCheck("T-1", ds);
-  check("T-1 the I dag line sits directly under the countdown band", await ev(`document.querySelector("#cd").nextElementSibling.id === "todayline"`) === true);
+  check("T-1 the I dag line sits directly after the head (title and countdown stubs)", await ev(`document.querySelector(".head").nextElementSibling.id === "todayline" && !!document.querySelector(".head #cd") && !!document.querySelector(".head .top h1")`) === true);
   check("T-1 lead sentence", await ev(`document.querySelector(".top > p").textContent`) === "Fire områder. Start med det, der er markeret »I\u00a0dag« – det er længst siden, du har øvet det.");   // no-break space keeps »I dag« together
   check("T-1 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
@@ -338,11 +339,15 @@ const BARE_2B_HITS = `(()=>{ const out=[]; const w=document.createTreeWalker(doc
   check("T-11 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
+/** WCAG contrast of two computed rgb()/rgba() colours (page side helper is rebuilt in the test) */
+const contrastJS = `((a, b) => { const p = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number), L = c => { const [r, g, bl] = p(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * bl; }; const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })`;
 // ── T-12 the five-link top bar on every page (T-I12) ────────────────────────────────
 const NAV5 = `(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], r = n.getBoundingClientRect();
   return { t: as.map(a => a.textContent.trim()).join("|"), h: as.map(a => a.getAttribute("href")).join("|"), cur: as.map(a => a.getAttribute("aria-current") || "").join("|"),
     oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1,
-    fits: n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
+    fits: innerWidth <= 640   // phone: the bar is fixed to the bottom, every link inside the viewport and at least 44 px high (PD3-26)
+      ? getComputedStyle(n).position === "fixed" && Math.abs(r.bottom - innerHeight) <= 1 && as.every(a => { const q = a.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.height >= 44; })
+      : n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
 const NAV_DA = "I dag|Mundtlig|Skriv|Læs|Ord", NAV_EN = "Today|Oral|Write|Read|Words";
 const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#door-laes|ord-fraser.html";
 {
@@ -362,8 +367,8 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     if (cur !== "||||") for (const dark of [false, true]) {
       await load({}, { file, dark });
       const st = await ev(`(() => { const m = document.querySelector('.nav a[aria-current]'), o = [...document.querySelectorAll('.nav a:not([aria-current])')][0], sm = getComputedStyle(m), so = getComputedStyle(o);
-        return { w: sm.fontWeight, bg: sm.backgroundColor, obg: so.backgroundColor, c: sm.color, oc: so.color }; })()`);
-      check(`T-12 ${entry} ${dark ? "dark" : "light"}: the marked link is weight 600 on a different background`, st.w === "600" && st.bg !== st.obg, st);
+        const pm = getComputedStyle(m, '::before'), po = getComputedStyle(o, '::before'); return { w: sm.fontWeight, bg: sm.backgroundColor, obg: so.backgroundColor, pb: pm.backgroundColor, opb: po.backgroundColor, c: sm.color, oc: so.color }; })()`);
+      check(`T-12 ${entry} ${dark ? "dark" : "light"}: the marked link is weight 700 or more on a different plate (the link or its ::before)`, +st.w >= 700 && (st.bg !== st.obg || st.pb !== st.opb), st);
     }
     for (const lang of ["da", "en"]) {
       await load({}, { file, width: 375, lang });
@@ -478,18 +483,18 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
       const col = e => { const s = getComputedStyle(e); return [s.color, s.backgroundColor]; };
       return { overflow: document.documentElement.scrollWidth > window.innerWidth, cols: lefts.size,
         minAct: Math.min(...[...document.querySelectorAll("#doors .acts a")].map(a => a.getBoundingClientRect().height)),
-        mark: col(document.querySelector(".mark")), cdv: [getComputedStyle(document.querySelector(".cdv")).color, getComputedStyle(document.querySelector("#cd")).backgroundColor],
+        mark: col(document.querySelector(".mark")), cdv: [getComputedStyle(document.querySelector(".cdv")).color, getComputedStyle(document.querySelector(".cdtile")).backgroundColor],
         langbtn: Math.abs((document.querySelector(".langbtn").getBoundingClientRect().top)) < 200 }; })()`);
     check(`T-15 ${tag}: no horizontal scroll`, m.overflow === false, m);
     // keyboard focus on Ret datoer must be visible on the primary band
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
-    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, own: s.color, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.querySelector("#cd")).backgroundColor }; })()`);
+    const fo = await ev(`(() => { const b = document.querySelector("#cdEdit"); b.focus(); const s = getComputedStyle(b); return { match: b.matches(":focus-visible"), c: s.outlineColor, own: s.color, st: s.outlineStyle, w: parseFloat(s.outlineWidth), bg: getComputedStyle(document.body).backgroundColor }; })()`);
     // the site ring is the primary colour at 60 % alpha, i.e. invisible on the primary band; the fix draws it in the button's own text colour
     check(`T-15 ${tag}: Ret datoer focus ring is drawn in the button's own text colour, not the band colour`, fo.match && fo.st !== "none" && fo.w >= 2 && fo.c === fo.own && fo.c !== fo.bg, fo);
     if (width === 375) check(`T-15 ${tag}: the I dag line is inside the first 812 px`, await ev(`document.querySelector("#todayline").getBoundingClientRect().bottom <= 812`) === true);
     check(`T-15 ${tag}: mark and countdown colours differ from their background`, m.mark[0] !== m.mark[1] && m.cdv[0] !== m.cdv[1], m);
-    const wantCols = width < 640 ? 1 : width < 1000 ? 2 : 4;
+    const wantCols = width < 640 ? 1 : 2;
     check(`T-15 ${tag}: ${wantCols} door column(s)`, m.cols === wantCols, m.cols);
     if (width === 375) check(`T-15 ${tag}: every action link is at least 44 px high`, m.minAct >= 44, m.minAct);
     await shotFull("idag-" + tag);
@@ -515,6 +520,296 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
   const r = await ev(`({ hash: location.hash, focus: document.activeElement.id, top: Math.round(document.getElementById("door-laes").getBoundingClientRect().top), y: Math.round(scrollY) })`);
   check("T-16 click: no hash in the address bar, door heading focused and scrolled into view", r.hash === "" && r.focus === "door-laes" && r.top >= 0 && r.top < 400 && r.y > 300, r);
   check("T-16 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-19 the "Kan udenad" ring of Ord & Fraser (PD3-25) ─────────────────────────────────
+{
+  const e0 = consoleErrors.length, KEY = "pd3-ord:progress:v1";
+  await load();
+  const ids = await ev(`(() => { const s = [...document.querySelectorAll("script:not([src])")].map(x => x.textContent).find(x => x.includes("const ORD_IDS = ")); return JSON.parse(/const ORD_IDS = ("(?:[^"\\\\]|\\\\.)*")/.exec(s)[1]).split(" "); })()`);
+  const N = ids.length, T = await addDays(0), Y = await addDays(-1), M = await addDays(1), OLD = await addDays(-20);
+  check("T-19 the page holds the ids of the built data", Array.isArray(ids) && N > 1000, N);
+  const ring = () => ev(`(() => { const q = s => document.querySelector(s), x = s => q(s).textContent; return { hidden: q("#ring").hidden, pct: x("#ringPct"), of: x("#ringOf"), n: ["#ringKnown", "#ringStarted", "#ringLeft"].map(s => Number(x(s))),
+    da: x("#ringLine .da"), en: x("#ringLine .en"), aria: q("#ringPic").getAttribute("aria-label"), role: q("#ringPic").getAttribute("role"), arc: getComputedStyle(q("#ring .arc")).display === "none" ? 0 : parseFloat(q("#ring .arc").getAttribute("stroke-dasharray")) }; })()`);
+  const want = (r, k, g, fresh, due) => !r.hidden && r.n.join() === [k, g, N - k - g].join() && r.n[0] + r.n[1] + r.n[2] === N && r.of === `${k} / ${N}` && r.pct === `${Math.floor(100 * k / N)} %`
+    && r.da === `Dagens ord: ${fresh} ${fresh === 1 ? "ny" : "nye"}, ${due} til gentagelse` && r.en === `Today's words: ${fresh} new, ${due} to review`
+    && r.role === "img" && r.aria === `${Math.floor(100 * k / N)} % – du kan ${k} af ${N} ord og fraser udenad` && Math.abs(r.arc - 2 * Math.PI * 52 * k / N) < .1;
+  const K = o => ({ box: 4, due: M, run: 3, seen: OLD, last: Y, fejl: null, n: 5, w: 0, step: 6, rs: 5, ...o }), G = o => K({ box: 1, run: 1, rs: 1, step: 2, ...o });
+  const prog = (...parts) => { const items = {}; let i = 0; for (const [n, it] of parts) for (let j = 0; j < n; j++) items[ids[i++]] = it; return { v: 1, items }; };
+
+  let r = await ring();
+  check("T-19 no progress: 0 known, all left, 15 new, none due", want(r, 0, 0, 15, 0), r);
+  check("T-19 the panel is between the I dag line and the doors, with its heading", await ev(`document.querySelector("#todayline").nextElementSibling.id === "ring" && document.querySelector("#ring").nextElementSibling.id === "doors" && document.querySelector("#ringh").textContent === "Ord & Fraser"`) === true);
+  check("T-19 Øv nu opens Ord & Fraser", await ev(`(() => { const a = document.querySelector("#ringGo"); return a.textContent + "|" + a.getAttribute("href"); })()`) === "Øv nu|ord-fraser.html");
+  check("T-19 the big data file is not loaded", await ev(`window.ORD === undefined && !performance.getEntriesByType("resource").some(x => x.name.includes("/ord/")) && ![...document.scripts].some(x => x.src.includes("/ord/"))`) === true);
+
+  // every case is also worked out by the Ord & Fraser page itself: its own list for "Kan udenad", its own plan for due, cap and new.
+  // The plan for "Mine fejl" gives the due items that are not recent mistakes as `outside`, uncut by the 20 of one session.
+  const cases = [
+    ["known, started, due, mistake", prog([25, K()], [10, G()], [4, G({ due: T })], [3, G({ due: OLD })], [2, G({ box: 0, run: 0, fejl: Y, due: M })]), 25, 19, 15, 9],
+    ["3 right in a row but not typed is I gang", prog([2, K({ rs: 4 })], [1, K({ rs: null })], [1, K({ run: 2 })], [1, K({ run: "3" })], [1, K()]), 1, 5, 15, 0],
+    ["new items met today leave the cap, items answered today are not due", prog([14, G({ seen: T, last: T, due: M })], [2, G({ last: T, due: T })]), 0, 16, 1, 0],
+    ["more new items than the cap (Øv mere): 0 new", prog([20, G({ seen: T, last: T, due: M })]), 0, 20, 0, 0],
+    ["more reviews than one session holds: all of them count, and the day's 15 new", prog([25, G({ due: Y })]), 0, 25, 15, 25],
+    ["valve: 60 reviews keep 15 new", prog([60, G({ due: Y })]), 0, 60, 15, 60],
+    ["valve: 61 reviews, one done today, 5 new", prog([60, G({ due: Y })], [1, G({ last: T, due: M })]), 0, 61, 5, 60],
+    ["valve: 100 reviews keep 5 new", prog([100, G({ due: null })]), 0, 100, 5, 100],
+    ["valve: 101 reviews, 0 new", prog([101, G({ due: Y })]), 0, 101, 0, 101],
+    ["a mistake 7 days old is due, 8 days old is not", prog([1, G({ fejl: await addDays(-7) })], [1, G({ fejl: await addDays(-8) })], [1, G({ fejl: T, last: Y })]), 0, 3, 15, 1],
+    ["fewer items left than the cap", prog([N - 3, K()]), N - 3, 0, 3, 0],
+    ["everything known", prog([N, K()]), N, 0, 0, 0],
+    ["broken fields in items count as the Ord page counts them", { v: 1, items: { [ids[0]]: null, [ids[1]]: 5, [ids[2]]: [], [ids[3]]: {}, [ids[4]]: { run: 3, rs: 9, due: "x" }, [ids[5]]: { run: -3, rs: 7, due: "2027-02-30", seen: 4, last: {} } } }, 0, 3, 15, 3],
+    ["ids that are no longer in the data", { v: 1, items: { ...prog([2, K()], [1, G({ due: Y })]).items, gone: K(), "f:gone": G({ due: Y }), "e:gone_1": G({ seen: T, last: T }), toString: K() } }, 2, 1, 15, 1],
+  ];
+  for (const [name, p, k, g, fresh, due] of cases) {
+    await load({ [KEY]: p }); r = await ring();
+    check(`T-19 ${name}`, want(r, k, g, fresh, due), r);
+    check(`T-19 ${name}: the stored progress is untouched`, await ev(`localStorage.getItem(${JSON.stringify(KEY)})`) === JSON.stringify(p));
+    await load({ [KEY]: p }, { file: "ord-fraser.html" });
+    const o = await ev(`(() => { const raw = localStorage.getItem(${JSON.stringify(KEY)}), day = ${JSON.stringify(T)}, a = window.__ordPlan(raw, day), f = window.__ordPlan(raw, day, null, { choice: "fejl" });
+      return { due: f.outside + f.reviews.length, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, more: window.__ordPlanMore(raw, day).fresh.length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
+    check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true && o.more === Math.min(5, N - k - g), o);   // more: the picker reaches every item not started
+  }
+  for (const [name, v] of [["not JSON", "{no"], ["null", "null"], ["a number", "5"], ["a list", "[]"], ["a text", "\"x\""], ["items is a list", { v: 1, items: [1, 2] }], ["items is null", { items: null }], ["no items", { v: 1 }], ["empty text", ""]]) {
+    const before = consoleErrors.length;
+    await load({ [KEY]: v }); r = await ring();
+    check(`T-19 broken progress (${name}): zero progress, no error, not rewritten`, want(r, 0, 0, 15, 0) && errsFrom(before).length === 0 && await ev(`localStorage.getItem(${JSON.stringify(KEY)})`) === (typeof v === "string" ? v : JSON.stringify(v)) && (await doors()).length === 4, r);
+  }
+
+  // back from a session: the numbers follow the storage, the button stays the same element
+  await load(); await ev(`window.__go = document.querySelector("#ringGo"); localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(JSON.stringify(prog([13, K()])))}); dispatchEvent(new Event("pageshow")); 1`);
+  r = await ring();
+  check("T-19 coming back to the page updates the ring in place", want(r, 13, 0, 15, 0) && await ev(`window.__go === document.querySelector("#ringGo")`) === true, r);
+
+  // the language switch: the panel shows both languages, the button, heading and text alternative switch in place
+  const switched = `[document.querySelector("#ringh").textContent, document.querySelector("#ringGo").textContent, document.querySelector("#ringPic").getAttribute("aria-label")].join("|")`;
+  const DA = `Ord & Fraser|Øv nu|1 % – du kan 13 af ${N} ord og fraser udenad`, EN = `Words & phrases|Practise now|1 % – you know 13 of ${N} words and phrases by heart`;
+  const body = () => ev(`document.querySelector(".ringrow").innerText + document.querySelector("#ringLine").innerText`), b0 = await body();
+  await ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(250);
+  check("T-19 switch to English in place", await ev(switched) === EN && await body() === b0 && await ev(`window.__m`) === 1, await ev(switched));
+  await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+  check("T-19 and back to Danish", await ev(switched) === DA && await body() === b0, await ev(switched));
+  await load({ [KEY]: prog([13, K()]) }, { lang: "en" });
+  check("T-19 English at load", await ev(switched) === EN && await body() === b0, await ev(switched));
+
+  // layout, with the widest numbers and with none
+  for (const width of [375, 1280]) for (const dark of [false, true]) for (const [state, seed] of [["none", {}], ["some", { [KEY]: prog([560, K()], [120, G({ due: Y })]) }]]) {
+    const tag = `${width}-${dark ? "dark" : "light"}-${state}`;
+    await load(seed, { width, dark });
+    const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(), p = b("#ring"), c = b("#ringPic"), n = b(".ringnums"), y = b(".ringbody"), go = b("#ringGo"), cs = s => getComputedStyle(document.querySelector(s));
+      return { line: Math.abs(b(".ringnums dt.left").right - b(".ringnums dd.left").left) < 1, over: document.documentElement.scrollWidth > innerWidth, beside: n.left >= c.right && n.top < c.bottom && n.bottom > c.top, inside: [c, n, y, go].every(x => x.left >= p.left && x.right <= p.right && x.bottom <= p.bottom),
+        below: y.top >= c.bottom, right: y.left >= n.right, go: go.height, cut: [...document.querySelectorAll("#ring dt, #ring dd, #ring p, #ringPct, #ringOf")].some(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline"),
+        band: cs("#ring").backgroundColor === (() => { const p = document.createElement("i"); p.style.color = "var(--kobolt)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; })(), text: cs("#ringPct").color !== cs("#ring").backgroundColor, btn: cs("#ringGo").backgroundColor !== cs("#ring").backgroundColor && ${contrastJS}(cs("#ringGo").color, cs("#ringGo").backgroundColor) >= 4.5, small: parseFloat(cs("#ringLine .en").fontSize) < parseFloat(cs("#ringLine .da").fontSize) }; })()`);
+    check(`T-19 ${tag}: ring and counts side by side, line and button ${width === 375 ? "below" : "on the right"}, nothing cut`, !m.over && m.line && m.beside && m.inside && !m.cut && (width === 375 ? m.below : m.right) && m.go >= 44, m);
+    check(`T-19 ${tag}: band colours, small English`, m.band && m.text && m.btn && m.small, m);
+    await shotFull("ring-" + tag);
+  }
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  const fo = await ev(`(() => { const b = document.querySelector("#ringGo"); b.focus(); const s = getComputedStyle(b); return { m: b.matches(":focus-visible"), c: s.outlineColor, st: s.outlineStyle, bg: getComputedStyle(document.querySelector("#ring")).backgroundColor, fg: getComputedStyle(document.querySelector("#ring")).color }; })()`);
+  check("T-19 the focus ring of Øv nu is visible on the band", fo.m && fo.st === "solid" && fo.c === fo.fg && fo.c !== fo.bg, fo);
+  check("T-19 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-20 to T-24 the klippekort (PD3-27) ─────────────────────────────────────────────
+const KLIP = "pd3.klip.v1";
+const card = () => ev(`(() => { const k = document.querySelector("#klip"), li = [...k.querySelectorAll("li")];
+  return { hidden: k.hidden || document.querySelector("#ring").hidden, h: k.querySelector(".klip-h .da").textContent, en: k.querySelector(".klip-h .en").textContent,
+    n: li.length, done: li.filter(x => x.classList.contains("is-done")).length, now: li.findIndex(x => x.classList.contains("is-now")),
+    punched: li.filter(x => x.classList.contains("is-punched")).length, aria: k.querySelector("ol").getAttribute("aria-label"), role: k.querySelector("ol").getAttribute("role") }; })()`);
+const klipRaw = () => ev(`localStorage.getItem(${JSON.stringify(KLIP)})`);
+const klipSaved = async () => { const r = await klipRaw(); return r ? JSON.parse(r).days : null; };
+const onCard = (c, n, h) => c.h === `Klippekort ${n}: ${h} af 10 klip` && c.en === `Punch card ${n}: ${h} of 10` && c.done === h && c.n === 10 && c.role === "img" && c.aria.startsWith(`Klippekort ${n}: ${h} af 10 klip.`);
+const past = i => `2026-0${1 + Math.floor(i / 28)}-${String(1 + i % 28).padStart(2, "0")}`;
+const pastDays = n => Array.from({ length: n }, (_, i) => past(i));
+/** run `script` at the start of every new document until the returned function is called */
+const inject = async script => { const r = await send("Page.addScriptToEvaluateOnNewDocument", { source: script }); return () => send("Page.removeScriptToEvaluateOnNewDocument", { identifier: r.result.identifier }); };
+/** the page's clock is moved by `days` days, and optionally to hh:mm:ss */
+const clock = (days, at) => inject(`(() => { const R = Date, t = new R(); t.setDate(t.getDate() + ${days}); ${at ? `t.setHours(${at.join(",")});` : ""} const off = t - new R();
+  window.Date = class extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + off); } static now() { return R.now() + off; } }; })()`);
+const reloadKeep = async () => { await send("Page.navigate", { url: "about:blank" }); await sleep(40); await send("Page.navigate", { url: "file://" + path.join(siteRoot, "index.html") }); await waitFor(`document.querySelectorAll("#doors .door").length === 4`, 6000); await sleep(150); };
+const SRC = { "pd3.oral.v1": d => ORAL(d), "pd3.pres.v1": d => ({ days: [d] }), "pd3.test.v1": d => ({ history: [{ ts: new Date(d + "T12:00:00").getTime(), score: 1, total: 2 }] }),
+  "pd3-ord:progress:v1 seen": d => ({ v: 1, items: { a: { seen: d } } }), "pd3-ord:progress:v1 last": d => ({ v: 1, items: { a: { last: d } } }), "pd3-ord:progress:v1 fejl": d => ({ v: 1, items: { a: { fejl: d } } }) };
+{
+  const e0 = consoleErrors.length, T = await addDays(0), Y = await addDays(-1);
+  for (const n of [0, 1, 6, 10, 11, 20]) {
+    await load(n ? { [KLIP]: { v: 1, days: pastDays(n) } } : {});
+    const c = await card(), num = Math.max(1, Math.ceil(n / 10)), h = n - 10 * (num - 1);
+    check(`T-20 ${n} days: card ${num}, ${h} of 10, the next slot open only when the card is not full`, !c.hidden && onCard(c, num, h) && c.now === (h < 10 ? h : -1), c);
+  }
+  await load({ [KLIP]: { v: 1, days: ["2026-01-01", "2026-01-01", "2026-05-01", "nonsense", "2026-02-30"] } });
+  let c = await card();
+  check("T-20 gaps, duplicates and broken dates in the key: two holes", onCard(c, 1, 2), c);
+  await load({ [KLIP]: { v: 1, days: ["2026-01-01", T] } });
+  c = await card();
+  check("T-20 today punched: two holes, no open slot", onCard(c, 1, 2) && c.now === -1 && c.aria.endsWith("Du har klip for i dag."), c);
+
+  for (const [name, make] of Object.entries(SRC)) {
+    const key = name.split(" ")[0];
+    await load({ [key]: make("2026-03-04") });
+    c = await card();
+    check(`T-20 ${name} alone gives one saved hole`, onCard(c, 1, 1) && JSON.stringify(await klipSaved()) === '["2026-03-04"]', { c, k: await klipRaw() });
+  }
+  const all = { "pd3.oral.v1": ORAL("2026-03-01", "2026-03-02"), "pd3.pres.v1": { days: ["2026-03-02", "2026-03-03"] }, "pd3.test.v1": SRC["pd3.test.v1"]("2026-03-01"),
+    "pd3-ord:progress:v1": { v: 1, items: { a: { seen: "2026-03-04", last: "2026-03-05", fejl: "2026-03-03" } } } };
+  await load(all);
+  c = await card();
+  check("T-20 all sources together with overlaps: five holes", onCard(c, 1, 5), c);
+  const before = await klipRaw();
+  const count = await inject(`(() => { const o = Storage.prototype.setItem; window.__w = 0; Storage.prototype.setItem = function (k, v) { if (k === ${JSON.stringify(KLIP)}) window.__w++; return o.call(this, k, v); }; })()`);
+  await reloadKeep();
+  check("T-20 a second load writes nothing", await ev(`window.__w`) === 0 && await klipRaw() === before);
+  await count();
+  for (const k of ["pd3.test.v1"]) await ev(`localStorage.removeItem(${JSON.stringify(k)}); 1`);
+  await reloadKeep();
+  check("T-20 clearing the test history removes no hole", await klipRaw() === before && (await card()).done === 5);
+  for (const k of ["pd3.oral.v1", "pd3.pres.v1", "pd3-ord:progress:v1"]) await ev(`localStorage.removeItem(${JSON.stringify(k)}); 1`);
+  await reloadKeep();
+  check("T-20 clearing every other source removes no hole, also after a reload", await klipRaw() === before && (await card()).done === 5);
+
+  await load({ "pd3.oral.v1": ORAL(T, Y) });
+  check("T-20 today's history date is not filled today", JSON.stringify(await klipSaved()) === JSON.stringify([Y]), await klipSaved());
+  await load({ [KLIP]: { v: 1, days: ["2026-06-10"] }, "pd3.oral.v1": ORAL("2026-06-01", "2026-06-20") });
+  check("T-20 a real klip saved before I dag was opened: older and newer source dates are all filled", JSON.stringify(await klipSaved()) === '["2026-06-01","2026-06-10","2026-06-20"]', await klipSaved());
+  const later = await clock(120);
+  await load({ "pd3.oral.v1": ORAL("2026-12-31", "2027-01-01", "2027-01-02") });
+  check("T-20 dates from 1.1.2027 are never filled", JSON.stringify(await klipSaved()) === '["2026-12-31"]', await klipSaved());
+  await later();
+  await load({ [KLIP]: { v: 2, days: ["2026-01-01"], x: 1 }, "pd3.oral.v1": ORAL("2026-03-01") });
+  c = await card();
+  check("T-20 a v2 value is not rewritten and the card still shows its days", onCard(c, 1, 2) && await klipRaw() === '{"v":2,"days":["2026-01-01"],"x":1}', { c, k: await klipRaw() });
+  await send("Emulation.setTimezoneOverride", { timezoneId: "Europe/Copenhagen" });
+  await load({ "pd3.test.v1": { history: [{ ts: Date.UTC(2026, 2, 1, 23, 30) }] } });
+  check("T-20 a test at 23:30 UTC belongs to the next day in Copenhagen", JSON.stringify(await klipSaved()) === '["2026-03-02"]', await klipSaved());
+  await send("Emulation.setTimezoneOverride", { timezoneId: "" });
+  await load({ "pd3-ord:progress:v1": { v: 1, items: { a: { due: "2026-03-01" } } }, "pd3.idag.v1": { skriv: ["2026-03-02"] },
+    "pd3-assisted-learning:progress:v1": ORD("2026-03-03"), "pd3-assisted-learning:l2b:v1": { last: ["2026-03-04", 1] } });
+  check("T-20 due dates, drill opens and Guidet læring keys give no hole", onCard(await card(), 1, 0) && await klipRaw() === null);
+  check("T-20 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-21 broken, blocked and failing storage ──
+{
+  const e0 = consoleErrors.length;
+  for (const [name, v] of [["not JSON", "{no"], ["null", "null"], ["a number", "5"], ["a list", "[]"], ["a text", "\"x\""], ["odd shape", "{\"ratings\":5,\"days\":{},\"history\":3,\"items\":[1]}"]]) {
+    await load(Object.fromEntries([KLIP, "pd3.oral.v1", "pd3.pres.v1", "pd3.test.v1", "pd3-ord:progress:v1"].map(k => [k, v])));
+    const c = await card();
+    check(`T-21 broken values (${name}): card 1, 0 of 10, doors still there`, !c.hidden && onCard(c, 1, 0) && c.now === 0 && (await doors()).length === 4, c);
+  }
+  const blocked = await inject(`Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new Error("blocked"); } });`);
+  await send("Page.navigate", { url: "file://" + path.join(siteRoot, "index.html") }); await waitFor(`document.querySelectorAll("#doors .door").length === 4`, 6000); await sleep(150);
+  let c = await card();
+  check("T-21 blocked storage: card 1, 0 of 10, doors still there", !c.hidden && onCard(c, 1, 0) && (await doors()).length === 4, c);
+  await blocked();
+  await load();
+  const full = await inject(`Storage.prototype.setItem = function () { throw new Error("quota"); };`);
+  await ev(`localStorage.setItem(${JSON.stringify(KLIP)}, ${JSON.stringify(JSON.stringify({ v: 1, days: ["2026-01-01"] }))}); localStorage.setItem("pd3.oral.v1", ${JSON.stringify(JSON.stringify(ORAL("2026-03-01")))}); 1`);
+  await reloadKeep();
+  c = await card();
+  check("T-21 saving fails: the card shows the old and the filled days, doors stay", onCard(c, 1, 2) && (await doors()).length === 4, c);
+  await full(); await reloadKeep();   // a fresh document without the override, on the same origin
+  for (const [name, v] of [["null", "null"], ["a number", "5"], ["cards is null", "{\"cards\":null}"], ["history is text", "{\"history\":\"x\"}"], ["a null history entry", "{\"history\":[null]}"]]) {
+    const before = consoleErrors.length;
+    await load({ "pd3.flash.v1": v, "pd3.test.v1": v });
+    check(`T-21 broken flashcard and test progress (${name}): no error, doors and card still there`, (await doors()).length === 4 && !(await card()).hidden && errsFrom(before).length === 0, errsFrom(before).slice(0, 2));
+  }
+  const noRing = await inject(`(() => { const o = Element.prototype.setAttribute; Element.prototype.setAttribute = function (n, v) { if (n === "stroke-dasharray" && this.classList.contains("arc")) throw new Error("x"); return o.call(this, n, v); }; })()`);
+  await load({ [KLIP]: { v: 1, days: ["2026-01-01"] } });
+  c = await card();
+  check("T-21 the ring failing leaves the klippekort and doors", !c.hidden && onCard(c, 1, 1) && await ev(`document.querySelector("#ring .ringpart").hidden && document.querySelector("#ring .k-perf").hidden`) === true && (await doors()).length === 4, c);
+  await noRing();
+  check("T-21 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-22 the day turns over on an open page ──
+{
+  const e0 = consoleErrors.length, T = await addDays(0), d10 = await addDays(10);
+  const night = await clock(0, [23, 59, 57, 0]);
+  await load({ [KLIP]: { v: 1, days: [T] }, "pd3.idag.v1": { written: d10 } });
+  let c = await card(), t = await tiles();
+  check("T-22 before midnight: today punched, 10 days left", c.done === 1 && c.now === -1 && t[0].v === "10 dage", { c, t: t[0] });
+  await sleep(5000);
+  c = await card(); t = await tiles();
+  check("T-22 after midnight, without a reload: an open slot and 9 days left", c.done === 1 && c.now === 1 && t[0].v === "9 dage", { c, t: t[0] });
+  await night();
+  check("T-22 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-23 the page only reads the other pages' progress ──
+{
+  const e0 = consoleErrors.length;
+  const seed = { "pd3.oral.v1": ORAL("2026-03-01"), "pd3.pres.v1": { days: ["2026-03-02"] }, "pd3.test.v1": { history: [{ ts: 1772000000000 }] }, "pd3-ord:progress:v1": { v: 1, items: { a: { seen: "2026-03-03" } } }, "pd3.flash.v1": { cards: { a: { last: 5 } } } };
+  const snap = () => ev(`JSON.stringify(Object.keys(localStorage).filter(k => k !== ${JSON.stringify(KLIP)}).sort().map(k => [k, localStorage.getItem(k)]))`);
+  await load(seed);
+  const a = await snap(); await reloadKeep(); await ev(`dispatchEvent(new Event("pageshow")); 1`);
+  check("T-23 every seeded key is byte-identical after load, reload and pageshow", await snap() === a);
+  check("T-23 no request for the word data", await ev(`!performance.getEntriesByType("resource").some(x => x.name.includes("/ord/"))`) === true);
+  await load();
+  check("T-23 empty storage: the klip key stays absent", await klipRaw() === null);
+  check("T-23 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── T-24 punch animation and the card in the ticket ──
+{
+  const e0 = consoleErrors.length, T = await addDays(0), seed = { [KLIP]: { v: 1, days: ["2026-01-01", T] } };
+  await load(seed);
+  let c = await card();
+  check("T-24 today's hole is punched on the first show", c.punched === 1 && await ev(`getComputedStyle(document.querySelector("#klip .is-punched")).animationName`) === "k-punch", c);
+  await reloadKeep();
+  c = await card();
+  check("T-24 not punched again in the same tab", c.punched === 0 && c.done === 2, c);
+  await ev(`dispatchEvent(new Event("pageshow")); 1`);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await ev(`sessionStorage.clear(); 1`); await reloadKeep();
+  check("T-24 reduced motion: no animation", await ev(`(() => { const x = document.querySelector("#klip .is-punched"); return !!x && getComputedStyle(x).animationName === "none"; })()`) === true);
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  for (const width of [375, 768, 1024, 1040, 1100, 1280]) for (const dark of [false, true]) {
+    await load(seed, { width, dark });
+    const m = await ev(`(() => { const t = document.querySelector("#ring").getBoundingClientRect(), li = [...document.querySelectorAll("#klip li")].map(x => x.getBoundingClientRect()), p = document.querySelector("#ring .k-perf").getBoundingClientRect();
+      return { inside: li.every(q => q.left >= t.left && q.right <= t.right && q.top >= t.top && q.bottom <= t.bottom), perf: p.left >= t.left - 1 && p.right <= t.right + 1, rows: new Set([...document.querySelectorAll("#klip li")].map(x => x.offsetTop)).size, over: document.documentElement.scrollWidth > innerWidth,
+        small: [...document.querySelectorAll("main a, main button")].filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).map(x => x.textContent.slice(0, 30)) }; })()`);
+    const tag = `${width}-${dark ? "dark" : "light"}`;
+    check(`T-24 ${tag}: slots and perforation inside the ticket, two rows of five, no overflow`, m.inside && m.perf && m.rows === 2 && !m.over, m);
+    check(`T-24 ${tag}: every link and button is at least 44 px high`, m.small.length === 0, m.small);
+    await shotFull("klip-" + tag);
+  }
+  check("T-24 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
+}
+
+// ── PD3-33: Øv nu above the bottom bar, and the Ord door reads Ord & Fraser too ──
+{
+  const e0 = consoleErrors.length;
+  const d30 = await addDays(30), d45 = await addDays(45);
+  for (const lang of ["da", "en"]) {
+    await load({ "pd3.idag.v1": { written: d30, oral: d45 }, "pd3.oral.v1": ORAL("2026-12-01") }, { width: 375, lang });
+    await sleep(400);
+    const g = await ev(`({ y: scrollY, bottom: Math.round(document.querySelector("#ringGo").getBoundingClientRect().bottom), nav: Math.round(document.querySelector(".nav").getBoundingClientRect().top) })`);
+    check(`PD3-33 375x812 ${lang}: Øv nu is fully above the bottom bar`, g.y === 0 && g.bottom + 12 <= g.nav, g);
+  }
+  const FR = (...items) => ({ items: Object.fromEntries(items.map((it, i) => ["x" + i, it])) });
+  const A = "pd3-assisted-learning:progress:v1", F = "pd3-ord:progress:v1";
+  const others = { "pd3.oral.v1": ORAL("2026-12-10"), "pd3.idag.v1": { skriv: ["2026-12-10"] }, "pd3-assisted-learning:l2b:v1": { last: ["2026-12-10", 1] } };
+  const ordDoor = async seed => { await load({ ...others, ...seed }); const ds = await doors(); return { d: ds[3], mark: marked(ds) }; };
+  for (const field of ["seen", "last", "fejl"]) {
+    const r = await ordDoor({ [F]: FR({ [field]: "2026-12-05" }, { seen: null }) });
+    check(`PD3-33 only Ord & Fraser practised (${field}): the Ord door shows that day`, r.d.date === "2026-12-05" && r.d.seen === "Sidst øvet: 5.12.2026", r.d);
+  }
+  let r = await ordDoor({ [A]: ORD("2026-12-02"), [F]: FR({ seen: "2026-12-05" }) });
+  check("PD3-33 both practised, Ord & Fraser later: its day", r.d.date === "2026-12-05", r.d);
+  r = await ordDoor({ [A]: ORD("2026-12-07"), [F]: FR({ seen: "2026-12-05" }) });
+  check("PD3-33 both practised, Guidet læring later: its day", r.d.date === "2026-12-07", r.d);
+  r = await ordDoor({});
+  check("PD3-33 nothing practised: aldrig and marked", r.d.seen === NEVER && r.mark === "ord", r);
+  r = await ordDoor({ [F]: FR({ seen: "2026-12-12" }) });
+  check("PD3-33 practised last in Ord & Fraser: the mark moves off Ord", r.mark !== "ord" && r.d.date === "2026-12-12", r);
+  r = await ordDoor({ [A]: "{", [F]: FR({ seen: "2026-12-05" }) });
+  check("PD3-33 broken Guidet læring data does not hide Ord & Fraser", r.d.date === "2026-12-05", r.d);
+  r = await ordDoor({ [A]: ORD("2026-12-02"), [F]: "{" });
+  check("PD3-33 broken Ord & Fraser data does not hide Guidet læring", r.d.date === "2026-12-02", r.d);
+  const a = JSON.stringify(ORD("2026-12-02")), f = JSON.stringify(FR({ seen: "2026-12-05", box: 2 }));
+  await ordDoor({ [A]: a, [F]: f });
+  check("PD3-33 both keys are byte for byte as seeded", await ev(`localStorage.getItem("${A}")`) === a && await ev(`localStorage.getItem("${F}")`) === f);
+  check("PD3-33 no console errors", errsFrom(e0).length === 0, errsFrom(e0).slice(0, 4));
 }
 
 await ev(`try { localStorage.clear(); localStorage.setItem("pd3.lang", "da"); } catch (e) {} 1`);

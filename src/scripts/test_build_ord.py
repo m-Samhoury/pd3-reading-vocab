@@ -1,6 +1,6 @@
 """Checks of build_ord.py (PD3-14, PD3-15): the Unit 1 Byg sætningen table, trap_why, senses, the rule classifier and the v 4 sources.
 Plain asserts:  PD3_EXAMS=<PD3 project> python3 src/scripts/test_build_ord.py   (reads phrases from PD3_EXAMS like the build)."""
-import copy, glob, hashlib, json, os, sys, tempfile, threading
+import copy, glob, hashlib, json, os, re, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -266,8 +266,9 @@ for src, key in (("f", "words"), ("p", "phrases"), ("o", "oral")):
 
 # slow recordings (🐢): ORD.slow from the manifest's slow map
 SL = B.load_slow(MAN, AUD)
-eq(sorted(SL) == sorted(x["da"] for x in ph), True, "every Fraser phrase has a slow file, and only they do")
-eq(len(SL), 27, "27 slow files")
+OWNPH = {x["da"] for x in data.get("own", []) if x["src"] == "p"}      # the owner's own phrases get a slow file too (PD3-22)
+eq(sorted(set(SL) - OWNPH) == sorted(x["da"] for x in ph), True, "every Fraser phrase has a slow file, and only they and the own phrases do")
+eq(len(SL) - len(set(SL) & OWNPH), 27, "27 Fraser slow files")
 eq(set(SL) <= set(AUD), True, "slow holds only texts that also have a normal file")
 eq(all(f.startswith("audio/ord/") and ".slow." in f and f.endswith(".mp3") and os.path.isfile(os.path.join(REPO, f)) for f in SL.values()), True,
    "slow values are existing .slow. files under audio/ord/")
@@ -291,7 +292,7 @@ eq(CUR.get("slow"), SL, "the committed data file carries the slow map")
 d2, _ = B.build(PHRASES, WORDS)
 js = lambda dd: json.dumps(dd, ensure_ascii=False, separators=(",", ":"))
 eq(js(d2), js(data), "two builds give an equal data object")
-full = dict(data)
+full, ALT = B.split_alt(data)       # PD3-24: the data file carries no alt; the choices have their own file
 full["audio"] = AUD
 full["slow"] = SL
 size = len(("window.ORD = " + js(full) + ";\n").encode("utf-8"))
@@ -300,6 +301,23 @@ files = glob.glob(os.path.join(REPO, "ord", "data.*.js"))
 eq(len(files), 1, "one committed data file")
 eq(os.path.basename(files[0]), "data." + hashlib.sha1(open(files[0], "rb").read()).hexdigest()[:10] + ".js", "committed file name is its sha1")
 eq(open(files[0], encoding="utf-8").read().startswith('window.ORD = {"v":4,'), True, "committed file is v 4")
+eq('"alt":' in open(files[0], encoding="utf-8").read(), False, "PD3-24: the committed data file has no alt")
+eq(any("alt" in w for w in B.all_items(full)), False, "PD3-24: split_alt leaves no alt on the items")
+eq(all("alt" in w for w in B.all_items(data) if w["id"] in ALT), True, "PD3-24: split_alt leaves the built data as it was")
+afiles = glob.glob(os.path.join(REPO, "ord", "choices.*.js"))
+eq(len(afiles), 1, "PD3-24: one committed choices file")
+ajs = open(afiles[0], encoding="utf-8").read()
+eq(os.path.basename(afiles[0]), "choices." + hashlib.sha1(ajs.encode("utf-8")).hexdigest()[:10] + ".js", "PD3-24: choices file name is its sha1")
+eq(ajs.startswith("window.ORD_ALT = {"), True, "PD3-24: the choices file sets window.ORD_ALT")
+eq(json.loads(ajs[ajs.index("{"):ajs.rindex("}") + 1]), ALT, "PD3-24: the committed choices file holds every stored entry")
+eq(ajs, B.js_of("ORD_ALT", ALT), "PD3-24: the committed choices file is what the build writes")
+page = open(os.path.join(REPO, "ord-fraser.html"), encoding="utf-8").read()
+eq(f'const ALT_SRC = "ord/{os.path.basename(afiles[0])}";' in page, True, "PD3-24: the page names the committed choices file")
+eq(f'src="ord/{os.path.basename(afiles[0])}"' in page, False, "PD3-24: the page has no script tag for it (it loads after the page has opened)")
+
+idag = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
+idag = json.loads(re.search(r'const ORD_IDS = ("(?:[^"\\\\]|\\\\.)*")', idag).group(1)).split(" ")
+eq(idag, [x["id"] for k in ("own", "words", "phrases", "oral", "reading") for x in CUR.get(k, [])], "PD3-25: I dag's ring has the ids of the committed data file (else: run render.py)")
 
 # bad input: message, exit 1, nothing removed
 def stops(fn, what, frag):
@@ -463,9 +481,11 @@ ord_full = dict(ord1)
 ord_full["more"] = "ord/more.xxxxxxxxxx.js"
 ord_full["audio"], _m, _t = B.load_audio(os.path.join(REPO, "audio", "ord", "manifest.json"), B.all_items(ord1))
 ord_full["slow"] = B.load_slow(os.path.join(REPO, "audio", "ord", "manifest.json"), ord_full["audio"])
+ord_full = B.split_alt(ord_full)[0]                    # PD3-24: the close choices have their own file
 eq(len(("window.ORD = " + j(ord_full) + ";\n").encode("utf-8")) < B.MAIN_MAX, True, "main data file under 900 KB")
 eq(len(more_js.encode("utf-8")) < B.MORE_MAX, True, "more file under 1.5 MB")
 committed_more = glob.glob(os.path.join(REPO, "ord", "more.*.js"))
+eq([i for i in more1 if i.startswith("e:")], [], "the owner's own words have no Forklar mere")
 eq(len(committed_more) <= 1, True, "at most one committed more file")
 if committed_more:
     eq(os.path.basename(committed_more[0]), "more." + hashlib.sha1(open(committed_more[0], "rb").read()).hexdigest()[:10] + ".js", "committed more file name is its sha1")
@@ -682,5 +702,133 @@ eq(len(F.repeated_sense_examples([{"da": "a b c: Hun har en bil her."}], [], "Hu
 for iid, e in more1.items():
     exs = [x["da"] for x in e.get("ex") or []]
     eq(F.repeated_sense_examples(e["senses"], exs, ITEMS[iid]["ex"]["da"]), [], f"{iid}: no repeated sense example in the built data")
+# ── PD3-22 Egne ord: own items ───────────────────────────────────────────────────────────────────────────────────
+OWN = os.path.join(EXAMS, "pd3-data", "egne-ord.json")
+topic_keys = {t["key"] for t in data["topics"]}
+oj = {"version": 1,
+      "words": {"w1": {"da": "en aftale", "forms": "en aftale · aftalen · aftaler", "en": "an agreement", "tips": ["aftale med + person"],
+                       "topics": [], "own": True, "batch": "2026-12-21"},
+                "w2": {"da": "glæde sig til", "forms": "glæde sig til", "en": "to look forward to", "tips": [], "topics": ["medier"],
+                       "own": True, "batch": "2026-12-21"}},
+      "phrases": {"w1_1": {"da": "Vi har en aftale i morgen.", "en": "We have an appointment tomorrow.", "words": ["w1"], "tiles_extra": ["på", "har"],
+                           "register": "neutral", "own": True},
+                  "w1_2": {"da": "Aftalen gælder fra første januar i år, og den er gratis for alle borgere.", "en": "Long one.", "words": ["w1"],
+                           "register": "news", "own": True},
+                  "w2_1": {"da": "Jeg glæder mig til ferien.", "en": "I look forward to the holiday.", "words": ["w2"], "tiles_extra": ["af"],
+                           "register": "neutral", "own": True}}}
+W1PH = {k: v for k, v in oj["phrases"].items() if k.startswith("w1")}
+items = B.own_items(wj("own.json", oj), topic_keys)
+eq([i["id"] for i in items], ["e:w1", "e:w1_1", "e:w1_2", "e:w2", "e:w2_1"], "own items: each word followed by its phrases, file order")
+w1, p11, p12, w2 = items[0], items[1], items[2], items[3]
+eq((w1["src"], w1["own"], w1["bare"], w1["topics"], w1["tips"]), ("f", True, "aftale", [], ["aftale med + person"]), "own word item")
+eq((p11["src"], p11["own"], p11["reg"], p11["word"]), ("p", True, "h", "e:w1"), "own phrase item")
+eq(p12["reg"], "n", "a news phrase has reg n")
+eq(len(w1["build"]), 1, "only the phrase of 3-7 words gets a Byg sætningen build")
+eq((p11["build"][0]["traps"], p12["build"]), (["på"], []), "own build: trap from tiles_extra, a long phrase has none")
+eq(p11["ex"]["hl"] is not None and w1["ex"]["da"] == p11["ex"]["da"], True, "an own word's example is its first phrase with a highlight")
+eq(w2["topics"], ["medier"], "own word keeps its topic keys")
+stops(lambda: B.own_items(wj("own-topic.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "topics": ["nope"]}}, "phrases": W1PH}), topic_keys), "unknown topic", "unknown oral topic 'nope'")
+stops(lambda: B.own_items(wj("own-nophrase.json", {**oj, "phrases": {}}), topic_keys), "no phrase", "has no approved phrase")
+stops(lambda: B.own_items(wj("own-reg.json", {**oj, "phrases": {**oj["phrases"], "w1_1": {**oj["phrases"]["w1_1"], "register": "nyhed"}}}), topic_keys), "bad register", "register must be neutral or news")
+stops(lambda: B.own_items(wj("own-link.json", {**oj, "phrases": {**oj["phrases"], "x_1": {"da": "Hej med dig.", "en": "Hi.", "words": [], "register": "neutral"}}}), topic_keys), "unlinked phrase", "is not linked to any own word")
+stops(lambda: B.own_items(wj("own-pen.json", {**oj, "phrases": {**oj["phrases"], "w1_1": {**oj["phrases"]["w1_1"], "en": " "}}}), topic_keys), "empty phrase en", "empty or missing en")
+stops(lambda: B.own_items(wj("own-noen.json", {**oj, "words": {"w1": {**oj["words"]["w1"], "en": ""}}, "phrases": W1PH}), topic_keys), "empty en", "empty or missing en")
+d2, _n = B.build(PHRASES, WORDS, own_path=wj("own2.json", oj))
+eq([i["id"] for i in d2["own"]], [i["id"] for i in items], "build() carries the own items in data['own']")
+d3, _n = B.build(PHRASES, WORDS, own_path="")
+eq("own" in d3, False, "no own file: no 'own' key, the data is as before")
+if os.path.isfile(OWN):
+    oreal = json.load(open(OWN, encoding="utf-8"))
+    ow = [i for i in data["own"] if i["src"] == "f"]
+    eq(len(ow), len(oreal["words"]), "every own word of egne-ord.json is an item")
+    eq(len([i for i in data["own"] if i["src"] == "p"]), len(oreal["phrases"]), "every own phrase is an item")
+    eq(all(w["tips"] and w["en"] for w in ow), True, "every own word has a meaning and tips")
+    eq(all(sum(1 for i in data["own"] if i.get("word") == w["id"] and i["reg"] == "h") == 2 and sum(1 for i in data["own"] if i.get("word") == w["id"] and i["reg"] == "n") == 2 for w in ow), True, "every own word has 2 hverdag and 2 nyhed phrases")
+    eq(all(1 <= len(b["traps"]) <= 2 for i in data["own"] for b in i["build"]), True, "every own build phrase has 1-2 trap tiles")
+    eq(len({i["id"] for i in data["own"]}), len(data["own"]), "own ids are unique")
+
+# PD3-23: close choices (alt) from src/ord-choices.json
+fp = [w for w in B.all_items(data) if w["src"] in ("f", "p")]
+eq([w["id"] for w in fp if "alt" not in w], [], "every Fraser / own word and phrase has alt")
+eq(all(len(w["alt"]["da"]) == 3 and len(w["alt"]["en"]) == 3 for w in fp), True, "alt has 3 da + 3 en")
+eq(any("alt" in w for w in data["oral"] + data["reading"]), False, "oral and reading items have no alt")
+eq(any(n_.startswith("choices: ") for n_ in notes), True, "the build notes the choices line")
+CH = json.load(open(os.path.join(REPO, "src", "ord-choices.json"), encoding="utf-8"))
+first = fp[0]["id"]
+def ch_with(**chg):
+    c = copy.deepcopy(CH)
+    c["items"][first].update(chg)
+    return c
+stops(lambda: B.build(PHRASES, WORDS, choices_path=wj("ch-short.json", ch_with(da=CH["items"][first]["da"][:2]))), "2 Danish choices", "need 3 texts")
+stops(lambda: B.build(PHRASES, WORDS, choices_path=wj("ch-same.json", ch_with(en=[fp[0]["en"]] + CH["items"][first]["en"][1:]))), "a choice equal to the answer", "repeat each other or the answer")
+stops(lambda: B.build(PHRASES, WORDS, choices_path=wj("ch-v.json", dict(CH, v=2))), "choices version", "needs v 1")
+c2 = copy.deepcopy(CH); c2["items"]["e:not_a_word"] = CH["items"][first]
+_d, _n = B.build(PHRASES, WORDS, choices_path=wj("ch-extra.json", c2))
+eq(any("1 entries for items not in this build skipped" in x for x in _n), True, "an entry for an unknown item is skipped and counted")
+_d, _n = B.build(PHRASES, WORDS, choices_path="")
+eq(any("alt" in w for w in B.all_items(_d)), False, "--choices '' gives no alt")
+# ── PD3-32 Vælg billedet: the pictures ─────────────────────────────────────────────────────────────
+import shutil
+PJ = os.path.join(REPO, "src", "ord-pics.json")
+PD = json.load(open(PJ, encoding="utf-8"))
+items = B.all_items(data)
+PICS, pnote = B.build_pics(PJ, items)
+eq((len(PD["items"]), len(PICS)), (221, 221), "221 pictures, all of them items of the build")
+eq(sorted(os.listdir(os.path.join(REPO, "src", "ord-pics"))), sorted(B.pic_file(i) for i in PD["items"]), "one SVG per picture and no other file")
+eq(all(f.isascii() for f in os.listdir(os.path.join(REPO, "src", "ord-pics"))), True, "file names without Danish letters")
+eq(all(a in PICS[b]["no"] for b in PICS for a in PICS[b]["no"] if a != b and b in PICS and b not in PICS[a]["no"]), True, "`no` works both ways")
+eq(all(b in PICS[a]["no"] for a in PICS for b in PICS if a != b and ((a in PD["unsure"] and b not in PD["clear"]) or frozenset((a, b)) in [frozenset(p) for p in PD["pairs"]])), True,
+   "no unsure picture is allowed with one outside clear, and every listed pair is kept apart")
+eq("o:behandling" in PICS["e:behandling"]["no"], True, "e:behandling and o:behandling never together")
+byid = {w["id"]: w for w in items}
+eq([(a, b) for a in PICS for b in PICS if a != b and B.pic_names(PICS[a]["desc"], B.pic_words(byid[b])) and b not in PICS[a]["no"]], [], "a description that names another word keeps the two apart")
+eq([a for a in PICS if B.pic_names(PICS[a]["desc"], B.pic_words(byid[a]))], [], "no description names its own word")
+eq(B.pic_names({"da": "En kirken står her.", "en": "x"}, B.pic_words({"da": "en kirke", "en": "church", "bare": "kirke"})), "kirke", "an inflected form counts")
+eq(B.pic_names({"da": "En bil holder her.", "en": "x"}, B.pic_words({"da": "lade bilen stå", "en": "leave the car", "bare": "lade bilen stå"})), "bilen", "the base form of an inflected word counts")
+eq(B.pic_words({"da": "at spare (på)", "en": "to save on", "bare": "spare på"}) >= {"spare", "save"}, True, "brackets are dropped, content words stay")
+eq("cv" in B.pic_words({"da": "skrive på sit CV", "en": "put on one's CV", "bare": "skrive på sit CV"}), True, "all capitals count")
+
+pf = glob.glob(os.path.join(REPO, "ord", "pics.*.js"))
+eq(len(pf), 1, "one committed pictures file")
+pjs = open(pf[0], encoding="utf-8").read()
+eq(os.path.basename(pf[0]), "pics." + hashlib.sha1(pjs.encode("utf-8")).hexdigest()[:10] + ".js", "pictures file name is its sha1")
+eq(pjs, B.js_of("ORD_PICS", PICS), "the committed pictures file is what the build writes")
+eq(len(pjs.encode("utf-8")) < 1200 * 1024, True, f"pictures file under 1200 KB (is {len(pjs.encode('utf-8')) // 1024} KB)")
+eq(f'const PICS_SRC = "ord/{os.path.basename(pf[0])}";' in page, True, "the page names the committed pictures file")
+eq(f'src="ord/{os.path.basename(pf[0])}"' in page, False, "the page has no script tag for it (it loads after the page has opened)")
+
+mine, _n = B.build(PHRASES, WORDS, own_path="")
+P2, note2 = B.build_pics(PJ, B.all_items(mine))
+eq(len(P2) < 221 and "not in this build skipped" in note2, True, "--own '' builds: the pictures of own words are skipped and counted")
+
+def pics_with(name, change, svg=None):
+    d = copy.deepcopy(PD)
+    change(d)
+    folder = os.path.join(tmp, name)
+    shutil.copytree(os.path.join(REPO, "src", "ord-pics"), folder, dirs_exist_ok=True)
+    if svg:
+        svg(folder)
+    return wj(name + ".json", d)
+iid = "o:genbrugsbutik"
+def wipe(f):
+    os.remove(os.path.join(f, B.pic_file(iid)))
+def spoil(extra):
+    def run(f):
+        p = os.path.join(f, B.pic_file(iid))
+        t = open(p, encoding="utf-8").read()
+        open(p, "w", encoding="utf-8").write(t.replace("</svg>", extra + "</svg>") if extra else t.replace("0 0 400 300", "0 0 10 10"))
+    return run
+def put(k, v):
+    return lambda d: d["items"][iid].__setitem__(k, v)
+stops(lambda: B.build_pics(pics_with("p-v", lambda d: d.__setitem__("v", 2)), items), "version", "needs v 1")
+stops(lambda: B.build_pics(pics_with("p-unknown", lambda d: d["pairs"].append(["e:nope", iid])), items), "unknown id in a list", "unknown picture id")
+stops(lambda: B.build_pics(pics_with("p-svg", lambda d: None, wipe), items), "missing SVG", "missing SVG")
+stops(lambda: B.build_pics(pics_with("p-text", put("why", {"da": "x", "en": " "})), items), "missing text", "missing text why")
+for k, extra in (("script", "<script>1</script>"), ("text", "<text>hej</text>"), ("link", '<a href="x"/>'), ("viewbox", "")):
+    stops(lambda: B.build_pics(pics_with("p-" + k, lambda d: None, spoil(extra)), items), "SVG with " + k, "the SVG needs viewBox")
+stops(lambda: B.build_pics(pics_with("p-own", put("desc", {"da": "En genbrugsbutik.", "en": "x"})), items), "a description naming its own word", "names its own word")
+stops(lambda: B.build_pics(pics_with("p-all", lambda d: d["groups"].__setitem__("all", list(d["items"]))), items), "no partners left", "fewer than 3 partners")
+rest = [x for x in PD["items"] if x != iid]
+stops(lambda: B.build_pics(pics_with("p-few", lambda d: d["pairs"].extend([iid, x] for x in rest[5:])), items), "few partners", "partners")
 
 print(f"test_build_ord: {n} checks ok")

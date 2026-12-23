@@ -2,84 +2,95 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ord &amp; Fraser · PD3</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Ord &amp; Fraser: øv hverdagsord og fraser fra Fraser Unit 1 – hør ordet, mød det i en sætning, vælg betydningen og match par.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..900&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.a922613be0.css">
+<link rel="stylesheet" href="assets/common.369ec4b9e4.css">
 <style>
-/* Ord & Fraser (prototype lesson page). Tokens come from common.css; the look is bolder than the other pages but stays in the token system. */
+/* Ord & Fraser, the Klip look (PD3-28). Tokens and the k- parts come from common.css; the ord-* classes are the hooks the script and the tests read. */
 ::selection { background: var(--accent-soft); color: var(--accent-text); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 body { background: var(--paper); }
 .en { display: block; margin-top: 2px; color: var(--soft); font-size: .84em; font-weight: 450; line-height: 1.4; }
 .foot { padding-top: 40px; padding-bottom: 48px; color: var(--faint); font-size: .82rem; max-width: 560px; }
 body.ord-focus .foot { display: none; }
 
-/* pressable buttons and tiles: 2px border, 4px bottom edge, 2px push on :active */
-.ord-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; box-sizing: border-box;
-  border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px; background: var(--sheet); color: var(--ink);
-  font: 600 1rem/1.2 var(--body); text-decoration: none; cursor: pointer; transition: transform .15s, background .15s, border-color .15s, box-shadow .15s; }
-.ord-btn:hover:not(:disabled) { border-color: var(--ink); }
-.ord-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
-.ord-btn:disabled { cursor: default; }
-.ord-btn.solid { background: var(--accent); color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 70%, black); }
-.ord-btn.solid:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 90%, black); border-color: color-mix(in srgb, var(--accent) 70%, black); }
-.ord-btn.big { min-height: 56px; font-size: 1.1rem; width: 100%; }
-.ord-btn.link { border: 0; background: none; min-height: 48px; padding: 0 6px; color: var(--accent); border-radius: 12px; }
-.ord-btn.link:active:not(:disabled) { transform: none; }
-.ord-btn .e { font-size: 1.25em; line-height: 1; }
+/* sound on / off: the base has no icon for them */
+.k-i[data-i="sound"] { --k-ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%209.5h3.5L12%205.5v13l-4.5-4H4z'/%3E%3Cpath%20d='M15.5%209a4.5%204.5%200%200%201%200%206M18%206.5a8%208%200%200%201%200%2011'/%3E%3C/g%3E%3C/svg%3E"); }
+.k-i[data-i="mute"] { --k-ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%209.5h3.5L12%205.5v13l-4.5-4H4z'/%3E%3Cpath%20d='M16%209.5l5%205M21%209.5l-5%205'/%3E%3C/g%3E%3C/svg%3E"); }
+
+/* buttons: the .btn family, 48 px on this page */
+.btn.ord-btn { min-height: 48px; box-sizing: border-box; }
+.btn.ord-btn.big { min-height: 60px; width: 100%; }
+.btn.ord-btn .k-i { width: 20px; height: 20px; }
+.ord-ibtn { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink-2);
+  box-shadow: inset 0 0 0 2px var(--line-strong); cursor: pointer; }
+.ord-ibtn:hover { color: var(--ink); background: var(--sunk); }
+.ord-ibtn:active { transform: translateY(2px); }
 
 /* start screen */
-#ordStart { max-width: 560px; margin: 0 auto; padding: 26px var(--gutter) 0; display: grid; gap: 14px; }
-.ord-title { font-size: clamp(2.2rem, 11vw, 3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.02; }
+#ordStart { max-width: 560px; margin: 0 auto; padding: 18px var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ord-title { font-size: clamp(2.1rem, 10vw, 3rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.02; }
 .ord-title .da { display: block; }
-.ord-title .en { font: 500 1rem var(--body); letter-spacing: 0; margin-top: 6px; }
-.ord-sub { margin: 0; color: var(--soft); font-size: 1.02rem; line-height: 1.45; }
-.ord-fan { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; padding: 10px 0 6px; }
-.ord-fan span { display: inline-flex; align-items: center; min-height: 48px; padding: 4px 16px; border-radius: 16px; border: 2px solid var(--rule-strong); border-bottom-width: 4px;
-  background: var(--sheet); font: 700 1.3rem var(--head); }
-.ord-fan span:nth-child(1) { transform: rotate(-5deg); background: var(--hl); color: var(--hl-ink); }
-.ord-fan span:nth-child(2) { transform: rotate(3deg); }
-.ord-fan span:nth-child(3) { transform: rotate(-2deg); font-size: 1.55rem; background: var(--accent-soft); color: var(--accent-text); }
-.ord-fan span:nth-child(4) { transform: rotate(4deg); }
-.ord-fan span:nth-child(5) { transform: rotate(-4deg); }
-#ordGo { min-height: 64px; font-size: 1.35rem; }
-.ord-golines { margin: -4px 0 0; text-align: center; font: 600 1rem var(--head); color: var(--ink); }
+.ord-title .en { font: 500 1rem var(--body); letter-spacing: 0; margin-top: 4px; }
+.ord-sub { margin: 0; color: var(--soft); font-size: 1rem; line-height: 1.45; }
+#ordRing > .k-part { padding: 16px; }
+#ordRing .k-ringrow { gap: 14px; }
+#ordRing .k-ringtxt span { font-size: .75rem; }
+.ord-gopart { display: grid; gap: 8px; }
+.ord-gopart p { margin: 0; text-align: center; }
+.ord-golines { margin: 0; text-align: center; font: 600 1rem var(--head); }
+.ord-round { margin: 0; text-align: center; color: var(--soft); font-size: .92rem; }
+#ordRing .ord-round { color: inherit; }
+.ord-fan { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.ord-fan span { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; max-width: 100%; min-height: 44px; padding: 4px 16px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1);
+  font: 700 1.2rem/1.2 var(--head); text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .ord-fan span:nth-child(n+4) { display: none; } }
 .ord-soundnote { margin: 0; text-align: center; color: var(--soft); font-size: .9rem; }
-.ord-round { margin: -6px 0 0; text-align: center; color: var(--soft); font-size: .92rem; }
-.ord-rest { display: grid; gap: 4px; padding: 14px 16px; border-radius: 20px; background: var(--ok-bg); border: 2px solid var(--ok); text-align: center; }
+.ord-rest.k-card { display: grid; gap: 4px; padding: 14px 16px; background: var(--ok-bg); box-shadow: inset 0 0 0 2px var(--ok); text-align: center; }
 .ord-rest p { margin: 0; }
 .ord-rest p:first-child { font: 800 1.2rem/1.25 var(--head); color: var(--ok); }
 .ord-rest p + p { color: var(--ink); font-size: .95rem; }
 .ord-soundrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
 .ord-soundrow .ord-soundnote { flex: 1 1 200px; min-width: 0; text-align: left; }
-.ord-listbox, .ord-explain { border: 2px solid var(--rule-strong); border-radius: 16px; background: var(--sheet); }
+#ordStart .ord-soundrow #ordMute { margin: 0; }
 .ord-morenote { margin: 0; text-align: center; color: var(--soft); font-size: .9rem; }
-#ordMore, #ordRepeat.big { min-height: 64px; font-size: 1.35rem; }
-.ord-explain summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
+.ord-listbox.k-card, .ord-more.k-card { padding: 0; }
+.ord-listbox summary, .ord-more summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 16px; cursor: pointer; font: 700 1rem var(--head); }
+.ord-more ul { margin: 0; padding: 0 16px 12px; list-style: none; display: grid; gap: 10px; }
+.ord-more li { display: grid; gap: 2px; font: 600 1.05rem/1.35 var(--body); }
+.ord-more li .en { color: var(--soft); font-size: .88rem; font-weight: 450; }
+.ord-listnote { margin: 0; padding: 0 16px 10px; color: var(--soft); font-size: .88rem; }
+#ordList .k-tbl-wrap { box-shadow: none; background: none; border-radius: 0 0 20px 20px; }
+#ordList table { min-width: 0; }
+#ordList .k-tbl th, #ordList .k-tbl td { padding: 8px; overflow-wrap: anywhere; }
+#ordList td b { font: 700 1rem var(--head); }
+.ord-li-en { color: var(--soft); font-size: .88rem; }
+.ord-li-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.ord-li-due, .ord-li-run { font-size: .82rem; font-weight: 600; color: var(--soft); }
+.ord-li-known.k-tag, .ord-li-box.k-tag { white-space: normal; }
+/* Forklar mere (PD3-18): a folded k-card on Mød ordet, and a k-dlg from the answer sheet and the Ordliste */
+.ord-explain summary { justify-content: space-between; gap: 8px; list-style: none; }
 .ord-explain summary::-webkit-details-marker { display: none; }
-.ord-explain summary::after { content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin-right: 4px; border-right: 2.5px solid var(--soft); border-bottom: 2.5px solid var(--soft); transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
-.ord-explain[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.ord-explain summary .k-i { width: 20px; height: 20px; color: var(--soft); transform: rotate(90deg); transition: transform .15s; }
+.ord-explain[open] summary .k-i { transform: rotate(-90deg); }
 .ord-x-later { margin: 0; color: var(--soft); font-size: .95rem; }
-/* Forklar mere: the panel on the card (details) and in the dialog */
-.ord-x { display: grid; gap: 16px; padding: 4px 16px 16px; min-width: 0; }
-.ord-x section { display: grid; gap: 6px; min-width: 0; }
-.ord-x h4 { margin: 0; font: 700 .92rem var(--head); color: var(--soft); letter-spacing: .01em; }
+.ord-x { display: grid; gap: 18px; padding: 4px 16px 16px; min-width: 0; }
+.ord-x section { display: grid; gap: 8px; min-width: 0; }
+.ord-x h4 { justify-self: start; margin: 0; padding: 4px 10px; border-radius: 8px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
 .ord-x ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
 .ord-x li { font: 600 1.02rem/1.35 var(--body); overflow-wrap: anywhere; }
-.ord-x li .en { margin-top: 1px; }
-.ord-x-ddo { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.ord-x-row { display: grid; gap: 4px; padding: 10px 0 6px; border-top: 1px solid var(--rule); justify-items: start; }
-.ord-x-row p.ord-ex { font: 600 1.08rem/1.35 var(--body); overflow-wrap: anywhere; }
-.ord-x-src { color: var(--faint); font-size: .8rem; }
+.ord-x-ddo { display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 44px; color: var(--link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ord-x-row { display: grid; gap: 6px; justify-items: start; padding: 10px 0 4px; border-top: 2px dashed var(--line); }
+.ord-x-row p.ord-ex { font-size: 1.15rem; overflow-wrap: anywhere; }
+.ord-x-src { color: var(--soft); font-size: .8rem; }
 .ord-x-ref::before { content: " · "; }
-.ord-x-row .ord-sentrow .ord-btn { min-height: 44px; padding: 0 12px; font-size: .92rem; }
+.ord-x-row .ord-sentrow .btn.ord-btn { min-height: 44px; font-size: .92rem; }
 .ord-x dl { margin: 0; display: grid; gap: 2px; }
 .ord-x dt { margin-top: 8px; font: 700 .82rem var(--head); color: var(--soft); }
 .ord-x dd { margin: 0; font-size: .98rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -87,78 +98,63 @@ body.ord-focus .foot { display: none; }
 .ord-x-wait, .ord-x-err { margin: 0; color: var(--soft); font-size: .95rem; }
 .ord-x-err { color: var(--ink); }
 .ord-x-retry { justify-self: start; }
-.ord-listbox summary { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; cursor: pointer; font: 700 1rem var(--head); }
-.ord-listnote { margin: 0; padding: 0 16px 10px; color: var(--soft); font-size: .88rem; }
-.ord-li-run { font-size: .82rem; color: var(--soft); }
-.ord-list { margin: 0; padding: 0 16px 8px; list-style: none; display: grid; }
-.ord-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
-.ord-list li b { font: 700 1rem var(--head); }
-.ord-li-en { flex: 1 1 100px; color: var(--soft); font-size: .84rem; min-width: 0; }
-.ord-li-more { order: 9; margin-left: auto; min-height: 44px; padding: 0 10px; font-size: .88rem; }
-.ord-li-box, .ord-li-due, .ord-li-known { font-size: .82rem; font-weight: 600; color: var(--soft); }
-.ord-li-box { padding: 1px 8px; border-radius: 999px; background: var(--rule); color: var(--ink); }
-.ord-li-known { padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
+.btn.ord-btn.ord-li-more { min-height: 44px; padding: 0 12px; font-size: .88rem; }
+.btn.ord-btn.ord-sheet-more { justify-self: start; min-height: 44px; }
 .ord-io { display: grid; gap: 10px; }
 .ord-io label.ord-btn { position: relative; overflow: hidden; }
 .ord-io input[type="file"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; }
-.ord-io label.ord-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ord-io label.ord-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .ord-iomsg[data-kind="ok"]::before { content: "✓ "; color: var(--ok); font-weight: 700; }
 .ord-iomsg[data-kind="bad"] { color: var(--bad); font-weight: 600; }
 .ord-iomsg[data-kind="bad"]::before { content: "⚠ "; }
 .ord-iomsg { margin: 0; min-height: 1.3em; text-align: center; color: var(--soft); font-size: .92rem; }
-#ordOld { justify-self: center; text-align: center; }
+#ordOld { justify-self: center; }
 
-/* Vælg selv: the choice row, the picker and the shorter fan on a phone (PD3-21) */
-#ordStart { grid-template-columns: minmax(0, 1fr); }
+/* Vælg selv: the choice row and the picker (PD3-21) */
 #ordPickRow { display: flex; gap: 8px; min-width: 0; }
-#ordPickBtn { flex: 1 1 auto; min-width: 0; justify-content: flex-start; padding: 0 14px; text-align: left; }
+.btn.ord-btn#ordPickBtn { flex: 1 1 auto; min-width: 0; justify-content: flex-start; padding: 0 14px; text-align: left; }
 .ord-pick-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ord-pick-name b { font-weight: 800; }
 .ord-pick-en { margin-left: 6px; color: var(--soft); font-size: .84em; font-weight: 450; }
-.ord-pick-r { flex: 0 0 auto; color: var(--accent); white-space: nowrap; }
-dialog#ordPick { box-sizing: border-box; width: min(92vw, 480px); max-height: 86dvh; overflow: auto; scroll-padding-bottom: 92px; padding: 20px 16px 0; border: 3px solid var(--rule-strong); border-radius: 20px; background: var(--sheet); color: var(--ink); }
-dialog#ordPick::backdrop { background: rgba(0, 0, 0, .5); }
+.ord-pick-r { flex: 0 0 auto; color: var(--accent-text); white-space: nowrap; }
+dialog#ordPick { box-sizing: border-box; width: min(92vw, 480px); max-height: 86dvh; overflow: auto; scroll-padding-bottom: 92px; padding: 20px 16px 0; }
 dialog#ordPick h2 { margin: 0 0 4px; font: 800 1.3rem var(--head); }
 dialog#ordPick > p { margin: 0 0 12px; color: var(--soft); }
-#ordPickBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.ord-prow { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 48px; padding: 6px 14px; border: 1px solid var(--rule-strong); border-radius: 16px;
-  background: var(--sheet); color: var(--ink); font: 600 1rem/1.3 var(--body); text-align: left; cursor: pointer; }
-.ord-prow:hover { border-color: var(--ink); }
-.ord-prow[aria-current="true"] { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+#ordPickBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+@media (min-width: 860px) { #ordPickBody { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ord-fam[open] { grid-column: 1 / -1; } }
+.ord-prow, .ord-fhead { box-sizing: border-box; width: 100%; border: 0; font: 600 1rem/1.3 var(--body); text-align: left; cursor: pointer; }
+.ord-prow { min-height: 48px; }
+.k-door.ord-prow, .k-door.ord-fhead { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 2px 10px; min-height: 64px; padding: 8px 10px; }
+.k-door.ord-prow .k-tile, .k-door.ord-fhead .k-tile { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; }
+.k-door.ord-prow .ord-prow-t, .k-door.ord-fhead h3 { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.k-door.ord-prow .k-seen, .k-door.ord-fhead .k-seen { grid-column: 2; }
+.k-door.ord-prow .ord-prow-ok { grid-column: 3; grid-row: 1 / span 2; }
+.k-door.ord-prow .k-chev, .k-door.ord-fhead .k-chev { grid-column: 4; grid-row: 1 / span 2; width: 20px; height: 20px; }
+.ord-ftopics .ord-prow { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.ord-ftopics .ord-prow:hover { background: var(--sunk); }
+.ord-prow[aria-current="true"], .ord-ftopics .ord-prow[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 3px var(--accent); }
+.ord-prow[aria-current="true"] .k-seen, .ord-prow[aria-current="true"] .ord-prow-m, .ord-prow[aria-current="true"] .en { color: var(--accent-text); }
 .ord-prow-t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .ord-prow-m { flex: 0 0 auto; color: var(--soft); font-size: .84rem; font-weight: 450; }
 .ord-prow-ok { flex: 0 0 auto; width: 16px; font-weight: 800; }
-.ord-fhead { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 20px; background: var(--sheet); cursor: pointer; list-style: none; }
+.ord-fhead { list-style: none; }
 .ord-fhead::-webkit-details-marker { display: none; }
-.ord-fam[open] > .ord-fhead { border-color: var(--rule-strong); }
-.ord-fhead h3 { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.05rem; }
-.ord-fchev { color: var(--faint); font: 700 1.4rem/1 var(--body); transition: transform .15s; }
-.ord-fam[open] > .ord-fhead .ord-fchev { transform: rotate(90deg); }
+.ord-fhead h3 { margin: 0; font-size: 1.05rem; }
+.ord-fam[open] > .ord-fhead .k-chev { transform: rotate(90deg); }
 .ord-ftopics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 0 4px; }
-.ord-pick-foot { position: sticky; bottom: 0; padding: 12px 0 16px; background: var(--sheet); }
+.ord-pick-foot { position: sticky; bottom: 0; padding: 12px 0 16px; background: var(--surface); }
 .ord-pick-foot .ord-btn { width: 100%; }
-/* phone: 3 whole words, as many rows as they need; less tilt, so a wide tile stays inside the screen */
-@media (max-width: 599px) {
-  .ord-fan { gap: 6px 10px; padding: 4px 0 0; }
-  .ord-fan span { box-sizing: border-box; max-width: 100%; justify-content: center; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
-  .ord-fan span:nth-child(n+4) { display: none; }
-  .ord-fan span:nth-child(1) { transform: rotate(-2deg); }
-  .ord-fan span:nth-child(2) { transform: rotate(1.5deg); }
-  .ord-fan span:nth-child(3) { transform: rotate(-1deg); }
-}
 
-/* one-row top bar in a lesson */
-#ordTop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 64px; box-sizing: border-box;
-  padding: 0 max(var(--gutter), calc((100% - 560px) / 2)); background: var(--paper); border-bottom: 1px solid var(--rule); }
-.ord-ibtn { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px;
-  background: var(--sheet); color: var(--soft); font: 700 1.2rem/1 var(--body); cursor: pointer; transition: transform .15s, border-color .15s; }
-#ordStart .ord-soundrow #ordMute { margin: 0; }
-.ord-ibtn:hover { border-color: var(--ink); color: var(--ink); }
-.ord-ibtn:active { transform: translateY(2px); border-bottom-width: 2px; }
-#ordTop #ordMute { margin: 0; width: 48px; height: 48px; border-radius: 16px; font-size: 1.25rem; line-height: 1; }
-#ordMute[aria-pressed="true"] { background: var(--rule); border-color: var(--soft); }
-#ordProg { position: relative; flex: 1 1 auto; height: 10px; border-radius: 999px; background: var(--rule); overflow: hidden; }
-#ordProg .ord-prog-fill { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .25s ease-out; }
+/* one-row session bar in a lesson */
+#ordTop { position: sticky; top: 0; z-index: 20; height: 64px; box-sizing: border-box; padding: 0 max(var(--gutter), calc((100% - 560px) / 2)); background: var(--paper); border-bottom: 1px solid var(--rule); }
+#ordTop #ordMute { margin: 0; }
+#ordMute[aria-pressed="true"] { background: var(--sunk); box-shadow: inset 0 0 0 2px var(--ink-2); }
+#ordProg { position: relative; flex: 1 1 auto; min-width: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+#ordProg .k-klip { flex-wrap: nowrap; min-width: 0; }
+#ordProg .k-klip li { flex: none; }
+#ordProg li.is-almost { border: 0; background: var(--almost); color: var(--almost-tint); }
+#ordProg li.is-almost .k-i { display: block; }
+#ordProg li.ord-klip-more { border: 0; font-size: .6875rem; }
 #ordStreak { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; min-width: 48px; justify-content: center; font: 800 1.15rem var(--head); color: var(--ink); }
 #ordStreak.on { color: var(--warn); }
 #ordStreak.pop { animation: ordPop .25s ease-out; }
@@ -169,19 +165,25 @@ dialog#ordPick > p { margin: 0 0 12px; color: var(--soft); }
 .ord-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; padding: 16px var(--gutter) 24px; }
 body.ord-sheet-open #ordCard { padding-bottom: calc(var(--sheet-h, 0px) + var(--kb, 0px)); }
 .ord-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ord-kind { margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 .85rem/1 var(--head); letter-spacing: .01em; }
+.ord-kind { order: 2; flex: 1 1 100%; margin: 0; font: 800 1.5rem/1.15 var(--head); }
 .ord-kind:focus { outline: none; }
-.ord-again { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .85rem/1 var(--head); }
-.ord-word { margin: 0; font: 800 clamp(2.6rem, 11vw, 4rem)/1.02 var(--head); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.ord-own { margin-left: auto; }
+.ord-meet { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.ord-word { margin: 0; font: 800 clamp(2.4rem, 10vw, 3.6rem)/1.05 var(--head); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .ord-wordrow { display: flex; flex-wrap: wrap; gap: 10px; }
-.ord-sentrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ord-sentrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.ord-sentrow .btn.ord-btn { padding: 8px 12px; }
+.ord-prow-sub .ord-prow-t::before { content: "↳ "; color: var(--soft); }
+.ord-ftopics .ord-prow-sub { margin-left: 16px; width: calc(100% - 16px); }
+.ord-tips { margin: 0; padding-left: 1.2em; color: var(--soft); font-size: .92rem; line-height: 1.45; }
 .ord-forms { margin: 0; color: var(--soft); font-size: .95rem; }
 p.ord-mean { margin: 0; color: var(--ink); font-size: 1.05rem; line-height: 1.4; }
 .ord-chunk { display: grid; gap: 6px; justify-items: start; }
-.ord-use { display: block; padding: 4px 10px; border-radius: 999px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
+.ord-use { display: block; padding: 4px 10px; border-radius: 8px; background: var(--hl); color: var(--hl-ink); font: 700 .8rem/1.2 var(--head); }
 .ord-chunk > span[lang] { display: block; font: 600 1.15rem/1.35 var(--body); }
-.ord-sent { display: grid; gap: 6px; justify-items: start; padding: 16px 16px 10px; border-radius: 20px; background: var(--sheet); border: 2px solid var(--rule-strong); }
+.ord-sent.k-card { display: grid; gap: 6px; justify-items: start; padding: 16px 16px 12px; }
 p.ord-ex { margin: 0; font: 600 clamp(1.35rem, 6vw, 1.6rem)/1.3 var(--head); }
+mark.hl { background: none; color: inherit; padding: 0; border-radius: 0; font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--gul); }
 .ord-ex-en { display: block; color: var(--soft); font-size: .9rem; line-height: 1.4; }
 .ord-novoice { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: .92rem; }
 .ord-bar { position: sticky; bottom: 0; z-index: 5; padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
@@ -189,113 +191,134 @@ p.ord-ex { margin: 0; font: 600 clamp(1.35rem, 6vw, 1.6rem)/1.3 var(--head); }
 /* Hør og vælg */
 .ord-hearrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 6px 0 0; }
 .ord-hearrow .ord-word { flex: 1 1 100%; text-align: center; }
-#ordSay.big { width: 96px; height: 96px; padding: 0; border-radius: 30px; font-size: 2.6rem; }
-#ordSlow.sq { width: 64px; height: 64px; padding: 0; border-radius: 22px; font-size: 1.7rem; }
 p.ord-q { margin: 0; text-align: center; font: 700 1.3rem/1.3 var(--head); }
 .ord-choices { display: grid; gap: 10px; }
-.ord-choice { width: 100%; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 6px 12px 6px 12px; text-align: left; }
-.ord-nb { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--rule-strong); font: 700 .9rem var(--head); color: var(--soft); }
-.ord-choice-t { flex: 1 1 auto; min-width: 0; }
-.ord-choice-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.k-choice.ord-choice { grid-template-columns: 36px minmax(0, 1fr) auto; min-height: 56px; padding: 6px 12px; }
+.ord-choice-t { min-width: 0; overflow-wrap: anywhere; }
+.ord-choice-body { min-width: 0; display: grid; gap: 2px; }
 .ord-choice-body .ord-choice-t { display: block; }
 .ord-choice-en { display: block; color: var(--soft); font-size: .82rem; font-weight: 450; line-height: 1.3; }
 #ordCard.answered .ord-choice-en { display: none; }
-.ord-ico { flex: 0 0 auto; display: inline-block; width: 24px; text-align: center; font-weight: 800; font-size: 1.1rem; line-height: 1; }
+.ord-choice .k-note { font-size: .75rem; }
 .ord-keys { display: none; margin: 0; text-align: center; color: var(--faint); font-size: .85rem; }
 @media (min-width: 768px) { .ord-keys { display: block; } }
-.ord-choice[data-state="right"], .ord-tile[data-state="done"] { border-color: var(--ok); background: var(--ok-bg); }
-.ord-choice[data-state="right"] .ord-ico, .ord-tile[data-state="done"] .ord-ico, .ord-choice[data-state="right"] .ord-nb { color: var(--ok); border-color: var(--ok); }
-.ord-choice[data-state="wrong"], .ord-tile[data-state="miss"] { border-color: var(--bad); background: var(--bad-bg); }
-.ord-choice[data-state="wrong"] .ord-ico, .ord-tile[data-state="miss"] .ord-ico, .ord-choice[data-state="wrong"] .ord-nb { color: var(--bad); border-color: var(--bad); }
-.ord-choice:disabled:not([data-state]) { opacity: .6; }
-.ord-choice:disabled[data-state], .ord-tile:disabled { opacity: 1; color: var(--ink); }
 #ordCard.answered .ord-choices { gap: 8px; }
-#ordCard.answered .ord-choice { height: 48px; min-height: 48px; padding-top: 0; padding-bottom: 0; font-size: .95rem; line-height: 1.15; }
+#ordCard.answered .k-choice.ord-choice { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; height: 48px; min-height: 48px; padding-top: 0; padding-bottom: 0; font-size: .95rem; line-height: 1.15; }
+#ordCard.answered .ord-choice .k-key { width: 28px; height: 28px; }
 #ordCard.answered .ord-choice-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #ordCard.answered .ord-hearrow { justify-content: flex-start; flex-wrap: nowrap; gap: 10px; padding-top: 0; }
-#ordCard.answered .ord-hearrow .ord-word { flex: 1 1 auto; min-width: 0; text-align: left; font-size: clamp(2rem, 9vw, 2.6rem); order: -1; }
-#ordCard.answered #ordSay.big { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; font-size: 1.4rem; }
-#ordCard.answered #ordSlow.sq { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; font-size: 1.3rem; }
-#ordCard.answered .ord-body { gap: 10px; }
+#ordCard.answered .ord-hearrow .ord-word { flex: 1 1 auto; min-width: 0; text-align: left; font-size: clamp(1.5rem, 7vw, 2.6rem); order: -1; }
+#ordCard.answered .k-play { width: 48px; height: 48px; }
+#ordCard.answered .k-play .k-i { width: 22px; height: 22px; margin-left: 2px; }
+#ordCard.answered .ord-hearrow #ordSlow { flex: 0 0 auto; padding: 0 10px; font-size: .85rem; }
+#ordCard.answered .ord-body { gap: 10px; padding-top: 12px; }
+#ordCard.answered .ord-kind { order: 0; flex: 0 1 auto; font-size: 1.15rem; }
 @media (min-width: 1024px) { .ord-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* Vælg billedet (PD3-32) */
+.ord-kind .en { margin-top: 0; font: 500 .9rem var(--body); }
+#ordCard.answered .ord-kind .en { display: none; }
+.ord-picrow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
+.ord-picrow .ord-word { flex: 1 1 auto; min-width: 0; font-size: clamp(1.3rem, 6vw, 1.8rem); line-height: 1.15; }
+.ord-picrow #ordSlow { margin-left: auto; }
+.ord-picrow .k-play { width: 56px; height: 56px; }
+.ord-picrow .k-play .k-i { width: 26px; height: 26px; }
+.ord-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; }
+.k-choice.ord-pic { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 44px; padding: 6px; border-radius: 16px; }
+.ord-pic img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; }
+.ord-pic .ord-letter { position: absolute; left: 10px; top: 10px; width: 30px; height: 30px; }
+.k-choice.ord-pic:not([data-state]) .ord-letter { background: var(--surface); color: var(--ink); }
+.ord-pic-da { padding: 2px 2px 0; font: 700 1rem/1.2 var(--head); overflow-wrap: anywhere; }
+.ord-pic-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0 2px; color: var(--soft); font-size: .8rem; font-weight: 450; line-height: 1.25; }
+.ord-pic .k-note { padding: 0 2px; font-size: .75rem; }
+.ord-pic .k-note:empty { display: none; }
+#ordCard.answered .ord-picrow { gap: 10px; padding: 6px 10px; }
+#ordCard.answered .ord-picrow .k-play { width: 48px; height: 48px; }
+#ordCard.answered .ord-picrow .k-play .k-i { width: 22px; height: 22px; margin-left: 2px; }
+#ordCard.answered .ord-pics { gap: 8px; }
+#ordCard.answered .ord-pic img { width: auto; max-width: 100%; height: 112px; align-self: center; }
+@media (max-width: 599px) { #ordCard.answered .ord-pic img { height: 88px; } }
+@media (max-height: 699px) { #ordCard.answered .ord-pic img { height: 48px; } #ordCard.answered .ord-pic-en { -webkit-line-clamp: 1; } }
+p.ord-why .en { margin-top: 2px; }
+p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1.15rem; }
+/* a short screen: a smaller phrase, and the reason before what was chosen (the marked tile shows that already) */
+@media (max-height: 699px) { p.ord-sheet-answer.k-rule.ord-picphrase { font-size: 1rem; } .ord-sheet-why { display: flex; flex-direction: column; } .ord-sheet-why .ord-chose { order: 1; } }
 
 /* Byg sætningen */
 p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-size: .98rem; line-height: 1.4; }
-#ordBuilt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 56px; box-sizing: border-box; padding: 8px 10px; border-radius: 16px;
-  background: var(--sheet); border: 2px solid var(--rule-strong); }
-#ordBuilt[data-empty="1"] { border-style: dashed; }
-#ordBuilt[data-state="right"] { border-color: var(--ok); background: var(--ok-bg); }
-#ordBuilt[data-state="wrong"] { border-color: var(--bad); background: var(--bad-bg); }
+#ordBuilt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 64px; box-sizing: border-box; padding: 8px 10px; border-radius: 16px; background: var(--sunk); box-shadow: inset 0 2px 4px rgba(8,10,40,.18); }
+#ordBuilt[data-state="right"] { background: var(--ok-bg); box-shadow: inset 0 0 0 3px var(--ok); }
+#ordBuilt[data-state="wrong"] { background: var(--bad-bg); box-shadow: inset 0 0 0 3px var(--bad); }
 .ord-built-empty { color: var(--soft); font-size: .95rem; }
 .ord-endmark { font: 800 1.4rem/1 var(--head); color: var(--ink); }
+.ord-mark { margin-left: auto; }
+[data-state="right"] > .ord-mark { color: var(--ok); }
+[data-state="wrong"] > .ord-mark { color: var(--bad); }
+[data-state="almost"] > .ord-mark { color: var(--warn); }
 #ordBank { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
-.ord-wt { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 6px 14px; flex: 0 0 auto; max-width: 100%; text-align: left;
-  font: 700 1.1rem/1.2 var(--head); overflow-wrap: anywhere; }
+.btn.ord-btn.ord-wt { min-height: 48px; padding: 6px 14px; flex: 0 0 auto; max-width: 100%; text-align: left; font: 700 1.1rem/1.2 var(--head); overflow-wrap: anywhere; background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 .ord-wt.moved { animation: ordTile .18s ease-out; }
-.ord-wt:disabled { opacity: 1; color: var(--ink); }
-.ord-wt-slot { display: inline-block; flex: 0 0 auto; box-sizing: border-box; min-height: 48px; border-radius: 16px; border: 2px dashed var(--rule); }
+.btn.ord-btn.ord-wt:disabled { opacity: 1; color: var(--ink); background: var(--surface); }
+.ord-wt-slot { display: inline-block; flex: 0 0 auto; box-sizing: border-box; min-height: 48px; border-radius: 14px; border: 2px dashed var(--line-strong); }
 #ordCard.answered .ord-wt-slot { visibility: hidden; }
 
 /* typed answers */
-.ord-gap { display: inline-block; min-width: 2.4ch; padding: 0 6px; margin: 0 2px; border-radius: 8px; border-bottom: 3px solid var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.ord-gap { display: inline-block; min-width: 2.4ch; padding: 0 6px; margin: 0 2px; border-radius: 8px; background: var(--sunk); box-shadow: inset 0 2px 3px rgba(8,10,40,.25); color: var(--ink); }
 .ord-answer { display: grid; gap: 10px; }
-.ord-answer input { box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid var(--rule-strong); border-bottom-width: 4px; border-radius: 16px;
-  background: var(--sheet); color: var(--ink); font: 600 1.1rem/1.3 var(--body); }
-.ord-answer input:focus { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+.ord-field { position: relative; display: flex; align-items: center; }
+.ord-field .ord-mark { position: absolute; right: 14px; }
+.ord-answer .k-input.k-input { box-sizing: border-box; min-height: 56px; padding: 8px 44px 8px 14px; font: 600 1.1rem/1.3 var(--body); }
 #ordType:disabled, #ordType[data-state] { opacity: 1; -webkit-text-fill-color: currentColor; color: var(--ink); }
-#ordType[data-state="right"] { border-color: var(--ok); background: var(--ok-bg); }
-#ordType[data-state="almost"] { border-color: var(--warn); background: var(--warn-bg); }
-#ordType[data-state="wrong"] { border-color: var(--bad); background: var(--bad-bg); }
-#ordCard.answered .ord-choices.sense .ord-choice { height: auto; min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+#ordType[data-state="right"] { background: var(--ok-bg); box-shadow: inset 0 0 0 3px var(--ok); }
+#ordType[data-state="almost"] { background: var(--warn-bg); box-shadow: inset 0 0 0 3px var(--warn); }
+#ordType[data-state="wrong"] { background: var(--bad-bg); box-shadow: inset 0 0 0 3px var(--bad); }
+#ordCard.answered .ord-choices.sense .k-choice.ord-choice { height: auto; min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
 #ordCard.answered .ord-choices.sense .ord-choice-body .ord-choice-t { display: block; overflow: visible; }
+
 /* Match par */
 .ord-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ord-col { display: grid; gap: 10px; align-content: start; }
-.ord-tile { position: relative; width: 100%; justify-content: flex-start; text-align: left; min-height: 56px; padding: 6px 38px 6px 12px; font-size: 1rem; overflow-wrap: anywhere; }
+.k-choice.ord-tile { display: flex; position: relative; justify-content: flex-start; text-align: left; min-height: 56px; padding: 6px 38px 6px 12px; font-size: 1rem; overflow-wrap: anywhere; }
 .ord-tile[data-side="da"] { font: 700 1.05rem/1.2 var(--head); }
-.ord-tile .ord-ico { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
-.ord-tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft); color: var(--accent-text); }
-.ord-tile.shake { animation: ordShake .2s linear; }
+.ord-tile .ord-ico { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); line-height: 0; }
+.ord-tile.is-right .ord-ico { color: var(--ok); }
+.ord-tile.is-wrong .ord-ico { color: var(--bad); }
 #ordMatchMsg { margin: 0; min-height: 1.4em; font-size: .98rem; color: var(--ink); }
 #ordMatchMsg:not(:empty) { padding: 8px 12px; border-radius: 12px; background: var(--bad-bg); }
 
 /* the sheet */
 #ordSheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 30; box-sizing: border-box; padding: 16px var(--gutter) max(16px, env(safe-area-inset-bottom));
-  background: var(--sheet); border-top: 3px solid var(--rule-strong); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 28px rgba(0, 0, 0, .14); animation: ordSheetIn .2s ease-out; }
+  background: var(--surface); border-top: 3px solid var(--line-strong); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 28px rgba(0, 0, 0, .14); animation: ordSheetIn .2s ease-out; }
 #ordSheet[data-result="right"] { background: var(--ok-bg); border-top-color: var(--ok); }
 #ordSheet[data-result="wrong"] { background: var(--bad-bg); border-top-color: var(--bad); }
 #ordSheet[data-result="almost"] { background: var(--warn-bg); border-top-color: var(--warn); }
-.ord-sheet-in { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
-.ord-sheet-txt { display: grid; gap: 6px; min-width: 0; align-content: start; }
+#ordSheet .ord-sheet-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; border-radius: 0; background: none; }
+.ord-sheet-txt { display: grid; gap: 6px; min-width: 0; align-content: start; overflow-y: auto; max-height: calc(100dvh - var(--kb, 0px) - 180px); min-height: 60px; }
 #ordSheetH { margin: 0; display: flex; align-items: center; gap: 10px; font: 800 1.15rem var(--head); }
-#ordSheet[data-result="right"] #ordSheetH { color: var(--ok); }
-#ordSheet[data-result="wrong"] #ordSheetH { color: var(--bad); }
-#ordSheet[data-result="almost"] #ordSheetH { color: var(--warn); }
-.ord-hico { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; color: var(--ok-bg); background: var(--ok); }
-#ordSheet[data-result="wrong"] .ord-hico { background: var(--bad); color: var(--bad-bg); }
-#ordSheet[data-result="almost"] .ord-hico { background: var(--warn); color: var(--warn-bg); }
-.ord-hico svg.wave { stroke-width: 2.6; }
-.ord-hico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#ordSheetH .k-fb-ico { flex: none; width: 28px; height: 28px; }
+#ordSheetH .k-fb-ico .k-i { width: 18px; height: 18px; }
 .ord-sheet-answer { margin: 6px 0 0; font: 800 1.6rem/1.2 var(--head); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+p.ord-sheet-answer.k-rule { display: flex; justify-self: start; margin: 6px 0 0; padding: 4px 10px; font-size: 1.6rem; font-weight: 800; }
+p.ord-sheet-answer.long { font-size: 1.15rem; }
+p.ord-sheet-answer.k-rule.long { display: block; font-size: 1.15rem; }
+p.ord-sheet-answer.k-rule.long .k-eq { margin: 0 6px; }
 .ord-sheet-why { display: grid; gap: 4px; font-size: .95rem; line-height: 1.4; color: var(--ink); }
 .ord-sheet-why p { margin: 0; }
 .ord-exrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .ord-ex-lbl { font-weight: 700; }
 .ord-sheet-why p.ord-ex { font: 500 1rem/1.35 var(--body); }
 .ord-exrow .ord-ex-en { flex: 1 1 100%; }
-#ordCont { width: 100%; }
-.ord-slow, .ord-almost { margin: 0; font-size: .92rem; font-weight: 600; color: var(--ink); }
+#ordSheet .ord-ex-en, #ordSheet .ord-ph-en, #ordSheet .en { color: var(--ink); opacity: .85; }
+.btn.ord-btn#ordCont { width: 100%; justify-content: center; margin-top: 0; }
+.ord-slow, .ord-almost, .ord-comes { margin: 0; font-size: .92rem; font-weight: 600; color: var(--ink); }
 .ord-typed, .ord-rule { font-weight: 600; }
 .ord-trapwhy .en { margin-top: 0; }
-.ord-ph-en { color: var(--soft); }
 .ord-dots { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-.ord-dot { flex: 0 0 auto; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--rule-strong); background: transparent; }
-.ord-dot.on { background: var(--ok); border-color: var(--ok); }
+.ord-dot { flex: 0 0 auto; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px dashed var(--line-strong); }
+.ord-dot.on { border: 0; background: var(--ink); box-shadow: inset 0 2px 3px rgba(8,10,40,.35); }
 .ord-dots-t { margin-left: 4px; font-size: .88rem; font-weight: 600; color: var(--ink); }
-dialog#ordConfirm { box-sizing: border-box; width: min(92vw, 400px); padding: 20px; border: 3px solid var(--rule-strong); border-radius: 20px; background: var(--sheet); color: var(--ink); }
-dialog#ordConfirm::backdrop, dialog#ordExplain::backdrop { background: rgba(0, 0, 0, .5); }
-dialog#ordExplain { box-sizing: border-box; width: min(94vw, 560px); max-height: 86vh; max-height: 86dvh; padding: 20px 0 16px; border: 3px solid var(--rule-strong); border-radius: 20px; background: var(--sheet); color: var(--ink); }
+dialog#ordConfirm { box-sizing: border-box; width: min(92vw, 400px); padding: 20px; }
+dialog#ordExplain { box-sizing: border-box; width: min(100% - 24px, 560px); max-height: 86vh; max-height: 86dvh; padding: 20px 0 16px; }
 dialog#ordExplain[open] { display: flex; flex-direction: column; gap: 8px; }
 dialog#ordExplain h2 { margin: 0; padding: 0 20px; font: 800 1.5rem/1.15 var(--head); overflow-wrap: anywhere; }
 dialog#ordExplain h2:focus { outline: none; }
@@ -308,37 +331,42 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 .ord-confirm-acts { display: grid; gap: 10px; }
 .ord-confirm-acts .ord-btn { width: 100%; }
 @media (min-width: 1024px) {
-  .ord-sheet-in { max-width: 960px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 40px; }
-  #ordCont { width: auto; min-width: 220px; }
+  #ordSheet .ord-sheet-in { max-width: 960px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 40px; }
+  .btn.ord-btn.big#ordCont { grid-column: 2; width: auto; min-width: 220px; }
 }
 
 /* end screen */
-#ordEnd { max-width: 560px; margin: 0 auto; padding: 8px var(--gutter) 40px; display: grid; gap: 16px; }
+#ordEnd { max-width: 560px; margin: 0 auto; padding: 8px var(--gutter) 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ord-donehead { position: relative; height: 150px; display: grid; place-items: center; }
 .ord-donehead svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ord-done { position: relative; margin: 0; font: 900 clamp(2.8rem, 15vw, 3.8rem)/1 var(--head); letter-spacing: -.03em; transform: rotate(-3deg); }
 .ord-done:focus { outline: none; }
 .ord-end-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ord-fig { display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 84px; padding: 10px 4px; border-radius: 16px; border: 2px solid var(--rule-strong); border-bottom-width: 4px; background: var(--sheet); text-align: center; }
-.ord-fig b { font: 800 2rem/1 var(--head); display: flex; align-items: center; gap: 2px; }
+.ord-fig.k-card { display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 84px; padding: 10px 4px; text-align: center; }
+.ord-fig b { font: 800 2.4rem/1 var(--num); display: flex; align-items: center; gap: 2px; }
 .ord-fig span { font-size: .85rem; color: var(--soft); font-weight: 600; }
-.ord-fig-clean { border-color: var(--ok); background: var(--ok-bg); }
+.ord-fig-clean.k-card { background: var(--ok-bg); }
 .ord-fig-clean b, .ord-fig-clean span { color: var(--ok); }
-.ord-fig-best { border-color: var(--warn); background: var(--warn-bg); }
+.ord-fig-best.k-card { background: var(--warn-bg); }
 .ord-fig-best b, .ord-fig-best span { color: var(--warn); }
 .ord-end-h { margin: 6px 0 0; font: 700 1.25rem var(--head); }
-.ord-end-miss { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.ord-end-miss li { padding: 10px 14px; border-radius: 16px; background: var(--sheet); border: 2px solid var(--rule-strong); font-size: 1.05rem; }
+.ord-end-miss.k-card { margin: 0; padding: 4px 16px; list-style: none; display: grid; }
+.ord-end-miss li { padding: 10px 0; font-size: 1.05rem; }
+.ord-end-miss li + li { border-top: 1px solid var(--line); }
 .ord-end-miss li b { font: 700 1.25rem var(--head); }
 .ord-end-more { display: block; margin-top: 4px; color: var(--ink); font: 500 .95rem var(--body); }
 .ord-end-rest { margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--ok-bg); color: var(--ok); font: 700 1.1rem/1.3 var(--head); text-align: center; }
 .ord-allright { margin: 0; font-size: 1.05rem; color: var(--ok); font-weight: 600; }
 .ord-end-acts { display: grid; gap: 10px; margin-top: 6px; }
-.ord-end-acts .ord-btn { width: 100%; min-height: 56px; font-size: 1.1rem; }
+.ord-end-acts .btn.ord-btn { width: 100%; min-height: 56px; font-size: 1.1rem; }
+
+@media (min-width: 860px) {
+  #ordStart, #ordCard, #ordEnd { max-width: 720px; }
+  #ordTop { padding-inline: max(var(--gutter), calc((100% - 720px) / 2)); }
+}
 
 @keyframes ordIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes ordSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-@keyframes ordShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 @keyframes ordTile { from { transform: scale(.92); } to { transform: none; } }
 @keyframes ordPop { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -357,9 +385,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     </nav>
   </div>
 </header>
-<header id="ordTop" hidden>
-  <button type="button" id="ordExit" class="ord-ibtn">✕</button>
-  <div id="ordProg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="of.prog"><span class="ord-prog-fill"></span></div>
+<header id="ordTop" class="k-session" hidden>
+  <button type="button" id="ordExit" class="ord-ibtn"><i class="k-i" data-i="x" aria-hidden="true"></i></button>
+  <div id="ordProg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="of.prog"></div>
   <span id="ordStreak" role="img"><span class="f" aria-hidden="true">🔥</span><b>0</b></span>
 </header>
 <main>
@@ -367,62 +395,69 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     <h1 class="ord-title"><span class="da" lang="da">Ord &amp; Fraser</span><span class="en" lang="en">Words &amp; Phrases</span></h1>
     <p class="ord-sub" id="ordSub"></p>
     <div id="ordPickRow">
-      <button type="button" id="ordPickBtn" class="ord-btn" aria-haspopup="dialog"></button>
-      <button type="button" id="ordPickAll" class="ord-ibtn" hidden><span aria-hidden="true">✕</span></button>
+      <button type="button" id="ordPickBtn" class="btn ord-btn" aria-haspopup="dialog"></button>
+      <button type="button" id="ordPickAll" class="ord-ibtn" hidden><i class="k-i" data-i="x" aria-hidden="true"></i></button>
     </div>
+    <section id="ordRing" class="k-ticket kobolt k-on-kobolt">
+      <div class="k-part" id="ordRingPart"></div>
+      <div class="k-perf" aria-hidden="true"></div>
+      <div class="k-part ord-gopart">
+        <button type="button" id="ordGo" class="btn go big ord-btn" aria-describedby="ordGoLine" data-i18n="of.go">Øv nu</button>
+        <p class="ord-golines" id="ordGoLine"></p>
+        <p class="ord-round" id="ordRound" hidden></p>
+      </div>
+    </section>
     <div class="ord-fan" id="ordFan" aria-hidden="true"></div>
-    <button type="button" id="ordGo" class="ord-btn solid big" aria-describedby="ordGoLine" data-i18n="of.go">Øv nu</button>
-    <p class="ord-golines" id="ordGoLine"></p>
-    <p class="ord-round" id="ordRound" hidden></p>
-    <div class="ord-rest" id="ordRest" hidden></div>
+    <div class="ord-rest k-card" id="ordRest" hidden></div>
     <p class="ord-round" id="ordOutside" hidden></p>
-    <button type="button" id="ordRepeat" class="ord-btn" aria-describedby="ordRepeatLine" hidden></button>
+    <button type="button" id="ordRepeat" class="btn ord-btn" aria-describedby="ordRepeatLine" hidden></button>
     <p class="ord-golines" id="ordRepeatLine" hidden></p>
-    <button type="button" id="ordMore" class="ord-btn solid big" aria-describedby="ordMoreHonest" hidden></button>
+    <button type="button" id="ordMore" class="btn ord-btn solid big" aria-describedby="ordMoreHonest" hidden></button>
     <p class="ord-morenote" id="ordMoreHonest" hidden></p>
-    <button type="button" id="ordAll" class="ord-btn big" data-i18n="of.toall" hidden>Skift til Alt blandet</button>
+    <button type="button" id="ordAll" class="btn ord-btn big" data-i18n="of.toall" hidden>Skift til Alt blandet</button>
     <div class="ord-soundrow"><p class="ord-soundnote" data-i18n="of.soundnote">Ordene bliver læst op, når du trykker på Øv nu.</p></div>
-    <details id="ordList" class="ord-listbox"><summary></summary><p class="ord-listnote" id="ordListNote"></p><ol class="ord-list"></ol></details>
+    <details id="ordList" class="ord-listbox k-card"><summary></summary><p class="ord-listnote" id="ordListNote"></p>
+      <div class="k-tbl-wrap"><table class="k-tbl"><thead><tr><th scope="col" data-i18n="of.th.word">Ord</th><th scope="col" data-i18n="of.th.mean">Betydning</th><th scope="col" data-i18n="of.th.box">Kasse</th></tr></thead><tbody></tbody></table></div></details>
     <div class="ord-io">
-      <button type="button" id="ordExport" class="ord-btn" data-i18n="of.export">Eksportér fremskridt</button>
-      <label class="ord-btn"><span data-i18n="of.import">Importér fremskridt</span><input type="file" id="ordImportFile" accept=".json,application/json"></label>
+      <button type="button" id="ordExport" class="btn ord-btn" data-i18n="of.export">Eksportér fremskridt</button>
+      <label class="btn ord-btn"><span data-i18n="of.import">Importér fremskridt</span><input type="file" id="ordImportFile" accept=".json,application/json"></label>
       <p id="ordIoMsg" class="ord-iomsg" role="status"></p>
     </div>
-    <a id="ordOld" class="ord-btn link" href="assisted-learning.html" data-i18n="of.old">Den gamle Ord-side (Guidet læring)</a>
+    <a id="ordOld" class="btn ord-btn text" href="assisted-learning.html" data-i18n="of.old">Den gamle Ord-side (Guidet læring)</a>
   </section>
   <div id="ordCard" hidden tabindex="-1"></div>
   <section id="ordEnd" hidden></section>
 </main>
-<dialog id="ordPick" aria-labelledby="ordPickH">
+<dialog id="ordPick" class="k-dlg" aria-labelledby="ordPickH">
   <h2 id="ordPickH" data-i18n="of.pick">Vælg selv</h2>
   <p data-i18n="of.pick.q">Hvad vil du øve?</p>
   <div id="ordPickBody"></div>
-  <div class="ord-pick-foot"><button type="button" id="ordPickClose" class="ord-btn" data-i18n="of.pick.close">Luk</button></div>
+  <div class="ord-pick-foot"><button type="button" id="ordPickClose" class="btn ord-btn" data-i18n="of.pick.close">Luk</button></div>
 </dialog>
 <section id="ordSheet" role="region" aria-live="polite" hidden>
   <div class="ord-sheet-in">
     <div class="ord-sheet-txt" id="ordSheetTxt"></div>
-    <button type="button" id="ordCont" class="ord-btn solid big" aria-describedby="ordSheetTxt" data-i18n="of.cont">Fortsæt</button>
+    <button type="button" id="ordCont" class="btn ord-btn solid big k-fb-act" aria-describedby="ordSheetTxt" data-i18n="of.cont">Fortsæt</button>
   </div>
 </section>
-<dialog id="ordConfirm" aria-labelledby="ordConfirmH">
+<dialog id="ordConfirm" class="k-dlg" aria-labelledby="ordConfirmH">
   <h2 id="ordConfirmH" data-i18n="of.confirm.q">Stop øvelsen?</h2>
   <p data-i18n="of.confirm.sub">Dine svar indtil nu er gemt.</p>
   <div class="ord-confirm-acts">
-    <button type="button" id="ordConfirmStay" class="ord-btn solid" data-i18n="of.confirm.stay">Fortsæt øvelsen</button>
-    <button type="button" id="ordConfirmStop" class="ord-btn" data-i18n="of.confirm.stop">Stop</button>
+    <button type="button" id="ordConfirmStay" class="btn ord-btn solid" data-i18n="of.confirm.stay">Fortsæt øvelsen</button>
+    <button type="button" id="ordConfirmStop" class="btn ord-btn" data-i18n="of.confirm.stop">Stop</button>
   </div>
 </dialog>
-<dialog id="ordExplain" aria-labelledby="ordExplainH">
+<dialog id="ordExplain" class="k-dlg" aria-labelledby="ordExplainH">
   <h2 id="ordExplainH" lang="da" tabindex="-1"></h2>
   <p class="ord-mean" id="ordExplainEn" lang="en"></p>
   <div class="ord-xd" id="ordExplainBody"></div>
-  <button type="button" id="ordExplainClose" class="ord-btn solid" data-i18n="of.x.close">Luk</button>
+  <button type="button" id="ordExplainClose" class="btn ord-btn solid" data-i18n="of.x.close">Luk</button>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="ord/data.a57c36b664.js"></script>
-<script src="assets/common.ed0adbdf6e.js"></script>
+<script src="ord/data.fd99283ab7.js"></script>
+<script src="assets/common.d6e20adcf9.js"></script>
 <script>
 (() => {
   const { el, ai, shuffle } = PD3;
@@ -472,6 +507,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.pick.close": ["Luk", "Close"],
     "of.pick.topics": ["{0} emner", "{0} topics"],
     "of.pick.words": ["{0} ord", "{0} words"],
+    "of.own": ["Eget ord", "Own word"],
     "of.outside": ["{0} ord uden for dit valg venter på gentagelse.", "{0} words outside your choice are waiting for review."],
     "of.outside1": ["{0} ord uden for dit valg venter på gentagelse.", "{0} word outside your choice is waiting for review."],
     "of.rest.choice": ["Ikke mere i «{0}» lige nu.", "Nothing more in “{0}” right now."],
@@ -511,6 +547,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.meet": ["Mød ordet", "Meet the word"],
     "of.k.hear": ["Hør og vælg", "Hear and choose"],
     "of.k.match": ["Match par", "Match pairs"],
+    "of.pic.chose": ["Du valgte billedet af «{0}».", "You chose the picture of “{0}”."],
+    "of.pickeys": ["Taster: 1–4 vælger A–D · Enter går videre", "Keys: 1–4 choose A–D · Enter continues"],
     "of.k.sense": ["Hvilken betydning?", "Which meaning?"],
     "of.k.build": ["Byg sætningen", "Build the sentence"],
     "of.k.fill": ["Udfyld", "Fill in"],
@@ -542,17 +580,27 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.rule.sub_ikke": ["I en ledsætning står ikke før verbet: …, fordi han ikke har.", "In a subordinate clause ikke comes before the verb: …, fordi han ikke har."],
     "of.rule.fixed": ["Fast udtryk: lær ordene i netop denne rækkefølge.", "Fixed phrase: learn the words in exactly this order."],
     "of.again": ["Igen", "Again"],
+    "of.strip": ["Kort {0} af {1}", "Card {0} of {1}"],
+    "of.note.right": ["Rigtigt", "Right"],
+    "of.note.yours": ["Dit svar", "Your answer"],
+    "of.comesback": ["Kortet kommer igen i denne runde.", "This card comes back in this round."],
+    "of.th.word": ["Ord", "Word"],
+    "of.th.mean": ["Betydning", "Meaning"],
+    "of.th.box": ["Kasse", "Box"],
     "of.use": ["Brug", "Use"],
     "of.say": ["Hør ordet", "Hear the word"],
     "of.slow": ["Langsomt", "Slowly"],
     "of.saysent": ["Hør sætningen", "Hear the sentence"],
     "of.next": ["Videre", "Next"],
     "of.hear.q": ["Hvad betyder ordet?", "What does the word mean?"],
+    "of.hear.qda": ["Hvad hørte du?", "What did you hear?"],
     "of.match.q": ["Find parrene: tryk på et dansk ord og så på betydningen.", "Find the pairs: tap a Danish word, then its meaning."],
     "of.match.no": ["Ikke helt: {0} betyder ikke «{1}».", "Not quite: {0} does not mean “{1}”."],
     "of.right": ["Rigtigt!", "Correct!"],
     "of.wrong": ["Ikke helt", "Not quite"],
     "of.chose": ["Du valgte «{0}» – det er {1}.", "You chose “{0}” – that is {1}."],
+    "of.chose.da": ["Du valgte «{0}», men du hørte «{1}».", "You chose “{0}”, but you heard “{1}”."],
+    "of.chose.en": ["Du valgte «{0}», men det betyder «{1}».", "You chose “{0}”, but it means “{1}”."],
     "of.ex": ["Fx", "E.g."],
     "of.match.all": ["Alle par passer.", "All pairs match."],
     "of.cont": ["Fortsæt", "Continue"],
@@ -567,8 +615,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
@@ -579,14 +627,49 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const arr = x => (Array.isArray(x) ? x : []);
   const prep = (w, src) => { w.src = w.src || src; w.forms = w.forms || ""; w.chunk = w.chunk || ""; w.accept = arr(w.accept); w.build = arr(w.build); w.senses = arr(w.senses); if (!w.bare) w.bare = w.da; return w; };
   const WF = W.map(w => prep(w, "f")), PH = arr(ORD.phrases).map(w => prep(w, "p")), OR = arr(ORD.oral).map(w => prep(w, "o")), RD = arr(ORD.reading).map(w => prep(w, "r"));
+  // the owner's own words and their phrases (PD3-22): src f / p with own: true, topics (oral topic keys) and batch; they come first
+  const OW = arr(ORD.own).map(w => { prep(w, "f"); w.own = true; w.topics = arr(w.topics); w.tips = arr(w.tips); return w; });
   // Fraser order: unit, lesson, the lesson's words before its phrases, then the file order
   const FRASER = [...WF, ...PH].map((w, i) => ({ w, k: [w.unit || 1, w.lesson || 0, w.src === "f" ? 0 : 1, i] }))
     .sort((a, b) => { for (let i = 0; i < 4; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i]; return 0; }).map(x => x.w);
-  const ORDERED = [...FRASER, ...OR, ...RD];          // the source order of every item
+  const ORDERED = [...OW, ...FRASER, ...OR, ...RD];          // the source order of every item
   const ITEMS = ORDERED;
   const byId = {}; ITEMS.forEach(w => { byId[w.id] = w; });
+  // PD3-24: the close choices of Hør og vælg (alt) come in their own file, loaded after the page has opened so the start screen
+  // never waits for it; each entry goes back on its item. A card drawn before it arrives, or when it fails, uses the pool.
+  // window.__ordAltState: "wait" → "loading" → "done" | "failed" (the tests wait for it); a session start tries a failed file once more.
+  const ALT_SRC = "ord/choices.06e697a590.js";
+  // PD3-32: the pictures of Vælg billedet come the same way (ord/pics.*.js, window.ORD_PICS, state in window.__ordPicState).
+  // Until they are there, or if the file fails, the word gets Hør og vælg.
+  const PICS_SRC = "ord/pics.92d164d35c.js";
+  window.__ordAltState = "wait";
+  window.__ordPicState = "wait";
+  function loadFile(src, name, data, state, put) {
+    if (window[data] || !new RegExp("^ord/" + name + "\\.[0-9a-f]+\\.js$").test(src)) { put(); window[state] = window[data] ? "done" : "failed"; return; }
+    window[state] = "loading";
+    const s = document.createElement("script");
+    s.src = src; s.async = true;
+    s.addEventListener("load", () => { put(); window[state] = window[data] ? "done" : "failed"; });
+    s.addEventListener("error", () => { window[state] = "failed"; });
+    document.head.append(s);
+  }
+  function loadAlt() {
+    if (!window.ORD_ALT && window.__ordAltState !== "loading") window.__ordAltAt = performance.now();
+    loadFile(ALT_SRC, "choices", "ORD_ALT", "__ordAltState", () => {
+      const A = window.ORD_ALT;
+      if (A && typeof A === "object") for (const id of Object.keys(A)) {
+        const w = byId[id], e = A[id];
+        if (w && !w.alt && e && ["da", "en"].every(l => Array.isArray(e[l]) && e[l].length === 3 && e[l].every(x => typeof x === "string" && x))) w.alt = e;
+      }
+    });
+  }
+  const loadPics = () => loadFile(PICS_SRC, "pics", "ORD_PICS", "__ordPicState", () => {});
+  const loadLater = () => setTimeout(() => { loadAlt(); loadPics(); }, 0);
+  if (document.readyState === "complete") loadLater();
+  else window.addEventListener("load", loadLater, { once: true });
   const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
-  const isFP = w => w.src === "f" || w.src === "p";
+  const isFP = w => (w.src === "f" || w.src === "p") && !w.own;      // Fraser items; an own item is isOwn
+  const isOwn = w => !!w.own;
   const srcOn = s => { const h = window.__ordSrc; return !Array.isArray(h) || h.includes(s); };   // test hook, read at the moment of use
   const poolById = {}; POOL.forEach(p => { poolById[p.id] = p; });
   const pickN = (a, n) => shuffle(a.slice()).slice(0, n);
@@ -668,14 +751,22 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const TOPICS = arr(ORD.topics);
   const topicOf = Object.create(null); TOPICS.forEach(x => { topicOf[x.key] = x; });
   const famIn = f => Object.prototype.hasOwnProperty.call(FAM, f) && TOPICS.some(x => x.family === f);
+  const famOfTopic = k => (topicOf[k] ? topicOf[k].family : "");
+  const ownFamIn = f => OW.some(w => w.topics.some(k => famOfTopic(k) === f));
   function normChoice(c) {
     if (c === "hverdag" || c === "fejl") return c;
+    if (c === "egne") return OW.length ? c : "all";
+    if (typeof c === "string" && c.startsWith("egne:fam:")) return ownFamIn(c.slice(9)) ? c : "all";
+    if (typeof c === "string" && c.startsWith("egne:topic:")) return OW.some(w => w.topics.includes(c.slice(11))) ? c : "all";
     if (typeof c === "string" && ((c.startsWith("fam:") && famIn(c.slice(4))) || (c.startsWith("topic:") && topicOf[c.slice(6)]))) return c;
     return "all";
   }
   // is the item part of the choice? Mine fejl: a mistake made in the last 7 days or today
   function memberOf(choice, P, T) {
-    if (choice === "hverdag") return isFP;
+    if (choice === "hverdag") return w => isFP(w) || (isOwn(w) && !w.topics.length);       // an own word with no topic is also everyday
+    if (choice === "egne") return isOwn;
+    if (choice.startsWith("egne:fam:")) return w => isOwn(w) && w.topics.some(k => famOfTopic(k) === choice.slice(9));
+    if (choice.startsWith("egne:topic:")) return w => isOwn(w) && w.topics.includes(choice.slice(11));
     if (choice === "fejl") { const lo = addDays(T, -7); return w => { const it = P.items[w.id]; return !!it && it.fejl !== null && it.fejl >= lo && it.fejl <= T; }; }
     if (choice.startsWith("fam:")) return w => w.src === "o" && !!topicOf[w.topic] && topicOf[w.topic].family === choice.slice(4);
     if (choice.startsWith("topic:")) return w => w.src === "o" && w.topic === choice.slice(6);
@@ -704,7 +795,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── the plan: which items the next Øv nu holds (pure) ───────────────────────────────────
   // base: the items of the active sources (all of them, or the given ids)
-  const baseOf = ids => (ids ? ids.map(id => byId[id] || { id, src: "f" }) : ORDERED).filter(w => srcOn(w.src));
+  const baseOf = ids => (ids ? ids.map(id => byId[id] || { id, src: "f" }) : ORDERED).filter(w => srcOn(w.own ? "e" : w.src));      // own items are source "e" for the test hook
   // fill-in mode (owner answer Q1 = c): reading is an active source and no Fraser item is left unstarted
   const fillMode = (P, base) => base.some(w => w.src === "r") && !base.some(w => isFP(w) && !P.items[w.id]);
   // active: Fraser and oral items; reading items once stored, from READING_FROM, or in fill-in mode
@@ -716,13 +807,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // base: the items new ones may come from (a choice filters them); all: the day's mix is counted over all items
   function pickFresh(P, T, n, base, all, choice, rand) {
     const un = w => !P.items[w.id], seenT = w => !!P.items[w.id] && P.items[w.id].seen === T;
-    const F = mixBlocks(base.filter(w => isFP(w) && un(w)), w => w.unit || 1, rand),
+    const X = base.filter(w => isOwn(w) && un(w)),            // own items keep the file order: a word, then its phrases
+      F = mixBlocks(base.filter(w => isFP(w) && un(w)), w => w.unit || 1, rand),
       O = mixBlocks(base.filter(w => w.src === "o" && un(w)), w => (choice.startsWith("fam:") ? "" : w.topic), rand),
       R = mixBlocks(base.filter(w => w.src === "r" && un(w)), w => w.pri, rand);
     const rSrc = base.some(w => w.src === "r");
     let nFP = all.filter(w => isFP(w) && seenT(w)).length, nO = all.filter(w => w.src === "o" && seenT(w)).length, nR = all.filter(w => w.src === "r" && seenT(w)).length;
     const out = [];
     for (let i = 0; i < n; i++) {
+      if (X.length) { out.push(X.shift().id); continue; }       // the owner's own words come first among the new items, inside the cap
       const fill = F.length === 0 && rSrc;
       if (!fill && F.length && T >= READING_FROM && nR < READING_PER_DAY && R.length && i === n - 1) { out.push(R.shift().id); nR++; continue; }
       const E = fill ? R : F, ce = nFP + (fill ? nR : 0);
@@ -814,7 +907,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
   const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
   const known = it => !!it && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5;   // run 3 and the last right answer typed (step 5 or higher)
-  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "match" ? 10000 : 25000));
+  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "pic" || kind === "match" ? 10000 : 25000));
 
   // ── typed answers: typ() / fold() / OSA distance / judge() ───────────────────────────────
   const typ = s => String(s == null ? "" : s).normalize("NFC").toLocaleLowerCase("da").trim().replace(/\s+/g, " ").replace(/[.!?]$/, "").trim();
@@ -961,7 +1054,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return { say, stop, halt, reset, state, addFiles, onLost: f => { lost = f; }, has: (text, alt) => !!fileOf(text, alt), isActive: () => active, prime: voices };
   })();
 
-  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice").forEach(p => { p.hidden = false; }); });
+  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice, #ordCard .ord-picrow .ord-word").forEach(p => { p.hidden = false; }); });
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
   let muted = false;
@@ -1009,11 +1102,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── mute button ──────────────────────────────────────────────────────────────────────
   const topbar = $("header.topbar"), ordTop = $("#ordTop"), soundRow = $(".ord-soundrow");
-  const muteBtn = el("button", { type: "button", id: "ordMute", class: "ord-ibtn" }, el("span", { "aria-hidden": "true" }));
+  const muteBtn = el("button", { type: "button", id: "ordMute", class: "ord-ibtn" }, el("i", { class: "k-i", "aria-hidden": "true" }));
   function muteUI() {
     const l = t(muted ? "of.mute.on" : "of.mute.off");
     muteBtn.setAttribute("aria-pressed", String(muted)); muteBtn.title = l; muteBtn.setAttribute("aria-label", l);
-    muteBtn.firstChild.textContent = muted ? "🔇" : "🔊";
+    muteBtn.firstChild.dataset.i = muted ? "mute" : "sound";
   }
   soundRow.append(muteBtn);
   muteBtn.addEventListener("click", () => {
@@ -1025,19 +1118,23 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── elements ─────────────────────────────────────────────────────────────────────────
   const startEl = $("#ordStart"), card = $("#ordCard"), endEl = $("#ordEnd"), sheet = $("#ordSheet"), sheetTxt = $("#ordSheetTxt"), cont = $("#ordCont");
-  const prog = $("#ordProg"), fill = prog.firstElementChild, streakEl = $("#ordStreak"), exitBtn = $("#ordExit");
+  const prog = $("#ordProg"), streakEl = $("#ordStreak"), exitBtn = $("#ordExit");
   const confirmEl = $("#ordConfirm"), listEl = $("#ordList"), ioMsg = $("#ordIoMsg");
   const explainEl = $("#ordExplain"), explainBody = $("#ordExplainBody");
 
-  const icoText = (txt) => el("span", { class: "ord-ico", "aria-hidden": "true" }, txt || "");
+  const icoSlot = () => el("span", { class: "ord-ico", "aria-hidden": "true" });
   const hlNodes = ex => {
     const [a, b] = Array.isArray(ex.hl) ? ex.hl : [0, 0];
     return (b > a && b <= ex.da.length) ? [ex.da.slice(0, a), el("mark", { class: "hl" }, ex.da.slice(a, b)), ex.da.slice(b)] : [ex.da];
   };
+  const ico = name => el("i", { class: "k-i", "data-i": name, "aria-hidden": "true" });
+  // the word as the sentence is: its fixed phrase or preposition underlined
+  const wordNodes = w => (w.ex && w.ex.da === w.da ? hlNodes(w.ex) : [w.da]);
   const exEn = ex => (ex && ex.en ? el("span", { class: "ord-ex-en", lang: "en" }, ex.en, ai()) : null);   // no English: no node, no lone AI tag
   // text (and alt): what the button speaks, so the voice UI can keep it when a voice file exists but no Danish system voice does
-  const speakBtn = (id, emoji, key, cls, fn, text, alt) => {
-    const b = el("button", { type: "button", id, class: "ord-btn " + (cls || ""), "data-voice": "1" }, el("span", { class: "e", "aria-hidden": "true" }, emoji), key ? t(key) : null);
+  const speakBtn = (id, icon, key, cls, fn, text, alt) => {
+    const b = el("button", { type: "button", id, class: cls || "btn ord-btn", "data-voice": "1" }, ico(icon), key ? t(key) : null,
+      cls === "k-play" ? el("span", { class: "k-bars", "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("i")) : null);
     if (text) b.dataset.say = text;
     if (alt) b.dataset.alt = alt;
     b.addEventListener("click", fn);
@@ -1083,6 +1180,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function choiceName(c) {
     if (c === "hverdag") return ["Hverdag & fraser", "Everyday words & phrases"];
     if (c === "fejl") return ["Mine fejl", "My mistakes"];
+    if (c === "egne") return ["Alle egne ord", "All my own words"];
+    if (c.startsWith("egne:fam:")) { const f = FAM[c.slice(9)]; return ["Egne ord i " + f[0], "Own words in " + f[1]]; }
+    if (c.startsWith("egne:topic:")) { const x = topicOf[c.slice(11)]; return ["Egne ord: " + x.title, "Own words: " + (x.title_en || x.title)]; }
     if (c.startsWith("fam:")) { const f = FAM[c.slice(4)]; return ["Alle emner i " + f[0], "All topics in " + f[1]]; }
     if (c.startsWith("topic:")) { const x = topicOf[c.slice(6)]; return [x.title, x.title_en || x.title]; }
     return ["Alt blandet", "Everything mixed"];
@@ -1099,29 +1199,37 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function openPicker() {
     const P = load().p, T = today(), cur = choiceNow(), act = activeOf(P, T);
     const nameNodes = ([da, en]) => [el("span", { lang: "da" }, da), el("span", { class: "en", lang: "en" }, en)];
-    const row = (c, meta, label) => {
+    const row = (c, meta, label, door) => {
       const on = c === cur;
-      const b = el("button", { type: "button", class: "ord-prow", "data-choice": c },
+      const b = el("button", { type: "button", class: (door ? "k-door z-ord " : "") + "ord-prow", "data-choice": c },
+        door ? el("span", { class: "k-tile" }, ico("cards")) : null,
         el("span", { class: "ord-prow-ok", "aria-hidden": "true" }, on ? "✓" : ""),
         el("span", { class: "ord-prow-t" }, ...nameNodes(label || choiceName(c))),
-        meta ? el("span", { class: "ord-prow-m" }, meta) : null);
+        meta ? el("span", { class: door ? "k-seen ord-prow-m" : "ord-prow-m" }, meta) : null,
+        door ? el("i", { class: "k-i k-chev", "data-i": "chev", "aria-hidden": "true" }) : null);
       if (on) b.setAttribute("aria-current", "true");
       b.addEventListener("click", () => { setChoice(c); pickEl.close(); renderStart(); });
       return b;
     };
+    // the Egne ord row under a topic: its accessible name carries the topic, the ↳ is drawn by CSS
+    const subRow = (k, b) => { b.classList.add("ord-prow-sub"); b.setAttribute("aria-label", choiceName("egne:topic:" + k)[LANG === "en" ? 1 : 0]); return b; };
     const nFejl = act.filter(memberOf("fejl", P, T)).length;
     const fams = Object.keys(FAM).filter(famIn).map(f => {
       const topics = TOPICS.filter(x => x.family === f);
       const d = el("details", { class: "ord-fam", "data-fam": f },
-        el("summary", { class: "ord-fhead" },
+        el("summary", { class: "k-door z-ord ord-fhead" },
+          el("span", { class: "k-tile" }, ico("cards")),
           el("h3", null, ...nameNodes(FAM[f])),
-          el("span", { class: "ord-prow-m" }, t("of.pick.topics", topics.length)),
-          el("span", { class: "ord-fchev", "aria-hidden": "true" }, "›")),
-        el("div", { class: "ord-ftopics" }, row("fam:" + f), ...topics.map(x => row("topic:" + x.key, t("of.pick.words", x.n)))));
-      d.open = cur === "fam:" + f || (cur.startsWith("topic:") && topicOf[cur.slice(6)].family === f);
+          el("span", { class: "k-seen ord-prow-m" }, t("of.pick.topics", topics.length)),
+          el("i", { class: "k-i k-chev", "data-i": "chev", "aria-hidden": "true" })),
+        el("div", { class: "ord-ftopics" }, row("fam:" + f), ownFamIn(f) ? row("egne:fam:" + f, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.some(k => famOfTopic(k) === f)).length)) : null,
+          ...topics.flatMap(x => [row("topic:" + x.key, t("of.pick.words", x.n)), OW.some(w => w.topics.includes(x.key)) ? subRow(x.key, row("egne:topic:" + x.key, t("of.pick.words", OW.filter(w => w.src === "f" && w.topics.includes(x.key)).length), ["Egne ord", "My own words"])) : null])));
+      d.open = cur === "fam:" + f || cur === "egne:fam:" + f || (cur.startsWith("topic:") && topicOf[cur.slice(6)].family === f) || (cur.startsWith("egne:topic:") && famOfTopic(cur.slice(11)) === f);
       return d;
     });
-    pickBody.replaceChildren(row("all"), row("hverdag"), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")")), ...fams);
+    const count = c => t("of.pick.words", act.filter(memberOf(c, P, T)).length);
+    pickBody.replaceChildren(...[row("all", count("all"), null, true), OW.length ? row("egne", t("of.pick.words", OW.filter(w => w.src === "f").length), null, true) : null,
+      row("hverdag", count("hverdag"), null, true), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")"), true), ...fams].filter(Boolean));
     pickEl.showModal();
     const on = pickBody.querySelector('[aria-current="true"]');
     if (on) on.focus();
@@ -1144,6 +1252,23 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
 
   const tn = (key, n) => t(n === 1 ? key + "1" : key, n);   // the singular string for exactly one
+  // ── the "Kan udenad" ring, over every item: the same numbers as I dag's (index.html ordStats) ──
+  const RING_C = 2 * Math.PI * 52;
+  function renderRing(P) {
+    let k = 0, g = 0;
+    for (const w of ITEMS) { const it = P.items[w.id]; if (!it) continue; if (known(it)) k++; else g++; }
+    const n = ITEMS.length, pct = Math.floor(100 * k / n), box = $("#ordRingPart");
+    const row = (key, val, cls) => [el("dt", { class: cls }, el("span", { lang: "da" }, I18N[key][0]), el("span", { class: "k-en", lang: "en" }, I18N[key][1])), el("dd", { class: cls }, String(val))];
+    const pic = el("div", { class: "k-ringpic", role: "img", "aria-label": t("idx.ring.aria", pct, k, n) });
+    pic.innerHTML = `<svg viewBox="0 0 124 124" aria-hidden="true"><circle class="track" cx="62" cy="62" r="52"/><circle class="arc" cx="62" cy="62" r="52" transform="rotate(-90 62 62)"/></svg>`;   // fixed markup, no data
+    const arc = pic.querySelector(".arc");
+    arc.setAttribute("stroke-dasharray", `${(RING_C * k / n).toFixed(1)} ${RING_C.toFixed(1)}`);
+    if (!k) arc.style.display = "none";      // a round cap would draw a dot at zero
+    pic.append(el("div", { class: "k-ringtxt" }, el("b", null, pct + " %"), el("span", null, k + " / " + n)));
+    box.replaceChildren(el("div", { class: "k-ringrow" }, pic,
+      el("dl", { class: "k-ringnums" }, ...row("idx.ring.known", k), ...row("idx.ring.started", g), ...row("idx.ring.left", n - k - g, "left"))));
+  }
+
   // ── start screen: filled from the stored progress, today and the plan ───────────────────
   function fmtDay(iso) {
     const T = today();
@@ -1158,7 +1283,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (ioKey) ioMsg.dataset.kind = key === "of.io.bad" ? "bad" : "ok"; else delete ioMsg.dataset.kind;   // ✓ / ⚠ come from CSS, the text stays as is
   }
   function listMore(w) {
-    const b = el("button", { type: "button", class: "ord-li-more ord-btn link", "aria-label": t("of.x.aria", w.da) }, t("of.x.short"));
+    const b = el("button", { type: "button", class: "btn ord-btn ord-li-more", "aria-label": t("of.x.aria", w.da) }, t("of.x.short"));
     b.addEventListener("click", () => openExplain(w, b, "#ordList li[data-word=" + JSON.stringify(w.id) + "] .ord-li-more"));
     return b;
   }
@@ -1172,6 +1297,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     $("#ordSub").textContent = [nF ? t("of.sub", nF, units.map(u => u.title).filter(Boolean).join(", ")) : "", oral.length ? t("of.sub.oral", oral.length, topics.size) : "", nR ? t("of.sub.read", nR) : ""].join("").replace(/^ · /, "");
     $("#ordFan").replaceChildren(...next.slice(0, 5).map(id => el("span", { lang: "da" }, byId[id].da)));
     $("#ordFan").hidden = empty;
+    renderRing(P);
+    $("#ordRing .k-perf").hidden = $(".ord-gopart").hidden = empty;
     $("#ordGo").hidden = empty;
     const gl = $("#ordGoLine"); gl.hidden = empty;
     gl.textContent = empty ? "" : t("of.golines", pl.reviews.length, pl.fresh.length, pl.minutes);
@@ -1184,7 +1311,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     mb.textContent = tn("of.more", showMore ? pm.fresh.length : ROUND); mh.textContent = t("of.more.honest");
     const nLearnt = learnt(P, act.filter(memberOf(choice, P, T)).map(w => w.id)).length, rb = $("#ordRepeat"), rl = $("#ordRepeatLine");
     rb.hidden = rl.hidden = !nLearnt;
-    rb.className = "ord-btn" + (empty ? " solid big" : "");     // in the rest state Gentag and the new-words button weigh the same, Gentag first; otherwise a smaller button under Øv nu
+    rb.className = "btn ord-btn" + (empty ? " solid big" : "");     // in the rest state Gentag and the new-words button weigh the same, Gentag first; otherwise a smaller button under Øv nu
     rb.textContent = t("of.repeat"); rl.textContent = nLearnt ? tn(choice === "fejl" ? "of.repeat.fejl" : "of.repeat.line", nLearnt) : "";
     const rest = $("#ordRest"); rest.hidden = !empty;
     rest.replaceChildren(...(empty ? restLines(choice, P, T, pl.nextDue).map(x => el("p", null, x)) : []));
@@ -1193,19 +1320,19 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     allBtn.hidden = !(empty && choice !== "all");
     allBtn.classList.toggle("solid", !nLearnt && !showMore);
     // the list: every Fraser item, then oral and reading items that have stored progress
-    const rows = act.filter(w => isFP(w) || P.items[w.id]);
+    const rows = act.filter(w => isFP(w) || isOwn(w) || P.items[w.id]);
     listEl.firstElementChild.textContent = t("of.list", rows.length);
     $("#ordListNote").textContent = t("of.listnote");
     $(".ord-soundnote").hidden = empty;      // no Øv nu button in the rest state: the note about it would point at nothing
-    listEl.querySelector("ol").replaceChildren(...rows.map(w => {
+    listEl.querySelector("tbody").replaceChildren(...rows.map(w => {
       const it = P.items[w.id];
-      return el("li", { "data-word": w.id },
-        el("b", { lang: "da" }, w.da), el("span", { class: "ord-li-en", lang: "en" }, w.en),
-        w.xm ? listMore(w) : null,
-        el("span", { class: "ord-li-box" }, it ? t("of.box", it.box) : t("of.new")),
-        el("span", { class: "ord-li-due" }, it ? fmtDay(it.due) : ""),
-        it && it.run < 3 ? el("span", { class: "ord-li-run" }, t("of.run", it.run)) : null,
-        known(it) ? el("span", { class: "ord-li-known" }, t("of.known")) : null);
+      return el("tr", { "data-word": w.id },
+        el("td", null, el("b", { lang: "da" }, w.da), w.xm ? el("div", null, listMore(w)) : null), el("td", null, el("span", { class: "ord-li-en", lang: "en" }, w.en)),
+        el("td", null, el("div", { class: "ord-li-meta" },
+          el("span", { class: "k-tag ord-li-box" + (it ? "" : " line") }, it ? t("of.box", it.box) : t("of.new")),
+          el("span", { class: "ord-li-due" }, it ? fmtDay(it.due) : ""),
+          it && it.run < 3 ? el("span", { class: "ord-li-run" }, t("of.run", it.run)) : null,
+          known(it) ? el("span", { class: "k-tag right ord-li-known" }, ico("check"), t("of.known")) : null)));
     }));
     setIoMsg(...(ioKey || [null]));
     if (window.scrollY !== y) window.scrollTo(0, y);
@@ -1216,9 +1343,46 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   function setProg(p) {
     shown = Math.max(shown, Math.round(p));
-    fill.style.width = shown + "%";
     prog.setAttribute("aria-valuenow", String(shown));
   }
+  // the klip strip: one slot per card, only a view of S.klip (the outcomes), the open card and the queue
+  const slot = (o, n, now, punch) => {
+    const cls = o === "right" || o === "meet" ? "is-done" : o === "almost" ? "is-almost" : o === "wrong" ? "is-again" : now ? "is-now" : "";
+    return el("li", cls ? { class: cls + (punch ? " is-punched" : "") } : null,
+      o ? ico(o === "almost" ? "almost" : o === "wrong" ? "again" : "check") : el("span", { "aria-hidden": "true" }, String(n)));
+  };
+  // how many slots fit, measured with a hidden probe: the bar, one slot, the gap and the count
+  function fits(total) {
+    const ol = el("ol", { class: "k-klip" }, slot(null, 1)), count = el("span", { class: "k-count" }, total + " / " + total);
+    const probe = el("div", { style: "position:absolute;visibility:hidden;display:flex", "aria-hidden": "true" }, ol, count);
+    prog.append(probe);
+    const w = ol.firstChild.offsetWidth, gap = parseFloat(getComputedStyle(ol).columnGap) || 0;
+    const cw = count.offsetWidth ? count.offsetWidth + (parseFloat(getComputedStyle(prog).columnGap) || 0) : 0;
+    probe.remove();
+    return Math.max(2, Math.floor((prog.clientWidth - cw + gap) / (w + gap)) || 2);
+  }
+  const klipTotal = () => S.klip.length + (S.cur && !S.cur.fin ? 1 : 0) + S.q.length;
+  function renderKlip(punch) {
+    if (!S || ordTop.hidden) return;
+    const open = !!S.cur && !S.cur.fin, total = klipTotal();
+    if (!total) return;
+    const i = Math.max(0, Math.min(total - 1, open ? S.klip.length : S.klip.length - 1));
+    const c = S.fit = fits(total);
+    let from = 0, real = total;
+    if (total > c) {
+      from = Math.min(Math.max(0, i - (c < 5 ? 1 : 2)), total - c);
+      real = from < total - c ? c - 1 : c;
+    }
+    const cells = [];
+    for (let k = from; k < from + real; k++) cells.push(slot(S.klip[k], k + 1, open && k === i, !!punch && S.klip[k] === "right" && k === S.klip.length - 1));
+    if (from + real < total) cells.push(el("li", { class: "ord-klip-more" }, el("span", { "aria-hidden": "true" }, "+" + (total - from - real))));
+    prog.replaceChildren(el("ol", { class: "k-klip", "aria-hidden": "true" }, ...cells), el("span", { class: "k-count", "aria-hidden": "true" }, (i + 1) + " / " + total));
+    prog.setAttribute("aria-valuetext", t("of.strip", i + 1, total));
+  }
+  // a wider streak, late fonts or a turned phone change how many fit
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (S && !ordTop.hidden && S.fit && klipTotal() && fits(klipTotal()) !== S.fit) renderKlip(!!prog.querySelector(".is-punched"));
+  }).observe(prog);
   function setStreak(n, pop) {
     streakEl.lastElementChild.textContent = String(n);
     const l = t("of.streak", n);
@@ -1288,10 +1452,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const repeat = !!opts && opts.repeat === true, more = opts === true;
     const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
+    if (window.__ordAltState === "failed") loadAlt();      // e.g. a phone that was offline at open: later cards get the stored choices
+    if (window.__ordPicState === "failed") loadPics();
     Sound.init();
     Speech.prime();
     if (Speech.isActive()) Speech.stop(); else Speech.reset();
     S = newSession(pl, P); shown = 0;
+    S.klip = [];
     openRound(S.q);
     nextDraw();
     S.rcycle = repeat ? pl.cycle.slice() : null;
@@ -1310,6 +1477,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     c.answered = false;
     S.lift = null;
     if (c.kind === "dict" && Speech.state() === "none" && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
+    // Vælg billedet instead of Hør og vælg at steps 0 and 2, when the word has a picture and the pictures are here
+    if (c.kind === "hear" && (c.step === 0 || c.step === 2)) {
+      const pics = picChoices(c.word);
+      if (pics) { c.kind = "pic"; c.choices = pics; }
+    }
     if (c.kind !== "match") S.shown.add(c.word);
     c.t0 = performance.now();
     endEl.hidden = true; card.hidden = false;
@@ -1321,6 +1493,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     card.replaceChildren(...[cardNodes(c)].flat());
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     setProg(100 * S.done / (S.done + 1 + S.q.length));
+    renderKlip();
     window.scrollTo(0, 0);
     applyVoiceUI();
     // the input gets focus inside the tap that brought the card (iOS opens the keyboard only then)
@@ -1329,20 +1502,25 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     // autoplay inside the tap that brought the card (iOS needs it)
     const w = c.word ? byId[c.word] : null;
     if (c.kind === "meet") Speech.say(w.da, norm(w.ex.da) !== norm(w.da) ? { then: () => Speech.say(w.ex.da, { chain: true }) } : {});   // a phrase is its own sentence: said once
-    else if (c.kind === "hear") Speech.say(spokenOf(w));
+    else if (c.kind === "hear" || c.kind === "pic") Speech.say(spokenOf(w));
     else if (c.kind === "sense") Speech.say(c.sense.ex.da);
     else if (c.kind === "dict") Speech.say(spokenOf(w), { alt: w.da });
   }
   function cardNodes(c) {
-    return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
+    return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "pic" ? picCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
       : c.kind === "fill" ? fillCard(c) : c.kind === "dict" ? dictCard(c) : c.kind === "recall" ? recallCard(c) : matchCard(c);
   }
 
-  function finishCard() { S.done++; setProg(100 * S.done / (S.done + S.q.length)); }
+  function finishCard(out) { S.done++; if (S.cur) S.cur.fin = true; S.klip.push(out); setProg(100 * S.done / (S.done + S.q.length)); renderKlip(true); }
   function advance() { Sound.resume(); showCard(false); }
 
   function head(c) {
-    return el("div", { class: "ord-head" }, el("h2", { class: "ord-kind", tabindex: "-1" }, t("of.k." + c.kind)), c.retry ? el("span", { class: "ord-again" }, t("of.again")) : null);
+    const cw = c.word && byId[c.word];
+    return el("div", { class: "ord-head" }, el("span", { class: "k-tag zone z-ord", "data-i18n": "idx.ring.h" }, t("idx.ring.h")),
+      c.retry ? el("span", { class: "k-tag almost ord-again" }, ico("again"), t("of.again")) : null,
+      cw && cw.own ? el("span", { class: "k-tag line ord-own", "data-i18n": "of.own" }, t("of.own")) : null,
+      el("h2", { class: "ord-kind", tabindex: "-1" }, ...(c.kind === "pic"       // Danish first with small English, whatever the language
+        ? [el("span", { lang: "da" }, "Vælg billedet"), el("span", { class: "en", lang: "en" }, "Choose the picture")] : [t("of.k." + c.kind)])));
   }
   const novoice = () => el("p", { class: "ord-novoice", hidden: true }, t("of.novoice"));
 
@@ -1408,8 +1586,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(ex), x.src === "ai" ? ai() : null),
         exEn(ex), src,
         el("div", { class: "ord-sentrow" },
-          speakBtn(pre + n + "Say", "🔊", "of.saysent", "link", () => { Speech.say(x.da); Sound.play("tap"); }, x.da),
-          speakBtn(pre + n + "Slow", "🐢", "of.slow", "", () => { Speech.say(x.da, { slow: true }); Sound.play("tap"); }, x.da)));
+          speakBtn(pre + n + "Say", "play", "of.saysent", "", () => { Speech.say(x.da); Sound.play("tap"); }, x.da),
+          speakBtn(pre + n + "Slow", "slow", "of.slow", "", () => { Speech.say(x.da, { slow: true }); Sound.play("tap"); }, x.da)));
     }));
   }
   function grammarList(e) {
@@ -1440,7 +1618,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         panel.replaceChildren(...secs.filter(Boolean));
         applyVoiceUI();
       }).catch(() => {
-        const rb = el("button", { type: "button", id: inDialog ? "ordXRetryD" : "ordXRetry", class: "ord-btn ord-x-retry" }, t("of.x.retry"));
+        const rb = el("button", { type: "button", id: inDialog ? "ordXRetryD" : "ordXRetry", class: "btn ord-btn ord-x-retry" }, t("of.x.retry"));
         rb.addEventListener("click", run);
         panel.replaceChildren(el("p", { class: "ord-x-err", role: "status" }, t("of.x.err")), rb);
       });
@@ -1471,7 +1649,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (o && o.isConnected) o.focus({ preventScroll: true });
   });
   const moreBtn = w => {
-    const b = el("button", { type: "button", id: "ordSheetMore", class: "ord-btn link", "data-i18n": "of.x.more" }, t("of.x.more"));
+    const b = el("button", { type: "button", id: "ordSheetMore", class: "btn ord-btn ord-sheet-more", "data-i18n": "of.x.more" }, t("of.x.more"));
     b.addEventListener("click", () => openExplain(w, b, "#ordSheetMore"));
     return b;
   };
@@ -1480,34 +1658,38 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // a phrase's form line is its first tip: keep the label before the colon (the construction), never the phrase repeated
   const formsLine = w => { if (w.src !== "p") return w.forms; const m = String(w.forms || "").split(": ")[0]; return /[ ,]/.test(m) ? m : ""; };
   function meetCard(c) {
-    const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), fl = formsLine(w);
-    const say = speakBtn("ordSay", "🔊", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
-    const slow = speakBtn("ordSlow", "🐢", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
-    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(w.ex.da); Sound.play("tap"); }, w.ex.da);
-    const sentSlow = speakBtn("ordSlowSent", "🐢", "of.slow", "", () => { Speech.say(w.ex.da, { slow: true }); Sound.play("tap"); }, w.ex.da);
-    const next = el("button", { type: "button", id: "ordNext", class: "ord-btn solid big" }, t("of.next"));
-    next.addEventListener("click", () => { Sound.play("tap"); finishCard(); advance(); });
+    const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), nReal = w.senses.filter(x => x.real).length, real = w.senses.filter(x => x.real && norm(x.en) !== norm(w.en)), fl = formsLine(w);
+    const say = speakBtn("ordSay", "play", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
+    const slow = speakBtn("ordSlow", "slow", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
+    const sent = speakBtn("ordSaySent", "play", "of.saysent", "", () => { Speech.say(w.ex.da); Sound.play("tap"); }, w.ex.da);
+    const sentSlow = speakBtn("ordSlowSent", "slow", "of.slow", "", () => { Speech.say(w.ex.da, { slow: true }); Sound.play("tap"); }, w.ex.da);
+    const next = el("button", { type: "button", id: "ordNext", class: "btn ord-btn solid big" }, t("of.next"));
+    next.addEventListener("click", () => { Sound.play("tap"); finishCard("meet"); advance(); });
     // Forklar mere: closed on every card; the panel is built on the first open (the more file loads then, never before)
     let xd = null;
     if (w.xm) {
       const holder = el("div", { class: "ord-x" });
-      xd = el("details", { class: "ord-explain", id: "ordExplainD" }, el("summary", null, el("span", { "data-i18n": "of.x.more" }, t("of.x.more"))), holder);
+      xd = el("details", { class: "k-card ord-more ord-explain", id: "ordExplainD" }, el("summary", null, el("span", { "data-i18n": "of.x.more" }, t("of.x.more")), ico("chev")), holder);
       let built = false;
       xd.addEventListener("toggle", () => { if (!xd.open || built) return; built = true; holder.replaceWith(explainPanel(w, false)); });
     }
     return [
       el("div", { class: "ord-body" },
         head(c),
-        el("h3", { class: "ord-word", lang: "da" }, w.da),
-        el("div", { class: "ord-wordrow" }, say, slow),
-        novoice(),
-        fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
-        el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) ? ai() : null),
-        !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
-        sentOn ? el("div", { class: "ord-sent" },
+        el("div", { class: "k-card ord-meet" },
+          el("h3", { class: "ord-word", lang: "da" }, ...wordNodes(w)),
+          el("div", { class: "ord-wordrow" }, say, slow),
+          novoice(),
+          fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
+          !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
+          el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) || isOwn(w) ? ai() : null),
+          w.own && w.tips.length ? el("ul", { class: "ord-tips" }, ...w.tips.map(x => el("li", null, x))) : null),
+        sentOn ? el("div", { class: "k-card ord-sent" },
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),
           el("div", { class: "ord-sentrow" }, sent, sentSlow)) : null,
+        !w.xm && nReal >= 2 && real.length ? el("details", { class: "k-card ord-more" }, el("summary", null, t("of.more.senses")),
+          el("ul", null, ...real.map(x => el("li", null, el("span", { lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en))))) : null,
         xd),
       el("div", { class: "ord-bar" }, next),
     ];
@@ -1532,29 +1714,135 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return ds;
   }
 
-  // ── Hør og vælg ──────────────────────────────────────────────────────────────────────
+  // ── Hør og vælg: close choices in Danish (what did you hear?) or English (what does it mean?), PD3-23 ──
+  // test hook window.__ordChoiceLang: "da" or "en" pins the language; otherwise each card draws one
+  const choiceLang = () => { const h = window.__ordChoiceLang; return h === "da" || h === "en" ? h : (Math.random() < 0.5 ? "da" : "en"); };
+  function lev(a, b) {     // edit distance, for the Danish fallback
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Danish fallback for an item with no stored choices: the 3 closest-looking Danish texts of its pool, then of all items
+  function nearDa(w) {
+    const key = x => norm(x.bare || x.da), me = key(w), seen = new Set([norm(w.da), me]), cand = [];
+    for (const p of shuffle([...new Set([...poolTiers(w).flat(), ...ITEMS])])) {
+      if (p.id === w.id || p.src === "p" || seen.has(norm(p.da)) || key(p) === me) continue;   // "at klare" is the same word as "klare"
+      seen.add(norm(p.da)); cand.push({ p, d: lev(me, key(p)) / Math.max(me.length, key(p).length, 1) });
+    }
+    return cand.sort((a, b) => a.d - b.d).slice(0, 3).map(x => x.p);
+  }
+  // the 4 choices of a card: { t text, right, da, en } (da / en: the other side, when it is known)
+  function hearChoices(w, lang) {
+    const right = { t: lang === "da" ? w.da : w.en, right: true, da: w.da, en: w.en };
+    let wrong;
+    if (w.alt) wrong = w.alt[lang].map(x => ({ t: x }));
+    else if (lang === "da") wrong = nearDa(w).map(p => ({ t: p.da, da: p.da, en: p.en }));
+    else wrong = distractors(w).map(p => ({ t: p.en, da: (byId[p.id] || poolById[p.id] || {}).da || p.da, en: p.en }));
+    return shuffle([right, ...wrong]);
+  }
+  // the words of the chosen text that are not in the answer, in bold, so the sheet shows what was different
+  function diffNodes(chosen, answer) {
+    const have = new Set((answer.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []));
+    return chosen.split(/([\p{L}\p{N}]+)/u).map(x => x && /^[\p{L}\p{N}]+$/u.test(x) && !have.has(x.toLowerCase()) ? el("b", null, x) : x).filter(Boolean);
+  }
   function hearCard(c) {
     const w = byId[c.word];
-    const ds = distractors(w);
-    c.choices = shuffle([{ id: w.id, en: w.en }, ...ds.map(p => ({ id: p.id, en: p.en }))]);
+    if (!c.choices) {       // drawn once per card: a re-render (language switch) keeps the same choices
+      c.lang = w.alt || w.src !== "p" ? choiceLang() : "en";   // a phrase without stored choices: the meanings of other phrases
+      c.choices = hearChoices(w, c.lang);
+    }
     const sp = spokenOf(w);
-    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(sp); Sound.play("tap"); }, sp);
+    const say = speakBtn("ordSay", "play", null, "k-play", () => { Speech.say(sp); Sound.play("tap"); }, sp);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
-    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(sp, { slow: true }); Sound.play("tap"); }, sp);
-    slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
+    const slow = speakBtn("ordSlow", "slow", "of.slow", "", () => { Speech.say(sp, { slow: true }); Sound.play("tap"); }, sp);
     const choices = el("div", { class: "ord-choices" }, ...c.choices.map((ch, i) => {
-      const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
-        el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "ord-choice-t", lang: "en" }, ch.en), icoText(""));
+      const b = el("button", { type: "button", class: "k-choice ord-choice", "data-n": String(i + 1) },
+        el("span", { class: "k-key ord-nb", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "ord-choice-t", lang: c.lang }, ch.t), el("span", { class: "k-note" }));
+      b.addEventListener("click", () => pick(i + 1));
+      return b;
+    }));
+    return el("div", { class: "ord-body", "data-choices": c.lang },
+      head(c),
+      el("div", { class: "ord-hearrow" }, el("h3", { class: "ord-word", lang: "da", hidden: true }, ...wordNodes(w)), say, slow),
+      novoice(),
+      el("p", { class: "ord-q" }, t(c.lang === "da" ? "of.hear.qda" : "of.hear.q")),
+      choices,
+      el("p", { class: "ord-keys" }, t("of.keys")));
+  }
+
+  // ── Vælg billedet (PD3-32): four pictures, the word's own and three of other words ──
+  const picOf = id => {
+    if (window.__ordPics === false || window.__ordPicState !== "done") return null;     // __ordPics: test hook
+    const P = window.ORD_PICS, e = P && Object.prototype.hasOwnProperty.call(P, id) ? P[id] : null;
+    return e && typeof e.svg === "string" && e.desc && e.phrase && e.why && Array.isArray(e.no) && byId[id] ? e : null;
+  };
+  const sameTopic = (a, b) => {
+    const of = w => [w.topic, ...arr(w.topics)].filter(Boolean), tb = of(b);
+    return of(a).some(x => tb.includes(x)) || (!!a.group && a.group === b.group);
+  };
+  // the ids of a card's four pictures in their order, or null; never two that must not meet. The other three are drawn
+  // anew each time from every allowed word, so a word is not stuck with one set; now and then one of the same topic goes first
+  const SAME_TOPIC_CHANCE = .35;
+  function picChoices(id) {
+    if (!picOf(id)) return null;
+    const w = byId[id], others = shuffle(Object.keys(window.ORD_PICS).filter(x => x !== id && picOf(x)));
+    if (Math.random() < SAME_TOPIC_CHANCE) {
+      const i = others.findIndex(x => sameTopic(w, byId[x]) && !picOf(id).no.includes(x) && !picOf(x).no.includes(id));
+      if (i > 0) others.unshift(...others.splice(i, 1));
+    }
+    const chosen = [id];
+    for (const x of others) {
+      if (chosen.length === 4) break;
+      const no = picOf(x).no;
+      if (chosen.every(y => !no.includes(y) && !picOf(y).no.includes(x))) chosen.push(x);
+    }
+    return chosen.length === 4 ? shuffle(chosen) : null;
+  }
+  window.__ordPicDraw = picChoices;     // test hook: the four ids of one draw
+  const picAlt = (img, id) => { const e = window.ORD_PICS[id]; img.lang = LANG === "en" ? "en" : "da"; img.alt = LANG === "en" ? e.desc.en : e.desc.da; };
+  function picLabels() {
+    card.querySelectorAll(".ord-pic img").forEach(img => picAlt(img, img.dataset.id));
+    const say = card.querySelector(".ord-picrow #ordSay"), slow = card.querySelector(".ord-picrow #ordSlow"), keys = card.querySelector(".ord-pickeys");
+    if (say) { say.setAttribute("aria-label", t("of.say")); say.title = t("of.say"); }
+    if (slow) { slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow"); }
+    if (keys) keys.textContent = t("of.pickeys");
+  }
+  function picCard(c) {
+    const w = byId[c.word], sp = spokenOf(w);
+    const say = speakBtn("ordSay", "play", null, "k-play", () => { Speech.say(sp); Sound.play("tap"); }, sp);
+    say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
+    const slow = speakBtn("ordSlow", "slow", null, "ord-ibtn", () => { Speech.say(sp, { slow: true }); Sound.play("tap"); }, sp);
+    slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
+    const tiles = el("div", { class: "ord-pics" }, ...c.choices.map((id, i) => {
+      const img = el("img", { "data-id": id, width: "400", height: "300", src: "data:image/svg+xml," + encodeURIComponent(window.ORD_PICS[id].svg) });
+      picAlt(img, id);
+      const b = el("button", { type: "button", class: "k-choice ord-pic", "data-n": String(i + 1), "data-id": id },
+        el("span", { class: "k-key ord-letter", "aria-hidden": "true" }, "ABCD"[i]), img, el("span", { class: "k-note" }));
       b.addEventListener("click", () => pick(i + 1));
       return b;
     }));
     return el("div", { class: "ord-body" },
       head(c),
-      el("div", { class: "ord-hearrow" }, el("h3", { class: "ord-word", lang: "da", hidden: true }, w.da), say, slow),
+      el("div", { class: "ord-picrow" }, say, el("h3", { class: "ord-word", lang: "da", hidden: c.step === 2 }, ...wordNodes(w)), slow),
       novoice(),
-      el("p", { class: "ord-q" }, t("of.hear.q")),
-      choices,
-      el("p", { class: "ord-keys" }, t("of.keys")));
+      tiles,
+      el("p", { class: "ord-keys ord-pickeys" }, t("of.pickeys")));
+  }
+  // the sheet after a wrong picture: the phrase with its construction = English, what was chosen, why
+  function picWrong(id, chosen) {
+    const e = window.ORD_PICS[id];
+    return [
+      el("p", { class: "ord-sheet-answer k-rule ord-picphrase" },
+        el("span", { lang: "da" }, ...e.phrase.da.split(/\*([^*]+)\*/).map((x, i) => (i % 2 ? el("b", null, x) : x)).filter(Boolean)),
+        el("span", { class: "k-eq" }, "="), el("span", { lang: "en" }, e.phrase.en.replace(/\*/g, ""), ai())),
+      el("div", { class: "ord-sheet-why" },
+        el("p", { class: "ord-chose" }, t("of.pic.chose", byId[chosen].da)),
+        el("p", { class: "ord-why", lang: "da" }, e.why.da, el("span", { class: "en", lang: "en" }, e.why.en), ai())),
+    ];
   }
 
   function grade(res) {   // true / "right", "almost", false / "wrong"
@@ -1619,23 +1907,28 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   function pick(n) {
     const c = S && S.cur;
-    if (!c || c.kind !== "hear" || c.answered) return;
+    if (!c || (c.kind !== "hear" && c.kind !== "pic") || c.answered) return;
     const ch = c.choices[n - 1]; if (!ch) return;
     c.answered = true;
     Sound.play("tap");
-    const w = byId[c.word], right = ch.id === w.id;
-    const btns = [...card.querySelectorAll(".ord-choice")];
+    const isPic = c.kind === "pic", w = byId[c.word], right = isPic ? ch === c.word : !!ch.right;
+    const btns = [...card.querySelectorAll(isPic ? ".ord-pic" : ".ord-choice")];
     btns.forEach((b, i) => {
       b.disabled = true;
-      if (c.choices[i].id === w.id) { b.dataset.state = "right"; b.lastElementChild.textContent = "✓"; }
-      else if (i === n - 1) { b.dataset.state = "wrong"; b.lastElementChild.textContent = "✕"; }
+      const good = isPic ? c.choices[i] === c.word : c.choices[i].right;
+      markChoice(b, good ? "right" : i === n - 1 ? "wrong" : "");
+      if (isPic) {       // each picture now says its word
+        const o = byId[c.choices[i]];
+        b.insertBefore(el("span", { class: "ord-pic-en", lang: "en" }, o.en), b.lastElementChild);
+        b.insertBefore(el("span", { class: "ord-pic-da", lang: "da" }, o.da), b.querySelector(".ord-pic-en"));
+      }
     });
     card.classList.add("answered");
     card.querySelector(".ord-word").hidden = false;
-    card.querySelector("p.ord-q").hidden = true;
+    const q = card.querySelector("p.ord-q"); if (q) q.hidden = true;
     card.querySelector(".ord-keys").hidden = true;
     grade(right);
-    const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs("hear");
+    const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
     gradeItem(w.id, right ? (slow ? "slow" : "right") : "wrong");
     if (!right) {
       markMissed(w.id);
@@ -1644,13 +1937,25 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         if (ws.length >= 3) S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: ws, retry: true, step: 2 });
       }
     }
-    finishCard();
+    finishCard(right ? "right" : "wrong");
     const item = { w, dots: w.id, slow };
-    if (!right) item.chose = t("of.chose", ch.en, (byId[ch.id] || poolById[ch.id] || {}).da || "");
+    if (isPic) { if (!right) item.pic = ch; }
+    else if (!right && c.lang === "en" && ch.da) item.chose = t("of.chose", ch.t, ch.da);    // a meaning from the pool: name its Danish
+    else if (!right) {
+      const ans = c.lang === "da" ? w.da : w.en, part = { "\u0001": () => el("span", { lang: c.lang }, ...diffNodes(ch.t, ans)), "\u0002": () => el("span", { lang: c.lang }, ans) };
+      item.chose = t(c.lang === "da" ? "of.chose.da" : "of.chose.en", "\u0001", "\u0002").split(/([\u0001\u0002])/).map(x => part[x] ? part[x]() : x).filter(Boolean);   // {0} and {1} in either order
+    }
     openSheet(right ? "right" : "wrong", [item], btns);
   }
 
 
+  // an answered choice: the key becomes a check or an x, the note says which; the others step back
+  function markChoice(b, state) {
+    if (!state) { b.classList.add("is-off"); return; }
+    b.dataset.state = state; b.classList.add("is-" + state);
+    b.firstElementChild.replaceChildren(ico(state === "right" ? "check" : "x"));
+    b.lastElementChild.textContent = t(state === "right" ? "of.note.right" : "of.note.yours");
+  }
   // ── the new exercises (steps 3–7) ────────────────────────────────────────────────────
   const storedItem = id => load().p.items[id] || null;
   // grade a step 3–7 card: res "right" | "almost" | "wrong"; returns true when the right answer was slow
@@ -1666,7 +1971,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         S.q.splice(Math.min(2, S.q.length), 0, k === "hear" ? { kind: "hear", word: w.id, retry: true, noRetry: true, step: e } : { kind: k, word: w.id, retry: true, step: e });
       }
     }
-    finishCard();
+    finishCard(res);
     return slow;
   }
   const sheetItem = (c, extra) => Object.assign({ k: c.kind, w: byId[c.word], dots: c.word, c }, extra);
@@ -1676,18 +1981,18 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const w = byId[c.word], it = storedItem(w.id), real = w.senses.filter(x => x.real);
     c.sense = real[(it ? it.n : 0) % real.length];
     c.choices = shuffle(w.senses.slice());
-    const sent = speakBtn("ordSaySent", "🔊", "of.saysent", "link", () => { Speech.say(c.sense.ex.da); Sound.play("tap"); }, c.sense.ex.da);
-    const sentSlow = speakBtn("ordSlowSent", "🐢", "of.slow", "", () => { Speech.say(c.sense.ex.da, { slow: true }); Sound.play("tap"); }, c.sense.ex.da);
+    const sent = speakBtn("ordSaySent", "play", "of.saysent", "", () => { Speech.say(c.sense.ex.da); Sound.play("tap"); }, c.sense.ex.da);
+    const sentSlow = speakBtn("ordSlowSent", "slow", "of.slow", "", () => { Speech.say(c.sense.ex.da, { slow: true }); Sound.play("tap"); }, c.sense.ex.da);
     const choices = el("div", { class: "ord-choices sense" }, ...c.choices.map((ch, i) => {
-      const b = el("button", { type: "button", class: "ord-btn ord-choice", "data-n": String(i + 1) },
-        el("span", { class: "ord-nb", "aria-hidden": "true" }, String(i + 1)),
-        el("span", { class: "ord-choice-body" }, el("span", { class: "ord-choice-t", lang: "da" }, ch.da), el("span", { class: "ord-choice-en", lang: "en" }, ch.en)), icoText(""));
+      const b = el("button", { type: "button", class: "k-choice ord-choice", "data-n": String(i + 1) },
+        el("span", { class: "k-key ord-nb", "aria-hidden": "true" }, String(i + 1)),
+        el("span", { class: "ord-choice-body" }, el("span", { class: "ord-choice-t", lang: "da" }, ch.da), el("span", { class: "ord-choice-en", lang: "en" }, ch.en)), el("span", { class: "k-note" }));
       b.addEventListener("click", () => pickSense(i + 1));
       return b;
     }));
     return el("div", { class: "ord-body" },
       head(c),
-      el("div", { class: "ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), (c.exEn = exEn(c.sense.ex)) ? Object.assign(c.exEn, { hidden: true }) : null, el("div", { class: "ord-sentrow" }, sent, sentSlow)),
+      el("div", { class: "k-card ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(c.sense.ex)), (c.exEn = exEn(c.sense.ex)) ? Object.assign(c.exEn, { hidden: true }) : null, el("div", { class: "ord-sentrow" }, sent, sentSlow)),
       novoice(),
       el("p", { class: "ord-q" }, t("of.sense.q", w.bare || w.da)),
       choices,
@@ -1702,8 +2007,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const right = ch === c.sense, btns = [...card.querySelectorAll(".ord-choice")];
     btns.forEach((b, i) => {
       b.disabled = true;
-      if (c.choices[i] === c.sense) { b.dataset.state = "right"; b.lastElementChild.textContent = "✓"; }
-      else if (i === n - 1) { b.dataset.state = "wrong"; b.lastElementChild.textContent = "✕"; }
+      markChoice(b, c.choices[i] === c.sense ? "right" : i === n - 1 ? "wrong" : "");
     });
     card.classList.add("answered");
     card.querySelector(".ord-keys").hidden = true;
@@ -1721,7 +2025,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     let bank = shuffle(items.slice());
     for (let k = 0; k < 6 && inOrder(bank); k++) bank = shuffle(items.slice());
     items.forEach(x => {
-      x.btn = el("button", { type: "button", class: "ord-btn ord-wt", lang: "da" }, x.txt);
+      x.btn = el("button", { type: "button", class: "btn quiet sm ord-btn ord-wt", lang: "da" }, x.txt);
       x.slot = el("span", { class: "ord-wt-slot", "aria-hidden": "true" });
       x.btn.addEventListener("click", () => tapWord(c, x));
     });
@@ -1729,7 +2033,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const empty = el("span", { class: "ord-built-empty" }, t("of.build.empty"));
     const endmark = el("span", { class: "ord-endmark", "aria-hidden": "true", hidden: true }, ph.end || "");
     const built = el("div", { id: "ordBuilt", role: "group", "aria-label": t("of.build.q"), "data-empty": "1" }, empty, endmark);
-    const chk = el("button", { type: "button", id: "ordCheck", class: "ord-btn solid big", disabled: true }, t("of.check"));
+    const chk = el("button", { type: "button", id: "ordCheck", class: "btn ord-btn solid big", disabled: true }, t("of.check"));
     chk.addEventListener("click", () => checkBuild(c));
     c.ui = { built, empty, endmark, chk };
     return [
@@ -1772,6 +2076,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     c.ui.chk.disabled = true;
     const bar = card.querySelector(".ord-bar"); if (bar) bar.hidden = true;      // no second primary button above the sheet
     c.ui.built.dataset.state = right ? "right" : "wrong";
+    c.ui.built.append(el("i", { class: "k-i ord-mark", "data-i": right ? "check" : "x", "aria-hidden": "true" }));
     Sound.play("tap");
     Speech.say(ph.da);   // inside the tap that checked, right or wrong
     const slow = gradeNew(c, right ? "right" : "wrong");
@@ -1789,8 +2094,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function answerBlock(c) {
     const inp = el("input", { id: "ordType", type: "text", lang: "da", autocapitalize: "off", autocorrect: "off", autocomplete: "off", spellcheck: "false",
       enterkeyhint: "done", inputmode: "text", "aria-label": t("of.input") });
-    const chk = el("button", { type: "button", id: "ordCheck", class: "ord-btn solid big", disabled: true }, t("of.check"));
-    const dk = el("button", { type: "button", id: "ordDunno", class: "ord-btn link" }, t("of.dunno"));
+    const chk = el("button", { type: "button", id: "ordCheck", class: "btn ord-btn solid big", disabled: true }, t("of.check"));
+    const dk = el("button", { type: "button", id: "ordDunno", class: "btn ord-btn text" }, t("of.dunno"));
+    inp.classList.add("k-input");
     inp.addEventListener("input", () => { chk.disabled = !typ(inp.value); });
     inp.addEventListener("keydown", e => {
       if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
@@ -1799,7 +2105,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     });
     chk.addEventListener("click", () => checkTyped(c, false));
     dk.addEventListener("click", () => checkTyped(c, true));
-    return el("div", { class: "ord-answer" }, inp, chk, dk);
+    return el("div", { class: "ord-answer" }, el("div", { class: "ord-field" }, inp), chk, dk);
   }
   // the word's own forms (without at/en/et/har/er): typing one of them where another is needed gets a sheet line
   const formsOf = w => [...String(w.forms || "").split("·"), w.bare || "", w.da].map(f => typ(f.trim().replace(/^(at|en|et|har|er) /i, ""))).filter(Boolean);
@@ -1815,6 +2121,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (c.kind === "recall") Speech.say(w.da);     // fill says nothing, dict has already said the word
     const slow = gradeNew(c, res);
     inp.dataset.state = res;
+    inp.parentNode.dataset.state = res;
+    inp.after(el("i", { class: "k-i ord-mark", "data-i": res === "right" ? "check" : res === "almost" ? "almost" : "x", "aria-hidden": "true" }));
     chk.hidden = true; dk.hidden = true;
     card.classList.add("answered");
     const formNote = c.kind === "fill" && res === "wrong" && !dunno && formsOf(w).includes(typ(v));
@@ -1826,7 +2134,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return el("div", { class: "ord-body" },
       head(c),
       el("p", { class: "ord-q" }, t("of.fill.q")),
-      el("div", { class: "ord-sent" },
+      el("div", { class: "k-card ord-sent" },
         el("p", { class: "ord-ex", lang: "da" }, ex.da.slice(0, a), el("span", { class: "ord-gap" }, span.split(" ").map(x => x.charAt(0) + "…").join(" ")), ex.da.slice(b)),
         exEn(ex)),
       answerBlock(c));
@@ -1834,10 +2142,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function dictCard(c) {
     const w = byId[c.word];
     const sp = spokenOf(w);
-    const say = speakBtn("ordSay", "🔊", null, "big", () => { Speech.say(sp, { alt: w.da }); Sound.play("tap"); }, sp, w.da);
+    const say = speakBtn("ordSay", "play", null, "k-play", () => { Speech.say(sp, { alt: w.da }); Sound.play("tap"); }, sp, w.da);
     say.setAttribute("aria-label", t("of.say")); say.title = t("of.say");
-    const slow = speakBtn("ordSlow", "🐢", null, "sq", () => { Speech.say(sp, { slow: true, alt: w.da }); Sound.play("tap"); }, sp, w.da);
-    slow.setAttribute("aria-label", t("of.slow")); slow.title = t("of.slow");
+    const slow = speakBtn("ordSlow", "slow", "of.slow", "", () => { Speech.say(sp, { slow: true, alt: w.da }); Sound.play("tap"); }, sp, w.da);
     return el("div", { class: "ord-body" },
       head(c),
       el("div", { class: "ord-hearrow" }, say, slow),
@@ -1862,8 +2169,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const msg = el("p", { id: "ordMatchMsg", "aria-live": "polite" });
     const tile = (side, id) => {
       const w = byId[id];
-      const b = el("button", { type: "button", class: "ord-btn ord-tile", "data-side": side, "data-word": id, lang: side === "da" ? "da" : "en", "aria-pressed": "false" },
-        side === "da" ? w.da : w.en, icoText(""));
+      const b = el("button", { type: "button", class: "k-choice ord-tile", "data-side": side, "data-word": id, lang: side === "da" ? "da" : "en", "aria-pressed": "false" },
+        side === "da" ? w.da : w.en, icoSlot());
       b.addEventListener("click", () => tapTile(c, b, msg));
       return b;
     };
@@ -1875,7 +2182,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         el("div", { class: "ord-col" }, ...ens.map(id => tile("en", id)))),
       msg);
   }
-  const setSel = (b, on) => { b.setAttribute("aria-pressed", String(on)); };
+  const setSel = (b, on) => { b.setAttribute("aria-pressed", String(on)); b.classList.toggle("is-picked", on); };
   function tapTile(c, b, msg) {
     if (!S || S.cur !== c || b.disabled) return;
     const side = b.dataset.side;
@@ -1889,7 +2196,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const da = c.selDa, en = c.selEn;
     c.selDa = c.selEn = null; setSel(da, false); setSel(en, false);
     if (da.dataset.word === en.dataset.word) {
-      [da, en].forEach(x => { x.dataset.state = "done"; x.disabled = true; x.removeAttribute("aria-pressed"); x.lastElementChild.textContent = "✓"; });
+      [da, en].forEach(x => { x.dataset.state = "done"; x.disabled = true; x.classList.add("is-right"); x.removeAttribute("aria-pressed"); x.lastElementChild.replaceChildren(ico("check")); });
       msg.textContent = "";
       grade(true);
       if (S.graded.has(da.dataset.word)) gradeItem(da.dataset.word, "right");
@@ -1903,23 +2210,21 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         markMissed(w.id);
         gradeItem(w.id, "wrong");
       }
-      [da, en].forEach(x => { x.dataset.state = "miss"; x.lastElementChild.textContent = "✕"; x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake"); });
+      [da, en].forEach(x => { x.dataset.state = "miss"; x.lastElementChild.replaceChildren(ico("x")); x.classList.remove("k-shake"); void x.offsetWidth; x.classList.add("is-wrong", "k-shake"); });
       setTimeout(() => [da, en].forEach(x => {
         if (x.dataset.state !== "miss") return;
-        x.removeAttribute("data-state"); x.lastElementChild.textContent = ""; x.classList.remove("shake");
+        x.removeAttribute("data-state"); x.lastElementChild.textContent = ""; x.classList.remove("is-wrong", "k-shake");
       }), 200);
     }
   }
   function completeMatch(c) {
     c.answered = true;
     c.miss.forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: "hear", word: id, retry: true, step: Math.min(2, effStep(S.start[id] != null ? S.start[id] : 0, byId[id])) }));
-    finishCard();
+    finishCard(c.miss.length ? "wrong" : "right");
     openSheet(c.miss.length ? "wrong" : "right", c.miss.length ? c.miss.map(id => ({ w: byId[id], dots: S.graded.has(id) ? id : null })) : [{ all: c.words.map(id => byId[id]) }], null);
   }
 
   // ── the sheet ────────────────────────────────────────────────────────────────────────
-  const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const crossSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function exRow(w) {
     return el("div", { class: "ord-exrow" }, el("span", { class: "ord-ex-lbl" }, t("of.ex")), el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)), exEn(w.ex));
   }
@@ -1929,7 +2234,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       ...[0, 1, 2].map(i => el("span", { class: "ord-dot" + (i < k ? " on" : ""), "aria-hidden": "true" })),
       el("span", { class: "ord-dots-t" }, known(it) ? t("of.known") : run >= 3 ? t("of.run.typing") : t("of.run", k)));
   }
-  const waveSvg = '<svg class="wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9q3-3.5 6 0t6 0 6 0M3 15q3-3.5 6 0t6 0 6 0"/></svg>';
+  // «da» — en as the rule line: a verb, adjective or noun with a fixed preposition underlines the preposition (a phrase never does)
+  const PREPS = new Set("af for fra hos i med mod om over på til under ved".split(" "));
+  function ruleLine(w) {
+    const words = w.da.split(" "), last = words[words.length - 1];
+    const under = words.length > 1 && w.src !== "p" && PREPS.has(last);
+    return el("p", { class: "ord-sheet-answer k-rule" },
+      el("span", { lang: "da" }, ...(under ? [words.slice(0, -1).join(" ") + " ", el("b", null, last)] : [w.da])), el("span", { class: "k-eq" }, "="), el("span", { lang: "en" }, w.en));
+  }
   // what one sheet entry shows, by card kind (spec "Sheet")
   function sheetEntry(it) {
     const w = it.w, c = it.c, k = it.k, kids = [];
@@ -1954,22 +2266,20 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       if (it.formNote) why.push(el("p", { class: "ord-formnote" }, t("of.formnote", it.typed)));
       why.push(exEn(w.ex));
     } else if (k === "dict" || k === "recall") {
-      answer = el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + w.da + "»"), " — ", el("span", { lang: "en" }, w.en));
+      answer = ruleLine(w);
       if (it.typed) why.push(el("p", { class: "ord-typed" }, t("of.typed", it.typed)));
       why.push(exRow(w));
     } else {
-      answer = el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + w.da + "»"), " — ", el("span", { lang: "en" }, w.en));
+      answer = ruleLine(w);
       why.push(...[it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(w)]);
     }
-    if (it.more) why.push(moreBtn(w));
     kids.push(answer, el("div", { class: "ord-sheet-why" }, ...why.filter(Boolean)));
     return kids;
   }
   function openSheet(result, items, lift) {
     if (result === true) result = "right"; else if (result === false) result = "wrong";
-    const h = el("p", { id: "ordSheetH" });
-    const ic = el("span", { class: "ord-hico", "aria-hidden": "true" }); ic.innerHTML = result === "right" ? checkSvg : result === "almost" ? waveSvg : crossSvg;   // fixed markup, no data
-    h.append(ic, t(result === "right" ? "of.right" : result === "almost" ? "of.almost" : "of.wrong"));
+    const h = el("h3", { id: "ordSheetH" }, el("span", { class: "k-fb-ico", "aria-hidden": "true" }, ico(result === "right" ? "check" : result === "almost" ? "almost" : "x")),
+      t(result === "right" ? "of.right" : result === "almost" ? "of.almost" : "of.wrong"));
     const kids = [h];
     let moreOn = false;      // the Forklar mere button goes on the first entry that has an explanation, so its id is unique
     for (const it of items) {
@@ -1978,37 +2288,65 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         kids.push(el("p", { class: "ord-sheet-answer", lang: "da" }, it.all.map(w => w.da).join(" · ")), el("div", { class: "ord-sheet-why" }, el("p", null, t("of.match.all"))));
       } else {
         if (it.k) kids.push(...sheetEntry(it));
+        else if (it.pic) kids.push(...picWrong(it.w.id, it.pic));
         else kids.push(
-          el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, "«" + it.w.da + "»"), " — ", el("span", { lang: "en" }, it.w.en)),
-          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w), it.more ? moreBtn(it.w) : null));
+          ruleLine(it.w),
+          el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w)));
         kids.push(result === "almost" ? el("p", { class: "ord-almost" }, t("of.almostnote")) : null,
           it.slow ? el("p", { class: "ord-slow" }, t("of.slownote")) : null,
-          it.dots ? dotsFor(it.dots) : null);
+          it.dots ? dotsFor(it.dots) : null,
+          it.more ? moreBtn(it.w) : null,
+          result === "wrong" && S.q.some(q => q.retry && q.word === it.w.id) ? el("p", { class: "ord-comes" }, t("of.comesback")) : null);
       }
     }
     sheetTxt.replaceChildren(...kids.filter(Boolean));
+    // a whole sentence as the answer is set smaller
+    for (const p of sheetTxt.querySelectorAll(".ord-sheet-answer"))
+      p.classList.toggle("long", Math.max(...(p.classList.contains("k-rule") ? [...p.children] : [p]).map(e => e.textContent.length)) > 30);
     sheet.dataset.result = result;
+    sheetTxt.parentNode.className = "ord-sheet-in k-fb " + result;
     sheet.hidden = false;
     sheet.style.animation = "none"; void sheet.offsetWidth; sheet.style.animation = "";
+    S.lift = lift && lift.length ? lift : null;
+    fitSheet();
+    sheetTxt.scrollTop = 0;
     document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
     document.body.classList.add("ord-sheet-open");
     cont.focus({ preventScroll: true });
-    S.lift = lift && lift.length ? lift : null;
     liftNow();
+  }
+  const kbNow = () => parseFloat(document.documentElement.style.getPropertyValue("--kb")) || 0;
+  const marked = () => (S && S.lift || []).filter(b => b.dataset.state).map(b => b.getBoundingClientRect());
+  // a picture card's word and play buttons stay in view with the marked tiles
+  const wordRow = () => (S && S.lift && S.lift.some(b => b.classList.contains("ord-pic")) ? card.querySelector(".ord-picrow") : null);
+  // cap the sheet's text (it scrolls) so the marked answers fit between the session row and the sheet
+  function fitSheet() {
+    sheetTxt.style.maxHeight = "";
+    const r = marked(), row = wordRow();
+    if (!r.length) return;
+    if (row) r.push(row.getBoundingClientRect());
+    const span = Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top));
+    const over = sheet.offsetHeight - (innerHeight - kbNow() - ordTop.offsetHeight - span - 16);
+    if (over > 0) sheetTxt.style.maxHeight = Math.min(innerHeight - kbNow() - 180, Math.max(140, sheetTxt.offsetHeight - over)) + "px";   // never above the CSS cap
   }
   // keep the answered choices (or the typed answer) fully above the sheet, measured from the sheet's own top edge
   function liftNow() {
     if (!S || !S.lift || sheet.hidden) return;
-    const edge = sheet.getBoundingClientRect().top - 8;
-    const low = Math.max(...S.lift.filter(b => b.dataset.state).map(b => b.getBoundingClientRect().bottom));
+    const edge = innerHeight - kbNow() - sheet.offsetHeight - 8;   // the sheet's resting place, also while it slides in
+    const low = Math.max(...marked().map(x => x.bottom));
     if (low > edge) window.scrollBy(0, low - edge);
+    const row = wordRow();
+    if (!row) return;
+    // never so far back that a marked tile goes under the sheet again
+    const hidden = Math.min(ordTop.getBoundingClientRect().bottom + 4 - row.getBoundingClientRect().top, edge - Math.max(...marked().map(x => x.bottom)));
+    if (hidden > 0) window.scrollBy(0, -hidden);
   }
   // the on-screen keyboard (iOS): --kb is how much of the layout viewport it covers; the sheet rides above it
   const vv = window.visualViewport;
   function syncKb() {
     const kb = vv && !(vv.scale > 1.01) ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;   // a pinch-zoomed page shrinks vv.height too: that is not a keyboard
     document.documentElement.style.setProperty("--kb", kb + "px");
-    if (!sheet.hidden) { document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
+    if (!sheet.hidden) { fitSheet(); document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
   }
   if (vv && vv.addEventListener) { vv.addEventListener("resize", syncKb); vv.addEventListener("scroll", syncKb); }
   function closeSheet() {
@@ -2024,38 +2362,41 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const s = document.createElementNS(SVGNS, "svg");
     s.setAttribute("viewBox", "0 0 335 150"); s.setAttribute("aria-hidden", "true"); s.setAttribute("preserveAspectRatio", "xMidYMid meet");
     const add = (tag, a) => { const n = document.createElementNS(SVGNS, tag); for (const k in a) n.setAttribute(k, a[k]); s.append(n); };
-    add("circle", { cx: 40, cy: 38, r: 9, fill: "var(--accent)" }); add("circle", { cx: 300, cy: 30, r: 7, fill: "var(--hl-ink)" });
-    add("circle", { cx: 285, cy: 122, r: 10, fill: "var(--hl)", stroke: "var(--hl-ink)", "stroke-width": 2 }); add("circle", { cx: 58, cy: 118, r: 6, fill: "var(--hl-ink)" });
+    add("circle", { cx: 40, cy: 38, r: 9, fill: "var(--kobolt)" }); add("circle", { cx: 300, cy: 30, r: 7, fill: "var(--fuchsia)" });
+    add("circle", { cx: 285, cy: 122, r: 10, fill: "var(--gul)" }); add("circle", { cx: 58, cy: 118, r: 6, fill: "var(--turkis)" });
     const ln = (d, c) => add("path", { d, fill: "none", stroke: c, "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" });
-    ln("M90 20l10 14 8-16", "var(--hl-ink)"); ln("M240 132l12-10 4 14", "var(--accent)"); ln("M18 80q10-12 20 0t20 0", "var(--hl-ink)"); ln("M268 72q10-12 20 0t20 0", "var(--accent)");
-    add("rect", { x: 236, y: 10, width: 14, height: 14, rx: 3, transform: "rotate(20 243 17)", fill: "var(--accent-soft)", stroke: "var(--accent-text)", "stroke-width": 2 });
-    add("rect", { x: 96, y: 118, width: 14, height: 14, rx: 3, transform: "rotate(-15 103 125)", fill: "var(--hl)", stroke: "var(--hl-ink)", "stroke-width": 2 });
+    ln("M90 20l10 14 8-16", "var(--gul)"); ln("M240 132l12-10 4 14", "var(--kobolt-text)"); ln("M18 80q10-12 20 0t20 0", "var(--turkis)"); ln("M268 72q10-12 20 0t20 0", "var(--fuchsia)");
+    add("rect", { x: 236, y: 10, width: 14, height: 14, rx: 3, transform: "rotate(20 243 17)", fill: "var(--kobolt-tint)", stroke: "var(--kobolt-text)", "stroke-width": 2 });
+    add("rect", { x: 96, y: 118, width: 14, height: 14, rx: 3, transform: "rotate(-15 103 125)", fill: "var(--gul)", stroke: "var(--almost)", "stroke-width": 2 });
     return s;
   }
   function showEnd() {
     Speech.stop(); closeSheet(); setProg(100);
     S.cur = null;
+    renderKlip();
+    // a finished practice session punches today's hole (PD3-26); a page with an old cached common.js has no klipDay
+    if (S.graded.size > 0) { try { if (typeof klipDay === "function") klipDay(); } catch (e) { /* ignore */ } }
     const n = S.words.size, clean = [...S.words].filter(id => !S.missed.includes(id)).length;
     const P1 = load().p, T1 = today(), o = roundOpts(), nextPl = plan(P1, T1, null, o), more = nextPl.reviews.length + nextPl.fresh.length > 0;
     const pm = more ? null : planMore(P1, T1, o), moreEnd = !!pm && pm.kind === "new";
     const nRep = learnt(P1, activeOf(P1, T1).filter(memberOf(o.choice, P1, T1)).map(w => w.id)).length;
     const toAllEnd = !more && o.choice !== "all";
     const [restHead, ...restMore] = restLines(o.choice, P1, T1, nextPl.nextDue);
-    const fig = (cls, b, key) => el("div", { class: "ord-fig " + cls }, el("b", null, b), el("span", null, t(key)));
+    const fig = (cls, b, key) => el("div", { class: "k-card ord-fig " + cls }, el("b", null, b), el("span", null, t(key)));
     const miss = S.missed.map(id => byId[id]);
     endEl.replaceChildren(...[
       el("div", { class: "ord-donehead" }, confetti(), el("h2", { class: "ord-done", tabindex: "-1" }, t("of.done"))),
       el("div", { class: "ord-end-figs", role: "img", "aria-label": t("of.doneline", n, clean, "" + S.best) },
         fig("ord-fig-words", String(n), "of.fig.words"), fig("ord-fig-clean", String(clean), "of.fig.clean"), fig("ord-fig-best", "🔥 " + S.best, "of.fig.best")),
       miss.length ? el("h3", { class: "ord-end-h" }, t("of.lookagain")) : null,
-      miss.length ? el("ul", { class: "ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
+      miss.length ? el("ul", { class: "k-card ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
-        more ? el("button", { type: "button", id: "ordAgain", class: "ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, restHead, ...(toAllEnd ? restMore.map(x => el("span", { class: "ord-end-more" }, x)) : [])),
-        nRep ? el("button", { type: "button", id: "ordRepeatEnd", class: "ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
-        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, tn("of.more", pm.fresh.length)) : null,
+        more ? el("button", { type: "button", id: "ordAgain", class: "btn ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, restHead, ...(toAllEnd ? restMore.map(x => el("span", { class: "ord-end-more" }, x)) : [])),
+        nRep ? el("button", { type: "button", id: "ordRepeatEnd", class: "btn ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
+        moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "btn ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, tn("of.more", pm.fresh.length)) : null,
         moreEnd ? el("p", { class: "ord-morenote", id: "ordMoreEndHonest" }, t("of.more.honest")) : null,
-        toAllEnd ? el("button", { type: "button", id: "ordAllEnd", class: "ord-btn" + (nRep || moreEnd ? "" : " solid") }, t("of.toall")) : null,
-        el("a", { class: "ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
+        toAllEnd ? el("button", { type: "button", id: "ordAllEnd", class: "btn ord-btn" + (nRep || moreEnd ? "" : " solid") }, t("of.toall")) : null,
+        el("a", { class: "btn ord-btn", href: "index.html" }, t("of.home")))].filter(Boolean));
     const again = $("#ordAgain"); if (again) again.addEventListener("click", () => startSession());
     const mre = $("#ordMoreEnd"); if (mre) mre.addEventListener("click", () => startSession(true));
     const rpt = $("#ordRepeatEnd"); if (rpt) rpt.addEventListener("click", () => startSession({ repeat: true }));
@@ -2077,8 +2418,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     });
     card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !lost; });
     explainEl.querySelectorAll("[data-voice]").forEach(b => { b.hidden = none && !Speech.has(b.dataset.say || "", b.dataset.alt || ""); });   // the dialog's examples: no note, only the buttons go
-    const w = card.querySelector(".ord-hearrow .ord-word");
-    if (w && S && S.cur && S.cur.kind === "hear") w.hidden = !(lost || S.cur.answered);
+    const w = card.querySelector(".ord-hearrow .ord-word, .ord-picrow .ord-word");
+    if (w && S && S.cur && (S.cur.kind === "hear" || S.cur.kind === "pic")) w.hidden = !(lost || S.cur.answered || (S.cur.kind === "pic" && S.cur.step !== 2));
     // the voice list arrived late and holds no Danish voice: an unanswered Hør og skriv becomes Sig det / skriv det
     const c = S && S.cur;
     if (none && c && c.kind === "dict" && !c.answered && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) {
@@ -2173,7 +2514,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const c = S.cur;
     if (e.key >= "1" && e.key <= "4") {
       if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;      // digits typed into a field stay there
-      if (c && c.kind === "hear" && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
+      if (c && (c.kind === "hear" || c.kind === "pic") && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
       else if (c && c.kind === "sense" && !c.answered) { e.preventDefault(); pickSense(Number(e.key)); }
       return;
     }
@@ -2187,7 +2528,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // the AI tags sit inside Danish content, which the language button leaves alone: refresh their tooltip after it has run
   const langBtn = $(".langbtn");
-  if (langBtn) langBtn.addEventListener("click", () => { document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }); muteUI(); if (!startEl.hidden) renderStart(); });
+  if (langBtn) langBtn.addEventListener("click", () => { document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }); muteUI(); if (!startEl.hidden) renderStart(); else { renderKlip(); picLabels(); } });
 
   renderStart();
 

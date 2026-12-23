@@ -18,6 +18,21 @@ TPL = os.path.join(B.SRC, "templates")
 OUT = ROOT
 
 
+def ord_ids(out):
+    """The ids of every Ord & Fraser item, as a JS string with spaces between them, for the ring on I dag: that page must not
+    load the big ord/data.<hash>.js. Read from the built file, so a render after build_ord.py keeps the two in step."""
+    hits = glob.glob(os.path.join(out, "ord", "data.*.js"))
+    if len(hits) != 1:               # none: I dag shows no ring; more than one: main() stops with an error
+        return '""'
+    text = open(hits[0], encoding="utf-8").read()
+    data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    ids = [x["id"] for key in ("own", "words", "phrases", "oral", "reading") for x in data.get(key, [])]
+    bad = [i for i in ids if not i or re.search(r"[\s<\\]", i)]
+    if bad or len(set(ids)) != len(ids):
+        raise SystemExit(f"ord/data.*.js: ids with a space, < or \\, or used twice: {bad[:5]}")
+    return json.dumps(" ".join(ids), ensure_ascii=False)
+
+
 def l3_items(words):
     """Real L3 items with the answer mapped to a word id (used for gap-fill questions)."""
     seg = json.load(open(os.path.join(B.WORK, "segments.json"), encoding="utf-8"))
@@ -164,22 +179,33 @@ def main(private=False):
         names[key] = f"{stem}.{h}.{ext}"
         with open(os.path.join(assets, names[key]), "w", encoding="utf-8") as f:
             f.write(text)
+    ids = ord_ids(out)
     for src, dst in (("study.html", "study-sheet.html"), ("flash.html", "flashcards.html"), ("index.html", "index.html"),
                      ("praesentation.html", "praesentation.html")):
         html = open(os.path.join(TPL, src), encoding="utf-8").read()
         html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
-            .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"])
+            .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
+            .replace("{{ORD_IDS}}", ids)
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")
     if not private:      # Ord & Fraser: needs ord/data.<hash>.js from build_ord.py
         hits = glob.glob(os.path.join(out, "ord", "data.*.js"))
         if len(hits) > 1:
             raise SystemExit("more than one ord/data.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        alts = glob.glob(os.path.join(out, "ord", "choices.*.js"))     # PD3-24: the close choices, loaded after the page has opened
+        if len(alts) > 1:
+            raise SystemExit("more than one ord/choices.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        alt_src = "ord/" + os.path.basename(alts[0]) if alts else ""
+        pics = glob.glob(os.path.join(out, "ord", "pics.*.js"))        # PD3-32: the pictures of Vælg billedet, loaded the same way
+        if len(pics) > 1:
+            raise SystemExit("more than one ord/pics.*.js: run src/scripts/build_ord.py (it removes the old ones)")
+        pics_src = "ord/" + os.path.basename(pics[0]) if pics else ""
         if hits:
             html = open(os.path.join(TPL, "ord-fraser.html"), encoding="utf-8").read()
             html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
                 .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
-                .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0]))
+                .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0])) \
+                .replace("{{ORD_ALT_SRC}}", alt_src).replace("{{ORD_PICS_SRC}}", pics_src)
             open(os.path.join(out, "ord-fraser.html"), "w", encoding="utf-8").write(html)
             print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
         else:
