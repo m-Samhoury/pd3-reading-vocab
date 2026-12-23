@@ -186,6 +186,10 @@ The pd3-sync Lambda (`sync/`, see `sync/README.md`) keeps one merged snapshot pe
 - Tests: `node sync/test-merge.mjs` (server) and `node src/scripts/test-sync.mjs . <scratch> <cdp port> <http port>` (two browser contexts as two devices
   against the in-memory function); the page tests run with sync off.
 
+## Lektier (homework)
+
+`lektier.html` (the learner) and `lektier-laerer.html` (the teacher) keep homework on a small private server that answers only the owner's sync code. Setup, deploy and changing the code: `lektier-api/README.md`. The pages are public and hold no homework.
+
 ## Klip look (PD3-26)
 
 All pages built from `src/templates/` share the *Klip* design (colours and parts: `.claude/deliver/design/klip/` in the main checkout, `NOTES.md`; not in git). `assisted-learning.html` has its own template and carries a pasted copy of the marked block (see below).
