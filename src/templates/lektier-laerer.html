@@ -126,6 +126,7 @@
   themeButton();
 
   // his page is English only; the shared top bar buttons are built in the site's language, so name them again
+  LANG = "en";                              // for the names the sync button gets later; nothing is stored
   const english = () => {
     document.documentElement.lang = "en";
     const name = (sel, label) => { const b = document.querySelector(sel); if (b) { b.title = label; b.setAttribute("aria-label", label); } };
@@ -140,7 +141,12 @@
   const icon = n => el("i", { class: "k-i", "data-i": n, "aria-hidden": "true" });
   const tag = (i, text, cls = "line") => el("span", { class: "k-tag " + cls }, i && icon(i), text);
   // straight to the Scan tab: the other tab makes a new code, which would be the wrong one
-  const openSync = () => { document.querySelector(".syncbtn")?.click(); document.querySelector("#syncTab-scan")?.click(); };
+  const openSync = () => {
+    const b = document.querySelector(".syncbtn");
+    if (!b) return;
+    if (document.querySelector(".syncpop")?.hidden) b.click();          // a second press must not close it
+    document.querySelector("#syncTab-scan")?.click();
+  };
 
   // ── dates: stored as local "YYYY-MM-DD" ─────────────────────────────────────────────
   const pad = n => String(n).padStart(2, "0");
