@@ -216,13 +216,14 @@ await click(`[data-focus="tick-a"]`);
 await waitFor(`document.querySelector('[data-focus="tick-a"]').getAttribute("aria-disabled") !== "true"`);
 check("41 AC-3 a tick from the list counts", await count() === "1 af 4", await count());
 check("41 the focus stays on the tick", await q(`document.activeElement.dataset.focus`) === "tick-a");
+await click(`a[data-task="b"]`);
 await click(`#taskDone`);
 await waitFor(`!document.querySelector("#taskDone[aria-disabled]")`);
 check("41 AC-3 a tick from the open task counts", await count() === "2 af 4" && await slotsDone(".lk-list") === 2);
-check("41 the open task stays open after its tick", await q(`document.querySelector(".lk-desk").dataset.task`) === "c");
-await open("lektier.html#o=now/c", { code: OWNER });           // another device: a fresh page with nothing stored
+check("41 the open task stays open after its tick", await q(`document.querySelector(".lk-desk").dataset.task`) === "b");
+await open("lektier.html#o=now/b", { code: OWNER });           // another device: a fresh page with nothing stored
 await settled();
-check("41 AC-3 the tick is there on another device", await count() === "2 af 4" && await q(`document.querySelector(".lk-desk").dataset.task`) === "c", await count());
+check("41 AC-3 the tick is there on another device", await count() === "2 af 4" && await q(`document.querySelector(".lk-desk").dataset.task`) === "b", await count());
 await click(`#taskDone`);
 await waitFor(`!document.querySelector("#taskDone[aria-disabled]")`);
 check("41 AC-3 and can be undone", await count() === "1 af 4", await count());
@@ -253,9 +254,9 @@ const when = new Date().toISOString();
 await reset({ lessons: [NOW({ work: { ticks: {}, texts: { c: { v1: { rev: 1, text: "Vi gik en lang tur.", words: 5, updatedAt: when, sentAt: when }, v2: null } } } })] });
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();
-check("41 a sent text: its box is ticked and locked, and there is no done button", await q(`(() => { const b = document.querySelector('[data-focus="tick-c"]'); return b.getAttribute("aria-checked") === "true" && b.getAttribute("aria-disabled") === "true" && !document.querySelector("#taskDone"); })()`) === true && await count() === "1 af 4");
+check("41 a sent text: its box is ticked and locked, and there is no done button", await q(`(() => { const b = document.querySelector('[data-focus="tick-c"]'); const li = document.querySelector('a[data-task="c"]').closest("li"); return !b && li.querySelector(".lk-tick").getAttribute("aria-checked") === "true" && !document.querySelector("#taskDone"); })()`) === true && await count() === "1 af 4");
 await reset({ lessons: [OLD, NOW({ work: { ticks: { a: true }, texts: {} } })] });
-await open("lektier.html#o=now/c", { code: OWNER });
+await open("lektier.html#o=now/b", { code: OWNER });
 await settled();
 
 // a tick that cannot be saved
@@ -264,7 +265,7 @@ await click(`#taskDone`);
 check("41 a tick that cannot be saved is taken back and said", await count() === "1 af 4" && /Ikke gemt/.test(await q(`document.getElementById("note").textContent`)));
 
 await q(`document.querySelector(".langbtn").click()`);
-check("41 AC-9 the language switch keeps the open task", await q(`document.querySelector(".lk-desk").dataset.task`) === "c" && await q(`document.querySelector(".lk-lia > span").textContent`) === TASKS[0].text);
+check("41 AC-9 the language switch keeps the open task", await q(`document.querySelector(".lk-desk").dataset.task`) === "b" && await q(`document.querySelector(".lk-lia > span").textContent`) === TASKS[0].text);
 await q(`document.querySelector(".langbtn").click()`);
 
 await open("lektier.html#o=old", { code: OWNER });
@@ -453,6 +454,133 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
   await looksRight(`42 AC-7 writing ${width} ${scheme}: width, contrast, targets`);
   noErrors(`42 AC-7 writing ${width} ${scheme}: no console errors`);
   await shot(`42-write-${width}-${scheme}`);
+}
+await reset({ lessons: [] });
+
+// ── PD3-44: send the text ───────────────────────────────────────────────────────────
+const work = async () => (await post({ as: "elev", op: "get" })).lessons[0].work.texts.c?.v1 || null;
+const why = () => q(`document.getElementById("why")?.querySelector(".da")?.textContent || ""`);
+const off = () => q(`document.getElementById("send").getAttribute("aria-disabled") === "true"`);
+const gone = () => waitFor(`!!document.getElementById("takeBack")`, 6000);
+await reset({ lessons: [NOW()] });
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("44 AC-5 an empty box: send is off, with one line why", await off() && /mindst 20 ord/.test(await why()), await why());
+check("44 a writing task has no hand tick", await q(`!document.getElementById("taskDone") && !document.querySelector('[data-focus="tick-c"]')`) === true);
+await type(words(19));
+await click("#send");
+check("44 AC-5 19 words cannot be sent", await off() && !(await work())?.sentAt);
+await type(words(25));
+await click("#send");
+check("44 AC-5 under the goal: one line and Send alligevel, nothing sent yet", /25 af 40/.test(await why()) && !(await work())?.sentAt, await why());
+await looksRight("44 AC-8 under the goal: width, contrast, targets");
+await q(`(() => { const real = PD3Lektier.call; window.__sends = 0; PD3Lektier.call = async (op, a) => { if (op !== "send") return real(op, a); window.__sends++; await new Promise(r => setTimeout(r, 400)); if (window.__fail) return { ok: false, status: 0, data: null, error: "down" }; return real(op, a); }; window.__fail = true; })()`);
+await q(`document.getElementById("sendAnyway").focus()`);
+await click("#sendAnyway");
+await waitFor(`/Ikke sendt/.test(document.getElementById("why").textContent)`, 4000);
+check("44 AC-3 a failed send says so and keeps the text", /Ikke sendt/.test(await why()) && await q(`${ta}.value.split(" ").length`) === 25 && await q(`${ta}.readOnly`) === false && !(await work())?.sentAt, await why());
+check("44 a failed send keeps the keyboard focus on the page", await q(`document.activeElement !== document.body`) === true);
+await q(`window.__fail = false; window.__sends = 0`);
+await type(words(45));
+await q(`document.getElementById("send").click(); document.getElementById("send").click()`);
+await gone();
+check("44 AC-3 a double tap sends once, with what was typed last", await q(`window.__sends`) === 1 && !!(await work()).sentAt && (await work()).words === 45);
+check("44 AC-4 the sent text is read only", await q(`!document.querySelector(".lk-ta") && document.querySelector(".lk-desk .lk-paper").textContent.split(" ").length === 45`) === true);
+check("44 AC-6 the count goes up", await count() === "1 af 4", await count());
+check("44 sent in time: no days late", await q(`!/for sent/.test(document.querySelector(".lk-desk").textContent)`) === true && /Sendt til din lærer/.test(await text()));
+await looksRight("44 AC-8 sent: width, contrast, targets");
+await shot("44-sent");
+await click("#takeBack");
+await waitFor(`!!${ta}`, 5000);
+check("44 AC-4 AC-6 taken back: the box again, the count down", !(await work()).sentAt && await q(`${ta}.value.split(" ").length`) === 45 && await count() === "0 af 4", await count());
+await click("#send");
+await gone();
+await post({ as: "laerer", op: "open", lessonId: "now", taskId: "c" });
+await click("#takeBack");
+await waitFor(`!document.getElementById("takeBack")`, 5000);
+check("44 AC-4 too late once he has opened it, and says why", !!(await work()).sentAt && /har åbnet teksten/.test(await text()));
+// changed on another device just before sending: not sent
+await reset({ lessons: [NOW()] });
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+await type(words(41));
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: words(30), rev: (await work()).rev });
+await click("#send");
+await sleep(600);
+check("44 a text changed elsewhere is not sent unread", !(await work()).sentAt && await q(`${ta}.value.split(" ").length`) === 30, await why());
+// sent from another device while this box is open: nothing typed is lost, and nothing is sent unread
+const elev = (op, more) => post({ as: "elev", op, lessonId: "now", taskId: "c", ...more });
+const freshBox = async () => { await reset({ lessons: [NOW()] }); await open("lektier.html#o=now/c", { code: OWNER }); await settled(); await type(words(41)); await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000); };
+const back = () => q(`document.dispatchEvent(new Event("visibilitychange"))`);
+await freshBox();
+await elev("send", { version: 1, rev: (await work()).rev });
+await type(words(50));
+await waitFor(`!!document.getElementById("unsent")`, 6000);
+check("44 sent elsewhere: what was typed here is shown as not sent", await q(`document.getElementById("unsent")?.textContent.split(" ").length`) === 50 && (await work()).words === 41);
+await elev("takeback");
+await back();
+await waitFor(`!!${ta}`, 5000);
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await sleep(1500);
+check("44 and taken back there: the typed text is saved, not only said to be", await q(`${ta}.value.split(" ").length`) === 50 && (await work()).words === 50, (await work()).words);
+await freshBox();
+await elev("draft", { version: 1, text: words(43), rev: (await work()).rev });
+await elev("send", { version: 1, rev: (await work()).rev });
+await click("#send");
+await gone();
+check("44 already sent with another text: said so, no punch", /allerede sendt/.test(await text()) && !/Et klip/.test(await text()));
+// the server does it, the answer is lost
+const lost = op => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => { const r = await real(o, a); if (o !== ${JSON.stringify(op)}) return r; PD3Lektier.call = real; return { ok: false, status: 0, data: null, error: "down" }; }; })()`);
+await reset({ lessons: [NOW()] });
+await open("lektier.html#o=now/c", { code: OWNER, width: 375 });
+await settled();
+await type(words(41));
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await lost("send");
+await click("#send");
+await gone();
+check("44 a lost answer on send: the page shows it as sent", !!(await work()).sentAt && await q(`!${ta}`) === true);
+await lost("takeback");
+await click("#takeBack");
+await waitFor(`!!${ta}`, 5000);
+check("44 a lost answer on take back: the box is back", !(await work()).sentAt && !/Ikke trukket/.test(await text()));
+await click("#send");
+await gone();
+await q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => (o === "takeback" ? { ok: false, status: 0, data: null, error: "down" } : real(o, a)); })()`);
+await click("#takeBack");
+await sleep(600);
+check("44 a failed take back says so by the button, on screen", await q(`(() => { const p = document.getElementById("backWhy"); if (!p || !/Ikke trukket tilbage/.test(p.textContent)) return false; const r = p.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`) === true && !!(await work()).sentAt);
+await open("index.html", { code: OWNER });
+await waitFor(`!!document.getElementById("lk")`, 5000);
+check("44 AC-6 I dag counts the sent text", /1 af 4 færdige/.test(await q(`document.getElementById("lk").textContent`)));
+// an old "not taken back" does not follow to the next send, nor back to the task
+const answerLost = () => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (o, a) => (o === "takeback" ? { ok: false, status: 0, data: null, error: "down" } : real(o, a)); window.__up = () => { PD3Lektier.call = real; }; })()`);
+const failedBack = async () => { await freshBox(); await click("#send"); await gone(); await answerLost(); await click("#takeBack"); await waitFor(`!!document.getElementById("backWhy")`, 5000); await q(`window.__up()`); };
+await failedBack();
+await q(`location.hash = "#o=now/a"`);                      // by the address: a click on the task clears the line by itself
+await waitFor(`document.querySelector(".lk-desk").dataset.task === "a"`, 4000);
+await q(`history.back()`);
+await waitFor(`document.querySelector(".lk-desk").dataset.task === "c"`, 4000);
+check("44 the old error line is gone after browser Back", await q(`!document.getElementById("backWhy")`) === true);
+await failedBack();
+await elev("takeback");
+await back();
+await waitFor(`!!${ta}`, 5000);
+await click("#send");
+await gone();
+check("44 a later send shows no old error line", await q(`!document.getElementById("backWhy")`) === true && /Et klip/.test(await text()));
+// late: undone counts to today, sent keeps the day it was sent
+const stamp44 = new Date().toISOString();
+const sentText = { c: { v1: { rev: 1, text: words(25), words: 25, updatedAt: stamp44, sentAt: stamp44 }, v2: null } };
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await reset({ lessons: [NOW({ date: day(-3), tasks: TASKS.filter(t => t.id === "c"), work: { ticks: {}, texts: sentText } })] });
+  await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
+  await settled();
+  check(`44 AC-7 ${width} ${scheme}: finished late shows the days, without "you can still"`, /3 dage for sent/.test(await text()) && !/stadig/.test(await text()));
+  await looksRight(`44 AC-8 sent late ${width} ${scheme}: width, contrast, targets`);
+  noErrors(`44 AC-8 sent late ${width} ${scheme}: no console errors`);
+  await shot(`44-late-${width}-${scheme}`);
 }
 await reset({ lessons: [] });
 
