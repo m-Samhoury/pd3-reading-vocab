@@ -506,6 +506,40 @@ await seed([two([{ ...mark("a", "jeg meget", 1, "mig meget"), mode: "type" }])])
 check("52 Only type starts open, whatever was typed", !await ev(`document.querySelector('.t-dec [aria-pressed="true"]')`) && !/Your answer|Set for you/.test(await txt(".t-dec")), await txt(".t-dec"));
 await click('[data-k="afixed"]');
 check("52 all decided: how many are fixed", await has(".lk-dh .today", /^1 of 1 fixed$/), await txt(".lk-dh .today"));
+// PD3-53: a new version 2 comes while he decides: nothing is saved on it unseen, and what he entered stays
+const V2B = "Jeg føler jeg meget træt i dag. Vi gik til lægen og så ventede vi længe.";
+const seen = sel => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; })()`);
+const renewed = () => { const l = two(ITEMS, V2B); l.work.texts.vw.v2.sentAt = new Date().toISOString(); return l; };
+await seed([two(ITEMS)]); await open({ code: OWNER });
+await click('[data-k="bfixed"]'); await click('[data-k="cnotyet"]'); await put("#tComment", "Flot arbejde");
+await seed([renewed()]); await sleep(1800);
+check("53 the save is refused and said plainly", await has("#tNew", /A new version 2 has come\. Your choices and comment are kept/) && await seen("#tNew"), await txt("#tNew"));
+check("53 the new text is shown, with his choices and comment", /føler jeg meget/.test(await txt(".t-cmp")) && await has('[data-mark="b"] [aria-pressed="true"]', /^Fixed$/) && await has('[data-mark="c"] [aria-pressed="true"]', /^Not yet$/) && await ev(`document.querySelector("#tComment").value`) === "Flot arbejde");
+let held = (await server())[0].marks.vw;
+check("53 nothing is saved on the new text before he acts", held.v2.comment === "" && !Object.keys(held.v2.decisions).length && !held.v2.closedAt, held);
+await click('[data-k="efixed"]'); await click('[data-k="afixed"]'); await click("#tClose"); await sleep(1500);
+held = (await server())[0].marks.vw;
+check("53 after he has looked, it sends and closes", !!held.v2.closedAt && held.v2.comment === "Flot arbejde" && held.v2.decisions.c === "notyet", held.v2);
+await seed([two(ITEMS)]); await open({ code: OWNER });
+for (const k of ["bfixed", "cfixed", "efixed"]) await click(`[data-k="${k}"]`);
+await seed([renewed()]); await click("#tClose"); await sleep(1500);
+held = (await server())[0].marks.vw;
+check("53 Send pressed on an old version 2: not closed, choices kept", !held.v2.closedAt && !Object.keys(held.v2.decisions).length && await has("#tNew", /A new version 2 has come/) && await seen("#tNew") && await has('[data-mark="e"] [aria-pressed="true"]', /^Fixed$/), [held.v2, await txt("#tNew")]);
+// nothing entered, every mark set for him: a press of Send on an old version 2 still says why nothing happened
+await seed([two([mark("a", "jeg meget", 1, "mig meget.")])]); await open({ code: OWNER });
+await seed([(() => { const l = renewed(); l.marks.vw.items = [mark("a", "jeg meget", 1, "mig meget.")]; return l; })()]); await click("#tClose"); await sleep(1500);
+check("53 Send with nothing entered: said, not closed", await has("#tNew", /A new version 2 has come\. Nothing was sent/) && await seen("#tNew") && !(await server())[0].marks.vw.v2.closedAt, await txt("#tNew"));
+// leaving the tab does not save on a text he has not looked at
+await seed([two(ITEMS)]); await open({ code: OWNER });
+await click('[data-k="bfixed"]'); await seed([renewed()]); await sleep(1800);
+await ev(`(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); })()`); await sleep(800);
+check("53 hiding the tab saves nothing on the new text", !Object.keys((await server())[0].marks.vw.v2.decisions).length, (await server())[0].marks.vw.v2);
+await ev(`delete document.visibilityState`);
+// version 2 taken back while he decides
+await seed([two(ITEMS)]); await open({ code: OWNER });
+await click('[data-k="bfixed"]'); await seed([two(ITEMS, null)]); await sleep(1800);
+check("53 taken back: said, nothing saved", await has("#tMsg", /took version 2 back/) && await seen("#tMsg") && !Object.keys((await server())[0].marks.vw.v2.decisions).length, await txt("#tMsg"));
+noErrors("53 a new version 2 meanwhile", /409|Failed to load resource/);
 await view(375, false); await seed([two(ITEMS)]); await open({ code: OWNER });
 check("52 the tick stays beside its word, and small", await ev(`[...document.querySelectorAll(".t-hit .k-i")].every(i => i.getBoundingClientRect().width <= 14 && Math.abs(i.getBoundingClientRect().top - i.previousElementSibling.getBoundingClientRect().top) < 14)`));
 await view(1280, false);

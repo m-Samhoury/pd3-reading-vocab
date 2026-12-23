@@ -89,11 +89,16 @@ ok((await laerer("get")).data.lessons[0].work.texts.t2.v2 === null, "version 2 t
 await elev("send", { ...at, version: 2, rev: 1 });
 await laerer("open", at);
 ok((await elev("takeback", at)).data.error === "too-late", "version 2 takeback after it is opened: too-late");
-r = await laerer("v2.save", { ...at, rev: 5, decisions: { m1: "fixed" }, comment: "næsten", close: false });
+const sent2 = (await laerer("get")).data.lessons[0].work.texts.t2.v2.sentAt;
+ok((await laerer("v2.save", { ...at, rev: 5, decisions: {}, comment: "", close: false })).status === 400, "v2.save must say which version 2");
+r = await laerer("v2.save", { ...at, v2SentAt: "2020-01-01T00:00:00.000Z", rev: 5, decisions: { m1: "fixed" }, comment: "gammel", close: false });
+ok(r.status === 409 && r.data.current.marks.t2.rev === 5 && r.data.current.marks.t2.v2.comment === "", "decisions on an older version 2: 409, nothing saved");
+ok((await laerer("v2.save", { ...at, v2SentAt: null, rev: 5, decisions: {}, comment: "", close: true })).status === 409, "close without v2 when one has come: 409");
+r = await laerer("v2.save", { ...at, v2SentAt: sent2, rev: 5, decisions: { m1: "fixed" }, comment: "næsten", close: false });
 ok(r.status === 200 && r.data.lesson.marks.t2.rev === 6, "decisions saved without closing");
 ok((await elev("get")).data.lessons[0].marks.t2.v2.comment === "", "elev does not see open decisions");
-ok((await laerer("v2.save", { ...at, rev: 6, decisions: { m1: "fixed" }, comment: "", close: true })).data.error === "open-marks", "close needs every mark decided");
-r = await laerer("v2.save", { ...at, rev: 6, decisions: { m1: "fixed", m2: "notyet" }, comment: "godt", close: true });
+ok((await laerer("v2.save", { ...at, v2SentAt: sent2, rev: 6, decisions: { m1: "fixed" }, comment: "", close: true })).data.error === "open-marks", "close needs every mark decided");
+r = await laerer("v2.save", { ...at, v2SentAt: sent2, rev: 6, decisions: { m1: "fixed", m2: "notyet" }, comment: "godt", close: true });
 ok(r.data.lesson.marks.t2.v2.closedAt, "closed");
 ok((await elev("get")).data.lessons[0].marks.t2.v2.decisions.m2 === "notyet", "elev sees the closed decisions");
 ok((await elev("draft", { ...at, version: 2, text: "igen", rev: 1 })).data.error === "too-late", "no draft after closing");
@@ -104,7 +109,7 @@ ok((await laerer("marks.save", { ...at, rev: 7, items, overall: "" })).data.erro
 await seed(storage, { lessons: [{ id: "v", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: { rev: 1, text: "Vi", words: 1, sentAt: "x" } } } },
   marks: { t2: { rev: 1, openedAt: "x", sentBackAt: "x", overall: "Fint", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } }] });
 const v = { lessonId: "v", taskId: "t2" };
-await laerer("v2.save", { ...v, rev: 1, decisions: {}, comment: "", close: false });
+await laerer("v2.save", { ...v, v2SentAt: "x", rev: 1, decisions: {}, comment: "", close: false });
 ok((await elev("takeback", v)).data.error === "too-late", "no takeback after v2 decisions");
 
 // ── concurrency, new code, errors ──

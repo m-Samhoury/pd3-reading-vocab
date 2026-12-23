@@ -802,7 +802,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           document.querySelector("#deskH")?.focus(); return true;
         };
         if (await came()) return;
-        const res = await api.call("v2.save", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev, decisions: {}, comment: "", close: true });
+        const res = await api.call("v2.save", { as: "laerer", lessonId: m.lessonId, taskId: m.taskId, rev: m.rev, v2SentAt: null, decisions: {}, comment: "", close: true });
         if (res.ok && res.data.lesson) {
           keep(res.data.lesson); follow(m, res.data.lesson); m.rev = res.data.lesson.marks[m.taskId].rev; m.said = "Closed. Your student cannot send a version 2.";
           if (cur !== m.key) return relist();
@@ -873,13 +873,20 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const marks = marksOf(x), sent = second(x).sentAt;
     let d = v2s.get(x.key);
     if (!d || d.sentAt !== sent || !decisionsDirty(d) && !d.saving && marks.rev !== d.rev) {
-      v2s.set(x.key, d = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: sent, rev: marks.rev, decisions: { ...marks.v2.decisions },
-        comment: marks.v2.comment || "", items: marks.items, first: null, n: 0, savedN: 0, saving: null, timer: 0, failed: false, clash: false, busy: false, said: "" });
+      // a new version 2 came: what he had not saved stays on screen, and nothing is saved until he acts on it
+      const old = d && d.sentAt !== sent ? d : null, unsaved = old && decisionsDirty(old) ? old : null;
+      if (old) clearTimeout(old.timer);
+      const decisions = { ...(unsaved || marks.v2).decisions }, comment = (unsaved ? unsaved.comment : marks.v2.comment) || "";
+      const again = !!old && (!!comment || Object.keys(decisions).length > 0);
+      v2s.set(x.key, d = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: sent, rev: marks.rev, decisions, comment, items: marks.items,
+        first: null, n: unsaved ? 1 : 0, savedN: 0, saving: null, timer: 0, failed: false, clash: false, busy: false, hold: !!unsaved, said: "",
+        note: !old ? "" : again ? "A new version 2 has come. Your choices and comment are kept: check them against the new text, then press Send back and close."
+          : "A new version 2 has come. Nothing was sent: check the new text, then press Send back and close." });
     }
     return d;
   }
   function changeDecision(d) {
-    d.n++; d.failed = false; d.said = "";
+    d.n++; d.failed = false; d.said = ""; d.hold = false;
     clearTimeout(d.timer); d.timer = setTimeout(() => saveDecisions(d), 800);
   }
   // true when the server has what is on screen
@@ -887,13 +894,28 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     clearTimeout(d.timer);
     if (d.saving) { await d.saving; return saveDecisions(d, close); }
     if (!close && !decisionsDirty(d)) return true;
-    if (d.clash || v2s.get(d.key) !== d) return false;
-    const n = d.n, sent = { decisions: d.all(), comment: d.comment, close };
+    if (d.clash || d.hold && !close || v2s.get(d.key) !== d) return false;
+    const n = d.n, sent = { v2SentAt: d.sentAt, decisions: d.all(), comment: d.comment, close };
     d.saving = api.call("v2.save", { as: "laerer", lessonId: d.lessonId, taskId: d.taskId, rev: d.rev, ...sent });
     d.say();
     const res = await d.saving;
     d.saving = null;
     const cur2 = res.status === 409 && res.data?.current, theirs = cur2 && cur2.marks?.[d.taskId];
+    // another version 2 than the one he decided on (or it was taken back): show that one, keep what he entered
+    const now2 = theirs && (cur2.work?.texts?.[d.taskId]?.v2?.sentAt || null);
+    if (theirs && !theirs.v2.closedAt && now2 !== d.sentAt) {
+      keep(cur2);
+      if (cur !== d.key) relist();
+      else {
+        const typing = document.activeElement?.id === "tComment";
+        render();
+        const msg = !now2 && document.querySelector("#tMsg");
+        if (msg) msg.textContent = "Not saved: your student took version 2 back. Your choices and comment are kept for when it comes again.";
+        document.querySelector(typing && document.querySelector("#tComment") ? "#tComment" : "#deskH")?.focus({ preventScroll: true });
+        (msg || document.querySelector("#tNew"))?.scrollIntoView({ block: "center" });
+      }
+      return false;
+    }
     // an answer lost on the way: the server already has what was sent
     const own = theirs && theirs.v2.comment === sent.comment && !!theirs.v2.closedAt === close
       && Object.keys(theirs.v2.decisions).length === Object.keys(sent.decisions).length && Object.entries(sent.decisions).every(([id, v]) => theirs.v2.decisions[id] === v);
@@ -1017,17 +1039,19 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       d.busy = true; draw();
       const done = await saveDecisions(d, true);
       d.busy = false;
+      if (v2s.get(d.key) !== d) return;                 // a new version 2 is on screen now
       if (!done) return draw();
       if (cur !== d.key) return relist();
       render(); document.querySelector("#deskH")?.focus();
     });
-    later.addEventListener("click", async () => { if (await saveDecisions(d)) { d.said = "Saved. Your student sees nothing until you send it back."; d.say(); relist(); } });
+    later.addEventListener("click", async () => { d.hold = false; if (await saveDecisions(d)) { d.said = "Saved. Your student sees nothing until you send it back."; d.say(); relist(); } });
     draw();
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
       el("header", { class: "lk-dh" },
         el("p", { class: "lk-meta" }, tag("pen", "Version 2"), tag(null, `Sent ${sentAt(v2.sentAt)}`), count),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: version 2 came back`)),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
+      d.note && el("p", { class: "k-help err", id: "tNew", role: "status" }, icon("info"), d.note),
       texts, head, list,
       el("div", { class: "k-field" }, el("label", { for: "tComment" }, "Comment on version 2 (optional)"), comment),
       need, el("div", { class: "lk-row-btns" }, send, later), msg);

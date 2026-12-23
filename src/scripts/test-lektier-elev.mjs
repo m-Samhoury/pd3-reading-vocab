@@ -684,7 +684,7 @@ await back();
 await waitFor(`!document.getElementById("takeBack")`, 5000);
 check("52 opened by him: no take back, and says why", /har åbnet version 2/.test(await text()));
 const marksRev = (await post({ as: "laerer", op: "get" })).lessons[0].marks.c.rev;
-await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", rev: marksRev, decisions: { m1: "fixed", m2: "fixed", m3: "notyet" }, comment: "Meget bedre.", close: true });
+await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", v2SentAt: (await two2()).sentAt, rev: marksRev, decisions: { m1: "fixed", m2: "fixed", m3: "notyet" }, comment: "Meget bedre.", close: true });
 await back();
 await waitFor(`/af 3 rettet/.test(document.querySelector(".lk-desk").textContent)`, 5000);
 check("52 after his decision: what is fixed, what is left, and his comment", /2 af 3 rettet/.test(await page()) && /1 mangler/.test(await page()) && /Meget bedre/.test(await page())
@@ -711,7 +711,7 @@ for (const [name, text] of [["", newText], [", with a word added there too", v1t
   await reset(markedState({ items: near }));
   await elev("draft", { version: 2, text, rev: 0 });
   await elev("send", { version: 2, rev: 1 });
-  await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", rev: 1, decisions: { k1: "fixed", k2: "notyet" }, comment: "", close: true });
+  await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", v2SentAt: (await two2()).sentAt, rev: 1, decisions: { k1: "fixed", k2: "notyet" }, comment: "", close: true });
   await open("lektier.html#o=now/c", { code: OWNER });
   await settled();
   const seen2 = await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => [m.firstChild.textContent, m.className.match(/is-(changed|same|fixed|still)/)[1], m.getAttribute("aria-label")])`);
@@ -722,7 +722,7 @@ for (const [name, text] of [["", newText], [", with a word added there too", v1t
 await start2();
 await type(fixedText);
 await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
-await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", rev: 1, decisions: {}, comment: "", close: true });
+await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", v2SentAt: null, rev: 1, decisions: {}, comment: "", close: true });
 await click("#send");
 await waitFor(`!${ta}`, 5000);
 check("52 closed while writing: says so, no box, no false reason", /har lukket opgaven/.test(await page()) && !/anden enhed/.test(await page()));
