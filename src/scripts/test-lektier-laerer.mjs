@@ -498,6 +498,9 @@ for (const items of [[mark("a", "jeg meget", 1, "")], []]) {
   await seed([two(items)]); await click("#tNoV2"); await click("#tNoV2Yes"); await sleep(1500);
   check(`52 version 2 arrived meanwhile (${items.length} marks): not closed, and said`, await has("#tMsg", /version 2 has just come/) && await has(".t-listcol", /version 2/) && !!await ev(`document.querySelector("#tClose")`), await txt("#tMsg"));
 }
+// two changed words side by side each keep their own place
+await seed([two([mark("a", "læge", 3, "lægen"), mark("b", "og", 4, "men")], V1.replace("læge og", "lægen men"))]); await open({ code: OWNER });
+check("52 neighbouring fixes both start as Fixed", await ev(`document.querySelectorAll('.t-dec [data-k$="fixed"][aria-pressed="true"].fixed').length`) === 2, await txt(".t-dec"));
 await each("52-v2", async n => { await seed([two(ITEMS)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");

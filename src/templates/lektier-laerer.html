@@ -922,13 +922,22 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (a[head + i].w === b[head + j].w) { at[head + i] = head + j; i++; j++; }
       else if (len[i + 1][j] >= len[i][j + 1]) i++; else j++;
     }
+    const pair = at.slice();     // a gap with as many new words as old: word for word, so neighbouring places stay apart
+    for (let i = 0; i < n;) {
+      if (at[i] >= 0) { i++; continue; }
+      let q = i; while (q < n && at[q] < 0) q++;
+      const lo = i ? at[i - 1] + 1 : 0, hi = q < n ? at[q] : m;
+      if (hi - lo === q - i) for (let k = i; k < q; k++) pair[k] = lo + k - i;
+      i = q;
+    }
     return items.map(x => {
       const own = a.map((t, i) => (t.end > x.start && t.start < x.end ? i : -1)).filter(i => i >= 0);
       if (!own.length) return { id: x.id, changed: false, start: 0, end: 0 };
       const i = own[0], j = own[own.length - 1];
       const changed = own.some((q, o) => at[q] < 0 || (o && at[q] !== at[own[o - 1]] + 1));
       let from = at[i], to = at[j];
-      if (changed) {               // everything between the nearest words that stayed
+      if (changed && pair[i] >= 0 && pair[j] >= 0) { from = pair[i]; to = pair[j]; }
+      else if (changed) {          // everything between the nearest words that stayed
         let p = i - 1, q = j + 1;
         while (p >= 0 && at[p] < 0) p--;
         while (q < n && at[q] < 0) q++;
