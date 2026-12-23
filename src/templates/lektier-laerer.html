@@ -879,9 +879,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const decisions = { ...(unsaved || marks.v2).decisions }, comment = (unsaved ? unsaved.comment : marks.v2.comment) || "";
       const again = !!old && (!!comment || Object.keys(decisions).length > 0);
       v2s.set(x.key, d = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: sent, rev: marks.rev, decisions, comment, items: marks.items,
-        first: null, n: unsaved ? 1 : 0, savedN: 0, saving: null, timer: 0, failed: false, clash: false, busy: false, hold: !!unsaved,
-        said: !old ? "" : again ? "A new version 2 has come. Your choices and comment are kept: check them against the new text, then send again."
-          : "A new version 2 has come. Nothing was sent: check the new text, then send again." });
+        first: null, n: unsaved ? 1 : 0, savedN: 0, saving: null, timer: 0, failed: false, clash: false, busy: false, hold: !!unsaved, said: "",
+        note: !old ? "" : again ? "A new version 2 has come. Your choices and comment are kept: check them against the new text, then press Send back and close."
+          : "A new version 2 has come. Nothing was sent: check the new text, then press Send back and close." });
     }
     return d;
   }
@@ -911,7 +911,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         render();
         const msg = !now2 && document.querySelector("#tMsg");
         if (msg) msg.textContent = "Not saved: your student took version 2 back. Your choices and comment are kept for when it comes again.";
-        document.querySelector(typing && document.querySelector("#tComment") ? "#tComment" : "#deskH")?.focus();
+        document.querySelector(typing && document.querySelector("#tComment") ? "#tComment" : "#deskH")?.focus({ preventScroll: true });
+        (msg || document.querySelector("#tNew"))?.scrollIntoView({ block: "center" });
       }
       return false;
     }
@@ -1050,6 +1051,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("p", { class: "lk-meta" }, tag("pen", "Version 2"), tag(null, `Sent ${sentAt(v2.sentAt)}`), count),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: version 2 came back`)),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
+      d.note && el("p", { class: "k-help err", id: "tNew", role: "status" }, icon("info"), d.note),
       texts, head, list,
       el("div", { class: "k-field" }, el("label", { for: "tComment" }, "Comment on version 2 (optional)"), comment),
       need, el("div", { class: "lk-row-btns" }, send, later), msg);
