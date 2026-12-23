@@ -8,9 +8,10 @@ The server behind `lektier.html` (the learner) and `lektier-laerer.html` (the te
 
 | File | What |
 |---|---|
-| `lambda/index.mjs` | the handler (the only file that is deployed) |
+| `lambda/index.mjs`, `lambda/check.mjs` | the handler, and Tjek selv (deployed with the Anthropic SDK) |
+| `check-setup.sh`, `build-zip.sh`, `measure.mjs` | Tjek selv: key and owner code, the zip, and the measurement |
 | `mock-server.mjs` | the same handler on an in-memory storage, for building and testing the pages |
-| `test-handler.mjs`, `test-client.mjs` | tests, no AWS: `node lektier-api/test-handler.mjs && node lektier-api/test-client.mjs` |
+| `test-handler.mjs`, `test-client.mjs` | tests, no AWS: `node lektier-api/test-handler.mjs && node lektier-api/test-check.mjs && node lektier-api/test-client.mjs` |
 | `admin-setup.sh`, `deploy-policy.json` | the one-time administrator step: the function's role and the deploying user's permissions |
 | `move-code.sh` | moves homework to a new sync code |
 
@@ -51,14 +52,14 @@ aws s3api put-bucket-versioning --bucket "$BUCKET" --versioning-configuration St
 ### 2. The function
 
 ```bash
-(cd lektier-api/lambda && zip -j "$TMPDIR/pd3-lektier.zip" index.mjs)
+ZIP=$(bash lektier-api/build-zip.sh)
 aws lambda create-function --function-name "$FUNC" --region "$AWS_REGION" \
   --runtime nodejs24.x --handler index.handler --role arn:aws:iam::${ACCOUNT_ID}:role/pd3-lektier-role \
-  --zip-file "fileb://$TMPDIR/pd3-lektier.zip" --environment "Variables={BUCKET=$BUCKET}" \
+  --zip-file "fileb://$ZIP" --environment "Variables={BUCKET=$BUCKET}" \
   --memory-size 128 --timeout 10
 ```
 
-The runtime has `@aws-sdk/client-s3` built in: no bundling, no `package.json`.
+The runtime has the AWS SDK built in; `build-zip.sh` adds the Anthropic SDK.
 
 ### 3. The address, with CORS
 
@@ -101,23 +102,57 @@ A new code starts with no homework. To take the homework along, sign in as admin
 AWS_PROFILE=admin ./lektier-api/move-code.sh
 ```
 
-The old code then sees nothing. The teacher opens the new sync link once.
+The old code then sees nothing. The teacher opens the new sync link once. Tjek selv moves to the new code too, but a running function keeps the old one until it restarts: deploy the code again (below).
 
 ## Change the code later
 
 ```bash
-node lektier-api/test-handler.mjs && node lektier-api/test-client.mjs
-(cd lektier-api/lambda && zip -j "$TMPDIR/pd3-lektier.zip" index.mjs)
-aws lambda update-function-code --function-name pd3-lektier --region eu-north-1 --zip-file "fileb://$TMPDIR/pd3-lektier.zip"
+node lektier-api/test-handler.mjs && node lektier-api/test-check.mjs && node lektier-api/test-client.mjs
+aws lambda update-function-code --function-name pd3-lektier --region eu-north-1 --zip-file "fileb://$(bash lektier-api/build-zip.sh)"
 ```
+
+## Tjek selv
+
+Under the learner's text: how many mistakes of each of the nine types, and, one type at a time, where. Never a correction: the model returns only `{type, quote, occurrence}`, and every place is looked up in the learner's own text.
+
+- **The text goes to the Claude API** (nothing else: no task, comment or name). The teacher sees, after the text is sent, only how often it was checked, the total of the first check and how many of those places were changed.
+- **Who may:** only one sync code (its SHA-256 is in Parameter Store). Every other code is told there is no check, and reaches no AI.
+- **Limits:** 5 checks a day (Copenhagen), 600 words, and a monthly spend limit of 10 dollars set in the Claude Console. A check the API never accepted is not counted.
+- **Kept:** each check (time, text, places) in `checks.json` beside the lesson, private like the rest.
+
+Set up once, each step with the owner's yes:
+
+1. In the Claude Console: a workspace only for Lektier, its monthly spend limit at 10 dollars, auto-reload off, and an API key made in that workspace. The key goes only into step 2's hidden prompt.
+2. An administrator, for example in CloudShell:
+   ```bash
+   curl -fsSO https://raw.githubusercontent.com/m-Samhoury/pd3-reading-vocab/main/lektier-api/check-setup.sh && bash check-setup.sh
+   ```
+3. The new code (above), and more time and memory for the function:
+   ```bash
+   aws lambda update-function-configuration --function-name pd3-lektier --region eu-north-1 --timeout 60 --memory-size 256
+   ```
+
+The function reads the key and the code once per cold start: after changing them, deploy the code again.
+
+### Measure before go-live (AC-9)
+
+The test set is private and lies outside this repo: a folder of `*.json`, each `{"text": "...", "marks": [{"type": 8, "quote": "en", "occurrence": 1}]}` with the teacher's marks (at least three corrected texts, and one without mistakes with `"marks": []`). From the repo root, with your own API key (it costs about half a dollar):
+
+```bash
+npm install --prefix ~/lektier-test @anthropic-ai/sdk@1.25.0
+read -rs ANTHROPIC_API_KEY; export ANTHROPIC_API_KEY
+node lektier-api/measure.mjs ~/lektier-test
+```
+
+It prints only numbers: found, missed and false alarms per type, and the cost of one check, for Opus 5.6, Sonnet 5.6 and Haiku 5.5. The cheapest model that is good enough (suggested: 70 % of the marks found, at most 3 false alarms per 100 words) goes into `MODEL` in `lambda/check.mjs`.
 
 ## Data, and undoing a bad save
 
-Per code and lesson, so the two sides never write the same file: `lektier/<code hash>/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's). The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
+Per code and lesson, so the two sides never write the same file (Tjek selv adds `checks.json`, and a day counter in `<code hash>/.check/`): `lektier/<code hash>/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's). The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
 
 ## The wire
 
-`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 405 not POST; 409 `conflict` (with the current lesson) or `too-late`; 413 too large; 500.
+`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` (with the current lesson) or `too-late`; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
 
 ## Known limit
 

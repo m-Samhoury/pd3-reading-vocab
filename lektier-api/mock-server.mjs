@@ -2,9 +2,12 @@
 //   node lektier-api/mock-server.mjs <port>      then set window.PD3_LEKTIER_URL = "http://127.0.0.1:<port>/" before the page scripts
 // Every sync code has its own homework. POST /__reset empties the storage and seeds that of AAAABBBBCCCCDDDD:
 //   {"lessons": [Lesson, ...]}   each Lesson as in the contract: homework fields, plus optional "work" and "marks"
+// Tjek selv is faked (no model, no cost): every word "en" is type 8, every "på" type 6. Seed it with
+//   "check": {"allowed": false, "used": 5, "marks": [{type, quote, occurrence}], "fail": "down"|"month-cap", "delay": ms}
 import http from "node:http";
 import { pathToFileURL } from "node:url";
 import { createHandler, hashCode } from "./lambda/index.mjs";
+import { CheckError, DAY_LIMIT } from "./lambda/check.mjs";
 
 export const MOCK_CODE = "AAAABBBBCCCCDDDD";
 
@@ -24,8 +27,32 @@ export function memoryStorage() {
   };
 }
 
+/** stands in for the model; `set` is the seeded "check" object */
+export function fakeChecker(set = {}) {
+  return {
+    set, asked: [],
+    async owner() { return this.set.allowed === false ? null : hashCode(MOCK_CODE); },
+    async ask(text) {
+      this.asked.push(text);
+      if (this.set.delay) await new Promise(r => setTimeout(r, this.set.delay));
+      if (this.set.fail) throw new CheckError(this.set.fail === "month-cap" ? "month-cap" : "unavailable", { refund: this.set.fail === "month-cap" });
+      if (this.set.marks) return { marks: this.set.marks };
+      const marks = [];
+      for (const [quote, type] of [["en", 8], ["på", 6]]) {
+        const n = text.split(/[^\p{L}\p{N}]+/u).filter(w => w === quote).length;
+        for (let occurrence = 1; occurrence <= n; occurrence++) marks.push({ type, quote, occurrence });
+      }
+      return { marks };
+    },
+  };
+}
+
 export async function seed(storage, state, code = MOCK_CODE) {
   storage.files.clear();
+  if (state?.check?.used) {
+    const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date());
+    await storage.put(`lektier/${hashCode(code)}/.check/${day}.json`, JSON.stringify({ n: Math.min(DAY_LIMIT, state.check.used) }));
+  }
   for (const { work, marks, ...homework } of state?.lessons || []) {
     const put = (part, data) => storage.put(`lektier/${hashCode(code)}/${homework.id}/${part}.json`, JSON.stringify(data));
     await put("homework", { rev: 1, docUrl: "", topic: "", ...homework });
@@ -37,7 +64,8 @@ export async function seed(storage, state, code = MOCK_CODE) {
 /** opts.down (mutable): "refuse" drops the connection, a number answers that status. opts.log: every request {url, body}. */
 export function createMock(opts = {}) {
   const storage = memoryStorage();
-  const handler = createHandler(storage);
+  const checker = fakeChecker();
+  const handler = createHandler(storage, { checker });
   const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "content-type" };
   const server = http.createServer((req, res) => {
     if (req.method === "OPTIONS") { res.writeHead(204, cors); res.end(); return; }
@@ -47,7 +75,7 @@ export function createMock(opts = {}) {
     req.on("end", async () => {
       const body = Buffer.concat(chunks).toString("utf8");
       if (req.url === "/__reset") {
-        try { await seed(storage, body ? JSON.parse(body) : null); res.writeHead(204, cors); }
+        try { const state = body ? JSON.parse(body) : null; checker.set = state?.check || {}; await seed(storage, state); res.writeHead(204, cors); }
         catch (e) { res.writeHead(400, cors); }
         res.end();
         return;
@@ -61,7 +89,7 @@ export function createMock(opts = {}) {
       res.end(out.body);
     });
   });
-  return { server, storage, handler };
+  return { server, storage, handler, checker };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
