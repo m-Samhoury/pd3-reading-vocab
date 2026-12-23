@@ -8,6 +8,7 @@ DEPLOY_USER=${1:?"give the IAM user name that deploys"}
 HERE=$(cd "$(dirname "$0")" && pwd)
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 BUCKET="pd3-lektier-${ACCOUNT_ID}"
+aws iam get-user --user-name "$DEPLOY_USER" --query User.UserName --output text >/dev/null   # stop here if the name is wrong
 
 aws iam create-role --role-name pd3-lektier-role --query Role.RoleName --output text --assume-role-policy-document \
   '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
