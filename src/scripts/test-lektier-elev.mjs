@@ -633,6 +633,9 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
   await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
   await settled();
   await looksRight(`47 AC-5 ${width} ${scheme}: width, contrast, targets`);
+  check(`47 ${width} ${scheme}: the legend explains the two kinds`, /Kun type/.test(await q(`document.querySelector(".lk-legend").textContent`)) && /Med svar/.test(await q(`document.querySelector(".lk-legend").textContent`)));
+  await click('mark[data-m="m1"]');
+  check(`47 ${width} ${scheme}: a tap on a place brings its note on screen`, await q(`(() => { const r = document.querySelector(".lk-notebar").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`) === true, await q(`[Math.round(document.querySelector(".lk-notebar").getBoundingClientRect().top), innerHeight]`));
   noErrors(`47 AC-5 ${width} ${scheme}: no console errors`);
   await shot(`47-marked-${width}-${scheme}`);
 }

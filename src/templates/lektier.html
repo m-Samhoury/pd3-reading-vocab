@@ -94,6 +94,10 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-ty { font-weight: 700; }
 .lk-nb-nav .iconbtn { order: 0; }
 .lk-quote { font-size: 1.0625rem; }
+.lk-notebar { scroll-margin: 80px 0 96px; }
+.lk-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--ink-2); }
+.lk-legend li { display: flex; align-items: center; gap: 8px; }
+.lk-legend .lk-m { padding: 1px 4px; cursor: default; }
 .lk-say { font-size: .9375rem; color: var(--ink-2); }
 .lk-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
@@ -531,6 +535,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const typeName = x => TYPES[x.type - 1] || ["Andet", "Other"];
   const noteAt = new Map();                                // "lessonId/taskId" -> the id of the open note
   const answers = new Set();                               // "lessonId/taskId/markId": answers asked for
+  const legend = () => el("ul", { class: "lk-legend" }, ...[["only", "3", "onlyType"], ["ans", "6", "withAnswer"]].map(([cls, n, key]) =>
+    el("li", null, el("span", { class: "lk-m " + cls, "aria-hidden": "true" }, "ord", el("span", { class: "lk-n sm" }, n)), bi(key))));
   function markedView(l, t) {
     const k = l.id + "/" + t.id, m = marksOf(l, t), items = itemsOf(m), rec = serverText(l, t.id), text = String((rec && rec.text) || "");
     let at = Math.max(0, items.findIndex(x => x.id === noteAt.get(k)));
@@ -544,8 +550,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const words = text.slice(x.start, x.end);
       const spot = el("mark", { class: "lk-m " + (x.mode === "answer" ? "ans" : "only"), tabindex: "0", role: "button", "data-m": String(x.id), "data-focus": "m-" + x.id,
         "aria-label": `${words}: ${pair("place", i + 1)[0]}, ${typeName(x)[0]}` }, words, el("span", { class: "lk-n sm", "aria-hidden": "true" }, String(x.type)));
-      spot.addEventListener("click", () => go(i));
-      spot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(i); } });
+      spot.addEventListener("click", () => show1(i));
+      spot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show1(i); } });
       parts.push(text.slice(done, x.start), spot); spots.push([i, spot]); done = x.end;
     });
     parts.push(text.slice(done));
@@ -575,13 +581,14 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         x.comment ? el("p", { class: "lk-say", lang: "da", translate: "no" }, String(x.comment)) : "");
     }
     function go(i) { at = i; paint(); }
+    function show1(i) { go(i); bar.scrollIntoView({ block: "nearest" }); }
     if (items.length) paint();
 
     const mine = draftOf(k), unsent = mine && rec && mine.text.trim() && mine.text !== rec.text ? mine.text : "";
     return el("div", { class: "lk-write lk-marked" },
       m && m.overall ? el("div", { class: "lk-overall" }, el("h3", null, bi("overall")), el("p", { lang: "da", translate: "no" }, String(m.overall))) : null,
       el("p", { class: "lk-paper", lang: "da", translate: "no" }, ...parts),
-      items.length ? bar : null,
+      items.length ? [bar, legend()] : null,
       unsent ? [bi("unsent", "p"), el("p", { class: "lk-paper", id: "unsent", lang: "da", translate: "no" }, unsent)] : null);
   }
 
