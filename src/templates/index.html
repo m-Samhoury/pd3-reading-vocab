@@ -510,7 +510,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
   // ── Lektier: the homework ticket ────────────────────────────────────────────────────
   // Only with the owner's sync code. The page never waits for the server: the ticket comes when the answer does, and
   // without an answer there is no ticket. The newest homework, as on lektier.html (change the two together).
-  let lkLessons = [], lkAsked = 0, lkShown = "";
+  let lkLessons = [], lkAsked = 0, lkShown = "", lkCode = "";
   function renderLektier() {
     // in the page only while there is homework
     const l = lkLessons[lkLessons.length - 1], old = $("#lk");
@@ -549,10 +549,13 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     if (fresh || marked) ring.before(box); else ring.after(box);
   }
   async function loadLektier() {
-    if (!lektierOn() || !PD3Lektier.code()) { lkLessons = []; return renderLektier(); }
-    const mine = ++lkAsked, r = await PD3Lektier.call("get", { as: "elev" });
+    const mine = ++lkAsked, code = lektierOn() ? PD3Lektier.code() : "";
+    if (code !== lkCode) { lkCode = code; lkLessons = []; renderLektier(); }   // another or no code: its homework goes at once
+    if (!code) return;
+    const r = await PD3Lektier.call("get", { as: "elev" });
     if (mine !== lkAsked) return;
-    lkLessons = r.ok && r.data && Array.isArray(r.data.lessons) ? r.data.lessons.filter(x => x && typeof x === "object") : [];
+    if (r.ok && r.data && Array.isArray(r.data.lessons)) lkLessons = r.data.lessons.filter(x => x && typeof x === "object");
+    else if (r.status === 403) lkLessons = [];       // no answer at all keeps what is shown
     renderLektier();
   }
 
@@ -584,7 +587,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
   addEventListener("pageshow", e => { refresh(); if (e.persisted) loadLektier(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(); loadLektier(); } });
   if (window.PD3Sync && PD3Sync.enabled()) { let c = PD3Sync.code(); PD3Sync.onState(() => { if (PD3Sync.code() !== c) { c = PD3Sync.code(); loadLektier(); } }); }
-  addEventListener("storage", refresh);
+  addEventListener("storage", () => { refresh(); if (lektierOn() && PD3Lektier.code() !== lkCode) loadLektier(); });
 
   // opening a writing drill counts as practising Skriv (the site cannot see the drill itself)
   const countOpen = e => {

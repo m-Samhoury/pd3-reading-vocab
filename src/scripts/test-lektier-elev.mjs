@@ -111,7 +111,7 @@ const look = () => ev(`(() => {
   for (const n of document.querySelectorAll("main a, main button, main input, main textarea")) {
     const r = n.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) small.push(n.textContent.trim().slice(0, 30) + " " + Math.round(r.width) + "x" + Math.round(r.height));
   }
-  return { sideways: document.documentElement.scrollWidth > innerWidth, weak, small };
+  return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, weak, small };
 })()`);
 const looksRight = async name => { const l = await look(); check(name, !l.sideways && !l.weak.length && !l.small.length, l); };
 const lektierLink = () => ev(`[...document.querySelectorAll('[data-door="skriv"] .acts a')].map(a => a.getAttribute("href")).filter(h => h.startsWith("lektier"))`);
@@ -226,6 +226,36 @@ await click(`#taskDone`);
 await waitFor(`!document.querySelector("#taskDone[aria-disabled]")`);
 check("41 AC-3 and can be undone", await count() === "1 af 4", await count());
 noErrors("41 checklist: no console errors");
+
+// an answer that was asked for before a tick must not undo it on the screen
+await reset({ lessons: [NOW()] });
+await open("lektier.html", { code: OWNER });
+await settled();
+await q(`(() => { const real = PD3Lektier.call; let held = false; PD3Lektier.call = async (op, a) => { const r = await real(op, a); if (op === "get" && !held) { held = true; await new Promise(go => { window.__release = go; }); } return r; }; document.dispatchEvent(new Event("visibilitychange")); })()`);
+await waitFor(`window.__release`);
+await click(`[data-focus="tick-a"]`);
+await q(`window.__release()`);
+await sleep(500);
+check("41 an older answer does not undo a saved tick", await count() === "1 af 4", await count());
+// unticked here, ticked again on another device: the next answer equals the last fetched one, and must still be drawn
+await reset({ lessons: [NOW({ work: { ticks: { a: true }, texts: {} } })] });
+await open("lektier.html", { code: OWNER });
+await settled();
+await click(`[data-focus="tick-a"]`);
+await waitFor(`document.querySelector('[data-focus="tick-a"]').getAttribute("aria-disabled") !== "true"`);
+await reset({ lessons: [NOW({ work: { ticks: { a: true }, texts: {} } })] });
+await q(`document.dispatchEvent(new Event("visibilitychange"))`);
+await sleep(500);
+check("41 a tick from another device shows after one was undone here", await count() === "1 af 4", await count());
+// a sent text is done for good
+const when = new Date().toISOString();
+await reset({ lessons: [NOW({ work: { ticks: {}, texts: { c: { v1: { rev: 1, text: "Vi gik en lang tur.", words: 5, updatedAt: when, sentAt: when }, v2: null } } } })] });
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("41 a sent text: its box is ticked and locked, and there is no done button", await q(`(() => { const b = document.querySelector('[data-focus="tick-c"]'); return b.getAttribute("aria-checked") === "true" && b.getAttribute("aria-disabled") === "true" && !document.querySelector("#taskDone"); })()`) === true && await count() === "1 af 4");
+await reset({ lessons: [OLD, NOW({ work: { ticks: { a: true }, texts: {} } })] });
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
 
 // a tick that cannot be saved
 await q(`window.PD3Lektier.call = async () => ({ ok: false, status: 0, data: null, error: "down" })`);
