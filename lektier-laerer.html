@@ -128,6 +128,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-fields .k-input.k-input { min-height: 44px; padding: 8px 12px; border-radius: 10px; }
 .t-side textarea.k-input.k-input { min-height: 84px; }
 .t-gone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 4px 12px; border-radius: 14px; border: 2px dashed var(--line-strong); font-size: .875rem; }
+.t-marktext.r6o-annotatable:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-height: 500px) { .t-pal { position: static; } }    /* a phone on its side: docked, the types would cover the text */
 @media (min-width: 1100px) {
   .t-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
   .t-marks { overflow: auto; min-height: 80px; flex: 0 1 auto; }
@@ -136,7 +138,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   .t-pal { padding: 8px; }
   .t-pal:not(.has-sel) .t-types, .t-pal:not(.has-sel) .t-mode, .t-keys { display: none; }
   .t-type { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 3px; padding: 6px 4px; font-size: .75rem; }
-  .t-type small { display: none; }
+  .t-type small { font-size: .625rem; overflow-wrap: anywhere; hyphens: auto; }
 }
 @media (max-width: 480px) { .t-role, .brand > span:not(.logo) { display: none; } }
 </style>
@@ -156,7 +158,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 <main class="wrap" id="app" tabindex="-1"></main>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
-<script src="assets/lektier.dc876e2f1a.js"></script>
+<script src="assets/lektier.eb05098a9e.js"></script>
 <script src="src/vendor/recogito.js?v=4.4.0"></script>
 <script>
 (() => {
@@ -317,8 +319,6 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     off: () => notice("Homework is not set up yet", ["This site has no homework server yet. Nothing is sent or read."], { kind: "off" }),
     nosync: () => notice("Homework shows when sync is set up", ["Open the sync link or scan the QR code your student gave you, once, in this browser."],
       { kind: "nosync", button: { tag: "No sync code", icon: "sync", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
-    other: () => notice("There is no homework for this code", ["This browser has a sync code, but not your student’s. Ask your student for the sync link or QR code."],
-      { kind: "other", button: { tag: "Other code", icon: "lock", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
     down: () => notice("The homework server does not answer", ["Nothing is lost. Try again in a moment. The rest of the site works as before."],
       { kind: "down", button: { tag: "Server down", icon: "x", label: "Try again", run: () => { app.focus(); load(); } } }),
     loading: () => el("div", { class: "lk-page lk-narrow" }, el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
@@ -895,7 +895,6 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     show(SCREENS.loading());
     const res = await api.call("get", { as: "laerer" });
     if (me !== run) return;
-    if (res.status === 403) return show(SCREENS.other());
     if (!res.ok || !res.data || !Array.isArray(res.data.lessons)) return show(SCREENS.down());
     lessons = res.data.lessons; ready = true; cur = null;
     render();

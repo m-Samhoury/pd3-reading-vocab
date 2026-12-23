@@ -156,8 +156,8 @@ noErrors("39 no code");
 await each("39-nosync", async n => { await open({}); await layout(n); await shot(n); });
 
 await open({ code: OTHER });
-check("39 another code: no homework for this code", await state() === "other" && /no homework for this code/.test(await text()), await text());
-noErrors("39 other code", /403/);
+check("39 another code: its own homework, none yet", await state() === "empty", await text());
+noErrors("39 other code");
 await each("39-other", async n => { await open({ code: OTHER }); await layout(n); await shot(n); });
 
 await open({ code: OWNER, url: DEAD });
@@ -454,7 +454,8 @@ check("46 a selection too long for one mark is refused, and said", /Too long for
 await view(375, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true });
 await seed([sentL]); await open({ code: OWNER });
 const finger = async word => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word); await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300); };
-await finger("gammel"); await finger("havn"); await type(3);
+check("46 AC-2 the Danish names are shown on a phone too", await finger("gammel") === undefined && await ev(`[...document.querySelectorAll(".t-type small")].every(n => n.offsetParent && n.getBoundingClientRect().height > 0)`));
+await finger("havn"); await type(3);
 check("46 AC-10 touch: the first word, then the last", JSON.stringify(await quotes()) === '["gammel havn:3"]', await quotes());
 await send("Emulation.setTouchEmulationEnabled", { enabled: false });
 await view(1280, false);
