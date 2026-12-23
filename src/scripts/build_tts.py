@@ -7,6 +7,9 @@ Texts (in this order, the priority order, which follows the Ord & Fraser plan's 
   2. every other phrase of pd3-data/phrases.json in the PD3 project (PD3_EXAMS, or --phrases; kind "sentence")
   3. the oral-topic words of pd3-data/oral-vocab.json, topic by topic: each word ("da") and its model-answer sentence (--oral)
   4. the reading words of data/words.json ("display"; --no-reading leaves them out)
+  5. the Danish of every example of Forklar mere (PD3-18): the more file named by the "more" key of the one ord/data.*.js
+     (window.ORD_MORE, items[*].ex[].da, kind "sentence", id x-<item>-<n>), in ORD order, after everything above. A "more" key
+     that names a missing file stops the run; without the key there are no such texts. The newest ord/more.*.js is never guessed.
 Each text is voiced once, even when several words share it.
 
 Settings: src/tts.json
@@ -29,6 +32,12 @@ text is gone are removed (unless --keep).
 Spending is written to audio/ord/usage.json ({provider: {"YYYY-MM": units}}, samples included), because neither API
 reports the free credits left; the dry run shows each provider's budget left this month.
 
+Budget (PD3-18): before every request, TTS take and speech-to-text call alike, the run re-reads audio/ord/usage.json under one
+lock and sends the request only when its cost (cost(p, text)) still fits the provider's month budget; the cost is written at once.
+A request that would overdraw the budget is not sent: the run stops, keeps what it made and says what is left. On any other error
+(HTTP 402 or any credit or billing error included) no queued request is sent: the pool is shut down with cancel_futures=True.
+--only fish limits the run to one provider (the free fish.audio model, s2.1-pro-free; a model without -free is refused).
+
 API keys come from the env var or key file named in src/tts.json (FISH_API_KEY / ~/.config/fish-audio/key,
 CARTESIA_API_KEY / ~/.config/cartesia/key) and are never printed.
 
@@ -37,7 +46,7 @@ CARTESIA_API_KEY / ~/.config/cartesia/key) and are never printed.
   python3 src/scripts/build_tts.py --list-voices fish            # Danish voices of a provider
   python3 src/scripts/build_tts.py --samples fish:ID1,cartesia:ID2 [--text T]   # work/tts-samples/ (not committed)
 """
-import argparse, concurrent.futures, datetime, difflib, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import argparse, concurrent.futures, datetime, difflib, glob, hashlib, json, os, re, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -85,9 +94,14 @@ def cost(p, text):
     return len(text.encode()) if p["unit"] == "bytes" else len(text)
 
 
+def require_free(p):
+    """The owner's rule: only a free fish.audio model, checked before anything is charged or sent."""
+    if not str(p.get("model", "")).endswith("-free") and not p.get("allow_paid"):
+        sys.exit(f"refusing paid fish.audio model {p.get('model')!r}: set a -free model in src/tts.json")
+
+
 def fish_tts(p, text, voice):
-    if not p["model"].endswith("-free") and not p.get("allow_paid"):
-        sys.exit(f"refusing paid fish.audio model {p['model']!r}: set a -free model in src/tts.json")
+    require_free(p)
     b = {"text": text, "reference_id": voice, "format": "mp3", "mp3_bitrate": p.get("bitrate", 64),
          "sample_rate": 44100, "normalize": True, "latency": "normal"}
     if p.get("speed", 1) != 1:
@@ -131,6 +145,7 @@ def cartesia_voices(p):
 
 def fish_asr(p, data):
     """The text fish.audio's speech-to-text hears in an mp3 (Danish)."""
+    require_free(p)
     bnd = hashlib.sha1(data).hexdigest()
     body = b"".join([f'--{bnd}\r\nContent-Disposition: form-data; name="language"\r\n\r\nda\r\n'.encode(),
                      f'--{bnd}\r\nContent-Disposition: form-data; name="audio"; filename="a.mp3"\r\n'
@@ -206,6 +221,30 @@ def texts(phrases_path, oral_path=None, reading=False):
     if reading:         # the reading words (Læse-ord), the word only
         for w in json.load(open(os.path.join(REPO, "data", "words.json"), encoding="utf-8")):
             add("r-" + w["id"], "word", w["display"])
+    for i, t in more_texts(ord_):       # Forklar mere: after every text above
+        add(i, "sentence", t)
+    return out
+
+
+def more_texts(ord_):
+    """[(id, text)] for the Danish of every example in the more file that ORD names (ORD.more). No `more` key: []. A key that
+    names a file that does not exist stops the run; the newest ord/more.*.js is never picked by name or date."""
+    more = ord_.get("more")
+    if not more:
+        return []
+    path = os.path.join(REPO, more)
+    if not os.path.isfile(path):
+        sys.exit(f"ORD.more names {more}, which does not exist: build_ord.py has not been run, or the data file is stale")
+    s = open(path, encoding="utf-8").read()
+    try:
+        m = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    except ValueError as e:
+        sys.exit(f"{more} is not readable: {e}")
+    out = []
+    for iid, e in (m.get("items") or {}).items():
+        for n, x in enumerate(e.get("ex") or [], 1):
+            if x.get("da"):
+                out.append((f"x-{slug(iid)}-{n}", x["da"]))
     return out
 
 
@@ -243,6 +282,124 @@ def spend(usage, name, n):
     save(USAGE, usage)
 
 
+class BudgetStop(Exception):
+    """The next request would overdraw the provider's month budget: nothing more is sent."""
+
+
+class Ledger:
+    """The month's spending, checked live under one lock before every request. Every TTS take and every speech-to-text call is
+    charged at cost(p, text) (retakes included) at once, and a request that would overdraw the budget is refused."""
+
+    def __init__(self, cfg, path=None, month=None):
+        self.cfg, self.path, self.month = cfg, path or USAGE, month or MONTH
+        self.lock = threading.Lock()
+        self.requests = 0
+
+    def left(self, name):
+        usage = load(self.path, {})
+        return self.cfg["providers"][name]["budget"] - usage.get(name, {}).get(self.month, 0)
+
+    def charge(self, name, amount, stop=None):
+        with self.lock:
+            if stop is not None and stop.is_set():
+                raise BudgetStop("stopped")
+            if amount > self.left(name):
+                raise BudgetStop(f"{name}: {amount} {self.cfg['providers'][name]['unit']} would overdraw the budget "
+                                 f"({self.left(name)} left this month)")
+            usage = load(self.path, {})
+            usage.setdefault(name, {})[self.month] = usage.get(name, {}).get(self.month, 0) + amount
+            save(self.path, usage)
+            self.requests += 1
+
+
+def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, workers=2):
+    """Make the recordings of plan ((id, kind, text, variant, speed, provider) jobs). Each request is charged first
+    (Ledger.charge). On BudgetStop or any other error (BaseException, a SystemExit from a worker included) the pool is shut
+    down with cancel_futures=True, so no queued request is sent; the results already made are still handed to on_result.
+    Returns (done, stopped) where stopped is the BudgetStop message or None; any other error is raised after that."""
+    tts, asr = tts or TTS, asr or ASR
+    for job in plan:                    # before any charge or request: a fish.audio job needs a free model
+        if job[5] == "fish":
+            require_free(conf(job[5], job[4]))
+    stop = threading.Event()
+
+    def run(job):
+        try:
+            return make(job)
+        except BaseException:           # the worker that fails stops the others before it lets go of its slot
+            stop.set()
+            raise
+
+    def make(job):
+        """Make the recording; with check.takes > 1 (and speech-to-text for the provider) listen to each take and make another
+        while words are missing, keeping the take with the fewest missing words."""
+        i, kind, t, v, speed, n = job
+        p = conf(n, speed)
+        c = cost(p, t)
+        best, spent = None, 0
+        for _ in range(takes if n in asr else 1):
+            try:
+                ledger.charge(n, c, stop)
+            except BudgetStop:
+                if best is not None:                    # a take already paid for is kept, not thrown away
+                    break
+                raise
+            data = tts[n](p, t, p["voice"])
+            spent += 1
+            miss = []
+            if n in asr and takes > 1:
+                try:
+                    ledger.charge(n, c, stop)           # a speech-to-text call is charged like a take
+                except BudgetStop:
+                    if best is not None:                # keep the take that was checked; this one is not
+                        break
+                    return job, data, ["(not checked: budget)"], spent
+                miss = missing_words(t, asr[n](p, data))
+            if best is None or len(miss) < len(best[1]):
+                best = (data, miss)
+            if not miss:
+                break
+        return job, best[0], best[1], spent
+
+    pool = concurrent.futures.ThreadPoolExecutor(max(1, min(workers, len(plan) or 1)))
+    futs = [pool.submit(run, job) for job in plan]
+    done, handled, stopped, error = [], set(), None, None
+
+    def take(fut):
+        if id(fut) in handled or fut.cancelled() or not fut.done():
+            return
+        handled.add(id(fut))
+        e = fut.exception()
+        if e is None:
+            done.append(fut.result())
+            if on_result:
+                on_result(fut.result())
+
+    try:
+        for fut in concurrent.futures.as_completed(futs):
+            e = fut.exception()
+            if isinstance(e, BudgetStop):
+                raise e
+            if e is not None:
+                raise e
+            take(fut)
+    except BudgetStop as e:
+        stopped = str(e)
+        error = None
+    except BaseException as e:      # a SystemExit from a worker too
+        error = e
+    if stopped or error:
+        stop.set()
+        pool.shutdown(wait=True, cancel_futures=True)
+        for fut in futs:
+            take(fut)
+    else:
+        pool.shutdown(wait=True)
+    if error is not None:
+        raise error
+    return done, stopped
+
+
 def pick(cfg, kind, text, budget):
     """The provider for a text: its kind's provider if set, else the first in order with budget for it."""
     names = [cfg["kinds"][kind]] if cfg.get("kinds", {}).get(kind) else cfg["order"]
@@ -263,11 +420,20 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="generate at most this many texts (in priority order)")
     ap.add_argument("--keep", action="store_true", help="do not remove files whose text is gone")
+    ap.add_argument("--only", metavar="PROVIDER", help="use only this provider (the run never falls back to another one)")
     ap.add_argument("--list-voices", metavar="PROVIDER")
     ap.add_argument("--samples", help="comma-separated provider:voice_id pairs to try with --text")
     ap.add_argument("--text", default=SAMPLE_TEXT)
     a = ap.parse_args()
     cfg = json.load(open(CONFIG, encoding="utf-8"))
+    if a.only:
+        if a.only not in cfg["providers"]:
+            sys.exit(f"--only {a.only}: not a provider of src/tts.json")
+        cfg["providers"] = {a.only: cfg["providers"][a.only]}
+        cfg["order"] = [a.only]
+        cfg["kinds"] = {k: (a.only if v else v) for k, v in (cfg.get("kinds") or {}).items()}
+    if "fish" in cfg["providers"]:          # before the plan, the dry run or any request
+        require_free(cfg["providers"]["fish"])
     usage = load(USAGE, {})
     budget = left(cfg, usage)
 
@@ -342,6 +508,13 @@ def main():
         use = sum(cost(p, t) for *_, t, _v, _s, m in [(x[0], x[1], x[2], x[3], x[4], x[5]) for x in plan] if m == n)
         print(f"  {n:9} {p['model']:13} voice {p.get('voice') or '(none)':34} "
               f"budget left {budget[n]:>6} {p['unit']}, this run {use:>5}, after {budget[n] - use:>6}")
+    tk = (cfg.get("check") or {}).get("takes", 1)
+    for n, p in cfg["providers"].items():
+        mine = [x for x in plan if x[5] == n]
+        if mine:
+            once = sum(cost(p, x[2]) for x in mine) * (2 if tk > 1 and n in ASR else 1)
+            print(f"  {n:9} each text is charged per take and per speech-to-text check: {once} {p['unit']} if every text passes the "
+                  f"first take, at most {once * tk if tk > 1 else once} with retakes; a request that would overdraw the budget is not sent")
     if a.dry_run:
         for i, kind, t, v, speed, n in plan:
             print(f"  {n:9} {cost(cfg['providers'][n], t):4}  {(v or 'normal'):6}  {i:28}  {t}")
@@ -355,40 +528,35 @@ def main():
         return {"v": 2, "items": {**old[""], **new[""]}, "slow": {**old["slow"], **new["slow"]}}
 
     takes = (cfg.get("check") or {}).get("takes", 1)
+    ledger = Ledger(cfg)
+    counter = [0]
 
-    def run(job):
-        """Make the recording; with check.takes > 1 (and speech-to-text for the provider) listen to each take and make
-        another while words are missing, keeping the take with the fewest missing words."""
-        i, kind, t, v, speed, n = job
+    def on_result(res):
+        (i, kind, t, v, speed, n), data, miss, spent = res
         p = conf(n, speed)
-        best, spent = None, 0
-        for _ in range(takes if n in ASR else 1):
-            data = TTS[n](p, t, p["voice"])
-            spent += 1
-            miss = missing_words(t, ASR[n](p, data)) if n in ASR and takes > 1 else []
-            if best is None or len(miss) < len(best[1]):
-                best = (data, miss)
-            if not miss:
-                break
-        return job, best[0], best[1], spent
-    workers = min(cfg.get("concurrency", 2), max(1, len(plan)))
-    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        for k, ((i, kind, t, v, speed, n), data, miss, spent) in enumerate(pool.map(run, plan), 1):
-            p = conf(n, speed)
-            h = digest(n, p, t)
-            if len(data) < 1000:
-                sys.exit(f"suspiciously small audio for {t!r}: {len(data)} bytes")
-            spend(usage, n, cost(p, t) * spent)
-            name = f"{slug(i)}{'.' + v if v else ''}.{h}.mp3"
-            open(os.path.join(OUT, name), "wb").write(data)
-            e = {"id": i, "kind": kind, "provider": n, "model": p["model"], "voice": p["voice"],
-                 "file": f"audio/ord/{name}", "hash": h, "cost": cost(p, t)}
-            if v:
-                e["speed"] = speed
-            new[v][t] = e
-            print(f"  {k}/{len(plan)}  {n:9} {(v or 'normal'):6} {len(data) // 1024:3} KB  {t}"
-                  + (f"  ({spent} takes)" if spent > 1 else "") + (f"  NOT HEARD: {miss}" if miss else ""), flush=True)
-            save(MANIFEST, snapshot())      # a stopped run keeps what it paid for
+        h = digest(n, p, t)
+        if len(data) < 1000:
+            sys.exit(f"suspiciously small audio for {t!r}: {len(data)} bytes")
+        name = f"{slug(i)}{'.' + v if v else ''}.{h}.mp3"
+        open(os.path.join(OUT, name), "wb").write(data)
+        e = {"id": i, "kind": kind, "provider": n, "model": p["model"], "voice": p["voice"],
+             "file": f"audio/ord/{name}", "hash": h, "cost": cost(p, t)}
+        if v:
+            e["speed"] = speed
+        new[v][t] = e
+        counter[0] += 1
+        print(f"  {counter[0]}/{len(plan)}  {n:9} {(v or 'normal'):6} {len(data) // 1024:3} KB  {t}"
+              + (f"  ({spent} takes)" if spent > 1 else "") + (f"  NOT HEARD: {miss}" if miss else ""), flush=True)
+        save(MANIFEST, snapshot())      # a stopped run keeps what it paid for
+
+    try:
+        _, stopped = generate(plan, conf, takes, ledger, on_result=on_result, workers=cfg.get("concurrency", 2))
+    finally:
+        save(MANIFEST, snapshot())
+    if stopped:
+        print(f"stopped, nothing more sent: {stopped}")
+        for n in cfg["providers"]:
+            print(f"  {n}: {ledger.left(n)} {cfg['providers'][n]['unit']} left this month")
 
     # recordings not handled this run (--limit, or no budget) keep their old entry while its file is there
     for v in new:

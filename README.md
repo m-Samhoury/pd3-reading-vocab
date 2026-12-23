@@ -329,7 +329,7 @@ plays. The mute button turns the effects off, not the speech; its state is kept 
 **Voice files** (played by the page since PD3-15a): `audio/ord/` holds a natural Danish recording (mp3 64 kbps) of every text the page has or will get, in the
 order of the plan's daily queue: the Unit 1 words and example sentences, the other phrases of `phrases.json`, the oral-topic words of `oral-vocab.json`
 with their model-answer sentences (topic by topic), and the reading words of `data/words.json` (word only). Made with the fish.audio API (free model
-`s3-pro-free`, voice *Klar Dansk Stemme*). Fraser Units 2–14 are not written yet: run the script again once they are in `phrases.json`.
+`s2.1-pro-free`, voice *Klar Dansk Stemme*; `src/tts.json` names the current model, an older `s3-pro-free` file is kept as it is). Fraser Units 2–14 are not written yet: run the script again once they are in `phrases.json`.
 `audio/ord/manifest.json` maps the exact Danish text to its file: `{"v": 2, "items": {"<text>": {"id", "kind": "word"|"sentence", "provider", "model", "voice", "file", "hash", "cost"}}}`
 (`file` relative to the site root). `src/scripts/build_tts.py` makes them; settings in `src/tts.json`; spending per provider and month in `audio/ord/usage.json`.
 
@@ -400,15 +400,56 @@ Every item has `id, src, da, en, forms, chunk, bare, accept, ex {id, da, en, hl}
 `ord/data.*.js` is missing). The test (Chrome, default port 9368) walks full sessions with real taps and keys, with a stubbed
 `speechSynthesis`; it covers the scheduler (seeded days through `__ordToday`), the plan, bad stored values, export/import, the ✕ confirm and the date edge cases. `assisted-learning.html` is unchanged.
 
+### Forklar mere (PD3-18)
+
+Mød ordet shows the item's English right under the word and its forms (every source), and a closed *Forklar mere* section under the card. It holds
+*Betydning* (the senses in our own words, Danish with small English and the AI tag, plus a link *Se ordet i Den Danske Ordbog*), *Flere eksempler* (2–3 sentences with English, 🔊 and 🐢) and *Grammatik*
+(*Ordklasse*, *Bøjning*, *Forbindelse*, *Brug*, *Tips*, each only when it has data). The same panel opens in a dialog from the answer sheet (*Forklar mere*) and from the Ordliste (*Forklar*).
+Opening it only unfolds text: nothing plays, nothing is saved. Sentences come from the exams (*Fra en prøve*), the oral model answers (*Fra et modelsvar*) or are written by AI (AI tag on the Danish line); every English line of the panel carries the AI tag.
+
+**Content files** (our own words, public; `{"v": 1, "items": {"<item id>": {...}}}`, 1-space indent, keys sorted): `src/lexicon/forklar/fraser.json` (the 17 words and 27 phrases), `reading.json` (the 408 reading words) and `oral.json` (the oral words).
+An entry has `ddo` (the DDO query of the word, for the link and the sense check; `null` when DDO has no article), `pos` (`substantiv`, `verbum`, `adjektiv`, `adverbium`, `præposition`, `konjunktion`, `pronomen`, `udråbsord`, `talord`, `fast udtryk`, `præpositionsforbindelse`),
+`forms` (up to 4 base forms, only when no other source has them), `senses` (1–4 of `{da, en, n}`; Danish up to 25 tokens, English up to 20; omitted when `data/words.json` has our own senses), `examples` (2–3 of `{da, en, src: exam|answer|ai, ref}`; exam sentences must be found word for word
+in `data/words.json` or `exam-sentences.json`, model-answer sentences in `oral-answers.json` under their `ref`, with the English from `oral-translations.json` when `en` is empty; AI sentences have 3–14 tokens),
+`tips` (up to 2 of `{da, en}`) and `ex_en` (the English of the item's main sentence when the source has none: all 408 reading sentences and the oral sentences without `sentence_en`; P-4).
+Reading words with no form and no *Brug* line get their word class from `pos` on the card (P-9). Rules for the writers: Danish first at PD3 level; write each sense in your own words after reading the DDO senses (`python3 src/scripts/forklar_draft.py <id> …` or `--scope o:1-13`
+prints them, with the words.json senses, exam-sentence and model-answer candidates; it writes nothing in the repo); never paste DDO text; the card's own sentence is never an example.
+
+**The DDO guard** (`src/scripts/forklar.py`, run by `build_ord.py` and by `python3 src/scripts/forklar.py check <content file>`): the build loads every definition, example and citation of every page cached by `ddo.py` (`$PD3_EXAMS/work/ddo_cache`) and every value of `pd3-data/translations.json`
+and stops (exit 1, naming the item and the DDO text) when a sense, an AI example, a tip or an `ex_en` equals a DDO text of 4+ tokens, contains a whole DDO definition of 5+ tokens, or shares a run of 7 tokens with one. An item whose `ddo` is not null needs its page in the cache (`forklar_draft.py` fetches it). Exam and model-answer sentences are exempt.
+Texts that come from `data/words.json` or `phrases.json` and match DDO are only reported (`note: DDO match (words.json): …`); an item of phase 1 with such a text must carry its own `senses` in the content file, and a matching source sense or tip never shows in *Forklar mere*.
+
+**Scope of this ticket** (owner answer 2026-12-18): phase 1 = all 44 Fraser items, the 227 oral words of the first 13 topics and the 167 reading words with priority 1–2 (438 items) have senses, examples and tips; the other 603 follow in PD3-20 (content only). The build prints
+`forklar: f a/17 · p b/27 · o c/589 · r d/408 · examples voiced N/M`, the phase-1 items with `ddo: null` (*no DDO article*) and `more audio: N/M`.
+
+**The more file.** `build_ord.py` also writes `ord/more.<hash>.js` (`window.ORD_MORE = {"v": 1, "items": {<id>: {senses, ddo, ex, gram, tips}}, "audio": {text: file}, "slow": {}}`, under 1.5 MB). `ord/data.<hash>.js` stays `v: 4` with two new optional keys: `more` (the more file's path) and `xm: 1` on each item that has an entry
+(a sense, an example, a tip, or a construction or *Brug* the card does not already show; the word class alone does not count). The page loads the more file with a `<script>` tag on the first opening of *Forklar mere* and never before; old files `ord/data.*.js` and `ord/more.*.js` are removed only after every check has passed.
+New flags: `--forklar` (the content folder), `--exam-sentences`, `--translations` (`oral-translations.json`), `--ddo-translations` (`translations.json`); a missing file stops the build before anything is removed.
+
+**Voice for the examples.** `build_tts.py` takes the example sentences from the more file named by `ORD.more` (never the newest `ord/more.*.js`; a missing file stops it) and voices them after all other texts, in ORD order. Only the free fish.audio model is used (`--only fish`; a model without `-free` is refused).
+Before every request (a take and a speech-to-text check alike) the run re-reads `audio/ord/usage.json` under one lock and sends the request only when it still fits the month's budget; an error (an HTTP 402 or any credit or billing error too) cancels every queued request.
+Run it in batches, with a dry run between them, then build again so that `ORD_MORE.audio` is filled:
+
+```bash
+python3 src/scripts/build_ord.py && python3 src/scripts/build_tts.py --only fish --dry-run
+python3 src/scripts/build_tts.py --only fish --limit 50        # repeat with a dry run in between, until nothing is left or the budget is spent
+python3 src/scripts/build_ord.py && python3 src/scripts/render.py
+```
+
+Texts without a file use the browser voice (🔊 and 🐢 are hidden when there is no Danish voice either); the month's run after 1 January voices the rest. The key (`~/.config/fish-audio/key`) is read by the script only and never printed.
+
+**Test hooks of the page** (no effect for a real user): `window.__ordXm = [ids]` sets `xm` on those items of the real data, `window.ORD_MORE` set before the first opening is used instead of loading the file, `window.__ordMoreState()` returns `"idle" | "loading" | "ok" | "error"`, `window.__ordMoreTimeoutMs` replaces the 15 s load timeout.
+`test_build_ord.py` checks the scope coverage, the sources of the examples, the guard (planted copies), the P-4 and P-9 counts, determinism and sizes, `xm` against the more file, the order of `build_tts.texts()` and the budget lock (a stub provider).
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `*.html` | Generated site (served by GitHub Pages) |
-| `ord/` | `data.<hash>.js` – the data of `ord-fraser.html` (`build_ord.py`) |
+| `ord/` | `data.<hash>.js` – the data of `ord-fraser.html`, and `more.<hash>.js` – the *Forklar mere* texts, loaded on the first opening (`build_ord.py`) |
 | `audio/ord/` | Voice files of the Ord & Fraser words, phrases, oral-topic words and sentences, reading words; `manifest.json`, `usage.json` (`build_tts.py`) |
 | `data/` | `words.json`, `groups.json` – the generated vocabulary |
-| `src/lexicon/` | Hand-written entries (senses, examples, word order), Tier 2/3 selection and groups |
+| `src/lexicon/` | Hand-written entries (senses, examples, word order), Tier 2/3 selection and groups; `forklar/*.json` – the Forklar mere content of Ord & Fraser |
 | `sync/` | The pd3-sync Lambda (merge rules, handler, mock server, deploy README, unit test) |
 | `src/vendor/` | `qrcode.js` (qrcode-generator, MIT) |
 | `src/templates/` | Page templates, CSS, JS, UI strings (`i18n.js`) |

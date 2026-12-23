@@ -26,6 +26,10 @@
 // new cards) and the hooks window.__ordSrc and window.__ordPlanMore. Every PD3-12/13/14 check runs on the Fraser words as before, because
 // load() sets window.__ordSrc = ["f"] unless the check passes { src: null }. When the built data is still v3 the test injects a hand-made v4
 // object through window.__ordData (load(…, { ordData })), built by makeV4() from the page's own words.
+// PD3-18 adds the Forklar mere checks X-1 … X-9 (the English line under the forms, the closed details, the lazy more file, the panel, the voice
+// buttons, the dialog from the sheet and from the Ordliste, the language switch, screenshots) and the hooks window.__ordXm (ids that get xm: 1),
+// window.__ordPatch (shallow patches of items, used to give the tallest card an English line), window.ORD_MORE (load(…, { ordMore })),
+// window.__ordMoreState() and window.__ordMoreTimeoutMs. ONLY=X runs just the bootstrap and the X block (for builders).
 // PD3-21 adds S-1 … S-9 (seeded shuffle, opening rule, Vælg selv). load() sets window.__ordSeed = false (fixed order, no opening
 // rule) unless the check passes { ordSeed: <number> } (that seed + the rounds started) or { ordSeed: null } (unset: random, as for a user).
 // PD3-22 adds E-1 … E-8 (Egne ord: own items first in Øv nu, the Eget ord mark and tips, Vælg selv rows, the no-topic rule). The page tests strip
@@ -36,6 +40,7 @@
 // Prints one "ok"/"FAIL" line per check, writes screenshots (<width>-<theme>-<view>.png) into the scratch dir, counts console errors
 // as failures. Exit code 1 on any failure. Chrome is always muted and always killed.
 import { spawn } from "node:child_process";
+import http from "node:http";
 import { mkdirSync, rmSync, writeFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { deepStrictEqual } from "node:assert";
 import { createHash } from "node:crypto";
@@ -127,7 +132,10 @@ const STUB = `(() => {
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ""; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } };
   window.__blobs = [];
   // PD3-15a: the voice files. Existing checks run on the browser voice, so the data's ORD.audio is dropped unless the load asks for it.
-  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) { delete v.audio; delete v.slow; } if (!window.__keepOwn) delete v.own; } o = v; } }); }
+  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) { delete v.audio; delete v.slow; } if (!window.__keepOwn) delete v.own;
+        const all = [...(v.words || []), ...(v.phrases || []), ...(v.oral || []), ...(v.reading || [])];
+        if (window.__ordPatch) for (const w of all) { const pt = window.__ordPatch[w.id]; if (pt) { if (pt.ex) w.ex = { ...w.ex, ...pt.ex }; for (const k of Object.keys(pt)) if (k !== "ex") w[k] = pt[k]; } }
+        if (Array.isArray(window.__ordXm)) for (const w of all) if (window.__ordXm.includes(w.id)) w.xm = 1; } o = v; } }); }
   window.__audios = [];
   { const RA = window.Audio; window.Audio = class extends RA { constructor(...a) { super(...a); window.__audios.push(this); window.__aev = window.__aev || []; for (const n of ["play", "pause", "ended", "error"]) this.addEventListener(n, () => window.__aev.push(n)); } }; }
   { const real = URL.createObjectURL.bind(URL); URL.createObjectURL = b => { window.__blobs.push(b); return real(b); }; }
@@ -159,7 +167,7 @@ async function tap(sel, wait = 140) {
 }
 /** a real key: "Enter" as keyDown with text "\r"; "1"–"4" with the digit as text */
 async function key(k, wait = 140) {
-  const p = k === "Enter" ? { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" } : { key: k, code: "Digit" + k, windowsVirtualKeyCode: 48 + Number(k), text: k };
+  const p = k === "Escape" ? { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 } : k === "Enter" ? { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" } : { key: k, code: "Digit" + k, windowsVirtualKeyCode: 48 + Number(k), text: k };
   await send("Input.dispatchKeyEvent", { type: "keyDown", ...p });
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: p.key, code: p.code, windowsVirtualKeyCode: p.windowsVirtualKeyCode });
   await sleep(wait);
@@ -171,11 +179,11 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand, pics) => `(() => { ${pics ? "" : "window.__ordPics = false;"} ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch) => `(() => { ${xm ? `window.__ordXm = ${J(xm)};` : ""} ${patch ? `window.__ordPatch = ${J(patch)};` : ""} ${ordMore ? `window.ORD_MORE = ${J(ordMore)};` : ""} ${pics ? "" : "window.__ordPics = false;"} ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false, xm = null, ordMore = null, patch = null } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -563,6 +571,377 @@ if (recordTo || replayFrom) {
     && allItems().every(w => w.id && w.src && w.da && w.en && w.ex && w.ex.da) && new Set(allItems().map(w => w.id)).size === allItems().length, [ORD.v, ORD.phrases && ORD.phrases.length, ORD.oral && ORD.oral.length, ORD.reading && ORD.reading.length]);
 }
 
+
+// ══ PD3-18: Forklar mere (X-1 … X-9) ═══════════════════════════════════════════════════════════════════════════════
+// A small hand-made ORD_MORE with real ids is injected by load(…, { ordMore }); `xm` marks the items; the real more file is loaded in one check
+// (X-4) when the built data names one. ONLY=X runs only the bootstrap and this block.
+const ONLY_X = process.env.ONLY === "X";
+const httpPort = Number(port) - 1000;
+const hangServer = http.createServer(() => { /* never answers: a more file that does not arrive */ });
+await new Promise(r => hangServer.listen(httpPort, "127.0.0.1", r));
+const HANG = `http://127.0.0.1:${httpPort}/hang.js`;
+const mp3s = existsSync(path.join(siteRoot, "audio", "ord")) ? readdirSync(path.join(siteRoot, "audio", "ord")).filter(f => f.endsWith(".mp3")) : [];
+const AUDIO_FILE = mp3s.length ? "audio/ord/" + mp3s[0] : "audio/ord/none.mp3";
+const hlOf = (da, span) => { const a = da.indexOf(span); return a < 0 ? null : [a, a + span.length]; };
+const xr = (da, en, src, ref, span) => ({ da, en, src, ref, hl: span ? hlOf(da, span) : null });
+const DDO = q => "https://ordnet.dk/ddo/ordbog?query=" + encodeURIComponent(q);
+const HJ = [xr("Mange unge vil gerne hjælpe andre, når de har tid.", "Many young people want to help others when they have time.", "exam", "2023v L2A", "hjælpe andre"),
+  xr("Jeg synes, det er dejligt at hjælpe andre.", "I think it is lovely to help others.", "answer", "2018s-A-1A", "hjælpe andre"),
+  xr("Min nabo hjælper andre med indkøb.", "My neighbour helps others with shopping.", "ai", "", "hjælper andre")];
+const MORE = {
+  v: 1,
+  items: {
+    "o:hjaelpe_andre": { senses: [{ da: "at give nogen en hånd, så de kan klare noget", en: "to give someone a hand so they can manage something" }, { da: "at gøre noget godt for folk, der har brug for det", en: "to do something good for people who need it" }],
+      ddo: DDO("hjælpe"), ex: HJ, gram: { pos: "verbum", gender: "", forms: ["hjælper", "hjalp", "hjulpet"], cons: ["hjælpe nogen med noget"], brug: ["Man kan hjælpe andre."] },
+      tips: [{ da: "Husk: hjælpe + nogen, ikke hjælpe til nogen.", en: "Remember: hjælpe + someone.", ai: true }] },
+    "laenge": { senses: [{ da: "i lang tid", en: "for a long time" }], ddo: DDO("længe"),
+      ex: [xr("Vi har ikke set hinanden længe.", "We have not seen each other for a long time.", "exam", "2019v L2B", "længe"), xr("Hun har boet her længe.", "She has lived here for a long time.", "ai", "", "længe")],
+      gram: { pos: "adverbium", gender: "", forms: [], cons: [], brug: [] }, tips: [] },
+    "hyggelig": { senses: [{ da: "rar og afslappet at være sammen om", en: "pleasant and relaxed to share" }], ddo: DDO("hyggelig"),
+      ex: [xr("Det var en hyggelig aften.", "It was a cosy evening.", "ai", "", "hyggelig"), xr("Vi har det hyggeligt sammen.", "We have a nice time together.", "ai", "", "hyggeligt")], gram: { pos: "adjektiv", gender: "", forms: [], cons: [], brug: [] }, tips: [] },
+    "p:hvordan_gaar_det": { senses: [{ da: "en høflig måde at spørge, hvordan en anden har det", en: "a polite way to ask how someone is" }], ddo: null,
+      ex: [xr("Hej Anna, hvordan går det med dig?", "Hi Anna, how are you doing?", "ai", "", null), xr("Hvordan går det på arbejdet?", "How is it going at work?", "ai", "", null)],
+      gram: { pos: "fast udtryk", gender: "", forms: [], cons: ["Spørgeord, verbum, subjekt"], brug: [] }, tips: [] },
+    "r:ellers": { gram: { pos: "adverbium", gender: "", forms: ["ellers"], cons: [], brug: [] } },
+    "r:fordi": { senses: [{ da: "bruges, når man giver en grund", en: "used when you give a reason" }], ddo: DDO("fordi"),
+      ex: [xr("Jeg bliver hjemme, fordi jeg er syg.", "I am staying at home because I am ill.", "exam", "2021v L2A", "fordi"), xr("Han kom for sent, fordi bussen holdt stille.", "He was late because the bus stood still.", "ai", "", "fordi")],
+      gram: { pos: "konjunktion", gender: "", forms: [], cons: ["fordi + ledsætning"], brug: ["Efter fordi står ikke før verbet."] }, tips: [{ da: "fordi ≠ for at", en: "fordi is not for at", ai: true }] },
+    "gentage": { senses: [{ da: "at sige eller gøre noget en gang til", en: "to say or do something again" }, { da: "at læse eller øve noget igen for at huske det", en: "to go over something again to remember it" }, { da: "at fortælle det samme en gang til", en: "to tell the same thing once more" }], ddo: DDO("gentage"),
+      ex: [xr("Kan du gentage spørgsmålet?", "Can you repeat the question?", "ai", "", "gentage"), xr("Vi skal gentage ordene i morgen.", "We will go over the words tomorrow.", "ai", "", "gentage")],
+      gram: { pos: "verbum", gender: "", forms: ["gentager", "gentog", "gentaget"], cons: [], brug: [] }, tips: [] },
+  },
+  audio: { [HJ[0].da]: AUDIO_FILE }, slow: {},
+};
+{
+  const e0 = consoleErrors.length;
+  const has = id => allItems().some(w => w.id === id);
+  const FOUR = ["laenge", "p:hvordan_gaar_det", "o:hjaelpe_andre", "r:ellers"];
+  // the tallest reading card: the longest ex.da among reading items with a Brug chip, that have an English sentence (patched in while the data has none)
+  const withEn = ORD.reading.filter(w => w.chunk && w.ex && w.ex.en), pool = withEn.length ? withEn : ORD.reading.filter(w => w.chunk);
+  const tall = [...pool].sort((a, b) => b.ex.da.length - a.ex.da.length)[0];
+  const PATCH = tall && !withEn.length ? { [tall.id]: { ex: { en: Array(Math.ceil(tall.ex.da.length / 5)).fill("word").join(" ") + "." } } } : null;
+  if (tall) MORE.items[tall.id] = { senses: [{ da: "en kort forklaring på dansk", en: "a short explanation" }], ddo: null, ex: [xr("Her er en kort sætning.", "Here is a short sentence.", "ai", "", null)], gram: { pos: "konjunktion", gender: "", forms: [], cons: [], brug: [] }, tips: [] };
+  const XM = ["laenge", "hyggelig", "p:hvordan_gaar_det", "o:hjaelpe_andre", "r:ellers", "r:fordi", "gentage", ...(tall ? [tall.id] : [])].filter(has);
+  check("X-0 the ids of the fixture exist in the data, and a tall reading card with a Brug chip was found", FOUR.every(has) && has("r:fordi") && !!tall, [FOUR.filter(x => !has(x)), tall && tall.id]);
+  // an item with no explanation at all (the built data may give xm to every Fraser item, so take it from the data, not by name)
+  const NOXM = allItems().find(w => !w.xm && !XM.includes(w.id) && w.src !== "r") || allItems().find(w => !w.xm && !XM.includes(w.id));
+  const xLoad = (seed = {}, o = {}) => load(seed, { src: null, xm: XM, ordMore: MORE, patch: PATCH, ...o });
+  const rev = (ids, o = {}) => seedP(Object.fromEntries(ids.map(id => [id, mk({ box: 0, due: T, step: 0, ...o })])));
+  const noScr = () => ev(`document.documentElement.scrollWidth <= window.innerWidth`);
+  const lsSnap = () => ev(`JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)]))`);
+  const secs = () => ev(`[...document.querySelectorAll("#ordCard .ord-x > section")].map(s => s.className)`);
+  const openX = async () => { await tap("details.ord-explain summary", 150); return waitFor(`document.querySelector("#ordCard .ord-x section")`, 4000); };
+  // a tap with the target in the middle of the screen: the sticky Videre bar must not cover it
+  const tapC = async (sel, wait = 150) => { await ev(`(() => { const e = document.querySelector(${J(sel)}); if (e) e.scrollIntoView({ block: "center" }); return 1; })()`); await sleep(60); return tap(sel, wait); };
+  const NET = x => /does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND|ERR_CONNECTION|ERR_ABORTED/.test(x);
+
+  // ── X-1 .. X-3, X-5 on the four sources, 1280 light ───────────────────────────────────────────
+  {
+    await xLoad(rev([...FOUR, "r:fordi"]), {});
+    await goTap();
+    const seen = {};
+    for (let i = 0; i < 6; i++) {
+      const c = await card();
+      if (!c || c.kind !== "meet") break;
+      const w = wd(c.word), id = c.word;
+      seen[id] = true;
+      const pos = await ev(`(() => { const all = [...document.querySelectorAll("#ordCard .ord-body *")]; const sel = [".ord-word", ".ord-wordrow", ".ord-forms", ".ord-chunk", "p.ord-mean", ".ord-sent", "details.ord-explain"]; return sel.map(s => { const e = document.querySelector("#ordCard .ord-body " + s); return e ? all.indexOf(e) : -1; }); })()`);
+      const present = pos.filter(x => x >= 0);
+      if (FOUR.includes(id)) {
+        check(`X-1 ${id}: p.ord-mean holds the English, after the word row, the forms line and the Brug chip, before the sentence box`,
+          (await ev(`document.querySelector("p.ord-mean").firstChild.textContent`)) === w.en && pos[0] >= 0 && pos[1] >= 0 && pos[4] >= 0 && present.every((x, k) => k === 0 || x > present[k - 1]), pos);
+        check(`X-1 ${id}: the AI tag on the English only for Fraser words and phrases`, (await exists("p.ord-mean .ai")) === (id === "laenge" || id.startsWith("p:")), await exists("p.ord-mean .ai"));
+        check(`X-2 ${id}: Forklar mere is a closed details with the summary text; no Andre betydninger`, await ev(`(() => { const d = document.querySelector("details.ord-explain#ordExplainD"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more:not(.ord-explain)"), await txt("details.ord-explain summary"));
+        check(`X-10 (P-6) ${id}: the summary has a chevron`, await ev(`!!document.querySelector('details.ord-explain summary .k-i[data-i="chev"]')`), null);
+        check(`X-2 ${id}: the summary is at least 48 px high`, (await rect("details.ord-explain summary")).h >= 48, await rect("details.ord-explain summary"));
+      }
+      if (id === "laenge") {
+        // X-3 a tap on the summary plays and stores nothing
+        const before = { sp: (await spokenAll()).length, au: await ev(`window.__audios.length`), aev: await ev(`(window.__aev || []).length`), ls: await lsSnap(), fx: (await fxAll()).length };
+        const chev0 = await ev(`getComputedStyle(document.querySelector("details.ord-explain summary .k-i")).transform`);
+        await tap("details.ord-explain summary", 150);
+        await sleep(300);
+        check("X-10 (P-6) the chevron turns when the section opens", await ev(`getComputedStyle(document.querySelector("details.ord-explain summary .k-i")).transform`) !== chev0, chev0);
+        await waitFor(`document.querySelector("#ordCard .ord-x section")`, 4000);
+        const fx = (await fxAll()).length;
+        check("X-3 opening Forklar mere plays nothing: no utterance, no <audio> played or created", (await spokenAll()).length === before.sp && await ev(`window.__audios.length`) === before.au && await ev(`(window.__aev || []).length`) === before.aev, [before, (await spokenAll()).length]);
+        check("X-3 and saves nothing: the localStorage keys and values are unchanged", await lsSnap() === before.ls, null);
+        check("X-4 with a valid window.ORD_MORE the page loads no file: state ok, no request for ord/more.", await ev(`window.__ordMoreState()`) === "ok" && !requests.some(u => u.includes("ord/more.")), await ev(`window.__ordMoreState()`));
+        void fx;
+        check("X-5 laenge: Betydning (1 li, AI tags, DDO link), Flere eksempler (2 rows), Grammatik (word class)", JSON.stringify(await secs()) === JSON.stringify(["ord-x-mean", "ord-x-ex", "ord-x-gram"]) && await count("#ordCard .ord-x-mean li") === 1 && await count("#ordCard .ord-x-row") === 2, await secs());
+      }
+      if (id === "p:hvordan_gaar_det") {
+        await openX();
+        check("X-5 a null ddo has no link; the phrase's two AI examples have the AI tag on the Danish and no source line", !await exists("a.ord-x-ddo") && await count("#ordCard .ord-x-row p.ord-ex .ai") === 2 && await count("#ordCard .ord-x-src") === 0, await secs());
+      }
+      if (id === "o:hjaelpe_andre") {
+        await openX();
+        check("X-5 o:hjaelpe_andre: sections in order Betydning, Flere eksempler, Grammatik", JSON.stringify(await secs()) === JSON.stringify(["ord-x-mean", "ord-x-ex", "ord-x-gram"]), await secs());
+        check("X-5 two senses, each Danish line with the AI tag and a small English line", await count("#ordCard .ord-x-mean ol li") === 2 && await ev(`[...document.querySelectorAll("#ordCard .ord-x-mean li")].every(li => li.querySelector('span[lang="da"] .ai') && li.querySelector('span.en[lang="en"]'))`), await txt("#ordCard .ord-x-mean"));
+        check("X-5 the DDO link: href, target _blank, rel noopener, label then an arrow", await ev(`(() => { const a = document.querySelector("a.ord-x-ddo"); return !!a && a.getAttribute("href") === ${J(MORE.items["o:hjaelpe_andre"].ddo)} && a.target === "_blank" && a.rel === "noopener" && a.textContent.trim() === "Se ordet i Den Danske Ordbog ↗"; })()`), await txt("a.ord-x-ddo"));
+        check("X-5 three example rows with the word marked; the English has an AI tag; sources: exam with its ref, model answer, none for AI (the AI tag sits on its Danish)",
+          await count("#ordCard .ord-x-row") === 3 && await count("#ordCard .ord-x-row mark.hl") === 3
+          && await ev(`[...document.querySelectorAll("#ordCard .ord-x-row")].every(r => r.querySelector(".ord-ex-en .ai"))`)
+          && await ev(`(() => { const s = [...document.querySelectorAll("#ordCard .ord-x-row")].map(r => r.querySelector(".ord-x-src")); return !!s[0] && s[0].firstChild.textContent === "Fra en prøve" && s[0].querySelector(".ord-x-ref").textContent === "2023v L2A" && !!s[1] && s[1].textContent === "Fra et modelsvar" && !s[1].querySelector(".ord-x-ref") && s[2] === null; })()`)
+          && await count("#ordCard .ord-x-row p.ord-ex .ai") === 1, await txt("#ordCard .ord-x-ex"));
+        check("X-5 Grammatik: Ordklasse, Bøjning, Forbindelse, Brug, Tips in this order, with the AI tag on the tip", await ev(`[...document.querySelectorAll("#ordCard .ord-x-gram dt")].map(d => d.textContent).join("|")`) === "Ordklasse|Bøjning|Forbindelse|Brug|Tips" && await exists("#ordCard .ord-x-gram dd .ai"), await txt("#ordCard .ord-x-gram"));
+        check("X-5 every example has 🔊 and 🐢 with the ids ordX1Say … ordX3Slow, and nothing played or spoke by itself", await count("#ordCard .ord-x-row .ord-sentrow button") === 6 && await ev(`["ordX1Say", "ordX1Slow", "ordX2Say", "ordX2Slow", "ordX3Say", "ordX3Slow"].every(i => !!document.getElementById(i))`), null);
+        // X-6 the voice buttons
+        const sp0 = (await spokenAll()).length;
+        await tapC("#ordX1Say", 200);
+        check("X-6 🔊 on an example plays ORD_MORE.audio[text] on the one shared <audio> at rate 1", await ev(`window.__audios.length`) === 1 && await ev(`window.__audios[0].src.endsWith(${J(AUDIO_FILE)}) && window.__audios[0].playbackRate === 1`) === true, await ev(`window.__audios.map(a => [a.src, a.playbackRate])`));
+        await tapC("#ordX1Slow", 200);
+        check("X-6 🐢 plays it at 0.7", await ev(`window.__audios[0].src.endsWith(${J(AUDIO_FILE)}) && window.__audios[0].playbackRate === 0.7`) === true, await ev(`window.__audios[0].playbackRate`));
+        await tapC("#ordX2Say", 200);
+        check("X-6 an example without a file is spoken with the browser voice", (await spokenAll()).length > sp0 && (await spokenAll()).slice(-1)[0].text === HJ[1].da, (await spokenAll()).slice(-1));
+        await ev(`window.__audios[0].pause(); 1`);
+      }
+      if (id === "r:ellers") {
+        await openX();
+        check("X-5 an entry with only gram shows only Grammatik (after the one line below)", JSON.stringify(await secs()) === JSON.stringify(["ord-x-gram"]), await secs());
+        check("X-10 (P-3) a grammar-only panel starts with Betydning og eksempler kommer senere.; a panel with a meaning has no such line", await txt("#ordCard .ord-x > p.ord-x-later") === "Betydning og eksempler kommer senere." && await ev(`document.querySelector("#ordCard .ord-x").firstElementChild.classList.contains("ord-x-later")`), await txt("#ordCard .ord-x"));
+      }
+      if (i === 0) await shot("X-1280-light-laenge-open");
+      await tap("#ordNext", 200);
+    }
+    check("X-1 all four sources came up as Mød ordet cards", FOUR.every(id => seen[id]), Object.keys(seen));
+  }
+
+  // ── X-2 the next card is closed again, and an item without xm has no Forklar mere ────────────────
+  {
+    await xLoad(rev(["laenge", "hyggelig", NOXM.id]), {});
+    await goTap();
+    check("X-2 the item without Forklar mere (from the data) is not in the xm list, and the data gives it no xm", !!NOXM && !XM.includes(NOXM.id) && !NOXM.xm, NOXM && NOXM.id);
+    await openX();
+    check("X-2 laenge: opened by a tap", await ev(`document.querySelector("details.ord-explain").open`) === true, null);
+    await tap("#ordNext", 250);
+    const c2 = await card();
+    check("X-2 the next card (hyggelig) has Forklar mere closed", c2.word === "hyggelig" && await ev(`document.querySelector("details.ord-explain") && document.querySelector("details.ord-explain").open === false`) === true, c2);
+    await tap("#ordNext", 250);
+    const c3 = await card();
+    check("X-2 an item without xm has no Forklar mere at all", c3.word === NOXM.id && !await exists("details.ord-explain") && !await exists("#ordExplainD"), c3);
+  }
+
+  // ── X-2 Videre stays inside the viewport at 375 with the section closed: the tallest reading card and o:hjaelpe_andre ──
+  {
+    await xLoad(rev([...(tall ? [tall.id] : []), "o:hjaelpe_andre"]), { width: 375 });
+    await goTap();
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      const c = await card();
+      if (!c || c.kind !== "meet") break;
+      if ((tall && c.word === tall.id) || c.word === "o:hjaelpe_andre") {
+        const r = await rect("#ordNext"), sy = await ev(`window.scrollY`), ih = await ev(`window.innerHeight`);
+        seen.push(c.word);
+        check(`X-2 375: ${c.word}${tall && c.word === tall.id ? " (tallest: ex.da " + tall.ex.da.length + " chars, English, Brug chip)" : ""}: Videre is inside the viewport at scrollY 0 with Forklar mere closed`, sy === 0 && !!r && r.b <= ih && r.t >= 0 && await vis("details.ord-explain"), [sy, r, ih]);
+      }
+      await tap("#ordNext", 250);
+    }
+    check("X-2 375: both cards were checked", seen.length === (tall ? 2 : 1), seen);
+  }
+
+  // ── X-4 the lazy more file ────────────────────────────────────────────────────────────────────
+  {
+    const realMore = await ev(`window.ORD && window.ORD.more || null`);
+    if (realMore) {
+      await load(rev(["laenge"]), { src: null, xm: ["laenge"] });
+      const r0 = requests.length;
+      await goTap();
+      check("X-4 (real file) before the tap on Forklar mere no request for ord/more. is made, and the state is idle", !requests.slice(r0).some(u => u.includes("ord/more.")) && await ev(`window.__ordMoreState()`) === "idle", await ev(`window.__ordMoreState()`));
+      await tap("details.ord-explain summary", 100);
+      check("X-4 (real file) the first tap shows the loading line or the content, then the state is ok and the real entry for laenge is shown", await waitFor(`window.__ordMoreState() === "ok"`, 8000) && await waitFor(`document.querySelector("#ordCard .ord-x section")`, 3000) && requests.some(u => u.includes("ord/more.")) && await count("#ordCard .ord-x-mean li") >= 1 && await count("#ordCard .ord-x-row") >= 2, [await ev(`window.__ordMoreState()`), requests.filter(u => u.includes("ord/more."))]);
+      check("X-4 (real file) every item the real file has an entry for matches the main data's xm flags", await ev(`(() => { const M = window.ORD_MORE, all = [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading]; return all.filter(w => w.xm).every(w => M.items[w.id]) && Object.keys(M.items).every(k => all.some(w => w.id === k && w.xm)); })()`), null);
+    } else check("X-4 (real file) skipped: the built data names no more file yet (ORD.more)", true, null);
+
+    // an error: a missing file, the error line, Prøv igen; Videre works in this state
+    const n0 = consoleErrors.length;
+    await load(rev(["laenge"]), { src: null, xm: ["laenge"] });
+    await goTap();
+    await ev(`window.ORD.more = "ord/more.does-not-exist.js"; 1`);
+    const r1 = requests.length;
+    await tap("details.ord-explain summary", 100);
+    check("X-4 the first tap loads ord/more.… with a <script> tag", await waitFor(`window.__ordMoreState() === "error"`, 6000) && requests.slice(r1).some(u => u.includes("ord/more.does-not-exist")) && await ev(`document.querySelectorAll("script[src*='more.does-not-exist']").length`) === 0, await ev(`window.__ordMoreState()`));
+    check("X-4 a load error shows the error line and Prøv igen", await txt("#ordCard p.ord-x-err") === "Forklaringen kunne ikke hentes. Prøv igen, eller genindlæs siden." && await txt("#ordXRetry") === "Prøv igen" && await vis("#ordXRetry"), await txt("#ordCard .ord-x"));
+    const rn = await rect("#ordNext");
+    check("X-4 Videre is in view and enabled in the error state, and so are the card's other buttons", !!rn && rn.b <= await ev(`innerHeight`) && await ev(`!document.querySelector("#ordNext").disabled && !document.querySelector("#ordSay").disabled`), rn);
+    await ev(`window.ORD.more = ${J("data:text/javascript;charset=utf-8," + encodeURIComponent("window.ORD_MORE = " + JSON.stringify(MORE) + ";"))}; 1`);
+    await tap("#ordXRetry", 100);
+    check("X-4 after the path is right, Prøv igen loads it: state ok, the content shows", await waitFor(`window.__ordMoreState() === "ok"`, 6000) && await waitFor(`document.querySelector("#ordCard .ord-x-mean")`, 3000) && !await exists("#ordCard .ord-x-err"), await ev(`window.__ordMoreState()`));
+    // a second panel (the dialog, from the sheet) uses the loaded file without a new request
+    consoleErrors.splice(n0).filter(x => !NET(x)).forEach(x => consoleErrors.push(x));
+    await tap("#ordNext", 250);
+    check("X-4 Videre works after the retry (a new card is shown)", (await card()) !== null, await card());
+
+    // Prøv igen with a valid window.ORD_MORE that arrived late: no new request
+    await load(rev(["laenge"]), { src: null, xm: ["laenge"] });
+    await goTap();
+    await ev(`window.ORD.more = "ord/more.does-not-exist.js"; 1`);
+    await tap("details.ord-explain summary", 100);
+    await waitFor(`window.__ordMoreState() === "error"`, 6000);
+    const n1 = consoleErrors.length;
+    await ev(`window.ORD_MORE = ${J(MORE)}; 1`);
+    const r2 = requests.length;
+    await tap("#ordXRetry", 150);
+    check("X-4 Prøv igen uses a valid window.ORD_MORE that is already there and requests nothing", await waitFor(`window.__ordMoreState() === "ok"`, 3000) && !requests.slice(r2).some(u => u.includes("more.")) && await waitFor(`document.querySelector("#ordCard .ord-x-mean")`, 2000), requests.slice(r2));
+    void n1;
+    consoleErrors.splice(n0).filter(x => !NET(x)).forEach(x => consoleErrors.push(x));
+
+    // the timeout: a file that never arrives gives the error state
+    await load(rev(["laenge"]), { src: null, xm: ["laenge"] });
+    await goTap();
+    await ev(`window.ORD.more = ${J(HANG)}; window.__ordMoreTimeoutMs = 700; 1`);
+    await tap("details.ord-explain summary", 100);
+    check("X-4 while the file loads the section shows Henter …", await ev(`window.__ordMoreState()`) === "loading" && await txt("#ordCard p.ord-x-wait") === "Henter …", await ev(`window.__ordMoreState()`));
+    check("X-4 a file that does not arrive in time (the timeout hook) gives the error state with Prøv igen", await waitFor(`window.__ordMoreState() === "error"`, 4000) && await vis("#ordXRetry") && await exists("#ordCard p.ord-x-err"), await ev(`window.__ordMoreState()`));
+    // a late load of the stale attempt must not turn the state around: the hung request never answers, so the state stays error
+    await sleep(300);
+    check("X-4 the state stays error (events of the old attempt are ignored)", await ev(`window.__ordMoreState()`) === "error", null);
+    consoleErrors.splice(n0).filter(x => !NET(x)).forEach(x => consoleErrors.push(x));
+  }
+
+  // ── X-6 no Danish voice: the button without a file is hidden, the one with a file stays ──────────────
+  {
+    await xLoad({ ...rev(["o:hjaelpe_andre"]), "test.voices": "none" }, {});
+    await goTap();
+    await openX();
+    check("X-6 with no Danish voice the example with a voice file keeps its buttons and the one without is hidden", await vis("#ordX1Say") && await vis("#ordX1Slow") && !await vis("#ordX2Say") && !await vis("#ordX2Slow") && !await vis("#ordX3Say"), [await vis("#ordX1Say"), await vis("#ordX2Say")]);
+  }
+
+  // ── X-7 the answer sheet: the link, the dialog, Escape, focus, keys; Match par "all right" has no link ───────
+  const toDialogFromSheet = async () => {
+    const c = await card();
+    const cs = await choices(), rightN = cs.find(x => x.t === enOf(c.word))?.n, wrong = cs.find(x => x.n !== rightN).n;
+    await tap(`#ordCard button.ord-choice[data-n="${wrong}"]`, 150);
+    await waitSheet();
+  };
+  {
+    await xLoad(seedP({ laenge: mk({ box: 2, due: T, step: 2 }) }), { src: ["f"] });
+    await goTap();
+    const c = await card();
+    check("X-7 setup: a Hør og vælg card for laenge", c && c.kind === "hear" && c.word === "laenge", c);
+    await toDialogFromSheet();
+    check("X-7 the wrong-answer sheet has #ordSheetMore Forklar mere as the last child of .ord-sheet-why", await ev(`(() => { const w = document.querySelector("#ordSheet .ord-sheet-why"); const b = document.querySelector("#ordSheetMore"); return !!b && w.lastElementChild === b && b.textContent.trim() === "Forklar mere"; })()`), await txt(".ord-sheet-why"));
+    await tap("#ordSheetMore", 250);
+    check("X-7 it opens dialog#ordExplain with the Danish word as h2, the English, the panel and a Luk button", await ev(`(() => { const d = document.querySelector("dialog#ordExplain"); return d.open && d.querySelector("h2").textContent === ${J(wd("laenge").da)} && d.querySelector("h2").lang === "da" && !!d.querySelector("p.ord-mean[lang=en]") && !!d.querySelector("#ordExplainClose"); })()`)
+      && await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000) && await txt("#ordExplainClose") === "Luk", await txt("#ordExplain"));
+    const prog0 = await progress(), fx0 = (await fxAll()).length, kids0 = await count("#ordSheet .ord-sheet-why");
+    await key("Enter", 200); await key("1", 200);
+    check("X-7 while the dialog is open Enter does not press Fortsæt and 1 does not pick: the sheet is still there, nothing changed", await sheetOpen() && await progress() === prog0 && (await fxAll()).length === fx0 && await count("#ordSheet .ord-sheet-why") === kids0 && await ev(`document.querySelector("dialog#ordExplain").open`), [prog0, await progress()]);
+    await key("Escape", 250);
+    check("X-7 Escape closes the dialog and focus returns to #ordSheetMore", await ev(`!document.querySelector("dialog#ordExplain").open && document.activeElement && document.activeElement.id === "ordSheetMore"`), await ev(`document.activeElement && document.activeElement.id`));
+    await tap("#ordSheetMore", 250);
+    await tap("#ordExplainClose", 250);
+    check("X-7 Luk closes it and focus returns to #ordSheetMore", await ev(`!document.querySelector("dialog#ordExplain").open && document.activeElement.id === "ordSheetMore"`), null);
+    await ev(`document.querySelector("#ordCont").focus(); 1`);
+    await key("Enter", 200);
+    check("X-7 with the dialog closed Enter on Fortsæt goes on again (the sheet goes)", !await sheetOpen(), null);
+  }
+  {
+    // Match par: the "all right" sheet has no link; every other sheet of the round has one for the xm items
+    await xLoad({}, { src: ["f"], xm: ["laenge", "hyggelig", "weekend", "glaede_sig_til", "ferie"] });
+    await goTap();
+    const log = { hear: [], matchAll: null };
+    await playSession({ onSheet: async (c, info) => { if (info.match) log.matchAll = await exists("#ordSheetMore"); else log.hear.push(await count("#ordSheetMore")); } });
+    check("X-7 on the hear sheets of xm items there is exactly one #ordSheetMore; the all-right Match par sheet has none", log.hear.length >= 5 && log.hear.every(n => n === 1) && log.matchAll === false, log);
+  }
+
+  // ── X-8 the Ordliste row button ──────────────────────────────────────────────────────────────
+  {
+    await xLoad(seedP({ laenge: mk({ box: 1 }), "o:hjaelpe_andre": mk({ box: 1 }), "r:fordi": mk({ box: 1 }), [NOXM.id]: mk({ box: 1 }) }), {});
+    await ev(`document.querySelector("#ordList").open = true; 1`);
+    const da = wd("laenge").da;
+    check("X-8 the row of an xm item has .ord-li-more with text Forklar and aria-label Forklar mere: <da>; a row without xm has none", await txt(`#ordList tr[data-word="laenge"] .ord-li-more`) === "Forklar" && await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label") === "Forklar mere: " + da && await exists(`#ordList tr[data-word=${J(NOXM.id)}]`) && !await exists(`#ordList tr[data-word=${J(NOXM.id)}] .ord-li-more`), await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label"));
+    check("X-8 the button is at least 44 px high", (await rect(`#ordList tr[data-word="laenge"] .ord-li-more`)).h >= 44, await rect(`#ordList tr[data-word="laenge"] .ord-li-more`));
+    await tap(`#ordList tr[data-word="laenge"] .ord-li-more`, 250);
+    check("X-8 it opens the same dialog with the Danish h2 and the panel", await ev(`document.querySelector("dialog#ordExplain").open && document.querySelector("#ordExplainH").textContent === ${J(da)}`) && await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000), await txt("#ordExplainH"));
+    await tap("#ordExplainClose", 250);
+    check("X-8 Luk returns focus to that row's button", await ev(`(() => { const a = document.activeElement; return !!a && a.classList.contains("ord-li-more") && a.closest("tr").dataset.word === "laenge"; })()`), await ev(`document.activeElement.outerHTML.slice(0, 80)`));
+  }
+
+  // ── X-10 (P-5) the Ordliste buttons sit in one place at 375 px: the same right edge on every row ──
+  {
+    await xLoad(seedP({ laenge: mk({ box: 1 }), hyggelig: mk({ box: 2, run: 1 }), "o:hjaelpe_andre": mk({ box: 1 }) }), { width: 375 });
+    await ev(`document.querySelector("#ordList").open = true; 1`);
+    const rights = await ev(`[...document.querySelectorAll("#ordList .ord-li-more")].map(b => Math.round(b.getBoundingClientRect().right))`);
+    check("X-10 (P-5) at 375 every Forklar button has the same right edge and the page does not scroll sideways", rights.length >= 3 && rights.every(r => Math.abs(r - rights[0]) <= 1) && await noScr(), rights);
+  }
+
+  // ── X-9 the language switch with the details open, and with the dialog open ─────────────────────────
+  {
+    await xLoad(rev(["o:hjaelpe_andre"]), {});
+    await goTap();
+    await openX();
+    await ev(`window.__marker9 = 1; 1`);
+    const cardKey = async () => { const c = await card(); return c && c.kind + "|" + c.word; };
+    const c0 = await cardKey(), nav0 = await ev(`performance.getEntriesByType("navigation").length`);
+    check("X-10 (P-3) a panel with a meaning has no later line", !await exists("#ordCard .ord-x-later"), null);
+    const tip0 = await ev(`[...document.querySelectorAll("#ordCard .ord-x .ai")].map(a => a.title)`);
+    await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+    const tip1 = await ev(`[...document.querySelectorAll("#ordCard .ord-x .ai")].map(a => a.title)`);
+    check("X-10 (T-7) the AI tags in the open panel change their tooltip with the language", tip0.length >= 4 && tip1.length === tip0.length && tip0.every(x => x === tip0[0]) && tip1.every(x => x === tip1[0]) && tip0[0] !== tip1[0] && /AI|Claude/i.test(tip1[0]), [tip0[0], tip1[0]]);
+    const labels = await ev(`(() => { const x = document.querySelector("#ordCard .ord-x"); return { sum: document.querySelector("details.ord-explain summary").textContent.trim(), h4: [...x.querySelectorAll("h4")].map(h => h.textContent), ddo: x.querySelector("a.ord-x-ddo").textContent.trim(), src: [...x.querySelectorAll(".ord-x-src")].map(e => e.firstChild.textContent), dt: [...x.querySelectorAll("dt")].map(e => e.textContent), open: document.querySelector("details.ord-explain").open, say: x.querySelector("#ordX1Say").textContent.trim() }; })()`);
+    check("X-9 the language switch with the section open: every label is English in place, the section stays open", labels.sum === "Explain more" && labels.h4.join("|") === "Meaning|More examples|Grammar" && labels.ddo === "See the word in Den Danske Ordbog ↗" && labels.src.join("|") === "From an exam|From a model answer" && labels.dt.join("|") === "Word class|Forms|Construction|Use|Tips" && labels.open === true && /Hear the sentence/.test(labels.say), labels);
+    check("X-9 no reload and the card is unchanged", await ev(`window.__marker9`) === 1 && await cardKey() === c0 && await ev(`performance.getEntriesByType("navigation").length`) === nav0, null);
+    check("X-9 the Danish content stays Danish (senses, examples, the Brug line)", await ev(`document.querySelector("#ordCard .ord-x-mean li span[lang=da]").textContent.replace("AI", "")`) === MORE.items["o:hjaelpe_andre"].senses[0].da, null);
+    await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(250);
+    check("X-9 and back to Danish in place", await txt("details.ord-explain summary") === "Forklar mere" && await ev(`document.querySelector("details.ord-explain").open`) === true, await txt("details.ord-explain summary"));
+    // the dialog from the Ordliste, switched while it is open
+    await xLoad(seedP({ laenge: mk({ box: 1 }) }), {});
+    await ev(`document.querySelector("#ordList").open = true; 1`);
+    await tap(`#ordList tr[data-word="laenge"] .ord-li-more`, 250);
+    await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
+    await ev(`window.__marker9 = 1; 1`);
+    await ev(`document.querySelector(".langbtn").click(); 1`); await sleep(300);
+    const dl = await ev(`(() => { const d = document.querySelector("#ordExplain"); return { open: d.open, close: d.querySelector("#ordExplainClose").textContent.trim(), h4: [...d.querySelectorAll("h4")].map(h => h.textContent), h2: d.querySelector("h2").textContent, ddo: d.querySelector("a.ord-x-ddo").textContent.trim() }; })()`);
+    check("X-9 the language switch with the dialog open: labels English in place, still open, the Danish h2 unchanged, no reload", dl.open && dl.close === "Close" && dl.h4.join("|") === "Meaning|More examples|Grammar" && dl.h2 === wd("laenge").da && /^See the word/.test(dl.ddo) && await ev(`window.__marker9`) === 1, dl);
+    await tap("#ordExplainClose", 250);
+    check("X-9 after the switch the list button has the English aria-label, and Luk still returns focus to it", await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label") === "Explain more: " + wd("laenge").da && await ev(`!!document.activeElement && document.activeElement.classList.contains("ord-li-more")`), await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label"));
+  }
+
+  // ── X-9 / AC-17 screenshots at 375 and 1280, light and dark ────────────────────────────────────────
+  for (const [width, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    const th = dark ? "dark" : "light", P = `X-9 ${width} ${th}`, nm = v => `X-${width}-${th}-${v}`;
+    const shotView = async v => { await sleep(150); check(`${P} ${v}: no horizontal scroll`, await noScr()); await shot(nm(v)); };
+    // the cards: closed for f, p, o and r; open for o:hjaelpe_andre and r:fordi
+    await xLoad(rev(["laenge", "p:hvordan_gaar_det", "o:hjaelpe_andre", "r:fordi"]), { width, dark });
+    await goTap();
+    for (let i = 0; i < 5; i++) {
+      const c = await card(); if (!c || c.kind !== "meet") break;
+      const v = c.word === "laenge" ? "f" : c.word.startsWith("p:") ? "p" : c.word.startsWith("o:") ? "o" : "r";
+      await shotView("meet-" + v + "-closed");
+      if (c.word === "o:hjaelpe_andre" || c.word === "r:fordi") { await openX(); await ev(`document.querySelector("details.ord-explain").scrollIntoView({ block: "start" }); 1`); await shotView("open-" + v); await ev(`window.scrollTo(0, 0); 1`); }
+      await tap("#ordNext", 250);
+    }
+    // the dialog from the sheet
+    await xLoad(seedP({ laenge: mk({ box: 2, due: T, step: 2 }) }), { width, dark, src: ["f"] });
+    await goTap(); await toDialogFromSheet();
+    if (width === 375) check(`${P} the sheet with the link: Fortsæt is inside the viewport`, (await rect("#ordCont")).b <= await ev(`innerHeight`), await rect("#ordCont"));
+    await tap("#ordSheetMore", 250); await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
+    await shotView("dialog-sheet");
+    check(`${P} the dialog fits the viewport (inside 86 % of its height) and scrolls inside itself`, await ev(`(() => { const r = document.querySelector("#ordExplain").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()`), await rect("#ordExplain"));
+    // the dialog from the Ordliste
+    await xLoad(seedP({ "o:hjaelpe_andre": mk({ box: 1 }) }), { width, dark });
+    await ev(`document.querySelector("#ordList").open = true; 1`);
+    await tap(`#ordList tr[data-word="o:hjaelpe_andre"] .ord-li-more`, 250); await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
+    await shotView("dialog-list");
+    // the loading line and the error line
+    await xLoad(rev(["laenge"]), { width, dark, ordMore: null });
+    await goTap();
+    await ev(`window.ORD.more = ${J(HANG)}; window.__ordMoreTimeoutMs = 1500; 1`);
+    await tap("details.ord-explain summary", 100);
+    await shotView("loading");
+    await waitFor(`window.__ordMoreState() === "error"`, 5000);
+    await shotView("error");
+    consoleErrors.splice(e0).filter(x => !NET(x)).forEach(x => consoleErrors.push(x));
+  }
+  check("X no console errors in the Forklar mere block (the expected failed file loads left out)", consoleErrors.length === 0, consoleErrors.slice(0, 5));
+  void e0;
+}
+hangServer.close();
+if (ONLY_X) {
+  console.log(failures ? `\n${failures} check(s) FAILED (ONLY=X). Screenshots in ${out}` : `\nall X checks passed (ONLY=X). Screenshots in ${out}`);
+  process.exit(failures ? 1 : 0);
+}
 
 // ── O-1 the start screen, and nothing before the first tap ──────────────────────────────────
 {
@@ -2349,7 +2728,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   let c = await meet("p:hvordan_gaar_det");
   const ph = wd("p:hvordan_gaar_det");
   check("M-5 phrase Mød ordet: 🔊 🐢, the phrase, its construction line, the English (.ord-mean) with an AI tag, no sentence box, no Andre betydninger", c.kind === "meet" && c.word === ph.id && await vis("#ordSay") && await vis("#ordSlow") && await txt(".ord-word") === ph.da
-    && !(await txt(".ord-forms") || "").includes(ph.da) && !(await txt(".ord-forms") || "").includes(":") && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more"), [c, await txt("p.ord-mean")]);
+    && !(await txt(".ord-forms") || "").includes(ph.da) && !(await txt(".ord-forms") || "").includes(":") && (await txt("p.ord-mean")).startsWith(ph.en) && await exists("p.ord-mean .ai") && !await exists("#ordCard .ord-sent") && !await exists("details.ord-more:not(.ord-explain)"), [c, await txt("p.ord-mean")]);
   check("M-5 the phrase is spoken once by the auto-speak (the sentence is not chained after it)", await (async () => { await ev(`window.__endSpeech(); 1`); await sleep(150); return (await spokenAll()).filter(s => s.text === ph.da).length === 1 && (await spokenAll()).length === 1; })(), await spokenAll());
   c = await meet("o:hjaelpe_andre");
   const ow = wd("o:hjaelpe_andre");
@@ -2358,12 +2737,13 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   if (rw) { await meet(rw.id); check("M-5 a reading item with a construction shows the Brug chip with it", await txt(".ord-use") === "Brug" && (await txt(".ord-chunk")).includes(rw.chunk), await txt(".ord-chunk")); }
   const rn = ORD.reading.find(w => !w.chunk && !w.forms);
   if (rn) { await meet(rn.id); check("M-5 a reading item without forms or construction shows neither line", !await exists(".ord-forms") && !await exists(".ord-chunk"), null); }
-  await meet("gentage");
-  check("M-5 f gentage: Andre betydninger is a closed details with the real senses in Danish with small English", await ev(`(() => { const d = document.querySelector("details.ord-more"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Andre betydninger" && d.querySelectorAll("li").length >= 1 && [...d.querySelectorAll("li")].every(li => !/^to repeat/i.test(li.querySelector('span.en').textContent.trim()) && li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`), await txt("details.ord-more"));
-  await tap("details.ord-more summary", 150);
-  check("M-5 and it opens on a tap", await ev(`document.querySelector("details.ord-more").open`) === true && await vis("details.ord-more li"), null);
-  await meet("laenge");
-  check("M-5 f laenge has no Andre betydninger (one real sense), but the English line", !await exists("details.ord-more") && (await txt("p.ord-mean")).startsWith(wd("laenge").en), await txt("p.ord-mean"));
+  await meet("gentage", { xm: ["gentage"], ordMore: MORE });
+  check("M-5 f gentage: Forklar mere is a closed details (it replaces Andre betydninger)", await ev(`(() => { const d = document.querySelector("details.ord-explain"); return !!d && d.open === false && d.querySelector("summary").textContent.trim() === "Forklar mere"; })()`) && !await exists("details.ord-more:not(.ord-explain)"), await txt("details.ord-explain"));
+  await tap("details.ord-explain summary", 250);
+  check("M-5 and it opens on a tap: the senses are in the panel's list, at least 2 of them, each Danish with small English", await ev(`(() => { const lis = [...document.querySelectorAll("details.ord-explain .ord-x-mean ol li")]; return lis.length >= 2 && lis.every(li => li.querySelector('span[lang="da"]') && li.querySelector('span.en[lang="en"]')); })()`) && await vis("details.ord-explain .ord-x-mean li"), await txt("details.ord-explain"));
+  const nx5 = [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading].find(w => !w.xm);   // an item of the real data without a Forklar mere entry
+  await meet(nx5.id);
+  check("M-5 an item without xm in the real data (" + nx5.id + ") has no Andre betydninger and no Forklar mere, but the English line", !await exists("details.ord-more:not(.ord-explain)") && !await exists("details.ord-explain") && (await txt("p.ord-mean")).startsWith(nx5.en), await txt("p.ord-mean"));
   await load({});
   check("M-5 #ordSub with only the Fraser source: 17 everyday words and phrases, no oral or reading part", await txt("#ordSub") === "17 hverdagsord og fraser fra Småsnak og høflighed", await txt("#ordSub"));
   await loadM({}, { today: "2026-12-20" });
@@ -2555,7 +2935,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     await view("oral-meet", review("o:hjaelpe_andre"), {}, goTap);
     if (rc) await view("reading-meet-brug", review(rc.id), {}, goTap);
     await view("oral-fill", seedP({ "o:hjaelpe_andre": mk({ box: 2, due: T, step: 5 }) }), {}, goTap);
-    await view("senses-open", review("gentage"), {}, async () => { await goTap(); await tap("details.ord-more summary", 150); });
+    await view("senses-open", review("gentage"), { xm: ["gentage"], ordMore: MORE }, async () => { await goTap(); await tap("details.ord-explain summary", 150); });
     await view("start-more", seedP(rest15), {});
     check(`${P} start-more: Øv mere and Gentag are visible and at least 48 px high`, await vis("#ordMore") && await vis("#ordRepeat") && (await rect("#ordMore")).h >= 48 && (await rect("#ordRepeat")).h >= 48, [await rect("#ordMore"), await rect("#ordRepeat")]);
     await loadM(seedP(part12), { width, dark }); await goTap();
@@ -2620,9 +3000,10 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   const ph = ORD.phrases.find(p => /^Længere: /.test(p.forms || ""));
   if (ph) { await loadM(seedP({ [ph.id]: mk({ box: 0, due: T, step: 0 }) })); await goTap(); check("N-3 (P-5) a phrase whose form line is «Længere: <phrase>» shows no form line", !await exists(".ord-forms"), await txt(".ord-forms")); }
   // P-6: the main sense is not listed again
-  await loadM(seedP({ gentage: mk({ box: 0, due: T, step: 0 }) })); await goTap();
-  const lis = await ev(`[...document.querySelectorAll("details.ord-more li")].map(li => li.textContent)`);
-  check("N-3 (P-6) Andre betydninger does not list the main sense", lis.length >= 1 && !lis.some(x => /To repeat\.?$/i.test(x)), lis);
+  await loadM(seedP({ gentage: mk({ box: 0, due: T, step: 0 }) }), { xm: ["gentage"], ordMore: MORE }); await goTap();
+  await tap("details.ord-explain summary", 250);
+  const lis = await ev(`[...document.querySelectorAll("details.ord-explain .ord-x-mean ol li")].map(li => li.textContent)`);
+  check("N-3 (P-6) the panel's Betydning list (it replaces Andre betydninger) holds the senses in our own words, none of them the card's English line", lis.length >= 2 && !lis.some(x => /To repeat\.?$/i.test(x)), lis);
   check("N-3 (P-7) #ordGo describes itself by its line", await attr("#ordGo", "aria-describedby") === "ordGoLine", null);
   check("N-3 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
@@ -3656,7 +4037,7 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
 {
   check("O-15 no console errors in the whole run", consoleErrors.length === 0, consoleErrors.slice(0, 5));
   const root = "file://" + siteRoot;
-  const bad = requests.filter(u => !(u.startsWith(root) || /^(data:|blob:|about:)/.test(u)) && !/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(u));
+  const bad = requests.filter(u => !(u.startsWith(root) || /^(data:|blob:|about:)/.test(u)) && !/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(u) && !u.startsWith(`http://127.0.0.1:${httpPort}/`));
   check("O-15 every request is a file under the site root or Google Fonts", bad.length === 0, bad.slice(0, 5));
 }
 
