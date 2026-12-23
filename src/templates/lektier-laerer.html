@@ -1,36 +1,140 @@
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lektier (lærer) · PD3</title>
+<title>Lessons · Lektier · PD3</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Lektier: lærerens side.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="{{CSS_HREF}}">
+<style>
+/* Lektier, the teacher's screen (PD3-39 on). English, laptop first. Tokens and k- parts come from common.css.
+   Classes: lk- shared layout, t- teacher only. */
+.langbtn { display: none; }                 /* his page is English only */
+.syncnote { display: none; }                /* progress from the learner's sync is not his: nothing to reload for */
+.wrap { max-width: 1320px; }
+.t-role { font-weight: 700; margin-right: auto; white-space: nowrap; }
+.brand { margin-right: 0; }
+.t-side-switch { margin-left: auto; display: inline-flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--sunk); order: 1; }
+.t-side-switch a { display: inline-flex; align-items: center; min-height: 44px; min-width: 56px; justify-content: center; padding: 0 12px; border-radius: 12px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.t-side-switch a[aria-current="page"] { background: var(--surface); box-shadow: var(--shadow-1); font-weight: 800; }
+.lk-page { padding-top: 18px; padding-bottom: 48px; display: grid; gap: 16px; }
+.lk-narrow { max-width: 760px; }
+.lk-stack { display: grid; gap: 12px; justify-items: start; }
+.lk-head h1 { font-size: 1.75rem; }
+.lk-page p { margin: 0; }
+.lk-sub { color: var(--ink-2); }
+.lk-wait { display: grid; gap: 10px; }
+@media (max-width: 480px) { .t-role, .brand > span:not(.logo) { display: none; } }
+</style>
 </head>
-<body>
+<body class="z-skriv">
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
-    <nav class="nav" aria-label="Pages">
-      <a href="index.html" data-i18n="nav.overview">I dag</a>
-      <a href="mundtlig.html" data-i18n="nav.oral">Mundtlig</a>
-      <a href="index.html#door-skriv" aria-current="true" data-i18n="nav.write">Skriv</a>
-      <a href="index.html#door-laes" data-i18n="nav.read">Læs</a>
-      <a href="ord-fraser.html" data-i18n="nav.words">Ord</a>
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span>PD3</span></a>
+    <span class="t-role">Teacher page</span>
+    <nav class="t-side-switch" aria-label="Elev or Lærer">
+      <a href="lektier.html?side=elev" lang="da">Elev</a>
+      <a href="lektier-laerer.html" lang="da" aria-current="page">Lærer</a>
     </nav>
+    <button type="button" class="iconbtn themebtn"></button>
   </div>
 </header>
-<main class="wrap z-skriv">
-  <div id="app"></div>
-</main>
+<main class="wrap" id="app" tabindex="-1"></main>
 <script src="{{DATA_SRC}}"></script>
 <script src="{{JS_SRC}}"></script>
 <script src="{{LEKTIER_SRC}}"></script>
+<script>
+(() => {
+  const { el } = PD3;
+  const app = document.querySelector("#app");
+  const api = window.PD3Lektier;
+  const SIDE_KEY = "pd3.lektier.side.v1";
+  PD3.store.set(SIDE_KEY, "laerer");
+
+  // light / dark: the site adds this button only next to its page nav, which his page does not have
+  document.querySelector(".themebtn").addEventListener("click", () => {
+    const to = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = to;
+    try { localStorage.setItem("pd3.theme", to); } catch (e) { /* ignore */ }
+    themeButton();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeButton);
+  themeButton();
+
+  // his page is English only; the shared top bar buttons are built in the site's language, so name them again
+  LANG = "en";                              // for the names the sync button gets later; nothing is stored
+  const english = () => {
+    document.documentElement.lang = "en";
+    const name = (sel, label) => { const b = document.querySelector(sel); if (b) { b.title = label; b.setAttribute("aria-label", label); } };
+    name(".themebtn", isDark() ? "Switch to light" : "Switch to dark");
+    name(".syncbtn", "Sync code");
+  };
+  english();
+  document.querySelector(".themebtn").addEventListener("click", english);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", english);
+  window.PD3Sync?.onState?.(english);
+
+  const icon = n => el("i", { class: "k-i", "data-i": n, "aria-hidden": "true" });
+  const tag = (i, text, cls = "line") => el("span", { class: "k-tag " + cls }, i && icon(i), text);
+  // straight to the Scan tab: the other tab makes a new code, which would be the wrong one
+  const openSync = () => {
+    const b = document.querySelector(".syncbtn");
+    if (!b) return;
+    if (document.querySelector(".syncpop")?.hidden) b.click();          // a second press must not close it
+    document.querySelector("#syncTab-scan")?.click();
+  };
+
+  // one screen for everything that is not the lessons themselves
+  function notice(h, lines, { kind, button } = {}) {
+    return el("div", { class: "lk-page lk-narrow" },
+      el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
+      el("section", { class: "k-card lk-stack", "data-state": kind, role: "status" },
+        el("p", null, tag(button?.icon || "info", button?.tag || "Lektier")),
+        el("h2", null, h),
+        lines.map(t => el("p", null, t)),
+        button?.label && el("button", { type: "button", class: "btn go", onclick: button.run }, button.label)));
+  }
+  const show = node => { app.replaceChildren(node); };
+
+  const SCREENS = {
+    off: () => notice("Homework is not set up yet", ["This site has no homework server yet. Nothing is sent or read."], { kind: "off" }),
+    nosync: () => notice("Homework shows when sync is set up", ["Open the sync link or scan the QR code your student gave you, once, in this browser."],
+      { kind: "nosync", button: { tag: "No sync code", icon: "sync", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
+    other: () => notice("There is no homework for this code", ["This browser has a sync code, but not your student’s. Ask your student for the sync link or QR code."],
+      { kind: "other", button: { tag: "Other code", icon: "lock", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
+    down: () => notice("The homework server does not answer", ["Nothing is lost. Try again in a moment. The rest of the site works as before."],
+      { kind: "down", button: { tag: "Server down", icon: "x", label: "Try again", run: () => { app.focus(); load(); } } }),
+    loading: () => el("div", { class: "lk-page lk-narrow" }, el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
+      el("p", { class: "lk-sub", role: "status", "data-state": "loading" }, "Loading the lessons …")),
+  };
+  const empty = () => el("div", { class: "lk-page lk-narrow" }, el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
+    el("div", { class: "k-empty", "data-state": "empty" }, el("h2", null, "No lessons yet"),
+      el("p", null, "Homework you set for the next lesson shows here. Your student gets it as a checklist.")));
+
+  let asked = null, run = 0;        // the code the page has asked for, and the newest request
+  async function load() {
+    const me = ++run;
+    if (!api || !api.enabled()) { asked = ""; return show(SCREENS.off()); }
+    const code = api.code();
+    asked = code;
+    if (!code) return show(SCREENS.nosync());
+    show(SCREENS.loading());
+    const res = await api.call("get", { as: "laerer" });
+    if (me !== run) return;
+    if (res.status === 403) return show(SCREENS.other());
+    if (!res.ok || !res.data || !Array.isArray(res.data.lessons)) return show(SCREENS.down());
+    show(empty());
+  }
+  // a sync code set up in the panel while the page is open
+  window.PD3Sync?.onState?.(() => { if (api?.enabled() && api.code() !== asked) load(); });
+  load();
+})();
+</script>
 </body>
 </html>
