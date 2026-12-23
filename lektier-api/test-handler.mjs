@@ -75,10 +75,15 @@ ok((await laerer("marks.sendback", { ...at, rev: 1 })).data.error === "no-answer
 await laerer("marks.save", { ...at, rev: 1, items: [], overall: "  " });
 ok((await laerer("marks.sendback", { ...at, rev: 2 })).data.error === "empty", "nothing to send back");
 ok((await elev("draft", { ...at, version: 2, text: "x", rev: 0 })).data.error === "not-sent", "no version 2 before the marks");
-await laerer("marks.save", { ...at, rev: 2, items: [{ ...item, answer: "Vi" }, { ...item, id: "m2", start: 4, end: 7, mode: "type" }], overall: "" });
+await laerer("marks.save", { ...at, rev: 2, items: [{ ...item, answer: "Vi" }, { ...item, id: "m2", start: 4, end: 7, quote: "har", mode: "type" }], overall: "" });
 ok((await laerer("marks.sendback", { ...at, rev: 3 })).status === 200, "send back");
 ok((await elev("get")).data.lessons[0].marks.t2.items.length === 2, "elev sees the marks");
-ok((await laerer("marks.save", { ...at, rev: 4, items: [], overall: "x" })).data.error === "too-late", "marks are fixed once sent back");
+const items = [{ ...item, answer: "Vi" }, { ...item, id: "m2", start: 4, end: 7, quote: "har", mode: "type", answer: "havde" }];
+ok((await laerer("marks.save", { ...at, rev: 4, items: [{ ...item, answer: "" }], overall: "" })).data.error === "no-answer", "a correction after send back keeps the send rules");
+r = await laerer("marks.save", { ...at, rev: 4, items: [items[0], { ...items[1], comment: "rettet" }], overall: "" });
+ok(r.status === 200 && (await elev("get")).data.lessons[0].marks.t2.items[1].comment === "rettet", "he can correct a mark after send back; elev sees it");
+ok((await elev("get")).data.lessons[0].marks.t2.items[1].answer === "" && r.data.lesson.marks.t2.items[1].answer === "havde", "an answer on a type-only mark stays with laerer");
+ok((await laerer("marks.save", { ...at, rev: 5, items: [{ ...items[0], quote: "xyz" }], overall: "" })).status === 400, "a quote that is not at its place: 400");
 
 // ── version 2 ──
 await elev("draft", { ...at, version: 2, text: "Vi har en have.", rev: 0 });
@@ -88,14 +93,23 @@ ok((await laerer("get")).data.lessons[0].work.texts.t2.v2 === null, "version 2 t
 await elev("send", { ...at, version: 2, rev: 1 });
 await laerer("open", at);
 ok((await elev("takeback", at)).data.error === "too-late", "version 2 takeback after it is opened: too-late");
-r = await laerer("v2.save", { ...at, rev: 4, decisions: { m1: "fixed" }, comment: "næsten", close: false });
-ok(r.status === 200 && r.data.lesson.marks.t2.rev === 5, "decisions saved without closing");
+r = await laerer("v2.save", { ...at, rev: 5, decisions: { m1: "fixed" }, comment: "næsten", close: false });
+ok(r.status === 200 && r.data.lesson.marks.t2.rev === 6, "decisions saved without closing");
 ok((await elev("get")).data.lessons[0].marks.t2.v2.comment === "", "elev does not see open decisions");
-ok((await laerer("v2.save", { ...at, rev: 5, decisions: { m1: "fixed" }, comment: "", close: true })).data.error === "open-marks", "close needs every mark decided");
-r = await laerer("v2.save", { ...at, rev: 5, decisions: { m1: "fixed", m2: "notyet" }, comment: "godt", close: true });
+ok((await laerer("v2.save", { ...at, rev: 6, decisions: { m1: "fixed" }, comment: "", close: true })).data.error === "open-marks", "close needs every mark decided");
+r = await laerer("v2.save", { ...at, rev: 6, decisions: { m1: "fixed", m2: "notyet" }, comment: "godt", close: true });
 ok(r.data.lesson.marks.t2.v2.closedAt, "closed");
 ok((await elev("get")).data.lessons[0].marks.t2.v2.decisions.m2 === "notyet", "elev sees the closed decisions");
 ok((await elev("draft", { ...at, version: 2, text: "igen", rev: 1 })).data.error === "too-late", "no draft after closing");
+
+ok((await laerer("marks.save", { ...at, rev: 7, items, overall: "" })).data.error === "too-late", "no correction after closing");
+
+// version 2 decided without an open first
+await seed(storage, { lessons: [{ id: "v", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: { rev: 1, text: "Vi", words: 1, sentAt: "x" } } } },
+  marks: { t2: { rev: 1, openedAt: "x", sentBackAt: "x", overall: "Fint", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } }] });
+const v = { lessonId: "v", taskId: "t2" };
+await laerer("v2.save", { ...v, rev: 1, decisions: {}, comment: "", close: false });
+ok((await elev("takeback", v)).data.error === "too-late", "no takeback after v2 decisions");
 
 // ── concurrency, new code, errors ──
 await seed(storage, { lessons: [{ id: "s1", date: "2027-01-11", tasks: lesson.tasks }, { id: "s0", date: "2027-01-01", tasks: [] }] });

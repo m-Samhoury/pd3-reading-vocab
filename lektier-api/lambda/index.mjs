@@ -84,8 +84,8 @@ function bool(v) { if (typeof v !== "boolean") throw bad(); return v; }
 export const countWords = s => s.split(/\s+/).filter(Boolean).length;
 
 function cleanLesson(l, old) {
-  if (!isObj(l) || !Array.isArray(l.tasks) || l.tasks.length > 40) throw bad();
-  if (typeof l.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || Number.isNaN(Date.parse(l.date))) throw bad();
+  if (!isObj(l) || !Array.isArray(l.tasks) || l.tasks.length > 80 || l.tasks.filter(t => !t?.removed).length > 40) throw bad();
+  if (typeof l.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || Number.isNaN(Date.parse(l.date)) || new Date(l.date).toISOString().slice(0, 10) !== l.date) throw bad();
   const docUrl = str(l.docUrl ?? "", 1000);
   if (docUrl && !/^https?:\/\//i.test(docUrl)) throw bad();          // it becomes a link on the learner's page
   const seen = new Set();
@@ -102,7 +102,7 @@ function cleanLesson(l, old) {
   return { date: l.date, topic: str(l.topic ?? "", 200), docUrl, tasks };
 }
 
-function cleanItems(items, length) {
+function cleanItems(items, text) {
   if (!Array.isArray(items) || items.length > 200) throw bad();
   const seen = new Set();
   return items.map(m => {
@@ -110,8 +110,8 @@ function cleanItems(items, length) {
     const mid = id(m.id);
     if (seen.has(mid)) throw bad();
     seen.add(mid);
-    const start = int(m.start, 0, length), end = int(m.end, 0, length);
-    if (end <= start) throw bad();
+    const start = int(m.start, 0, text.length), end = int(m.end, 0, text.length);
+    if (end <= start || m.quote !== text.slice(start, end)) throw bad();   // marks made on another version of the text are refused
     return { id: mid, start, end, quote: str(m.quote, 1000), type: int(m.type, 1, 9), mode: m.mode,
       answer: str(m.answer ?? "", 1000), comment: str(m.comment ?? "", 2000) };
   });
@@ -131,7 +131,10 @@ export function view(rec, as) {
   const marks = {};
   for (const [tid, m] of Object.entries(rec.marks)) {
     if (as === "laerer") marks[tid] = m;
-    else if (m.sentBackAt) marks[tid] = m.v2.closedAt ? m : { ...m, v2: { ...m.v2, decisions: {}, comment: "" } };
+    else if (m.sentBackAt) {
+      const items = m.items.map(x => (x.mode === "answer" ? x : { ...x, answer: "" }));
+      marks[tid] = { ...m, items, v2: m.v2.closedAt ? m.v2 : { ...m.v2, decisions: {}, comment: "" } };
+    }
   }
   return { ...rec.homework, work, marks };
 }
@@ -234,6 +237,10 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
       rec.marks[tid] = m;
     }];
   }
+  function checkSendable(m) {
+    if (m.items.some(x => x.mode === "answer" && !x.answer.trim())) throw new Fail(400, "no-answer");
+    if (!m.items.length && !m.overall.trim()) throw new Fail(400, "empty");
+  }
   const checkRev = (m, rev, rec, as) => { if (rev !== m.rev) throw conflict(rec, as); };
 
   const laerer = {
@@ -248,10 +255,12 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
     "marks.save"(a) {
       const rev = int(a.rev, 0, 1e9), overall = str(a.overall ?? "", 5000);
       return marking(a, (m, rec, as, tid, v1) => {
-        if (m.sentBackAt) throw tooLate();
+        if (m.v2.closedAt) throw tooLate();
         checkRev(m, rev, rec, as);
-        m.items = cleanItems(a.items, v1.text.length);
+        m.items = cleanItems(a.items, v1.text);
         m.overall = overall;
+        if (m.sentBackAt) checkSendable(m);             // the learner sees this at once
+        m.v2.decisions = Object.fromEntries(Object.entries(m.v2.decisions).filter(([mid]) => m.items.some(x => x.id === mid)));
         m.openedAt ||= now();
         m.rev++;
       });
@@ -261,8 +270,7 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
       return marking(a, (m, rec, as) => {
         if (m.sentBackAt) return false;
         checkRev(m, rev, rec, as);
-        if (m.items.some(x => x.mode === "answer" && !x.answer.trim())) throw new Fail(400, "no-answer");
-        if (!m.items.length && !m.overall.trim()) throw new Fail(400, "empty");
+        checkSendable(m);
         m.openedAt ||= now();
         m.sentBackAt = now();
         m.rev++;
@@ -281,6 +289,7 @@ export function createHandler(storage, { codeHash, now = () => new Date().toISOS
           decisions[mid] = d;
         }
         if (close && rec.work.texts[tid].v2?.sentAt && m.items.some(x => !Object.hasOwn(decisions, x.id))) throw new Fail(400, "open-marks");
+        if (rec.work.texts[tid].v2?.sentAt) m.v2.openedAt ||= now();      // he has decided on it: no takeback
         m.v2 = { ...m.v2, decisions, comment, closedAt: close ? now() : null };
         m.rev++;
       });

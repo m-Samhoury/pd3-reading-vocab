@@ -28,7 +28,7 @@
         let data = null;
         try { data = await res.json(); } catch (e) { /* not JSON */ }
         if (res.status >= 500 || (res.ok && !data)) return fail("down", res.status, data);
-        if (!res.ok) return fail((data && data.error) || "bad", res.status, data);
+        if (!res.ok) return fail((data && data.error) || "down", res.status, data);
         return { ok: true, status: res.status, data, error: null };
       } finally { clearTimeout(timer); }
     } catch (e) { return fail("down"); }

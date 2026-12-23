@@ -753,6 +753,7 @@ const PD3 = (() => {
     "praesentation.html": ["pd3.pres.v1"], "flashcards.html": ["pd3.flash.v1", "pd3.test.v1"], "study-sheet.html": [],
     // pd3-ord:progress:v1 is not in KEYS (not synced yet), so a sync answer never reloads this page or shows the note
     "ord-fraser.html": ["pd3-ord:progress:v1"],
+    "lektier.html": [], "lektier-laerer.html": [],     // they show no synced key
   };
   const PAGE = (location.pathname.split("/").pop() || "index.html");
   const PAGE_SET = new Set(PAGE_KEYS[PAGE] || Object.keys(KEYS));
