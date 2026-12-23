@@ -207,7 +207,8 @@
     if (!drafts.has(key)) {
       const l = lessonOf(key), rows = live(l).map(t => ({ text: t.text, over: t.kind !== kindOf(t.text) ? t.kind : null }));
       drafts.set(key, { base: l, newId: key === "new" ? newId() : null, date: l.date, topic: l.topic, docUrl: l.docUrl, lines: rows.map(r => r.text).join("\n"), rows, ids: new Map(),
-        chosen: new Map(), split: new Set(), said: "" });            // kinds he picked, old tasks he called new, the last failed save
+        chosen: new Map(rows.filter(r => r.over).map(r => [r.text, r.over])),           // kinds he picked
+        split: new Set(), said: "", busy: false });                  // old tasks he called new, the last failed save, being saved
     }
     return drafts.get(key);
   };
@@ -341,14 +342,13 @@
     async function send() {
       // the server keeps a task that is left out, marked as removed, with its answers
       const lesson = { id: f.base.id || f.newId, rev: f.base.rev, date: date.value, topic: topic.value.trim(), docUrl: doc.value.trim(), tasks: tasksOf(f) };
-      // nothing can be typed into a form that is on its way, so nothing typed can be lost
-      save.disabled = true; form.inert = true; ask.hidden = true; msg.textContent = "Saving …"; f.said = "";
+      hold(true); ask.hidden = true; msg.textContent = "Saving …"; f.said = "";
       const res = await api.call("lesson.save", { as: "laerer", lesson });
-      save.disabled = false; form.inert = false;
+      hold(false);
       if (res.ok) {
         drafts.delete(key);
         lessons = [...lessons.filter(l => l.id !== lesson.id), res.data.lesson];
-        if (cur !== key) return render();              // he is looking at another lesson: leave him there
+        if (cur !== key) return relist();              // he is looking at another lesson: leave him there
         cur = lesson.id; history.replaceState(null, "", "#l=" + lesson.id);
         return render("Saved. Your student sees it now.");
       }
@@ -359,7 +359,15 @@
         f.said = "This lesson was changed in another window. Your text is still here. Save again to replace that change, or Cancel to see it.";
       } else f.said = res.status === 413 ? "Too much text to save. Make the homework shorter. Your text is still here."
         : "Not saved: the server does not answer. Your text is still here. Try again.";
+      if (cur !== key) return relist();
       render();                                        // the form he is looking at may be a new one by now
+      document.querySelector("#tForm button[type=submit]")?.focus();
+    }
+    // nothing can be typed, cancelled or sent twice while the homework is on its way, also after a look at another lesson
+    function hold(on) {
+      f.busy = on;
+      const now = cur === key && document.querySelector("#tForm");
+      if (now) now.inert = on;
     }
     const form = el("form", { class: "t-form", id: "tForm", novalidate: true },
       el("div", { class: "two" },
@@ -377,6 +385,8 @@
       const edited = tasks.map(t => ({ now: t, was: live(f.base).find(o => o.id === t.id) }))
         .filter(x => x.was && x.was.text !== x.now.text && (hasAnswer(f.base, x.was.id) || f.base.work?.ticks?.[x.was.id]));
       if (!lost.length && !edited.length) return send();
+      if (cur !== key) { f.said = "Not saved yet: your student has worked on a task you changed. Press Save again."; return relist(); }
+      if (!form.isConnected) return render();          // he left and came back: press Save again on the form in view
       const picks = new Map();
       const radio = (x, value, label) => { const r = el("input", { type: "radio", name: "edit-" + x.was.id, value }); r.addEventListener("change", () => picks.set(x.was.id, value)); return el("label", null, r, label); };
       const yes = el("button", { type: "button", class: "btn" }, edited.length ? "Save" : "Remove and save"), no = el("button", { type: "button", class: "btn quiet" }, "Keep editing");
@@ -399,12 +409,12 @@
     }
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      if (save.disabled || problems()) return;
+      if (f.busy || problems()) return;
       f.split.clear();
       if (f.base.id) {                                  // what the learner has sent since the page was loaded
-        save.disabled = true;
+        hold(true);
         const res = await api.call("get", { as: "laerer" });
-        save.disabled = false;
+        hold(false);
         const now = res.ok && res.data.lessons?.find(l => l.id === f.base.id);
         if (now) f.base = { ...f.base, work: now.work };
       }
@@ -415,6 +425,7 @@
       if (isNew) { cur = null; history.replaceState(null, "", location.pathname); }
       render();
     });
+    form.inert = f.busy;
     preview();
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
       el("header", { class: "lk-dh" }, el("p", { class: "lk-meta" }, tag("book", "Homework"), isNew && tag(null, "Not saved yet")),
@@ -430,6 +441,8 @@
     const id = h.startsWith("#l=") ? h.slice(3) : null;
     return lessons.some(l => l.id === id) ? id : fallback();
   }
+  // the list alone, so that the form in view keeps its focus
+  const relist = () => { const old = document.querySelector(".t-listcol"); if (old) old.replaceWith(listColumn()); };
   function render(said) {
     if (!cur || (cur !== "new" && !lessons.some(l => l.id === cur))) cur = fromHash();
     if (!cur) return show(emptyScreen());

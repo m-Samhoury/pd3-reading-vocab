@@ -275,6 +275,21 @@ check("40 409: his text stays and nothing is replaced yet", await ev(`document.q
 await click("#tForm .btn.quiet");
 check("40 409: Cancel shows the other change", await ev(`document.querySelector("#tTopic").value`) === "Fra et andet vindue");
 
+// while a save is on its way nothing can be cancelled or typed, also after a look at another lesson
+await seed([trip, older]); await open({ code: OWNER, hash: "#l=trip" }); await put("#tTopic", "Ny titel");
+await ev(`(() => { const call = PD3Lektier.call; PD3Lektier.call = async (op, a) => { await new Promise(r => setTimeout(r, 900)); return call(op, a); }; })()`);
+await saveForm(); await sleep(100);
+check("40 the form is locked while saving", await ev(`document.querySelector("#tForm").inert`) === true);
+await click(`a[href="#l=oldlesson"]`); await sleep(100); await click(`a[href="#l=trip"]`); await sleep(100);
+check("40 and still locked after a look elsewhere", await ev(`document.querySelector("#tForm").inert`) === true);
+await click(`a[href="#l=oldlesson"]`);
+check("40 it is saved, and he stays where he went", await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "trip").topic === "Ny titel") return true; await sleep(150); } return false; })() && await ev(`document.querySelector("#tLines").value`) === "Tal om vejret");
+
+// a kind saved earlier survives a cut and paste
+await seed([{ ...older, date: inDays(3), tasks: [{ id: "k1", kind: "write", text: "Prepare 5 questions", goal: null, removed: false }] }]); await open({ code: OWNER });
+await put("#tLines", ""); await put("#tLines", "Prepare 5 questions");
+check("40 a saved kind survives cut and paste", (await kinds())[0] === "write", await kinds());
+
 await seed([lesson, older]);
 await each("40-homework", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
 await view(375, false); await open({ code: OWNER });
