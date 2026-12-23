@@ -116,6 +116,18 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
   #ring > .k-perf::before { top: -27px; } #ring > .k-perf::after { bottom: -27px; }
   #ring > #klip { flex: 0 0 280px; align-self: center; }
 }
+/* Lektier: the homework ticket, only with the owner's sync code and homework set */
+#lk { margin-top: 14px; }
+#lk h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+#lk p { margin: 0; overflow-wrap: anywhere; }
+#lk .bi > .da { display: block; }
+#lk .en { display: block; font-size: .8125rem; font-weight: 450; line-height: 1.35; }
+#lk .btn .en { color: inherit; }
+#lk .lkmain { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; flex: 1 1 auto; min-width: 0; }
+#lk .lktop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 600; }
+#lk .btn { min-height: 44px; }
+#lk .lkside { display: flex; flex-direction: column; justify-content: center; gap: 10px; flex: 0 0 auto; }
+#lk .lkside .k-klip { max-width: 232px; }
 #doors { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 18px; }
 @media (min-width: 640px) { #doors { grid-template-columns: repeat(2, 1fr); } }
 .door { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 6px 14px; padding: 16px 18px; min-width: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-1); }
@@ -495,6 +507,58 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     klipShown = sig;
   }
   function renderDoors() { if (!$("#doors").firstChild) buildDoors(); updateDoors(); }
+  // ── Lektier: the homework ticket ────────────────────────────────────────────────────
+  // Only with the owner's sync code. The page never waits for the server: the ticket comes when the answer does, and
+  // without an answer there is no ticket. The newest homework, as on lektier.html (change the two together).
+  let lkLessons = [], lkAsked = 0, lkShown = "", lkCode = "";
+  function renderLektier() {
+    // in the page only while there is homework
+    const l = lkLessons[lkLessons.length - 1], old = $("#lk");
+    if (!l) { if (old) old.remove(); lkShown = ""; return; }
+    const box = old || el("section", { class: "k-ticket soft k-side", id: "lk", "aria-labelledby": "lkh" });
+    const tasks = (Array.isArray(l.tasks) ? l.tasks : []).filter(x => x && !x.removed), done = PD3Lektier.doneCount(l);
+    const states = tasks.map(x => PD3Lektier.taskStatus(l, x));
+    const marked = states.includes("marked");
+    const fresh = !done && states.every(x => x === "none") && !Object.values((l.work && l.work.ticks) || {}).some(Boolean);
+    const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d), now = new Date();
+    const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    const all = tasks.length > 0 && done === tasks.length;
+    const sig = JSON.stringify([l, days]);
+    if (old && sig === lkShown) return;
+    lkShown = sig;
+    const WEEK = [["søndag", "Sunday"], ["mandag", "Monday"], ["tirsdag", "Tuesday"], ["onsdag", "Wednesday"], ["torsdag", "Thursday"], ["fredag", "Friday"], ["lørdag", "Saturday"]];
+    const day = WEEK[at.getDay()];
+    const when = all ? ["alt er lavet", "all done"] : days === 0 ? ["i dag", "today"] : days === 1 ? ["i morgen", "tomorrow"]
+      : days > 1 ? [`om ${days} dage`, `in ${days} days`] : days === -1 ? ["1 dag for sent", "1 day late"] : [`${-days} dage for sent`, `${-days} days late`];
+    const next = tasks.find(x => !(l.work && l.work.ticks && l.work.ticks[x.id]) && !["sent", "marked", "v2sent"].includes(PD3Lektier.taskStatus(l, x)));
+    const slots = tasks.map((_, i) => el("li", { class: i < done ? "is-done" : i === done ? "is-now" : null },
+      el("i", { class: "k-i", "data-i": "check" }), i < done ? null : el("span", null, String(i + 1))));
+    box.replaceChildren(
+      el("div", { class: "k-part lkmain" },
+        el("p", { class: "lktop" }, el("span", { class: "k-tag today" }, el("i", { class: "k-i", "data-i": "pen", "aria-hidden": "true" }), "Lektier"),
+          marked ? el("span", { class: "k-tag line" }, bi("Rettet af din lærer", "Marked by your teacher")) : fresh ? el("span", { class: "k-tag line" }, bi("Nye lektier", "New homework")) : null,
+          Number.isNaN(days) ? null : bi(`Til ${day[0]} ${d}/${m}, ${when[0]}`, `Due ${day[1]} ${d}/${m}, ${when[1]}`)),
+        l.topic ? el("h2", { id: "lkh", lang: "da", translate: "no" }, String(l.topic)) : el("h2", { id: "lkh" }, bi("Lektier", "Homework")),
+        next ? el("p", null, el("span", { lang: "da" }, "Næste: "), el("span", { lang: "da", translate: "no" }, String(next.text)), el("span", { class: "en", lang: "en" }, "Next task")) : null,
+        el("a", { class: "btn solid", id: "lkGo", href: "lektier.html" }, done && !all ? bi("Fortsæt", "Continue") : bi("Se lektier", "See the homework"))),
+      el("div", { class: "k-perf", "aria-hidden": "true" }),
+      el("div", { class: "k-part lkside" }, el("ol", { class: "k-klip", "aria-hidden": "true" }, ...slots),
+        el("p", null, el("b", null, bi(`${done} af ${tasks.length} færdige`, `${done} of ${tasks.length} done`)))));
+    // above Ord & Fraser when the homework is new or marked, otherwise under it
+    const ring = $("#ring");
+    if (fresh || marked) ring.before(box); else ring.after(box);
+  }
+  async function loadLektier() {
+    const mine = ++lkAsked, code = lektierOn() ? PD3Lektier.code() : "";
+    if (code !== lkCode) { lkCode = code; lkLessons = []; renderLektier(); }   // another or no code: its homework goes at once
+    if (!code) return;
+    const r = await PD3Lektier.call("get", { as: "elev" });
+    if (mine !== lkAsked) return;
+    if (r.ok && r.data && Array.isArray(r.data.lessons)) lkLessons = r.data.lessons.filter(x => x && typeof x === "object");
+    else if (r.status === 403) lkLessons = [];       // no answer at all keeps what is shown
+    renderLektier();
+  }
+
   let midnight = 0;
   function refresh() {
     renderCountdown();
@@ -510,6 +574,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     $("#klip").hidden = !klipOk;
     $("#ring").hidden = !(ringOk || klipOk);
     renderDoors();
+    try { renderLektier(); } catch (e) { $("#lk")?.remove(); }   // the days left, after midnight too
     // an open page turns the day over by itself, just after local midnight
     clearTimeout(midnight);
     const n = new Date();
@@ -518,9 +583,11 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
 
   document.title = t("idx.doctitle");
   refresh();
-  addEventListener("pageshow", refresh);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
-  addEventListener("storage", refresh);
+  loadLektier();
+  addEventListener("pageshow", e => { refresh(); if (e.persisted) loadLektier(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(); loadLektier(); } });
+  if (window.PD3Sync && PD3Sync.enabled()) { let c = PD3Sync.code(); PD3Sync.onState(() => { if (PD3Sync.code() !== c) { c = PD3Sync.code(); loadLektier(); } }); }
+  addEventListener("storage", () => { refresh(); if (lektierOn() && PD3Lektier.code() !== lkCode) loadLektier(); });
 
   // opening a writing drill counts as practising Skriv (the site cannot see the drill itself)
   const countOpen = e => {
