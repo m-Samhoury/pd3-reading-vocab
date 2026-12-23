@@ -39,7 +39,7 @@ const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, fo
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
 const stop = () => { try { chrome.kill(); } catch { /* gone */ } try { mock.kill(); } catch { /* gone */ } };
 process.on("exit", stop);
-setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 480000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 590000);
 
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
@@ -208,7 +208,7 @@ check("41 earlier lessons under the checklist", /På biblioteket/.test(await q(`
 await q(`window.__list = document.querySelector(".lk-list")`);
 await click(`a[data-task="c"]`);
 check("41 AC-2 only the right side changes; the open task is marked", await q(`window.__list === document.querySelector(".lk-list") && document.querySelector('a[aria-current="true"]').dataset.task === "c" && document.querySelector(".lk-desk").dataset.task === "c" && document.querySelectorAll(".lk-list a[aria-current]").length === 1`) === true);
-check("41 a writing task shows its goal and the document", /Mål: 40 ord/.test(await q(`document.querySelector(".lk-desk").textContent`)) && await q(`!!document.querySelector(".lk-desk a[href='https://example.com/dokument']")`) === true);
+check("41 a writing task shows its goal and the document", /0 \/ 40 ord/.test(await q(`document.querySelector(".lk-desk").textContent`)) && await q(`!!document.querySelector(".lk-desk a[href='https://example.com/dokument']")`) === true);
 check("41 the list is not a scroll box of its own", await q(`(() => { const l = document.querySelector(".lk-list"), s = getComputedStyle(l); return s.overflowY === "visible" && s.position !== "sticky"; })()`) === true);
 check("41 focus moves to the task's heading", await q(`document.activeElement.id`) === "deskH");
 await q(`document.querySelector('[data-focus="tick-a"]').focus()`);
@@ -323,6 +323,137 @@ await click(".lk-all");
 check("41 375: a button shows the list", await visible() === 4 && await q(`document.querySelector(".lk-all").getAttribute("aria-expanded")`) === "true");
 await click(`a[data-task="d"]`);
 check("41 375: choosing a task closes the list on it", await visible() === 1 && await q(`document.querySelector(".lk-desk").dataset.task`) === "d");
+await reset({ lessons: [] });
+
+// ── PD3-42: the text box ───────────────────────────────────────────────────────────────
+const ta = `document.querySelector(".lk-ta")`;
+const type = text => q(`(() => { const t = ${ta}; t.focus(); t.value = ${JSON.stringify(text)}; t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+const words = n => Array.from({ length: n }, (_, i) => "ord" + (i + 1)).join(" ");
+const meter = () => q(`document.querySelector(".lk-count").textContent`);
+const savedLine = () => q(`document.querySelector(".lk-saved .da")?.textContent || ""`);
+const row = () => q(`document.querySelector('a[data-task="c"] .lk-st').textContent`);
+const post = body => fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, ...body }) }).then(r => r.json());
+const serverDraft = async () => (await post({ as: "elev", op: "get" })).lessons[0].work.texts.c?.v1 || null;
+const reload = async () => { await send("Page.reload"); await sleep(300); await settled(); };
+
+await reset({ lessons: [NOW()] });
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("42 an empty box: no saved line, not started", await meter() === "0 / 40 ord" && await savedLine() === "" && await row() === "Ikke startet");
+check("42 AC-6 no spelling check, completion or correction", await q(`(() => { const t = ${ta}; return t.getAttribute("spellcheck") === "false" && t.getAttribute("autocorrect") === "off" && t.getAttribute("autocomplete") === "off"; })()`) === true);
+await type("Skoven");
+check("42 AC-5 the first word: in progress with the count", await row() === "I gang · 1 ord" && await meter() === "1 / 40 ord", await row());
+await type(words(34));
+check("42 AC-1 words and goal while typing and pasting", await meter() === "34 / 40 ord", await meter());
+await type(words(45) + "\nen ny linje");
+check("42 AC-2 more than the goal is fine", await meter() === "48 / 40 ord" && await q(`document.querySelector(".lk-write .k-bar").classList.contains("full") && !document.querySelector(".lk-write [aria-invalid]")`) === true, await meter());
+await waitFor(`/Gemt kl\./.test(document.querySelector(".lk-saved").textContent)`, 5000);
+check("42 AC-3 it saves by itself and says when", /^Gemt kl\. \d\d\.\d\d$/.test(await savedLine()) && (await serverDraft())?.words === 48, await savedLine());
+await q(`(() => { ${ta}.setSelectionRange(3, 3); document.dispatchEvent(new Event("visibilitychange")); })()`);
+await sleep(500);
+check("42 a redraw keeps the text, the focus and the caret", await q(`document.activeElement === ${ta} && ${ta}.selectionStart === 3 && ${ta}.value.startsWith("ord1 ")`) === true);
+await click(`a[data-task="a"]`);
+await click(`a[data-task="c"]`);
+check("42 AC-5 another task and back keeps the text", await meter() === "48 / 40 ord");
+await reload();
+check("42 AC-3 there after a reload", await meter() === "48 / 40 ord" && /Gemt kl/.test(await savedLine()));
+noErrors("42 writing: no console errors");
+
+// the server stops answering
+await q(`window.__real = PD3Lektier.call; PD3Lektier.call = async () => ({ ok: false, status: 0, data: null, error: "down" })`);
+await type("Kun paa enheden");
+await waitFor(`/denne enhed/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+check("42 AC-3 no connection: the page says it is only on this device", /Gemt på denne enhed/.test(await savedLine()), await savedLine());
+await reload();
+check("42 AC-3 the unsaved text survives a reload and then reaches the server", await q(`${ta}.value`) === "Kun paa enheden" && await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000) && (await serverDraft())?.text === "Kun paa enheden");
+
+// two devices
+let rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "Fra den anden enhed", rev: rec.rev });
+await type("Fra denne enhed");
+await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
+check("42 AC-4 the newer text is not overwritten, and is shown", (await serverDraft()).text === "Fra den anden enhed" && /Fra den anden enhed/.test(await q(`document.querySelector(".lk-other").textContent`)) && await q(`${ta}.value`) === "Fra denne enhed" && /vælg/.test(await savedLine()));
+await looksRight("42 AC-7 the two-texts question: width, contrast, targets");
+await shot("42-two-devices");
+await reload();
+check("42 AC-4 still asked after a reload", await q(`!document.querySelector(".lk-other").hidden && ${ta}.value === "Fra denne enhed"`) === true);
+await click("#keepMine");
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+check("42 AC-4 keep mine", (await serverDraft()).text === "Fra denne enhed" && await q(`document.querySelector(".lk-other").hidden`) === true);
+rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "Skrevet paa telefonen", rev: rec.rev });
+await q(`${ta}.blur(); document.dispatchEvent(new Event("visibilitychange"))`);
+await waitFor(`${ta}.value === "Skrevet paa telefonen"`, 4000);
+check("42 AC-4 with nothing unsaved here the newer text just shows", await q(`${ta}.value`) === "Skrevet paa telefonen" && await q(`document.querySelector(".lk-other").hidden`) === true);
+rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "Endnu en anden", rev: rec.rev });
+await type("Min egen");
+await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
+await click("#takeOther");
+check("42 AC-4 take the other one", await q(`${ta}.value`) === "Endnu en anden" && await q(`document.querySelector(".lk-other").hidden`) === true);
+// another device while the page is open: the list and the tag follow
+const tag = () => q(`document.querySelector(".lk-desk .lk-state .da").textContent`);
+rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "et to tre fire fem", rev: rec.rev });
+await q(`${ta}.blur(); document.dispatchEvent(new Event("visibilitychange"))`);
+await waitFor(`${ta}.value === "et to tre fire fem"`, 4000);
+check("42 AC-5 another device's text: list and counter agree", await row() === "I gang · 5 ord" && await meter() === "5 / 40 ord" && await tag() === "I gang", await row());
+await type("");
+check("42 an empty box is tagged not started", await tag() === "Ikke startet" && await row() === "Ikke startet");
+await waitFor(`/Gemt/.test(document.querySelector(".lk-saved").textContent) || !document.querySelector(".lk-saved").textContent`, 5000);
+await sleep(1600);
+// what another tab has not sent survives this tab's saves
+await q(`(() => { const k = "pd3.lektier.drafts.v1", o = JSON.parse(localStorage.getItem(k) || "{}"); o["now/c|other"] = { text: "Fane to har en lang tekst", base: 0 }; localStorage.setItem(k, JSON.stringify(o)); })()`);
+await type("Fane en skriver videre");
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+check("42 AC-3 another tab's unsent text is kept", /Fane to har/.test(await q(`localStorage.getItem("pd3.lektier.drafts.v1")`)));
+await reload();
+check("42 AC-3 and offered, with the question", await q(`!document.querySelector(".lk-other").hidden && ${ta}.value === "Fane to har en lang tekst"`) === true);
+await click("#takeOther");
+// the question is still open: typing and two reloads must not answer it
+rec = await serverDraft();
+await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 1, text: "Den nyeste paa telefonen", rev: rec.rev });
+await type("Gammel tekst her");
+await waitFor(`!document.querySelector(".lk-other").hidden`, 5000);
+await reload();
+await type("Gammel tekst her og mere");
+await reload();
+await sleep(2000);
+check("42 AC-4 typing with the question open never overwrites, also after two reloads", (await serverDraft()).text === "Den nyeste paa telefonen" && await q(`!document.querySelector(".lk-other").hidden && ${ta}.value === "Gammel tekst her og mere"`) === true);
+await click("#takeOther");
+// the server saves, but the answer is lost
+const lose = `(() => { const real = PD3Lektier.call; PD3Lektier.call = async (op, a) => { const r = await real(op, a); if (op !== "draft") return r; PD3Lektier.call = real; return { ok: false, status: 0, data: null, error: "down" }; }; })()`;
+for (const [name, again] of [["on the same page", false], ["after a reload", true]]) {
+  await q(lose);
+  await type(`Svar tabt ${name}`);
+  await waitFor(`/denne enhed/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+  if (again) await reload();
+  await type(`Svar tabt ${name} og videre`);
+  const done = await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 8000);
+  check(`42 a lost answer ${name}: saved without a false question`, done && await q(`document.querySelector(".lk-other").hidden`) === true && (await serverDraft()).text === `Svar tabt ${name} og videre`, (await serverDraft()).text);
+}
+errors.length = 0;
+
+// the server saves, the answer is lost, and the next send does not get through either
+await q(`(() => { const real = PD3Lektier.call; let n = 0; window.__back = () => { PD3Lektier.call = real; }; PD3Lektier.call = async (op, a) => { if (op !== "draft") return real(op, a); if (!n++) await real(op, a); return { ok: false, status: 0, data: null, error: "down" }; }; })()`);
+await type("Foerste forsoeg");
+await waitFor(`/denne enhed/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await type("Foerste forsoeg og andet");
+await sleep(2000);
+await q(`window.__back()`);
+await type("Foerste forsoeg og andet og tredje");
+check("42 a lost answer and then no connection: no false question", await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 8000) && await q(`document.querySelector(".lk-other").hidden`) === true && (await serverDraft()).text === "Foerste forsoeg og andet og tredje", (await serverDraft()).text);
+
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await reset({ lessons: [NOW()] });
+  await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
+  await settled();
+  await type(words(12));
+  await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+  await looksRight(`42 AC-7 writing ${width} ${scheme}: width, contrast, targets`);
+  noErrors(`42 AC-7 writing ${width} ${scheme}: no console errors`);
+  await shot(`42-write-${width}-${scheme}`);
+}
 await reset({ lessons: [] });
 
 console.log(failures ? `${failures} FAIL` : "all ok");
