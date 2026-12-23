@@ -645,6 +645,66 @@ await waitFor(`!!document.getElementById("lk")`, 5000);
 check("47 I dag says marked with the places", /Rettet af din lærer · 3 steder/.test(await q(`document.getElementById("lk").textContent`)));
 await reset({ lessons: [] });
 
+// ── PD3-52: version 2 ─────────────────────────────────────────────────────────────
+const two2 = async () => (await post({ as: "elev", op: "get" })).lessons[0].work.texts.c?.v2 || null;
+const counter = () => q(`document.querySelector(".lk-count")?.textContent || ""`);
+const vers = () => q(`document.querySelectorAll(".lk-ver").length`);
+const fixedText = "Forresten: " + v1text.replace("jeg gik", "gik jeg").replace("træ,", "træer,");
+const start2 = async (opts = {}) => { await reset(markedState()); await open("lektier.html#o=now/c", { code: OWNER, ...opts }); await settled(); await click("#write2"); };
+await start2();
+check("52 version 2 starts from version 1, beside the marked text", await q(`${ta}.value`) === v1text && await vers() === 2 && await counter() === "0 af 3 steder ændret", await counter());
+check("52 AC-8 the answer is still hidden beside the new text", !(await answerThere("gik jeg")));
+await type("Forresten: " + v1text);
+check("52 words added elsewhere change no place", await counter() === "0 af 3 steder ændret", await counter());
+await type(fixedText);
+check("52 AC-2 two places changed, said only as changed", await counter() === "2 af 3 steder ændret" && !/Rettet endnu|2 af 3 rettet/.test(await q(`document.querySelector(".lk-write .lk-ver:last-child").textContent`)), await counter());
+await waitFor(`/Gemt kl/.test(document.querySelector(".lk-saved").textContent)`, 5000);
+await reload();
+check("52 the new text is there after a reload, and version 1 is as it was", await q(`${ta}.value`) === fixedText && (await work()).text === v1text && (await two2()).text === fixedText);
+await looksRight("52 AC-9 writing version 2: width, contrast, targets");
+await shot("52-write");
+await click("#send");
+await waitFor(`!!document.getElementById("takeBack")`, 6000);
+check("52 sent: both versions, the status and no box", await vers() === 2 && await row() === "Version 2 set" && await q(`!${ta}`) === true && !!(await two2()).sentAt, await row());
+check("52 AC-5 AC-2 only the marked places say changed or not", await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => m.className.match(/is-(changed|same|fixed|still)/)[1]).join()`) === "changed,changed,same"
+  && await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => m.firstChild.textContent).join("|")`) === "gik jeg|træer,|en stor hund som");
+check("52 AC-1 version 1 and its marks are unchanged", (await work()).text === v1text && JSON.stringify((await post({ as: "laerer", op: "get" })).lessons[0].marks.c.items) === JSON.stringify(items));
+await click("#takeBack");
+await waitFor(`!!${ta}`, 5000);
+check("52 version 2 can be taken back", !(await two2()).sentAt && await q(`${ta}.value`) === fixedText);
+await click("#send");
+await waitFor(`!!document.getElementById("takeBack")`, 6000);
+await post({ as: "laerer", op: "open", lessonId: "now", taskId: "c" });
+await back();
+await waitFor(`!document.getElementById("takeBack")`, 5000);
+check("52 opened by him: no take back, and says why", /har åbnet version 2/.test(await text()));
+const marksRev = (await post({ as: "laerer", op: "get" })).lessons[0].marks.c.rev;
+await post({ as: "laerer", op: "v2.save", lessonId: "now", taskId: "c", rev: marksRev, decisions: { m1: "fixed", m2: "fixed", m3: "notyet" }, comment: "Meget bedre.", close: true });
+await back();
+await waitFor(`/af 3 rettet/.test(document.querySelector(".lk-desk").textContent)`, 5000);
+check("52 after his decision: what is fixed, what is left, and his comment", /2 af 3 rettet/.test(await page()) && /1 mangler/.test(await page()) && /Meget bedre/.test(await page())
+  && await q(`[...document.querySelectorAll(".lk-ver:last-child mark")].map(m => m.className.match(/is-(changed|same|fixed|still)/)[1]).join()`) === "fixed,fixed,still");
+await click('.lk-ver:last-child mark[data-m="m3"]');
+check("52 a tap on a place in version 2 opens its note", /Ikke rettet endnu/.test(await noteText()) && /3 af 3/.test(await noteText()));
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
+  await settled();
+  await looksRight(`52 AC-9 compare ${width} ${scheme}: width, contrast, targets`);
+  noErrors(`52 AC-9 compare ${width} ${scheme}: no console errors`);
+  await shot(`52-compare-${width}-${scheme}`);
+}
+await start2();
+await click("#send");
+check("52 AC-6 nothing changed asks once", /ikke ændret noget/.test(await why()) && !(await two2())?.sentAt, await why());
+await click("#sendAnyway");
+await waitFor(`!!document.getElementById("takeBack")`, 6000);
+check("52 AC-6 and sends on the second yes", !!(await two2())?.sentAt);
+await reset(markedState({ v2: { openedAt: stamp44, decisions: {}, comment: "", closedAt: stamp44 } }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("52 closed without a version 2: no way to write one, and says so", await q(`!document.getElementById("write2")`) === true && /har lukket opgaven/.test(await page()));
+await reset({ lessons: [] });
+
 console.log(failures ? `${failures} FAIL` : "all ok");
 stop(); site.close();
 process.exit(failures ? 1 : 0);
