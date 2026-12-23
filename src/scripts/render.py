@@ -161,7 +161,7 @@ def main(private=False):
     out = os.path.join(ROOT, "private") if private else OUT
     assets = os.path.join(out, "assets")
     os.makedirs(assets, exist_ok=True)
-    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js"):      # drop the previous build's hashed files
+    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js"):      # drop the previous build's hashed files
         for old in glob.glob(os.path.join(assets, pat)):
             os.remove(old)
     # the QR library (vendored, MIT) is a hashed file of its own; the bundle loads it only when the sync popup shows a code
@@ -179,13 +179,19 @@ def main(private=False):
         names[key] = f"{stem}.{h}.{ext}"
         with open(os.path.join(assets, names[key]), "w", encoding="utf-8") as f:
             f.write(text)
+    # Lektier's client (PD3-39): a file of its own, so only the pages that show homework load it
+    lektier = open(os.path.join(TPL, "lektier-client.js"), encoding="utf-8").read()
+    lektier_name = f"lektier.{hashlib.sha1(lektier.encode('utf-8')).hexdigest()[:10]}.js"
+    with open(os.path.join(assets, lektier_name), "w", encoding="utf-8") as f:
+        f.write(lektier)
     ids = ord_ids(out)
     for src, dst in (("study.html", "study-sheet.html"), ("flash.html", "flashcards.html"), ("index.html", "index.html"),
-                     ("praesentation.html", "praesentation.html")):
+                     ("praesentation.html", "praesentation.html"),
+                     ("lektier.html", "lektier.html"), ("lektier-laerer.html", "lektier-laerer.html")):
         html = open(os.path.join(TPL, src), encoding="utf-8").read()
         html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
-            .replace("{{ORD_IDS}}", ids)
+            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name)
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")
     if not private:      # Ord & Fraser: needs ord/data.<hash>.js from build_ord.py
@@ -210,7 +216,7 @@ def main(private=False):
             print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
         else:
             print("note: ord/data.*.js missing: run src/scripts/build_ord.py (ord-fraser.html not written)")
-    print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in [*names.values(), qr_name]))
+    print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in [*names.values(), qr_name, lektier_name]))
     mapped = sum(1 for i in meta["l3_items"] if i["word_id"])
     print(f"L3 items: {len(meta['l3_items'])}, mapped to words: {mapped}")
 

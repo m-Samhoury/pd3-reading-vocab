@@ -1,0 +1,368 @@
+// pd3-lektier endpoint: the homework loop behind lektier.html (elev) and lektier-laerer.html (laerer).
+// One POST per request, the body is text/plain JSON {code, as, op, ...args}; the sync code is never in the URL and is never logged.
+// Only one sync code is accepted: its SHA-256 is in the environment (CODE_HASH). The data is not stored under the code,
+// so a new code needs no move. `as` picks what the answer shows; it is not checked (see the README).
+// Three files per lesson, so the two sides never write the same one:
+//   lektier/<id>/homework.json (laerer)   work.json (elev)   marks.json (laerer)
+// Every write is conditional (ETag). CORS is set on the function URL, so no CORS headers here.
+// The AWS SDK is loaded on first use, so this file imports in plain Node (tests and the mock use a memory storage).
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+
+const MAX_BODY = 200000;
+const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{16}$/;
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const KINDS = ["read", "watch", "words", "write", "prepare", "other"];
+const PREFIX = "lektier/";
+const MIN_WORDS = 20;
+const TRIES = 4;
+
+export const hashCode = code => createHash("sha256").update(code).digest("hex");
+
+class Fail extends Error {
+  constructor(status, error, extra) { super(error); this.status = status; this.body = { error, ...extra }; }
+}
+const bad = () => new Fail(400, "bad");
+
+function reply(status, body) {
+  return { statusCode: status, headers: { "content-type": "application/json", "cache-control": "no-store" }, body: JSON.stringify(body) };
+}
+
+// Storage on S3: list(prefix) -> keys; get(key) -> {text, etag} | null; put(key, text, {ifMatch} | {ifNoneMatch: "*"}),
+// a failed condition throws status 412.
+export function s3Storage(bucket) {
+  let sdk = null, client = null;
+  async function load() {
+    if (!sdk) {
+      sdk = await import("@aws-sdk/client-s3");
+      client = new sdk.S3Client({});
+    }
+  }
+  return {
+    async list(prefix) {
+      await load();
+      const keys = [];
+      let token;
+      do {
+        const res = await client.send(new sdk.ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }));
+        for (const o of res.Contents || []) keys.push(o.Key);
+        token = res.IsTruncated ? res.NextContinuationToken : undefined;
+      } while (token);
+      return keys;
+    },
+    async get(key) {
+      await load();
+      try {
+        const res = await client.send(new sdk.GetObjectCommand({ Bucket: bucket, Key: key }));
+        return { text: await res.Body.transformToString(), etag: res.ETag };
+      } catch (e) {
+        if (e.name === "NoSuchKey") return null;
+        throw e;
+      }
+    },
+    async put(key, text, cond) {
+      await load();
+      try {
+        await client.send(new sdk.PutObjectCommand({
+          Bucket: bucket, Key: key, ContentType: "application/json", Body: text,
+          ...(cond.ifMatch ? { IfMatch: cond.ifMatch } : { IfNoneMatch: "*" }),
+        }));
+      } catch (e) {
+        const status = e.$metadata?.httpStatusCode;
+        if (status === 412 || status === 409) throw Object.assign(new Error("Precondition failed"), { status: 412 });
+        throw e;
+      }
+    },
+  };
+}
+
+// ── input checks ────────────────────────────────────────────────────────────────────────
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+function str(v, max) { if (typeof v !== "string" || v.length > max) throw bad(); return v; }
+function id(v) { if (typeof v !== "string" || !ID_RE.test(v) || v in Object.prototype) throw bad(); return v; }
+function int(v, min, max) { if (!Number.isInteger(v) || v < min || v > max) throw bad(); return v; }
+function bool(v) { if (typeof v !== "boolean") throw bad(); return v; }
+export const countWords = s => s.split(/\s+/).filter(Boolean).length;
+
+function cleanLesson(l, old) {
+  if (!isObj(l) || !Array.isArray(l.tasks) || l.tasks.length > 80 || l.tasks.filter(t => !t?.removed).length > 40) throw bad();
+  if (typeof l.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || Number.isNaN(Date.parse(l.date)) || new Date(l.date).toISOString().slice(0, 10) !== l.date) throw bad();
+  const docUrl = str(l.docUrl ?? "", 1000);
+  if (docUrl && !/^https?:\/\//i.test(docUrl)) throw bad();          // it becomes a link on the learner's page
+  const seen = new Set();
+  const tasks = l.tasks.map(t => {
+    if (!isObj(t) || !KINDS.includes(t.kind)) throw bad();
+    const tid = id(t.id);
+    if (seen.has(tid)) throw bad();
+    seen.add(tid);
+    const goal = t.goal === null || t.goal === undefined ? null : int(t.goal, 1, 100000);
+    return { id: tid, kind: t.kind, text: str(t.text, 1000), goal, removed: t.removed === true };
+  });
+  for (const t of old?.tasks || []) if (!seen.has(t.id)) tasks.push({ ...t, removed: true });   // work and marks keep their task
+  if (tasks.length > 80) throw bad();
+  return { date: l.date, topic: str(l.topic ?? "", 200), docUrl, tasks };
+}
+
+function cleanItems(items, text) {
+  if (!Array.isArray(items) || items.length > 200) throw bad();
+  const seen = new Set();
+  return items.map(m => {
+    if (!isObj(m) || (m.mode !== "type" && m.mode !== "answer")) throw bad();
+    const mid = id(m.id);
+    if (seen.has(mid)) throw bad();
+    seen.add(mid);
+    const start = int(m.start, 0, text.length), end = int(m.end, 0, text.length);
+    if (end <= start || m.quote !== text.slice(start, end)) throw bad();   // marks made on another version of the text are refused
+    return { id: mid, start, end, quote: str(m.quote, 1000), type: int(m.type, 1, 9), mode: m.mode,
+      answer: str(m.answer ?? "", 1000), comment: str(m.comment ?? "", 2000) };
+  });
+}
+
+// ── records ─────────────────────────────────────────────────────────────────────────────
+const emptyWork = () => ({ ticks: {}, texts: {} });
+const emptyMarks = () => ({ rev: 0, openedAt: null, sentBackAt: null, overall: "", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } });
+
+/** the Lesson as one side may see it */
+export function view(rec, as) {
+  const work = { ticks: rec.work.ticks, texts: {} };
+  for (const [tid, t] of Object.entries(rec.work.texts)) {
+    const show = x => (x && (as === "elev" || x.sentAt) ? x : null);
+    work.texts[tid] = { v1: show(t.v1), v2: show(t.v2) };
+  }
+  const marks = {};
+  for (const [tid, m] of Object.entries(rec.marks)) {
+    if (as === "laerer") marks[tid] = m;
+    else if (m.sentBackAt) {
+      const items = m.items.map(x => (x.mode === "answer" ? x : { ...x, answer: "" }));
+      marks[tid] = { ...m, items, v2: m.v2.closedAt ? m.v2 : { ...m.v2, decisions: {}, comment: "" } };
+    }
+  }
+  return { ...rec.homework, work, marks };
+}
+
+export function createHandler(storage, { codeHash, now = () => new Date().toISOString() } = {}) {
+  const key = (lid, part) => `${PREFIX}${lid}/${part}.json`;
+
+  async function read(k) {
+    const f = await storage.get(k);
+    return f ? { data: JSON.parse(f.text), etag: f.etag } : null;    // a broken file is a 500, never overwritten by accident
+  }
+
+  async function load(lid) {
+    const [h, w, m] = await Promise.all(["homework", "work", "marks"].map(p => read(key(lid, p))));
+    if (!h) return null;
+    return { rec: { homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {} }, etags: { homework: h.etag, work: w?.etag, marks: m?.etag } };
+  }
+
+  /** read the lesson, let fn change one of its files, write it if nobody else did in between, else try again */
+  async function change(lid, part, fn) {
+    for (let attempt = 0; attempt < TRIES; attempt++) {
+      const got = await load(lid);
+      if (!got) throw bad();
+      if (fn(got.rec) === false) return got.rec;                     // nothing to write
+      try {
+        await storage.put(key(lid, part), JSON.stringify(got.rec[part]), got.etags[part] ? { ifMatch: got.etags[part] } : { ifNoneMatch: "*" });
+        return got.rec;
+      } catch (e) {
+        if (e.status !== 412) throw e;
+      }
+    }
+    throw new Fail(500, "busy");
+  }
+
+  function task(rec, tid) {
+    const t = rec.homework.tasks.find(x => x.id === tid && !x.removed);
+    if (!t) throw bad();
+    return t;
+  }
+  const textsOf = (rec, tid) => rec.work.texts[tid] || (rec.work.texts[tid] = { v1: null, v2: null });
+  const marksOf = (rec, tid) => rec.marks[tid] || emptyMarks();
+  const version = v => { if (v !== 1 && v !== 2) throw bad(); return "v" + v; };
+  const conflict = (rec, as) => new Fail(409, "conflict", { current: view(rec, as) });
+  const tooLate = () => new Fail(409, "too-late");
+
+  const elev = {
+    tick(a) {
+      const tid = id(a.taskId), done = bool(a.done);
+      return ["work", rec => { task(rec, tid); rec.work.ticks[tid] = done; }];
+    },
+    draft(a) {
+      const tid = id(a.taskId), v = version(a.version), text = str(a.text, 20000), rev = int(a.rev, 0, 1e9);
+      return ["work", (rec, as) => {
+        task(rec, tid);
+        const m = marksOf(rec, tid), t = textsOf(rec, tid), old = t[v];
+        if (old?.sentAt) throw tooLate();
+        if (v === "v2" && m.v2.closedAt) throw tooLate();
+        if (v === "v2" && !m.sentBackAt) throw new Fail(400, "not-sent");
+        if (rev !== (old?.rev || 0)) throw conflict(rec, as);
+        t[v] = { rev: rev + 1, text, words: countWords(text), updatedAt: now(), sentAt: null };
+      }];
+    },
+    send(a) {
+      const tid = id(a.taskId), v = version(a.version), rev = int(a.rev, 0, 1e9);
+      return ["work", (rec, as) => {
+        task(rec, tid);
+        const t = textsOf(rec, tid), old = t[v];
+        if (old?.sentAt) return false;
+        if (v === "v2" && marksOf(rec, tid).v2.closedAt) throw tooLate();
+        if (rev !== (old?.rev || 0)) throw conflict(rec, as);
+        if (!old || (v === "v1" && old.words < MIN_WORDS) || !old.words) throw new Fail(400, "too-short");
+        t[v] = { ...old, sentAt: now() };
+      }];
+    },
+    takeback(a) {
+      const tid = id(a.taskId);
+      return ["work", rec => {
+        task(rec, tid);
+        const m = marksOf(rec, tid), t = textsOf(rec, tid);
+        if (t.v2?.sentAt) {
+          if (m.v2.openedAt || m.v2.closedAt) throw tooLate();
+          t.v2 = { ...t.v2, sentAt: null };
+        } else if (t.v1?.sentAt) {
+          if (m.openedAt || m.sentBackAt) throw tooLate();
+          t.v1 = { ...t.v1, sentAt: null };
+        } else return false;
+      }];
+    },
+  };
+
+  // every laerer text op works on a sent v1
+  function marking(a, fn) {
+    const tid = id(a.taskId);
+    return ["marks", (rec, as) => {
+      task(rec, tid);
+      const v1 = rec.work.texts[tid]?.v1;
+      if (!v1?.sentAt) throw new Fail(400, "not-sent");
+      const m = marksOf(rec, tid);
+      if (fn(m, rec, as, tid, v1) === false) return false;
+      rec.marks[tid] = m;
+    }];
+  }
+  function checkSendable(m) {
+    if (m.items.some(x => x.mode === "answer" && !x.answer.trim())) throw new Fail(400, "no-answer");
+    if (!m.items.length && !m.overall.trim()) throw new Fail(400, "empty");
+  }
+  const checkRev = (m, rev, rec, as) => { if (rev !== m.rev) throw conflict(rec, as); };
+
+  const laerer = {
+    open(a) {
+      return marking(a, (m, rec, as, tid) => {
+        const v2Sent = !!rec.work.texts[tid].v2?.sentAt;
+        if (m.openedAt && (!v2Sent || m.v2.openedAt)) return false;
+        m.openedAt ||= now();
+        if (v2Sent) m.v2.openedAt ||= now();
+      });
+    },
+    "marks.save"(a) {
+      const rev = int(a.rev, 0, 1e9), overall = str(a.overall ?? "", 5000);
+      return marking(a, (m, rec, as, tid, v1) => {
+        if (m.v2.closedAt) throw tooLate();
+        checkRev(m, rev, rec, as);
+        m.items = cleanItems(a.items, v1.text);
+        m.overall = overall;
+        if (m.sentBackAt) checkSendable(m);             // the learner sees this at once
+        m.v2.decisions = Object.fromEntries(Object.entries(m.v2.decisions).filter(([mid]) => m.items.some(x => x.id === mid)));
+        m.openedAt ||= now();
+        m.rev++;
+      });
+    },
+    "marks.sendback"(a) {
+      const rev = int(a.rev, 0, 1e9);
+      return marking(a, (m, rec, as) => {
+        if (m.sentBackAt) return false;
+        checkRev(m, rev, rec, as);
+        checkSendable(m);
+        m.openedAt ||= now();
+        m.sentBackAt = now();
+        m.rev++;
+      });
+    },
+    "v2.save"(a) {
+      const rev = int(a.rev, 0, 1e9), comment = str(a.comment ?? "", 5000), close = bool(a.close);
+      if (!isObj(a.decisions)) throw bad();
+      return marking(a, (m, rec, as, tid) => {
+        if (!m.sentBackAt) throw new Fail(400, "not-sent");
+        if (m.v2.closedAt) throw tooLate();
+        checkRev(m, rev, rec, as);
+        const decisions = {};
+        for (const [mid, d] of Object.entries(a.decisions)) {
+          if (!m.items.some(x => x.id === mid) || (d !== "fixed" && d !== "notyet")) throw bad();
+          decisions[mid] = d;
+        }
+        if (close && rec.work.texts[tid].v2?.sentAt && m.items.some(x => !Object.hasOwn(decisions, x.id))) throw new Fail(400, "open-marks");
+        if (rec.work.texts[tid].v2?.sentAt) m.v2.openedAt ||= now();      // he has decided on it: no takeback
+        m.v2 = { ...m.v2, decisions, comment, closedAt: close ? now() : null };
+        m.rev++;
+      });
+    },
+  };
+
+  async function lessonSave(a, as) {
+    const l = a.lesson;
+    if (!isObj(l)) throw bad();
+    const rev = int(l.rev, 0, 1e9);
+    const lid = l.id === undefined || l.id === null || l.id === "" ? (rev === 0 ? "l" + randomBytes(8).toString("hex") : null) : l.id;
+    id(lid);
+    const got = await load(lid);
+    if ((got?.rec.homework.rev || 0) !== rev) {
+      if (!got) throw bad();
+      throw conflict(got.rec, as);
+    }
+    const homework = { id: lid, rev: rev + 1, ...cleanLesson(l, got?.rec.homework) };
+    try {
+      await storage.put(key(lid, "homework"), JSON.stringify(homework), got ? { ifMatch: got.etags.homework } : { ifNoneMatch: "*" });
+    } catch (e) {
+      if (e.status !== 412) throw e;
+      throw conflict((await load(lid)).rec, as);
+    }
+    return { ...(got?.rec || { work: emptyWork(), marks: {} }), homework };
+  }
+
+  async function getAll(as) {
+    const ids = (await storage.list(PREFIX)).filter(k => k.endsWith("/homework.json")).map(k => k.slice(PREFIX.length).split("/")[0]);
+    const lessons = (await Promise.all(ids.map(load))).filter(Boolean).map(g => view(g.rec, as));
+    lessons.sort((x, y) => (x.date + x.id < y.date + y.id ? -1 : 1));
+    return { v: 1, lessons };
+  }
+
+  function allowed(code) {
+    if (!codeHash) return false;
+    const a = Buffer.from(hashCode(code)), b = Buffer.from(String(codeHash).toLowerCase());
+    return a.length === b.length && timingSafeEqual(a, b);
+  }
+
+  return async function handler(event) {
+    let op = "";
+    try {
+      if (event.requestContext?.http?.method !== "POST") return reply(405, { error: "bad" });
+      let raw = event.body || "";
+      if (event.isBase64Encoded) raw = Buffer.from(raw, "base64").toString("utf8");
+      if (Buffer.byteLength(raw) > MAX_BODY) throw new Fail(413, "too-large");
+      let a;
+      try { a = JSON.parse(raw); } catch (e) { throw bad(); }
+      if (!isObj(a)) throw bad();
+      const code = String(a.code || "").toUpperCase().replace(/-/g, "");
+      if (!CODE_RE.test(code)) throw bad();
+      if (!allowed(code)) throw new Fail(403, "other-code");
+      const as = a.as;
+      if (as !== "elev" && as !== "laerer") throw bad();
+      op = String(a.op);
+
+      if (op === "get") return reply(200, await getAll(as));
+      if (op === "lesson.save") {
+        if (as !== "laerer") throw bad();
+        return reply(200, { v: 1, lesson: view(await lessonSave(a, as), as) });
+      }
+      const side = as === "elev" ? elev : laerer;
+      if (!Object.hasOwn(side, op)) throw bad();
+      const lid = id(a.lessonId);
+      const [part, fn] = side[op](a);
+      return reply(200, { v: 1, lesson: view(await change(lid, part, rec => fn(rec, as)), as) });
+    } catch (e) {
+      if (e instanceof Fail) return reply(e.status, e.body);
+      console.error("pd3-lektier error", /^[a-z0-9.]{1,20}$/i.test(op) ? op : "", e?.name);   // never the body: it holds the code and the texts
+      return reply(500, { error: "server" });
+    }
+  };
+}
+
+export const handler = createHandler(s3Storage(process.env.BUCKET), { codeHash: process.env.CODE_HASH });
