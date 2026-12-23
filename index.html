@@ -535,7 +535,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
       el("i", { class: "k-i", "data-i": "check" }), i < done ? null : el("span", null, String(i + 1))));
     box.replaceChildren(
       el("div", { class: "k-part lkmain" },
-        el("p", { class: "lktop" }, el("span", { class: "k-tag today" }, el("i", { class: "k-i", "data-i": "pen", "aria-hidden": "true" }), "Lektier"),
+        el("p", { class: "lktop" }, el("span", { class: "k-tag today" }, el("i", { class: "k-i", "data-i": "pen", "aria-hidden": "true" }), el("span", { lang: "da" }, "Lektier")),
           marked ? el("span", { class: "k-tag line" }, bi("Rettet af din lærer", "Marked by your teacher")) : fresh ? el("span", { class: "k-tag line" }, bi("Nye lektier", "New homework")) : null,
           Number.isNaN(days) ? null : bi(`Til ${day[0]} ${d}/${m}, ${when[0]}`, `Due ${day[1]} ${d}/${m}, ${when[1]}`)),
         l.topic ? el("h2", { id: "lkh", lang: "da", translate: "no" }, String(l.topic)) : el("h2", { id: "lkh" }, bi("Lektier", "Homework")),

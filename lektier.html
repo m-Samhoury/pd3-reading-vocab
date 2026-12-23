@@ -67,6 +67,14 @@
 .lk-desk h2 { font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; white-space: pre-line; }
 .lk-desk h2:focus { outline: none; }
 .lk-desk p { margin: 0; }
+.lk-write { display: grid; gap: 10px; justify-self: stretch; min-width: 0; }
+textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-height: 1.85; }
+.lk-write .k-bar.full i { background-color: var(--right); }
+.lk-saved { display: flex; align-items: center; gap: 6px; min-height: 1.4em; font-size: .875rem; color: var(--ink-2); }
+.lk-other { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border-radius: 16px; background: var(--almost-tint); color: var(--ink); }
+.lk-other[hidden] { display: none; }
+.lk-other .bi > .en { color: var(--ink); }
+.lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .lk-narrowonly { display: none; }
 @media (min-width: 860px) { .k-card.lk-desk { padding: 24px 28px; } }
@@ -118,6 +126,7 @@
     off: ["Lektier er ikke sat op endnu.", "Homework is not set up yet."],
     loading: ["Henter dine lektier …", "Loading your homework …"],
     nocode: ["Lektier vises, når synkronisering er sat op.", "Homework shows when sync is set up."],
+    onlyYou: ["Kun du og din lærer ser dine tekster. Alle med synkroniseringskoden kan se dem.", "Only you and your teacher see your texts. Anyone with the sync code can see them."],
     nocodeHow: ["Scan koden fra din anden enhed, eller åbn synkroniseringslinket.", "Scan the code from your other device, or open the sync link."],
     setup: ["Sæt synkronisering op", "Set up sync"],
     other: ["Der er ingen lektier til denne kode.", "There is no homework for this code."],
@@ -142,9 +151,14 @@
     done: ["Færdig", "Done"], notDone: ["Ikke færdig", "Not done"],
     none_: ["Ikke startet", "Not started"], started: ["I gang", "In progress"], sent: ["Sendt", "Sent"], marked: ["Rettet", "Marked"], v2sent: ["Version 2 set", "Version 2 sent"],
     markDone: ["Markér som færdig", "Mark as done"], undo: ["Ikke færdig alligevel", "Not done after all"],
-    goal: ["Mål: {0} ord.", "Goal: {0} words."],
-    writeDoc: ["Skriv teksten i dokumentet, og markér opgaven, når du er færdig.", "Write the text in the document and mark the task when you are done."],
-    writeHand: ["Skriv teksten, og markér opgaven, når du er færdig.", "Write the text and mark the task when you are done."],
+    yourText: ["Din tekst", "Your text"], placeholder: ["Skriv her …", "Write here …"],
+    saving: ["Gemmer …", "Saving …"], savedAt: ["Gemt kl. {0}", "Saved at {0}"],
+    onDevice: ["Gemt på denne enhed. Serveren svarer ikke endnu.", "Saved on this device. The server does not answer yet."],
+    choose: ["Ikke gemt: vælg først en tekst.", "Not saved: choose a text first."],
+    changed: ["Teksten er også ændret på en anden enhed. Her er den anden tekst:", "The text was also changed on another device. Here is the other text:"],
+    keepMine: ["Behold min tekst", "Keep my text"], takeOther: ["Brug den anden", "Use the other one"],
+    kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
+    nWords: ["I gang · {0} ord", "In progress · {0} words"],
     notSaved: ["Ikke gemt. Serveren svarer ikke. Prøv igen.", "Not saved. The server does not answer. Try again."],
     stale: ["Kunne ikke hente nyt. Du ser det, der sidst blev hentet.", "Could not fetch anything new. You see what was fetched last."],
   };
@@ -165,7 +179,7 @@
 
   const VIEWS = {
     off: () => box(bi("off", "h2")),
-    nocode: () => box(bi("nocode", "h2"), bi("nocodeHow", "p"), syncButton("setup")),
+    nocode: () => box(bi("nocode", "h2"), bi("nocodeHow", "p"), syncButton("setup"), bi("onlyYou", "p")),
     other: () => box(bi("other", "h2"), bi("otherHow", "p"), syncButton("change")),
     loading: () => el("div", null, el("p", { class: "sr-only", role: "status" }, T.loading.join(" ")),
       el("div", { class: "lk-md", "aria-hidden": "true" }, el("div", { class: "lk-skel" }), el("div", { class: "lk-skel" }))),
@@ -174,7 +188,7 @@
       again.addEventListener("click", load);
       return el("div", { class: "k-fb almost lk-narrow", role: "alert" },
         el("span", { class: "k-fb-ico" }, icon("almost")), el("h3", null, bi("down")),
-        el("div", { class: "k-fb-body" }, bi("downHow", "p")), el("div", { class: "k-fb-act" }, again));
+        el("div", { class: "k-fb-body" }, bi("downHow", "p"), Object.keys(drafts()).length ? bi("kept", "p") : null), el("div", { class: "k-fb-act" }, again));
     },
     empty: () => el("div", { class: "k-empty lk-narrow" },
       el("ol", { class: "k-klip lg", "aria-hidden": "true" }, ...Array.from({ length: 5 }, () => el("li"))), bi("none", "h2")),
@@ -224,9 +238,10 @@
 
   function statusOf(l, t) {
     if (t.kind !== "write") return pair(kindOf(t)[1]);
-    const st = PD3Lektier.taskStatus(l, t);
-    if (st === "none") return ticked(l, t) ? pair("done") : pair("none_");
-    return pair(st);
+    if (isSent(l, t)) return pair(PD3Lektier.taskStatus(l, t));
+    const n = countWords(currentText(l, t));
+    if (n) return pair("nWords", n);
+    return ticked(l, t) ? pair("done") : pair("none_");
   }
   const tickButton = (l, t) => {
     const sent = isSent(l, t);                    // a sent text counts as done; there is nothing to tick or undo
@@ -241,7 +256,7 @@
     return el("li", { class: ("lk-li" + (cur ? " is-cur" : "") + (isDone(l, t) ? " is-done" : "")) }, tickButton(l, t),
       el("a", { class: "lk-lia", href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null },
         el("span", { lang: "da", translate: "no" }, String(t.text)),
-        el("small", null, icon(ic), el("span", { lang: "da" }, st[0]), el("span", { class: "sr-only", lang: "en" }, ` (${st[1]})`))));
+        el("small", null, icon(ic), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))));
   }
 
   function older(l, tag) {
@@ -274,6 +289,128 @@
     return el("p", { class: cls }, el("a", { href: l.docUrl, target: "_blank", rel: "noopener", "data-focus": cls }, icon("ext"), bi(key)));
   }
 
+  // ── the text box of a writing task ──
+  // What is typed is kept on this device until the server has it. The box is built once for each task and put back at
+  // every redraw, so a redraw never loses typing. Two devices: the server refuses a save made on an older text, and
+  // the learner chooses which text to keep.
+  const DRAFTS = "pd3.lektier.drafts.v1";                  // "lessonId/taskId" -> {text, base: the rev it was typed on}
+  const isObj = x => x !== null && typeof x === "object" && !Array.isArray(x);
+  const drafts = () => { const o = store.get(DRAFTS, {}); return isObj(o) ? o : {}; };
+  const draftOf = k => { const d = drafts()[k]; return isObj(d) && typeof d.text === "string" ? d : null; };
+  const setDraft = (k, d) => { const o = drafts(); if (d) o[k] = d; else delete o[k]; store.set(DRAFTS, o); };
+  const countWords = s => String(s || "").split(/\s+/).filter(Boolean).length;
+  const serverText = (l, tid) => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x.v1) || null; };
+  const editors = new Map();                              // "lessonId/taskId" -> editor
+  const currentText = (l, t) => {
+    const k = l.id + "/" + t.id, ed = editors.get(k), d = draftOf(k), s = serverText(l, t.id);
+    if (isSent(l, t)) return s ? String(s.text || "") : "";
+    return ed ? ed.input.value : d ? d.text : s ? String(s.text || "") : "";
+  };
+
+  function makeEditor(lid, tid) {
+    const k = lid + "/" + tid;
+    const ed = { rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, savedAt: "", timer: 0, started: false };
+    const input = el("textarea", { class: "k-input lk-ta", id: "text-" + tid, lang: "da", spellcheck: "false", autocomplete: "off",
+      autocorrect: "off", autocapitalize: "sentences", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
+    const bar = el("i"), barBox = el("div", { class: "k-bar", "aria-hidden": "true" }, bar), count = el("span", { class: "lk-count" });
+    const saved = el("p", { class: "lk-saved", role: "status" }), other = el("div", { class: "lk-other", role: "alert", hidden: true });
+    ed.input = input;
+    ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T.yourText.join(" · ")), input,
+      el("div", { class: "k-meter" }, barBox, count), saved, other);
+
+    let said = "", otherShown = null;
+    const paint = () => {
+      const n = countWords(input.value);
+      count.textContent = ed.goal ? `${n} / ${ed.goal} ord` : `${n} ord`;
+      barBox.hidden = !ed.goal;
+      bar.style.width = ed.goal ? Math.min(100, 100 * n / ed.goal) + "%" : "0";
+      barBox.classList.toggle("full", !!ed.goal && n >= ed.goal);
+      const at = new Date(ed.savedAt), time = Number.isNaN(at.getTime()) ? "" : `${String(at.getHours()).padStart(2, "0")}.${String(at.getMinutes()).padStart(2, "0")}`;
+      const state = ed.other ? ["choose"] : ed.failed ? ["onDevice"] : ed.dirty ? ["saving"] : input.value.trim() && time ? ["savedAt", time] : null;
+      const sig = JSON.stringify(state);
+      if (sig !== said) { said = sig; saved.replaceChildren(...(state ? [bi(state[0], "span", ...state.slice(1))] : [])); }
+      if (ed.other !== otherShown) {
+        otherShown = ed.other;
+        other.hidden = !ed.other;
+        if (!ed.other) return other.replaceChildren();
+        const keep = el("button", { type: "button", class: "btn solid", id: "keepMine" }, bi("keepMine")), take = el("button", { type: "button", class: "btn", id: "takeOther" }, bi("takeOther"));
+        keep.addEventListener("click", () => { ed.rev = ed.other.rev; ed.other = null; keepLocal(); paint(); input.focus(); save(); });
+        take.addEventListener("click", () => { adopt(ed.other); paint(); listStatus(tid, input.value); input.focus(); });
+        other.replaceChildren(bi("changed", "p"), el("p", { class: "lk-paper", lang: "da", translate: "no" }, String(ed.other.text || "")), el("div", { class: "lk-acts" }, keep, take));
+      }
+    };
+    const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev });
+    const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; setDraft(k, null); };
+    const plan = ms => { clearTimeout(ed.timer); ed.timer = setTimeout(save, ms); };
+
+    async function save() {
+      clearTimeout(ed.timer);
+      if (!ed.dirty || ed.busy || ed.other || editors.get(k) !== ed) return;
+      const text = input.value;
+      ed.busy = true; writes++; seen = ""; paint();
+      const r = await PD3Lektier.call("draft", { as: "elev", lessonId: lid, taskId: tid, version: 1, text, rev: ed.rev });
+      ed.busy = false; writes++; seen = "";
+      if (editors.get(k) !== ed) return;                   // the sync code changed meanwhile
+      const got = r.ok ? r.data && r.data.lesson : r.status === 409 && r.data && r.data.current;
+      const i = lessons.findIndex(x => x.id === lid);
+      if (got && i >= 0) { lessons[i] = got; applyPending(); }
+      const rec = got ? serverText(got, tid) : null;
+      if (r.ok && rec) {
+        ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.failed = false;
+        if (input.value === text) { ed.dirty = false; setDraft(k, null); } else { keepLocal(); plan(1200); }
+      } else if (r.status === 409 && got) {
+        ed.failed = false;
+        if (rec && rec.text === input.value) adopt(rec);   // the same text got there another way
+        else if (rec) ed.other = rec;
+        else { ed.rev = 0; plan(300); }
+      } else if (r.error === "too-late") { ed.dirty = false; load(); }
+      else { ed.failed = true; plan(15000); }              // still on this device; try again
+      paint();
+    }
+    ed.save = save;
+
+    ed.update = (l, t) => {
+      ed.goal = Number.isInteger(t.goal) && t.goal > 0 ? t.goal : 0;
+      const s = serverText(l, tid);
+      if (!ed.started) {
+        ed.started = true;
+        const d = draftOf(k);
+        ed.rev = s ? s.rev : 0; ed.savedAt = s ? s.updatedAt : "";
+        if (d && d.text !== (s ? String(s.text || "") : "")) {
+          input.value = d.text; ed.dirty = true;
+          if (s && d.base !== s.rev) ed.other = s;          // typed on an older text than the server's
+        } else { input.value = s ? String(s.text || "") : ""; if (d) setDraft(k, null); }
+      } else if (s && s.rev > ed.rev && !ed.busy) {         // written on another device
+        if (!ed.dirty || input.value === s.text) adopt(s); else ed.other = s;
+      }
+      paint();
+      if (ed.dirty && !ed.other && !ed.busy) plan(ed.failed ? 15000 : 1200);
+    };
+
+    input.addEventListener("input", () => { ed.dirty = true; ed.failed = false; keepLocal(); paint(); listStatus(tid, input.value); plan(1200); });
+    input.addEventListener("blur", () => save());
+    return ed;
+  }
+  function editor(l, t) {
+    const k = l.id + "/" + t.id;
+    let ed = editors.get(k);
+    if (!ed) editors.set(k, ed = makeEditor(l.id, t.id));
+    ed.update(l, t);
+    return ed.node;
+  }
+  /** the list follows the typing: the row's words, without a redraw */
+  function listStatus(tid, text) {
+    const a = [...app.querySelectorAll("a[data-task]")].find(x => x.dataset.task === tid);
+    if (!a) return;
+    const n = countWords(text), st = n ? pair("nWords", n) : pair("none_");
+    a.querySelector(".lk-st").textContent = st[0];
+    a.querySelector(".lk-sten").textContent = ` (${st[1]})`;
+  }
+  const flush = () => editors.forEach(ed => ed.save());
+  addEventListener("pagehide", flush);
+  addEventListener("online", flush);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+
   function desk(l) {
     const t = openTask(l);
     if (!t) return el("section", { class: "k-card lk-desk" }, bi("noTasks", "p"));
@@ -285,8 +422,7 @@
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
         done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : null),
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, String(t.text)),
-      t.kind === "write" && Number.isInteger(t.goal) && t.goal > 0 ? bi("goal", "p", t.goal) : null,
-      t.kind === "write" && !isSent(l, t) ? bi(url ? "writeDoc" : "writeHand", "p") : null,
+      t.kind !== "write" ? null : isSent(l, t) ? el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)) : editor(l, t),
       el("div", { class: "lk-acts" }, isSent(l, t) ? null : mark, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
   }
 
@@ -369,7 +505,7 @@
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; seen = ""; shown = ""; }
+    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
