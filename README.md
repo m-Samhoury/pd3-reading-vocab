@@ -447,6 +447,10 @@ Texts without a file use the browser voice (🔊 and 🐢 are hidden when there 
 **Test hooks of the page** (no effect for a real user): `window.__ordXm = [ids]` sets `xm` on those items of the real data, `window.ORD_MORE` set before the first opening is used instead of loading the file, `window.__ordMoreState()` returns `"idle" | "loading" | "ok" | "error"`, `window.__ordMoreTimeoutMs` replaces the 15 s load timeout.
 `test_build_ord.py` checks the scope coverage, the sources of the examples, the guard (planted copies), the P-4 and P-9 counts, determinism and sizes, `xm` against the more file, the order of `build_tts.texts()` and the budget lock (a stub provider).
 
+## Lektier: the teacher's screen (PD3-39 on)
+
+`lektier-laerer.html` (from `src/templates/lektier-laerer.html`, English only) opens with the learner's sync code (open the sync link or scan the QR code once in his browser). Anyone who has that code can see both sides: the homework, the texts and the marks. The server is `lektier-api/`. Test, after `render.py`: `node src/scripts/test-lektier-laerer.mjs . <scratch> <chrome port> <http port>` (the mock runs on http port + 1).
+
 ## Layout
 
 | Path | What |

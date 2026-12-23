@@ -1,36 +1,557 @@
 <!doctype html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lektier (lærer) · PD3</title>
+<title>Lessons · Lektier · PD3</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Lektier: lærerens side.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
 <link rel="stylesheet" href="assets/common.369ec4b9e4.css">
+<style>
+/* Lektier, the teacher's screen (PD3-39 on). English, laptop first. Tokens and k- parts come from common.css.
+   Classes: lk- shared layout, t- teacher only. */
+.langbtn { display: none; }                 /* his page is English only */
+.syncnote { display: none; }                /* progress from the learner's sync is not his: nothing to reload for */
+.wrap { max-width: 1320px; }
+.t-role { font-weight: 700; margin-right: auto; white-space: nowrap; }
+.brand { margin-right: 0; }
+.t-side-switch { margin-left: auto; display: inline-flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--sunk); order: 1; }
+.t-side-switch a { display: inline-flex; align-items: center; min-height: 44px; min-width: 56px; justify-content: center; padding: 0 12px; border-radius: 12px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.t-side-switch a[aria-current="page"] { background: var(--surface); box-shadow: var(--shadow-1); font-weight: 800; }
+.lk-page { padding-top: 18px; padding-bottom: 48px; display: grid; gap: 16px; }
+.lk-narrow { max-width: 760px; }
+.lk-stack { display: grid; gap: 12px; justify-items: start; }
+.lk-head h1 { font-size: 1.75rem; }
+.lk-page p { margin: 0; }
+.lk-sub { color: var(--ink-2); }
+.lk-md { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .lk-md { grid-template-columns: 284px minmax(0, 1fr); gap: 24px; } .t-listcol { position: sticky; top: 16px; } }
+.t-listcol > .k-part { padding: 16px; }
+.t-listhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.t-listhead h1 { font-size: 1.375rem; }
+.t-listhead .btn { white-space: nowrap; padding-inline: 12px; }
+.lk-mini { font-size: .9375rem; font-weight: 700; margin: 14px 0 6px; }
+#tLists > .lk-mini:first-child { margin-top: 0; }
+.lk-lis { list-style: none; margin: 0 -8px; padding: 0; display: grid; gap: 2px; }
+.lk-li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; border-radius: 14px; }
+.lk-li.is-cur { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
+.lk-lia { display: grid; gap: 1px; min-height: 52px; align-content: center; padding: 6px 10px 6px 4px; border-radius: 14px; color: var(--ink); text-decoration: none; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.lk-lia small { font-size: .8125rem; font-weight: 500; }
+.lk-lia:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.t-ico { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-2); }
+.t-ico .k-i { width: 20px; height: 20px; }
+.lk-li.is-cur .t-ico { color: var(--kobolt-text); }
+.lk-lia .k-klip { margin-top: 4px; gap: 4px; }
+.lk-lia .k-klip li { width: 18px; height: 18px; border-width: 1.5px; }
+.lk-lia .k-klip li .k-i { width: 11px; height: 11px; }
+.lk-lia .k-klip .is-done { background: var(--ink); color: var(--surface); box-shadow: none; }
+.lk-all { display: none; }
+@media (max-width: 859px) { .lk-all { display: inline-flex; margin-bottom: 8px; } .t-listcol:not(.is-open) .lk-mini, .t-listcol:not(.is-open) .lk-li:not(.is-cur) { display: none; } }
+.lk-desk { display: grid; gap: 16px; min-width: 0; }
+.lk-dh { display: grid; gap: 8px; }
+.lk-dh h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.lk-dh h2:focus { outline: none; }
+.lk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-weight: 600; margin: 0; }
+.t-two { display: grid; gap: 22px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .t-two { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); } }
+.t-form { display: grid; gap: 16px; }
+.t-form .two { display: grid; gap: 14px; }
+@media (min-width: 560px) { .t-form .two { grid-template-columns: 200px 1fr; } }
+.t-form textarea.k-input.k-input { min-height: 210px; line-height: 1.8; }
+.t-form .k-input.k-input { background: var(--paper); box-shadow: inset 0 0 0 2px var(--line-strong); min-width: 0; }
+.t-form .k-input.k-input[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--wrong); }
+.t-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .875rem; }
+.t-kinds > span { font-weight: 700; flex: 1 1 100%; }
+.t-kinds label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.t-kinds select { min-height: 44px; padding: 4px 8px; border-radius: 10px; font: inherit; background: var(--paper); color: var(--ink); border: 2px solid var(--line-strong); }
+.lk-row-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.t-prev { display: grid; gap: 10px; padding: 16px; border-radius: 20px; border: 2px dashed var(--line-strong); min-width: 0; }
+.t-prev h3 { font-size: 1rem; margin: 0; }
+.lk-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lk-task { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 12px 14px 12px 10px; border-radius: 18px; background: var(--paper); }
+.lk-body { display: grid; gap: 6px; padding-top: 2px; min-width: 0; }
+.lk-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.lk-task.is-done .lk-title { color: var(--ink-2); }
+.lk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.lk-tick { display: grid; place-items: center; width: 44px; height: 44px; }
+.lk-tick > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px dashed var(--line-strong); }
+.lk-tick .k-i { width: 18px; height: 18px; visibility: hidden; }
+.lk-task.is-done .lk-tick > span { border: 0; background: var(--ink); color: var(--paper); }
+.lk-task.is-done .lk-tick .k-i { visibility: visible; }
+.lk-text { padding: 14px 16px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.125rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lk-desk .lk-task-line { font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.lk-mini .k-tag { margin-left: 4px; }
+.t-ask { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--almost-tint); }
+.t-ask ul { margin: 0; padding-left: 20px; }
+.t-ask fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.t-ask label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.t-ask input { width: 20px; height: 20px; }
+@media (max-width: 480px) { .t-role, .brand > span:not(.logo) { display: none; } }
+</style>
 </head>
-<body>
+<body class="z-skriv">
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span data-i18n="brand">PD3 ordforråd</span></a>
-    <nav class="nav" aria-label="Pages">
-      <a href="index.html" data-i18n="nav.overview">I dag</a>
-      <a href="mundtlig.html" data-i18n="nav.oral">Mundtlig</a>
-      <a href="index.html#door-skriv" aria-current="true" data-i18n="nav.write">Skriv</a>
-      <a href="index.html#door-laes" data-i18n="nav.read">Læs</a>
-      <a href="ord-fraser.html" data-i18n="nav.words">Ord</a>
+    <a class="brand" href="index.html"><span class="logo" aria-hidden="true">Pd</span><span>PD3</span></a>
+    <span class="t-role">Teacher page</span>
+    <nav class="t-side-switch" aria-label="Elev or Lærer">
+      <a href="lektier.html?side=elev" lang="da">Elev</a>
+      <a href="lektier-laerer.html" lang="da" aria-current="page">Lærer</a>
     </nav>
+    <button type="button" class="iconbtn themebtn"></button>
   </div>
 </header>
-<main class="wrap z-skriv">
-  <div id="app"></div>
-</main>
+<main class="wrap" id="app" tabindex="-1"></main>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
 <script src="assets/lektier.dc876e2f1a.js"></script>
+<script>
+(() => {
+  const { el } = PD3;
+  const app = document.querySelector("#app");
+  const api = window.PD3Lektier;
+  const SIDE_KEY = "pd3.lektier.side.v1";
+  PD3.store.set(SIDE_KEY, "laerer");
+
+  // light / dark: the site adds this button only next to its page nav, which his page does not have
+  document.querySelector(".themebtn").addEventListener("click", () => {
+    const to = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = to;
+    try { localStorage.setItem("pd3.theme", to); } catch (e) { /* ignore */ }
+    themeButton();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeButton);
+  themeButton();
+
+  // his page is English only; the shared top bar buttons are built in the site's language, so name them again
+  LANG = "en";                              // for the names the sync button gets later; nothing is stored
+  const english = () => {
+    document.documentElement.lang = "en";
+    const name = (sel, label) => { const b = document.querySelector(sel); if (b) { b.title = label; b.setAttribute("aria-label", label); } };
+    name(".themebtn", isDark() ? "Switch to light" : "Switch to dark");
+    name(".syncbtn", "Sync code");
+  };
+  english();
+  document.querySelector(".themebtn").addEventListener("click", english);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", english);
+  window.PD3Sync?.onState?.(english);
+
+  const icon = n => el("i", { class: "k-i", "data-i": n, "aria-hidden": "true" });
+  const tag = (i, text, cls = "line") => el("span", { class: "k-tag " + cls }, i && icon(i), text);
+  // straight to the Scan tab: the other tab makes a new code, which would be the wrong one
+  const openSync = () => {
+    const b = document.querySelector(".syncbtn");
+    if (!b) return;
+    if (document.querySelector(".syncpop")?.hidden) b.click();          // a second press must not close it
+    document.querySelector("#syncTab-scan")?.click();
+  };
+
+  // ── dates: stored as local "YYYY-MM-DD" ─────────────────────────────────────────────
+  const pad = n => String(n).padStart(2, "0");
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const day = (iso, names) => { if (!iso) return ""; const d = new Date(iso + "T12:00"); return `${names[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
+  const enDay = iso => day(iso, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+  const daDay = iso => day(iso, ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"]);
+
+  // ── tasks ───────────────────────────────────────────────────────────────────────────
+  const KINDS = { read: ["Læs", "Read", "book"], watch: ["Se", "Watch", "play"], words: ["Ord", "Words", "cards"],
+    write: ["Skriv", "Write", "pen"], prepare: ["Forbered", "Prepare", "talk"], other: ["Andet", "Other", "check"] };
+  const goalOf = line => { const m = line.match(/(\d+)\s*(ord|words)(?![a-zæøå])/i); return m && Number(m[1]) >= 1 && Number(m[1]) <= 100000 ? Number(m[1]) : null; };
+  const starts = (line, words) => new RegExp(`^\\s*(${words})(?![a-zæøå])`, "i").test(line);
+  const kindOf = full => {
+    const line = full.replace(/^\s*(?:[-•*–]|\d+[.)])\s*/, "");        // a pasted list mark is not the first word
+    if (starts(line, "skriv|write") && goalOf(line)) return "write";
+    if (starts(line, "læs|read")) return "read";
+    if (starts(line, "se|watch")) return "watch";
+    if (starts(line, "skriv|write|note|lær|memorise|memorize") && /(^|[^a-zæøå])(ord|words|vocab)/i.test(line)) return "words";
+    if (starts(line, "forbered|prepare")) return "prepare";
+    return "other";
+  };
+  const linesOf = text => text.split("\n").map(l => l.trim()).filter(Boolean);
+  const pairs = s => { const t = s.toLowerCase().replace(/\s+/g, " "), out = []; for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2)); return out; };
+  const alike = (a, b) => {
+    const x = pairs(a), y = pairs(b), n = x.length + y.length;
+    if (!n) return 0;
+    let hit = 0;
+    for (const p of x) { const i = y.indexOf(p); if (i >= 0) { hit++; y.splice(i, 1); } }
+    return 2 * hit / n;
+  };
+  // which old task each line is: the same words first, then an edited line. A line that is too different is a new task.
+  function match(old, lines) {
+    const got = lines.map(() => null), used = new Set();
+    const take = (i, t) => { got[i] = t; used.add(t); };
+    for (const removed of [false, true]) lines.forEach((l, i) => {
+      if (got[i]) return;
+      const t = old.find(o => !used.has(o) && !!o.removed === removed && o.text === l);
+      if (t) take(i, t);
+    });
+    const near = [];
+    lines.forEach((l, i) => { if (!got[i]) old.forEach((o, j) => { const s = used.has(o) || o.removed ? 0 : alike(o.text, l); if (s >= 0.6) near.push({ i, o, s, d: Math.abs(i - j) }); }); });
+    near.sort((a, b) => b.s - a.s || a.d - b.d);
+    for (const { i, o } of near) if (!got[i] && !used.has(o)) take(i, o);
+    return got;
+  }
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => "abcdefghijklmnopqrstuvwxyz234567"[b % 32]).join("");
+  const live = lesson => lesson.tasks.filter(t => !t.removed);
+  const isDone = (lesson, id) => !!(lesson.work?.ticks?.[id] || lesson.work?.texts?.[id]?.v1?.sentAt);
+  const doneOf = (lesson, ids) => ids.filter(id => isDone(lesson, id)).length;
+  const hasAnswer = (lesson, id) => !!(lesson.work?.texts?.[id]?.v1 || lesson.work?.texts?.[id]?.v2);
+
+  // ── sent texts ──────────────────────────────────────────────────────────────────────
+  const textOf = (lesson, id) => lesson.work?.texts?.[id]?.v1 || null;
+  const sentTexts = () => lessons.flatMap(l => live(l).filter(t => textOf(l, t.id)?.sentAt).map(t => ({ key: `t=${l.id}/${t.id}`, lesson: l, task: t, text: textOf(l, t.id) })))
+    .sort((a, b) => a.text.sentAt.localeCompare(b.text.sentAt));
+  const waiting = () => sentTexts().filter(x => !x.lesson.marks?.[x.task.id]?.sentBackAt);
+  const sentAt = iso => { const d = new Date(iso); return `${enDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const lateText = n => n === 1 ? "1 day late" : `${n} days late`;
+  // days late for a lesson: while something is undone, counted to today; after that, by its latest text
+  const lateOf = lesson => {
+    const ids = live(lesson).map(t => t.id);
+    if (doneOf(lesson, ids) < ids.length) return api.daysLate(lesson);
+    return Math.max(0, ...ids.map(id => textOf(lesson, id)?.sentAt).filter(Boolean).map(at => api.daysLate(lesson, at)));
+  };
+
+  // ── state ───────────────────────────────────────────────────────────────────────────
+  let lessons = [], cur = null, listOpen = false;       // cur: a lesson id, "new", "t=lesson/task" (a sent text), or null
+  const drafts = new Map();                              // what he has typed and not saved, per lesson
+  const BLANK = () => ({ id: null, rev: 0, date: "", topic: "", docUrl: "", tasks: [], work: null });
+  const lessonOf = key => key === "new" ? BLANK() : lessons.find(l => l.id === key);
+  const formFor = key => {
+    if (!drafts.has(key)) {
+      const l = lessonOf(key), rows = live(l).map(t => ({ text: t.text, over: t.kind !== kindOf(t.text) ? t.kind : null }));
+      drafts.set(key, { base: l, newId: key === "new" ? newId() : null, date: l.date, topic: l.topic, docUrl: l.docUrl, lines: rows.map(r => r.text).join("\n"), rows, ids: new Map(),
+        chosen: new Map(rows.filter(r => r.over).map(r => [r.text, r.over])),           // kinds he picked
+        split: new Set(), said: "", busy: false });                  // old tasks he called new, the last failed save, being saved
+    }
+    return drafts.get(key);
+  };
+  // the tasks the form would save, in the order of the lines
+  function tasksOf(f) {
+    const lines = linesOf(f.lines), old = match(f.base.tasks, lines);
+    return lines.map((text, i) => {
+      let id = old[i]?.id;
+      if (f.split.has(id)) id = null;
+      const was = id ? old[i] : null;
+      if (!id) { const k = `${text}\u0000${lines.slice(0, i).filter(l => l === text).length}`; if (!f.ids.has(k)) f.ids.set(k, newId()); id = f.ids.get(k); }
+      // a writing task with a text stays one, also when an edit drops the word goal
+      const kind = f.rows[i]?.over || (was && was.kind === "write" && hasAnswer(f.base, id) ? "write" : kindOf(text));
+      return { id, kind, text, goal: kind === "write" ? goalOf(text) : null, removed: false };
+    });
+  }
+  // a kind he chose stays with its line while he edits it
+  function carry(f) {
+    const lines = linesOf(f.lines), from = match(f.rows, lines);
+    f.rows = lines.map((text, i) => ({ text, over: from[i]?.over || f.chosen.get(text) || null }));
+  }
+  const changed = f => f.date !== f.base.date || f.topic !== f.base.topic || f.docUrl !== f.base.docUrl || f.lines !== live(f.base).map(t => t.text).join("\n")
+    || f.rows.some(r => r.over && r.over !== live(f.base).find(t => t.text === r.text)?.kind);
+  addEventListener("beforeunload", e => { if ([...drafts.values()].some(changed)) e.preventDefault(); });
+
+  // ── screens ─────────────────────────────────────────────────────────────────────────
+  function notice(h, lines, { kind, button } = {}) {
+    return el("div", { class: "lk-page lk-narrow" },
+      el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
+      el("section", { class: "k-card lk-stack", "data-state": kind, role: "status" },
+        el("p", null, tag(button?.icon || "info", button?.tag || "Lektier")),
+        el("h2", null, h),
+        lines.map(t => el("p", null, t)),
+        button?.label && el("button", { type: "button", class: "btn go", onclick: button.run }, button.label)));
+  }
+  const show = (...nodes) => { app.replaceChildren(...nodes); };
+
+  const SCREENS = {
+    off: () => notice("Homework is not set up yet", ["This site has no homework server yet. Nothing is sent or read."], { kind: "off" }),
+    nosync: () => notice("Homework shows when sync is set up", ["Open the sync link or scan the QR code your student gave you, once, in this browser."],
+      { kind: "nosync", button: { tag: "No sync code", icon: "sync", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
+    other: () => notice("There is no homework for this code", ["This browser has a sync code, but not your student’s. Ask your student for the sync link or QR code."],
+      { kind: "other", button: { tag: "Other code", icon: "lock", label: document.querySelector(".syncbtn") ? "Open sync" : null, run: openSync } }),
+    down: () => notice("The homework server does not answer", ["Nothing is lost. Try again in a moment. The rest of the site works as before."],
+      { kind: "down", button: { tag: "Server down", icon: "x", label: "Try again", run: () => { app.focus(); load(); } } }),
+    loading: () => el("div", { class: "lk-page lk-narrow" }, el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
+      el("p", { class: "lk-sub", role: "status", "data-state": "loading" }, "Loading the lessons …")),
+  };
+
+  const emptyScreen = () => el("div", { class: "lk-page lk-narrow" }, el("div", { class: "lk-head" }, el("h1", null, "Lessons")),
+    el("div", { class: "k-empty", "data-state": "empty" }, el("h2", null, "No lessons yet"),
+      el("p", null, "Write the homework for the next lesson, one line per task. Your student gets it as a checklist."),
+      el("a", { class: "btn go", href: "#new" }, "Set homework")));
+
+  const klip = (n, done) => el("span", { class: "k-klip", "aria-hidden": "true", role: "presentation" },
+    Array.from({ length: n }, (_, i) => el("li", { class: i < done ? "is-done" : null }, icon("check"))));
+
+  function listColumn() {
+    const byDate = [...lessons].sort((a, b) => a.date.localeCompare(b.date));
+    const coming = byDate.filter(l => l.date >= today()), past = byDate.filter(l => l.date < today()).reverse();
+    const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
+      el("span", { class: "t-ico" }, icon(i)),
+      el("a", { class: "lk-lia", href: key === "new" ? "#new" : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
+    const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), n = doneOf(l, ids);
+      const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
+      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
+    const textRow = x => { const late = api.daysLate(x.lesson, x.text.sentAt);
+      return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: text to mark`, `Sent ${sentAt(x.text.sentAt)}${late ? " · " + lateText(late) : ""}`); };
+    const todo = waiting();
+    const group = (name, items, count) => items.length ? [el("h2", { class: "lk-mini" }, name, count && el("span", { class: "k-tag today" }, count)), el("ul", { class: "lk-lis" }, items)] : [];
+    const all = el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(listOpen), "aria-controls": "tLists" }, listOpen ? "Hide lessons" : "All lessons");
+    const col = el("aside", { class: "k-ticket t-listcol" + (listOpen ? " is-open" : ""), "aria-label": "Lessons" },
+      el("div", { class: "k-part t-listhead" }, el("h1", null, "Lessons"), el("a", { class: "btn sm", href: "#new" }, "+ New lesson")),
+      el("div", { class: "k-perf", "aria-hidden": "true" }),
+      el("div", { class: "k-part" }, all, el("div", { id: "tLists" },
+        group("Waiting for you", todo.map(textRow), todo.length),
+        group(coming.length > 1 ? "Coming lessons" : "Next lesson", coming.map(l => lessonRow(l, "book"))),
+        group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
+        group("Earlier", past.map(l => lessonRow(l, "check"))))));
+    all.addEventListener("click", () => { listOpen = !listOpen; col.classList.toggle("is-open", listOpen); all.setAttribute("aria-expanded", String(listOpen)); all.textContent = listOpen ? "Hide lessons" : "All lessons"; });
+    return col;
+  }
+
+  function homework(key, said) {
+    const f = formFor(key), isNew = key === "new";
+    const err = id => el("p", { class: "k-help err", id, hidden: true });
+    const input = (id, type, value, more) => { const n = el("input", { class: "k-input", id, type, autocomplete: "off", ...more }); n.value = value; return n; };
+    const date = input("tDate", "date", f.date, { "aria-describedby": "tDateErr" });
+    const topic = input("tTopic", "text", f.topic, { maxlength: "200", placeholder: "For example: At the station" });
+    const doc = input("tDoc", "url", f.docUrl, { maxlength: "1000", inputmode: "url", placeholder: "https://docs.google.com/…", "aria-describedby": "tDocErr" });
+    const ta = el("textarea", { class: "k-input", id: "tLines", spellcheck: "false", placeholder: "Læs tekst 1\nSkriv 100 ord om …", "aria-describedby": "tHelp tLinesErr" }); ta.value = f.lines;
+    const dateErr = err("tDateErr"), docErr = err("tDocErr"), linesErr = err("tLinesErr");
+    const kinds = el("div", { class: "t-kinds", role: "group", "aria-label": "Kind of each task" });
+    const prev = el("div", { id: "tPrev" });
+    const ask = el("div", { class: "t-ask", id: "tAsk", hidden: true });
+    const msg = el("p", { class: "k-help", id: "tMsg", role: "status" }, said || f.said);
+    const save = el("button", { type: "submit", class: "btn go" }, isNew ? "Save and show to student" : "Save changes");
+    const cancel = el("button", { type: "button", class: "btn quiet" }, "Cancel");
+    const heading = () => isNew ? "Homework for a new lesson" : `${f.base.topic || "Lesson"}: homework for ${enDay(f.base.date)}`;
+
+    function preview() {
+      const tasks = tasksOf(f), n = doneOf(f.base, tasks.map(t => t.id));
+      const kindTag = k => el("span", { class: "k-tag line" }, icon(KINDS[k][2]), el("span", { lang: "da" }, KINDS[k][0]), el("span", null, KINDS[k][1]));
+      prev.replaceChildren(...(tasks.length ? [
+        el("p", { class: "lk-meta" }, el("strong", null, f.topic || "Lektier"), f.date && el("span", { class: "k-tag line", lang: "da" }, "Til " + daDay(f.date)),
+          el("span", { class: "k-tag line", lang: "da", id: "tCount" }, `${n} af ${tasks.length} færdige`)),
+        el("ul", { class: "lk-tasks" }, tasks.map(t => el("li", { class: "lk-task" + (isDone(f.base, t.id) ? " is-done" : "") },
+          el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, isDone(f.base, t.id) ? "Done" : "Not done")),
+          el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, kindTag(t.kind), t.kind === "write" && el("span", { class: "k-tag today", lang: "da" }, t.goal ? `${t.goal} ord · tekstfelt` : "tekstfelt")),
+            el("div", { class: "lk-title" }, t.text))))),
+      ] : [el("p", { class: "lk-sub" }, "Each line becomes one task with its own tick.")]));
+      kinds.replaceChildren(...(tasks.length ? [el("span", null, "Kind of each task"), ...tasks.map((t, i) => {
+        const sel = el("select", { "aria-label": "Kind of task " + (i + 1), "data-i": i }, Object.entries(KINDS).map(([k, v]) => el("option", { value: k }, v[1])));
+        sel.value = t.kind;
+        sel.addEventListener("change", () => { f.rows[i].over = sel.value; f.chosen.set(t.text, sel.value); preview(); kinds.querySelector(`select[data-i="${i}"]`)?.focus(); });
+        return el("label", null, el("span", null, i + 1), sel);
+      })] : []));
+    }
+    const typed = () => { f.date = date.value; f.topic = topic.value; f.docUrl = doc.value; f.lines = ta.value; carry(f); ask.hidden = true; f.split.clear(); f.said = ""; msg.textContent = ""; preview(); };
+    for (const n of [date, topic, doc, ta]) n.addEventListener("input", typed);
+
+    const fail = (node, out, text) => { node.setAttribute("aria-invalid", "true"); out.replaceChildren(icon("info"), text); out.hidden = false; };
+    function problems() {
+      for (const [n, out] of [[date, dateErr], [ta, linesErr], [doc, docErr]]) { n.removeAttribute("aria-invalid"); out.hidden = true; }
+      const bad = [];
+      if (!date.value) { fail(date, dateErr, "Choose the date of the lesson."); bad.push(date); }
+      else if (date.value < today() && date.value !== f.base.date) { fail(date, dateErr, "This date is in the past. Choose the date of the next lesson."); bad.push(date); }
+      const lines = linesOf(ta.value);
+      const over = !lines.length ? "Write at least one task." : lines.length > 40 ? "At most 40 tasks in one lesson." : lines.some(l => l.length > 1000) ? "One line is too long." : "";
+      if (over) { fail(ta, linesErr, over); bad.push(ta); }
+      if (doc.value.trim() && !/^https?:\/\/\S+$/i.test(doc.value.trim())) { fail(doc, docErr, "Paste the whole link, starting with https://."); bad.push(doc); }
+      bad[0]?.focus();
+      return bad.length > 0;
+    }
+    async function send() {
+      // the server keeps a task that is left out, marked as removed, with its answers
+      const lesson = { id: f.base.id || f.newId, rev: f.base.rev, date: date.value, topic: topic.value.trim(), docUrl: doc.value.trim(), tasks: tasksOf(f) };
+      hold(true); ask.hidden = true; msg.textContent = "Saving …"; f.said = "";
+      const res = await api.call("lesson.save", { as: "laerer", lesson });
+      hold(false);
+      if (res.ok) {
+        drafts.delete(key); writes++;
+        lessons = [...lessons.filter(l => l.id !== lesson.id), res.data.lesson];
+        if (cur !== key) return relist();              // he is looking at another lesson: leave him there
+        cur = lesson.id; history.replaceState(null, "", "#l=" + lesson.id);
+        return render("Saved. Your student sees it now.");
+      }
+      if (res.status === 409 && res.data?.current) {             // saved from another window: his text stays, the next save replaces it
+        const old = f.base;
+        f.base = res.data.current.work ? res.data.current : { ...old, ...res.data.current };
+        lessons = lessons.map(l => l.id === f.base.id ? f.base : l);
+        f.said = "This lesson was changed in another window. Your text is still here. Save again to replace that change, or Cancel to see it.";
+      } else f.said = res.status === 413 ? "Too much text to save. Make the homework shorter. Your text is still here."
+        : "Not saved: the server does not answer. Your text is still here. Try again.";
+      if (cur !== key) return relist();
+      render();                                        // the form he is looking at may be a new one by now
+      document.querySelector("#tForm button[type=submit]")?.focus();
+    }
+    // nothing can be typed, cancelled or sent twice while the homework is on its way, also after a look at another lesson
+    function hold(on) {
+      f.busy = on;
+      const now = cur === key && document.querySelector("#tForm");
+      if (now) now.inert = on;
+    }
+    const form = el("form", { class: "t-form", id: "tForm", novalidate: true },
+      el("div", { class: "two" },
+        el("div", { class: "k-field" }, el("label", { for: "tDate" }, "Lesson date (due)"), date, dateErr),
+        el("div", { class: "k-field" }, el("label", { for: "tTopic" }, "Topic (optional)"), topic)),
+      el("div", { class: "k-field" }, el("label", { for: "tLines" }, "Homework, one line per task"), ta, linesErr,
+        el("p", { class: "k-help", id: "tHelp" }, "Write as you do in your document, in Danish or English. “Skriv 100 ord …” or “Write 100 words …” becomes a writing task with a word counter."), kinds),
+      el("div", { class: "k-field" }, el("label", { for: "tDoc" }, "Link to your Google document (optional)"), doc, docErr,
+        el("p", { class: "k-help" }, "Texts and videos stay in your document. The checklist links to it.")),
+      ask, el("div", { class: "lk-row-btns" }, save, cancel), msg);
+    // before a save that touches work of the learner's: a task with an answer that goes, or one with an answer or a tick whose words changed
+    function question() {
+      const tasks = tasksOf(f), ids = new Set(tasks.map(t => t.id));
+      const lost = live(f.base).filter(t => !ids.has(t.id) && hasAnswer(f.base, t.id));
+      const edited = tasks.map(t => ({ now: t, was: live(f.base).find(o => o.id === t.id) }))
+        .filter(x => x.was && x.was.text !== x.now.text && (hasAnswer(f.base, x.was.id) || f.base.work?.ticks?.[x.was.id]));
+      if (!lost.length && !edited.length) return send();
+      if (cur !== key) { f.said = "Not saved yet: your student has worked on a task you changed. Press Save again."; return relist(); }
+      if (!form.isConnected) { f.said = "Not saved yet: press Save again."; return render(); }          // he left and came back
+      const picks = new Map();
+      const radio = (x, value, label) => { const r = el("input", { type: "radio", name: "edit-" + x.was.id, value }); r.addEventListener("change", () => picks.set(x.was.id, value)); return el("label", null, r, label); };
+      const yes = el("button", { type: "button", class: "btn" }, edited.length ? "Save" : "Remove and save"), no = el("button", { type: "button", class: "btn quiet" }, "Keep editing");
+      const need = el("p", { class: "k-help err", role: "alert", hidden: true }, "Choose one for each changed line.");
+      yes.addEventListener("click", () => {
+        if (edited.some(x => !picks.has(x.was.id))) { need.hidden = false; ask.querySelector("input")?.focus(); return; }
+        for (const [id, value] of picks) if (value === "new") f.split.add(id);
+        send();
+      });
+      no.addEventListener("click", () => { ask.hidden = true; ta.focus(); });
+      ask.replaceChildren(
+        ...edited.map(x => el("fieldset", null, el("legend", null, el("strong", null, "Your student has worked on this task. You changed it:")),
+          el("span", null, `“${x.was.text}” is now “${x.now.text}”`),
+          radio(x, "same", "Same task, edited. Keep the tick and the answer."),
+          radio(x, "new", "New task. It starts empty."))),
+        ...(lost.length ? [el("p", null, el("strong", null, lost.length === 1 ? "This task has an answer from your student. Remove it?" : "These tasks have answers from your student. Remove them?")),
+          el("ul", null, lost.map(t => el("li", null, t.text))), el("p", null, "The answer is kept.")] : []),
+        need, el("div", { class: "lk-row-btns" }, yes, no));
+      ask.hidden = false; (ask.querySelector("input") || yes).focus();
+    }
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (f.busy || problems()) return;
+      f.split.clear();
+      if (f.base.id) {                                  // what the learner has sent since the page was loaded
+        hold(true); msg.textContent = "Saving …";
+        const res = await api.call("get", { as: "laerer" });
+        hold(false); msg.textContent = "";
+        const now = res.ok && res.data.lessons?.find(l => l.id === f.base.id);
+        if (now) f.base = { ...f.base, work: now.work };
+      }
+      question();
+    });
+    cancel.addEventListener("click", () => {
+      drafts.delete(key);
+      if (isNew) { cur = null; history.replaceState(null, "", location.pathname); }
+      render();
+    });
+    form.inert = f.busy;
+    preview();
+    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
+      el("header", { class: "lk-dh" }, el("p", { class: "lk-meta" }, tag("book", "Homework"), isNew && tag(null, "Not saved yet")),
+        el("h2", { id: "deskH", tabindex: "-1" }, heading())),
+      el("div", { class: "t-two" }, form, el("div", { class: "t-prev" }, el("h3", null, "What your student will see"), prev)));
+  }
+
+  function reading(x) {
+    const late = api.daysLate(x.lesson, x.text.sentAt), goal = x.task.goal, back = x.lesson.marks?.[x.task.id]?.sentBackAt;
+    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
+      el("header", { class: "lk-dh" },
+        el("p", { class: "lk-meta" }, tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
+          tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", "Sent back", "right")),
+        el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
+      el("p", { class: "lk-task-line" }, x.task.text),
+      el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
+      el("div", { class: "lk-text", id: "tText", lang: "da" }, x.text.text));
+  }
+  // "opened" means the text was shown to him: from then on the learner cannot take it back
+  const opening = new Set(), refused = new Set();
+  let retry = 0;                                    // one timer, however often the tab comes back
+  let writes = 0;                                   // saves of his own: an older answer must not undo them
+  async function markOpened(x) {
+    const once = x.key + " " + x.text.sentAt;       // a text the server refused is not asked about again
+    if (x.lesson.marks?.[x.task.id]?.openedAt || opening.has(once) || refused.has(once) || document.visibilityState !== "visible") return;
+    opening.add(once);
+    const res = await api.call("open", { as: "laerer", lessonId: x.lesson.id, taskId: x.task.id });
+    opening.delete(once);
+    const note = cur === x.key && document.querySelector("#tOpenNote");
+    if (res.ok && res.data.lesson) {
+      writes++;
+      lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
+      if (note) note.hidden = true;
+      const now = textOf(res.data.lesson, x.task.id);
+      if (now?.text !== x.text.text || now?.sentAt !== x.text.sentAt) render();    // taken back and sent again meanwhile
+      else relist();                                // another text may have come with the answer
+    } else if (res.status === 400) {                // taken back before he saw it
+      refused.add(once); refresh();
+    } else {                                        // not saved: the learner could still take back what he has read
+      if (note) note.hidden = false;
+      clearTimeout(retry);
+      retry = setTimeout(() => { const now = cur === x.key && sentTexts().find(i => i.key === x.key); if (now) markOpened(now); }, 4000);
+    }
+  }
+
+  // what to open when the address names nothing: a waiting text, else the next lesson, else the latest
+  const fallback = () => { const byDate = [...lessons].sort((a, b) => a.date.localeCompare(b.date)); return waiting()[0]?.key || (byDate.find(l => l.date >= today()) || byDate.at(-1))?.id || null; };
+  const exists = key => key === "new" || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
+  function fromHash() {
+    const h = location.hash;
+    if (h === "#new") return "new";
+    const key = h.startsWith("#l=") ? h.slice(3) : h.startsWith("#t=") ? h.slice(1) : null;
+    return key && exists(key) ? key : fallback();
+  }
+  // the list alone, so that the form in view keeps its focus
+  const relist = () => { const old = document.querySelector(".t-listcol"); if (old) old.replaceWith(listColumn()); };
+  function render(said) {
+    if (!cur || !exists(cur)) cur = fromHash();
+    if (!cur) return show(emptyScreen());
+    const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
+    show(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : homework(cur, said))));
+    if (x) markOpened(x);
+  }
+  // back on the tab: fetch what the learner has sent since, without touching anything he has typed
+  async function refresh() {
+    if (!ready) return;
+    const me = run, before = writes, res = await api.call("get", { as: "laerer" });
+    if (me !== run || before !== writes || !res.ok || !Array.isArray(res.data?.lessons)) return;
+    if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons)) {   // nothing new: leave the page as it is
+      const x = sentTexts().find(i => i.key === cur);
+      return x ? markOpened(x) : undefined;
+    }
+    lessons = res.data.lessons;
+    for (const [key, f] of drafts) if (!changed(f) && !f.busy) drafts.delete(key);
+    if (drafts.has(cur)) relist(); else render();   // what he is typing stays as it is
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+  addEventListener("hashchange", () => {
+    if (!ready || location.hash.startsWith("#sync=")) return;
+    cur = fromHash(); listOpen = false; render();
+    document.querySelector("#deskH")?.focus();
+  });
+
+  let asked = null, run = 0, ready = false;        // the code the page has asked for, and the newest request
+  async function load() {
+    const me = ++run;
+    ready = false;
+    if (!api || !api.enabled()) { asked = ""; return show(SCREENS.off()); }
+    const code = api.code();
+    if (code !== asked) { drafts.clear(); cur = null; }
+    asked = code;
+    if (!code) return show(SCREENS.nosync());
+    show(SCREENS.loading());
+    const res = await api.call("get", { as: "laerer" });
+    if (me !== run) return;
+    if (res.status === 403) return show(SCREENS.other());
+    if (!res.ok || !res.data || !Array.isArray(res.data.lessons)) return show(SCREENS.down());
+    lessons = res.data.lessons; ready = true; cur = null;
+    render();
+  }
+  // a sync code set up in the panel while the page is open
+  window.PD3Sync?.onState?.(() => { if (api?.enabled() && api.code() !== asked) load(); });
+  load();
+})();
+</script>
 </body>
 </html>

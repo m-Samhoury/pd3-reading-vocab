@@ -1,0 +1,358 @@
+// Whole-page test for lektier-laerer.html (the teacher's screen of Lektier), headless Chrome over CDP (Node 22+).
+//   node src/scripts/test-lektier-laerer.mjs [site-root] [scratch-dir] [chrome-port] [http-port]
+// The page is served from the site root on http-port; the homework mock (lektier-api/mock-server.mjs) runs on http-port + 1;
+// pd3-sync is the in-memory mock on the same server, so nothing leaves the machine. All texts here are invented.
+// Prints one "ok"/"FAIL" line per check, writes screenshots into the scratch dir, counts console errors as failures.
+import { spawn } from "node:child_process";
+import http from "node:http";
+import { mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { createHandler } from "../../sync/lambda/index.mjs";
+import { memoryStorage, syncListener } from "../../sync/mock-server.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const siteRoot = path.resolve(process.argv[2] || path.resolve(here, "../.."));
+const out = path.resolve(process.argv[3] || path.join(tmpdir(), "lektier-laerer-test"));
+const port = process.argv[4] || "9431";
+const httpPort = Number(process.argv[5] || 8431);
+const mockPort = httpPort + 1;
+mkdirSync(out, { recursive: true });
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ORIGIN = `http://127.0.0.1:${httpPort}`, PAGE = `${ORIGIN}/lektier-laerer.html`;
+const MOCK = `http://127.0.0.1:${mockPort}/`, DEAD = "http://127.0.0.1:1/";
+const OWNER = "AAAABBBBCCCCDDDD", OTHER = "EEEEFFFFGGGGHHHH";
+
+for (const p of [port, mockPort]) if (await fetch(`http://127.0.0.1:${p}/json/version`).then(() => true, () => false)) {
+  console.log(`port ${p} in use. Free it or pass another port. Nothing was run.`);
+  process.exit(2);
+}
+
+const sync = syncListener(createHandler(memoryStorage()), { prefix: "/__sync/", down: null, delay: 0, log: [] });
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+const site = http.createServer((req, res) => {
+  if (sync(req, res)) return;
+  const p = decodeURIComponent(new URL(req.url, ORIGIN).pathname);
+  const f = path.join(siteRoot, p);
+  if (!f.startsWith(siteRoot) || !existsSync(f) || p === "/") { res.writeHead(404); res.end("not found"); return; }
+  res.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" });
+  // whatever server the build names, the test never calls it: only its own hook address
+  res.end(/lektier\.[0-9a-f]+\.js$/.test(f) ? readFileSync(f, "utf8").replace(/const LEKTIER_URL = "[^"]*"/, 'const LEKTIER_URL = ""') : readFileSync(f));
+});
+await new Promise((ok, no) => { site.once("error", no); site.listen(httpPort, "127.0.0.1", ok); });
+const mock = spawn("node", [path.join(siteRoot, "lektier-api/mock-server.mjs"), String(mockPort)], { stdio: "ignore" });
+
+const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, force: true });
+const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
+  "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const cleanup = () => { for (const k of [() => chrome.kill(), () => mock.kill(), () => site.close()]) try { k(); } catch { /* gone */ } };
+process.on("exit", cleanup);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); cleanup(); process.exit(2); }, 600000);
+
+let tabs;
+for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
+for (let i = 0; i < 60; i++) { if (await fetch(MOCK + "__reset", { method: "POST", body: "{}" }).then(r => r.ok, () => false)) break; await sleep(200); }
+const ws = new WebSocket(tabs.find(t => t.type === "page").webSocketDebuggerUrl);
+await new Promise(r => { ws.onopen = r; });
+let id = 0; const pending = {}; let errors = [], requests = [];
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.method === "Runtime.exceptionThrown") errors.push("exception: " + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text || "").slice(0, 300));
+  if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errors.push("console: " + d.params.args.map(a => a.value ?? a.description).join(" ").slice(0, 300));
+  if (d.method === "Log.entryAdded" && d.params.entry.level === "error") errors.push("log: " + d.params.entry.text.slice(0, 300) + " " + (d.params.entry.url || ""));
+  if (d.method === "Network.requestWillBeSent") requests.push(d.params.request.url);
+  if (pending[d.id]) { pending[d.id](d); delete pending[d.id]; }
+};
+const send = (method, params = {}) => new Promise(r => { pending[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+const ev = async expr => {
+  const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.result.exceptionDetails) return "ERR " + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text || "").slice(0, 300);
+  return r.result.result.value;
+};
+let failures = 0;
+const check = (name, ok, detail) => {
+  if (!ok) failures++;
+  console.log((ok ? "ok   " : "FAIL ") + name + (detail !== undefined ? ": " + JSON.stringify(detail).slice(0, 300) : ""));
+};
+const waitFor = async (expr, ms = 5000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await ev(`!!(${expr})`) === true) return true; await sleep(60); }
+  return false;
+};
+for (const d of ["Runtime", "Log", "Page", "Network"]) await send(d + ".enable");
+
+const view = async (width, dark) => {
+  await send("Emulation.setDeviceMetricsOverride", { width, height: width < 600 ? 812 : 800, deviceScaleFactor: 1, mobile: width < 600 });
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
+};
+const shot = async name => {
+  const h = await ev(`Math.ceil(document.documentElement.scrollHeight)`), w = await ev(`window.innerWidth`);
+  const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 8000), scale: 1 } });
+  writeFileSync(path.join(out, name + ".png"), Buffer.from(r.result.data, "base64"));
+};
+let initId = null;
+// open the page as a fresh device: empty storage, then the sync code and the server address
+async function open({ code = null, url = MOCK, hash = "" } = {}) {
+  await send("Page.navigate", { url: "about:blank" });
+  await send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "local_storage" });
+  if (initId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: initId });
+  initId = (await send("Page.addScriptToEvaluateOnNewDocument", { source:
+    `window.PD3_SYNC_URL = ${JSON.stringify(ORIGIN + "/__sync/")};
+     ${url === null ? "" : `window.PD3_LEKTIER_URL = ${JSON.stringify(url)};`}
+     if (location.origin === ${JSON.stringify(ORIGIN)} && ${JSON.stringify(code)} && !sessionStorage.getItem("seeded")) {
+       sessionStorage.setItem("seeded", "1"); localStorage.setItem("pd3.sync.v1", JSON.stringify({ code: ${JSON.stringify(code)} })); }` })).result.identifier;
+  errors = []; requests = [];
+  await send("Page.navigate", { url: PAGE + hash });
+  await waitFor(`document.querySelector("#app [data-state]") && document.querySelector("#app [data-state]").dataset.state !== "loading"`);
+}
+const state = () => ev(`document.querySelector("#app [data-state]")?.dataset.state`);
+const text = () => ev(`document.querySelector("#app").textContent`);
+const toLektier = () => requests.filter(u => u.startsWith(MOCK) || u.startsWith(DEAD));
+// 403 and a refused connection are logged by Chrome itself; nothing else may be
+const noErrors = (name, allow) => { const left = errors.filter(e => !(allow && allow.test(e))); check(name + ": no console errors", left.length === 0, left); };
+const layout = async name => {
+  const r = await ev(`(() => {
+    const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const small = [...document.querySelectorAll("a[href], button, input, select, textarea, summary")].filter(e => e.offsetParent && !e.closest(".sr-only"))
+      .map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30), w: Math.round(b.width), h: Math.round(b.height) }; })
+      .filter(b => b.w > 0 && (b.h < 44 || b.w < 44));
+    return { wide, small };
+  })()`);
+  check(name + ": no sideways scroll", r.wide <= 0, r.wide);
+  check(name + ": touch targets at least 44 px", r.small.length === 0, r.small);
+};
+const each = async (name, fn) => {
+  for (const [w, dark] of [[375, false], [375, true], [1280, false], [1280, true]]) {
+    await view(w, dark); const n = `${name}-${w}-${dark ? "dark" : "light"}`; await fn(n);
+    noErrors(n, /403|ERR_CONNECTION_REFUSED|ERR_UNSAFE_PORT|Failed to load resource/);
+  }
+  await view(1280, false);
+};
+
+// ── PD3-39: the sync code opens the screen ───────────────────────────────────────────────
+await view(1280, false);
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [] }) });
+await open({ code: OWNER });
+check("39 owner's code: empty state", await state() === "empty", await text());
+check("39 the side is remembered", await ev(`PD3.store.get("pd3.lektier.side.v1", "elev")`) === "laerer");
+check("39 the page and its buttons are English", await ev(`document.documentElement.lang + "|" + document.querySelector(".themebtn").title + "|" + document.querySelector(".syncbtn").title`) === "en|Switch to dark|Sync code");
+check("39 the switch goes to the learner's screen", await ev(`document.querySelector('.t-side-switch a[lang="da"]:not([aria-current])')?.getAttribute("href")`) === "lektier.html?side=elev");
+check("39 the code is in no address sent to the homework server", toLektier().length > 0 && !toLektier().some(u => u.includes(OWNER)), toLektier());
+noErrors("39 empty");
+await each("39-empty", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
+
+await open({});
+check("39 no sync code: says so", await state() === "nosync" && /sync is set up/.test(await text()), await text());
+check("39 no sync code: no request", toLektier().length === 0, toLektier());
+await ev(`document.querySelector("#app .btn.go").click()`);
+check("39 no sync code: the button opens the sync panel", await waitFor(`document.querySelector(".syncpop") && !document.querySelector(".syncpop").hidden`));
+await ev(`document.querySelector("#app .btn.go").click()`);
+check("39 no sync code: a second press keeps the panel open", await ev(`document.querySelector(".syncpop").hidden`) === false);
+check("39 no sync code: it opens on Scan", await ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected")`) === "true");
+noErrors("39 no code");
+await each("39-nosync", async n => { await open({}); await layout(n); await shot(n); });
+
+await open({ code: OTHER });
+check("39 another code: no homework for this code", await state() === "other" && /no homework for this code/.test(await text()), await text());
+noErrors("39 other code", /403/);
+await each("39-other", async n => { await open({ code: OTHER }); await layout(n); await shot(n); });
+
+await open({ code: OWNER, url: DEAD });
+check("39 server down: says so", await state() === "down", await text());
+noErrors("39 down", /ERR_CONNECTION_REFUSED|ERR_UNSAFE_PORT|Failed to load resource/);
+await each("39-down", async n => { await open({ code: OWNER, url: DEAD }); await layout(n); await shot(n); });
+
+for (const width of [320, 360]) { await view(width, false); await open({ code: OWNER }); await layout("39 at " + width); }
+await view(1280, false);
+await open({ code: OWNER, url: null });
+check("39 no server set up: says so, no request", await state() === "off" && toLektier().length === 0, await text());
+noErrors("39 off");
+
+// ── PD3-40: he sets homework ─────────────────────────────────────────────────────────────
+const inDays = n => { const d = new Date(Date.now() + n * 864e5); const p = x => String(x).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const seed = async lessons => fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons }) });
+const server = async () => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "get" }) })).json()).lessons;
+const put = (sel, value) => ev(`(() => { const n = document.querySelector(${JSON.stringify(sel)}); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+const click = sel => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
+const saved = () => waitFor(`/Saved\./.test(document.querySelector("#tMsg")?.textContent)`);
+const titles = () => ev(`[...document.querySelectorAll("#tPrev .lk-title")].map(n => n.textContent)`);
+const kinds = () => ev(`[...document.querySelectorAll(".t-kinds select")].map(n => n.value)`);
+const LINES = ["Læs tekst 1 om cykler", "Skriv en kort tekst om en rejse (100 ord)", "Prepare 5 questions", "Se en video om vejret"];
+
+await seed([]); await view(1280, false); await open({ code: OWNER });
+await click(`#app a[href="#new"]`);
+await waitFor(`document.querySelector("#tLines")`);
+await put("#tLines", LINES[0] + "\n\n  " + LINES[1] + "\n" + LINES[2] + "\n\n" + LINES[3] + "\n");
+check("40 AC-1 four lines give four tasks, words unchanged", JSON.stringify(await titles()) === JSON.stringify(LINES), await titles());
+check("40 AC-2 kinds", JSON.stringify(await kinds()) === '["read","write","prepare","watch"]', await kinds());
+check("40 AC-2 the writing task has goal 100", /100 ord · tekstfelt/.test(await text()));
+await click("#tForm button[type=submit]");
+check("40 AC-6 no date: a clear message", /Choose the date/.test(await ev(`document.querySelector("#tDateErr").textContent`)) && (await server()).length === 0);
+await put("#tDate", inDays(-3)); await click("#tForm button[type=submit]");
+check("40 AC-6 a past date: a clear message", /in the past/.test(await ev(`document.querySelector("#tDateErr").textContent`)) && (await server()).length === 0);
+await put("#tDate", inDays(5)); await put("#tTopic", "På stationen");
+await click("#tForm button[type=submit]"); await saved();
+let ls = await server();
+check("40 saved: four tasks in order", ls.length === 1 && JSON.stringify(ls[0].tasks.map(t => t.text)) === JSON.stringify(LINES) && ls[0].tasks[1].goal === 100 && ls[0].tasks[2].goal === null, ls);
+check("40 AC-3 the list shows the lesson, marked", await ev(`document.querySelector(".lk-li.is-cur")?.dataset.key`) === ls[0].id);
+
+// the learner has a tick and a text; he edits a line, the order and the date
+const [t1, t2, t3] = ls[0].tasks.map(t => t.id);
+const lesson = { ...ls[0], work: { ticks: { [t1]: true }, texts: { [t2]: { v1: { rev: 1, text: "Jeg tog toget til en by ved havet og så en gammel havn der.", words: 14, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } }, marks: {} };
+const older = { id: "oldlesson", rev: 1, date: inDays(-7), topic: "Om vejret", docUrl: "", tasks: [{ id: "o1", kind: "other", text: "Tal om vejret", goal: null, removed: false }], work: { ticks: {}, texts: {} }, marks: {} };
+await seed([lesson, older]); await open({ code: OWNER, hash: "#l=" + lesson.id });
+check("40 AC-8 the list and the preview count the same", /2 of 4 done/.test(await ev(`document.querySelector(".lk-li.is-cur small").textContent`)) && await ev(`document.querySelector("#tCount").textContent`) === "2 af 4 færdige", await text());
+await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#tLines").value === "Tal om vejret"`);
+check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li").length === 3 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
+await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector("#tLines").value.startsWith("Læs")`);
+await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
+await click("#tForm button[type=submit]");
+await waitFor(`!document.querySelector("#tAsk").hidden`);
+await click(`#tAsk input[value="same"]`); await click("#tAsk .btn"); await saved();
+ls = (await server()).find(l => l.id === lesson.id);
+check("40 AC-4 ids stay with their tasks", JSON.stringify(ls.tasks.map(t => t.id).slice(0, 3)) === JSON.stringify([t2, t1, t3]) && ls.tasks[0].goal === 120, ls.tasks);
+check("40 AC-4 ticks and texts are kept", ls.work.ticks[t1] === true && !!ls.work.texts[t2].v1 && ls.date === inDays(6), ls.work);
+
+// removing a task with an answer asks first
+await put("#tLines", [LINES[0], LINES[2], LINES[3]].join("\n"));
+await click("#tForm button[type=submit]");
+await waitFor(`!document.querySelector("#tAsk").hidden`);
+check("40 AC-5 asks before removing a task with an answer", await ev(`!document.querySelector("#tAsk").hidden && /has an answer/.test(document.querySelector("#tAsk").textContent)`));
+check("40 AC-5 nothing saved before the answer", (await server()).find(l => l.id === lesson.id).tasks.filter(t => !t.removed).length === 4);
+await click("#tAsk button"); await saved();
+ls = (await server()).find(l => l.id === lesson.id);
+check("40 AC-5 removed and the answer is kept", ls.tasks.find(t => t.id === t2).removed === true && !!ls.work.texts[t2].v1, ls);
+
+// cancel and a failed save
+await put("#tLines", "Noget helt andet"); await click("#tForm .btn.quiet");
+check("40 AC-7 Cancel changes nothing", await ev(`document.querySelector("#tLines").value`) === [LINES[0], LINES[2], LINES[3]].join("\n"));
+await put("#tLines", LINES[0] + "\nRing til biblioteket");
+errors = [];
+await send("Network.setBlockedURLs", { urls: [MOCK + "*"] });
+await click("#tForm button[type=submit]");
+await waitFor(`/Not saved/.test(document.querySelector("#tMsg").textContent)`);
+check("40 AC-7 a failed save keeps what he typed", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket" && /Not saved/.test(await text()), await text());
+await click(`a[href="#l=oldlesson"]`); await sleep(200); await click(`a[href="#l=${lesson.id}"]`); await sleep(200);
+check("40 AC-7 and it is still there after a look at another lesson", await ev(`document.querySelector("#tLines").value`) === LINES[0] + "\nRing til biblioteket");
+await send("Network.setBlockedURLs", { urls: [] });
+noErrors("40", /ERR_BLOCKED_BY_CLIENT|Failed to load resource/);
+
+// an edited line with work on it: he says whether it is the same task
+const trip = { id: "trip", rev: 1, date: inDays(5), topic: "Ferien", docUrl: "", marks: {},
+  tasks: [{ id: "w1", kind: "write", text: "Skriv 100 ord om din ferie", goal: 100, removed: false }, { id: "p1", kind: "read", text: "Læs side 4", goal: null, removed: false }],
+  work: { ticks: { p1: true }, texts: { w1: { v1: { rev: 1, text: "Vi kørte til skoven og sov i telt.", words: 8, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } } };
+const tripOpen = async () => { await seed([trip]); await open({ code: OWNER, hash: "#l=trip" }); };
+const saveForm = () => click("#tForm button[type=submit]");
+const asked = () => waitFor(`!document.querySelector("#tAsk").hidden`);
+const tripNow = async () => (await server())[0];
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din familie\nLæs side 4"); await saveForm(); await asked();
+check("40 an edited line with an answer asks", await ev(`document.querySelectorAll("#tAsk input[type=radio]").length`) === 2 && (await tripNow()).rev === 1);
+await click("#tAsk .btn");
+check("40 it saves only after a choice", await ev(`document.querySelector("#tAsk [role=alert]").hidden`) === false && (await tripNow()).rev === 1);
+await click(`#tAsk input[value="new"]`); await click("#tAsk .btn"); await saved();
+let t = (await tripNow()).tasks;
+check("40 New task: a new id, the old one kept as removed", t.find(x => x.text === "Skriv 100 ord om din familie").id !== "w1" && t.find(x => x.id === "w1").removed === true, t);
+await tripOpen(); await put("#tLines", "Skriv om din ferie\nLæs side 4"); await saveForm(); await asked();
+await click(`#tAsk input[value="same"]`); await click("#tAsk .btn"); await saved();
+t = (await tripNow()).tasks;
+check("40 Same task: the id stays, and it is still a writing task without the goal", t[0].id === "w1" && t[0].kind === "write" && t[0].goal === null, t);
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 5\nLæs side 6"); await saveForm(); await asked();
+check("40 a ticked line that changed asks too", /Læs side 4/.test(await ev(`document.querySelector("#tAsk").textContent`)) && (await tripNow()).rev === 1);
+
+// a kind he chose survives cut and paste
+await tripOpen(); await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 4\nRing til biblioteket");
+await ev(`(() => { const s = document.querySelectorAll(".t-kinds select")[2]; s.value = "prepare"; s.dispatchEvent(new Event("change")); })()`);
+await put("#tLines", "Skriv 100 ord om din ferie\nLæs side 4"); await put("#tLines", "Ring til biblioteket\nSkriv 100 ord om din ferie\nLæs side 4");
+check("40 a chosen kind survives a move", (await kinds())[0] === "prepare", await kinds());
+
+// changed in another window
+await tripOpen(); await put("#tTopic", "Min ferie");
+await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "lesson.save", lesson: { ...trip, topic: "Fra et andet vindue", work: undefined, marks: undefined } }) });
+await saveForm(); await waitFor(`/another window/.test(document.querySelector("#tMsg").textContent)`);
+check("40 409: his text stays and nothing is replaced yet", await ev(`document.querySelector("#tTopic").value`) === "Min ferie" && (await tripNow()).topic === "Fra et andet vindue");
+await click("#tForm .btn.quiet");
+check("40 409: Cancel shows the other change", await ev(`document.querySelector("#tTopic").value`) === "Fra et andet vindue");
+
+// while a save is on its way nothing can be cancelled or typed, also after a look at another lesson
+await seed([trip, older]); await open({ code: OWNER, hash: "#l=trip" }); await put("#tTopic", "Ny titel");
+await ev(`(() => { const call = PD3Lektier.call; PD3Lektier.call = async (op, a) => { await new Promise(r => setTimeout(r, 900)); return call(op, a); }; })()`);
+await saveForm(); await sleep(100);
+check("40 the form is locked while saving", await ev(`document.querySelector("#tForm").inert`) === true);
+await click(`a[href="#l=oldlesson"]`); await sleep(100); await click(`a[href="#l=trip"]`); await sleep(100);
+check("40 and still locked after a look elsewhere", await ev(`document.querySelector("#tForm").inert`) === true);
+await click(`a[href="#l=oldlesson"]`);
+check("40 it is saved, and he stays where he went", await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "trip").topic === "Ny titel") return true; await sleep(150); } return false; })() && await ev(`document.querySelector("#tLines").value`) === "Tal om vejret");
+
+// a kind saved earlier survives a cut and paste
+await seed([{ ...older, date: inDays(3), tasks: [{ id: "k1", kind: "write", text: "Prepare 5 questions", goal: null, removed: false }] }]); await open({ code: OWNER });
+await put("#tLines", ""); await put("#tLines", "Prepare 5 questions");
+check("40 a saved kind survives cut and paste", (await kinds())[0] === "write", await kinds());
+
+await seed([]); await open({ code: OWNER, hash: "#new" });
+await put("#tLines", "- Skriv 100 ord om vejret\n• Læs side 2\n3) Se en video\nSkriv 0 ord her");
+check("40 list marks are skipped, and a goal of 0 is none", JSON.stringify(await kinds()) === '["write","read","watch","words"]' && !/0 ord · tekstfelt$/.test(await ev(`document.querySelectorAll("#tPrev .lk-task")[3].querySelector(".lk-tags").textContent`)), await kinds());
+
+await seed([lesson, older]);
+await each("40-homework", async n => { await open({ code: OWNER, hash: "#l=" + lesson.id }); await layout(n); await shot(n); });
+await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });
+check("40 375 px: the list shows only the open lesson", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 1);
+await click(".lk-all");
+check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 3);
+await view(1280, false);
+await each("40-new", async n => { await seed([]); await open({ code: OWNER, hash: "#new" }); await layout(n); await shot(n); });
+
+// ── PD3-44: the sent text on his screen ──────────────────────────────────────────────────
+const SENT = "Kære ven\n\nI går tog jeg toget til en lille by ved havet.\nDer var en gammel havn, og jeg spiste en is mens det regnede lidt.";
+const mk = (id, date, work) => ({ id, rev: 1, date, topic: "Rejsen " + id, docUrl: "", tasks: [{ id: id + "w", kind: "write", text: "Skriv 100 ord om en rejse", goal: 100, removed: false }, { id: id + "r", kind: "read", text: "Læs tekst 2", goal: null, removed: false }], work, marks: {} });
+const textAt = (text, sentAt) => ({ rev: 2, text, words: text.split(/\s+/).filter(Boolean).length, updatedAt: sentAt || "2026-01-05T10:00:00Z", sentAt });
+const at = n => new Date(Date.now() + n * 864e5).toISOString();
+const sentL = mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(SENT, at(-1)), v2: null } } });
+const draftL = mk("d", inDays(4), { ticks: {}, texts: { dw: { v1: textAt("Hemmelig kladde om en cykeltur", null), v2: null } } });
+
+await seed([sentL, draftL]); await view(1280, false); await open({ code: OWNER });
+check("44 the waiting text opens by itself", await ev(`document.querySelector(".lk-li.is-cur")?.dataset.key`) === "t=s/sw");
+check("44 AC-1 exactly the sent text, line breaks included", await ev(`document.querySelector("#tText").textContent`) === SENT && await ev(`getComputedStyle(document.querySelector("#tText")).whiteSpace`) === "pre-wrap");
+check("44 AC-1 with date and word count", /27 of 100 words/.test(await text()) && /Sent (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+\/\d+, \d\d:\d\d/.test(await text()), await text());
+check("44 the task is above the text", await ev(`document.querySelector(".lk-task-line").textContent`) === "Skriv 100 ord om en rejse");
+check("44 AC-2 a draft is nowhere on his screen", !/Hemmelig|cykeltur/.test(await ev(`document.body.textContent`)));
+check("44 AC-6 one text waiting, and the counts", await ev(`document.querySelector(".lk-mini .k-tag").textContent`) === "1" && /1 of 2 done/.test(await ev(`document.querySelector('[data-key="s"]').textContent`)) && /0 of 2 done/.test(await ev(`document.querySelector('[data-key="d"]').textContent`)));
+check("44 AC-7 late: the list and the text", /3 days late/.test(await ev(`document.querySelector('[data-key="s"]').textContent`)) && /2 days late/.test(await ev(`document.querySelector('[data-key="t=s/sw"]').textContent`)) && /2 days late/.test(await ev(`document.querySelector("#deskH").parentElement.textContent`)), await text());
+check("44 opening it is saved on the server", await waitFor(`true`) && await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "s").marks.sw?.openedAt) return true; await sleep(100); } return false; })());
+noErrors("44");
+
+const onTime = mk("o", inDays(2), { ticks: { or: true }, texts: { ow: { v1: textAt(SENT, at(0)), v2: null } } });
+await seed([onTime]); await open({ code: OWNER });
+check("44 AC-7 a text sent in time is never shown as late", !/late/.test(await text()), await text());
+await seed([draftL]); await open({ code: OWNER });
+check("44 nothing sent: nothing waiting", !/Waiting for you/.test(await text()));
+
+// he keeps the tab open while the learner sends
+await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
+check("44 back on the tab, a new text shows", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`));
+
+// a task he removed: its unread text is not shown, and nothing is asked about it again and again
+const removed = { ...sentL, tasks: [{ ...sentL.tasks[0], removed: true }, sentL.tasks[1]] };
+await seed([removed]); await open({ code: OWNER }); await sleep(1500);
+check("44 a removed task: no text waiting, no flood of requests", !/Waiting for you/.test(await text()) && toLektier().length <= 3, toLektier().length);
+
+// opened only when shown
+await seed([sentL]);
+await send("Page.navigate", { url: "about:blank" });
+const hid = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(Document.prototype, "visibilityState", { get: () => window.__seen ? "visible" : "hidden", configurable: true });` })).result.identifier;
+await open({ code: OWNER }); await sleep(500);
+check("44 a hidden tab does not open the text", !(await server())[0].marks.sw?.openedAt);
+await ev(`window.__seen = true; document.dispatchEvent(new Event("visibilitychange"))`); await sleep(700);
+check("44 it is opened when the tab is shown", !!(await server())[0].marks.sw?.openedAt);
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: hid });
+
+// typed homework is not touched when new work arrives
+await seed([draftL]); await open({ code: OWNER }); await put("#tTopic", "Min egen titel");
+await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
+check("44 a new text is listed and what he typed stays", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`) && await ev(`document.querySelector("#tTopic").value`) === "Min egen titel");
+
+await each("44-text", async n => { await seed([sentL, draftL]); await open({ code: OWNER }); await layout(n); await shot(n); });
+
+console.log(failures ? `\n${failures} FAIL` : "\nall ok");
+cleanup(); process.exit(failures ? 1 : 0);
