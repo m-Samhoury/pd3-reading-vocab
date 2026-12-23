@@ -341,12 +341,12 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
 
   // ── Tjek selv ──
   const dayKey = () => `${prefix}.check/${copenhagenDay(now())}.json`;    // "." is in no lesson id
-  const usedToday = async () => (await read(dayKey()))?.data.n || 0;
+  const usedToday = async (k = dayKey()) => (await read(k))?.data.n || 0;
 
   /** add by (+1 before a check, -1 to give it back); false when the day is full */
-  async function count(by) {
+  async function count(by, k = dayKey()) {
     for (let attempt = 0; attempt < TRIES; attempt++) {
-      const k = dayKey(), got = await read(k), n = (got?.data.n || 0) + by;
+      const got = await read(k), n = (got?.data.n || 0) + by;
       if (n > DAY_LIMIT) return false;
       try {
         await storage.put(k, JSON.stringify({ n: Math.max(0, n) }), got ? { ifMatch: got.etag } : { ifNoneMatch: "*" });
@@ -370,13 +370,14 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
     if (countWords(text) < MIN_CHECK_WORDS) throw new Fail(400, "too-short");
     if (countWords(text) > MAX_CHECK_WORDS || text.length > MAX_CHECK_CHARS) throw new Fail(400, "too-long", { max: MAX_CHECK_WORDS });
 
-    let left = await count(1);                       // taken before the call, so parallel taps cannot pass the limit
+    const day = dayKey();                            // the same day for taking and giving back
+    let left = await count(1, day);                  // taken before the call, so parallel taps cannot pass the limit
     if (left === false) throw new Fail(429, "day-limit", { left: 0 });
     let answer;
     try { answer = await checker.ask(text); }
     catch (e) {
       console.error("pd3-lektier check failed", e?.kind || "", e?.reason || e?.name || "");   // never the text
-      if (e?.refund) left = await count(-1);
+      if (e?.refund) left = await count(-1, day);
       if (e?.kind === "month-cap") throw new Fail(429, "month-cap");
       throw new Fail(503, "down", { left });
     }

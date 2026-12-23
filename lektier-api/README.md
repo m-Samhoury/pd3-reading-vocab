@@ -102,7 +102,7 @@ A new code starts with no homework. To take the homework along, sign in as admin
 AWS_PROFILE=admin ./lektier-api/move-code.sh
 ```
 
-The old code then sees nothing. The teacher opens the new sync link once.
+The old code then sees nothing. The teacher opens the new sync link once. Tjek selv moves to the new code too, but a running function keeps the old one until it restarts: deploy the code again (below).
 
 ## Change the code later
 

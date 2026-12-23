@@ -137,16 +137,19 @@ function align(a, b) {
 }
 
 /** how many of the places (positions in `before`) the learner changed in `after`: a word of the place is gone or
-    altered, or something was put in right beside it */
+    altered, or something was put in right beside it. A place counts only when the texts matched from the front and
+    from the back both say so: a new sentence that starts with the same word as the next one must not split that one */
 export function countChanged(before, after, places) {
-  const a = tokens(before), b = tokens(after), map = align(a, b);
-  return places.filter(p => {
+  const a = tokens(before), b = tokens(after), front = align(a, b);
+  const back = align([...a].reverse(), [...b].reverse()).map(j => (j < 0 ? -1 : b.length - 1 - j)).reverse();
+  const touched = (map, p) => {
     const own = a.map((t, i) => (t.start < p.end && t.end > p.start ? i : -1)).filter(i => i >= 0);
     if (own.some((i, n) => map[i] < 0 || (n && map[i] !== map[own[n - 1]] + 1))) return true;
     const first = own[0], last = own[own.length - 1];
     return (first > 0 && map[first - 1] >= 0 && map[first] !== map[first - 1] + 1) ||
       (last < a.length - 1 && map[last + 1] >= 0 && map[last + 1] !== map[last] + 1);
-  }).length;
+  };
+  return places.filter(p => touched(front, p) && touched(back, p)).length;
 }
 
 /** The deployed checker. The API key and the owner's code hash lie in SSM Parameter Store (check-setup.sh);

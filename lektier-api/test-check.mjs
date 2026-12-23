@@ -80,7 +80,7 @@ clock = "2027-01-03T23:30:00.000Z";          // already the 4th in Copenhagen
 ok((await elev("get")).data.check.left === 5, "a new day in Copenhagen");
 checker.set = { marks: [] };
 const burst = await Promise.all(Array.from({ length: 8 }, () => elev("check.run", { ...at, rev: 4 })));
-ok(burst.filter(x => x.status === 200).length <= 5 && (await elev("get")).data.check.left >= 0, "parallel taps cannot pass the limit");
+ok(burst.some(x => x.status === 200) && burst.filter(x => x.status === 200).length <= 5 && (await elev("get")).data.check.left >= 0, "parallel taps cannot pass the limit");
 
 // ── what the teacher sees ──
 const sentText = TEXT.replace("Der står en træ", "Der står et træ").replace("på bagsiden", "bag huset");
@@ -95,6 +95,7 @@ ok((await elev("check.run", { ...at, rev: 5 })).data.error === "too-late", "no c
 // ── changed places ──
 const changed = (a, b, q) => countChanged(a, b, locate(a, [{ type: 1, quote: q, occurrence: 1 }]));
 ok(changed("Han vasker hver dag.", "Han vasker hver dag. Og mere til.", "vasker") === 0, "text added later changes nothing");
+ok(changed("Jeg bor i et hus. Jeg har en have.", "Jeg bor i et hus. Jeg har også en kat. Jeg har en have.", "en") === 0 && changed("Jeg bor i et hus. Jeg har en have.", "Jeg bor i et hus. Jeg har også en kat. Jeg har en have.", "et") === 0, "an inserted sentence with the same first word changes nothing");
 ok(changed("Han vasker hver dag.", "Han vasker sig hver dag.", "vasker") === 1, "a word put in beside the place counts");
 ok(changed("Han vasker hver dag.", "Hun vasker hver dag.", "vasker") === 0, "another word changed beside it does not");
 ok(changed("I går jeg var der.", "I går var jeg der.", "jeg var") === 1, "word order counts");
