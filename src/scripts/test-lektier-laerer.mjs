@@ -609,7 +609,7 @@ await ev(`(() => { const s = document.querySelector("#tType"); s.value = "3"; s.
 check("59 AC-1 a type may be given", (await marksOn()).items.some(i => i.note && i.type === 3 && i.quote === "gammel havn"));
 await click(".t-mark.is-on .iconbtn"); await click("#tUndo"); await settled();
 check("59 a comment can be deleted and brought back", (await marksOn()).items.length === 3);
-await click("#tSend"); await sleep(1500);
+await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click(`[data-k="sendwithout"]`); await sleep(1500);   // PD3-58: typed marks open the drills step first
 check("59 sent back, and the learner has the comments", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.note).length === 2);
 noErrors("59");
 
@@ -911,6 +911,10 @@ await seed(L2); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`doc
 const sent2 = await ev(`[...document.querySelectorAll('.t-d-q[data-q^="s-"] .t-q')].map(n => n.textContent).join("|")`);
 check("58 the whole sentence is used", sent2 === "Vi ses den 5.  i haven.|Jeg kan f.eks. cykle  arbejde.", sent2);
 noErrors("58", /500/);
+// a typed comment on a whole sentence: no drill that is only a gap
+const whole = { ...mk("m5", "Vi ses i morgen", 5, "answer", "Vi ses i overmorgen", T.indexOf("Vi ses")), note: true };
+await seed(lesson58().map(l => ({ ...l, marks: { sw: { ...l.marks.sw, items: [marks58[0], whole] } } }))); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+check("58 a comment on a whole sentence gives its type's library question, not a lone gap", await ev(`!document.querySelector('.t-d-q[data-q="s-m5"]') && !!document.querySelector('.t-d-group[data-type="5"] .t-d-q')`));
 }
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");

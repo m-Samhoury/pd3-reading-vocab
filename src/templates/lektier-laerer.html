@@ -1680,7 +1680,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     d.types = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([type, n]) => ({ type, n }));
     for (const k of [...marked].sort((a, b) => a.start - b.start)) {
       const q = gapSentence(x.text.text, k);
-      if (!q) continue;
+      if (!q || !/\p{L}/u.test(q)) continue;              // the whole sentence marked: a lone gap asks nothing
       const given = k.mode === "answer" ? k.answer.trim() : "";
       const was = old?.entries.find(e => e.markId === k.id);
       // what he did to it stays as long as the mark still says the same answer
