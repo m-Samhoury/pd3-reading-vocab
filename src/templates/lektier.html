@@ -129,6 +129,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.lk-byhandbox:empty { display: none; }
 .lk-byhand { display: grid; gap: 4px; font-weight: 700; }
 .lk-byhand .k-input { width: 100%; min-width: 0; }
 .lk-hl { position: relative; border-radius: 14px; }
@@ -1024,19 +1025,19 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   function copyLink(l, t) {
     const url = new URL("lektier-laerer.html", location.href);
     url.search = ""; url.hash = `t=${l.id}/${t.id}`;
-    const label = el("span", null, bi("copyLink")), said = el("p", { class: "sr-only", role: "status" }), byHand = el("div");
-    const b = el("button", { type: "button", class: "btn", id: "copyLink", "data-focus": "copy" }, label);
+    const said = el("p", { class: "sr-only", role: "status" }), byHand = el("div", { class: "lk-byhandbox" });
+    const b = el("button", { type: "button", class: "btn", id: "copyLink", "data-focus": "copy" }, bi("copyLink"));
     b.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(url.href); } catch (e) {          // refused: show it, to be copied by hand
         const field = el("input", { class: "k-input", id: "copyField", type: "text", readonly: true });
         field.value = url.href;
-        label.replaceChildren(bi("copyLink")); said.textContent = "";
+        b.replaceChildren(bi("copyLink")); said.textContent = "";
         byHand.replaceChildren(el("label", { class: "lk-byhand" }, bi("copyByHand"), field));
         field.focus(); field.select();
         return;
       }
       byHand.replaceChildren();
-      label.replaceChildren(icon("check"), bi("copied"));
+      b.replaceChildren(icon("check"), bi("copied"));
       said.textContent = T.copied.join(" · ");
     });
     return [el("div", { class: "lk-acts" }, b), said, byHand];

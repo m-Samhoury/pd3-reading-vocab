@@ -1133,7 +1133,9 @@ const sentBoth = v2 => { const s = markedState(); if (!v2) s.lessons[0].marks = 
 for (const [what, v2, width, scheme] of [["version 1", false, 1280, "light"], ["version 2", true, 375, "dark"]]) {
   await reset(sentBoth(v2)); await open("lektier.html#o=now/c", { code: OWNER, width, scheme }); await settled();
   check(`65 AC-1 ${what} sent: the button is there`, await q(`document.querySelector("#copyLink .da")?.textContent`) === "Kopiér link til din lærer");
+  const height = () => q(`document.getElementById("copyLink").getBoundingClientRect().height`), before = await height();
   await clip(true); await click("#copyLink");
+  check(`65 ${what}: the tick sits beside the words, so nothing below moves`, await height() === before && await q(`(b => { const i = b.querySelector(".k-i").getBoundingClientRect(), t = b.querySelector(".bi").getBoundingClientRect(); return i.right <= t.left; })(document.getElementById("copyLink"))`), [before, await height()]);
   check(`65 AC-1 AC-3 ${what}: it copies the teacher page at this text, with only the ids`, await copied() === base + "lektier-laerer.html#t=now/c", await copied());
   check(`65 AC-5 ${what}: the button and a status say it is copied`, await q(`document.querySelector("#copyLink .da").textContent === "Linket er kopieret" && /Link copied/.test(document.querySelector("#copyLink ~ * , .lk-desk [role=status].sr-only") && [...document.querySelectorAll(".lk-desk .sr-only[role=status]")].map(n => n.textContent).join())`));
   await clip(false); await click("#copyLink");
