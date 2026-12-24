@@ -351,6 +351,27 @@ check("64 AC-2 marked", /Marked, sent back \w{3}/.test(l[1]) && await ev(`docume
 check("64 no Give drills on a past lesson", !await ev(`!!document.querySelector('[data-view="status"] a[href="#drills"]')`));
 await click('a[href="#new"]'); await sleep(200);
 check("64 AC-6 New lesson opens the form at once", await ev(`!!document.querySelector("#tForm")`));
+// PD3-65: the link for the student, after Send back and after a close
+const clip = ok => ev(`Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: s => { window._copied = s; return ${ok ? "Promise.resolve()" : "Promise.reject(new Error('refused'))"}; } } })`);
+const studentLink = `${ORIGIN}/lektier.html#o=late/g`;
+await seed([five, older5, shut]); await open({ code: OWNER, hash: "#t=five/d" });
+check("65 not sent back yet: no button", !await ev(`!!document.querySelector("#copyLink")`));
+await open({ code: OWNER, hash: "#t=shut/j" }); check("65 AC-2 after a close too", await ev(`!!document.querySelector("#copyLink")`));
+await open({ code: OWNER, hash: "#t=late/g" });
+check("65 AC-2 after Send back the button is there", await ev(`document.querySelector("#copyLink")?.textContent`) === "Copy link for your student");
+await clip(true); await click("#copyLink"); await sleep(150);
+check("65 AC-2 AC-3 it copies the student's page at the task, with only the ids", await ev(`window._copied`) === studentLink, await ev(`window._copied`));
+check("65 AC-5 the button and a status say it is copied", await ev(`document.querySelector("#copyLink").textContent === "Link copied" && document.querySelector("#copyLink ~ [role=status]").textContent === "Link copied"`));
+await clip(false); await click("#copyLink"); await sleep(150);
+check("65 AC-6 refused: the link is shown and selected", await ev(`(f => !!f && f.value === ${JSON.stringify(studentLink)} && document.activeElement === f && f.selectionEnd - f.selectionStart === f.value.length)(document.querySelector("#copyField"))`));
+await view(375, true); await layout("65-link-375-dark"); await shot("65-link-375-dark"); await view(1280, false);
+await seed([five, older5]); await open({ code: null, hash: "#t=five/d" });
+check("65 AC-4 no code: the page asks for it", await state() === "nosync");
+await ev(`localStorage.setItem("pd3.sync.v1", JSON.stringify({ code: "${OWNER}" }))`); await send("Page.reload"); await sleep(300);
+check("65 AC-4 with the code set up it lands on the text", await waitFor(`document.querySelector("#tSend") && location.hash === "#t=five/d"`));
+noErrors("65");
+await seed([five, older5]); await open({ code: OWNER, hash: "#l=late" });
+
 // an open form: closed when nothing was changed, kept when something was, and fresh after a look at another tab
 await click('a[href="#l=five"]'); await waitFor(`document.querySelector('[data-k="edit"]')`); await edit();
 await click('a[href="#l=late"]'); await sleep(200); await click('a[href="#l=five"]'); await sleep(200);

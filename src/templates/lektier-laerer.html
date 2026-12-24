@@ -71,6 +71,10 @@
 .t-kinds label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .t-kinds select { min-height: 44px; padding: 4px 8px; border-radius: 10px; font: inherit; background: var(--paper); color: var(--ink); border: 2px solid var(--line-strong); }
 .lk-row-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.t-byhand { flex: 1 1 100%; }
+.t-byhand:empty { display: none; }
+.t-byhand label { display: grid; gap: 4px; font-weight: 700; font-size: .875rem; }
+.t-byhand .k-input.k-input { width: 100%; min-width: 0; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line-strong); }
 .t-prev { display: grid; gap: 10px; padding: 16px; border-radius: 20px; border: 2px dashed var(--line-strong); min-width: 0; }
 .t-prev h3 { font-size: 1rem; margin: 0; }
 .lk-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -1342,6 +1346,28 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return el("p", { class: "lk-selfcheck" }, `Self-check (5 a day): ${said}`);
   }
 
+  // PD3-65: a link to the task on the student's page, to send him. It holds only the two ids
+  function copyLink(x) {
+    const url = new URL("lektier.html", location.href);
+    url.search = ""; url.hash = `o=${encodeURIComponent(x.lesson.id)}/${encodeURIComponent(x.task.id)}`;
+    const b = el("button", { type: "button", class: "btn", id: "copyLink" }, "Copy link for your student");
+    const said = el("p", { class: "sr-only", role: "status" }), byHand = el("div", { class: "t-byhand" });
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(url.href); } catch (e) {          // refused: show it, to be copied by hand
+        const field = el("input", { class: "k-input", id: "copyField", type: "text", readonly: true });
+        field.value = url.href;
+        b.replaceChildren("Copy link for your student"); said.textContent = "";
+        byHand.replaceChildren(el("label", null, "Copy the link from here:", field));
+        field.focus(); field.select();
+        return;
+      }
+      byHand.replaceChildren();
+      b.replaceChildren(icon("check"), "Link copied");
+      said.textContent = "Link copied";
+    });
+    return el("div", { class: "lk-row-btns" }, b, said, byHand);
+  }
+
   function reading(x) {
     if (toDecide(x)) return comparing(x);
     const step = marking.get(x.key);
@@ -1354,6 +1380,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
       el("p", { class: "lk-task-line" }, ...api.linked(x.task.text)),
       selfCheckLine(x),
+      back && copyLink(x),
       ...drillsOfText(x),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
       (view = marker(x)).node);
