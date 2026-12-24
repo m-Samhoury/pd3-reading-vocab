@@ -119,5 +119,29 @@
       .filter(Boolean).map(at => daysLate(lesson, at)));
   }
 
-  window.PD3Lektier = { enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, drillSets, drillNext, judge, sentence };
+  // ── new words (PD3-51) ──
+  const END = "(?:s|n|t|r|e|en|et|er|ne|ns|ts|es|ens|ets|ers|ene|rne|erne|enes|ernes|rnes|ede|de|te|ende)?";
+  const VEND = "(?:e|en|et|er|ens|ets|ene|erne|enes|ernes|ede)";     // the endings that double a consonant: butikken, smukke
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  /** the word as it is looked for: no article or "at", no "+ noget", lower case */
+  const wordKey = s => String(s).normalize("NFC").split("+")[0].split("·")[0].trim().toLocaleLowerCase("da").replace(/^(en|et|at)\s+/, "").replace(/\s+/g, " ");
+  /** is the word, or one of its common endings, in the text? Never a part of another word */
+  function usedWord(word, text) {
+    const toks = wordKey(word).split(" ").filter(Boolean);
+    if (!toks.length) return false;
+    const one = (t, i) => {
+      if (t === "sig") return "(?:sig|mig|dig|os|jer)";
+      if (toks.length > 1 && i > 0 && t.length <= 3) return esc(t);      // a short first word is the verb: ser, står
+      const alt = [esc(t) + END];
+      if (/[aeiouyæøå][bdfgklmnprst]$/.test(t)) alt.push(esc(t + t.slice(-1)) + VEND);
+      // seddel -> sedler, gammel -> gamle: the e goes, and a double consonant before it becomes one
+      if (t.length > 3 && /e[lnr]$/.test(t)) alt.push(esc(t.slice(0, -2).replace(/([^aeiouyæøå])\1$/, "$1") + t.slice(-1)) + "(?:e|en|et|er|es|ene|erne|enes|ernes|ede)");
+      if (t.length > 2 && t.endsWith("e")) alt.push(esc(t.slice(0, -1)) + "(?:t|et|te|ede)");
+      return "(?:" + alt.join("|") + ")";
+    };
+    return new RegExp("(?<![\\p{L}\\p{N}-])" + toks.map(one).join("\\s+") + "(?![\\p{L}\\p{N}-])", "u")
+      .test(String(text).normalize("NFC").toLocaleLowerCase("da"));
+  }
+
+  window.PD3Lektier = { usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, drillSets, drillNext, judge, sentence };
 })();

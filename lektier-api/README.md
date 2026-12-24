@@ -17,6 +17,10 @@ The server behind `lektier.html` (the learner) and `lektier-laerer.html` (the te
 
 Every deploy or change in AWS needs the site owner's yes at that moment. Invented texts only in tests and examples.
 
+## New words (PD3-51)
+
+The learner keeps a small list of new words on each homework, up to 60 (a word up to 80 characters, a meaning up to 200). It lies in `work.json` as `words: {rev, items: [{da, en}]}` and only `as: "elev"` can change it (op `words.save`, `lessonId`, `words`, `rev`; a stale `rev` is a 409 with the current lesson). `get` answers `words: true`, so the page shows the list only where the server keeps it.
+
 ## Deploy the first time
 
 ### 0. Role and permissions (once, by an administrator, for example in CloudShell)

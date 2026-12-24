@@ -474,6 +474,8 @@ When version 2 comes back it waits for him: both versions with only the marked p
 **Drills from his marks (PD3-58, teacher side).** With drills on, *Send back to student* opens one more step: a set made from his typed marks, grouped by type. It holds the learner's own sentence, shown with the answer in place and tagged *Check this sentence* when an article stands beside the gap (only when the teacher has written the answer) and one library question per type; he unticks, edits or adds, then sends back with or without drills. The set belongs to the writing task and stays locked until version 2 is sent or the task is closed.
 
 
+**Lektier: new words (PD3-51).** Under the text of a writing task the learner keeps a list of new words for that homework. A word gets a tick when the text uses it or a common ending of it (`PD3Lektier.usedWord`; never a part of another word). *Kopiér til Egne ord* gives the list as `word = meaning` lines for the `egne-ord` batch in chat, with the words already in Ord & Fraser listed apart; the Ord data file is loaded only when that panel opens. Needs the `pd3-lektier` function with `words.save`.
+
 ## Layout
 
 | Path | What |
