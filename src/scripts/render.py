@@ -196,13 +196,15 @@ def main(private=False):
             f.write(text)
         drill_files[t] = {"src": "assets/" + name, "n": len(qs)}
     ids = ord_ids(out)
+    ord_data = glob.glob(os.path.join(out, "ord", "data.*.js"))       # lektier.html loads it only for the copy panel
+    ord_data = "ord/" + os.path.basename(ord_data[0]) if len(ord_data) == 1 else ""
     for src, dst in (("study.html", "study-sheet.html"), ("flash.html", "flashcards.html"), ("index.html", "index.html"),
                      ("praesentation.html", "praesentation.html"),
                      ("lektier.html", "lektier.html"), ("lektier-laerer.html", "lektier-laerer.html")):
         html = open(os.path.join(TPL, src), encoding="utf-8").read()
         html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
-            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name)\
+            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name).replace("{{ORD_SRC}}", ord_data)\
             .replace("{{DRILLS}}", json.dumps(drill_files, separators=(",", ":")))
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")

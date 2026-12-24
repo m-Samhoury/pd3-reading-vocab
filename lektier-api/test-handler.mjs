@@ -297,5 +297,21 @@ console.error = wasError;
 ok(r.status === 500 && storage.files.get(brokenKey).text === "not json", "a broken file: 500, not overwritten");
 ok(logged.length === 1 && !logged[0].includes(MOCK_CODE) && !logged[0].includes("JSON at"), "the log holds no code and no content (AC-3)");
 
+// ── new words (PD3-51) ──
+storage.files.delete(brokenKey);
+const words = [{ da: " en henvisning ", en: "a referral" }, { da: "glæde sig til", en: "" }];
+const save = (rev, w, more = {}) => elev("words.save", { lessonId: "s1", rev, words: w, ...more });
+ok((await elev("get")).data.words === true, "get says the server keeps words");
+r = await save(0, words);
+ok(r.status === 200 && r.data.lesson.work.words.rev === 1 && r.data.lesson.work.words.items[0].da === "en henvisning", "words are saved and trimmed");
+ok((await elev("get")).data.lessons[1].work.words.items.length === 2, "they come back with get");
+r = await save(0, []);
+ok(r.status === 409 && r.data.current.work.words.items.length === 2, "a stale list is refused with the current one");
+ok((await save(1, [])).data.lesson.work.words.items.length === 0, "the list can be emptied");
+for (const [w, why] of [[[{ da: "" }], "an empty word"], [[{ da: "hus" }, { da: "Hus" }], "the same word twice"], [[{ da: "x".repeat(81) }], "a long word"],
+  [Array.from({ length: 61 }, (_, i) => ({ da: "ord" + i })), "61 words"], [[{ da: "hus", en: "y".repeat(201) }], "a long meaning"], ["hus", "not a list"]])
+  ok((await save(2, w)).status === 400, `${why}: 400`);
+ok((await laerer("words.save", { lessonId: "s1", rev: 2, words: [] })).status === 400, "only the learner saves words");
+
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);
