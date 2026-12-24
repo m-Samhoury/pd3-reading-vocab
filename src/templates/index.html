@@ -517,14 +517,16 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     const l = lkLessons[lkLessons.length - 1], old = $("#lk");
     if (!l) { if (old) old.remove(); lkShown = ""; return; }
     const box = old || el("section", { class: "k-ticket soft k-side", id: "lk", "aria-labelledby": "lkh" });
-    const tasks = (Array.isArray(l.tasks) ? l.tasks : []).filter(x => x && !x.removed), done = PD3Lektier.doneCount(l);
+    const tasks = (Array.isArray(l.tasks) ? l.tasks : []).filter(x => x && !x.removed);
+    const sets = PD3Lektier.drillSets(l).filter(x => !x.locked), total = tasks.length + sets.length;     // a set of drills is one more task
+    const done = PD3Lektier.doneCount(l) + sets.filter(x => x.done).length;
     const states = tasks.map(x => PD3Lektier.taskStatus(l, x));
     const marked = states.includes("marked");
     const places = tasks.reduce((n, x, i) => n + (states[i] === "marked" ? ((l.marks && l.marks[x.id] && l.marks[x.id].items) || []).filter(m => !m || m.type !== null).length : 0), 0);
-    const fresh = !done && states.every(x => x === "none") && !Object.values((l.work && l.work.ticks) || {}).some(Boolean);
+    const fresh = !done && !sets.some(x => x.started) && states.every(x => x === "none") && !Object.values((l.work && l.work.ticks) || {}).some(Boolean);
     const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d), now = new Date();
     const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-    const all = tasks.length > 0 && done === tasks.length;
+    const all = total > 0 && done === total;
     const sig = JSON.stringify([l, days]);
     if (old && sig === lkShown) return;
     lkShown = sig;
@@ -533,7 +535,8 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     const when = all ? ["alt er lavet", "all done"] : days === 0 ? ["i dag", "today"] : days === 1 ? ["i morgen", "tomorrow"]
       : days > 1 ? [`om ${days} dage`, `in ${days} days`] : days === -1 ? ["1 dag for sent", "1 day late"] : [`${-days} dage for sent`, `${-days} days late`];
     const next = tasks.find(x => !(l.work && l.work.ticks && l.work.ticks[x.id]) && !["sent", "marked", "v2sent"].includes(PD3Lektier.taskStatus(l, x)));
-    const slots = tasks.map((_, i) => el("li", { class: i < done ? "is-done" : i === done ? "is-now" : null },
+    const openSet = sets.find(x => !x.done);
+    const slots = Array.from({ length: total }, (_, i) => el("li", { class: i < done ? "is-done" : i === done ? "is-now" : null },
       el("i", { class: "k-i", "data-i": "check" }), i < done ? null : el("span", null, String(i + 1))));
     box.replaceChildren(
       el("div", { class: "k-part lkmain" },
@@ -541,11 +544,12 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
           marked ? el("span", { class: "k-tag line" }, places ? bi(`Rettet af din lærer · ${places} ${places === 1 ? "sted" : "steder"}`, `Marked by your teacher · ${places} ${places === 1 ? "place" : "places"}`) : bi("Rettet af din lærer", "Marked by your teacher")) : fresh ? el("span", { class: "k-tag line" }, bi("Nye lektier", "New homework")) : null,
           Number.isNaN(days) ? null : bi(`Til ${day[0]} ${d}/${m}, ${when[0]}`, `Due ${day[1]} ${d}/${m}, ${when[1]}`)),
         l.topic ? el("h2", { id: "lkh", lang: "da", translate: "no" }, String(l.topic)) : el("h2", { id: "lkh" }, bi("Lektier", "Homework")),
-        next ? el("p", null, el("span", { lang: "da" }, "Næste: "), el("span", { lang: "da", translate: "no" }, ...PD3Lektier.linked(next.text)), el("span", { class: "en", lang: "en" }, "Next task")) : null,
+        next ? el("p", null, el("span", { lang: "da" }, "Næste: "), el("span", { lang: "da", translate: "no" }, ...PD3Lektier.linked(next.text)), el("span", { class: "en", lang: "en" }, "Next task"))
+          : openSet ? el("p", null, el("span", { lang: "da" }, `Næste: ${openSet.total} ${openSet.total === 1 ? "øvelse" : "øvelser"} fra din lærer`), el("span", { class: "en", lang: "en" }, "Next task")) : null,
         el("a", { class: "btn solid", id: "lkGo", href: "lektier.html" }, done && !all ? bi("Fortsæt", "Continue") : bi("Se lektier", "See the homework"))),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part lkside" }, el("ol", { class: "k-klip", "aria-hidden": "true" }, ...slots),
-        el("p", null, el("b", null, bi(`${done} af ${tasks.length} færdige`, `${done} of ${tasks.length} done`)))));
+        el("p", null, el("b", null, bi(`${done} af ${total} færdige`, `${done} of ${total} done`)))));
     // above Ord & Fraser when the homework is new or marked, otherwise under it
     const ring = $("#ring");
     if (fresh || marked) ring.before(box); else ring.after(box);
