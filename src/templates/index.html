@@ -520,7 +520,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     const tasks = (Array.isArray(l.tasks) ? l.tasks : []).filter(x => x && !x.removed), done = PD3Lektier.doneCount(l);
     const states = tasks.map(x => PD3Lektier.taskStatus(l, x));
     const marked = states.includes("marked");
-    const places = tasks.reduce((n, x, i) => n + (states[i] === "marked" ? ((l.marks && l.marks[x.id] && l.marks[x.id].items) || []).length : 0), 0);
+    const places = tasks.reduce((n, x, i) => n + (states[i] === "marked" ? ((l.marks && l.marks[x.id] && l.marks[x.id].items) || []).filter(m => !m || m.type !== null).length : 0), 0);
     const fresh = !done && states.every(x => x === "none") && !Object.values((l.work && l.work.ticks) || {}).some(Boolean);
     const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d), now = new Date();
     const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
