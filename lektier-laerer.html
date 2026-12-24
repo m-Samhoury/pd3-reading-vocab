@@ -691,6 +691,15 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (cur !== m.key) return relist();
       render(); return document.querySelector("#deskH")?.focus();
     }
+    // an earlier try may have saved a set: sent without drills, it must go
+    const old = drillsOn && lessons.find(l => l.id === m.lessonId)?.drills?.[m.taskId];
+    if (old) {
+      m.busy = true;
+      const res = await api.call("drills.takeback", { as: "laerer", lessonId: m.lessonId, set: m.taskId, rev: old.rev });
+      m.busy = false;
+      if (res.ok && res.data.lesson) keep(res.data.lesson);
+      else { await refetch(); m.said = "Not sent: the earlier drills could not be taken back. Try again."; if (view?.m === m) view.draw(); return; }
+    }
     if (!await sendMarks(m)) { if (view?.m === m) view.draw(); return; }
     if (cur !== m.key) return relist();
     render(); return document.querySelector("#deskH")?.focus();
@@ -1176,8 +1185,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
       el("p", { class: "lk-task-line" }, ...api.linked(x.task.text)),
       selfCheckLine(x),
-      textDrills(x),
-      textDrills(x) && el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid),
+      ...drillsOfText(x),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
       (view = marker(x)).node);
   }
@@ -1510,19 +1518,30 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (had && !node.contains(document.activeElement)) node.querySelector(`[data-k="${had}"], #${had}`)?.focus({ preventScroll: true });
     }
     draw(); load();
-    if (!marks) redrawLibrary = { id: lesson.id, node, draw };
+    redrawLibrary = { id: lesson.id, node, draw };
     return node;
   }
   // ── a set from his marks (PD3-58): one step after marking. Kept in memory only: the sentences go to the private server ──
   const steps = new Map();                          // per sent text
   const STOP = new Set("jeg du han hun vi de det den der en et at og i på til er var har med for af om som ikke min din sin".split(" "));
   const wordsIn = t => (String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+  // where the sentences of a text are: a full stop after a number or a common short form does not end one
+  function sentences(text) {
+    const out = [];
+    let at = 0;
+    for (const m of text.matchAll(/[.!?…]+["”»)]*(?=\s|$)|\n/g)) {
+      const end = m.index + m[0].length;
+      if (m[0][0] === "." && /(?:\d|(?<!\p{L})(?:f\.eks|bl\.a|kl|ca|dvs|fx|nr|osv|m\.m))$/iu.test(text.slice(0, m.index)) && /^\s+[\p{Ll}\d]/u.test(text.slice(end))) continue;
+      out.push([at, end]); at = end;
+    }
+    if (at < text.length) out.push([at, text.length]);
+    return out;
+  }
   // the sentence(s) of version 1 that hold a mark, with a gap where the marked words are
   function gapSentence(text, k) {
-    const parts = [...text.matchAll(/[^.!?\n]+[.!?…"”»)]*/g)];
-    const holding = parts.filter(p => p.index < k.end && p.index + p[0].length > k.start);
-    let from = holding.length ? Math.min(k.start, holding[0].index) : k.start;
-    let to = holding.length ? Math.max(k.end, holding.at(-1).index + holding.at(-1)[0].length) : k.end;
+    const holding = sentences(text).filter(([a, b]) => a < k.end && b > k.start);
+    let from = holding.length ? Math.min(k.start, holding[0][0]) : k.start;
+    let to = holding.length ? Math.max(k.end, holding.at(-1)[1]) : k.end;
     if (to - from > 500) { from = Math.max(from, k.start - 200); to = Math.min(to, k.end + 200); }
     const q = (text.slice(from, k.start) + "___" + text.slice(k.end, to)).trim();
     return /_{3,}/.test(text.slice(from, to)) || q.length > 600 ? null : q;
@@ -1537,7 +1556,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const stamp = JSON.stringify([x.text.sentAt, marked.map(i => [i.id, i.type, i.mode, i.answer, i.start, i.end])]);
     if (d && d.stamp === stamp) return d;
     const old = d;
-    steps.set(x.key, d = { key: x.key, stamp, lessonId: x.lesson.id, taskId: x.task.id, entries: [], filled: false, failed: false, busy: false, said: "", more: null, editing: null, typed: false });
+    steps.set(x.key, d = { key: x.key, stamp, lessonId: x.lesson.id, taskId: x.task.id, entries: [], filledTypes: new Set(), failed: false, busy: false, said: "", more: null, editing: null, typed: false });
     // the types, the one with most marks first
     const counts = new Map();
     for (const k of marked) counts.set(k.type, (counts.get(k.type) || 0) + 1);
@@ -1547,24 +1566,34 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (!q) continue;
       const given = k.mode === "answer" ? k.answer.trim() : "";
       const was = old?.entries.find(e => e.markId === k.id);
-      d.entries.push({ id: "s-" + k.id.slice(0, 30), markId: k.id, type: k.type, q: was?.q || q, a: given || was?.a || "", on: was ? was.on && !!(given || was.a) : !!given, needs: !given });
+      // what he did to it stays as long as the mark still says the same answer
+      const keepIt = was && was.from === given;
+      d.entries.push({ id: "s-" + k.id.slice(0, 30), markId: k.id, type: k.type, from: given, q: keepIt ? was.q : q, a: keepIt ? was.a : given, on: keepIt ? was.on : !!given, needs: !given });
     }
-    if (old) d.entries.push(...old.entries.filter(e => e.lib && counts.has(e.type))), d.filled = true;
+    if (old) {
+      for (const e of old.entries.filter(e => e.lib && (e.mine || counts.has(e.type)))) {
+        d.entries.push(e);
+        if (!d.types.some(t => t.type === e.type)) d.types.push({ type: e.type, n: 0 });
+      }
+      d.filledTypes = new Set([...old.filledTypes].filter(t => counts.has(t)));
+    }
     return d;
   }
   // one question of the library per type, on the same word when there is one
+  const unfilled = d => d.types.filter(t => t.n && !d.filledTypes.has(t.type));
   async function fillFromLibrary(d, x, m) {
-    if (d.filled || d.filling) return;
+    const missing = unfilled(d);
+    if (!missing.length || d.filling) return;
     d.filling = true; d.failed = false;
     try {
-      const all = await Promise.all(d.types.map(t => window.PD3Drills.load(t.type)));
-      d.types.forEach((t, i) => {
+      const all = await Promise.all(missing.map(t => window.PD3Drills.load(t.type)));
+      missing.forEach((t, i) => {
         const words = m.items.filter(k => k.type === t.type).flatMap(k => wordsIn((k.mode === "answer" ? k.answer : "") + " " + k.quote)).filter(w => w.length > 1 && !STOP.has(w));
         const same = all[i].find(q => wordsIn([q.q, q.a, (q.tiles || []).join(" ")].join(" ")).some(w => words.includes(w)));
         const q = same || all[i][0];
         if (q && !d.entries.some(e => e.lib?.id === q.id)) d.entries.push({ type: t.type, lib: { ...q }, same: !!same, on: true });
       });
-      d.filled = true;
+      missing.forEach(t => d.filledTypes.add(t.type));
     } catch (e) { d.failed = true; }
     d.filling = false;
   }
@@ -1572,13 +1601,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const find = id => d.entries.find(e => entryQ(e)?.id === id);
     return {
       items: () => chosenOf(d),
-      add: q => { const e = find(q.id); if (e) e.on = true; else { d.entries.push({ type: q.type, lib: { ...q }, on: true }); if (!d.types.some(t => t.type === q.type)) d.types.push({ type: q.type, n: 0 }); } },
+      add: q => { const e = find(q.id); if (e) e.on = true; else { d.entries.push({ type: q.type, lib: { ...q }, on: true, mine: true }); if (!d.types.some(t => t.type === q.type)) d.types.push({ type: q.type, n: 0 }); } },
       drop: id => { const e = find(id); if (e) e.on = false; },
       replace: (id, q) => { const e = find(id); if (e) e.lib = { ...q }; },
     };
   }
   const openMore = (d, type, q) => { d.more = type; dType = type; dForm = ""; dSaid = ""; if (!ed?.typed) { ed = null; if (q) openEditor(q, type); } render(); document.querySelector("#deskH")?.focus(); };
-  function closeMore(d) { const t = d.more; d.more = null; ed = ed?.typed ? ed : null; render(); document.querySelector(`[data-k="more-${t}"]`)?.focus(); }
+  function closeMore(d) { const t = d.more; d.more = null; dSaid = ""; ed = ed?.typed ? ed : null; render(); document.querySelector(`[data-k="more-${t}"]`)?.focus(); }
 
   function marksStep(x, m) {
     const d = stepFor(x, m), lesson = x.lesson;
@@ -1618,17 +1647,33 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       } else if (e.needs && !e.lib) {
         const n = el("input", { class: "k-input", id: "tAns-" + e.id, "data-k": "ans-" + e.id, type: "text", lang: "da", maxlength: "600", autocomplete: "off", spellcheck: "false", placeholder: "Add it to use this one", disabled: d.busy });
         n.value = e.a;
-        n.addEventListener("input", () => { const had = !!e.a.trim(); e.a = n.value; d.typed = true; if (!had) e.on = true; if (!e.a.trim()) e.on = false; draw(); });
+        n.addEventListener("input", () => { const had = !!e.a.trim(); e.a = n.value; d.typed = true; if (!had) e.on = true; if (!e.a.trim()) e.on = false; patch(e, n.closest("li")); });
         fields = el("div", { class: "t-d-fields" }, el("label", { for: "tAns-" + e.id }, "Your answer"), n);
       }
       return el("li", { class: "t-d-q" + (e.on && ready ? " is-on" : e.needs && !ready ? " is-wait" : ""), "data-q": key }, el("label", { class: "t-d-tick" }, box),
         el("span", { class: "t-d-body" }, question(q), ready ? answerLine(q) : null,
           el("span", { class: "lk-tags" }, e.lib ? (e.same ? tag(null, "Same word") : sourceTag(q)) : sourceTag(q), el("span", { class: "lk-sub" }, FORMS[q.form]))), pen, fields);
     }
+    // the box he types in stays the same element (a phone keyboard composes into it)
+    function patch(e, li) {
+      const fresh = row(e), box = li.querySelector("input[type=checkbox]"), made = fresh.querySelector("input[type=checkbox]");
+      li.className = fresh.className; box.disabled = made.disabled; box.checked = made.checked;
+      li.querySelector(".t-d-body").replaceWith(fresh.querySelector(".t-d-body"));
+      node.querySelector(".t-d-side").replaceWith(summary());
+    }
     async function send(withDrills) {
       if (d.busy) return;
       const questions = withDrills ? chosenOf(d) : [];
       if (withDrills && questions.length > 100) { d.said = "Not sent: at most 100 drills in one set. Untick some."; return draw(); }
+      const f = d.editing, edit = f && d.entries.find(e => e.id === f.id);
+      if (withDrills && edit && (f.q !== edit.q || f.a !== edit.a)) { d.said = "Not sent: save or cancel your edit first."; draw(); return focusOn("sq"); }
+      const pressed = withDrills ? "sendwith" : "sendwithout";
+      // he may have looked at another lesson and come back while it was sending
+      const again = () => {
+        if (cur !== d.key) return relist();
+        if (redrawStep?.node === node && node.isConnected) draw(); else render();
+        document.querySelector(`[data-k="${pressed}"], [data-k="sendwith"]`)?.focus();
+      };
       d.busy = true; d.said = ""; draw();
       const has = () => lessons.find(l => l.id === d.lessonId)?.drills?.[d.taskId];
       const args = { as: "laerer", lessonId: d.lessonId, set: d.taskId };
@@ -1640,22 +1685,34 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         d.busy = false;
         d.said = res.status === 409 ? "Not sent: the set was changed in another window. Press send again." : res.status === 400 || res.status === 413 ? "Not sent: the server refused the drills. Send without them, or untick the last one you added."
           : "Not sent: the server does not answer. Your marks and drills are kept. Try again.";
-        return cur === d.key ? draw() : relist();
+        return again();
       }
       if (res) keep(res.data.lesson);
       const sent = await sendMarks(m);
       d.busy = false;
       if (sent) { steps.delete(d.key); m.step = false; }
-      else if (!m.clash) { d.said = "Not sent: the server does not answer. Your marks and drills are kept. Try again."; return cur === d.key ? draw() : relist(); }
+      else if (!m.clash) { d.said = "Not sent: the server does not answer. Your marks and drills are kept. Try again."; return again(); }
       else m.step = false;                          // the marks changed elsewhere: the marking view asks which to keep
       if (cur !== d.key) return relist();
       render(); document.querySelector("#deskH")?.focus();
+    }
+    function summary() {
+      const items = chosenOf(d), n = items.length;
+      const go = el("button", { type: "button", class: "btn go", "data-k": "sendwith", disabled: d.busy }, d.busy ? "Sending …" : n ? `Send back with ${plural(n, "drill")}` : "Send back to student");
+      go.addEventListener("click", () => send(n > 0));
+      const without = n > 0 && el("button", { type: "button", class: "btn quiet", "data-k": "sendwithout", disabled: d.busy }, "Send without drills");
+      without && without.addEventListener("click", () => send(false));
+      return el("aside", { class: "t-d-side", "aria-label": "Summary" },
+            el("p", { class: "t-d-total", "data-k": "total" }, el("strong", null, n), ` ${n === 1 ? "drill" : "drills"} for your student`),
+            el("ul", { class: "lk-tags t-d-sum" }, typesOf(items).sort((a, b) => a - b).map(t => el("li", { class: "k-tag line" }, `${t} ${TYPES[t - 1][0]} `, el("strong", null, items.filter(i => i.type === t).length)))),
+            el("p", { class: "lk-meta t-d-lock" }, icon("lock"), "Your student gets the drills after version 2, so they do not give your answers away."),
+            el("div", { class: "lk-row-btns" }, go, without),
+            el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, d.said));
     }
     function draw() {
       if (!node.isConnected && node.childElementCount) return;
       const on = node.contains(document.activeElement) ? document.activeElement : null, had = on && (on.dataset.k || on.id);
       const caret = on && on.type === "text" ? [on.selectionStart, on.selectionEnd] : null;
-      const items = chosenOf(d), n = items.length;
       const back = el("button", { type: "button", class: "k-back t-d-back", "data-k": "tomarks", disabled: d.busy }, icon("back"), "Back to your marks");
       back.addEventListener("click", () => { m.step = false; render(); document.querySelector("#deskH")?.focus(); });
       const retry = el("button", { type: "button", class: "btn sm", "data-k": "retry" }, "Try again");
@@ -1667,22 +1724,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           el("div", { class: "t-d-gh" }, el("h3", null, el("span", { class: "t-n", "aria-hidden": "true" }, t.type), ` ${TYPES[t.type - 1][0]} `, el("small", null, t.n ? plural(t.n, "mark") : "added by you")), more),
           el("ul", { class: "t-d-picks" }, d.entries.filter(e => e.type === t.type).map(row)));
       });
-      const go = el("button", { type: "button", class: "btn go", "data-k": "sendwith", disabled: d.busy }, d.busy ? "Sending …" : n ? `Send back with ${plural(n, "drill")}` : "Send back to student");
-      go.addEventListener("click", () => send(n > 0));
-      const without = n > 0 && el("button", { type: "button", class: "btn quiet", "data-k": "sendwithout", disabled: d.busy }, "Send without drills");
-      without && without.addEventListener("click", () => send(false));
       node.replaceChildren(
         el("header", { class: "lk-dh" }, back, el("p", { class: "lk-meta" }, tag("check", plural(m.items.filter(i => i.type).length, "mark") + " done", "right"), tag(null, `${lesson.topic || "Lesson"} · version 1`)),
           el("h2", { id: "deskH", tabindex: "-1" }, "Drills from your marks")),
         el("div", { class: "t-two" },
           el("div", { class: "lk-stack t-d-groups" }, el("p", { class: "lk-sub" }, "Picked to match what you marked. Untick, edit or add."),
-            d.failed ? el("div", { class: "lk-row-btns" }, el("p", { role: "status" }, "The library questions did not load."), retry) : !d.filled ? el("p", { class: "lk-sub", role: "status" }, "Loading the questions …") : null, groups),
-          el("aside", { class: "t-d-side", "aria-label": "Summary" },
-            el("p", { class: "t-d-total", "data-k": "total" }, el("strong", null, n), ` ${n === 1 ? "drill" : "drills"} for your student`),
-            el("ul", { class: "lk-tags t-d-sum" }, typesOf(items).sort((a, b) => a - b).map(t => el("li", { class: "k-tag line" }, `${t} ${TYPES[t - 1][0]} `, el("strong", null, items.filter(i => i.type === t).length)))),
-            el("p", { class: "lk-meta t-d-lock" }, icon("lock"), "Your student gets the drills after version 2, so they do not give your answers away."),
-            el("div", { class: "lk-row-btns" }, go, without),
-            el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, d.said))));
+            d.failed ? el("div", { class: "lk-row-btns" }, el("p", { role: "status" }, "The library questions did not load."), retry) : unfilled(d).length ? el("p", { class: "lk-sub", role: "status" }, "Loading the questions …") : null, groups),
+          summary()));
       if (had && !node.contains(document.activeElement)) {
         const again = node.querySelector(`[data-k="${had}"], #${CSS.escape(had)}`);
         again?.focus({ preventScroll: true });
@@ -1701,6 +1749,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!drillsOn || !s || !x.lesson.marks?.[x.task.id]?.sentBackAt) return null;
     return setBlock(lessons.find(l => l.id === x.lesson.id) || x.lesson, x.task.id, "Drills from your marks");
   }
+
+  const drillsOfText = x => {
+    const block = textDrills(x);
+    return [block, (block || dSaid) && el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid)].filter(Boolean);
+  };
 
   const noLibrary = () => el("section", { class: "k-card lk-desk lk-stack", "aria-labelledby": "deskH" },
     el("h2", { id: "deskH", tabindex: "-1" }, "Give drills"), el("p", null, "Drills go to a coming lesson. Set the homework for the next lesson first."), el("a", { class: "btn go", href: "#new" }, "Set homework"));
@@ -1742,6 +1795,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const two = !view && sentTexts().find(i => i.key === cur), d = two && toDecide(two) && v2s.get(cur);
     if (d && d.sentAt === second(two).sentAt && (decisionsDirty(d) || marksOf(two).rev === d.rev)) return relist();
     if (cur === "drills" && redrawLibrary?.node.isConnected && redrawLibrary.id === nextLesson()?.id) { relist(); redrawLibrary.draw(); }
+    else if (steps.get(cur)?.more && redrawLibrary?.node.isConnected) { relist(); redrawLibrary.draw(); }
     else if (redrawStep?.node.isConnected && redrawStep.key === cur && sentTexts().some(i => i.key === cur && current(marking.get(cur), i) && !marksOf(i)?.sentBackAt)) { relist(); redrawStep.draw(); }
     else if (drafts.has(cur) || x && !toDecide(x) && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
   }

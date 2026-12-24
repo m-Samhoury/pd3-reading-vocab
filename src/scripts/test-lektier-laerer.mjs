@@ -773,7 +773,8 @@ check("58 AC-4 the learner gets no question of it before version 2", await learn
 check("58 AC-4 his page says when it opens, with take back", /Opens after version 2/.test(await ev(`document.querySelector('[data-set="sw"]').textContent`)) && await ev(`!!document.querySelector('[data-k="takeback-sw"]')`));
 await each("58-sent", async m => { await layout(m); await shot(m); });
 await view(1280, false);
-await click(dk("takeback-sw")); await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`);
+await click(dk("takeback-sw"));
+check("58 take back says so", await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`));
 check("58 take back removes the set", !(await lessonNow()).drills?.sw, (await lessonNow()).drills);
 // without drills
 await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
@@ -786,7 +787,44 @@ await click(dk("sendwith")); await waitFor(`/Not sent/.test(document.querySelect
 check("58 a set that cannot be saved: the marks are not sent", !(await lessonNow()).marks.sw.sentBackAt);
 await ev(`PD3Lektier.call = window.realCall`);
 await each("58-step", async m => { await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep(); await layout(m); await shot(m); });
-noErrors("58");
+// going back and changing the marks
+await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+await click(dk("change-s-m1")); await put("#tStepA", "rigtig glad for"); await click(dk("ssave"));
+await click(dk("more-8")); await waitFor(`document.querySelector(".t-d-list .t-d-q input")`); await click(`.t-d-list .t-d-q input:not(:checked)`); await click(dk("backmarks"));
+const picked = await ev(`document.querySelectorAll(".t-d-picks input:checked").length`);
+await click(dk("tomarks")); await waitFor(`document.querySelectorAll(".t-mark").length === 4`);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“jeg købte”")).click()`);
+await click(`.t-mark.is-on [data-k="mode-answer"]`); await put("#tAnswer", "købte jeg");
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“i parken”")).click()`);
+await click(`.t-mark.is-on [data-k="mode-type"]`);
+await toStep();
+check("58 his edit of a sentence stays after other marks changed", /Answer rigtig glad for/.test(await ev(`document.querySelector('${row("m1")}').textContent`)));
+check("58 AC-2 an answer written on the mark ticks its drill; a mark now only type is empty again", await ev(`document.querySelector('${row("m4")} input').checked && !document.querySelector('${row("m2")} input[type=checkbox]').checked && document.querySelector("#tAns-s-m2").value === ""`) === true);
+check("58 what he added from the library stays", await ev(`document.querySelectorAll(".t-d-picks input:checked").length`) === picked, picked);
+// typing with a composing keyboard
+await ev(`document.querySelector("#tAns-s-m2").focus(); window.box = document.querySelector("#tAns-s-m2")`);
+for (const t of ["s", "sk", "sko"]) await send("Input.imeSetComposition", { text: t, selectionStart: t.length, selectionEnd: t.length });
+await send("Input.insertText", { text: "skoven" });
+check("58 the answer box stays the same element while composing", await ev(`window.box === document.querySelector("#tAns-s-m2") && window.box.value === "skoven" && document.querySelector('${row("m2")} input[type=checkbox]').checked`) === true, await ev(`document.querySelector("#tAns-s-m2").value`));
+// an edit that is not saved stops the send
+await click(dk("change-s-m1")); await put("#tStepA", "ny"); await click(dk("sendwith")); await sleep(300);
+check("58 an open edit is not dropped by sending", /save or cancel your edit/.test(await ev(`document.querySelector("#tDrillMsg").textContent`)) && !(await lessonNow()).marks.sw.sentBackAt);
+await click(dk("ssave"));
+check("58 AC-6 none of the learner's sentences in the browser's storage", await ev(`!/tilfreds|parken|billet/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage))`) === true);
+// the send back fails after the set was saved, then he sends without drills
+await ev(`(() => { const call = PD3Lektier.call; window.realCall = call; PD3Lektier.call = (op, a) => op === "marks.sendback" ? Promise.resolve({ ok: false, status: 500, data: null, error: "down" }) : call(op, a); })()`);
+await ev(`document.querySelector('[data-k="sendwith"]').focus()`); await key("Enter", 13, 0, "\r"); await waitFor(`/Not sent/.test(document.querySelector("#tDrillMsg")?.textContent)`);
+check("58 a failed send back keeps the focus on the button", await ev(`document.activeElement.dataset.k`) === "sendwith" && !!(await lessonNow()).drills?.sw, await ev(`document.activeElement.tagName`));
+await ev(`PD3Lektier.call = window.realCall`); await click(dk("sendwithout")); await waitFor(`/Sent back\./.test(document.querySelector("#tMsg")?.textContent)`);
+check("58 sending without drills then takes the saved set back", !(await lessonNow()).drills?.sw && !!(await lessonNow()).marks.sw.sentBackAt, (await lessonNow()).drills);
+// a date and a short form do not cut the sentence
+const T2 = "Vi ses den 5. maj i haven. Jeg kan f.eks. cykle til arbejde.";
+const mk2 = (id, quote) => ({ id, start: T2.indexOf(quote), end: T2.indexOf(quote) + quote.length, quote, type: 6, mode: "answer", answer: "x", comment: "" });
+const L2 = lesson58(); L2[0].work.texts.sw.v1.text = T2; L2[0].marks.sw.items = [mk2("d1", "maj"), mk2("d2", "til")];
+await seed(L2); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+const sent2 = await ev(`[...document.querySelectorAll('.t-d-q[data-q^="s-"] .t-q')].map(n => n.textContent).join("|")`);
+check("58 the whole sentence is used", sent2 === "Vi ses den 5.  i haven.|Jeg kan f.eks. cykle  arbejde.", sent2);
+noErrors("58", /500/);
 }
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
