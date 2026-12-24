@@ -1030,6 +1030,13 @@ await next();
 await click(`a[data-task="a"]`); await click(`a[data-task="~w"]`);
 check("58 the set says which text it is from", /Fra din tekst “En tur i skoven”/.test(await text()));
 noErrors("58 no console errors");
+// I dag counts a shut set
+await reset({ lessons: [SHUT()] });
+await open("index.html", { code: OWNER });
+await settled();
+await waitFor(`document.getElementById("lk")`);
+const lk = await q(`document.getElementById("lk")?.textContent || ""`);
+check("58 I dag: a shut set is counted, and not named as next", /1 af 3 færdige/.test(lk) && !/øvelser fra din lærer/.test(lk), lk);
 // AC-5: closed without a version 2
 const closed = SHUT(); closed.marks.w = { ...MARKED, v2: { ...MARKED.v2, closedAt: "2027-01-03T10:00:00Z" } };
 await reset({ lessons: [closed] });

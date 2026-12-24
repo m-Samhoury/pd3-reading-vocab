@@ -1184,7 +1184,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   }
   /** a set from the teacher's marks before version 2: nothing of it is here, the server holds it back (PD3-58) */
   function shutView(l, key) {
-    const write = el("button", { type: "button", class: "btn go", id: "drillWrite", "data-focus": "dwrite" }, bi("write2"));
+    const write = el("button", { type: "button", class: "btn go", id: "drillWrite", "data-focus": "dwrite" },
+      bi(serverText(l, key, "v2") || draftOf(l.id + "/" + key + "/v2") ? "go2" : "write2"));
     write.addEventListener("click", () => {
       rewrite.set(l.id + "/" + key, true);
       open(l.id, key);
