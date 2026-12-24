@@ -78,6 +78,7 @@
 .lk-body { display: grid; gap: 6px; padding-top: 2px; min-width: 0; }
 .lk-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .lk-task.is-done .lk-title { color: var(--ink-2); }
+.lk-url { overflow-wrap: anywhere; }
 .lk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .lk-tick { display: grid; place-items: center; width: 44px; height: 44px; }
 .lk-tick > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px dashed var(--line-strong); }
@@ -179,7 +180,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 <main class="wrap" id="app" tabindex="-1"></main>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
-<script src="assets/lektier.3a2903cfbe.js"></script>
+<script src="assets/lektier.a03130312a.js"></script>
 <script src="src/vendor/recogito.js?v=4.4.0"></script>
 <script>
 (() => {
@@ -414,7 +415,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("ul", { class: "lk-tasks" }, tasks.map(t => el("li", { class: "lk-task" + (isDone(f.base, t.id) ? " is-done" : "") },
           el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, isDone(f.base, t.id) ? "Done" : "Not done")),
           el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, kindTag(t.kind), t.kind === "write" && el("span", { class: "k-tag today", lang: "da" }, t.goal ? `${t.goal} ord · tekstfelt` : "tekstfelt")),
-            el("div", { class: "lk-title" }, t.text))))),
+            el("div", { class: "lk-title" }, ...api.linked(t.text)))))),
       ] : [el("p", { class: "lk-sub" }, "Each line becomes one task with its own tick.")]));
       kinds.replaceChildren(...(tasks.length ? [el("span", null, "Kind of each task"), ...tasks.map((t, i) => {
         const sel = el("select", { "aria-label": "Kind of task " + (i + 1), "data-i": i }, Object.entries(KINDS).map(([k, v]) => el("option", { value: k }, v[1])));
@@ -1083,7 +1084,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("p", { class: "lk-meta" }, tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
           tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", marksOf(x).v2?.closedAt ? "Closed" : "Sent back", "right")),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
-      el("p", { class: "lk-task-line" }, x.task.text),
+      el("p", { class: "lk-task-line" }, ...api.linked(x.task.text)),
       selfCheckLine(x),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
       (view = marker(x)).node);
