@@ -2,7 +2,7 @@
 // The model only returns {type, quote, occurrence}; every place is looked up in the learner's own text, so nothing
 // the model writes can reach the page. The SDKs are loaded on first use (tests and the mock import this in plain Node).
 
-export const MODEL = "claude-opus-5-6";       // set by the measurement (AC-9); see README
+export const MODEL = "claude-sonnet-5-6";     // set by the measurement (AC-9); see README
 export const EFFORT = "medium";
 export const MIN_CHECK_WORDS = 20;
 export const MAX_CHECK_WORDS = 600;
