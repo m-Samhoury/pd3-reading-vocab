@@ -405,7 +405,7 @@ await settled(); await open({ code: OWNER });
 check("46 AC-9 marks, answer and comment are there after coming back", await ev(`document.querySelectorAll(".t-mark").length`) === 4 && await ev(`document.querySelector("#tOverall").value`) === "Flot tekst" && (await marksOn()).items.find(i => i.quote === "tog").answer === "tager");
 await put("#tOverall", "Flot tekst!"); await click(`[data-key="d"] a`); await click(`[data-key="t=s/sw"] a`);
 check("46 AC-9 also after a look at another lesson, at once", await ev(`document.querySelector("#tOverall").value`) === "Flot tekst!" && (await settled()).overall === "Flot tekst!");
-await click("#tSend");
+await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click(`[data-k="sendwithout"]`);
 check("46 sent back", await waitFor(`/Sent back\. Your student sees it now/.test(document.querySelector("#tMsg")?.textContent)`) && !!(await marksOn()).sentBackAt, await msg());
 check("46 it moves from waiting to Sent back", await ev(`document.querySelector('[data-key="t=s/sw"]')?.textContent.includes("Sent back") && !/Waiting for you/.test(document.querySelector(".t-listcol").textContent)`));
 check("46 AC-4 the learner sees the marks now", (await asLearner()).sw.items.length === 4);
@@ -609,7 +609,7 @@ await ev(`(() => { const s = document.querySelector("#tType"); s.value = "3"; s.
 check("59 AC-1 a type may be given", (await marksOn()).items.some(i => i.note && i.type === 3 && i.quote === "gammel havn"));
 await click(".t-mark.is-on .iconbtn"); await click("#tUndo"); await settled();
 check("59 a comment can be deleted and brought back", (await marksOn()).items.length === 3);
-await click("#tSend"); await sleep(1500);
+await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click(`[data-k="sendwithout"]`); await sleep(1500);   // PD3-58: typed marks open the drills step first
 check("59 sent back, and the learner has the comments", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.note).length === 2);
 noErrors("59");
 
@@ -784,7 +784,7 @@ check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*
 await each("56-lesson", async n => { await layout(n); await shot(n); });
 await view(1280, false);
 check("56 the preview lists the set just given, without a reload", /øvelse(r)? fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
-await click(dk("takeback")); await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`); await sleep(200);
+await click(dk("takeback-lesson")); await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`); await sleep(200);
 check("56 AC-5 take back says so", /Taken back/.test(await drills()), await drills());
 check("56 AC-5 take back removes it", !(await server())[0].drills?.lesson, (await server())[0].drills);
 check("56 the preview drops a set taken back, without a reload", !/fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
@@ -794,8 +794,8 @@ await click(dk("tick-" + await ev(`document.querySelector(".t-d-q").dataset.q`))
 const set = (await server())[0].drills.lesson;
 await click('.lk-li[data-key="dr"] a'); await sleep(200);
 await asLearner("drill.answer", { set: "lesson", rev: set.rev, qid: set.items[0].id, right: true });
-await click(dk("takeback")); await waitFor(`/student has started/.test(document.querySelector(".t-d-block")?.textContent)`);
-check("56 AC-5 too late to take back once started", /1 of 1 right the first time/.test(await ev(`document.querySelector(".t-d-block").textContent`)) && !await there(dk("takeback")), await ev(`document.querySelector(".t-d-block").textContent`));
+await click(dk("takeback-lesson")); await waitFor(`/student has started/.test(document.querySelector(".t-d-block")?.textContent)`);
+check("56 AC-5 too late to take back once started", /1 of 1 right the first time/.test(await ev(`document.querySelector(".t-d-block").textContent`)) && !await there(dk("takeback-lesson")), await ev(`document.querySelector(".t-d-block").textContent`));
 await click('.lk-li[data-key="drills"] a'); await waitFor(`document.querySelector(".t-d-q")`);
 check("56 a started set cannot change", /Given \(1\)/.test(await setHead()) && !await there(dk("give")) && await ev(`[...document.querySelectorAll(".t-d-q input")].every(i => i.disabled)`));
 noErrors("56 give and take back", /409/);
@@ -809,6 +809,122 @@ await ev(`(() => { const call = PD3Lektier.call; PD3Lektier.call = async (op, a)
 await sleep(500);
 check("56 no drills from the server: no row, no block, no text", !await there('.lk-li[data-key="drills"]') && !await there(".t-d-block") && !/drill/i.test(await text()), await text());
 noErrors("56 end");
+}
+
+// ── PD3-58: a set from his marks (all texts invented) ──
+{
+const T = "Jeg går en tur i parken. Jeg er tilfreds til min cykel. I går jeg købte et billet. Vi ses i morgen.";
+const at = "2027-01-05T10:00:00Z";
+const mk = (id, quote, type, mode, answer, start = T.search(new RegExp(`(?<![\\p{L}])${quote}(?![\\p{L}])`, "u"))) => ({ id, start, end: start + quote.length, quote, type, mode, answer, comment: "" });
+const marks58 = [mk("m1", "til", 6, "answer", "med"), mk("m2", "i parken", 6, "answer", "i skoven"), mk("m3", "et", 8, "answer", "en"), mk("m4", "jeg købte", 5, "type", "")];
+const lesson58 = () => [{ id: "s", date: inDays(3), topic: "Parken", tasks: [{ id: "sw", kind: "write", text: "Skriv om en tur", goal: null, removed: false }],
+  work: { ticks: {}, texts: { sw: { v1: { rev: 1, text: T, words: 24, updatedAt: at, sentAt: at }, v2: null } } },
+  marks: { sw: { rev: 1, openedAt: at, sentBackAt: null, overall: "", items: marks58, v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } }];
+const lessonNow = async () => (await server())[0];
+const learner58 = async (op, more) => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op, lessonId: "s", taskId: "sw", ...more }) })).json());
+const dk = k => `[data-k="${k}"]`;
+const total = () => ev(`document.querySelector('[data-k="total"]')?.textContent`);
+const goText = () => ev(`document.querySelector('[data-k="sendwith"]')?.textContent`);
+const toStep = async () => { await click("#tSend"); await waitFor(`document.querySelector(".t-d-group .t-d-q") && !/Loading the questions/.test(document.querySelector(".t-d-groups").textContent)`); };
+const numbers = async () => ({ total: parseInt(await total()), go: await goText(), ticked: await ev(`document.querySelectorAll(".t-d-picks input:checked").length`), chips: await ev(`[...document.querySelectorAll(".t-d-sum li strong")].reduce((a, n) => a + Number(n.textContent), 0)`) });
+const same = n => n.total === n.ticked && n.total === n.chips && n.go === `Send back with ${n.total} drills`;
+await view(1280, false); await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+check("58 AC-1 groups for the three types, the one with most marks first", await ev(`[...document.querySelectorAll(".t-d-group")].map(n => n.dataset.type).join()`) === "6,5,8", await ev(`[...document.querySelectorAll(".t-d-group")].map(n => n.dataset.type).join()`));
+check("58 nothing is given or sent by opening the step", !(await lessonNow()).drills?.sw && !(await lessonNow()).marks.sw.sentBackAt);
+check("58 focus is on the heading", await ev(`document.activeElement.id`) === "deskH");
+const row = id => `.t-d-q[data-q="s-${id}"]`;
+check("58 a mark with his answer: the sentence with a gap, ticked, tagged", await ev(`(() => { const r = document.querySelector('${row("m1")}'); return r.querySelector(".t-gap") && r.querySelector("input").checked && /Student's sentence/.test(r.textContent) && /Answer med/.test(r.textContent) && r.textContent.includes("Jeg er tilfreds") && !r.textContent.includes("parken"); })()`) === true);
+check("58 AC-2 only the type: an empty box, not ticked, not tickable", await ev(`(() => { const r = document.querySelector('${row("m4")}'), a = r.querySelector("#tAns-s-m4"), c = r.querySelector("input[type=checkbox]"); return a.value === "" && c.disabled && !c.checked; })()`) === true);
+let n = await numbers();
+check("58 one library question per type beside his sentences, and the numbers agree", await ev(`document.querySelectorAll(".t-d-q").length`) === 7 && n.total === 6 && same(n), n);
+await ev(`document.querySelector('${row("m4")} #tAns-s-m4').focus()`); for (const c of "købte jeg") await send("Input.insertText", { text: c });
+n = await numbers();
+check("58 AC-2/3 writing the answer ticks it, keeps the focus and counts it", await ev(`document.activeElement.id`) === "tAns-s-m4" && await ev(`document.activeElement.value`) === "købte jeg" && n.total === 7 && same(n), n);
+await click(`${row("m1")} input`); n = await numbers();
+check("58 AC-3 after an untick", n.total === 6 && same(n), n);
+// edit a student sentence: stays on the private set, not in his question bank
+await click(dk("change-s-m1")); await put("#tStepA", "ved"); await click(dk("ssave"));
+check("58 editing a student's sentence changes the set only", /Answer ved/.test(await ev(`document.querySelector('${row("m1")}').textContent`)) && (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "get" }) })).json()).questions.length === 0);
+// more questions, and back
+await click(dk("more-8")); await waitFor(`document.querySelector(".t-d-list .t-d-q input")`);
+const before = await ev(`parseInt(document.querySelector('[data-k="setH"]').textContent.replace(/\\D/g, ""))`);
+await click(`.t-d-list .t-d-q input:not(:checked)`);
+check("58 More questions adds to this set", await ev(`parseInt(document.querySelector('[data-k="setH"]').textContent.replace(/\\D/g, ""))`) === before + 1 && !(await lessonNow()).drills?.lesson, before);
+await click(dk("backmarks"));
+n = await numbers();
+check("58 back: the list, the summary and the button have the new number", n.total === before + 1 && same(n), n);
+// back to the marks and in again
+await click(dk("tomarks")); check("58 back to his marks: all four still there", await waitFor(`document.querySelectorAll(".t-mark").length === 4`));
+await toStep(); n = await numbers();
+check("58 the choices are kept", n.total === before + 1 && /købte jeg/.test(await ev(`document.querySelector("#tAns-s-m4").value`)), n);
+const count = n.total;
+await click(dk("sendwith")); await waitFor(`/Sent back\\. Your student sees it now/.test(document.querySelector("#tMsg")?.textContent)`);
+const sent = await lessonNow();
+check("58 sent back with the set for that task", !!sent.marks.sw.sentBackAt && sent.drills.sw.items.length === count && sent.drills.sw.items.filter(q => q.src === "student").length === 4 && sent.drills.sw.items.every(q => q.a), sent.drills);
+check("58 AC-4 the learner gets no question of it before version 2", await learner58("get").then(r => JSON.stringify(r.lessons[0].drills.sw.items) === "[]"), await learner58("get"));
+check("58 AC-4 his page says when it opens, with take back", /Opens after version 2/.test(await ev(`document.querySelector('[data-set="sw"]').textContent`)) && await ev(`!!document.querySelector('[data-k="takeback-sw"]')`));
+await each("58-sent", async m => { await sleep(300); await layout(m); await shot(m); });   // the marks move a moment after a resize
+await view(1280, false);
+await click(dk("takeback-sw"));
+check("58 take back says so", await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`));
+check("58 take back removes the set", !(await lessonNow()).drills?.sw, (await lessonNow()).drills);
+// without drills
+await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+await click(dk("sendwithout")); await waitFor(`/Sent back\\./.test(document.querySelector("#tMsg")?.textContent)`);
+check("58 AC-7 sends the marks and no drills", !!(await lessonNow()).marks.sw.sentBackAt && !(await lessonNow()).drills?.sw, (await lessonNow()).drills);
+// a refused give does not send
+await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+await ev(`(() => { const call = PD3Lektier.call; PD3Lektier.call = (op, a) => op === "drills.give" ? Promise.resolve({ ok: false, status: 500, data: null, error: "down" }) : call(op, a); window.realCall = call; })()`);
+await click(dk("sendwith")); await waitFor(`/Not sent/.test(document.querySelector("#tDrillMsg")?.textContent)`);
+check("58 a set that cannot be saved: the marks are not sent", !(await lessonNow()).marks.sw.sentBackAt);
+await ev(`PD3Lektier.call = window.realCall`);
+await each("58-step", async m => { await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep(); await layout(m); await shot(m); });
+// going back and changing the marks
+await seed(lesson58()); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+await click(dk("change-s-m1")); await put("#tStepA", "rigtig glad for"); await click(dk("ssave"));
+await click(dk("more-8")); await waitFor(`document.querySelector(".t-d-list .t-d-q input")`); await click(`.t-d-list .t-d-q input:not(:checked)`); await click(dk("backmarks"));
+const picked = await ev(`document.querySelectorAll(".t-d-picks input:checked").length`);
+await click(dk("tomarks")); await waitFor(`document.querySelectorAll(".t-mark").length === 4`);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“jeg købte”")).click()`);
+await click(`.t-mark.is-on [data-k="mode-answer"]`); await put("#tAnswer", "købte jeg");
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“i parken”")).click()`);
+await click(`.t-mark.is-on [data-k="mode-type"]`);
+await toStep();
+check("58 his edit of a sentence stays after other marks changed", /Answer rigtig glad for/.test(await ev(`document.querySelector('${row("m1")}').textContent`)));
+check("58 AC-2 an answer written on the mark ticks its drill; a mark now only type is empty again", await ev(`document.querySelector('${row("m4")} input').checked && !document.querySelector('${row("m2")} input[type=checkbox]').checked && document.querySelector("#tAns-s-m2").value === ""`) === true);
+check("58 what he added from the library stays", await ev(`document.querySelectorAll(".t-d-picks input:checked").length`) === picked, picked);
+// typing with a composing keyboard
+await ev(`document.querySelector("#tAns-s-m2").focus(); window.box = document.querySelector("#tAns-s-m2")`);
+for (const t of ["s", "sk", "sko"]) await send("Input.imeSetComposition", { text: t, selectionStart: t.length, selectionEnd: t.length });
+await send("Input.insertText", { text: "skoven" });
+check("58 the answer box stays the same element while composing", await ev(`window.box === document.querySelector("#tAns-s-m2") && window.box.value === "skoven" && document.querySelector('${row("m2")} input[type=checkbox]').checked`) === true, await ev(`document.querySelector("#tAns-s-m2").value`));
+// an edit that is not saved stops the send
+await click(dk("change-s-m1")); await put("#tStepA", "ny"); await click(dk("sendwith")); await sleep(300);
+check("58 an open edit is not dropped by sending", /save or cancel your edit/.test(await ev(`document.querySelector("#tDrillMsg").textContent`)) && !(await lessonNow()).marks.sw.sentBackAt);
+await click(dk("ssave"));
+check("58 AC-6 none of the learner's sentences in the browser's storage", await ev(`!/tilfreds|parken|billet/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage))`) === true);
+// the send back fails after the set was saved, then he sends without drills
+await ev(`(() => { const call = PD3Lektier.call; window.realCall = call; PD3Lektier.call = (op, a) => op === "marks.sendback" ? Promise.resolve({ ok: false, status: 500, data: null, error: "down" }) : call(op, a); })()`);
+await ev(`document.querySelector('[data-k="sendwith"]').focus()`); await key("Enter", 13, 0, "\r"); await waitFor(`/Not sent/.test(document.querySelector("#tDrillMsg")?.textContent)`);
+check("58 a failed send back keeps the focus on the button", await ev(`document.activeElement.dataset.k`) === "sendwith" && !!(await lessonNow()).drills?.sw, await ev(`document.activeElement.tagName`));
+await ev(`document.querySelector('[data-k="sendwithout"]').focus()`); await ev(`document.querySelector("#tDrillMsg").textContent = ""`); await key("Enter", 13, 0, "\r"); await waitFor(`/Not sent/.test(document.querySelector("#tDrillMsg")?.textContent)`);
+check("58 a failed send without drills keeps the focus on that button", await ev(`document.activeElement.dataset.k`) === "sendwithout", await ev(`document.activeElement.dataset.k`));
+await ev(`PD3Lektier.call = window.realCall`); await click(dk("sendwithout")); await waitFor(`/Sent back\./.test(document.querySelector("#tMsg")?.textContent)`);
+check("58 sending without drills then takes the saved set back", !(await lessonNow()).drills?.sw && !!(await lessonNow()).marks.sw.sentBackAt, (await lessonNow()).drills);
+// a date and a short form do not cut the sentence
+const T2 = "Vi ses den 5. maj i haven. Jeg kan f.eks. cykle til arbejde.";
+const mk2 = (id, quote) => ({ id, start: T2.indexOf(quote), end: T2.indexOf(quote) + quote.length, quote, type: 6, mode: "answer", answer: "x", comment: "" });
+const L2 = lesson58(); L2[0].work.texts.sw.v1.text = T2; L2[0].marks.sw.items = [mk2("d1", "maj"), mk2("d2", "til")];
+await seed(L2); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+const sent2 = await ev(`[...document.querySelectorAll('.t-d-q[data-q^="s-"] .t-q')].map(n => n.textContent).join("|")`);
+check("58 the whole sentence is used", sent2 === "Vi ses den 5.  i haven.|Jeg kan f.eks. cykle  arbejde.", sent2);
+noErrors("58", /500/);
+// a whole sentence marked gives no lone gap; a comment with a type makes no drill and no group
+const whole = mk("m5", "Vi ses i morgen", 5, "answer", "Vi ses i overmorgen", T.indexOf("Vi ses"));
+const noted = { ...mk("m6", "en tur", 3, "answer", "tur", T.indexOf("en tur")), note: true };
+await seed(lesson58().map(l => ({ ...l, marks: { sw: { ...l.marks.sw, items: [marks58[0], whole, noted] } } }))); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+check("58 a whole marked sentence gives its type's library question, not a lone gap", await ev(`!document.querySelector('.t-d-q[data-q="s-m5"]') && !!document.querySelector('.t-d-group[data-type="5"] .t-d-q')`));
+check("58 a comment with a type makes no drill and no type group", await ev(`!document.querySelector('.t-d-q[data-q="s-m6"]') && !document.querySelector('.t-d-group[data-type="3"]')`));
 }
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
