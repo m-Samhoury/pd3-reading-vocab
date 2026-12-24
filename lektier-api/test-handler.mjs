@@ -112,6 +112,23 @@ const v = { lessonId: "v", taskId: "t2" };
 await laerer("v2.save", { ...v, v2SentAt: "x", rev: 1, decisions: {}, comment: "", close: false });
 ok((await elev("takeback", v)).data.error === "too-late", "no takeback after v2 decisions");
 
+// ── a comment on a sentence ──
+await seed(storage, { lessons: [{ id: "c", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: null } } } }] });
+const c = { lessonId: "c", taskId: "t2" };
+const said = { id: "n1", start: 0, end: 7, quote: text.slice(0, 7), type: null, mode: "type", answer: "", comment: "", note: true };
+r = await laerer("marks.save", { ...c, rev: 0, items: [said, { ...item, mode: "type" }], overall: "" });
+ok(r.status === 200 && r.data.lesson.marks.t2.items[0].note === true && r.data.lesson.marks.t2.items[0].type === null && !("note" in r.data.lesson.marks.t2.items[1]), "a comment needs no type, and may hold a marked word");
+ok((await laerer("marks.save", { ...c, rev: 1, items: [{ ...said, note: false }], overall: "" })).status === 400, "a mark that is not a comment needs its type");
+ok((await laerer("marks.save", { ...c, rev: 1, items: [{ ...said, mode: "answer" }], overall: "" })).status === 400, "no answer without a type");
+ok((await laerer("marks.sendback", { ...c, rev: 1 })).data.error === "no-comment", "an empty comment is not sent back");
+await laerer("marks.save", { ...c, rev: 1, items: [{ ...said, comment: "Del den i to." }], overall: "" });
+ok((await laerer("marks.sendback", { ...c, rev: 2 })).status === 200 && (await elev("get")).data.lessons[0].marks.t2.items[0].comment === "Del den i to.", "elev reads the comment");
+await elev("draft", { ...c, version: 2, text: "Vi", rev: 0 });
+await elev("send", { ...c, version: 2, rev: 1 });
+const s2 = (await laerer("get")).data.lessons[0].work.texts.t2.v2.sentAt;
+r = await laerer("v2.save", { ...c, v2SentAt: s2, rev: 3, decisions: {}, comment: "", close: true });
+ok(r.status === 200 && r.data.lesson.marks.t2.v2.closedAt, "a comment without a type needs no decision");
+
 // ── drills ──
 const gap = { id: "g1", type: 6, form: "gap", src: "exam", q: "Han venter ___ bussen.", a: "på" };
 const pick = { id: "p1", type: 8, form: "pick", src: "draft", q: "___ have", opts: ["en", "et"], a: "en" };
