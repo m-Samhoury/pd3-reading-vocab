@@ -216,7 +216,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 <main class="wrap" id="app" tabindex="-1"></main>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
-<script src="assets/lektier.a03130312a.js"></script>
+<script src="assets/lektier.0bbe6e517a.js"></script>
 <script src="src/vendor/recogito.js?v=4.4.0"></script>
 <script>
 (() => {
@@ -225,6 +225,26 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const api = window.PD3Lektier;
   const SIDE_KEY = "pd3.lektier.side.v1";
   PD3.store.set(SIDE_KEY, "laerer");
+
+  // PD3-55: the drill library, one file per mistake type ({type: {src, n}}, written by the build), loaded when a type is opened
+  const DRILLS = {"1":{"src":"assets/drills-1.805912e252.js","n":20},"2":{"src":"assets/drills-2.2f1db7096a.js","n":41},"3":{"src":"assets/drills-3.b4f01e3add.js","n":21},"4":{"src":"assets/drills-4.b124b6557d.js","n":32},"5":{"src":"assets/drills-5.e47df1c926.js","n":104},"6":{"src":"assets/drills-6.b57e92f7a0.js","n":26},"7":{"src":"assets/drills-7.613e592afc.js","n":13},"8":{"src":"assets/drills-8.1af3df22c3.js","n":28},"9":{"src":"assets/drills-9.e61db63253.js","n":17}};
+  const drillLoads = {};
+  window.PD3Drills = {
+    counts: Object.fromEntries(Object.entries(DRILLS).map(([t, f]) => [t, f.n])),
+    // the questions of one type; a failed load is tried again on the next call
+    load(type) {
+      const f = DRILLS[type];
+      if (!f) return Promise.reject(new Error("no such type"));
+      return drillLoads[type] ||= new Promise((ok, no) => {
+        const s = document.createElement("script");
+        s.src = f.src;
+        const failed = () => { delete drillLoads[type]; s.remove(); no(new Error("the questions did not load")); };
+        s.addEventListener("load", () => window.PD3_DRILLS?.[type] ? ok(window.PD3_DRILLS[type]) : failed());
+        s.addEventListener("error", failed);
+        document.head.append(s);
+      });
+    },
+  };
 
   // light / dark: the site adds this button only next to its page nav, which his page does not have
   document.querySelector(".themebtn").addEventListener("click", () => {
