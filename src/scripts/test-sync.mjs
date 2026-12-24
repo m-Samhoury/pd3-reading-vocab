@@ -749,7 +749,7 @@ await I.close();
     await N.click(".syncbtn"); await sleep(150);
     const r = await N.ev(`(() => { const p = document.querySelector(".syncpop"), b = p.querySelector(".synchead .btn"), pr = p.getBoundingClientRect(), r = b.getBoundingClientRect(),
       top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return { in: r.left >= pr.left && r.right <= pr.right && r.top >= pr.top && r.bottom <= pr.bottom && r.right <= innerWidth && r.left >= 0, whole: b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1,
+      return { in: r.left >= pr.left && r.right <= pr.right && r.top >= pr.top && r.bottom <= pr.bottom && r.right <= ${width} && r.left >= 0, whole: b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1,
         hit: b.contains(top), sw: p.scrollWidth <= p.clientWidth + 1, w: [r.left, r.right, pr.left, pr.right] }; })()`);
     await N.shot(`popup-200-${f.replace(".html", "")}-${width}`);
     if (!(r.in && r.whole && r.hit && r.sw)) luk.push([f, width, r]);
