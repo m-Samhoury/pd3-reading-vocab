@@ -129,6 +129,9 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.lk-byhandbox:empty { display: none; }
+.lk-byhand { display: grid; gap: 4px; font-weight: 700; }
+.lk-byhand .k-input { width: 100%; min-width: 0; }
 .lk-hl { position: relative; border-radius: 14px; }
 .lk-hl-back { position: absolute; inset: 0; padding: 12px 14px; font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; color: transparent; pointer-events: none; overflow: hidden; }
 .lk-hl-back mark { color: transparent; background: var(--gul-tint); border-radius: 4px; box-shadow: 0 0 0 1px var(--gul-tint), 0 3px 0 0 var(--ink); }
@@ -311,6 +314,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     dAll: ["Alle rigtige!", "All right!"], dFirst: ["{0} af {1} rigtige i første forsøg.", "{0} of {1} right the first time."],
     dAgain: ["Øv igen", "Practise again"], dPractice: ["Øvning. Den tæller ikke med.", "Practice. It does not count."], dStop: ["Stop øvningen", "Stop practising"],
     dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
+    copyLink: ["Kopiér link til din lærer", "Copy link for your teacher"], copied: ["Linket er kopieret", "Link copied"], copyByHand: ["Kopiér linket herfra:", "Copy the link from here:"],
     stale: ["Kunne ikke hente nyt. Du ser det, der sidst blev hentet.", "Could not fetch anything new. You see what was fetched last."],
   };
   /** [Danish, English] with the arguments filled in; an argument may itself be such a pair */
@@ -1001,6 +1005,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
         el("div", { class: "lk-vers" }, column("v1h", first.node), column("v2h", second.node)),
         Number.isNaN(when.getTime()) ? null : el("p", { class: "lk-meta" }, bi("sentOn", "span", `${when.getDate()}/${when.getMonth() + 1}`, `${two0(when.getHours())}.${two0(when.getMinutes())}`)),
         justSent === k + "/v2" ? el("p", { role: "status" }, el("b", null, bi("punch2"))) : null,
+        closed ? null : copyLink(l, t),
         items.length ? [bar, keys(closed ? [["is-fixed", icon("check"), "fixedOne"], ["is-still", icon("x"), "missingOne"]] : [["is-changed", icon("pen"), "changedOne"], ["is-same", "3", "unchangedOne"]])] : null,
         back, notSent(unsent2), notSent(unsent));
     }
@@ -1014,6 +1019,28 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
       start = el("div", { class: "lk-acts" }, b);
     }
     return el("div", { class: "lk-write lk-marked" }, overall, first.node, notes, closed ? bi("closed", "p") : null, start, notSent(unsent2), notSent(unsent));
+  }
+
+  // PD3-65: a link to this text on his page, for the learner to paste into their own chat. It holds only the two ids
+  function copyLink(l, t) {
+    const url = new URL("lektier-laerer.html", location.href);
+    url.search = ""; url.hash = `t=${l.id}/${t.id}`;
+    const said = el("p", { class: "sr-only", role: "status" }), byHand = el("div", { class: "lk-byhandbox" });
+    const b = el("button", { type: "button", class: "btn", id: "copyLink", "data-focus": "copy" }, bi("copyLink"));
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(url.href); } catch (e) {          // refused: show it, to be copied by hand
+        const field = el("input", { class: "k-input", id: "copyField", type: "text", readonly: true });
+        field.value = url.href;
+        b.replaceChildren(bi("copyLink")); said.textContent = "";
+        byHand.replaceChildren(el("label", { class: "lk-byhand" }, bi("copyByHand"), field));
+        field.focus(); field.select();
+        return;
+      }
+      byHand.replaceChildren();
+      b.replaceChildren(icon("check"), bi("copied"));
+      said.textContent = T.copied.join(" · ");
+    });
+    return [el("div", { class: "lk-acts" }, b), said, byHand];
   }
 
   /** the sent text: read only; taken back until he opens it */
@@ -1033,7 +1060,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return el("div", { class: "lk-write" }, sentElsewhere === k ? bi("sentElsewhere", "p") : null, el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)),
       Number.isNaN(at.getTime()) ? null : el("p", { class: "lk-meta" }, bi("sentOn", "span", `${at.getDate()}/${at.getMonth() + 1}`, `${two0(at.getHours())}.${two0(at.getMinutes())}`),
         late ? el("span", { class: "k-tag almost" }, icon("clock"), two(...lateBy(late))) : null),
-      justSent === k ? el("p", { role: "status" }, el("b", null, bi("punch"))) : null, back,
+      justSent === k ? el("p", { role: "status" }, el("b", null, bi("punch"))) : null,
+      PD3Lektier.taskStatus(l, t) === "sent" ? copyLink(l, t) : null, back,
       unsent ? [bi("unsent", "p"), el("p", { class: "lk-paper", id: "unsent", lang: "da", translate: "no" }, unsent)] : null);
   }
   async function takeBack(lid, tid, button, v = 1) {

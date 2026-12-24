@@ -1124,6 +1124,33 @@ await waitFor(`document.getElementById("lk")`);
 check("57 I dag: the set counts and is named as next", /1 af 2 færdige/.test(await q(`document.getElementById("lk")?.textContent || ""`)) && /4 øvelser fra din lærer/.test(await q(`document.getElementById("lk")?.textContent || ""`)), await q(`document.getElementById("lk")?.textContent || ""`));
 await reset({ lessons: [] });
 
+// ── PD3-65: a link to copy when something is sent (all texts invented) ──
+{
+const clip = ok => q(`Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: s => { window._copied = s; return ${ok ? "Promise.resolve()" : "Promise.reject(new Error('refused'))"}; } } })`);
+const copied = () => q(`window._copied || ""`);
+const there = () => q(`!!document.getElementById("copyLink")`);
+const sentBoth = v2 => { const s = markedState(); if (!v2) s.lessons[0].marks = {}; else s.lessons[0].work.texts.c.v2 = { rev: 1, text: v1text + " Det var godt.", words: 28, updatedAt: stamp44, sentAt: stamp44 }; return s; };
+for (const [what, v2, width, scheme] of [["version 1", false, 1280, "light"], ["version 2", true, 375, "dark"]]) {
+  await reset(sentBoth(v2)); await open("lektier.html#o=now/c", { code: OWNER, width, scheme }); await settled();
+  check(`65 AC-1 ${what} sent: the button is there`, await q(`document.querySelector("#copyLink .da")?.textContent`) === "Kopiér link til din lærer");
+  const height = () => q(`document.getElementById("copyLink").getBoundingClientRect().height`), before = await height();
+  await clip(true); await click("#copyLink");
+  check(`65 ${what}: the tick sits beside the words, so nothing below moves`, await height() === before && await q(`(b => { const i = b.querySelector(".k-i").getBoundingClientRect(), t = b.querySelector(".bi").getBoundingClientRect(); return i.right <= t.left; })(document.getElementById("copyLink"))`), [before, await height()]);
+  check(`65 AC-1 AC-3 ${what}: it copies the teacher page at this text, with only the ids`, await copied() === base + "lektier-laerer.html#t=now/c", await copied());
+  check(`65 AC-5 ${what}: the button and a status say it is copied`, await q(`document.querySelector("#copyLink .da").textContent === "Linket er kopieret" && /Link copied/.test(document.querySelector("#copyLink ~ * , .lk-desk [role=status].sr-only") && [...document.querySelectorAll(".lk-desk .sr-only[role=status]")].map(n => n.textContent).join())`));
+  await clip(false); await click("#copyLink");
+  check(`65 AC-6 ${what}: refused, the link is shown and selected`, await q(`(f => !!f && f.value === "${base}lektier-laerer.html#t=now/c" && document.activeElement === f && f.selectionEnd - f.selectionStart === f.value.length)(document.getElementById("copyField"))`));
+  await looksRight(`65 ${what} ${width} ${scheme} with the link shown`); await shot(`65-copy-${width}`);
+}
+await reset(markedState()); await open("lektier.html#o=now/c", { code: OWNER }); await settled();
+check("65 marked and no version 2 yet: nothing to send", !await there());
+await reset(sentBoth(false)); await open("lektier.html#o=now/c", {}); await settled();
+check("65 AC-4 no code: the page asks for it", await state() === "nocode");
+await q(`localStorage.setItem("pd3.sync.v1", JSON.stringify({ code: "${OWNER}" }))`); await reload();
+check("65 AC-4 with the code set up it lands on the text", await waitFor(`document.querySelector(".lk-desk .lk-paper") && document.querySelector('a[data-task="c"][aria-current]')`));
+noErrors("65 no console errors");
+}
+
 console.log(failures ? `${failures} FAIL` : "all ok");
 stop(); site.close();
 process.exit(failures ? 1 : 0);
