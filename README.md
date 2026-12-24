@@ -457,6 +457,8 @@ When version 2 comes back it waits for him: both versions with only the marked p
 
 **Drill library (PD3-55).** `render.py` reads `pd3-data/drill-library.json` from the PD3 project, checks it (`src/scripts/check_drills.py`; a broken question stops the build and is named) and writes one `assets/drills-<type>.<hash>.js` per mistake type. The teacher's page loads a type's file only when the type is opened (`window.PD3Drills`). Only the library goes into these public files: never homework, marks, names or the teacher's own questions. Test of the check: `python3 src/scripts/test_check_drills.py`.
 
+**Giving drills (PD3-56).** *Give drills* under the next lesson opens the library by mistake type: tick questions, edit one (saved as his own copy), write his own, then *Give N drills*. One picked set per lesson; he can change it or take it back until the learner has answered one question. Nothing about drills shows while the server does not answer `get` with `drills: true`. Ticks not yet given are kept in this browser tab only.
+
 
 ## Layout
 

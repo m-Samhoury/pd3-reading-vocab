@@ -176,7 +176,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-d-q.is-on { box-shadow: inset 0 0 0 2px var(--kobolt-text); }
 .t-d-q .iconbtn, .t-d-set .iconbtn { order: 0; }
 .t-d-tick { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
-.t-d-tick input { width: 24px; height: 24px; accent-color: var(--kobolt); }
+.t-d-tick input { appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; background: none; cursor: inherit; }
+.t-d-tick input::before { content: ""; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line-strong); background: var(--surface); font: 800 16px/1 var(--body); }
+.t-d-tick input:checked::before { content: "✓"; border-color: var(--kobolt-text); background: var(--kobolt-text); color: var(--surface); }
+.t-d-tick input:disabled { cursor: not-allowed; opacity: .6; }
 .t-d-body { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; justify-items: start; }
 .t-q { line-height: 1.7; }
 .t-q small { color: var(--ink-2); }
@@ -1212,6 +1215,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   // the block on a lesson's page: what was given and how it went
   function drillBlock(lesson) {
     if (!drillsOn || !lesson?.id) return null;
+    lesson = lessons.find(l => l.id === lesson.id) || lesson;   // the form's copy may be older than what a set has done since
     const s = givenSet(lesson), info = s && infoOf(lesson);
     const next = nextLesson()?.id === lesson.id;
     if (!s) return next ? el("div", { class: "t-d-block" }, el("h3", null, "Drills"), el("p", { class: "lk-sub" }, "None given yet."), el("a", { class: "btn sm", href: "#drills" }, "Give drills")) : null;
@@ -1223,11 +1227,16 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       !info?.started && el("div", { class: "lk-row-btns" }, next && el("a", { class: "btn sm", href: "#drills" }, "Change"), back),
       el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid));
   }
+  // after a refusal that carries no lesson: fetch what the server has now
+  async function refetch() {
+    const res = await api.call("get", { as: "laerer" });
+    if (res.ok && Array.isArray(res.data?.lessons)) { lessons = res.data.lessons; bank = res.data.questions || bank; writes++; }
+  }
   async function takeBack(lesson, button) {
     button.disabled = true;
     const res = await api.call("drills.takeback", { as: "laerer", lessonId: lesson.id, set: "lesson", rev: givenSet(lesson).rev });
     if (res.ok && res.data.lesson) { keep(res.data.lesson); picks.delete(lesson.id); keepPicks(); dSaid = "Taken back. Your student no longer sees it."; }
-    else if (res.status === 409) { if (res.data?.current) keep(res.data.current); dSaid = res.error === "too-late" ? "Not taken back: your student has started it." : "Not taken back: it was changed in another window."; }
+    else if (res.status === 409) { if (res.data?.current) keep(res.data.current); else await refetch(); dSaid = res.error === "too-late" ? "Not taken back: your student has started it." : "Not taken back: it was changed in another window."; }
     else dSaid = "Not taken back: the server does not answer. Try again.";
     render();
     (document.querySelector('[data-k="takeback"]') || document.querySelector("#deskH"))?.focus();
@@ -1307,7 +1316,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const kind = el("select", { class: "k-input", id: "tEd-form", "data-k": "ed-form", disabled: !!ed.base }, Object.entries(FORMS).map(([v, name]) => el("option", { value: v }, name)));
       kind.value = ed.form;
       kind.addEventListener("change", () => { ed.form = kind.value; draw(); focusOn("ed-form"); });
-      const save = el("button", { type: "submit", class: "btn go", "data-k": "ed-save" }, ed.own ? "Save" : ed.base ? "Save as yours" : "Save question");
+      const save = el("button", { type: "submit", class: "btn solid", "data-k": "ed-save" }, ed.own ? "Save" : ed.base ? "Save as yours" : "Save question");
       const cancel = el("button", { type: "button", class: "btn quiet" }, "Cancel");
       const done = () => { const back = ed.from; ed = null; draw(); focusOn(back ? "edit-" + back : "write"); };
       cancel.addEventListener("click", done);
@@ -1365,11 +1374,12 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         if (!p.items.length) { dSaid = "Not given: tick a question first."; return draw(); }
         dBusy = true; draw();
         const res = await api.call("drills.give", { as: "laerer", lessonId: lesson.id, set: "lesson", rev: p.rev, questions: p.items });
+        if (res.status === 409 && !res.data?.current) await refetch();
         dBusy = false;
         if (res.ok && res.data.lesson) { keep(res.data.lesson); picks.delete(lesson.id); keepPicks(); dSaid = "Given. Your student sees it now."; }
-        else if (res.status === 409 && res.data?.current) {
-          keep(res.data.current);
-          if (res.error !== "too-late") p.rev = givenSet(res.data.current)?.rev || 0;
+        else if (res.status === 409) {
+          if (res.data?.current) keep(res.data.current);
+          if (res.error !== "too-late") p.rev = givenSet(lessons.find(l => l.id === lesson.id))?.rev || 0;
           dSaid = res.error === "too-late" ? "Not given: your student has started the set." : "Not given: the set was changed in another window. Press Give again to replace it with yours.";
         } else dSaid = res.status === 400 || res.status === 413 ? "Not given: the server refused the set. Take out the last question you added." : "Not given: the server does not answer. Your ticks are kept. Try again.";
         if (cur !== "drills") return relist();
