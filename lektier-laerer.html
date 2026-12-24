@@ -701,9 +701,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     let m = marking.get(x.key);
     if (!m || !current(m, x)) {
       const s = serverMarks(x);
-      const bare = i => i.mode === "answer" && !i.answer.trim();   // With answer and none written (saved before PD3-66) is Only type, and is saved as that
+      const bare = i => i.mode === "answer" && !i.answer.trim();   // With answer and none written (saved before PD3-66) is Only type; saved as that at Send, not on opening
       marking.set(x.key, m = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: x.text.sentAt, rev: s.rev, overall: s.overall,
-        items: s.items.map(i => ({ ...i, ...(bare(i) ? { mode: "type" } : {}) })), sentBackAt: s.sentBackAt, closed: !!s.v2?.closedAt, n: !s.v2?.closedAt && s.items.some(bare) ? 1 : 0, savedN: 0, saving: null, timer: 0,
+        items: s.items.map(i => ({ ...i, ...(bare(i) ? { mode: "type" } : {}) })), sentBackAt: s.sentBackAt, closed: !!s.v2?.closedAt, n: 0, stale: s.items.some(bare), savedN: 0, saving: null, timer: 0,
         failed: false, busy: false, said: "", clash: null, open: null, gone: null, sel: null, cursor: 0 });
     }
     return m;
@@ -765,6 +765,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     }
     if (!m.items.length && !m.overall.trim()) { m.said = "Not sent: add a mark or an overall comment first."; status(m); return; }
     m.busy = true; view.draw();
+    if (m.stale) { m.stale = false; m.n++; }           // the server still holds a With answer with no answer
     const saved = await save(m);
     if (!saved) { m.busy = false; m.said = ""; if (view?.m === m) view.draw(); return; }          // the status line says why
     if (drillsOn && m.items.some(i => i.type && !i.note)) { // PD3-58 (a comment makes no drill): the drills from these marks, then send

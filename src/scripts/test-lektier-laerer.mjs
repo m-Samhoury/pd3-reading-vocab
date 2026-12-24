@@ -1040,12 +1040,17 @@ await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textCont
 check("66 AC-4 a stored With answer mark opens with its answer", await ev(`document.querySelector("#tAnswer").value`) === "ryggen");
 await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“hjem”")).click()`);
 check("66 AC-4 a stored Only type mark opens as Only type", await ev(`document.querySelector("#tAnswer").value === "" && /Only type/.test(document.querySelector(".t-mark.is-on").textContent)`));
+check("66 AC-4 opening saves nothing and says nothing", !/Saving/.test(await ev(`document.querySelector("#tMsg").textContent`)) && (await server())[0].marks.sw.items.find(i => i.id === "m2").mode === "answer");
+dialogs = 0; await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`);
+check("66 AC-4 leaving after only looking does not ask", dialogs === 0, dialogs);
 await toStep();
 const kept = (await server())[0].marks.sw.items;
 check("66 AC-4 only a With answer mark with no answer changes, to Only type", kept.find(i => i.id === "m3").answer === "hjemme" && kept.find(i => i.id === "m1").answer === "ryggen" && kept.find(i => i.id === "m1").mode === "answer" && kept.find(i => i.id === "m2").mode === "type", kept);
 const card = () => ev(`document.querySelector('.t-d-q[data-q="s-m1"]').textContent`);
 check("66 AC-1 AC-2 the card shows the sentence with the answer in place, tagged", /ondt i en ryggen\./.test(await card()) && /Check this sentence/.test(await card()), await card());
 await view(375, true); await sleep(300); await layout("66-card-375-dark"); await shot("66-card-375-dark"); await view(1280, false); await shot("66-card-1280");
+await click(dk("change-s-m1")); await put("#tStepQ", "I går havde jeg ondt ___ en gang."); await click(dk("ssave"));
+check("66 AC-2 an article after the gap is tagged too", /Check this sentence/.test(await card()), await card());
 await click(dk("change-s-m1")); await put("#tStepQ", "I går havde jeg ondt i ___."); await click(dk("ssave"));
 check("66 AC-2 he edits the gap: no article beside it, no tag", /ondt i ryggen\./.test(await card()) && !/Check this sentence/.test(await card()), await card());
 await click(dk("change-s-m1")); await put("#tStepA", "min ryg"); await click(dk("ssave"));
