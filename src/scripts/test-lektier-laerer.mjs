@@ -1269,6 +1269,7 @@ const marked = { ...mk("m", inDays(-3), { ticks: {}, texts: { mw: { v1: textAt(S
 marked.marks = { mw: { rev: 1, openedAt: at(-1), sentBackAt: at(-1), overall: "Fint.", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } };
 await seed([ahead, done("later", 9), marked]); await open({ code: OWNER, stay: true });
 check("67 an archived coming lesson is not the next lesson", await ev(`(() => { const t = document.querySelector(".b-desk").textContent; return t.includes("Next lesson: Rejsen later") && !t.includes("Rejsen ahead"); })()`));
+check("67 AC-4 nothing from the archive is listed as late", await ev(`!document.querySelector(".b-late")`));
 check("67 and its marked text has no row under Sent back", !(await list()).includes("t=m/mw"), await list());
 await open({ code: OWNER, hash: "#drills" });
 check("67 drills go to the later lesson", /Rejsen later/.test(await ev(`document.querySelector(".lk-desk").textContent`)) && !/Rejsen ahead/.test(await ev(`document.querySelector(".lk-desk").textContent`)));
