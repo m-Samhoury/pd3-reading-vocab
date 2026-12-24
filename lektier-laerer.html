@@ -33,8 +33,8 @@
 .lk-md { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 860px) { .lk-md { grid-template-columns: 284px minmax(0, 1fr); gap: 24px; } .t-listcol { position: sticky; top: 16px; } }
 .t-listcol > .k-part { padding: 16px; }
-.t-listhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.t-listhead .t-give { flex: 1 1 100%; }
+.t-listhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.t-give { width: 100%; justify-content: center; margin-top: 14px; }
 .t-give[aria-current] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
 .t-listhead h1 { font-size: 1.375rem; }
 .t-listhead .btn { white-space: nowrap; padding-inline: 12px; }
@@ -521,8 +521,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const group = (name, items, count) => items.length ? [el("h2", { class: "lk-mini" }, name, count && el("span", { class: "k-tag today" }, count)), el("ul", { class: "lk-lis" }, items)] : [];
     const all = el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(listOpen), "aria-controls": "tLists" }, listOpen ? "Hide lessons" : "All lessons");
     const col = el("aside", { class: "k-ticket t-listcol" + (listOpen ? " is-open" : ""), "aria-label": "Lessons" },
-      el("div", { class: "k-part t-listhead" }, el("h1", null, "Lessons"), el("a", { class: "btn sm", href: "#new" }, "+ New lesson"),
-        drillsOn && el("a", { class: "btn sm t-give", href: "#drills", "data-key": "drills", "aria-current": cur === "drills" ? "true" : null }, icon("cards"), "Give drills")),
+      el("div", { class: "k-part t-listhead" }, el("h1", null, "Lessons"), el("a", { class: "btn sm", href: "#new" }, "+ New lesson")),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, all, el("div", { id: "tLists" },
         group("Waiting for you", todo.map(textRow), todo.length),
@@ -530,7 +529,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
         group("Sent back", sentTexts().filter(x => marksOf(x)?.sentBackAt && !toDecide(x)).reverse().map(x =>
           row(x.key, "check", `${x.lesson.topic || "Lesson"}: marked text`, marksOf(x).v2?.closedAt ? `Closed ${sentAt(marksOf(x).v2.closedAt)}` : `Sent back ${sentAt(marksOf(x).sentBackAt)}`))),
-        group("Earlier", past.map(l => lessonRow(l, "check"))))));
+        group("Earlier", past.map(l => lessonRow(l, "check")))),
+        drillsOn && el("a", { class: "btn sm t-give", href: "#drills", "data-key": "drills", "aria-current": cur === "drills" ? "true" : null }, icon("cards"), "Give drills")));   // under the lessons, not a row among them
     all.addEventListener("click", () => { listOpen = !listOpen; col.classList.toggle("is-open", listOpen); all.setAttribute("aria-expanded", String(listOpen)); all.textContent = listOpen ? "Hide lessons" : "All lessons"; });
     return col;
   }

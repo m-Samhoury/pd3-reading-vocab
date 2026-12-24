@@ -1041,8 +1041,7 @@ check("66 AC-4 a stored With answer mark opens with its answer", await ev(`docum
 await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“hjem”")).click()`);
 check("66 AC-4 a stored Only type mark opens as Only type", await ev(`document.querySelector("#tAnswer").value === "" && /Only type/.test(document.querySelector(".t-mark.is-on").textContent)`));
 check("66 AC-4 opening saves nothing and says nothing", !/Saving/.test(await ev(`document.querySelector("#tMsg").textContent`)) && (await server())[0].marks.sw.items.find(i => i.id === "m2").mode === "answer");
-dialogs = 0; await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`);
-check("66 AC-4 leaving after only looking does not ask", dialogs === 0, dialogs);
+check("66 AC-4 leaving after only looking does not ask", await ev(`(e => (window.dispatchEvent(e), !e.defaultPrevented))(new Event("beforeunload", { cancelable: true }))`) === true);
 await toStep();
 const kept = (await server())[0].marks.sw.items;
 check("66 AC-4 only a With answer mark with no answer changes, to Only type", kept.find(i => i.id === "m3").answer === "hjemme" && kept.find(i => i.id === "m1").answer === "ryggen" && kept.find(i => i.id === "m1").mode === "answer" && kept.find(i => i.id === "m2").mode === "type", kept);

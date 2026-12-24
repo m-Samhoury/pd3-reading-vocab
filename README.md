@@ -455,7 +455,7 @@ A saved lesson opens as its status (PD3-64): each task with where it stands, lat
 
 When a text is sent, the learner can copy a link to it (*Kopiér link til din lærer*); after *Send back*, the teacher can copy a link to the task for the student. The link holds only the lesson and task ids and needs the sync code on the device; the page sends nothing itself (PD3-65).
 
-He marks a sent text with nine mistake types and sends it back (PD3-46). Each mark has one answer field: with text in it the mark is *With answer*, without it *Only type* (*New marks are* only decides whether the field is focused). *Give drills* is a button above the lesson list. The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
+He marks a sent text with nine mistake types and sends it back (PD3-46). Each mark has one answer field: with text in it the mark is *With answer*, without it *Only type* (*New marks are* only decides whether the field is focused). *Give drills* is a button under the lesson list. The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
 
 He can also comment on a sentence or any run of words (*Whole sentence*, *Comment*). The comment needs no mistake type, can hold marked words, and is shown on both pages. A comment without a type needs no *Fixed* or *Not yet*. Stored as a mark with `note: true` (its `type` may be `null`).
 
