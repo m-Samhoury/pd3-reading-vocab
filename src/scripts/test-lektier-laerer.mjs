@@ -783,9 +783,11 @@ await click('.lk-li[data-key="dr"] a'); await sleep(200);
 check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*Not started/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block")?.textContent`));
 await each("56-lesson", async n => { await layout(n); await shot(n); });
 await view(1280, false);
+check("56 the preview lists the set just given, without a reload", /øvelse(r)? fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
 await click(dk("takeback")); await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`); await sleep(200);
 check("56 AC-5 take back says so", /Taken back/.test(await drills()), await drills());
 check("56 AC-5 take back removes it", !(await server())[0].drills?.lesson, (await server())[0].drills);
+check("56 the preview drops a set taken back, without a reload", !/fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
 // started: no take back, no change
 await open({ code: OWNER, hash: "#drills" }); await openType(8);
 await click(dk("tick-" + await ev(`document.querySelector(".t-d-q").dataset.q`))); await click(dk("give")); await waitFor(`/Given\\./.test(document.querySelector("#tDrillMsg")?.textContent)`);

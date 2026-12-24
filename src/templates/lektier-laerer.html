@@ -485,7 +485,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const heading = () => isNew ? "Homework for a new lesson" : `${f.base.topic || "Lesson"}: homework for ${enDay(f.base.date)}`;
 
     function preview() {
-      const tasks = tasksOf(f), sets = setsOf(f.base);
+      const tasks = tasksOf(f), sets = setsOf(lessons.find(l => l.id === f.base.id) || f.base);   // the draft's copy is stale after Give
       const n = doneOf(f.base, tasks.map(t => t.id)) + sets.filter(s => s.done).length;
       const kindTag = k => el("span", { class: "k-tag line" }, icon(KINDS[k][2]), el("span", { lang: "da" }, KINDS[k][0]), el("span", null, KINDS[k][1]));
       prev.replaceChildren(...(tasks.length ? [
