@@ -1224,7 +1224,8 @@ await type("textarea.lk-ta", "Billetten til bilisten er guldgul, og henvisningsa
 check("51 AC-2 longer words that only start the same do not tick", await chips() === "en henvisning- glæde sig til- bil- gul-", await chips());
 const table = [["henvisning", "henvisninger", true], ["henvisning", "Henvisningen.", true], ["en sygdom", "sygdommen", true], ["cykel", "cyklerne", true],
   ["at tale", "han talte", true], ["bo", "bogen", false], ["lys", "belyst", false], ["øl", "søløven", false], ["e-mail", "e-mailen", true],
-  ["mail", "e-mail", false], ["en læge + hos", "lægens", true], ["", "noget", false]];
+  ["mail", "e-mail", false], ["en læge + hos", "lægens", true], ["", "noget", false], ["butik", "butikkerne", true], ["smuk", "smukke", true],
+  ["se frem til", "jeg ser frem til", true], ["stå op", "han står op", true], ["bo hos", "vi bor hos dem", true], ["seddel", "sedler", true], ["himmel", "himlen", true], ["gammel", "gamle", true], ["sikker", "sikre", true]];
 const got = await q(`${JSON.stringify(table)}.filter(([w, t, want]) => PD3Lektier.usedWord(w, t) !== want)`);
 check("51 AC-2 the matching table", Array.isArray(got) && !got.length, got);
 await open("lektier.html#o=now/c", { code: OWNER }); await settled();
@@ -1241,6 +1242,13 @@ await type("#ownText", "skov"); await click("#ownSave"); await sleep(300);
 check("51 AC-1 a list changed elsewhere is not overwritten unasked", /anden enhed/.test(await text()) && await q(`document.getElementById("ownText").value`) === "skov");
 await click("#ownSave"); await waitFor(`document.querySelectorAll(".lk-words li").length === 1`);
 check("51 Save again keeps mine", await chips() === "skov-", await chips());
+// typed while a save is running, and where the focus goes
+await click("#ownOpen"); await type("#ownText", "bil\nbil.\nhus");
+const shut = await q(`(() => { document.querySelector("#ownSave").click(); document.querySelector("textarea.lk-ta").focus(); return document.getElementById("ownText").readOnly; })()`);
+check("51 the word box is closed to typing while it saves", shut === true);
+await waitFor(`document.querySelectorAll(".lk-words li").length === 2`);
+check("51 'bil' and 'bil.' are one word", await chips() === "bil- hus-", await chips());
+check("51 the focus stays in the text when the save answers", await q(`document.activeElement.matches("textarea.lk-ta")`));
 // AC-4: the copy list, one own word of Ord & Fraser and one new
 await reset(lessonNow({ words: { rev: 1, items: [{ da: "en skovsnegl", en: "a slug" }, { da: "gul", en: "" }, { da: "en undersøgelse", en: "" }] } }));
 await open("lektier.html#o=now/c", { code: OWNER }); await settled();

@@ -338,7 +338,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     ownLabel: ["Nye ord, ét på hver linje", "New words, one per line"], ownHow: ["Skriv betydningen efter =, hvis du vil: en henvisning = a referral", "Add a meaning after = if you like."],
     ownSave: ["Gem ordene", "Save the words"], ownCancel: ["Annuller", "Cancel"], ownClose: ["Luk", "Close"], ownCopyNow: ["Kopiér listen", "Copy the list"],
     ownCopied: ["Listen er kopieret", "The list is copied"], ownByHand: ["Markér og kopiér listen selv.", "Select the list and copy it yourself."],
-    ownLong: ["Højst {0} ord, og højst 80 tegn pr. ord.", "At most {0} words, and 80 letters a word."],
+    ownLong: ["Højst {0} ord, højst 80 tegn pr. ord og 200 pr. betydning.", "At most {0} words, 80 letters a word and 200 a meaning."],
     ownFail: ["Ordene er ikke gemt. Prøv igen.", "The words are not saved. Try again."],
     ownOther: ["Listen er ændret på en anden enhed. Tryk Gem igen for at gemme din.", "The list was changed on another device. Press Save again to keep yours."],
     ownWait: ["Henter Ord & Fraser …", "Loading Ord & Fraser …"], ownNoOrd: ["Kunne ikke tjekke mod Ord & Fraser.", "Could not check against Ord & Fraser."],
@@ -551,6 +551,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 
     let said = "", otherShown = null, whySaid = "";
     const paint = () => {
+      input.closest(".lk-desk")?.querySelector(".lk-own")?.paint(input.value);      // also after "take the other text"
       const n = countWords(input.value);
       const places = v === 2 && toChange(ed.items).length ? placesIn(ed.v1, input.value, toChange(ed.items)).filter(x => x.changed).length : -1;
       count.textContent = places >= 0 ? pair("nChanged", places, toChange(ed.items).length)[0] : ed.goal ? `${n} / ${ed.goal} ord` : `${n} ord`;
@@ -844,7 +845,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const out = [], seen = new Set();
     for (const line of String(text).split("\n")) {
       const at = line.indexOf("="), da = (at < 0 ? line : line.slice(0, at)).trim().replace(/\s+/g, " "), en = at < 0 ? "" : line.slice(at + 1).trim();
-      const k = da.toLocaleLowerCase("da");
+      const k = da.normalize("NFC").toLocaleLowerCase("da").replace(/\s*\.$/, "");       // as the server compares them
       if (!da || seen.has(k)) continue;
       if (da.length > 80 || en.length > 200) return null;
       seen.add(k); out.push({ da, en });
@@ -905,7 +906,11 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     if (st.mode === "edit") {
       const input = el("textarea", { class: "k-input lk-words-in", id: "ownText", "data-focus": "ownText", rows: "6", lang: "da", spellcheck: "false", autocapitalize: "off", "aria-describedby": "ownHow" });
       input.value = st.text;
-      input.addEventListener("input", () => { st.text = input.value; });
+      input.readOnly = st.busy;                            // what is typed while it saves would be lost
+      if (st.sel) input.setSelectionRange(...st.sel);
+      const keep = () => { st.sel = [input.selectionStart, input.selectionEnd]; };
+      for (const type of ["keyup", "click"]) input.addEventListener(type, keep);
+      input.addEventListener("input", () => { st.text = input.value; keep(); });
       node.append(el("label", { for: "ownText" }, bi("ownLabel")), input, el("p", { class: "lk-own-p", id: "ownHow" }, bi("ownHow")),
         el("div", { class: "lk-acts" }, button("ownSave", "ownSave", "check", "solid", () => saveWords(l.id)),
           button("ownCancel", "ownCancel", "", "", () => { st.mode = ""; st.note = null; redraw("ownOpen"); })));
@@ -924,7 +929,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
           el("div", { class: "lk-acts" }, copy, button("ownClose", "ownClose", "", "", () => { st.mode = ""; st.note = null; redraw("ownCopy"); })));
       } else {
         node.append(el("div", { class: "lk-acts" }, button("ownOpen", items.length ? "ownEdit" : "ownAdd", "pen", "", () => {
-          Object.assign(st, { mode: "edit", note: null, rev: (l.work && l.work.words && l.work.words.rev) || 0, text: items.map(lineOf).join("\n") + (items.length ? "\n" : "") });
+          Object.assign(st, { mode: "edit", note: null, sel: null, rev: (l.work && l.work.words && l.work.words.rev) || 0, text: items.map(lineOf).join("\n") + (items.length ? "\n" : "") });
           redraw("ownText");
         }), items.length ? button("ownCopy", "ownCopy", "", "", () => {
           st.mode = "copy"; st.note = null;
@@ -942,6 +947,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const words = readWords(st.text);
     if (!words) { st.note = ["ownLong", MAX_OWN]; return render(); }
     st.busy = true; st.note = null; writes++; seen = "";
+    const box = app.querySelector("#ownText"); if (box) box.readOnly = true;
     const r = await PD3Lektier.call("words.save", { as: "elev", lessonId: lid, words, rev: st.rev });
     st.busy = false; writes++; seen = "";
     if (wordState.get(lid) !== st) return;                 // the sync code changed meanwhile
@@ -951,7 +957,10 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     if (r.ok && got) st.mode = "";
     else if (got) { st.note = ["ownOther"]; st.rev = (got.work && got.work.words && got.work.words.rev) || 0; }
     else st.note = ["ownFail"];
-    if (shown === "lessons") { render(); app.querySelector(st.mode ? '[data-focus="ownSave"]' : '[data-focus="ownOpen"]')?.focus({ preventScroll: true }); }
+    if (shown !== "lessons") return;
+    const at = document.activeElement, here = at === document.body || !!at.closest(".lk-own");     // not if they went on writing
+    render();
+    if (here) app.querySelector(st.mode ? '[data-focus="ownSave"]' : '[data-focus="ownOpen"]')?.focus({ preventScroll: true });
   }
   /** puts the block under the text of an open writing task and ticks it from what the box holds */
   function addWords(desk, l, t) {
@@ -1548,7 +1557,6 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     app.querySelector("#deskH").focus({ preventScroll: true });
     if (matchMedia("(max-width: 859px)").matches) box.scrollIntoView({ block: "nearest" });
   }
-  app.addEventListener("input", e => { if (e.target.matches("textarea.lk-ta")) app.querySelector(".lk-own")?.paint(e.target.value); });
   addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid) { sel = h; justSent = sentElsewhere = backFailed = ""; if (shown === "lessons") { render(); app.querySelector("#deskH")?.focus(); } } });
 
   let shown = "", asked = null, turn = 0, seen = "", midnight = 0, writes = 0;
