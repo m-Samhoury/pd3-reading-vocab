@@ -67,6 +67,6 @@ with tempfile.TemporaryDirectory() as d:
         C.load(p)
         check("AC-3 load stops", False)
     except SystemExit as e:
-        check("AC-3 load stops and names the question", "dr-1-001: empty answer" in str(e), e)
+        check("AC-3 load stops and names the question", "dr-1-001: answer empty" in str(e), e)
 print(f"{fails} FAIL")
 sys.exit(1 if fails else 0)
