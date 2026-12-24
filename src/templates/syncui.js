@@ -305,7 +305,7 @@
     const go = el("button", { type: "button", class: "btn solid" }, bi("Opdatér siden", "Reload page"));
     const later = el("button", { type: "button", class: "btn quiet" }, bi("Senere", "Later"));
     go.addEventListener("click", () => { go.disabled = true; PD3Sync.applyPending(); });
-    later.addEventListener("click", () => { PD3Sync.dismissPending(); btn.focus(); });
+    later.addEventListener("click", () => { PD3Sync.dismissPending(); btn.focus({ preventScroll: true }); });
     noteEl = el("div", { class: "syncnote sheet", role: "status" }, bi("Nyt fremskridt fra din anden enhed.", "New progress from your other device.", "p"), el("div", { class: "syncrow" }, go, later));
     // in normal flow, directly under the top bar: it pushes the page down while it shows and covers nothing
     const bar = document.querySelector(".topbar");

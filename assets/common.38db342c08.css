@@ -682,14 +682,13 @@ dialog.info.fentry .entry { padding: 8px 0 0; }
 
 /* sync popup (syncui.js): share and scan from the top bar; the note when the other device brought new progress */
 .syncbtn { position: relative; }
-/* new progress arrived: a small yellow klip on the button */
+/* synced: a small yellow klip on the button */
 .syncbtn.on::after { content: ""; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--gul); box-shadow: 0 0 0 2px var(--paper), inset 0 0 0 2px color-mix(in srgb, var(--on-gul) 35%, transparent); }
 .syncbtn.news::after { content: ""; position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--paper); }   /* new progress waits: wins over the synced dot */
 .syncpop { position: fixed; z-index: 60; top: 72px; right: 16px; width: 360px; max-height: calc(100vh - 88px - var(--k-navh)); padding: 16px; overflow-y: auto; border-radius: 24px; box-shadow: var(--shadow-2); }
 @media (max-width: 640px) { .syncpop { top: 68px; left: var(--gutter); right: var(--gutter) !important; width: auto; max-height: calc(100vh - 84px - var(--k-navh)) !important; } }   /* !important: syncui.js sets an inline max-height from the screen height only */
 .synchead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.synchead h2 { font-size: 1.2rem; }
-.synchead h2 { min-width: 0; overflow-wrap: anywhere; }
+.synchead h2 { font-size: 1.2rem; min-width: 0; overflow-wrap: anywhere; }
 .synchead .btn { flex: 0 0 auto; margin-left: auto; }
 .syncpop .pick { display: flex; width: 100%; margin-bottom: 14px; }
 .syncpop .pick button { flex: 1 1 0; }
