@@ -1,7 +1,8 @@
 // Local stand-in for the pd3-lektier function URL: the real handler on an in-memory storage. For tests and for building the pages.
 //   node lektier-api/mock-server.mjs <port>      then set window.PD3_LEKTIER_URL = "http://127.0.0.1:<port>/" before the page scripts
 // Every sync code has its own homework. POST /__reset empties the storage and seeds that of AAAABBBBCCCCDDDD:
-//   {"lessons": [Lesson, ...]}   each Lesson as in the contract: homework fields, plus optional "work" and "marks"
+//   {"lessons": [Lesson, ...]}   each Lesson as in the contract: homework fields, plus optional "work", "marks" and
+//   "drills" ({key: {rev, givenAt, items}}); "questions": [Q] beside "lessons" seeds the teacher's own questions
 // Tjek selv is faked (no model, no cost): every word "en" is type 8, every "på" type 6. Seed it with
 //   "check": {"allowed": false, "used": 5, "marks": [{type, quote, occurrence}], "fail": "down"|"month-cap", "delay": ms}
 import http from "node:http";
@@ -53,11 +54,13 @@ export async function seed(storage, state, code = MOCK_CODE) {
     const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date());
     await storage.put(`lektier/${hashCode(code)}/.check/${day}.json`, JSON.stringify({ n: Math.min(DAY_LIMIT, state.check.used) }));
   }
-  for (const { work, marks, ...homework } of state?.lessons || []) {
+  if (state?.questions) await storage.put(`lektier/${hashCode(code)}/.drills/questions.json`, JSON.stringify({ items: state.questions }));
+  for (const { work, marks, drills, ...homework } of state?.lessons || []) {
     const put = (part, data) => storage.put(`lektier/${hashCode(code)}/${homework.id}/${part}.json`, JSON.stringify(data));
     await put("homework", { rev: 1, docUrl: "", topic: "", ...homework });
     if (work) await put("work", { ticks: {}, texts: {}, ...work });
     if (marks) await put("marks", marks);
+    if (drills) await put("drills", { sets: drills });
   }
 }
 

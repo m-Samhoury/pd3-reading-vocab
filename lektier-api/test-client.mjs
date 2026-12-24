@@ -69,6 +69,25 @@ await c.call("draft", { lessonId: "k", taskId: "w", version: 1, rev: 0, text: lo
 r = await c.call("check.run", { lessonId: "k", taskId: "w", rev: 1 });
 ok(!r.ok && r.error === "down" && r.data.left === 4, "a failed check arrives as down");
 
+// ── drills ──
+const gap = { id: "g", form: "gap", q: "Han venter ___ bussen.", a: "på" };
+ok(c.judge(gap, "  PÅ. ") && c.judge(gap, "på") && !c.judge(gap, "til") && !c.judge(gap, ""), "judge: capitals, spaces at the ends and a final full stop do not count (PD3-57 AC-1)");
+ok(c.judge({ a: "på", alt: ["til"] }, "Til"), "judge: a second accepted answer");
+const order = { form: "order", pre: "Husk, at", tiles: ["ikke", "må", "I"], post: "spise her.", a: "Husk, at I ikke må spise her." };
+ok(c.judge(order, ["I", "ikke", "må"]) && !c.judge(order, ["ikke", "må", "I"]), "judge: tiles in order");
+ok(c.sentence({ pre: "", post: ", men ikke nu." }, ["Ja"]) === "Ja, men ikke nu.", "sentence: no space before a comma");
+const sets = { tasks: [{ id: "t" }], work: { drills: { lesson: { a: { first: false, right: false, at: "2" }, b: { first: true, right: true, at: "3" } } } },
+  drills: { t: { rev: 1, locked: true, count: 2, items: [] }, lesson: { rev: 2, locked: false, count: 3, items: [{ id: "a" }, { id: "b" }, { id: "c" }] } } };
+let [one, two] = c.drillSets(sets);
+ok(one.key === "lesson" && one.total === 3 && one.right === 1 && one.first === 1 && one.tried === 2 && one.started && !one.done, "drillSets: the picked set first, with its numbers (AC-5)");
+ok(two.key === "t" && two.locked && two.total === 2 && !two.started && !two.done, "drillSets: a shut set still has its count");
+ok(c.drillNext(sets, "lesson").id === "c", "drillNext: the unseen question before the wrong one");
+sets.work.drills.lesson.c = { first: false, right: false, at: "1" };
+ok(c.drillNext(sets, "lesson").id === "c", "drillNext: then the wrong ones, longest ago first");
+sets.work.drills.lesson.a.right = sets.work.drills.lesson.c.right = true;
+ok(c.drillNext(sets, "lesson") === null && c.drillSets(sets)[0].done, "all right: done, nothing next");
+ok(c.drillSets({ tasks: [] }).length === 0 && c.drillSets(null).length === 0, "a lesson from an old server has no sets");
+
 server.close();
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);
