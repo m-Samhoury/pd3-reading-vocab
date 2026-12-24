@@ -118,6 +118,7 @@ Under the learner's text: how many mistakes of each of the nine types, and, one 
 - **The text goes to the Claude API** (nothing else: no task, comment or name). The teacher sees, after the text is sent, only how often it was checked, the total of the first check and how many of those places were changed.
 - **Who may:** only one sync code (its SHA-256 is in Parameter Store). Every other code is told there is no check, and reaches no AI.
 - **Limits:** 5 checks a day (Copenhagen), 600 words, and a monthly spend limit of 10 dollars set in the Claude Console. A check the API never accepted is not counted.
+- **On the pages:** the learner sees *Tjek selv* under the text only when `get` answers `check: {left, limit}`. The teacher's page shows one self-check line when a check was made, or when `get` answers `selfCheck: true`.
 - **Kept:** each check (time, text, places) in `checks.json` beside the lesson, private like the rest.
 
 Set up once, each step with the owner's yes:

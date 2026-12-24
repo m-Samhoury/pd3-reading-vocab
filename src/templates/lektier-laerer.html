@@ -85,6 +85,7 @@
 .lk-task.is-done .lk-tick > span { border: 0; background: var(--ink); color: var(--paper); }
 .lk-task.is-done .lk-tick .k-i { visibility: visible; }
 .lk-text { padding: 14px 16px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.125rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lk-desk .lk-selfcheck { margin: 0; font-size: .9375rem; color: var(--ink-2); }
 .lk-desk .lk-task-line { font-weight: 700; font-size: 1.0625rem; overflow-wrap: anywhere; }
 .lk-mini .k-tag { margin-left: 4px; }
 .t-ask { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--almost-tint); }
@@ -291,6 +292,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   };
 
   // ── state ───────────────────────────────────────────────────────────────────────────
+  let selfCheckOn = false;                              // `get` says whether this code has Tjek selv (PD3-43)
   let lessons = [], cur = null, listOpen = false;       // cur: a lesson id, "new", "t=lesson/task" (a sent text), or null
   const drafts = new Map();                              // what he has typed and not saved, per lesson
   const BLANK = () => ({ id: null, rev: 0, date: "", topic: "", docUrl: "", tasks: [], work: null });
@@ -1057,6 +1059,22 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       need, el("div", { class: "lk-row-btns" }, send, later), msg);
   }
 
+  /** how the learner used Tjek selv on this text: how often, how many, how many changed; never where or what */
+  function selfCheckLine(x) {
+    const c = x.lesson.checks?.[x.task.id];
+    if (!c && !selfCheckOn) return null;
+    let said = "not used for this text.";
+    if (c) {
+      const often = c.used === 1 ? "once" : c.used === 2 ? "twice" : `${c.used} times`;
+      const changed = c.changed === 0 ? "none" : c.changed === c.total ? "all" : String(c.changed);
+      const counted = !c.total ? "It counted no places."
+        : c.total === 1 ? `It counted 1 place; it was ${c.changed ? "" : "not "}changed before sending.`
+          : `It counted ${c.total} places; ${changed} ${c.changed === 1 ? "was" : "were"} changed before sending.`;
+      said = `used ${often}. ${counted}`;
+    }
+    return el("p", { class: "lk-selfcheck" }, `Self-check (5 a day): ${said}`);
+  }
+
   function reading(x) {
     if (toDecide(x)) return comparing(x);
     const late = api.daysLate(x.lesson, x.text.sentAt), goal = x.task.goal, back = x.lesson.marks?.[x.task.id]?.sentBackAt;
@@ -1066,6 +1084,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", marksOf(x).v2?.closedAt ? "Closed" : "Sent back", "right")),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
       el("p", { class: "lk-task-line" }, x.task.text),
+      selfCheckLine(x),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
       (view = marker(x)).node);
   }
@@ -1153,7 +1172,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const res = await api.call("get", { as: "laerer" });
     if (me !== run) return;
     if (!res.ok || !res.data || !Array.isArray(res.data.lessons)) return show(SCREENS.down());
-    lessons = res.data.lessons; ready = true; cur = null;
+    lessons = res.data.lessons; selfCheckOn = !!res.data.selfCheck; ready = true; cur = null;
     render();
   }
   // a sync code set up in the panel while the page is open

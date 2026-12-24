@@ -103,7 +103,7 @@ const look = () => ev(`(() => {
   const weak = [], small = [];
   const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
   for (let t; (t = walk.nextNode());) {
-    const n = t.parentElement; if (!t.nodeValue.trim() || n.closest(".sr-only") || !n.getClientRects().length) continue;
+    const n = t.parentElement; if (!t.nodeValue.trim() || n.closest(".sr-only, .lk-hl-back") || !n.getClientRects().length) continue;
     const a = lum(rgba(getComputedStyle(n).color).slice(0, 3)), b = lum(bg(n).slice(0, 3));
     const ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     if (ratio < 4.5) weak.push(t.nodeValue.trim().slice(0, 30) + " " + ratio.toFixed(2));
@@ -740,6 +740,107 @@ await reset(markedState({ v2: { openedAt: stamp44, decisions: {}, comment: "", c
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();
 check("52 closed without a version 2: no way to write one, and says so", await q(`!document.getElementById("write2")`) === true && /har lukket opgaven/.test(await page()));
+await reset({ lessons: [] });
+
+// ── PD3-43: Tjek selv (the mock counts every "en" as type 8 and every "på" as type 6) ──────────
+const CHECKED = "Jeg har en hund og en kat. De ligger på en stol og sover hele dagen, mens jeg går på arbejde og tænker på dem.";
+const startCheck = async (check = {}, o = {}, textIn = CHECKED) => { await reset({ lessons: [NOW()], check }); await open("lektier.html#o=now/c", { code: OWNER, ...o }); await settled(); await type(textIn); };
+const res = () => q(`document.querySelector(".lk-check").textContent`);
+const usesLine = () => q(`document.querySelector(".lk-uses")?.textContent || ""`);
+const marks = () => q(`[...document.querySelectorAll(".lk-hl-back mark")].map(m => m.textContent)`);
+const opsSent = () => apiCalls().map(r => { try { return JSON.parse(r.postData).op; } catch { return ""; } });
+const runCheck = async () => { await click("#selfCheck"); await waitFor(`!document.getElementById("cancelCheck") && document.querySelector(".lk-check .lk-res")`, 6000); };
+
+await startCheck({ allowed: false });
+check("43 AC-8 a code without the check: no button, no AI line, no count", await q(`document.getElementById("selfCheck").hidden && !document.querySelector(".lk-ai").textContent && !document.querySelector(".lk-uses").textContent`) === true);
+check("43 without the check Send stays the main button", await q(`document.getElementById("send").classList.contains("go")`) === true);
+
+await startCheck();
+check("43 AC-12 the line is there before the first check", /AI .*AI-tjeneste.*lærer/.test(await q(`document.querySelector(".lk-ai").textContent`)));
+check("43 says how many checks are left", /5 tjek tilbage/.test(await usesLine()), await usesLine());
+await type("Jeg har en hund.");
+check("43 under 20 words: off, and says why", await q(`document.getElementById("selfCheck").getAttribute("aria-disabled")`) === "true" && /før du tjekker eller sender/.test(await q(`document.querySelector(".lk-why").textContent`)));
+await type(words(601));
+await click("#selfCheck");
+check("43 AC-6 601 words: says so, nothing is sent to the check", /højst 600 ord/.test(await usesLine()) && !opsSent().includes("check.run"), await usesLine());
+await type(CHECKED);
+await runCheck();
+check("43 the counts per type", /6 steder at kigge på/.test(await res()) && await q(`[...document.querySelectorAll(".lk-chip")].map(b => b.dataset.type + ":" + b.querySelector("b").textContent).join()`) === "6:3,8:3", await res());
+check("43 AC-2 no places before a tap", (await marks()).length === 0 && !opsSent().includes("check.places"));
+check("43 one check used", /4 tjek tilbage/.test(await usesLine()), await usesLine());
+await click('.lk-chip[data-type="8"]');
+await waitFor(`document.querySelector(".lk-hl-back mark")`, 4000);
+check("43 a tap marks that type's places in the box", JSON.stringify(await marks()) === '["en","en","en"]', await marks());
+check("43 AC-13 the box can still be typed in", await q(`!${ta}.readOnly`) === true);
+await type(CHECKED.replace("en hund", "et hund"));
+check("43 a mark goes away when its place is changed", (await marks()).length === 2, await marks());
+await type("Nu skriver jeg: " + CHECKED.replace("en hund", "et hund"));
+check("43 words added elsewhere keep the marks", (await marks()).length === 2, await marks());
+await click('.lk-chip[data-type="6"]');
+await waitFor(`document.querySelector(".lk-hl-back mark")?.textContent === "på"`, 4000);
+check("43 one type at a time", JSON.stringify(await marks()) === '["på","på","på"]', await marks());
+await shot("check-places-1280");
+await type(CHECKED.replaceAll("på", "ved"));
+check("43 AC-13 nothing left of the type: the teacher may still find something", (await marks()).length === 0 && /kan stadig finde noget/.test(await res()), await res());
+await click("#send");
+await click("#sendAnyway");                                   // under the task's word goal
+await waitFor(`document.getElementById("takeBack")`, 6000);
+check("43 AC-5 Send works after a check", await q(`!!document.getElementById("takeBack")`) === true);
+
+await startCheck({ marks: [] });
+await runCheck();
+check("43 nothing found: says so, and the teacher may still find something", /ikke flere fejl.*kan stadig finde noget/.test(await res()), await res());
+for (const [name, set, say] of [["down", { fail: "down" }, /virker ikke lige nu.*Din tekst er gemt/], ["month cap", { fail: "month-cap" }, /Månedens tjek er brugt op.*næste måned/], ["day limit", { used: 5 }, /brugt dagens 5 tjek.*Nye i morgen/]]) {
+  await startCheck(set);
+  if (!set.used) await runCheck();
+  check(`43 AC-5/6 ${name}: says which, names types to look for, never 0 mistakes`, say.test(await res()) && await q(`document.querySelectorAll(".lk-check .lk-chips li").length`) === 4 && !/0 steder|ikke flere fejl/.test(await res()), await res());
+  check(`43 ${name}: Send is still on`, await q(`document.getElementById("send").getAttribute("aria-disabled")`) === "false",
+    await q(`[document.getElementById("send").getAttribute("aria-disabled"), document.querySelector(".lk-why").textContent, document.querySelector(".lk-other").hidden, ${ta}.value.length]`));
+}
+// places come slowly: the last tap wins, and the focus stays in the text
+const slowPlaces = () => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (op, x) => { if (op === "check.places") await new Promise(go => setTimeout(go, 700)); return real(op, x); }; })()`);
+await startCheck();
+await runCheck();
+await slowPlaces();
+await click('.lk-chip[data-type="8"]');
+await click('.lk-chip[data-type="6"]');
+await q(`${ta}.focus()`);
+await sleep(1200);
+check("43 two quick taps: the last type shows", JSON.stringify(await marks()) === '["på","på","på"]', await marks());
+check("43 places arriving never take the focus from the text", await q(`document.activeElement === ${ta}`) === true);
+// Send under the word goal while a check runs
+await startCheck({ delay: 1500 });
+await click("#selfCheck");
+await click("#send");
+check("43 Send while checking: no dead Send alligevel", await q(`!document.getElementById("sendAnyway")`) === true);
+await sleep(1800);
+// another text arrives in the box: the old check goes
+await startCheck();
+await runCheck();
+await click('.lk-chip[data-type="8"]');
+await waitFor(`document.querySelector(".lk-hl-back mark")`, 4000);
+await elev("draft", { version: 1, text: "En helt anden tekst om en bil.", rev: (await serverDraft()).rev });
+await q(`${ta}.blur(); document.dispatchEvent(new Event("visibilitychange"))`);
+await waitFor(`${ta}.value.startsWith("En helt")`, 5000);
+check("43 the text from the other device is in the box", (await q(`${ta}.value`)).startsWith("En helt"), await q(`${ta}.value`));
+check("43 a text from another device clears the old result and marks", (await marks()).length === 0 && await q(`!document.querySelector(".lk-check .lk-res")`) === true, await res());
+await startCheck({ delay: 1500 });
+await click("#selfCheck");
+await waitFor(`document.getElementById("cancelCheck")`, 4000);
+check("43 while checking: says so, with Annuller", /Tjekker din tekst/.test(await res()) && await q(`${ta}.readOnly`) === true);
+await click("#cancelCheck");
+await sleep(2000);
+check("43 Annuller: the box is free and the late answer shows nothing", await q(`!${ta}.readOnly`) === true && !/steder at kigge/.test(await res()), await res());
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await startCheck({}, { width, scheme });
+  await runCheck();
+  await click('.lk-chip[data-type="8"]');
+  await waitFor(`document.querySelector(".lk-hl-back mark")`, 4000);
+  await looksRight(`43 AC-10 ${width} ${scheme}: width, contrast, targets`);
+  await q(`document.querySelector(".lk-check").scrollIntoView({ block: "center" })`);
+  await shot(`check-${width}-${scheme}`);
+  noErrors(`43 ${width} ${scheme}: no console errors`);
+}
 await reset({ lessons: [] });
 
 console.log(failures ? `${failures} FAIL` : "all ok");
