@@ -151,6 +151,8 @@ It prints only numbers: found, missed and false alarms per type, and the cost of
 
 Per code and lesson, so the two sides never write the same file (Tjek selv adds `checks.json`, and a day counter in `<code hash>/.check/`): `lektier/<code hash>/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's), and the drill files below. The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
 
+A mark is a mistake (`type` 1 to 9), a comment on a sentence (`note: true`, `type` may be `null`, and then it needs words) or praise (`note: true`, `type: null`, `good: true`; no words needed). The function drops fields it does not know and refuses an empty comment, so **deploy it before pages that send `good`**.
+
 ## The wire
 
 `POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` or `gone` (with the current lesson) or `too-late`; 400 also `full`, `not-sent` and the text ops' codes; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).

@@ -92,6 +92,7 @@
 @media (forced-colors: active) { .k-i { background-color: CanvasText; forced-color-adjust: none; } }
 :root {
   --k-ic-today: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='4'/%3E%3Cpath%20d='M12%202.5v2.5M12%2019v2.5M2.5%2012H5M19%2012h2.5M5.3%205.3l1.8%201.8M16.9%2016.9l1.8%201.8M5.3%2018.7l1.8-1.8M16.9%207.1l1.8-1.8'/%3E%3C/g%3E%3C/svg%3E");
+  --k-ic-good: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='black'%20d='M12%202.6l2.8%205.9%206.4.8-4.7%204.5%201.2%206.4L12%2017l-5.7%203.2%201.2-6.4-4.7-4.5%206.4-.8z'/%3E%3C/svg%3E");
   --k-ic-talk: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M21%2011.5a8%208%200%200%201-11.7%207.1L4%2020l1.2-4.6A8%208%200%201%201%2021%2011.5z'/%3E%3C/g%3E%3C/svg%3E");
   --k-ic-pen: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2020h4L19.5%208.5l-4-4L4%2016v4z'/%3E%3Cpath%20d='M13.5%206.5l4%204'/%3E%3C/g%3E%3C/svg%3E");
   --k-ic-book: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%205.5A2.5%202.5%200%200%201%206.5%203H20v14H6.5A2.5%202.5%200%200%200%204%2019.5z'/%3E%3Cpath%20d='M4%2019.5A2.5%202.5%200%200%200%206.5%2022H20v-5'/%3E%3C/g%3E%3C/svg%3E");
@@ -115,6 +116,7 @@
 }
 .k-i[data-i="today"] { --k-ic: var(--k-ic-today); }
 .k-i[data-i="talk"] { --k-ic: var(--k-ic-talk); }
+.k-i[data-i="good"] { --k-ic: var(--k-ic-good); }
 .k-i[data-i="pen"] { --k-ic: var(--k-ic-pen); }
 .k-i[data-i="book"] { --k-ic: var(--k-ic-book); }
 .k-i[data-i="cards"] { --k-ic: var(--k-ic-cards); }
