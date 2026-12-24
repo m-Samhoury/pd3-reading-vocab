@@ -459,6 +459,8 @@ When version 2 comes back it waits for him: both versions with only the marked p
 
 **Giving drills (PD3-56).** *Give drills* under the next lesson opens the library by mistake type: tick questions, edit one (saved as his own copy), write his own, then *Give N drills*. One picked set per lesson; he can change it or take it back until the learner has answered one question. Nothing about drills shows while the server does not answer `get` with `drills: true`. Ticks not yet given are kept in this browser tab only.
 
+**Drills from his marks (PD3-58, teacher side).** With drills on, *Send back to student* opens one more step: a set made from his typed marks, grouped by type. It holds the learner's own sentence with a gap (only when the teacher has written the answer) and one library question per type; he unticks, edits or adds, then sends back with or without drills. The set belongs to the writing task and stays locked until version 2 is sent or the task is closed.
+
 
 ## Layout
 
