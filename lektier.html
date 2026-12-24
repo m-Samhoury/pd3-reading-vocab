@@ -160,7 +160,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-opts .lk-tile { display: inline-flex; align-items: center; gap: 8px; }
 .lk-opts .lk-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
 .lk-opts .lk-tile .k-i { width: 18px; height: 18px; }
-.lk-fbx { justify-self: stretch; }
+.lk-fbx { justify-self: stretch; overflow-wrap: anywhere; }
+.lk-fbx h3 { min-width: 0; }
 .lk-fbx .k-fb-act { justify-content: flex-end; }
 .lk-narrowonly { display: none; }
 @media (min-width: 860px) { .k-card.lk-desk { padding: 24px 28px; } }
@@ -1064,7 +1065,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     const { st } = drillNow(l, key);
     if (st.result) return;
     const right = PD3Lektier.judge(q, given);
-    st.result = { right };
+    st.result = { right, at: performance.now() };
     if (st.queue) return redraw("#drillNext");
     store.set(OUTBOX, [...outbox(), { lid: l.id, key, rev: st.rev, qid: q.id, right, at: new Date().toISOString() }]);
     writes++; seen = "";
@@ -1158,13 +1159,15 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     return [el("p", null, el("b", null, bi("dOrder"))),
       el("div", { class: "lk-tiles lk-line", role: "group", "aria-label": T.dLine[0], "aria-live": "polite", ...da },
         q.pre ? el("span", null, q.pre) : null, ...st.chosen.map(i => tile(i, true)), st.chosen.length < q.tiles.length ? el("span", { class: "lk-gap" }) : null, q.post ? el("span", null, q.post) : null),
-      el("div", { class: "lk-tiles lk-pool", ...da }, ...order.filter(i => !st.chosen.includes(i)).map(i => tile(i, false))), form];
+      st.chosen.length < q.tiles.length ? el("div", { class: "lk-tiles lk-pool", ...da }, ...order.filter(i => !st.chosen.includes(i)).map(i => tile(i, false))) : null, form];
   }
   function feedback(l, key, q, st) {
     const right = st.result.right, items = itemsOf(marksOf(l, { id: key }));
     const wrote = q.src === "student" ? items.find(m => m.id === q.markId)?.quote : "";
     const next = el("button", { type: "button", class: "btn go", id: "drillNext", "data-focus": "dnext" }, bi("dNext"));
-    next.addEventListener("click", () => nextQuestion(lesson(), key));
+    // a double or a held Enter on the answer must not skip past the teacher's answer
+    next.addEventListener("keydown", e => { if (e.repeat) e.preventDefault(); });
+    next.addEventListener("click", () => { if (performance.now() - st.result.at > 300) nextQuestion(lesson(), key); });
     const waiting = notSent && outbox().some(e => e.lid === l.id && e.key === key);
     return el("div", { class: "k-fb lk-fbx " + (right ? "right" : "wrong"), role: "status" }, el("span", { class: "k-fb-ico" }, icon(right ? "check" : "x")),
       el("h3", null, right ? bi("dRight") : bi("dWrong", "span", q.a)),

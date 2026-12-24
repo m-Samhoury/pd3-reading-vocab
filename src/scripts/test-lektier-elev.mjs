@@ -994,6 +994,15 @@ await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.
 await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op: "tick", lessonId: "now", taskId: "a", done: true }) })).text();
 await q(`document.dispatchEvent(new Event("visibilitychange"))`); await sleep(600);
 check("57 a redraw keeps the typed text and the focus", await count() === "1 af 2" && await q(`document.activeElement.id === "drillInput" && document.activeElement.value === "halvt skre"`) === true);
+// a long word, and a double Enter
+const LONG_WORD = "sundhedsforsikringsordningen";
+await reset({ lessons: [DL({ drills: { lesson: { rev: 1, givenAt: "2027-01-01T10:00:00Z", items: [{ ...Q1, a: LONG_WORD + LONG_WORD }, Q2] } } })] });
+await open("lektier.html#o=now/~lesson", { code: OWNER, width: 375 });
+await settled();
+await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.value = "til"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+await key("Enter", 13, "\r"); await key("Enter", 13, "\r");
+check("57 a double Enter keeps the teacher's answer on screen", /Din lærers svar/.test(await fb()), await fb());
+await looksRight("57 AC-8 375 a very long word in the answer: no sideways scroll");
 // I dag counts the set
 await reset({ lessons: [DL({ work: { ticks: { a: true }, texts: {} } })] });
 await open("index.html", { code: OWNER });
