@@ -157,6 +157,10 @@ A mark is a mistake (`type` 1 to 9), a comment on a sentence (`note: true`, `typ
 
 `POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` or `gone` (with the current lesson) or `too-late`; 400 also `full`, `not-sent` and the text ops' codes; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
 
+## The archive (PD3-67)
+
+`lesson.archive` (`lessonId`, `archived: true|false`, teacher only) sets or removes `archived: true` in the lesson's `homework.json`. Nothing else changes: `rev` stays, `lesson.save` keeps the mark whatever the page sends, and the learner's page ignores it.
+
 ## Drills (PD3-56 to 58)
 
 `get` answers `drills: true`; the pages show drills only then. The teacher gives **sets** of questions per lesson (`drills.give`, `drills.takeback`; refused once one question is answered), the learner sends one answer at a time (`drill.answer`), and the teacher keeps his own questions per sync code (`questions.save`, `questions.delete`). A set keyed `lesson` was picked from the library; a set keyed by a task id comes from the marks of that text, and the server gives the learner none of its questions until version 2 is sent or the task is closed without one. The page judges an answer (`judge` in `lektier-client.js`); the server records right or wrong. Stored beside the lesson in `drills.json` (sets) and `work.json` (answers), and in `<code hash>/.drills/questions.json` (his questions).

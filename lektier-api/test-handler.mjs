@@ -154,6 +154,21 @@ r = await laerer("marks.save", { ...o, rev: 0, items: [around, held, holds, insi
 ok(r.status === 200 && r.data.lesson.marks.t2.items.length === 4, "a Good mark may hold a mistake, and lie inside one");
 ok((await laerer("marks.sendback", { ...o, rev: 1 })).status === 200 && (await elev("get")).data.lessons[0].marks.t2.items.length === 4, "and the learner gets both");
 
+// ── the archive (PD3-67) ──
+await seed(storage, { lessons: [{ id: "a", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: null } } } }] });
+const first = async (who = laerer) => (await who("get")).data.lessons[0];
+ok(!("archived" in await first()), "a lesson stored before is not archived");
+ok((await elev("lesson.archive", { lessonId: "a", archived: true })).status === 400, "elev cannot archive");
+ok((await laerer("lesson.archive", { lessonId: "a", archived: "yes" })).status === 400 && (await laerer("lesson.archive", { lessonId: "nope", archived: true })).status === 400, "only yes or no, only a lesson that is there");
+r = await laerer("lesson.archive", { lessonId: "a", archived: true });
+const before = await first();
+ok(r.status === 200 && r.data.lesson.archived === true && before.archived === true && before.rev === r.data.lesson.rev && before.work.texts.t2.v1.text === text, "archived: nothing is lost and rev stays");
+r = await laerer("lesson.save", { lesson: { id: "a", rev: before.rev, date: "2027-01-12", topic: "Ny", tasks: lesson.tasks, archived: false } });
+ok(r.status === 200 && (await first()).archived === true && (await first()).topic === "Ny", "a save, also from an old page, keeps it in the archive");
+ok((await first(elev)).tasks.length === before.tasks.length && (await elev("tick", { lessonId: "a", taskId: "t1", done: true })).status === 200, "the learner still sees the lesson and works on it");
+r = await laerer("lesson.archive", { lessonId: "a", archived: false });
+ok(r.status === 200 && !("archived" in r.data.lesson), "and it can be moved back");
+
 // ── drills ──
 const gap = { id: "g1", type: 6, form: "gap", src: "exam", q: "Han venter ___ bussen.", a: "på" };
 const pick = { id: "p1", type: 8, form: "pick", src: "draft", q: "___ have", opts: ["en", "et"], a: "en" };
