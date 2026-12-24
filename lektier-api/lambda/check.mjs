@@ -152,9 +152,9 @@ export function countChanged(before, after, places) {
   return places.filter(p => touched(front, p) && touched(back, p)).length;
 }
 
-/** The deployed checker. The API key and the owner's code hash lie in SSM Parameter Store (check-setup.sh);
-    they are read on first use and never leave the function. owner() is null when the check is not set up. */
-export function awsChecker({ keyName = "/pd3-lektier/anthropic-key", ownerName = "/pd3-lektier/check-owner", model, effort } = {}) {
+/** The deployed checker. The API key lies in SSM Parameter Store (check-setup.sh); it is read on first use and
+    never leaves the function. ready() is false when the check is not set up. */
+export function awsChecker({ keyName = "/pd3-lektier/anthropic-key", model, effort } = {}) {
   const cache = new Map();
   let client = null;
   async function param(Name) {
@@ -166,11 +166,11 @@ export function awsChecker({ keyName = "/pd3-lektier/anthropic-key", ownerName =
     return cache.get(Name);
   }
   return {
-    async owner() {
-      try { return (await param(ownerName)).toLowerCase(); }
+    async ready() {
+      try { return !!(await param(keyName)); }
       catch (e) {
-        if (e?.name !== "ParameterNotFound") console.error("pd3-lektier owner parameter", e?.name);
-        return null;
+        if (e?.name !== "ParameterNotFound") console.error("pd3-lektier key parameter", e?.name);
+        return false;
       }
     },
     async ask(text) {

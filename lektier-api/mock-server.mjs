@@ -32,7 +32,7 @@ export function memoryStorage() {
 export function fakeChecker(set = {}) {
   return {
     set, asked: [],
-    async owner() { return this.set.allowed === false ? null : hashCode(MOCK_CODE); },
+    async ready() { return this.set.allowed !== false; },
     async ask(text) {
       this.asked.push(text);
       if (this.set.delay) await new Promise(r => setTimeout(r, this.set.delay));

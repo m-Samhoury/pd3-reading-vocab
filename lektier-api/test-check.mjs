@@ -33,10 +33,15 @@ ok((await elev("check.run", { ...at, rev: 2 })).data.error === "conflict", "anot
 // ── who may ──
 await post(OTHER, "elev", "draft", { ...at, version: 1, text: TEXT, rev: 0 });
 r = await post(OTHER, "elev", "check.run", { ...at, rev: 1 });
-ok(r.status === 403 && r.data.error === "no-check" && !checker.asked.length, "another code never reaches the model (AC-8)");
-ok((await post(OTHER, "elev", "get")).data.check === null, "another code is told there is no check");
+ok(r.status === 200 && r.data.left === 4 && checker.asked.length === 1, "every code may check");
+ok((await post(OTHER, "laerer", "get")).data.selfCheck === true, "every code's teacher page knows there is a check");
+checker.set = { allowed: false };
+r = await post(OTHER, "elev", "check.run", { ...at, rev: 1 });
+ok(r.status === 403 && r.data.error === "no-check" && checker.asked.length === 1, "not set up: no code reaches the model");
+ok((await post(OTHER, "elev", "get")).data.check === null, "not set up: the page is told there is no check");
+checker.set = {}; checker.asked.length = 0;
 ok((await laerer("check.run", { ...at, rev: 3 })).status === 403 && !("check" in (await laerer("get")).data), "laerer has no check");
-ok((await elev("get")).data.check.left === 5, "get says how many are left");
+ok((await elev("get")).data.check.left === 5, "get says how many are left; another code's check does not count here");
 const none = await createHandler(storage)({ requestContext: { http: { method: "POST" } }, body: JSON.stringify({ code: MOCK_CODE, as: "elev", op: "check.run", ...at, rev: 3 }) });
 ok(none.statusCode === 403, "a server without a checker has no check");
 
@@ -57,7 +62,7 @@ r = await elev("check.places", { ...at, checkId, type: 8 });
 ok(r.data.places.length === 2 && r.data.places.every(p => TEXT.slice(p.start, p.end) === p.quote) && Object.keys(r.data.places[0]).join() === "start,end,quote", "places of one type, from the learner's own text (AC-3)");
 ok(!/havde/.test((await elev("check.places", { ...at, checkId, type: 2 })).body), "nothing else the model wrote comes through");
 ok((await elev("check.places", { ...at, checkId: "nope", type: 8 })).status === 400, "unknown check: 400");
-ok((await post(OTHER, "elev", "check.places", { ...at, checkId, type: 8 })).status === 403, "another code gets no places");
+ok((await post(OTHER, "elev", "check.places", { ...at, checkId, type: 8 })).status === 400, "another code gets none of these places");
 ok(!/checks|bagsiden.*quote/.test((await elev("get")).body) && (await laerer("get")).data.lessons[0].checks === undefined, "before sending nobody gets the check in a lesson (AC-11)");
 
 // ── failures ──
