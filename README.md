@@ -451,6 +451,8 @@ Texts without a file use the browser voice (🔊 and 🐢 are hidden when there 
 
 `lektier-laerer.html` (from `src/templates/lektier-laerer.html`, English only) opens with the learner's sync code (open the sync link or scan the QR code once in his browser). Anyone who has that code can see both sides: the homework, the texts and the marks. The server is `lektier-api/`. Test, after `render.py`: `node src/scripts/test-lektier-laerer.mjs . <scratch> <chrome port> <http port>` (the mock runs on http port + 1).
 
+**Before the lesson (PD3-62).** With no item chosen the page opens on a brief, also the first row under *Lessons*: the texts and second versions that wait (one button each), what is late from earlier lessons, the next lesson's tasks, drill answers per mistake type and the self-check per text. The drill and self-check numbers cover today and the 13 days before. A drill question counts by its first try, on the day it was last answered; a self-check counts on the day the text was sent.
+
 A saved lesson opens as its status (PD3-64): each task with where it stands, late days, a button to each sent text and the drills given. The form and its preview open on *Edit homework* and for a new lesson. An unsent text is never shown to him, so a writing task reads *Nothing sent yet* until it is sent.
 
 When a text is sent, the learner can copy a link to it (*Kopiér link til din lærer*); after *Send back*, the teacher can copy a link to the task for the student. The link holds only the lesson and task ids and needs the sync code on the device; the page sends nothing itself (PD3-65).

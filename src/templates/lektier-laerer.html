@@ -251,7 +251,54 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-d-sum { list-style: none; margin: 0; padding: 0; }
 .t-d-lock { background: var(--kobolt-tint); padding: 12px; border-radius: 14px; font-weight: 500; }
 .t-d-lock .k-i { flex: none; }
+/* PD3-62: the before-lesson brief (b-) */
+.b-desk { display: grid; gap: 16px; padding: 16px 20px 20px; }
+.b-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.b-top h2 { font-size: 1.25rem; }
+.b-sec { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.b-sec h3 { font-size: 1rem; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.b-sec h3 small { font: 500 .875rem/1.3 var(--body); color: var(--ink-2); letter-spacing: 0; }
+.b-cols { display: grid; gap: 16px 28px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1100px) { .b-cols { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); } }
+.b-col { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.b-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.b-wait + .b-wait { margin-top: 4px; }
+.b-wait { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 8px 6px 14px; border-radius: 14px; background: var(--paper); }
+.b-wait > .k-i { width: 20px; height: 20px; color: var(--ink-2); }
+.b-wait .btn { min-width: 172px; justify-content: center; }
+.b-t { display: grid; gap: 1px; min-width: 0; line-height: 1.3; }
+.b-t b, .b-t small { overflow-wrap: anywhere; }
+.b-t small { font-size: .8125rem; color: var(--ink-2); }
+.b-none { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-radius: 14px; background: var(--paper); font-weight: 600; }
+.b-none .k-i { width: 20px; height: 20px; color: var(--right); }
+.b-a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; min-height: 34px; padding: 3px 8px; margin: 0 -8px; border-radius: 12px; color: var(--ink); text-decoration: none; line-height: 1.3; }
+.b-a:hover { background: var(--sunk); }
+.b-a:hover .b-n { text-decoration: underline; text-underline-offset: 3px; }
+.b-n { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.b-hole { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--line-strong); }
+.b-hole .k-i { display: none; width: 14px; height: 14px; }
+.is-done > .b-hole { border: 0; background: var(--ink); color: var(--surface); }
+.is-done > .b-hole .k-i { display: block; }
+.b-st { font-size: .875rem; color: var(--ink-2); white-space: nowrap; }
+.b-dr, .b-dh { grid-template-columns: 24px minmax(0, 1fr) 48px 44px; }
+.b-a .t-n { width: 24px; height: 24px; }
+.b-dh { display: grid; gap: 10px; font-size: .8125rem; font-weight: 700; color: var(--ink-2); text-align: right; }
+.b-dh span:first-child { grid-column: 1 / 3; text-align: left; font-weight: 500; }
+.b-num { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.b-ok { font-weight: 500; color: var(--ink-2); }
+.b-good { display: flex; gap: 8px; font-size: .875rem; color: var(--ink-2); }
+.b-good .k-i { flex: none; width: 18px; height: 18px; color: var(--right); }
+.b-plain { grid-template-columns: minmax(0, 1fr) auto; }
+.b-page { padding-bottom: 12px; }
+.t-listcol .lk-mini { margin-top: 9px; }
+.t-listcol .t-give { margin-top: 8px; }   /* the first row of the list must not push a lesson past 800 px */
+@media (pointer: coarse), (max-width: 560px) { .b-a { min-height: 44px; } }
+@media (max-width: 560px) {
+  .b-wait { grid-template-columns: minmax(0, 1fr); padding: 12px; } .b-wait > .k-i { display: none; }
+  .b-a:not(.b-dr, .b-plain) .b-st { grid-column: 2; white-space: normal; }
+}
 </style>
+
 </head>
 <body class="z-skriv">
 <header class="topbar">
@@ -507,7 +554,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const coming = byDate.filter(l => l.date >= today()), past = byDate.filter(l => l.date < today()).reverse();
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
-      el("a", { class: "lk-lia", href: key === "new" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
+      el("a", { class: "lk-lia", href: key === "new" || key === "brief" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = setsOf(l);
       const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;
       const late = api.lateDays(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
@@ -524,6 +571,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("div", { class: "k-part t-listhead" }, el("h1", null, "Lessons"), el("a", { class: "btn sm", href: "#new" }, "+ New lesson")),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, all, el("div", { id: "tLists" },
+        lessons.length > 0 && el("ul", { class: "lk-lis b-home" }, row("brief", "today", "Before the lesson", "What waits, and how it goes")),
         group("Waiting for you", todo.map(textRow), todo.length),
         group(coming.length > 1 ? "Coming lessons" : "Next lesson", coming.map(l => lessonRow(l, "book"))),
         group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
@@ -1957,16 +2005,112 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return [block, (block || dSaid) && el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid)].filter(Boolean);
   };
 
+  // ── before the lesson (PD3-62): what waits, and how it goes. Every row opens what it speaks about ──
+  const BRIEF_DAYS = 14;                            // drill and self-check numbers: today and the 13 days before
+  const briefSince = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (BRIEF_DAYS - 1)); return d; };
+  // PD3-67: what is late is decided here, so a lesson in the archive is left out here and nowhere else
+  const briefLate = () => [...lessons].filter(l => l.date < today()).sort((a, b) => a.date.localeCompare(b.date)).flatMap(l => [
+    ...live(l).filter(t => !taskState(l, t).done).map(t => ({ lesson: l, text: t.text })),
+    ...setsOf(l).filter(s => s.key === "lesson" && !s.done).map(() => ({ lesson: l, text: "Øvelser (your drills)" })),
+  ]);
+  // version 2: the marks only he can settle (the same rule as on its own screen)
+  function briefToDecide(x) {
+    const m = marksOf(x), v2 = second(x), typed = (m.items || []).filter(i => i.type), d = v2s.get(x.key);
+    const chosen = { ...m.v2?.decisions, ...(d?.sentAt === v2.sentAt ? d.decisions : null) };
+    const now = Object.fromEntries(placesIn(x.text.text, v2.text, typed).map(p => [p.id, v2.text.slice(p.start, p.end)]));
+    return typed.filter(i => !chosen[i.id] && !(i.mode === "answer" && i.answer.trim() && bare(now[i.id]) === bare(i.answer))).length;
+  }
+  // every drill question answered in the period: its type, and whether the first try was right
+  function briefDrills() {
+    const since = briefSince(), by = new Map();
+    for (const l of lessons) for (const [key, set] of Object.entries(l.drills || {})) for (const q of set.items || []) {
+      const p = l.work?.drills?.[key]?.[q.id];
+      if (!p || !TYPES[q.type - 1] || new Date(p.at) < since) continue;
+      const x = by.get(q.type) || by.set(q.type, { type: q.type, name: TYPES[q.type - 1][0], right: 0, wrong: 0 }).get(q.type);
+      x[p.first ? "right" : "wrong"]++;
+    }
+    return [...by.values()].sort((a, b) => a.type - b.type);
+  }
+  const briefSection = (title, small, ...body) => el("section", { class: "b-sec" }, el("h3", null, title, small && el("small", null, small)), ...body);
+  const briefRow = (href, cls, ...cells) => el("li", null, el("a", { class: "b-a" + (cls ? " " + cls : ""), href }, ...cells));
+  const briefHole = done => [el("span", { class: "b-hole", "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, done ? "Done" : "Not done")];
+  const briefTask = (href, done, name, state) => briefRow(href, done ? "is-done" : "", ...briefHole(done), el("span", { class: "b-n", lang: "da" }, name), el("span", { class: "b-st" }, state));
+
+  function briefWaiting() {
+    const todo = waiting();
+    if (!todo.length) return el("p", { class: "b-none" }, icon("check"), "Nothing. Every text is marked and sent back.");
+    return el("ul", { class: "b-rows" }, todo.map((x, i) => {
+      const two = toDecide(x), open = two ? briefToDecide(x) : 0, topic = x.lesson.topic || "Lesson";
+      const sub = two ? `${open ? `${plural(open, "mark")} for you to decide` : "Ready to send back"} · came back ${sentAt(second(x).sentAt)}`
+        : `${plural(x.text.words, "word")} · sent ${sentAt(x.text.sentAt)}`;
+      return el("li", { class: "b-wait", "data-wait": x.key }, icon("pen"),
+        el("span", { class: "b-t" }, el("b", null, `${topic}: ${two ? "version 2" : "text to mark"}`), el("small", null, sub)),
+        el("a", { class: "btn sm" + (i ? "" : " go"), href: "#" + x.key, "aria-label": `${two ? "Check version 2" : "Mark text"}: ${topic}` }, two ? "Check version 2" : "Mark text"));
+    }));
+  }
+  function briefNext(next) {
+    if (!next) return briefSection("Next lesson", null, el("p", { class: "lk-sub" }, "No homework is set for a coming lesson."),
+      el("p", null, el("a", { class: "btn" + (waiting().length ? "" : " go"), href: "#new" }, "New lesson")));
+    const tasks = live(next), sets = setsOf(next), n = doneOf(next, tasks.map(t => t.id)) + sets.filter(s => s.done).length;
+    return briefSection(`Next lesson: ${next.topic || "Lesson"}`, `${n} of ${tasks.length + sets.length} done`, el("ul", { class: "b-rows" },
+      tasks.map(t => { const s = taskState(next, t); return briefTask(s.open?.href || "#l=" + next.id, s.done, clip(t.text), s.text); }),
+      sets.map(s => briefTask("#l=" + next.id, s.done, s.key === "lesson" ? "Øvelser (your drills)" : "Øvelser (from your marks)",
+        s.locked ? "Opens after version 2" : `${s.right} of ${plural(s.total, "question")} done`))));
+  }
+  function briefDrillBlock() {
+    const list = briefDrills(), all = x => x.right + x.wrong;
+    const bad = list.filter(x => x.wrong).sort((a, b) => (all(b) >= 4) - (all(a) >= 4) || b.wrong - a.wrong || all(b) - all(a)), good = list.filter(x => !x.wrong);
+    const count = list.reduce((n, x) => n + all(x), 0);
+    const rows = bad.map(x => { const row = briefRow("#drills", "b-dr", el("span", { class: "t-n", "aria-hidden": "true" }, String(x.type)), el("span", { class: "b-n" }, x.name),
+        el("span", { class: "b-num" }, String(x.wrong)), el("span", { class: "b-num b-ok" }, String(x.right)));
+      row.dataset.type = x.type;
+      row.firstChild.setAttribute("aria-label", `${x.type} ${x.name}: ${x.wrong} wrong, ${x.right} right. Give drills on it`);
+      row.firstChild.addEventListener("click", () => { dType = x.type; dForm = ""; if (!ed?.typed) ed = null; });
+      return row; });
+    return briefSection("Drills, first try", `${count ? plural(count, "question") + " · " : ""}the last two weeks`,
+      !count && el("p", { class: "lk-sub" }, "No drills done in this time."),
+      bad.length > 0 && el("div", { class: "b-dh", "aria-hidden": "true" }, el("span", null, "Open a type to give drills on it"), el("span", null, "Wrong"), el("span", null, "Right")),
+      bad.length > 0 && el("ul", { class: "b-rows" }, rows),
+      good.length > 0 && el("p", { class: "b-good" }, icon("check"), el("span", null, "All right: " + good.map(x => `${x.name} (${all(x)})`).join(", "))));
+  }
+  function briefSelfCheck() {
+    const since = briefSince();
+    const used = sentTexts().filter(x => x.lesson.checks?.[x.task.id] && new Date(x.text.sentAt) >= since).reverse();
+    if (!used.length && !selfCheckOn) return null;
+    return briefSection("Self-check", "possible mistakes your student changed before sending",
+      !used.length ? el("p", { class: "lk-sub" }, "Not used in this time.") : el("ul", { class: "b-rows" }, used.map(x => {
+        const c = x.lesson.checks[x.task.id];
+        return briefRow("#" + x.key, "b-plain", el("span", { class: "b-n" }, x.lesson.topic || "Lesson"), el("span", { class: "b-st" }, c.total ? `changed ${c.changed} of ${c.total}` : "found none"));
+      })));
+  }
+  let briefDay = "";                                // the day it was drawn: its days and dates go stale at midnight
+  function brief() {
+    briefDay = today();
+    const next = nextLesson(), late = briefLate();
+    const days = next && Math.round((Date.parse(next.date) - Date.parse(today())) / 864e5);
+    return el("section", { class: "k-card lk-desk b-desk", "data-view": "brief", "aria-labelledby": "deskH" },
+      el("header", { class: "b-top" }, el("h2", { id: "deskH", tabindex: "-1" }, "Before the lesson"),
+        next && tag(null, `${enDay(next.date)} · ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}`)),
+      briefSection("Waiting for you", null, briefWaiting()),
+      el("div", { class: "b-cols" },
+        el("div", { class: "b-col" },
+          late.length > 0 && briefSection("Late", null, el("ul", { class: "b-rows b-late" }, late.map(x => briefRow("#l=" + x.lesson.id, "", ...briefHole(false),
+            el("span", { class: "b-n" }, `${x.lesson.topic || "Lesson"}: ${clip(x.text)}`), tag("clock", lateText(api.daysLate(x.lesson)), "almost"))))),
+          briefNext(next)),
+        el("div", { class: "b-col" }, drillsOn && briefDrillBlock(), briefSelfCheck())));
+  }
+
   const noLibrary = () => el("section", { class: "k-card lk-desk lk-stack", "aria-labelledby": "deskH" },
     el("h2", { id: "deskH", tabindex: "-1" }, "Give drills"), el("p", null, "Drills go to a coming lesson. Set the homework for the next lesson first."), el("a", { class: "btn go", href: "#new" }, "Set homework"));
 
   // what to open when the address names nothing: a waiting text, else the next lesson, else the latest
-  const fallback = () => { const byDate = [...lessons].sort((a, b) => a.date.localeCompare(b.date)); return waiting()[0]?.key || (byDate.find(l => l.date >= today()) || byDate.at(-1))?.id || null; };
-  const exists = key => key === "new" || key === "drills" && drillsOn || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
+  const fallback = () => lessons.length ? "brief" : null;   // PD3-62: with no item chosen, the brief
+  const exists = key => key === "new" || key === "brief" && lessons.length > 0 || key === "drills" && drillsOn || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
   function fromHash() {
     const h = location.hash;
     if (h === "#new") return "new";
     if (h === "#drills" && drillsOn) return "drills";
+    if (h === "#brief") return fallback();
     const key = h.startsWith("#l=") ? h.slice(3) : h.startsWith("#t=") ? h.slice(1) : null;
     return key && exists(key) ? key : fallback();
   }
@@ -1977,7 +2121,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!cur) return show(emptyScreen());
     const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
     view?.destroy(); view = null;
-    app.replaceChildren(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : cur === "new" || drafts.has(cur) ? homework(cur, said) : statusView(lessonOf(cur), said))));
+    app.replaceChildren(el("div", { class: "lk-page" + (cur === "brief" ? " b-page" : ""), "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "brief" ? brief() : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : cur === "new" || drafts.has(cur) ? homework(cur, said) : statusView(lessonOf(cur), said))));
     if (x) { view?.mount(); markOpened(x); }          // the drills step has no marking view
   }
   // back on the tab: fetch what the learner has sent since, without touching anything he has typed
@@ -1988,6 +2132,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const now = res.data.questions || [], sameBank = JSON.stringify(now) === JSON.stringify(bank), sameDrills = !!res.data.drills === drillsOn;
     bank = now; drillsOn = !!res.data.drills;
     if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons) && sameBank && sameDrills) {   // nothing new: leave the page as it is
+      if (cur === "brief" && briefDay !== today()) return render();
       const x = sentTexts().find(i => i.key === cur);
       return x ? markOpened(x) : undefined;
     }

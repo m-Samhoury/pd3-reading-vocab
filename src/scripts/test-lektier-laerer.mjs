@@ -95,7 +95,7 @@ const shot = async name => {
 };
 let initId = null;
 // open the page as a fresh device: empty storage, then the sync code and the server address
-async function open({ code = null, url = MOCK, hash = "" } = {}) {
+async function open({ code = null, url = MOCK, hash = "", stay = false } = {}) {
   await send("Page.navigate", { url: "about:blank" });
   await send("Storage.clearDataForOrigin", { origin: ORIGIN, storageTypes: "local_storage" });
   if (initId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: initId });
@@ -107,6 +107,12 @@ async function open({ code = null, url = MOCK, hash = "" } = {}) {
   errors = []; requests = [];
   await send("Page.navigate", { url: PAGE + hash });
   await waitFor(`document.querySelector("#app [data-state]") && document.querySelector("#app [data-state]").dataset.state !== "loading"`);
+  // PD3-62: with no address the brief opens. The checks written before it go on to the item it names: the first
+  // waiting text, else the first lesson in the list. `stay` keeps the brief.
+  if (!hash && !stay && await ev(`!!document.querySelector('[data-view="brief"]')`)) {
+    await ev(`(document.querySelector(".b-wait a") || document.querySelector('.lk-li[data-key]:not([data-key="brief"]):not([data-key*="="]) a'))?.click()`);
+    await waitFor(`!document.querySelector('[data-view="brief"]')`);
+  }
 }
 const state = () => ev(`document.querySelector("#app [data-state]")?.dataset.state`);
 const text = () => ev(`document.querySelector("#app").textContent`);
@@ -210,7 +216,7 @@ check("64 AC-1 AC-7 a saved lesson opens as its status, with no form and no prev
 await edit();
 check("40 AC-8 the list and the preview count the same", /2 of 4 done/.test(await ev(`document.querySelector(".lk-li.is-cur small").textContent`)) && await ev(`document.querySelector("#tCount").textContent`) === "2 af 4 færdige", await text());
 await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#deskH").textContent === "Om vejret"`); await edit();
-check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li:not([data-key=drills])").length === 3 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
+check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li:not([data-key=drills]):not([data-key=brief])").length === 3 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
 check("64 it is the other lesson's form", await ev(`document.querySelector("#tLines").value`) === "Tal om vejret");
 await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector('[data-k="edit"]')`); await edit();
 await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
@@ -394,7 +400,7 @@ await view(1280, false);
 await seed([lesson, older]); await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });
 check("40 375 px: the list shows only the open lesson", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 1);
 await click(".lk-all");
-check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li:not([data-key=drills])")].filter(n => n.offsetParent).length`) === 3);
+check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li:not([data-key=drills]):not([data-key=brief])")].filter(n => n.offsetParent).length`) === 3);
 await view(1280, false);
 await each("40-new", async n => { await seed([]); await open({ code: OWNER, hash: "#new" }); await layout(n); await shot(n); });
 
@@ -1062,6 +1068,108 @@ const noted = { ...mk("m6", "en tur", 3, "answer", "tur", T.indexOf("en tur")), 
 await seed(lesson58().map(l => ({ ...l, marks: { sw: { ...l.marks.sw, items: [marks58[0], whole, noted] } } }))); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
 check("58 a whole marked sentence gives its type's library question, not a lone gap", await ev(`!document.querySelector('.t-d-q[data-q="s-m5"]') && !!document.querySelector('.t-d-group[data-type="5"] .t-d-q')`));
 check("58 a comment with a type makes no drill and no type group", await ev(`!document.querySelector('.t-d-q[data-q="s-m6"]') && !document.querySelector('.t-d-group[data-type="3"]')`));
+}
+
+// ── PD3-62: the before-lesson brief (all texts invented) ─────────────────────────────────
+{
+const task = (id, kind, text, goal = null) => ({ id, kind, text, goal, removed: false });
+const les = (id, date, topic, tasks, work, more) => ({ id, rev: 1, date, topic, docUrl: "", tasks, work: { ticks: {}, texts: {}, ...work }, ...more });
+const V1 = "I går tog jeg til havnen med min ven. Vi spiste en is og så på bådene.";
+const sent = (text, n) => ({ rev: 2, text, words: text.split(" ").length, updatedAt: at(n), sentAt: at(n) });
+const item = (id, quote, type, mode, answer) => ({ id, start: V1.indexOf(quote), end: V1.indexOf(quote) + quote.length, quote, type, mode, answer, comment: type ? "" : "Godt" });
+const V2MARKS = [item("a", "en is", 8, "answer", "et is"), item("b", "til", 6, "answer", "ned til"), item("c", "bådene", 9, "type", ""), { ...item("d", "min ven", null, "type", ""), note: true }];
+const q = (id, type) => ({ id, type, form: "gap", q: "Jeg går ___ skole.", a: "i", src: "yours" });
+// the hand count: [type, first try right, days ago, how many]
+const ANSWERS = [[5, false, 1, 2], [5, true, 2, 2], [6, false, 3, 1], [6, true, 13, 2], [8, true, 4, 2], [1, false, 5, 3], [2, false, 14, 1]];
+const items = ANSWERS.flatMap(([type, , , n], i) => Array.from({ length: n }, (_, k) => q(`q${i}-${k}`, type)));
+const done = Object.fromEntries(ANSWERS.flatMap(([, first, ago, n], i) => Array.from({ length: n }, (_, k) => [`q${i}-${k}`, { first, right: true, at: at(-ago) }])));
+const later = les("later", inDays(9), "Senere", [task("z", "read", "Læs tekst 9")]);
+const next = les("next", inDays(4), "En weekend", [task("a", "read", "Læs tekst 4 om byen"), task("b", "watch", "Se videoen om byen"), task("c", "write", "Skriv om en weekend (150 ord)", 150),
+  task("d", "words", "Lær 10 ord om transport"), task("e", "prepare", "Forbered 5 spørgsmål")], { ticks: { a: at(-1), b: at(-1) } }, { drills: { lesson: { rev: 1, givenAt: at(-1), items: [q("n1", 3), q("n2", 3)] } } });
+const past = les("past", inDays(-3), "Hos lægen", [task("r", "read", "Lær 8 ord om kroppen"), task("w", "write", "Skriv om et besøg", 50)],
+  { texts: { w: { v1: sent(V1, -1), v2: null } }, drills: { lesson: done } }, { drills: { lesson: { rev: 1, givenAt: at(-6), items } } });
+const two = les("two", inDays(-10), "Havnen", [task("v", "write", "Skriv om havnen", 50)],
+  { texts: { v: { v1: sent(V1, -30), v2: sent("I går tog jeg ned til havnen med min ven. Vi spiste et is og så på bådene.", -2) } } },
+  { marks: { v: { rev: 3, openedAt: at(-29), sentBackAt: at(-28), overall: "", items: V2MARKS, v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } });
+const ALL = [later, next, past, two];
+const waits = () => ev(`[...document.querySelectorAll(".b-wait")].map(n => n.textContent + " | " + [...n.querySelectorAll("a")].map(a => a.getAttribute("href")).join())`);
+const bText = () => ev(`document.querySelector('[data-view="brief"]')?.textContent || ""`);
+const rowsOf = sel => ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(n => n.textContent)`);
+const brief = () => open({ code: OWNER, stay: true });
+
+await view(1280, false); await seed(ALL); await brief();
+check("62 AC-2 no item chosen: the brief, not a text or a form", await ev(`!!document.querySelector('[data-view="brief"]') && !document.querySelector("#tForm, #tText")`));
+check("62 the list's first row is the brief and is marked", await ev(`document.querySelector(".t-listcol .lk-li").dataset.key + "|" + document.querySelector(".lk-li.is-cur").dataset.key`) === "brief|brief");
+check("62 the head names the next lesson", /Before the lesson.*\d+\/\d+ · in 4 days/.test(await bText()), await bText());
+let w = await waits();
+check("62 AC-3 one row and one button for each text and version 2", w.length === 2 && w.some(r => /Hos lægen: text to mark17 words · sent .*Mark text \| #t=past\/w$/.test(r)) && w.some(r => /Havnen: version 2.*came back .*Check version 2 \| #t=two\/v$/.test(r)), w);
+check("62 AC-3 version 2: only what he must decide is counted", w.some(r => /2 marks for you to decide/.test(r)), w);
+check("62 only the first button is yellow", await ev(`[...document.querySelectorAll('[data-view="brief"] .btn')].map(b => b.classList.contains("go")).join()`) === "true,false");
+check("62 opening the brief opens no text", (await server()).every(l => !l.marks.w?.openedAt && !l.marks.v?.v2?.openedAt));
+const nextRows = await rowsOf(".b-col:first-child .b-sec:last-child li");
+check("62 AC-4 every task of the next lesson with its state, then the drills", JSON.stringify(nextRows.map(r => r.replace(/^(Done|Not done)/, ""))) === JSON.stringify(["Læs tekst 4 om byenDone", "Se videoen om byenDone", "Skriv om en weekend (150 ord)Nothing sent yet", "Lær 10 ord om transportNot done", "Forbered 5 spørgsmålNot done", "Øvelser (your drills)0 of 2 questions done"]), nextRows);
+check("62 AC-4 and how many are done", /Next lesson: En weekend2 of 6 done/.test(await bText()), await bText());
+const lateRows = await rowsOf(".b-late li");
+check("62 AC-4 late: the open task of an earlier lesson, with the days", lateRows.length === 1 && /Hos lægen: Lær 8 ord om kroppen3 days late/.test(lateRows[0]), lateRows);
+const drillRows = await ev(`[...document.querySelectorAll(".b-dr[href]")].map(a => a.closest("li").dataset.type + ":" + [...a.querySelectorAll(".b-num")].map(n => n.textContent).join("/")).join(" ")`);
+check("62 AC-5 wrong/right per type equal the hand count, older than two weeks left out", drillRows === "5:2/2 1:3/0 6:1/2", drillRows);
+check("62 AC-5 the types with no mistake share one line, and the total", /All right: Gender \(2\)/.test(await bText()) && /12 questions · the last two weeks/.test(await bText()), await bText());
+check("62 AC-6 no repeated-mistakes row at all", !/again|Repeated/i.test(await bText()));
+const bottom = `Math.ceil(document.querySelector('[data-view="brief"]').getBoundingClientRect().bottom + scrollY)`;
+check("62 AC-7 the whole brief fits 1280 x 800", await ev(bottom) <= 800, await ev(bottom));
+// the keyboard reaches every row, and the focus shows
+const links = await ev(`document.querySelectorAll('[data-view="brief"] a[href]').length`), seen = new Set(), unseen = [];
+await ev(`document.querySelector("#deskH").focus()`);
+for (let i = 0; i < links; i++) { await key("Tab", 9); const f = await ev(`(a => ({ in: !!a.closest('[data-view="brief"]'), t: a.getAttribute("href") + a.textContent, o: getComputedStyle(a).outlineStyle }))(document.activeElement)`); if (f.in) seen.add(f.t); if (f.o === "none") unseen.push(f.t); }
+check("62 AC-8 the keyboard reaches every row, with a visible focus", links >= 10 && seen.size === links && !unseen.length, { links, seen: seen.size, unseen });
+for (const dark of [false, true]) {
+  await view(1280, dark);
+  const low = await ev(`(() => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const rgba = v => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data; };
+    const lum = p => [0, 1, 2].map(i => p[i] / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0);
+    const back = n => { for (; n; n = n.parentElement) { const v = getComputedStyle(n).backgroundColor; if (rgba(v)[3]) return rgba(v); } return rgba("#fff"); };
+    return [...document.querySelectorAll('[data-view="brief"] *')].filter(n => !n.closest(".sr-only, .btn") && [...n.childNodes].some(t => t.nodeType === 3 && t.data.trim()))
+      .map(n => { const a = lum(rgba(getComputedStyle(n).color)), b = lum(back(n)); return { t: n.textContent.slice(0, 30), r: Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 10) / 10 }; }).filter(x => x.r < 4.5); })()`);
+  check(`62 AC-8 contrast at least 4.5:1, ${dark ? "dark" : "light"}`, Array.isArray(low) && low.length === 0, low);
+  await shot(`62-brief-1280-${dark ? "dark" : "light"}`);
+}
+for (const dark of [false, true]) { await view(375, dark); await brief(); await layout(`62-brief-375-${dark ? "dark" : "light"}`); await shot(`62-brief-375-${dark ? "dark" : "light"}`); }
+await view(1280, false);
+noErrors("62");
+
+// every row opens what it speaks about
+const goes = async (sel, want) => { await brief(); await click(sel); await sleep(200); return (await ev(want)) === true; };
+check("62 a waiting button opens its text", await goes('.b-wait a[href="#t=two/v"]', `!!document.querySelector("#tClose")`), await ev(`location.hash + " " + document.querySelector("#deskH")?.textContent`));
+check("62 and the count there is the same", /2 for you to decide/.test(await text()), await text());
+await click('.lk-li[data-key="brief"] a'); await sleep(200);
+check("62 the list's row brings the brief back", await ev(`!!document.querySelector('[data-view="brief"]')`));
+check("62 a late row opens its lesson", await goes(".b-late a", `document.querySelector("#deskH").textContent === "Hos lægen"`));
+check("62 a drill row opens its type in the library", await goes('.b-dr[href]', `document.querySelector('[data-k="dtype-5"]')?.getAttribute("aria-pressed") === "true"`));
+
+// a question he is typing in the library survives a drill row
+await brief(); await click('.b-dr[href]'); await waitFor(`document.querySelector('[data-k="write"]')`); await click('[data-k="write"]'); await put("#tEd-q", "Min egen ___.");
+await click('.lk-li[data-key="brief"] a'); await sleep(200); await click('.b-dr[href]'); await sleep(300);
+check("62 a typed, unsaved question is still there after a drill row", await ev(`document.querySelector("#tEd-q")?.value`) === "Min egen ___.");
+
+await seed([next]); await brief();
+check("62 nothing waiting: it says so", /Nothing\. Every text is marked and sent back\./.test(await bText()) && (await waits()).length === 0 && !(await ev(`document.querySelector(".b-late")`)), await bText());
+check("62 no drills in the period: it says so", /No drills done in this time\./.test(await bText()), await bText());
+await seed([past]); await brief();
+check("62 no next lesson: it says so, with New lesson", /No homework is set for a coming lesson\./.test(await bText()) && await ev(`!!document.querySelector('[data-view="brief"] a[href="#new"]')`), await bText());
+await seed([]); await brief();
+check("62 no lessons yet: the screen as before", await state() === "empty" && !(await ev(`document.querySelector('[data-view="brief"]')`)));
+noErrors("62 states");
+
+// the self-check, through the learner's own steps
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ check: { allowed: true, marks: [{ type: 8, quote: "en hund" }, { type: 8, quote: "en kat" }] }, lessons: [{ id: "sc", date: inDays(3), topic: "Dyr", tasks: [{ id: "c", kind: "write", text: "Skriv om et dyr", goal: null, removed: false }] }] }) });
+await asElev("draft", { text: CHECKED, rev: 0 }); await asElev("check.run", { rev: 1 }); await asElev("draft", { text: CHECKED.replace("en hund", "et hund"), rev: 1 }); await asElev("send", { rev: 2 });
+await brief();
+check("62 self-check: how many it counted and how many were changed", /Self-check.*Dyrchanged 1 of 2/.test(await bText()), await bText());
+check("62 the self-check row opens the text", await goes('.b-plain', `/It counted 2 places; 1 was changed/.test(document.querySelector(".lk-selfcheck")?.textContent)`));
+// the tab left open until another day: drawn again, and a text older than the two weeks is gone from Self-check
+await brief(); await ev(`(() => { const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + 15 * 864e5); } static now() { return R.now() + 15 * 864e5; } }; document.dispatchEvent(new Event("visibilitychange")); })()`);
+check("62 on a new day the brief is drawn again, without a text sent before the two weeks", await waitFor(`/Self-check.*Not used in this time/.test(document.querySelector('[data-view="brief"]').textContent)`), await bText());
+noErrors("62 self-check");
 }
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
