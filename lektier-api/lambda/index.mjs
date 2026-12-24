@@ -3,6 +3,7 @@
 // Each sync code has its own homework, stored under the code's SHA-256 (never under the code itself). `as` picks what the answer shows; it is not checked (see the README).
 // Separate files per lesson, so the two sides never write the same one:
 //   lektier/<code hash>/<id>/homework.json (laerer)   work.json (elev)   marks.json (laerer)   checks.json (Tjek selv, private)
+//   drills.json (laerer): the lesson's sets of drills; lektier/<code hash>/.drills/questions.json: the teacher's own questions
 // Tjek selv (PD3-43, check.mjs) costs money, so only the one code set up for it may use it; a day counter lies in <code hash>/.check/.
 // Every write is conditional (ETag). CORS is set on the function URL, so no CORS headers here.
 // The AWS SDK is loaded on first use, so this file imports in plain Node (tests and the mock use a memory storage).
@@ -16,6 +17,11 @@ const KINDS = ["read", "watch", "words", "write", "prepare", "other"];
 const PREFIX = "lektier/";
 const MIN_WORDS = 20;
 const TRIES = 4;
+const FORMS = ["gap", "pick", "order", "fix"];
+const SOURCES = ["exam", "draft", "yours", "student"];
+const PICKED = "lesson";               // the key of the set picked from the library; the other keys are task ids (from the marks)
+const MAX_SET = 100;
+const MAX_QUESTIONS = 500;             // his own, per code
 const MAX_LESSONS = 200;              // per code: anyone can make a code
 
 export const hashCode = code => createHash("sha256").update(code).digest("hex");
@@ -94,7 +100,7 @@ function cleanLesson(l, old) {
   const tasks = l.tasks.map(t => {
     if (!isObj(t) || !KINDS.includes(t.kind)) throw bad();
     const tid = id(t.id);
-    if (seen.has(tid)) throw bad();
+    if (seen.has(tid) || tid === PICKED) throw bad();
     seen.add(tid);
     const goal = t.goal === null || t.goal === undefined ? null : int(t.goal, 1, 100000);
     return { id: tid, kind: t.kind, text: str(t.text, 1000), goal, removed: t.removed === true };
@@ -122,13 +128,88 @@ function cleanItems(items, text) {
   });
 }
 
+/** a drill question in the library's shape; anything else is dropped */
+function cleanQuestion(q) {
+  if (!isObj(q) || !FORMS.includes(q.form) || !SOURCES.includes(q.src)) throw bad();
+  const some = (v, max) => { if (!str(v, max).trim()) throw bad(); return v; };
+  const list = (v, min, max, len) => { if (!Array.isArray(v) || v.length < min || v.length > max) throw bad(); return v.map(x => some(x, len)); };
+  const out = { id: id(q.id), type: int(q.type, 1, 9), form: q.form, src: q.src, a: some(q.a, 600) };
+  if (q.form === "order") {
+    out.tiles = list(q.tiles, 2, 12, 100);
+    out.pre = str(q.pre ?? "", 600);
+    out.post = str(q.post ?? "", 600);
+    if (!buildable(out)) throw bad();                    // a question nobody can get right
+  } else {
+    out.q = some(q.q, 600);
+    if (q.form !== "fix" && !out.q.includes("___")) throw bad();
+    if (q.form === "pick") {
+      out.opts = list(q.opts, 2, 6, 100);
+      if (!out.opts.includes(out.a)) throw bad();
+    }
+  }
+  if (q.alt !== undefined) out.alt = list(q.alt, 0, 5, 600);
+  for (const k of ["sub", "note", "ref"]) if (q[k] !== undefined) out[k] = str(q[k], 200);
+  for (const k of ["base", "markId"]) if (q[k] !== undefined) out[k] = id(q[k]);
+  return out;
+}
+
+const plain = s => s.normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da");
+const sentence = parts => parts.filter(Boolean).join(" ").replace(/\s+([.,;:!?])/g, "$1");     // as in lektier-client.js
+/** can the tiles, in some order, make the answer? Dead ends are remembered: tiles that read alike would else take minutes */
+function buildable(q) {
+  const target = plain(q.a), dead = new Set();
+  const from = (used, left) => {
+    const so = plain(sentence(used));
+    if (!left.length) return plain(sentence([...used, q.post])) === target;
+    if (!target.startsWith(so)) return false;
+    const state = JSON.stringify([so, [...left].sort()]);
+    if (dead.has(state)) return false;
+    const found = [...new Set(left)].some(t => from([...used, t], left.toSpliced(left.indexOf(t), 1)));
+    if (!found) dead.add(state);
+    return found;
+  };
+  return from([q.pre], q.tiles);
+}
+
+function cleanSet(items) {
+  if (!Array.isArray(items) || !items.length || items.length > MAX_SET) throw bad();
+  const out = items.map(cleanQuestion);
+  if (new Set(out.map(q => q.id)).size !== out.length) throw bad();
+  return out;
+}
+
 // ── records ─────────────────────────────────────────────────────────────────────────────
 const emptyWork = () => ({ ticks: {}, texts: {} });
+// Every give gets a rev never used before in that lesson (drills.seq), and an answer is stamped with it. So an answer that
+// crossed a take back or a change (two files, no common lock) is left over and counts for nothing.
+/** the answers to the set as it is now */
+function progressOf(rec, key) {
+  const rev = rec.drills.sets[key]?.rev;
+  return Object.fromEntries(Object.entries(rec.work.drills?.[key] || {}).filter(([, p]) => p.rev === rev));
+}
+const started = (rec, key) => Object.keys(progressOf(rec, key)).length > 0;
+/** a set from the marks stays shut until the learner has sent version 2, or the task is closed without one */
+const isLocked = (rec, key) => key !== PICKED && !rec.work.texts[key]?.v2?.sentAt && !rec.marks[key]?.v2?.closedAt && !started(rec, key);
+
+/** the sets as one side may see them: the learner gets no question of a shut set, and no marks set before the marks */
+function setsView(rec, as) {
+  const out = {};
+  for (const [key, s] of Object.entries(rec.drills?.sets || {})) {
+    if (key !== PICKED) {
+      if (!rec.homework.tasks.some(t => t.id === key && !t.removed)) continue;
+      if (as !== "laerer" && !rec.marks[key]?.sentBackAt) continue;
+    }
+    const locked = isLocked(rec, key);
+    out[key] = { rev: s.rev, givenAt: s.givenAt, locked, count: s.items.length, items: locked && as !== "laerer" ? [] : s.items };
+  }
+  return out;
+}
 const emptyMarks = () => ({ rev: 0, openedAt: null, sentBackAt: null, overall: "", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } });
 
 /** the Lesson as one side may see it */
 export function view(rec, as) {
-  const work = { ticks: rec.work.ticks, texts: {} };
+  const work = { ticks: rec.work.ticks, texts: {}, drills: {} };
+  for (const key of Object.keys(rec.drills?.sets || {})) if (started(rec, key)) work.drills[key] = progressOf(rec, key);
   for (const [tid, t] of Object.entries(rec.work.texts)) {
     const show = x => (x && (as === "elev" || x.sentAt) ? x : null);
     work.texts[tid] = { v1: show(t.v1), v2: show(t.v2) };
@@ -141,13 +222,14 @@ export function view(rec, as) {
       marks[tid] = { ...m, items, v2: m.v2.closedAt ? m.v2 : { ...m.v2, decisions: {}, comment: "" } };
     }
   }
-  if (as !== "laerer") return { ...rec.homework, work, marks };
+  const drills = setsView(rec, as);
+  if (as !== "laerer") return { ...rec.homework, work, marks, drills };
   const checks = {};        // only how often, how many and how many changed; only for a text he has received
   for (const [tid, list] of Object.entries(rec.checks?.tasks || {})) {
     const v1 = rec.work.texts[tid]?.v1;
     if (v1?.sentAt && list.length) checks[tid] = { used: list.length, total: list[0].places.length, changed: countChanged(list[0].text, v1.text, list[0].places) };
   }
-  return { ...rec.homework, work, marks, ...(Object.keys(checks).length ? { checks } : {}) };
+  return { ...rec.homework, work, marks, drills, ...(Object.keys(checks).length ? { checks } : {}) };
 }
 
 const copenhagenDay = iso => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date(iso));
@@ -165,10 +247,10 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   }
 
   async function load(lid) {
-    const [h, w, m, c] = await Promise.all(["homework", "work", "marks", "checks"].map(p => read(key(lid, p))));
+    const [h, w, m, c, d] = await Promise.all(["homework", "work", "marks", "checks", "drills"].map(p => read(key(lid, p))));
     if (!h) return null;
-    return { rec: { homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {}, checks: c?.data || { tasks: {} } },
-      etags: { homework: h.etag, work: w?.etag, marks: m?.etag, checks: c?.etag } };
+    return { rec: { homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {}, checks: c?.data || { tasks: {} }, drills: d?.data || { sets: {} } },
+      etags: { homework: h.etag, work: w?.etag, marks: m?.etag, checks: c?.etag, drills: d?.etag } };
   }
 
   /** read the lesson, let fn change one of its files, write it if nobody else did in between, else try again */
@@ -197,6 +279,9 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   const version = v => { if (v !== 1 && v !== 2) throw bad(); return "v" + v; };
   const conflict = (rec, as) => new Fail(409, "conflict", { current: view(rec, as) });
   const tooLate = () => new Fail(409, "too-late");
+  const gone = (rec, as) => new Fail(409, "gone", { current: view(rec, as) });
+  const setKey = v => (v === PICKED ? v : id(v));
+  const setOf = (rec, key) => (Object.hasOwn(rec.drills.sets, key) ? rec.drills.sets[key] : null);
 
   const elev = {
     tick(a) {
@@ -225,6 +310,16 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         if (rev !== (old?.rev || 0)) throw conflict(rec, as);
         if (!old || (v === "v1" && old.words < MIN_WORDS) || !old.words) throw new Fail(400, "too-short");
         t[v] = { ...old, sentAt: now() };
+      }];
+    },
+    "drill.answer"(a) {
+      const key = setKey(a.set), rev = int(a.rev, 0, 1e9), qid = id(a.qid), right = bool(a.right);
+      return ["work", (rec, as) => {
+        const s = setOf(rec, key);
+        if (!s || !Object.hasOwn(setsView(rec, as), key) || isLocked(rec, key) || s.rev !== rev || !s.items.some(q => q.id === qid)) throw gone(rec, as);
+        const done = ((rec.work.drills ||= {})[key] ||= {});
+        const was = Object.hasOwn(done, qid) && done[qid].rev === rev ? done[qid] : null;
+        done[qid] = { rev, first: was ? was.first : right, right: right || !!was?.right, at: now() };
       }];
     },
     takeback(a) {
@@ -262,7 +357,35 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   }
   const checkRev = (m, rev, rec, as) => { if (rev !== m.rev) throw conflict(rec, as); };
 
+  // a set is his to change until the first answer
+  function setChange(a, fn) {
+    const key = setKey(a.set), rev = int(a.rev, 0, 1e9);
+    return ["drills", (rec, as) => {
+      if (started(rec, key)) throw tooLate();
+      return fn(key, rev, setOf(rec, key), rec, as);
+    }];
+  }
+
   const laerer = {
+    "drills.give"(a) {
+      const items = cleanSet(a.questions);
+      return setChange(a, (key, rev, old, rec, as) => {
+        if (key !== PICKED) {
+          task(rec, key);
+          if (!rec.work.texts[key]?.v1?.sentAt) throw new Fail(400, "not-sent");
+        }
+        if (rev !== (old?.rev || 0)) throw conflict(rec, as);
+        rec.drills.seq = (rec.drills.seq || 0) + 1;
+        rec.drills.sets[key] = { rev: rec.drills.seq, givenAt: now(), items };
+      });
+    },
+    "drills.takeback"(a) {
+      return setChange(a, (key, rev, old, rec, as) => {
+        if (!old) return false;
+        if (rev !== old.rev) throw conflict(rec, as);
+        delete rec.drills.sets[key];
+      });
+    },
     open(a) {
       return marking(a, (m, rec, as, tid) => {
         const v2Sent = !!rec.work.texts[tid].v2?.sentAt;
@@ -336,13 +459,43 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
       if (e.status !== 412) throw e;
       throw conflict((await load(lid)).rec, as);
     }
-    return { ...(got?.rec || { work: emptyWork(), marks: {} }), homework };
+    return { ...(got?.rec || { work: emptyWork(), marks: {}, drills: { sets: {} } }), homework };
   }
 
   async function getAll(as) {
     const lessons = (await Promise.all((await lessonIds()).map(load))).filter(Boolean).map(g => view(g.rec, as));
     lessons.sort((x, y) => (x.date + x.id < y.date + y.id ? -1 : 1));
     return { v: 1, lessons };
+  }
+
+  // ── his own questions ──
+  const bankKey = `${prefix}.drills/questions.json`;    // "." is in no lesson id
+  const questions = async () => (await read(bankKey))?.data.items || [];
+  async function changeQuestions(fn) {
+    for (let attempt = 0; attempt < TRIES; attempt++) {
+      const got = await read(bankKey), items = got?.data.items || [], next = fn(items);
+      if (next === items) return items;
+      try {
+        await storage.put(bankKey, JSON.stringify({ items: next }), got ? { ifMatch: got.etag } : { ifNoneMatch: "*" });
+        return next;
+      } catch (e) {
+        if (e.status !== 412) throw e;
+      }
+    }
+    throw new Fail(500, "busy");
+  }
+  function questionOp(op, a) {
+    if (op === "questions.delete") {
+      const qid = id(a.questionId);
+      return changeQuestions(items => (items.some(q => q.id === qid) ? items.filter(q => q.id !== qid) : items));
+    }
+    const q = cleanQuestion(a.question);
+    if (q.src !== "yours") throw bad();
+    return changeQuestions(items => {
+      if (items.some(x => x.id === q.id)) return items.map(x => (x.id === q.id ? q : x));
+      if (items.length >= MAX_QUESTIONS) throw new Fail(400, "full");
+      return [...items, q];
+    });
   }
 
   // ── Tjek selv ──
@@ -401,7 +554,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
     return { v: 1, checkId, type, places: check.places.filter(p => p.type === type).map(({ start, end, quote }) => ({ start, end, quote })) };
   }
 
-  return { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces };
+  return { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, questions, questionOp };
   }
 
   return async function handler(event) {
@@ -419,18 +572,22 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
       const as = a.as;
       if (as !== "elev" && as !== "laerer") throw bad();
       op = String(a.op);
-      const { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces } = space(`${PREFIX}${hashCode(code)}/`);
+      const { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, questions, questionOp } = space(`${PREFIX}${hashCode(code)}/`);
       const mayCheck = async () => !!checker && as === "elev" && (await checker.owner()) === hashCode(code);
 
       if (op === "get") {
         const all = await getAll(as);
         // the teacher's page says "not used" only where there is a Tjek selv at all
-        if (as !== "elev") return reply(200, { ...all, selfCheck: !!checker && (await checker.owner()) === hashCode(code) });
-        return reply(200, { ...all, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
+        if (as !== "elev") return reply(200, { ...all, drills: true, questions: await questions(), selfCheck: !!checker && (await checker.owner()) === hashCode(code) });
+        return reply(200, { ...all, drills: true, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
       }
       if (op === "check.run" || op === "check.places") {
         if (!(await mayCheck())) throw new Fail(403, "no-check");
         return reply(200, await (op === "check.run" ? checkRun(a) : checkPlaces(a)));
+      }
+      if (op === "questions.save" || op === "questions.delete") {
+        if (as !== "laerer") throw bad();
+        return reply(200, { v: 1, questions: await questionOp(op, a) });
       }
       if (op === "lesson.save") {
         if (as !== "laerer") throw bad();

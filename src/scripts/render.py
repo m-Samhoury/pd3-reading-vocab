@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build as B          # noqa: E402
 import build_t23           # noqa: E402
+import check_drills        # noqa: E402
 from paths import EXAMS    # noqa: E402
 
 ROOT = B.ROOT
@@ -128,6 +129,7 @@ def dictionary_info(w, ddo_e, wikt, private):
 
 
 def main(private=False):
+    drills = check_drills.load()          # PD3-55: before anything is written, so a broken question changes nothing
     words = json.load(open(os.path.join(ROOT, "data", "words.json"), encoding="utf-8"))
     ddo_e = load_json(os.path.join(B.WORK, "ddo_entries.json"))
     wikt = load_json(os.path.join(B.WORK, "wiktionary.json"))
@@ -161,7 +163,7 @@ def main(private=False):
     out = os.path.join(ROOT, "private") if private else OUT
     assets = os.path.join(out, "assets")
     os.makedirs(assets, exist_ok=True)
-    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js"):      # drop the previous build's hashed files
+    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js", "drills-*.js"):      # drop the previous build's hashed files
         for old in glob.glob(os.path.join(assets, pat)):
             os.remove(old)
     # the QR library (vendored, MIT) is a hashed file of its own; the bundle loads it only when the sync popup shows a code
@@ -184,6 +186,15 @@ def main(private=False):
     lektier_name = f"lektier.{hashlib.sha1(lektier.encode('utf-8')).hexdigest()[:10]}.js"
     with open(os.path.join(assets, lektier_name), "w", encoding="utf-8") as f:
         f.write(lektier)
+    # the drill library (PD3-55): one file per mistake type, loaded by the teacher's page only when the type is opened
+    drill_files = {}
+    for t in check_drills.TYPES:
+        qs = [q for q in drills if q["type"] == t]
+        text = f"(window.PD3_DRILLS = window.PD3_DRILLS || {{}})[{t}] = " + json.dumps(qs, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
+        name = f"drills-{t}.{hashlib.sha1(text.encode('utf-8')).hexdigest()[:10]}.js"
+        with open(os.path.join(assets, name), "w", encoding="utf-8") as f:
+            f.write(text)
+        drill_files[t] = {"src": "assets/" + name, "n": len(qs)}
     ids = ord_ids(out)
     for src, dst in (("study.html", "study-sheet.html"), ("flash.html", "flashcards.html"), ("index.html", "index.html"),
                      ("praesentation.html", "praesentation.html"),
@@ -191,7 +202,8 @@ def main(private=False):
         html = open(os.path.join(TPL, src), encoding="utf-8").read()
         html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
-            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name)
+            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name)\
+            .replace("{{DRILLS}}", json.dumps(drill_files, separators=(",", ":")))
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")
     if not private:      # Ord & Fraser: needs ord/data.<hash>.js from build_ord.py

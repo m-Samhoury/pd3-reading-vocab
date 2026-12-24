@@ -149,11 +149,15 @@ It prints only numbers: found, missed and false alarms per type, and the cost of
 
 ## Data, and undoing a bad save
 
-Per code and lesson, so the two sides never write the same file (Tjek selv adds `checks.json`, and a day counter in `<code hash>/.check/`): `lektier/<code hash>/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's). The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
+Per code and lesson, so the two sides never write the same file (Tjek selv adds `checks.json`, and a day counter in `<code hash>/.check/`): `lektier/<code hash>/<id>/homework.json` and `marks.json` (the teacher's), `work.json` (the learner's), and the drill files below. The bucket keeps every version: to undo a save, download the earlier version of that one file in the S3 console, as administrator, and upload it again.
 
 ## The wire
 
-`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` (with the current lesson) or `too-late`; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
+`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` or `gone` (with the current lesson) or `too-late`; 400 also `full`, `not-sent` and the text ops' codes; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
+
+## Drills (PD3-56 to 58)
+
+`get` answers `drills: true`; the pages show drills only then. The teacher gives **sets** of questions per lesson (`drills.give`, `drills.takeback`; refused once one question is answered), the learner sends one answer at a time (`drill.answer`), and the teacher keeps his own questions per sync code (`questions.save`, `questions.delete`). A set keyed `lesson` was picked from the library; a set keyed by a task id comes from the marks of that text, and the server gives the learner none of its questions until version 2 is sent or the task is closed without one. The page judges an answer (`judge` in `lektier-client.js`); the server records right or wrong. Stored beside the lesson in `drills.json` (sets) and `work.json` (answers), and in `<code hash>/.drills/questions.json` (his questions).
 
 ## Known limit
 
