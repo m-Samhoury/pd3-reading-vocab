@@ -906,7 +906,10 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     for (const e of events) {
       if (box && e.start >= boxEnd) shut();
       if (!e.note) { word(e); continue; }
-      if (box) { parts.push(bubble(e)); continue; }                 // two comments on the same words: two bubbles
+      if (box) {                                                    // a second one: its bubble where its own words begin
+        if (e.start > done) { parts.push(text.slice(done, e.start)); done = e.start; }
+        parts.push(bubble(e)); continue;
+      }
       if (e.start < done) { parts.push(bubble(e)); continue; }
       parts.push(text.slice(done, e.start)); done = e.start; boxEnd = e.end;
       const node = el("span", { class: look(e.i).good ? "lk-note good" : "lk-note" });

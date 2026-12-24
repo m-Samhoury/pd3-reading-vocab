@@ -787,6 +787,13 @@ await tapWord("toget"); await type(2); await tapWord("jeg"); await tapWord("til"
 check("66 a mistake first: Good may hold it", (await spots()).includes("jeg toget til:good") && (await spots()).includes("toget:2"), await spots());
 await tapWord("lille"); await tapWord("havet", true); await type(6); await dragWords("by", "ved"); await pressG(); await settled();
 check("66 a mistake first: Good may lie inside it, by a drag over some of its words", (await spots()).includes("by ved:good") && (await spots()).includes("lille by ved havet:6"), await spots());
+await seed([sentL]); await open({ code: OWNER });
+await tapWord("gammel"); await type(2); await settled(); await pressG(); await settled();
+check("66 G with a mistake open makes the same word Good", await spots() === "gammel:2|gammel:good", await spots());
+await tapWord("lille"); await tapWord("havet", true); await type(6); await key("Escape", 27); await tapWord("by", true); await pressG(); await settled();
+check("66 Shift picks one word inside a longer mistake, for Good", (await spots()).split("|").includes("by:good"), await spots());
+await tapWord("regnede"); await type(2); await click('[data-k="goodtoo"]'); await settled();
+check("66 and the button Good too does the same", (await spots()).includes("regnede:good"), await spots());
 await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click('[data-k="sendwithout"]'); await sleep(1500);
 check("66 sent back with both, in both orders", (await asLearner()).sw.items.length === 6);
 

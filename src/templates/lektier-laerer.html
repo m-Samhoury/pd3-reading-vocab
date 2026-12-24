@@ -130,7 +130,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 /* "Good": praise, green with a star */
 .t-cb.good { background: var(--right); color: var(--right-tint); }
 .t-note.good { background: var(--right-tint); box-shadow: inset 0 -3px 0 var(--right); }
-.t-do .t-good .k-i { width: 18px; height: 18px; color: var(--right); }
+.t-fields .t-good { justify-self: start; }
+.t-do .t-good .k-i, .t-fields .t-good .k-i { width: 18px; height: 18px; color: var(--right); }
 .t-do { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .t-do p { font-size: .8125rem; color: var(--ink-2); flex: 1 1 100%; }
 .t-mark > .t-cb { justify-content: center; vertical-align: baseline; }
@@ -908,7 +909,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     function pick(i, extend, touch) {
       const k = markAt(i), s = m.sel, one = s && s.a === s.b;
       m.cursor = i;
-      if (k && !(extend && s)) return openMark(k.id);
+      if (k && !extend) return openMark(k.id);                   // with Shift a marked word is selected, so it can be Good
       if (locked()) return noteOn(i) && openMark(noteOn(i).id);
       if (s && extend) return select({ a: s.a, b: i });
       if (one && s.a === i) return select(null);
@@ -940,8 +941,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     }
     // praise on words or a sentence: no type, no answer, and a comment only if there is something to add
     function good() {
-      if (!m.sel || locked()) { if (!locked()) live.textContent = "Select words or a sentence first."; return; }
-      const v = goodSpan(), there = goodIn(v);
+      // with nothing selected, the open mistake's own words
+      const own = !m.sel && m.items.find(k => k.id === m.open && !k.note);
+      if (!(m.sel || own) || locked()) { if (!locked()) live.textContent = "Select words or a sentence first."; return; }
+      const v = own ? { start: own.start, end: own.end, quote: own.quote } : goodSpan(), there = goodIn(v);
       if (there) return openMark(there.id);
       if (v.quote.length > 5000) { m.said = "Too long for one mark. Select less."; return status(m); }
       const k = { id: newId(), ...v, type: null, mode: "type", answer: "", comment: "", note: true, good: true };
@@ -965,7 +968,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         note.addEventListener("click", comment);
         const praise = el("button", { type: "button", class: "btn sm t-good", "data-k": "good", title: "Key G" }, icon("good"), goodIn(goodSpan()) ? "Open the Good mark" : "Good");
         praise.addEventListener("click", good);
-        acts = el("div", { class: "t-do" }, note, praise, all, typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not." : "A type cannot go across the edge of a comment."));
+        acts = el("div", { class: "t-do" }, note, praise, all, typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not."
+          : `A type cannot go across the edge of a ${m.items.some(k => k.good && overlap(k, v) && !within(k, v) && !within(v, k)) ? "Good mark" : "comment"}.`));
       }
       pal.replaceChildren(
         el("div", { class: "t-sel" }, el("span", null, v ? ["Selected: ", el("strong", null, `“${clip(v.quote)}”`), typed ? ". Tap a type, or comment." : "."] : "Select a word or a sentence in the text."), clear),
@@ -1021,7 +1025,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         types.value = String(k.type || "");
         types.addEventListener("change", () => { k.type = +types.value || null; if (!k.type) { k.mode = "type"; k.answer = ""; } change(m); draw(); });
         fields = el("div", { class: "t-fields" }, text, el("label", null, "Mistake type (optional)", types), k.type ? answer() : null);
-      } else if (open) fields = el("div", { class: "t-fields" }, answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"));
+      } else if (open) {
+        const too = !locked() && !goodIn(k) && el("button", { type: "button", class: "btn sm t-good", "data-k": "goodtoo", title: "Key G" }, icon("good"), "Good too");
+        if (too) too.addEventListener("click", () => { m.sel = null; good(); });
+        fields = el("div", { class: "t-fields" }, answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"), too);
+      }
       return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, badge, what, del, fields);
     }
     function drawSide() {
