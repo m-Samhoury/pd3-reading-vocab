@@ -62,11 +62,11 @@
   function linked(text) {
     const s = String(text), out = [];
     let done = 0;
-    for (const m of s.matchAll(/https?:\/\/[^\s<>"'«»“”]+/gi)) {
+    for (const m of s.matchAll(/https?:\/\/[^\s<>"«»“”]+/gi)) {
       let url = m[0];
       for (;;) {                               // the sentence's own punctuation is not part of the address
         const c = url.slice(-1), open = { ")": "(", "]": "[", "}": "{" }[c];
-        if (/[.,;:!?…’]/.test(c) || (open && url.split(open).length < url.split(c).length)) url = url.slice(0, -1); else break;
+        if (/[.,;:!?…‘’']/.test(c) || (open && url.split(open).length < url.split(c).length)) url = url.slice(0, -1); else break;
       }
       try { if (!/^https?:$/.test(new URL(url).protocol)) continue; } catch (e) { continue; }
       const a = document.createElement("a");
