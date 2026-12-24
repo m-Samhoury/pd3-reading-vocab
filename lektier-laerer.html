@@ -94,6 +94,12 @@
 .t-ask fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
 .t-ask label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .t-ask input { width: 20px; height: 20px; }
+/* a lesson's status (PD3-64) */
+.t-st .lk-task { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; padding-block: 8px; }
+.t-st .lk-body { gap: 4px; }
+[data-view="status"] > .lk-stack { justify-items: stretch; }
+.t-st .lk-tags { align-items: center; }
+@media (max-width: 560px) { .t-st .lk-task { grid-template-columns: 44px minmax(0, 1fr); } .t-st .lk-task > .btn { grid-column: 2; justify-self: start; } }
 /* marking (PD3-46): Recogito paints the marks behind the text; the words, the keyboard and the numbers are ours */
 .t-markwrap { position: relative; }
 .t-marktext { position: relative; isolation: isolate; padding: 14px 16px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.125rem; line-height: 2.6; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; }
@@ -415,6 +421,46 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     || f.rows.some(r => r.over && r.over !== live(f.base).find(t => t.text === r.text)?.kind);
   addEventListener("beforeunload", e => { if (ed?.typed || [...steps.values()].some(d => d.typed) || [...drafts.values()].some(changed) || [...marking.values()].some(dirty) || [...v2s.values()].some(decisionsDirty)) e.preventDefault(); });
 
+  // ── a lesson's status (PD3-64), in small parts that other screens can use ───────────
+  const kindTag = k => el("span", { class: "k-tag line" }, icon(KINDS[k][2]), el("span", { lang: "da" }, KINDS[k][0]), el("span", null, KINDS[k][1]));
+  const drillsTag = () => el("span", { class: "k-tag line" }, el("span", { lang: "da" }, "Øvelser"), el("span", null, "Drills"));
+  const tick = done => el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, done ? "Done" : "Not done"));
+  const statusRow = (done, tags, title, action) => el("li", { class: "lk-task" + (done ? " is-done" : "") }, tick(done),
+    el("div", { class: "lk-body" }, el("div", { class: "lk-title" }, ...title), el("div", { class: "lk-tags" }, ...tags)), action);
+  /** how one task stands: {done, icon, text, cls, late (days), open (the button to its text)} */
+  function taskState(lesson, task) {
+    const t = lesson.work?.texts?.[task.id], m = lesson.marks?.[task.id], status = api.taskStatus(lesson, task), done = isDone(lesson, task.id);
+    const open = label => ({ label, href: `#t=${lesson.id}/${task.id}` });
+    const sent = t?.v1?.sentAt ? api.daysLate(lesson, t.v1.sentAt) : null;
+    const late = sent ?? (done ? 0 : api.daysLate(lesson));
+    if (status === "v2sent") return { done, icon: "pen", text: `Version 2 sent ${sentAt(t.v2.sentAt)}${m?.v2?.closedAt ? " · closed" : ""}`, cls: m?.v2?.closedAt ? "right" : "today", late, open: open(m?.v2?.closedAt ? "Open text" : "Check version 2") };
+    if (status === "marked") return { done, icon: "check", text: `Marked, sent back ${sentAt(m.sentBackAt)}${m.v2?.closedAt ? " · closed" : ""}`, cls: "right", late, open: open("Open text") };
+    if (status === "sent") return { done, icon: "pen", text: `Sent ${sentAt(t.v1.sentAt)}`, cls: "today", late, open: open("Mark text") };
+    if (done) return { done, icon: "check", text: "Done", cls: "right", late };
+    // the server shows him no unsent text, so a writing task may be started: say only what is known
+    return { done, icon: null, text: task.kind === "write" ? "Nothing sent yet" : "Not done", cls: "line", late };
+  }
+  function taskRow(lesson, task) {
+    const s = taskState(lesson, task);
+    return statusRow(s.done, [kindTag(task.kind), tag(s.icon, s.text, s.cls), s.late > 0 && tag("clock", lateText(s.late), "almost")], api.linked(task.text),
+      s.open && el("a", { class: "btn sm", href: s.open.href }, s.open.label));
+  }
+  const taskList = lesson => el("ul", { class: "lk-tasks t-st" }, live(lesson).map(t => taskRow(lesson, t)));
+  function statusView(lesson, said) {
+    const sets = setsOf(lesson), all = live(lesson).length + sets.length, n = doneOf(lesson, live(lesson).map(t => t.id)) + sets.filter(s => s.done).length;
+    const late = api.lateDays(lesson), give = drillsOn && nextLesson()?.id === lesson.id && !givenSet(lesson);
+    const edit = el("button", { type: "button", class: "btn go", "data-k": "edit" }, "Edit homework");
+    edit.addEventListener("click", () => { formFor(lesson.id); render(); document.querySelector("#deskH")?.focus(); });
+    return el("section", { class: "k-card lk-desk", "data-view": "status", "aria-labelledby": "deskH" },
+      el("header", { class: "lk-dh" },
+        el("p", { class: "lk-meta" }, tag("book", "Homework"), tag(null, "Due " + enDay(lesson.date)), tag(null, `${n} of ${all} done`, "line"), late > 0 && tag("clock", lateText(late), "almost")),
+        el("h2", { id: "deskH", tabindex: "-1" }, lesson.topic || "Lesson")),
+      el("div", { class: "lk-row-btns" }, edit, give && el("a", { class: "btn", href: "#drills" }, "Give drills"),
+        el("p", { class: "k-help", id: "tMsg", role: "status" }, said || "")),
+      taskList(lesson),
+      drillBlock(lesson, { status: true }));
+  }
+
   // ── screens ─────────────────────────────────────────────────────────────────────────
   function notice(h, lines, { kind, button } = {}) {
     return el("div", { class: "lk-page lk-narrow" },
@@ -498,7 +544,6 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     function preview() {
       const tasks = tasksOf(f), sets = setsOf(lessons.find(l => l.id === f.base.id) || f.base);   // the draft's copy is stale after Give
       const n = doneOf(f.base, tasks.map(t => t.id)) + sets.filter(s => s.done).length;
-      const kindTag = k => el("span", { class: "k-tag line" }, icon(KINDS[k][2]), el("span", { lang: "da" }, KINDS[k][0]), el("span", null, KINDS[k][1]));
       prev.replaceChildren(...(tasks.length ? [
         el("p", { class: "lk-meta" }, el("strong", null, f.topic || "Lektier"), f.date && el("span", { class: "k-tag line", lang: "da" }, "Til " + daDay(f.date)),
           el("span", { class: "k-tag line", lang: "da", id: "tCount" }, `${n} af ${tasks.length + sets.length} færdige`)),
@@ -508,7 +553,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
             el("div", { class: "lk-title" }, ...api.linked(t.text))))),
           sets.map(s => el("li", { class: "lk-task" + (s.done ? " is-done" : "") },
             el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, s.done ? "Done" : "Not done")),
-            el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, el("span", { class: "k-tag line" }, el("span", { lang: "da" }, "Øvelser"), el("span", null, "Drills"))),
+            el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, drillsTag()),
               el("div", { class: "lk-title", lang: "da" }, s.total === 1 ? "1 øvelse fra din lærer" : `${s.total} øvelser fra din lærer`))))),
       ] : [el("p", { class: "lk-sub" }, "Each line becomes one task with its own tick.")]));
       kinds.replaceChildren(...(tasks.length ? [el("span", null, "Kind of each task"), ...tasks.map((t, i) => {
@@ -619,6 +664,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       drafts.delete(key);
       if (isNew) { cur = null; history.replaceState(null, "", location.pathname); }
       render();
+      document.querySelector(isNew ? "#deskH" : '[data-k="edit"]')?.focus();
     });
     form.inert = f.busy;
     preview();
@@ -1375,18 +1421,18 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     back.addEventListener("click", () => takeBack(lesson, back, key));
     return el("div", { class: "t-d-block", "data-set": key }, el("h3", null, `${title}: ${plural(info?.total ?? s.items.length, "question")}`),
       el("p", { class: "lk-meta" }, info?.locked ? tag("lock", "Opens after version 2") : info?.done ? tag("check", "Done", "right") : info?.started ? tag("clock", "Started", "almost") : tag(null, "Not started"),
-        info?.started && el("span", null, `${info.first} of ${info.total} right the first time`)),
+        info && el("span", null, `${info.right} of ${info.total} done`), info?.started && el("span", null, `${info.first} of ${info.total} right the first time`)),
       !info?.started && el("div", { class: "lk-row-btns" }, change, back));
   }
-  // the blocks on a lesson's page
-  function drillBlock(lesson) {
+  // the blocks on a lesson's page; its status view has its own Give drills button, and says when nothing is given
+  function drillBlock(lesson, { status } = {}) {
     if (!drillsOn || !lesson?.id) return null;
     lesson = lessons.find(l => l.id === lesson.id) || lesson;   // the form's copy may be older than what a set has done since
     const next = nextLesson()?.id === lesson.id, set = givenSet(lesson);
     const said = el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid);
     const fromMarks = live(lesson).filter(t => lesson.drills?.[t.id]).map(t => setBlock(lesson, t.id, `From your marks on “${t.text.slice(0, 40)}”`));
     const picked = set ? setBlock(lesson, "lesson", "Drills", next && el("a", { class: "btn sm", href: "#drills" }, "Change"))
-      : next || dSaid ? el("div", { class: "t-d-block" }, el("h3", null, "Drills"), el("p", { class: "lk-sub" }, "None given."), next && el("a", { class: "btn sm", href: "#drills" }, "Give drills")) : null;
+      : next || dSaid || status && !fromMarks.length ? el("div", { class: "t-d-block" }, el("h3", null, "Drills"), el("p", { class: "lk-sub" }, "None given."), !status && next && el("a", { class: "btn sm", href: "#drills" }, "Give drills")) : null;
     return picked || fromMarks.length ? el("div", { class: "lk-stack" }, picked, fromMarks, said) : null;
   }
   // after a refusal that carries no lesson: fetch what the server has now
@@ -1893,7 +1939,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!cur) return show(emptyScreen());
     const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
     view?.destroy(); view = null;
-    app.replaceChildren(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : homework(cur, said))));
+    app.replaceChildren(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : cur === "new" || drafts.has(cur) ? homework(cur, said) : statusView(lessonOf(cur), said))));
     if (x) { view?.mount(); markOpened(x); }          // the drills step has no marking view
   }
   // back on the tab: fetch what the learner has sent since, without touching anything he has typed
@@ -1908,18 +1954,21 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       return x ? markOpened(x) : undefined;
     }
     lessons = res.data.lessons;
-    for (const [key, f] of drafts) if (!changed(f) && !f.busy) drafts.delete(key);
+    let reopen = null;                                 // an untouched open form is built again from what the server has now
+    for (const [key, f] of drafts) if (!changed(f) && !f.busy) { drafts.delete(key); if (key === cur) reopen = key; }
+    if (reopen && lessons.some(l => l.id === reopen)) formFor(reopen);
     const x = view && sentTexts().find(i => i.key === cur);
     const two = !view && sentTexts().find(i => i.key === cur), d = two && toDecide(two) && v2s.get(cur);
     if (d && d.sentAt === second(two).sentAt && (decisionsDirty(d) || marksOf(two).rev === d.rev)) return relist();
     if (cur === "drills" && redrawLibrary?.node.isConnected && redrawLibrary.id === nextLesson()?.id) { relist(); redrawLibrary.draw(); }
     else if (steps.get(cur)?.more && redrawLibrary?.node.isConnected) { relist(); redrawLibrary.draw(); }
     else if (redrawStep?.node.isConnected && redrawStep.key === cur && sentTexts().some(i => i.key === cur && current(marking.get(cur), i) && !marksOf(i)?.sentBackAt)) { relist(); redrawStep.draw(); }
-    else if (drafts.has(cur) || x && !toDecide(x) && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
+    else if (drafts.has(cur) && !reopen || x && !toDecide(x) && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); else { marking.forEach(m => { if (dirty(m)) save(m); }); v2s.forEach(d => { if (decisionsDirty(d)) saveDecisions(d); }); } });
   addEventListener("hashchange", () => {
     if (!ready || location.hash.startsWith("#sync=")) return;
+    for (const [key, f] of drafts) if (!changed(f) && !f.busy && !f.said) drafts.delete(key);   // a form he changed nothing in closes when he leaves
     cur = fromHash(); listOpen = false; dSaid = ""; render();
     document.querySelector("#deskH")?.focus();
   });

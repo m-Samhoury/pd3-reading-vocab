@@ -178,6 +178,8 @@ const server = async () => (await (await fetch(MOCK, { method: "POST", body: JSO
 const put = (sel, value) => ev(`(() => { const n = document.querySelector(${JSON.stringify(sel)}); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event("input", { bubbles: true })); })()`);
 const click = sel => ev(`document.querySelector(${JSON.stringify(sel)}).click()`);
 const saved = () => waitFor(`/Saved\./.test(document.querySelector("#tMsg")?.textContent)`);
+const edit = async () => { await click('[data-k="edit"]'); await waitFor(`document.querySelector("#tLines")`); };
+const rows = () => ev(`[...document.querySelectorAll(".t-st .lk-task")].map(n => n.textContent)`);
 const titles = () => ev(`[...document.querySelectorAll("#tPrev .lk-title")].map(n => n.textContent)`);
 const kinds = () => ev(`[...document.querySelectorAll(".t-kinds select")].map(n => n.value)`);
 const LINES = ["Læs tekst 1 om cykler", "Skriv en kort tekst om en rejse (100 ord)", "Prepare 5 questions", "Se en video om vejret"];
@@ -204,10 +206,13 @@ const [t1, t2, t3] = ls[0].tasks.map(t => t.id);
 const lesson = { ...ls[0], work: { ticks: { [t1]: true }, texts: { [t2]: { v1: { rev: 1, text: "Jeg tog toget til en by ved havet og så en gammel havn der.", words: 14, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } }, marks: {} };
 const older = { id: "oldlesson", rev: 1, date: inDays(-7), topic: "Om vejret", docUrl: "", tasks: [{ id: "o1", kind: "other", text: "Tal om vejret", goal: null, removed: false }], work: { ticks: {}, texts: {} }, marks: {} };
 await seed([lesson, older]); await open({ code: OWNER, hash: "#l=" + lesson.id });
+check("64 AC-1 AC-7 a saved lesson opens as its status, with no form and no preview", await ev(`!document.querySelector("#tForm") && !document.querySelector("#tPrev") && !!document.querySelector('[data-view="status"]')`));
+await edit();
 check("40 AC-8 the list and the preview count the same", /2 of 4 done/.test(await ev(`document.querySelector(".lk-li.is-cur small").textContent`)) && await ev(`document.querySelector("#tCount").textContent`) === "2 af 4 færdige", await text());
-await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#tLines").value === "Tal om vejret"`);
+await click(`a[href="#l=oldlesson"]`); await waitFor(`document.querySelector("#deskH").textContent === "Om vejret"`); await edit();
 check("40 AC-3 another lesson changes the right side, the list stays and marks it", await ev(`document.querySelectorAll(".t-listcol .lk-li:not([data-key=drills])").length === 3 && document.querySelector(".lk-li.is-cur").dataset.key === "oldlesson"`));
-await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector("#tLines").value.startsWith("Læs")`);
+check("64 it is the other lesson's form", await ev(`document.querySelector("#tLines").value`) === "Tal om vejret");
+await click(`a[href="#l=${lesson.id}"]`); await waitFor(`document.querySelector('[data-k="edit"]')`); await edit();
 await put("#tLines", [LINES[1].replace("100", "120"), LINES[0], LINES[2], LINES[3]].join("\n")); await put("#tDate", inDays(6));
 await click("#tForm button[type=submit]");
 await waitFor(`!document.querySelector("#tAsk").hidden`);
@@ -216,6 +221,8 @@ ls = (await server()).find(l => l.id === lesson.id);
 check("40 AC-4 ids stay with their tasks", JSON.stringify(ls.tasks.map(t => t.id).slice(0, 3)) === JSON.stringify([t2, t1, t3]) && ls.tasks[0].goal === 120, ls.tasks);
 check("40 AC-4 ticks and texts are kept", ls.work.ticks[t1] === true && !!ls.work.texts[t2].v1 && ls.date === inDays(6), ls.work);
 
+check("64 AC-5 Save goes back to the status", await ev(`!document.querySelector("#tForm") && !!document.querySelector('[data-view="status"]')`));
+await edit();
 // removing a task with an answer asks first
 await put("#tLines", [LINES[0], LINES[2], LINES[3]].join("\n"));
 await click("#tForm button[type=submit]");
@@ -227,7 +234,9 @@ ls = (await server()).find(l => l.id === lesson.id);
 check("40 AC-5 removed and the answer is kept", ls.tasks.find(t => t.id === t2).removed === true && !!ls.work.texts[t2].v1, ls);
 
 // cancel and a failed save
-await put("#tLines", "Noget helt andet"); await click("#tForm .btn.quiet");
+await edit(); await put("#tLines", "Noget helt andet"); await click("#tForm .btn.quiet");
+check("64 AC-5 Cancel goes back to the status, focus on Edit homework", await ev(`!document.querySelector("#tForm") && document.activeElement.dataset.k === "edit"`));
+await edit();
 check("40 AC-7 Cancel changes nothing", await ev(`document.querySelector("#tLines").value`) === [LINES[0], LINES[2], LINES[3]].join("\n"));
 await put("#tLines", LINES[0] + "\nRing til biblioteket");
 errors = [];
@@ -244,7 +253,7 @@ noErrors("40", /ERR_BLOCKED_BY_CLIENT|Failed to load resource/);
 const trip = { id: "trip", rev: 1, date: inDays(5), topic: "Ferien", docUrl: "", marks: {},
   tasks: [{ id: "w1", kind: "write", text: "Skriv 100 ord om din ferie", goal: 100, removed: false }, { id: "p1", kind: "read", text: "Læs side 4", goal: null, removed: false }],
   work: { ticks: { p1: true }, texts: { w1: { v1: { rev: 1, text: "Vi kørte til skoven og sov i telt.", words: 8, updatedAt: "2026-01-05T10:00:00Z", sentAt: "2026-01-05T10:00:00Z" }, v2: null } } } };
-const tripOpen = async () => { await seed([trip]); await open({ code: OWNER, hash: "#l=trip" }); };
+const tripOpen = async () => { await seed([trip]); await open({ code: OWNER, hash: "#l=trip" }); await edit(); };
 const saveForm = () => click("#tForm button[type=submit]");
 const asked = () => waitFor(`!document.querySelector("#tAsk").hidden`);
 const tripNow = async () => (await server())[0];
@@ -273,21 +282,21 @@ await tripOpen(); await put("#tTopic", "Min ferie");
 await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "lesson.save", lesson: { ...trip, topic: "Fra et andet vindue", work: undefined, marks: undefined } }) });
 await saveForm(); await waitFor(`/another window/.test(document.querySelector("#tMsg").textContent)`);
 check("40 409: his text stays and nothing is replaced yet", await ev(`document.querySelector("#tTopic").value`) === "Min ferie" && (await tripNow()).topic === "Fra et andet vindue");
-await click("#tForm .btn.quiet");
+await click("#tForm .btn.quiet"); await edit();
 check("40 409: Cancel shows the other change", await ev(`document.querySelector("#tTopic").value`) === "Fra et andet vindue");
 
 // while a save is on its way nothing can be cancelled or typed, also after a look at another lesson
-await seed([trip, older]); await open({ code: OWNER, hash: "#l=trip" }); await put("#tTopic", "Ny titel");
+await seed([trip, older]); await open({ code: OWNER, hash: "#l=trip" }); await edit(); await put("#tTopic", "Ny titel");
 await ev(`(() => { const call = PD3Lektier.call; PD3Lektier.call = async (op, a) => { await new Promise(r => setTimeout(r, 900)); return call(op, a); }; })()`);
 await saveForm(); await sleep(100);
 check("40 the form is locked while saving", await ev(`document.querySelector("#tForm").inert`) === true);
 await click(`a[href="#l=oldlesson"]`); await sleep(100); await click(`a[href="#l=trip"]`); await sleep(100);
 check("40 and still locked after a look elsewhere", await ev(`document.querySelector("#tForm").inert`) === true);
 await click(`a[href="#l=oldlesson"]`);
-check("40 it is saved, and he stays where he went", await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "trip").topic === "Ny titel") return true; await sleep(150); } return false; })() && await ev(`document.querySelector("#tLines").value`) === "Tal om vejret");
+check("40 it is saved, and he stays where he went", await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "trip").topic === "Ny titel") return true; await sleep(150); } return false; })() && await ev(`document.querySelector("#deskH").textContent`) === "Om vejret");
 
 // a kind saved earlier survives a cut and paste
-await seed([{ ...older, date: inDays(3), tasks: [{ id: "k1", kind: "write", text: "Prepare 5 questions", goal: null, removed: false }] }]); await open({ code: OWNER });
+await seed([{ ...older, date: inDays(3), tasks: [{ id: "k1", kind: "write", text: "Prepare 5 questions", goal: null, removed: false }] }]); await open({ code: OWNER }); await edit();
 await put("#tLines", ""); await put("#tLines", "Prepare 5 questions");
 check("40 a saved kind survives cut and paste", (await kinds())[0] === "write", await kinds());
 
@@ -296,8 +305,58 @@ await put("#tLines", "- Skriv 100 ord om vejret\n• Læs side 2\n3) Se en video
 check("40 list marks are skipped, and a goal of 0 is none", JSON.stringify(await kinds()) === '["write","read","watch","words"]' && !/0 ord · tekstfelt$/.test(await ev(`document.querySelectorAll("#tPrev .lk-task")[3].querySelector(".lk-tags").textContent`)), await kinds());
 
 await seed([lesson, older]);
-await each("40-homework", async n => { await open({ code: OWNER, hash: "#l=" + lesson.id }); await layout(n); await shot(n); });
-await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });
+await each("40-homework", async n => { await open({ code: OWNER, hash: "#l=" + lesson.id }); await edit(); await layout(n); await shot(n); });
+
+// ── PD3-64: a lesson's status (all texts invented) ──
+{
+const at = d => `${inDays(d)}T10:00:00Z`;
+const task = (id, kind, text, goal = null) => ({ id, kind, text, goal, removed: false });
+const v1 = (words, sentAt) => ({ rev: 1, text: "Jeg tog toget til havet.", words, updatedAt: at(-1), ...(sentAt ? { sentAt } : {}) });
+const marked = (more = {}) => ({ rev: 1, openedAt: at(-1), sentBackAt: at(-1), overall: "", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null }, ...more });
+const st = (id, days, tasks, work, marks = {}) => ({ id, rev: 1, date: inDays(days), topic: "Rejser", docUrl: "", tasks, marks, work: { ticks: {}, texts: {}, ...work } });
+const five = st("five", 4, [task("a", "read", "Læs tekst 1 om rejser"), task("b", "write", "Skriv 100 ord om en tur", 100), task("c", "watch", "Se en video om tog"),
+  task("d", "write", "Skriv 80 ord om havet", 80), task("e", "write", "Skriv 90 ord om byen", 90)],
+  { ticks: { c: true }, texts: { b: { v1: v1(34), v2: null }, d: { v1: v1(80, at(-1)), v2: null }, e: { v1: v1(90, at(-2)), v2: { ...v1(92, at(-1)), text: "Jeg tog toget til havnen." } } } },
+  { e: marked() });
+const older5 = st("late", -3, [task("f", "read", "Læs side 2"), task("g", "write", "Skriv 50 ord om mad", 50), task("h", "write", "Skriv 60 ord om vejr", 60)],
+  { texts: { g: { v1: v1(50, at(-2)), v2: null } } }, { g: marked() });
+await view(1280, false); await seed([five, older5]); await open({ code: OWNER, hash: "#l=five" });
+const r = await rows();
+check("64 AC-2 not done", /Læs tekst 1.*Not done/.test(r[0]) && !/late/.test(r[0]), r[0]);
+check("64 AC-2 a draft he has not sent is not shown to the teacher", /Nothing sent yet/.test(r[1]) && !/34/.test(r[1]), r[1]);
+check("64 AC-2 done", /Se en video.*Done/.test(r[2]), r[2]);
+check("64 AC-2 sent, with the time", /Sent \w{3} \d+\/\d+, \d\d:\d\d/.test(r[3]), r[3]);
+check("64 AC-2 version 2 sent", /Version 2 sent \w{3}/.test(r[4]), r[4]);
+check("64 AC-3 buttons to the sent texts only", await ev(`[...document.querySelectorAll(".t-st a.btn")].map(n => n.textContent + " " + n.getAttribute("href")).join()`) === "Mark text #t=five/d,Check version 2 #t=five/e");
+check("64 AC-4 no drills: it says so", /Drills.*None given/.test(await ev(`document.querySelector(".t-d-block").textContent`)));
+check("64 AC-8 five tasks fit 1280 x 800 without scrolling", await ev(`document.documentElement.scrollHeight <= 800`), await ev(`document.documentElement.scrollHeight`));
+check("64 Give drills on the next lesson", await ev(`!!document.querySelector('[data-view="status"] a.btn[href="#drills"]')`));
+await click('.t-st a.btn[href="#t=five/d"]'); await waitFor(`document.querySelector("#tSend")`);
+check("64 AC-3 the button opens the text for marking", await ev(`location.hash === "#t=five/d" && !!document.querySelector(".t-marktext")`));
+await click('a[href="#l=late"]'); await waitFor(`document.querySelector(".t-st")`);
+const l = await rows();
+check("64 AC-2 a late task says how many days", /Not done3 days late/.test(l[0]) && /1 day late/.test(l[1]), l);
+check("64 AC-2 marked", /Marked, sent back \w{3}/.test(l[1]) && await ev(`document.querySelector(".t-st a.btn").textContent`) === "Open text", l[1]);
+check("64 no Give drills on a past lesson", !await ev(`!!document.querySelector('[data-view="status"] a[href="#drills"]')`));
+await click('a[href="#new"]'); await sleep(200);
+check("64 AC-6 New lesson opens the form at once", await ev(`!!document.querySelector("#tForm")`));
+// an open form: closed when nothing was changed, kept when something was, and fresh after a look at another tab
+await click('a[href="#l=five"]'); await waitFor(`document.querySelector('[data-k="edit"]')`); await edit();
+await click('a[href="#l=late"]'); await sleep(200); await click('a[href="#l=five"]'); await sleep(200);
+check("64 a form with nothing changed closes when he leaves", await ev(`!document.querySelector("#tForm")`));
+await edit(); await put("#tTopic", "Ny titel"); await click('a[href="#l=late"]'); await sleep(200); await click('a[href="#l=five"]'); await sleep(200);
+check("64 a changed form is still there", await ev(`document.querySelector("#tTopic")?.value`) === "Ny titel");
+await click("#tForm .btn.quiet"); await edit();
+await seed([{ ...five, rev: 2, topic: "Fra serveren" }, older5]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
+check("64 back on the tab, an untouched form stays open with the new data", await waitFor(`document.querySelector("#tTopic")?.value === "Fra serveren"`));
+await click("#tForm .btn.quiet");
+await seed([{ ...five, rev: 3, work: { ticks: { a: true, c: true }, texts: {} }, marks: {} }, older5]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
+check("64 back on the tab, the status shows what has happened", await waitFor(`/Done/.test(document.querySelector(".t-st .lk-task")?.textContent)`));
+await seed([five, older5]);
+await each("64-status", async n => { await open({ code: OWNER, hash: "#l=five" }); await layout(n); await shot(n); });
+await view(1280, false);
+}
+await seed([lesson, older]); await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });
 check("40 375 px: the list shows only the open lesson", await ev(`[...document.querySelectorAll(".t-listcol .lk-li")].filter(n => n.offsetParent).length`) === 1);
 await click(".lk-all");
 check("40 375 px: the button shows the list", await ev(`[...document.querySelectorAll(".t-listcol .lk-li:not([data-key=drills])")].filter(n => n.offsetParent).length`) === 3);
@@ -349,7 +408,7 @@ check("44 it is opened when the tab is shown", !!(await server())[0].marks.sw?.o
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: hid });
 
 // typed homework is not touched when new work arrives
-await seed([draftL]); await open({ code: OWNER }); await put("#tTopic", "Min egen titel");
+await seed([draftL]); await open({ code: OWNER }); await edit(); await put("#tTopic", "Min egen titel");
 await seed([draftL, sentL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`);
 check("44 a new text is listed and what he typed stays", await waitFor(`document.querySelector('[data-key="t=s/sw"]')`) && await ev(`document.querySelector("#tTopic").value`) === "Min egen titel");
 
@@ -775,9 +834,9 @@ check("56 AC-5 given: the server has the set", (await server())[0].drills.lesson
 check("56 the lesson row says how many drills", /2 drills/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)));
 check("56 a set counts as one more task, as on the learner page", /0 of 2 done/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)), await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`));
 const keep56 = await server(), given56 = keep56[0].drills;
-await seed(lesson56.map(l => ({ ...l, date: inDays(-3), work: { ticks: { r: new Date().toISOString() }, texts: {} }, drills: given56 }))); await open({ code: OWNER, hash: "#l=dr" }); await waitFor(`document.querySelector("#tCount")`);
+await seed(lesson56.map(l => ({ ...l, date: inDays(-3), work: { ticks: { r: new Date().toISOString() }, texts: {} }, drills: given56 }))); await open({ code: OWNER, hash: "#l=dr" }); await edit();
 check("56 an open set past the date is late, as on the learner page", /3 days late/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)), await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`));
-const line60 = () => ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`), stay60 = `document.querySelector("#tCount")`;
+const line60 = () => ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`), stay60 = `document.querySelector('[data-view="status"]')`;
 check("56 the preview counts and lists the set", await ev(`document.querySelector("#tCount").textContent`) === "1 af 2 færdige" && /øvelser fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
 // PD3-60: a set from the marks never makes the lesson late, shut or open
 const back60 = { rev: 1, text: "Jeg gik.", words: 2, sentAt: new Date().toISOString() };
@@ -790,9 +849,10 @@ for (const [sent, v2] of [[-3, null], [-3, back60], [-2, null]]) {
 }
 await seed(keep56); await open({ code: OWNER });
 await click('.lk-li[data-key="dr"] a'); await sleep(200);
+check("64 AC-4 the status shows the set and how many are done", /Drills: 2 questions.*0 of 2 done/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block").textContent`));
 check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*Not started/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block")?.textContent`));
 await each("56-lesson", async n => { await layout(n); await shot(n); });
-await view(1280, false);
+await view(1280, false); await edit();
 check("56 the preview lists the set just given, without a reload", /øvelse(r)? fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
 await click(dk("takeback-lesson")); await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`); await sleep(200);
 check("56 AC-5 take back says so", /Taken back/.test(await drills()), await drills());

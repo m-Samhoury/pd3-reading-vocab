@@ -451,6 +451,8 @@ Texts without a file use the browser voice (🔊 and 🐢 are hidden when there 
 
 `lektier-laerer.html` (from `src/templates/lektier-laerer.html`, English only) opens with the learner's sync code (open the sync link or scan the QR code once in his browser). Anyone who has that code can see both sides: the homework, the texts and the marks. The server is `lektier-api/`. Test, after `render.py`: `node src/scripts/test-lektier-laerer.mjs . <scratch> <chrome port> <http port>` (the mock runs on http port + 1).
 
+A saved lesson opens as its status (PD3-64): each task with where it stands, late days, a button to each sent text and the drills given. The form and its preview open on *Edit homework* and for a new lesson. An unsent text is never shown to him, so a writing task reads *Nothing sent yet* until it is sent.
+
 He marks a sent text with nine mistake types and sends it back (PD3-46). The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
 
 He can also comment on a sentence or any run of words (*Whole sentence*, *Comment*). The comment needs no mistake type, can hold marked words, and is shown on both pages. A comment without a type needs no *Fixed* or *Not yet*. Stored as a mark with `note: true` (its `type` may be `null`).
