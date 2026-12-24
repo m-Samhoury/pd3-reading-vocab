@@ -120,8 +120,11 @@ function cleanItems(items, text) {
     seen.add(mid);
     const start = int(m.start, 0, text.length), end = int(m.end, 0, text.length);
     if (end <= start || m.quote !== text.slice(start, end)) throw bad();   // marks made on another version of the text are refused
-    return { id: mid, start, end, quote: str(m.quote, 1000), type: int(m.type, 1, 9), mode: m.mode,
-      answer: str(m.answer ?? "", 1000), comment: str(m.comment ?? "", 2000) };
+    // a note is a comment on a run of words (a sentence): it may have no type, and may hold marked words
+    const note = m.note === true, type = note && (m.type === null || m.type === undefined) ? null : int(m.type, 1, 9);
+    if (type === null && m.mode !== "type") throw bad();
+    return { id: mid, start, end, quote: str(m.quote, note ? 5000 : 1000), type, mode: m.mode,
+      answer: type === null ? "" : str(m.answer ?? "", 1000), comment: str(m.comment ?? "", 2000), ...(note ? { note } : {}) };
   });
 }
 
@@ -349,6 +352,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   }
   function checkSendable(m) {
     if (m.items.some(x => x.mode === "answer" && !x.answer.trim())) throw new Fail(400, "no-answer");
+    if (m.items.some(x => x.type === null && !x.comment.trim())) throw new Fail(400, "no-comment");
     if (!m.items.length && !m.overall.trim()) throw new Fail(400, "empty");
   }
   const checkRev = (m, rev, rec, as) => { if (rev !== m.rev) throw conflict(rec, as); };
@@ -428,7 +432,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
           if (!m.items.some(x => x.id === mid) || (d !== "fixed" && d !== "notyet")) throw bad();
           decisions[mid] = d;
         }
-        if (close && rec.work.texts[tid].v2?.sentAt && m.items.some(x => !Object.hasOwn(decisions, x.id))) throw new Fail(400, "open-marks");
+        if (close && rec.work.texts[tid].v2?.sentAt && m.items.some(x => x.type !== null && !Object.hasOwn(decisions, x.id))) throw new Fail(400, "open-marks");
         if (rec.work.texts[tid].v2?.sentAt) m.v2.openedAt ||= now();      // he has decided on it: no takeback
         m.v2 = { ...m.v2, decisions, comment, closedAt: close ? now() : null };
         m.rev++;
