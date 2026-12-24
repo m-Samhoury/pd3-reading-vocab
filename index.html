@@ -124,6 +124,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
 #lk .en { display: block; font-size: .8125rem; font-weight: 450; line-height: 1.35; }
 #lk .btn .en { color: inherit; }
 #lk .lkmain { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; flex: 1 1 auto; min-width: 0; }
+#lk .lkmain p { overflow-wrap: anywhere; }
 #lk .lktop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 600; }
 #lk .btn { min-height: 44px; }
 #lk .lkside { display: flex; flex-direction: column; justify-content: center; gap: 10px; flex: 0 0 auto; }
@@ -227,7 +228,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
-<script src="assets/lektier.3a2903cfbe.js"></script>
+<script src="assets/lektier.2d1e28b1c6.js"></script>
 <script>
 (() => {
   const { words, groups, el, gstyle, store, byId, displayLemma } = PD3;
@@ -540,7 +541,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
           marked ? el("span", { class: "k-tag line" }, places ? bi(`Rettet af din lærer · ${places} ${places === 1 ? "sted" : "steder"}`, `Marked by your teacher · ${places} ${places === 1 ? "place" : "places"}`) : bi("Rettet af din lærer", "Marked by your teacher")) : fresh ? el("span", { class: "k-tag line" }, bi("Nye lektier", "New homework")) : null,
           Number.isNaN(days) ? null : bi(`Til ${day[0]} ${d}/${m}, ${when[0]}`, `Due ${day[1]} ${d}/${m}, ${when[1]}`)),
         l.topic ? el("h2", { id: "lkh", lang: "da", translate: "no" }, String(l.topic)) : el("h2", { id: "lkh" }, bi("Lektier", "Homework")),
-        next ? el("p", null, el("span", { lang: "da" }, "Næste: "), el("span", { lang: "da", translate: "no" }, String(next.text)), el("span", { class: "en", lang: "en" }, "Next task")) : null,
+        next ? el("p", null, el("span", { lang: "da" }, "Næste: "), el("span", { lang: "da", translate: "no" }, ...PD3Lektier.linked(next.text)), el("span", { class: "en", lang: "en" }, "Next task")) : null,
         el("a", { class: "btn solid", id: "lkGo", href: "lektier.html" }, done && !all ? bi("Fortsæt", "Continue") : bi("Se lektier", "See the homework"))),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part lkside" }, el("ol", { class: "k-klip", "aria-hidden": "true" }, ...slots),

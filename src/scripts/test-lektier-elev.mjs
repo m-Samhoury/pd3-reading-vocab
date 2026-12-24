@@ -841,6 +841,38 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
   await shot(`check-${width}-${scheme}`);
   noErrors(`43 ${width} ${scheme}: no console errors`);
 }
+// ── PD3-54: web addresses in task text ──────────────────────────────────────────────
+const LONG = "https://example.com/en/meget/lang/adresse/" + "uden-mellemrum-".repeat(8) + "slut?a=1&b=2";
+const LINKS = [
+  { id: "u1", kind: "read", text: `Læs (https://example.org/side_(to)) og ${LONG}.`, goal: null, removed: false },
+  { id: "u2", kind: "other", text: "<b>Se</b> javascript:alert(1) ftp://example.com/x www.example.com http://example.net, nu", goal: null, removed: false },
+  { id: "u3", kind: "read", text: "Uden adresse", goal: null, removed: false },
+];
+const hrefs = sel => q(`[...document.querySelectorAll(${JSON.stringify(sel)})].map(a => a.getAttribute("href")).join(" ")`);
+const onTop = sel => q(`(() => { const a = document.querySelector(${JSON.stringify(sel)}); a.scrollIntoView({ block: "center" }); const r = a.getClientRects()[0]; return document.elementFromPoint(r.left + 6, r.top + r.height / 2) === a; })()`);
+for (const width of [375, 1280]) {
+  await reset({ lessons: [{ id: "u", date: day(3), topic: "Adresser", docUrl: "", tasks: LINKS }] });
+  await open("lektier.html", { code: OWNER, width });
+  await settled();
+  await click(".lk-all");
+  check(`54 AC-1 ${width} list: every address is a link, without the sentence's punctuation`, await hrefs(".lk-list a.lk-url") === `https://example.org/side_(to) ${LONG} http://example.net`, await hrefs(".lk-list a.lk-url"));
+  check(`54 AC-1 AC-2 ${width} new tab, no opener; only http and https; the text stays text`, await q(`[...document.querySelectorAll("a.lk-url")].every(a => a.target === "_blank" && a.rel === "noopener noreferrer" && !a.parentElement.closest("a")) && !document.querySelector("#app .lk-lia b, #deskH b")`) === true
+    && JSON.stringify(await q(`[...document.querySelectorAll(".lk-lia > span")].map(n => n.textContent)`)) === JSON.stringify(LINKS.map(t => t.text)));
+  check(`54 AC-1 ${width} the open task's heading has the links too`, await hrefs("#deskH a.lk-url") === `https://example.org/side_(to) ${LONG}`, await hrefs("#deskH a.lk-url"));
+  check(`54 AC-4 ${width} no sideways scroll`, await q(`document.documentElement.scrollWidth <= innerWidth`) === true);
+  await click(".lk-all");
+  await click('.lk-cover[data-task="u2"], a[data-task="u2"]');
+  await click(".lk-all");
+  check(`54 AC-3 ${width} a row with an address still opens its task`, await q(`document.querySelector(".lk-desk").dataset.task`) === "u2");
+  check(`54 AC-3 ${width} the address lies over the row`, await onTop('.lk-list a.lk-url[href="http://example.net"]') === true);
+  await q(`addEventListener("click", e => { if (e.target.closest("a.lk-url")) e.preventDefault(); }, true)`);
+  await click('.lk-list a.lk-url[href^="https://example.org"]');
+  check(`54 AC-3 ${width} a tap on an address neither opens the task nor ticks it`, await q(`document.querySelector(".lk-desk").dataset.task === "u2" && !document.querySelector('.lk-list [aria-checked="true"]')`) === true);
+  await shot(`links-${width}`);
+}
+await open("index.html", { code: OWNER });
+await settled();
+check("54 AC-1 I dag: the next task's address is a link", await hrefs("#lk a.lk-url") === `https://example.org/side_(to) ${LONG}` && await q(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs("#lk a.lk-url"));
 await reset({ lessons: [] });
 
 console.log(failures ? `${failures} FAIL` : "all ok");
