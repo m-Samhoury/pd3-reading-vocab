@@ -238,7 +238,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     today: ["i dag", "today"], tomorrow: ["i morgen", "tomorrow"], inDays: ["om {0} dage", "in {0} days"],
     late1: ["1 dag for sent", "1 day late"], late: ["{0} dage for sent", "{0} days late"],
     still: ["Du kan stadig lave dem.", "You can still do them."],
-    allDone: ["Alt er lavet", "All done"],
+    allDone: ["Alt er lavet", "All done"], drillsLeft: ["Kun øvelser tilbage", "Only drills left"],
     of: ["{0} af {1}", "{0} of {1}"],
     all: ["Alle {0} opgaver", "All {0} tasks"], fewer: ["Vis kun den åbne", "Show only the open one"],
     noTasks: ["Der er ingen opgaver i denne lektie.", "There are no tasks in this homework."],
@@ -378,11 +378,11 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d);
     if (!y || !m || !d || Number.isNaN(at.getTime())) return null;
     const now = new Date(), days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-    const all = allOf(l).length, finished = all > 0 && doneAll(l) === all;
+    const all = allOf(l).length, every = all > 0 && doneAll(l) === all, finished = every || (all > 0 && days < 0 && PD3Lektier.homeworkDone(l));
     const text = pair("due", WEEK[at.getDay()], `${d}/${m}`);
-    if (finished) {        // as on the teacher's page: by the latest text sent
-      const n = Math.max(0, ...tasksOf(l).map(t => serverText(l, t.id)?.sentAt).filter(Boolean).map(at => PD3Lektier.daysLate(l, at)));
-      return { text, when: n === 0 ? pair("allDone") : lateBy(n), late: n > 0, finished };
+    if (finished) {        // by the latest text sent; only a set from the marks can be left
+      const n = PD3Lektier.lateDays(l);
+      return { text, when: n > 0 ? lateBy(n) : pair(every ? "allDone" : "drillsLeft"), late: n > 0, finished };
     }
     if (days >= 0) return { text, when: days === 0 ? pair("today") : days === 1 ? pair("tomorrow") : pair("inDays", days), late: false };
     return { text, when: lateBy(-days), late: true };

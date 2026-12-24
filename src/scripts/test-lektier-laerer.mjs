@@ -777,7 +777,17 @@ check("56 a set counts as one more task, as on the learner page", /0 of 2 done/.
 const keep56 = await server(), given56 = keep56[0].drills;
 await seed(lesson56.map(l => ({ ...l, date: inDays(-3), work: { ticks: { r: new Date().toISOString() }, texts: {} }, drills: given56 }))); await open({ code: OWNER, hash: "#l=dr" }); await waitFor(`document.querySelector("#tCount")`);
 check("56 an open set past the date is late, as on the learner page", /3 days late/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)), await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`));
+const line60 = () => ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`), stay60 = `document.querySelector("#tCount")`;
 check("56 the preview counts and lists the set", await ev(`document.querySelector("#tCount").textContent`) === "1 af 2 færdige" && /øvelser fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
+// PD3-60: a set from the marks never makes the lesson late, shut or open
+const back60 = { rev: 1, text: "Jeg gik.", words: 2, sentAt: new Date().toISOString() };
+for (const [sent, v2] of [[-3, null], [-3, back60], [-2, null]]) {
+  await seed(lesson56.map(l => ({ ...l, date: inDays(-3), tasks: [...l.tasks, { id: "w60", kind: "write", text: "Skriv", goal: 40, removed: false }],
+    work: { ticks: { r: true }, texts: { w60: { v1: { rev: 1, text: "Jeg gik.", words: 2, sentAt: `${inDays(sent)}T10:00:00Z` }, v2 } } },
+    marks: { w60: { rev: 1, openedAt: "2027-01-02T10:00:00Z", sentBackAt: "2027-01-02T10:00:00Z", overall: "", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } },
+    drills: { w60: given56.lesson } }))); await open({ code: OWNER, hash: "#l=dr" }); await waitFor(stay60);
+  check(`60 a set from the marks is left, ${v2 ? "open" : "shut"}: ${sent === -3 ? "not late" : "late by the text only"}`, /2 of 3 done/.test(await line60()) && (sent === -3 ? !/late/.test(await line60()) : /1 day late/.test(await line60())), await line60());
+}
 await seed(keep56); await open({ code: OWNER });
 await click('.lk-li[data-key="dr"] a'); await sleep(200);
 check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*Not started/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block")?.textContent`));
