@@ -773,6 +773,7 @@ for (const q of await ev(`[...document.querySelectorAll(".t-d-q")].slice(0, 2).m
 await click(dk("give")); await waitFor(`/Given\\./.test(document.querySelector("#tDrillMsg")?.textContent)`);
 check("56 AC-5 given: the server has the set", (await server())[0].drills.lesson.items.length === 2, (await server())[0].drills);
 check("56 the lesson row says how many drills", /2 drills/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)));
+check("56 a set counts as one more task, as on the learner page", /0 of 2 done/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)), await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`));
 await click('.lk-li[data-key="dr"] a'); await sleep(200);
 check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*Not started/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block")?.textContent`));
 await each("56-lesson", async n => { await layout(n); await shot(n); });

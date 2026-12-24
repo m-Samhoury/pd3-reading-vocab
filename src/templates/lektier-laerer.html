@@ -439,10 +439,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
       el("a", { class: "lk-lia", href: key === "new" || key === "drills" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
-    const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), n = doneOf(l, ids);
+    const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = (drillsOn && api.drillSets?.(l)) || [];
+      const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;   // a set of drills is one more task
       const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
       const drills = drillsOn && givenSet(l) ? ` · ${plural(givenSet(l).items.length, "drill")}` : "";
-      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${drills}${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
+      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${all} done${drills}${late ? " · " + lateText(late) : ""}${unsaved}`, all <= 12 && klip(all, n)); };
     const textRow = x => { if (toDecide(x)) return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: version 2`, `Came back ${sentAt(second(x).sentAt)}${v2s.get(x.key)?.failed ? " · not saved" : ""}`);
       const late = api.daysLate(x.lesson, x.text.sentAt);
       const m = marking.get(x.key), unsaved = m && dirty(m) && (m.failed || m.refused || m.clash || held(m)) ? " · not saved" : "";
