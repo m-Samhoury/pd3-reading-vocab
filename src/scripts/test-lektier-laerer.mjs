@@ -320,6 +320,12 @@ const five = st("five", 4, [task("a", "read", "Læs tekst 1 om rejser"), task("b
   { e: marked() });
 const older5 = st("late", -3, [task("f", "read", "Læs side 2"), task("g", "write", "Skriv 50 ord om mad", 50), task("h", "write", "Skriv 60 ord om vejr", 60)],
   { texts: { g: { v1: v1(50, at(-2)), v2: null } } }, { g: marked() });
+const closed = { openedAt: at(-1), decisions: {}, comment: "", closedAt: at(-1) };
+const shut = st("shut", -5, [task("i", "write", "Skriv 40 ord om sne", 40), task("j", "write", "Skriv 45 ord om regn", 45)],
+  { texts: { i: { v1: v1(40, at(-6)), v2: null }, j: { v1: v1(45, at(-6)), v2: { ...v1(46, at(-2)), text: "Jeg tog toget til byen." } } } }, { i: marked({ v2: closed }), j: marked({ v2: closed }) });
+const gq = n => Array.from({ length: n }, (_, k) => ({ id: "q" + k, form: "gap", type: 1, q: "Jeg ___ hjem.", a: "går" }));
+const dset = n => ({ rev: 1, givenAt: at(-1), items: gq(n) });
+const full = { ...five, work: five.work, drills: { lesson: dset(3), d: dset(2) } };
 await view(1280, false); await seed([five, older5]); await open({ code: OWNER, hash: "#l=five" });
 const r = await rows();
 check("64 AC-2 not done", /Læs tekst 1.*Not done/.test(r[0]) && !/late/.test(r[0]), r[0]);
@@ -330,6 +336,11 @@ check("64 AC-2 version 2 sent", /Version 2 sent \w{3}/.test(r[4]), r[4]);
 check("64 AC-3 buttons to the sent texts only", await ev(`[...document.querySelectorAll(".t-st a.btn")].map(n => n.textContent + " " + n.getAttribute("href")).join()`) === "Mark text #t=five/d,Check version 2 #t=five/e");
 check("64 AC-4 no drills: it says so", /Drills.*None given/.test(await ev(`document.querySelector(".t-d-block").textContent`)));
 check("64 AC-8 five tasks fit 1280 x 800 without scrolling", await ev(`document.documentElement.scrollHeight <= 800`), await ev(`document.documentElement.scrollHeight`));
+await seed([full]); await open({ code: OWNER, hash: "#l=five" });
+check("64 AC-8 with a picked set and a set from the marks too", await ev(`document.querySelectorAll(".t-d-block").length === 2 && document.documentElement.scrollHeight <= 800`), await ev(`[document.querySelectorAll(".t-d-block").length, document.documentElement.scrollHeight]`));
+await seed([five, older5, shut]); await view(320, false); await open({ code: OWNER, hash: "#l=shut" });
+check("64 closed states do not scroll sideways at 320", await ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth && /closed.*closed/.test(document.querySelector(".t-st").textContent)`), await rows());
+await view(1280, false); await seed([five, older5]); await open({ code: OWNER, hash: "#l=five" });
 check("64 Give drills on the next lesson", await ev(`!!document.querySelector('[data-view="status"] a.btn[href="#drills"]')`));
 await click('.t-st a.btn[href="#t=five/d"]'); await waitFor(`document.querySelector("#tSend")`);
 check("64 AC-3 the button opens the text for marking", await ev(`location.hash === "#t=five/d" && !!document.querySelector(".t-marktext")`));
@@ -354,6 +365,9 @@ await seed([{ ...five, rev: 3, work: { ticks: { a: true, c: true }, texts: {} },
 check("64 back on the tab, the status shows what has happened", await waitFor(`/Done/.test(document.querySelector(".t-st .lk-task")?.textContent)`));
 await seed([five, older5]);
 await each("64-status", async n => { await open({ code: OWNER, hash: "#l=five" }); await layout(n); await shot(n); });
+await seed([full, older5, shut]);
+await each("64-drills", async n => { await open({ code: OWNER, hash: "#l=five" }); await layout(n); await shot(n); });
+await each("64-closed", async n => { await open({ code: OWNER, hash: "#l=shut" }); await layout(n); await shot(n); });
 await view(1280, false);
 }
 await seed([lesson, older]); await view(375, false); await open({ code: OWNER, hash: "#l=" + lesson.id });

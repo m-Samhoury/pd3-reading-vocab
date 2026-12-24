@@ -95,10 +95,14 @@
 .t-ask label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .t-ask input { width: 20px; height: 20px; }
 /* a lesson's status (PD3-64) */
-.t-st .lk-task { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; padding-block: 8px; }
+.t-st .lk-task { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; padding-block: 6px; }
+.t-st.lk-tasks { gap: 8px; }
 .t-st .lk-body { gap: 4px; }
-[data-view="status"] > .lk-stack { justify-items: stretch; }
+[data-view="status"] { gap: 10px; }
+[data-view="status"] > .lk-stack { justify-items: stretch; gap: 6px; }
+[data-view="status"] .t-d-block { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-top: 8px; }
 .t-st .lk-tags { align-items: center; }
+.t-st .k-tag { white-space: normal; }                  /* the longest states wrap on a phone */
 @media (max-width: 560px) { .t-st .lk-task { grid-template-columns: 44px minmax(0, 1fr); } .t-st .lk-task > .btn { grid-column: 2; justify-self: start; } }
 /* marking (PD3-46): Recogito paints the marks behind the text; the words, the keyboard and the numbers are ours */
 .t-markwrap { position: relative; }
@@ -590,7 +594,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         lessons = [...lessons.filter(l => l.id !== lesson.id), res.data.lesson];
         if (cur !== key) return relist();              // he is looking at another lesson: leave him there
         cur = lesson.id; history.replaceState(null, "", "#l=" + lesson.id);
-        return render("Saved. Your student sees it now.");
+        render("Saved. Your student sees it now.");
+        return document.querySelector('[data-k="edit"]')?.focus();
       }
       if (res.status === 409 && res.data?.current) {             // saved from another window: his text stays, the next save replaces it
         const old = f.base;
