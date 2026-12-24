@@ -9,35 +9,37 @@ from paths import EXAMS  # noqa: E402
 LIBRARY = os.path.join(EXAMS, "pd3-data", "drill-library.json")
 TYPES = range(1, 10)                        # the teacher's nine mistake types
 FORMS = ("gap", "pick", "order", "fix")
-FIELDS = {"id", "type", "sub", "form", "src", "ref", "q", "a", "opts", "pre", "tiles", "post", "note"}
+FIELDS = {"id", "type", "sub", "form", "src", "ref", "q", "a", "opts", "pre", "tiles", "post", "note", "alt"}
 OUTSIDE = re.compile(r"https?:|www\.|basby|praxis", re.I)     # no outside sources and no links: a drill is done in the page
 REF = re.compile(r"20\d\d[sv] (L1|L2|W)")                    # the exam paper, e.g. "2014s L2"
 
 
-def text(x):
-    return isinstance(x, str) and bool(x.strip())
+def text(x, limit=600):
+    return isinstance(x, str) and bool(x.strip()) and len(x) <= limit
 
 
-def tiles_fill(middle, tiles):
-    """is `middle` the tiles, each used once, in some order (one space between)?"""
+def joined(parts):
+    """the sentence as the page makes it from pre, the tiles and post (lektier-client.js sentence())"""
+    return re.sub(r"\s+([.,;:!?])", r"\1", " ".join(p for p in parts if p))
+
+
+def tiles_fill(a, done, tiles, post):
+    """do the tiles, each used once, in some order, give the answer `a` when joined as the page joins them?"""
     if not tiles:
-        return middle == ""
+        return joined(done + [post]) == a
     for i, t in enumerate(tiles):
-        rest = tiles[:i] + tiles[i + 1:]
-        if (middle == t and not rest) or (middle.startswith(t + " ") and tiles_fill(middle[len(t) + 1:], rest)):
+        if a.startswith(joined(done + [t])) and tiles_fill(a, done + [t], tiles[:i] + tiles[i + 1:], post):
             return True
     return False
 
 
 def order_problem(q):
     a, pre, post, tiles = q.get("a"), q.get("pre"), q.get("post"), q.get("tiles")
-    if not isinstance(tiles, list) or len(tiles) < 2 or not all(text(t) for t in tiles):
-        return "order: tiles must be at least two words"
+    if not isinstance(tiles, list) or not 2 <= len(tiles) <= 12 or not all(text(t, 100) for t in tiles):
+        return "order: tiles must be 2 to 12 short words"
     if not isinstance(pre, str) or not isinstance(post, str):
         return "order: pre and post must be text"
-    if not (a.startswith(pre) and a.endswith(post) and len(pre) + len(post) <= len(a)):
-        return "order: the answer does not start with pre and end with post"
-    if not tiles_fill(a[len(pre):len(a) - len(post)].strip(), tiles):
+    if not tiles_fill(a, [pre], tiles, post):
         return "order: the tiles in order do not give the answer"
     return None
 
@@ -45,7 +47,7 @@ def order_problem(q):
 def problems_of(q):
     """what is wrong with one question, as a list of short texts"""
     out = []
-    if not (isinstance(q.get("id"), str) and re.fullmatch(r"[a-z]+(-[a-z0-9]+)+", q["id"])):
+    if not (isinstance(q.get("id"), str) and len(q["id"]) <= 40 and re.fullmatch(r"[a-z]+(-[a-z0-9]+)+", q["id"])):
         out.append("no usable id")
     if type(q.get("type")) is not int or q["type"] not in TYPES:
         out.append("type must be 1 to 9")
@@ -55,9 +57,14 @@ def problems_of(q):
     if form not in FORMS:
         out.append(f"kind must be one of {', '.join(FORMS)}")
     if not text(a):
-        out.append("empty answer")
+        out.append("answer empty or over 600 characters")
     if not isinstance(q.get("sub"), str):
         out.append("sub must be text")
+    if any(k in q and not (isinstance(q[k], str) and len(q[k]) <= 200) for k in ("sub", "note", "ref")):
+        out.append("sub, note and ref are texts of at most 200 characters")
+    alt = q.get("alt", [])
+    if not (isinstance(alt, list) and len(alt) <= 5 and all(text(x) for x in alt)):
+        out.append("alt: at most five other answers")
     if q.get("src") not in ("exam", "draft"):
         out.append("source must be exam or draft")
     elif q["src"] == "exam" and not REF.fullmatch(str(q.get("ref", ""))):
@@ -66,13 +73,13 @@ def problems_of(q):
     if any(OUTSIDE.search(v) for v in values):
         out.append("an outside source or a link")
     if form in ("gap", "pick", "fix") and not text(q.get("q")):
-        out.append("empty question")
+        out.append("question empty or over 600 characters")
     elif form in ("gap", "pick") and re.findall(r"_+", q["q"]) != ["___"]:
         out.append("needs exactly one gap ___")
     if form == "pick":
         opts = q.get("opts")
-        if not (isinstance(opts, list) and len(opts) > 1 and all(text(o) for o in opts) and len(set(opts)) == len(opts)):
-            out.append("pick: needs two or more different choices")
+        if not (isinstance(opts, list) and 2 <= len(opts) <= 6 and all(text(o, 100) for o in opts) and len(set(opts)) == len(opts)):
+            out.append("pick: needs 2 to 6 different short choices")
         elif a not in opts:
             out.append("pick: the answer is not among the choices")
     if form == "fix" and q.get("q") == a:
