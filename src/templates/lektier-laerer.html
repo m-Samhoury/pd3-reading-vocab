@@ -499,7 +499,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const t = lesson.work?.texts?.[task.id], m = lesson.marks?.[task.id], status = api.taskStatus(lesson, task), done = isDone(lesson, task.id);
     const open = label => ({ label, href: `#t=${lesson.id}/${task.id}` });
     const sent = t?.v1?.sentAt ? api.daysLate(lesson, t.v1.sentAt) : null;
-    const late = sent ?? (done ? 0 : api.daysLate(lesson));
+    const late = sent ?? (done || lesson.archived ? 0 : api.daysLate(lesson));     // put away: nothing open is late
     if (status === "v2sent") return { done, icon: "pen", text: `Version 2 sent ${sentAt(t.v2.sentAt)}${m?.v2?.closedAt ? " · closed" : ""}`, cls: m?.v2?.closedAt ? "right" : "today", late, open: open(m?.v2?.closedAt ? "Open text" : "Check version 2") };
     if (status === "marked") return { done, icon: "check", text: `Marked, sent back ${sentAt(m.sentBackAt)}${m.v2?.closedAt ? " · closed" : ""}`, cls: "right", late, open: open("Open text") };
     if (status === "sent") return { done, icon: "pen", text: `Sent ${sentAt(t.v1.sentAt)}`, cls: "today", late, open: open("Mark text") };
@@ -517,7 +517,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const wrap = el("span", { class: "t-done" });
     const button = el("button", { type: "button", class: "btn quiet", "data-k": "archive" }, lesson.archived ? "Move back to lessons" : "Mark as done");
     const run = async b => {
-      b.disabled = true;
+      wrap.querySelectorAll("button").forEach(x => { x.disabled = true; });
       const res = await api.call("lesson.archive", { as: "laerer", lessonId: lesson.id, archived: !lesson.archived });
       if (res.ok && res.data.lesson) {
         keep(res.data.lesson);
@@ -526,6 +526,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return document.querySelector("#deskH")?.focus();
       }
       wrap.replaceChildren(button); button.disabled = false;
+      if (cur !== lesson.id) return;
+      button.focus();
       const out = document.querySelector("#tMsg");
       if (out) out.textContent = "Not moved: the server does not answer. Try again.";
     };
@@ -534,7 +536,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const yes = el("button", { type: "button", class: "btn sm", id: "tDoneYes" }, "Move it anyway"), no = el("button", { type: "button", class: "btn sm quiet" }, "Keep it here");
       yes.addEventListener("click", () => run(yes));
       no.addEventListener("click", () => { wrap.replaceChildren(button); button.focus(); });
-      wrap.replaceChildren(el("span", { class: "t-ask" }, el("span", null, `${left.join(" and ")}. Mark as done?`), el("span", { class: "lk-row-btns" }, yes, no)));
+      wrap.replaceChildren(el("span", { class: "t-ask" }, el("span", null, `${left.join(" and ").replace(/^a/, "A")}. Mark as done?`), el("span", { class: "lk-row-btns" }, yes, no)));
       yes.focus();
     });
     wrap.append(button);
@@ -543,7 +545,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const taskList = lesson => el("ul", { class: "lk-tasks t-st" }, live(lesson).map(t => taskRow(lesson, t)));
   function statusView(lesson, said) {
     const sets = setsOf(lesson), all = live(lesson).length + sets.length, n = doneOf(lesson, live(lesson).map(t => t.id)) + sets.filter(s => s.done).length;
-    const late = api.lateDays(lesson), give = drillsOn && nextLesson()?.id === lesson.id && !givenSet(lesson);
+    const late = lesson.archived ? 0 : api.lateDays(lesson), give = drillsOn && nextLesson()?.id === lesson.id && !givenSet(lesson);
     const edit = el("button", { type: "button", class: "btn go", "data-k": "edit" }, "Edit homework");
     edit.addEventListener("click", () => { formFor(lesson.id); render(); document.querySelector("#deskH")?.focus(); });
     return el("section", { class: "k-card lk-desk", "data-view": "status", "aria-labelledby": "deskH" },
@@ -596,7 +598,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("a", { class: "lk-lia", href: key === "new" || key === "brief" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = setsOf(l);
       const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;
-      const late = api.lateDays(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
+      const late = l.archived ? 0 : api.lateDays(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
       const count = Object.values(l.drills || {}).reduce((n, d) => n + d.items.length, 0), drills = drillsOn && count ? ` · ${plural(count, "drill")}` : "";
       return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${all} done${drills}${late ? " · " + lateText(late) : ""}${unsaved}`, all <= 12 && klip(all, n)); };
     const textRow = x => { if (toDecide(x)) return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: version 2`, `Came back ${sentAt(second(x).sentAt)}${v2s.get(x.key)?.failed ? " · not saved" : ""}`);

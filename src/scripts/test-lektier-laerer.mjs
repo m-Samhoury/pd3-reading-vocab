@@ -1254,14 +1254,26 @@ check("67 AC-5 Keep it here keeps it", !!(await ev(`!!document.querySelector('[d
 await click('[data-k="archive"]'); await click("#tDoneYes"); await sleep(900);
 check("67 AC-5 Move it anyway moves it", (await server()).find(l => l.id === "late").archived === true);
 
-const waits = { ...mk("w", inDays(-3), { ticks: {}, texts: { ww: { v1: textAt(SENT, at(-1)), v2: null } } }), archived: true };
+const waits = { ...mk("w", inDays(-3), { ticks: { wr: true }, texts: { ww: { v1: textAt(SENT, at(-1)), v2: null } } }), archived: true };
 await seed([waits, done("next", 3)]); await open({ code: OWNER, stay: true });
 check("67 AC-4 a text in an archived lesson still waits, and the brief says where it is", (await list()).includes("t=w/ww") && /in the archive/.test(await ev(`document.querySelector(".b-wait").textContent`)) && await ev(`!document.querySelector(".b-late")`), [await list()]);
 await open({ code: OWNER, hash: "#l=w" });
 await click('[data-k="archive"]'); await sleep(900);
 check("67 moving back asks nothing", !(await server()).find(l => l.id === "w").archived);
 await click('[data-k="archive"]'); await sleep(200);
-check("67 AC-5 and marking it done says a text waits", /a text waits for you/.test(await ev(`document.querySelector(".t-done .t-ask").textContent`)));
+check("67 AC-5 and marking it done says a text waits", /^A text waits for you\. Mark as done\?/.test(await ev(`document.querySelector(".t-done .t-ask").textContent`)));
+
+// put away, coming or marked: not the next lesson, and no "Sent back" row
+const ahead = { ...done("ahead", 2), archived: true };
+const marked = { ...mk("m", inDays(-3), { ticks: {}, texts: { mw: { v1: textAt(SENT, at(-2)), v2: null } } }), archived: true };
+marked.marks = { mw: { rev: 1, openedAt: at(-1), sentBackAt: at(-1), overall: "Fint.", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } };
+await seed([ahead, done("later", 9), marked]); await open({ code: OWNER, stay: true });
+check("67 an archived coming lesson is not the next lesson", await ev(`(() => { const t = document.querySelector(".b-desk").textContent; return t.includes("Next lesson: Rejsen later") && !t.includes("Rejsen ahead"); })()`));
+check("67 and its marked text has no row under Sent back", !(await list()).includes("t=m/mw"), await list());
+await open({ code: OWNER, hash: "#drills" });
+check("67 drills go to the later lesson", /Rejsen later/.test(await ev(`document.querySelector(".lk-desk").textContent`)) && !/Rejsen ahead/.test(await ev(`document.querySelector(".lk-desk").textContent`)));
+await open({ code: OWNER, hash: "#l=m" });
+check("67 its text still opens from the lesson, and nothing reads as late", await ev(`!!document.querySelector('.lk-desk a[href="#t=m/mw"]') && !/late/.test(document.querySelector(".lk-desk .lk-dh").textContent)`));
 
 await each("67-archive", async n => { await seed(many); await open({ code: OWNER, hash: "#l=e1" }); await layout(n); await shot(n); });
 await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false });
