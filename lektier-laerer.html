@@ -163,6 +163,42 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   .t-type small { font-size: .625rem; overflow-wrap: anywhere; hyphens: auto; }
 }
 @media (max-width: 480px) { .t-role, .brand > span:not(.logo) { display: none; } }
+/* drills (PD3-56) */
+.t-d { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.t-d-types { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.t-d-types .t-type { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.t-d-types .t-type[aria-pressed="true"] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 3px var(--kobolt-text); }
+.t-d-mid { display: grid; gap: 10px; min-width: 0; }
+.t-d-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.t-d-tools .t-pick { flex-wrap: wrap; }
+.t-d-list { list-style: none; margin: 0; padding: 4px; display: grid; gap: 6px; align-content: start; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
+.t-d-q { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 8px; align-items: center; padding: 8px 4px; border-radius: 14px; background: var(--paper); }
+.t-d-q.is-on { box-shadow: inset 0 0 0 2px var(--kobolt-text); }
+.t-d-q .iconbtn, .t-d-set .iconbtn { order: 0; }
+.t-d-tick { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.t-d-tick input { width: 24px; height: 24px; accent-color: var(--kobolt); }
+.t-d-body { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; justify-items: start; }
+.t-q { line-height: 1.7; }
+.t-q small { color: var(--ink-2); }
+.t-a { font-size: .875rem; color: var(--ink-2); }
+.t-a strong { color: var(--ink); }
+.t-gap { display: inline-block; width: 3.5em; height: 1em; vertical-align: middle; border-radius: 4px; background: var(--gul-tint); border-bottom: 3px solid var(--gul-text); }
+.t-tile { display: inline-block; margin: 0 2px; padding: 0 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.t-wrong { text-decoration: underline wavy var(--wrong); text-underline-offset: 5px; }
+.t-d-side { display: grid; gap: 10px; min-width: 0; padding: 14px; border-radius: 18px; background: var(--paper); align-content: start; }
+.t-d-side h3, .t-d-block h3, .t-ed h3 { font-size: 1rem; margin: 0; }
+.t-d-set { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; max-height: 45vh; overflow: auto; font-size: .875rem; }
+.t-d-set li { display: grid; grid-template-columns: 26px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.t-d-block { display: grid; gap: 8px; justify-items: start; padding-top: 14px; border-top: 2px dashed var(--line-strong); }
+.t-ed { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--paper); }
+.t-ed .k-input.k-input { min-width: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); }
+@media (min-width: 1100px) {
+  .t-d { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 250px); }
+  .t-d-types { grid-template-columns: minmax(0, 1fr); }
+  .t-d-types .t-type { grid-template-columns: 26px minmax(0, 1fr); justify-items: start; text-align: left; }
+  .t-d-list { max-height: calc(100vh - 290px); min-height: 360px; }
+  .t-d-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+}
 </style>
 </head>
 <body class="z-skriv">
@@ -364,10 +400,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const coming = byDate.filter(l => l.date >= today()), past = byDate.filter(l => l.date < today()).reverse();
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
-      el("a", { class: "lk-lia", href: key === "new" ? "#new" : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
+      el("a", { class: "lk-lia", href: key === "new" || key === "drills" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), n = doneOf(l, ids);
       const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
-      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
+      const drills = drillsOn && givenSet(l) ? ` · ${plural(givenSet(l).items.length, "drill")}` : "";
+      return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${ids.length} done${drills}${late ? " · " + lateText(late) : ""}${unsaved}`, ids.length <= 12 && klip(ids.length, n)); };
     const textRow = x => { if (toDecide(x)) return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: version 2`, `Came back ${sentAt(second(x).sentAt)}${v2s.get(x.key)?.failed ? " · not saved" : ""}`);
       const late = api.daysLate(x.lesson, x.text.sentAt);
       const m = marking.get(x.key), unsaved = m && dirty(m) && (m.failed || m.refused || m.clash || held(m)) ? " · not saved" : "";
@@ -380,7 +417,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, all, el("div", { id: "tLists" },
         group("Waiting for you", todo.map(textRow), todo.length),
-        group(coming.length > 1 ? "Coming lessons" : "Next lesson", coming.map(l => lessonRow(l, "book"))),
+        group(coming.length > 1 ? "Coming lessons" : "Next lesson", [...coming.map(l => lessonRow(l, "book")),
+          ...(drillsOn ? [row("drills", "cards", "Give drills", `From the library · ${plural(librarySize() + bank.length, "question")}`)] : [])]),
         group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
         group("Sent back", sentTexts().filter(x => marksOf(x)?.sentBackAt && !toDecide(x)).reverse().map(x =>
           row(x.key, "check", `${x.lesson.topic || "Lesson"}: marked text`, marksOf(x).v2?.closedAt ? `Closed ${sentAt(marksOf(x).v2.closedAt)}` : `Sent back ${sentAt(marksOf(x).sentBackAt)}`))),
@@ -531,7 +569,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
       el("header", { class: "lk-dh" }, el("p", { class: "lk-meta" }, tag("book", "Homework"), isNew && tag(null, "Not saved yet")),
         el("h2", { id: "deskH", tabindex: "-1" }, heading())),
-      el("div", { class: "t-two" }, form, el("div", { class: "t-prev" }, el("h3", null, "What your student will see"), prev)));
+      el("div", { class: "t-two" }, form, el("div", { class: "t-prev" }, el("h3", null, "What your student will see"), prev)),
+      !isNew && drillBlock(f.base));
   }
 
   // ── marking (PD3-46) ────────────────────────────────────────────────────────────────
@@ -1118,12 +1157,261 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     }
   }
 
+  // ── drills (PD3-56): pick questions from the library and give them to the next lesson ──────────
+  const FORMS = { gap: "Fill the gap", pick: "Choose one", order: "Word order", fix: "Fix it" };
+  const SET_KEY = "pd3.lektier.drills.v1";          // ticks not yet given, this tab only: the given set is on the server
+  let drillsOn = false, bank = [];                  // `get` says whether the server knows drills; his own questions
+  let dType = 1, dForm = "", ed = null, dSaid = "", dBusy = false;
+  const picks = (() => { try { return new Map(JSON.parse(sessionStorage.getItem(SET_KEY)) || []); } catch (e) { return new Map(); } })();
+  const keepPicks = () => { try { sessionStorage.setItem(SET_KEY, JSON.stringify([...picks].filter(([, p]) => p.dirty))); } catch (e) { /* this visit only */ } };
+  const nextLesson = () => [...lessons].sort((a, b) => a.date.localeCompare(b.date)).find(l => l.date >= today()) || null;
+  const givenSet = lesson => lesson?.drills?.lesson || null;
+  const infoOf = (lesson, key = "lesson") => api.drillSets?.(lesson).find(s => s.key === key) || null;
+  const setFor = lesson => {
+    const s = givenSet(lesson), rev = s?.rev || 0;
+    let p = picks.get(lesson.id);
+    if (!p || !p.dirty && p.rev !== rev || infoOf(lesson)?.started) picks.set(lesson.id, p = { rev, items: (s?.items || []).map(q => ({ ...q })), dirty: false });
+    return p;
+  };
+  const librarySize = () => Object.values(window.PD3Drills.counts).reduce((a, b) => a + b, 0);
+  const countOf = type => (window.PD3Drills.counts[type] || 0) + bank.filter(q => q.type === type).length;
+  const marksWith = type => lessons.reduce((n, l) => n + Object.values(l.marks || {}).reduce((k, m) => k + (m.items || []).filter(i => i.type === type).length, 0), 0);
+  const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+  const sourceTag = q => q.src === "exam" ? tag(null, `Exam ${q.ref || ""}`.trim()) : q.src === "draft" ? tag(null, "Draft", "almost")
+    : q.src === "student" ? tag("pen", "Student's sentence") : tag(null, "Yours", "today");
+  // the sentence as the learner will build it (the client's own join)
+  const joined = q => api.sentence ? api.sentence(q, q.tiles) : [q.pre, ...q.tiles, q.post].filter(Boolean).join(" ").replace(/\s+([.,;:!?])/g, "$1");
+  const gapped = text => String(text).split("___").flatMap((part, i) => i ? [el("span", { class: "t-gap", role: "img", "aria-label": "gap" }), part] : [part]);
+  function question(q) {
+    const body = q.form === "order" ? [q.pre && q.pre + " ", ...q.tiles.map(t => el("span", { class: "t-tile" }, t)), q.post && " " + q.post]
+      : q.form === "fix" ? [el("span", { class: "t-wrong" }, q.q)] : gapped(q.q);
+    return el("span", { class: "t-q", lang: "da" }, body, q.form === "pick" && el("small", null, " " + q.opts.join(" / ")));
+  }
+  const answerLine = q => el("span", { class: "t-a" }, "Answer ", el("strong", { lang: "da" }, q.a), q.alt?.length ? [" · also ", el("span", { lang: "da" }, q.alt.join(" / "))] : null);
+
+  // the block on a lesson's page: what was given and how it went
+  function drillBlock(lesson) {
+    if (!drillsOn || !lesson?.id) return null;
+    const s = givenSet(lesson), info = s && infoOf(lesson);
+    const next = nextLesson()?.id === lesson.id;
+    if (!s) return next ? el("div", { class: "t-d-block" }, el("h3", null, "Drills"), el("p", { class: "lk-sub" }, "None given yet."), el("a", { class: "btn sm", href: "#drills" }, "Give drills")) : null;
+    const back = el("button", { type: "button", class: "btn sm quiet", "data-k": "takeback" }, "Take back");
+    back.addEventListener("click", () => takeBack(lesson, back));
+    return el("div", { class: "t-d-block" }, el("h3", null, `Drills: ${plural(s.items.length, "question")}`),
+      el("p", { class: "lk-meta" }, info?.done ? tag("check", "Done", "right") : info?.started ? tag("clock", "Started", "almost") : tag(null, "Not started"),
+        info?.started && el("span", null, `${info.first} of ${info.total} right the first time`)),
+      !info?.started && el("div", { class: "lk-row-btns" }, next && el("a", { class: "btn sm", href: "#drills" }, "Change"), back),
+      el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid));
+  }
+  async function takeBack(lesson, button) {
+    button.disabled = true;
+    const res = await api.call("drills.takeback", { as: "laerer", lessonId: lesson.id, set: "lesson", rev: givenSet(lesson).rev });
+    if (res.ok && res.data.lesson) { keep(res.data.lesson); picks.delete(lesson.id); keepPicks(); dSaid = "Taken back. Your student no longer sees it."; }
+    else if (res.status === 409) { if (res.data?.current) keep(res.data.current); dSaid = res.error === "too-late" ? "Not taken back: your student has started it." : "Not taken back: it was changed in another window."; }
+    else dSaid = "Not taken back: the server does not answer. Try again.";
+    render();
+    (document.querySelector('[data-k="takeback"]') || document.querySelector("#deskH"))?.focus();
+  }
+
+  const FIELD = { q: 600, a: 600 };
+  const list = v => v.split("/").map(x => x.trim()).filter(Boolean);
+  // what the editor would save, or what is missing
+  function edited() {
+    const f = ed.fields, form = ed.form, q = { id: ed.id, type: ed.type, form, src: "yours" };
+    if (ed.base) q.base = ed.base;
+    if (ed.sub) q.sub = ed.sub;
+    const missing = [];
+    if (form === "order") {
+      const tiles = list(f.tiles);
+      if (tiles.length < 2) missing.push("at least two parts, separated by /");
+      else if (tiles.length > 12) missing.push("12 parts or fewer");
+      else if (tiles.some(t => t.length > 100)) missing.push("shorter parts");
+      Object.assign(q, { tiles, pre: f.pre.trim(), post: f.post.trim() });
+      q.a = tiles.length ? joined(q) : "";
+      if (q.a.length > FIELD.a) missing.push("a shorter sentence");
+    } else {
+      q.q = f.q.trim(); q.a = f.a.trim();
+      if (!q.q) missing.push("the question text");
+      else if (form !== "fix" && q.q.split("___").length !== 2) missing.push("one gap written ___");
+      if (!q.a) missing.push("the answer");
+      else if (form === "fix" && q.q === q.a) missing.push("an answer that differs from the wrong form");
+    }
+    if (form === "pick") {
+      q.opts = list(f.opts);
+      if (q.opts.length < 2 || q.opts.length > 6 || new Set(q.opts).size !== q.opts.length) missing.push("2 to 6 different choices, separated by /");
+      else if (q.a && !q.opts.includes(q.a)) missing.push("the answer among the choices");
+      else if (q.opts.some(o => o.length > 100)) missing.push("shorter choices");
+    } else if (list(f.alt).length) {
+      q.alt = list(f.alt);
+      if (q.alt.length > 5) missing.push("at most five other answers");
+    }
+    return missing.length ? { missing } : { q };
+  }
+  const openEditor = (q, type) => {
+    const own = q?.src === "yours";
+    ed = { from: q?.id || null, id: own ? q.id : "yours-" + newId(), base: q ? (own ? q.base : q.id) : null, sub: q?.sub || "", type, form: q?.form || "gap", own, busy: false, said: "",
+      fields: { q: q?.q || "", a: q?.a || "", opts: (q?.opts || []).join(" / "), pre: q?.pre || "", tiles: (q?.tiles || []).join(" / "), post: q?.post || "", alt: (q?.alt || []).join(" / ") } };
+  };
+  // put the saved question in the set in place of the one it was made from
+  function useInSet(lesson, fromId, q) {
+    const p = setFor(lesson), i = p.items.findIndex(x => x.id === fromId);
+    if (i >= 0) { p.items[i] = q; p.dirty = true; keepPicks(); }
+  }
+
+  function library(lesson) {
+    const p = setFor(lesson), s = givenSet(lesson), started = !!infoOf(lesson)?.started;
+    const node = el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" });
+    let questions = null, failed = false;
+    const focusOn = k => node.querySelector(`[data-k="${k}"]`)?.focus();
+    const load = () => {
+      const type = dType;
+      window.PD3Drills.load(type).then(q => { if (type !== dType) return; questions = q; failed = false; draw(); }, () => { if (type !== dType) return; failed = true; draw(); });
+    };
+    const rows = () => [...(questions || []), ...bank.filter(q => q.type === dType)].filter(q => !dForm || q.form === dForm);
+    const inSet = id => p.items.some(q => q.id === id);
+    function toggle(q) {
+      if (inSet(q.id)) p.items = p.items.filter(x => x.id !== q.id);
+      else if (p.items.length >= 100) { dSaid = "At most 100 questions in one set."; return; }
+      else p.items.push({ ...q });
+      p.dirty = true; dSaid = ""; keepPicks();
+    }
+    function editor() {
+      const out = el("p", { class: "k-help err", id: "tEdErr", role: "status", hidden: true });
+      const field = (key, label, max, hint) => {
+        const n = el("input", { class: "k-input", id: "tEd-" + key, "data-k": "ed-" + key, type: "text", maxlength: String(max), autocomplete: "off", spellcheck: "false", lang: "da", placeholder: hint || "" });
+        n.value = ed.fields[key];
+        const preview = () => { const made = node.querySelector("#tEdMade"); if (made) made.textContent = list(ed.fields.tiles).length ? joined({ pre: ed.fields.pre.trim(), tiles: list(ed.fields.tiles), post: ed.fields.post.trim() }) : "–"; };
+        n.addEventListener("input", () => { ed.fields[key] = n.value; out.hidden = true; preview(); });
+        return el("div", { class: "k-field" }, el("label", { for: "tEd-" + key }, label), n);
+      };
+      const kind = el("select", { class: "k-input", id: "tEd-form", "data-k": "ed-form", disabled: !!ed.base }, Object.entries(FORMS).map(([v, name]) => el("option", { value: v }, name)));
+      kind.value = ed.form;
+      kind.addEventListener("change", () => { ed.form = kind.value; draw(); focusOn("ed-form"); });
+      const save = el("button", { type: "submit", class: "btn go", "data-k": "ed-save" }, ed.own ? "Save" : ed.base ? "Save as yours" : "Save question");
+      const cancel = el("button", { type: "button", class: "btn quiet" }, "Cancel");
+      const done = () => { const back = ed.from; ed = null; draw(); focusOn(back ? "edit-" + back : "write"); };
+      cancel.addEventListener("click", done);
+      const del = ed.own && el("button", { type: "button", class: "btn sm quiet" }, "Delete question");
+      del && del.addEventListener("click", async () => {
+        del.disabled = true;
+        const res = await api.call("questions.delete", { as: "laerer", questionId: ed.id });
+        if (res.ok && res.data.questions) { bank = res.data.questions; writes++; p.items = p.items.filter(q => q.id !== ed.id); p.dirty = true; keepPicks(); ed = null; dSaid = "Deleted."; draw(); return focusOn("write"); }
+        del.disabled = false; out.textContent = "Not deleted: the server does not answer. Try again."; out.hidden = false;
+      });
+      const form = el("form", { class: "t-ed", id: "tEd", novalidate: true },
+        el("h3", null, ed.own ? "Edit your question" : ed.base ? "Edit: saved as your own copy" : "Write your own question"),
+        el("div", { class: "k-field" }, el("label", { for: "tEd-form" }, "Kind"), kind),
+        ed.form === "order" ? [field("pre", "Words before (optional)", 600), field("tiles", "Parts in the right order, separated by /", 600, "i går / ringede / jeg"), field("post", "Words after (optional)", 600),
+          el("p", { class: "lk-sub" }, "Answer: ", el("strong", { id: "tEdMade", lang: "da" }, list(ed.fields.tiles).length ? joined({ pre: ed.fields.pre.trim(), tiles: list(ed.fields.tiles), post: ed.fields.post.trim() }) : "–"))]
+          : [field("q", ed.form === "fix" ? "The wrong form" : "Question, with ___ for the gap", FIELD.q),
+            ed.form === "pick" && field("opts", "Choices, separated by /", 600, "en / et"), field("a", "Answer", FIELD.a)],
+        ed.form !== "pick" && field("alt", "Also accept (optional), separated by /", 600),
+        out, el("div", { class: "lk-row-btns" }, save, cancel, del));
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (ed.busy) return;
+        const made = edited();
+        if (made.missing) { out.replaceChildren(icon("info"), `Missing: ${made.missing.join(", ")}.`); out.hidden = false; return; }
+        const editing = ed;
+        editing.busy = true; save.disabled = true;
+        const res = await api.call("questions.save", { as: "laerer", question: made.q });
+        editing.busy = false; save.disabled = false;
+        if (!res.ok || !res.data.questions) {
+          out.textContent = res.error === "full" ? "Not saved: you have 500 questions of your own. Delete one first." : res.status === 400 ? "Not saved: the server refused this question. Make it shorter." : "Not saved: the server does not answer. Try again.";
+          out.hidden = false; return;
+        }
+        bank = res.data.questions; writes++;
+        if (editing.from) useInSet(lesson, editing.from, made.q);
+        if (ed !== editing) return;
+        ed = null; dSaid = "Saved."; draw(); focusOn("edit-" + made.q.id);
+      });
+      return form;
+    }
+    function row(q) {
+      const box = el("input", { type: "checkbox", "data-k": "tick-" + q.id, "aria-label": `Add to the set: ${q.form === "order" ? q.a : q.q}`, disabled: started });
+      box.checked = inSet(q.id);
+      box.addEventListener("change", () => { toggle(q); draw(); focusOn("tick-" + q.id); });
+      const pen = el("button", { type: "button", class: "iconbtn", "data-k": "edit-" + q.id, "aria-label": `Edit: ${q.form === "order" ? q.a : q.q}`, title: "Edit" }, icon("pen"));
+      pen.addEventListener("click", () => { openEditor(q, dType); draw(); focusOn("ed-" + (q.form === "order" ? "tiles" : "q")); });
+      return el("li", { class: "t-d-q" + (inSet(q.id) ? " is-on" : ""), "data-q": q.id }, el("label", { class: "t-d-tick" }, box),
+        el("span", { class: "t-d-body" }, question(q), answerLine(q), el("span", { class: "lk-tags" }, sourceTag(q), el("span", { class: "lk-sub" }, FORMS[q.form]))), pen);
+    }
+    function setPanel() {
+      const n = p.items.length, why = !n ? "Tick a question to add it." : "";
+      const give = el("button", { type: "button", class: "btn go", "data-k": "give", "aria-describedby": "tWhy", "aria-disabled": String(!n || dBusy) },
+        dBusy ? "Giving …" : n ? `Give ${plural(n, "drill")}` : "Give drills");
+      give.addEventListener("click", async () => {
+        if (dBusy) return;
+        if (!p.items.length) { dSaid = "Not given: tick a question first."; return draw(); }
+        dBusy = true; draw();
+        const res = await api.call("drills.give", { as: "laerer", lessonId: lesson.id, set: "lesson", rev: p.rev, questions: p.items });
+        dBusy = false;
+        if (res.ok && res.data.lesson) { keep(res.data.lesson); picks.delete(lesson.id); keepPicks(); dSaid = "Given. Your student sees it now."; }
+        else if (res.status === 409 && res.data?.current) {
+          keep(res.data.current);
+          if (res.error !== "too-late") p.rev = givenSet(res.data.current)?.rev || 0;
+          dSaid = res.error === "too-late" ? "Not given: your student has started the set." : "Not given: the set was changed in another window. Press Give again to replace it with yours.";
+        } else dSaid = res.status === 400 || res.status === 413 ? "Not given: the server refused the set. Take out the last question you added." : "Not given: the server does not answer. Your ticks are kept. Try again.";
+        if (cur !== "drills") return relist();
+        render(); (document.querySelector('[data-k="give"]') || document.querySelector("#deskH"))?.focus();
+      });
+      const items = el("ol", { class: "t-d-set" }, p.items.map((q, i) => {
+        const x = el("button", { type: "button", class: "iconbtn", "data-k": "drop-" + q.id, "aria-label": `Take out: ${q.form === "order" ? q.a : q.q}`, title: "Take out" }, icon("x"));
+        x.addEventListener("click", () => { toggle(q); draw(); const after = p.items[i] || p.items[i - 1]; focusOn(after ? "drop-" + after.id : "setH"); });
+        return el("li", null, el("span", { class: "t-n", "aria-hidden": "true" }, q.type), el("span", { class: "t-d-body" }, question(q), answerLine(q)), !started && x);
+      }));
+      return el("aside", { class: "t-d-side", "aria-label": "The set" },
+        el("h3", { tabindex: "-1", "data-k": "setH" }, started ? `Given (${n})` : `For next lesson (${n})`),
+        n ? items : null,
+        started ? el("p", { class: "lk-sub" }, "Your student has started it, so it can no longer change.")
+          : [el("p", { class: "lk-sub", id: "tWhy" }, why || (s ? "Giving replaces the set your student has now." : `Your student gets ${n === 1 ? "it" : "them"} at once, as a task in ${lesson.topic || "the lesson"}.`)), give],
+        el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid));
+    }
+    function draw() {
+      if (!node.isConnected && node.childElementCount) return;
+      const scrolled = node.querySelector(".t-d-list")?.scrollTop, setScrolled = node.querySelector(".t-d-set")?.scrollTop;
+      const types = el("div", { class: "t-d-types", role: "group", "aria-label": "Mistake types" }, TYPES.map(([name], i) => {
+        const t = i + 1, marks = marksWith(t);
+        const b = el("button", { type: "button", class: "t-type", "data-k": "dtype-" + t, "aria-pressed": String(dType === t) }, el("span", { class: "t-n" }, t),
+          el("span", null, name, el("small", null, `${plural(countOf(t), "question")}${marks ? " · " + plural(marks, "mark") : ""}`)));
+        b.addEventListener("click", () => { if (dType === t) return; dType = t; dForm = ""; ed = null; dSaid = ""; questions = null; failed = false; draw(); focusOn("dtype-" + t); load(); });
+        return b;
+      }));
+      const present = Object.keys(FORMS).filter(f => [...(questions || []), ...bank.filter(q => q.type === dType)].some(q => q.form === f));
+      const filter = el("div", { class: "t-pick", role: "group", "aria-label": "Kind of question" }, ["", ...present].map(f => {
+        const b = el("button", { type: "button", "data-k": "form-" + f, "aria-pressed": String(dForm === f) }, f ? FORMS[f] : "All");
+        b.addEventListener("click", () => { dForm = f; draw(); focusOn("form-" + f); });
+        return b;
+      }));
+      const write = el("button", { type: "button", class: "btn sm", "data-k": "write", disabled: started }, "+ Write your own");
+      write.addEventListener("click", () => { openEditor(null, dType); draw(); focusOn("ed-q"); });
+      const retry = el("button", { type: "button", class: "btn sm", "data-k": "retry" }, "Try again");
+      retry.addEventListener("click", () => { failed = false; draw(); load(); });
+      const mid = el("div", { class: "t-d-mid" }, el("div", { class: "t-d-tools" }, filter, write),
+        ed ? editor() : failed ? el("div", { class: "lk-stack" }, el("p", { role: "status" }, "The questions did not load."), retry)
+          : !questions ? el("p", { class: "lk-sub", role: "status" }, "Loading the questions …")
+            : el("ul", { class: "t-d-list", tabindex: "-1", "aria-label": `${TYPES[dType - 1][0]}: questions` }, rows().map(row)));
+      node.replaceChildren(
+        el("header", { class: "lk-dh" }, el("p", { class: "lk-meta" }, tag("book", `${lesson.topic || "Lesson"} · ${enDay(lesson.date)}`)),
+          el("h2", { id: "deskH", tabindex: "-1" }, "Give drills from the library")),
+        el("div", { class: "t-d" }, types, mid, setPanel()));
+      const l = node.querySelector(".t-d-list"), st = node.querySelector(".t-d-set");
+      if (l && scrolled) l.scrollTop = scrolled;
+      if (st && setScrolled) st.scrollTop = setScrolled;
+    }
+    draw(); load();
+    return node;
+  }
+  const noLibrary = () => el("section", { class: "k-card lk-desk lk-stack", "aria-labelledby": "deskH" },
+    el("h2", { id: "deskH", tabindex: "-1" }, "Give drills"), el("p", null, "Drills go to a coming lesson. Set the homework for the next lesson first."), el("a", { class: "btn go", href: "#new" }, "Set homework"));
+
   // what to open when the address names nothing: a waiting text, else the next lesson, else the latest
   const fallback = () => { const byDate = [...lessons].sort((a, b) => a.date.localeCompare(b.date)); return waiting()[0]?.key || (byDate.find(l => l.date >= today()) || byDate.at(-1))?.id || null; };
-  const exists = key => key === "new" || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
+  const exists = key => key === "new" || key === "drills" && drillsOn || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
   function fromHash() {
     const h = location.hash;
     if (h === "#new") return "new";
+    if (h === "#drills" && drillsOn) return "drills";
     const key = h.startsWith("#l=") ? h.slice(3) : h.startsWith("#t=") ? h.slice(1) : null;
     return key && exists(key) ? key : fallback();
   }
@@ -1134,7 +1422,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!cur) return show(emptyScreen());
     const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
     view?.destroy(); view = null;
-    app.replaceChildren(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : homework(cur, said))));
+    app.replaceChildren(el("div", { class: "lk-page", "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : homework(cur, said))));
     if (x) { view?.mount(); markOpened(x); }
   }
   // back on the tab: fetch what the learner has sent since, without touching anything he has typed
@@ -1142,7 +1430,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!ready) return;
     const me = run, before = writes, res = await api.call("get", { as: "laerer" });
     if (me !== run || before !== writes || !res.ok || !Array.isArray(res.data?.lessons)) return;
-    if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons)) {   // nothing new: leave the page as it is
+    const now = res.data.questions || [], sameBank = JSON.stringify(now) === JSON.stringify(bank), sameDrills = !!res.data.drills === drillsOn;
+    bank = now; drillsOn = !!res.data.drills;
+    if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons) && sameBank && sameDrills) {   // nothing new: leave the page as it is
       const x = sentTexts().find(i => i.key === cur);
       return x ? markOpened(x) : undefined;
     }
@@ -1151,12 +1441,12 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const x = view && sentTexts().find(i => i.key === cur);
     const two = !view && sentTexts().find(i => i.key === cur), d = two && toDecide(two) && v2s.get(cur);
     if (d && d.sentAt === second(two).sentAt && (decisionsDirty(d) || marksOf(two).rev === d.rev)) return relist();
-    if (drafts.has(cur) || x && !toDecide(x) && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
+    if (cur === "drills" && ed || drafts.has(cur) || x && !toDecide(x) && current(view.m, x) && serverMarks(x).sentBackAt === view.m.sentBackAt) relist(); else render();   // what he is typing stays as it is
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); else { marking.forEach(m => { if (dirty(m)) save(m); }); v2s.forEach(d => { if (decisionsDirty(d)) saveDecisions(d); }); } });
   addEventListener("hashchange", () => {
     if (!ready || location.hash.startsWith("#sync=")) return;
-    cur = fromHash(); listOpen = false; render();
+    cur = fromHash(); listOpen = false; dSaid = ""; render();
     document.querySelector("#deskH")?.focus();
   });
 
@@ -1174,6 +1464,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (me !== run) return;
     if (!res.ok || !res.data || !Array.isArray(res.data.lessons)) return show(SCREENS.down());
     lessons = res.data.lessons; selfCheckOn = !!res.data.selfCheck; ready = true; cur = null;
+    drillsOn = !!res.data.drills; bank = res.data.questions || [];
     render();
   }
   // a sync code set up in the panel while the page is open
