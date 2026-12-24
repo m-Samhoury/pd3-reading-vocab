@@ -815,6 +815,8 @@ check("58 AC-6 none of the learner's sentences in the browser's storage", await 
 await ev(`(() => { const call = PD3Lektier.call; window.realCall = call; PD3Lektier.call = (op, a) => op === "marks.sendback" ? Promise.resolve({ ok: false, status: 500, data: null, error: "down" }) : call(op, a); })()`);
 await ev(`document.querySelector('[data-k="sendwith"]').focus()`); await key("Enter", 13, 0, "\r"); await waitFor(`/Not sent/.test(document.querySelector("#tDrillMsg")?.textContent)`);
 check("58 a failed send back keeps the focus on the button", await ev(`document.activeElement.dataset.k`) === "sendwith" && !!(await lessonNow()).drills?.sw, await ev(`document.activeElement.tagName`));
+await ev(`document.querySelector('[data-k="sendwithout"]').focus()`); await ev(`document.querySelector("#tDrillMsg").textContent = ""`); await key("Enter", 13, 0, "\r"); await waitFor(`/Not sent/.test(document.querySelector("#tDrillMsg")?.textContent)`);
+check("58 a failed send without drills keeps the focus on that button", await ev(`document.activeElement.dataset.k`) === "sendwithout", await ev(`document.activeElement.dataset.k`));
 await ev(`PD3Lektier.call = window.realCall`); await click(dk("sendwithout")); await waitFor(`/Sent back\./.test(document.querySelector("#tMsg")?.textContent)`);
 check("58 sending without drills then takes the saved set back", !(await lessonNow()).drills?.sw && !!(await lessonNow()).marks.sw.sentBackAt, (await lessonNow()).drills);
 // a date and a short form do not cut the sentence

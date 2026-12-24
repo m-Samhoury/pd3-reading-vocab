@@ -1531,7 +1531,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     let at = 0;
     for (const m of text.matchAll(/[.!?…]+["”»)]*(?=\s|$)|\n/g)) {
       const end = m.index + m[0].length;
-      if (m[0][0] === "." && /(?:\d|(?<!\p{L})(?:f\.eks|bl\.a|kl|ca|dvs|fx|nr|osv|m\.m))$/iu.test(text.slice(0, m.index)) && /^\s+[\p{Ll}\d]/u.test(text.slice(end))) continue;
+      if (m[0][0] === "." && /(?:\d|(?<!\p{L})(?:f\.eks|bl\.a|kl|ca|dvs|fx|nr|osv|m\.m|d|pga))$/iu.test(text.slice(0, m.index)) && /^\s+[\p{Ll}\d]/u.test(text.slice(end))) continue;
       out.push([at, end]); at = end;
     }
     if (at < text.length) out.push([at, text.length]);
@@ -1672,7 +1672,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const again = () => {
         if (cur !== d.key) return relist();
         if (redrawStep?.node === node && node.isConnected) draw(); else render();
-        document.querySelector(`[data-k="${pressed}"], [data-k="sendwith"]`)?.focus();
+        (document.querySelector(`[data-k="${pressed}"]`) || document.querySelector('[data-k="sendwith"]'))?.focus();
       };
       d.busy = true; d.said = ""; draw();
       const has = () => lessons.find(l => l.id === d.lessonId)?.drills?.[d.taskId];
