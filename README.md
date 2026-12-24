@@ -455,7 +455,7 @@ A saved lesson opens as its status (PD3-64): each task with where it stands, lat
 
 When a text is sent, the learner can copy a link to it (*Kopiér link til din lærer*); after *Send back*, the teacher can copy a link to the task for the student. The link holds only the lesson and task ids and needs the sync code on the device; the page sends nothing itself (PD3-65).
 
-He marks a sent text with nine mistake types and sends it back (PD3-46). The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
+He marks a sent text with nine mistake types and sends it back (PD3-46). Each mark has one answer field: with text in it the mark is *With answer*, without it *Only type* (*New marks are* only decides whether the field is focused). *Give drills* is a button under the lesson list. The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
 
 He can also comment on a sentence or any run of words (*Whole sentence*, *Comment*). The comment needs no mistake type, can hold marked words, and is shown on both pages. A comment without a type needs no *Fixed* or *Not yet*. Stored as a mark with `note: true` (its `type` may be `null`).
 
@@ -465,7 +465,7 @@ When version 2 comes back it waits for him: both versions with only the marked p
 
 **Giving drills (PD3-56).** *Give drills* under the next lesson opens the library by mistake type: tick questions, edit one (saved as his own copy), write his own, then *Give N drills*. One picked set per lesson; he can change it or take it back until the learner has answered one question. Nothing about drills shows while the server does not answer `get` with `drills: true`. Ticks not yet given are kept in this browser tab only.
 
-**Drills from his marks (PD3-58, teacher side).** With drills on, *Send back to student* opens one more step: a set made from his typed marks, grouped by type. It holds the learner's own sentence with a gap (only when the teacher has written the answer) and one library question per type; he unticks, edits or adds, then sends back with or without drills. The set belongs to the writing task and stays locked until version 2 is sent or the task is closed.
+**Drills from his marks (PD3-58, teacher side).** With drills on, *Send back to student* opens one more step: a set made from his typed marks, grouped by type. It holds the learner's own sentence, shown with the answer in place and tagged *Check this sentence* when an article stands beside the gap (only when the teacher has written the answer) and one library question per type; he unticks, edits or adds, then sends back with or without drills. The set belongs to the writing task and stays locked until version 2 is sent or the task is closed.
 
 
 ## Layout

@@ -34,6 +34,8 @@
 @media (min-width: 860px) { .lk-md { grid-template-columns: 284px minmax(0, 1fr); gap: 24px; } .t-listcol { position: sticky; top: 16px; } }
 .t-listcol > .k-part { padding: 16px; }
 .t-listhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.t-give { width: 100%; justify-content: center; margin-top: 14px; }
+.t-give[aria-current] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
 .t-listhead h1 { font-size: 1.375rem; }
 .t-listhead .btn { white-space: nowrap; padding-inline: 12px; }
 .lk-mini { font-size: .9375rem; font-weight: 700; margin: 14px 0 6px; }
@@ -214,6 +216,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-q small { color: var(--ink-2); }
 .t-a { font-size: .875rem; color: var(--ink-2); }
 .t-a strong { color: var(--ink); }
+.t-filled { padding: 0 3px; border-radius: 4px; background: var(--gul-tint); border-bottom: 3px solid var(--gul-text); }
 .t-gap { display: inline-block; width: 3.5em; height: 1em; vertical-align: middle; border-radius: 4px; background: var(--gul-tint); border-bottom: 3px solid var(--gul-text); }
 .t-tile { display: inline-block; margin: 0 2px; padding: 0 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 .t-wrong { text-decoration: underline wavy var(--wrong); text-underline-offset: 5px; }
@@ -504,7 +507,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const coming = byDate.filter(l => l.date >= today()), past = byDate.filter(l => l.date < today()).reverse();
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
-      el("a", { class: "lk-lia", href: key === "new" || key === "drills" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
+      el("a", { class: "lk-lia", href: key === "new" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = setsOf(l);
       const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;
       const late = api.lateDays(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
@@ -522,12 +525,12 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, all, el("div", { id: "tLists" },
         group("Waiting for you", todo.map(textRow), todo.length),
-        group(coming.length > 1 ? "Coming lessons" : "Next lesson", [...coming.map(l => lessonRow(l, "book")),
-          ...(drillsOn ? [row("drills", "cards", "Give drills", `From the library · ${plural(librarySize() + bank.length, "question")}`)] : [])]),
+        group(coming.length > 1 ? "Coming lessons" : "Next lesson", coming.map(l => lessonRow(l, "book"))),
         group("New", cur === "new" ? [row("new", "pen", "New lesson", "Not saved yet")] : []),
         group("Sent back", sentTexts().filter(x => marksOf(x)?.sentBackAt && !toDecide(x)).reverse().map(x =>
           row(x.key, "check", `${x.lesson.topic || "Lesson"}: marked text`, marksOf(x).v2?.closedAt ? `Closed ${sentAt(marksOf(x).v2.closedAt)}` : `Sent back ${sentAt(marksOf(x).sentBackAt)}`))),
-        group("Earlier", past.map(l => lessonRow(l, "check"))))));
+        group("Earlier", past.map(l => lessonRow(l, "check")))),
+        drillsOn && el("a", { class: "btn sm t-give", href: "#drills", "data-key": "drills", "aria-current": cur === "drills" ? "true" : null }, icon("cards"), "Give drills")));   // under the lessons, not a row among them
     all.addEventListener("click", () => { listOpen = !listOpen; col.classList.toggle("is-open", listOpen); all.setAttribute("aria-expanded", String(listOpen)); all.textContent = listOpen ? "Hide lessons" : "All lessons"; });
     return col;
   }
@@ -698,13 +701,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     let m = marking.get(x.key);
     if (!m || !current(m, x)) {
       const s = serverMarks(x);
+      const bare = i => i.mode === "answer" && !i.answer.trim();   // With answer and none written (saved before PD3-66) is Only type; saved as that at Send, not on opening
       marking.set(x.key, m = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: x.text.sentAt, rev: s.rev, overall: s.overall,
-        items: s.items.map(i => ({ ...i })), sentBackAt: s.sentBackAt, closed: !!s.v2?.closedAt, n: 0, savedN: 0, saving: null, timer: 0,
+        items: s.items.map(i => ({ ...i, ...(bare(i) ? { mode: "type" } : {}) })), sentBackAt: s.sentBackAt, closed: !!s.v2?.closedAt, n: 0, stale: s.items.some(bare), savedN: 0, saving: null, timer: 0,
         failed: false, busy: false, said: "", clash: null, open: null, gone: null, sel: null, cursor: 0 });
     }
     return m;
   }
-  const unanswered = m => m.items.find(i => i.mode === "answer" && !i.answer.trim());
   // a comment without a type is only its text, so it needs one
   const blank = m => m.items.find(i => i.type === null && !i.comment.trim());
   const clip = q => q.length > 60 ? q.slice(0, 57).trimEnd() + "…" : q;
@@ -713,8 +716,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   // marked words never share words, comments never share words, and a mark is inside a comment or outside it
   const fits = (items, k) => items.every(o => o === k || !overlap(o, k) || (!!o.note !== !!k.note && within(o.note ? k : o, o.note ? o : k)));
   // after "Send back" the learner sees every save at once, so a half-made mark is not saved
-  const held = m => !m.sentBackAt ? "" : unanswered(m) ? `Not saved: “${clip(unanswered(m).quote)}” needs its answer, because your student already sees these marks.`
-    : blank(m) ? `Not saved: write the comment on “${clip(blank(m).quote)}” or delete it, because your student already sees these marks.`
+  const held = m => !m.sentBackAt ? "" : blank(m) ? `Not saved: write the comment on “${clip(blank(m).quote)}” or delete it, because your student already sees these marks.`
     : !m.items.length && !m.overall.trim() ? "Not saved: your student already sees this, so keep at least one mark or a comment." : "";
   function status(m, out = view?.m === m && document.querySelector("#tMsg")) {
     if (!out) return;
@@ -756,11 +758,6 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return !dirty(m);
   }
   async function sendBack(m) {
-    const bad = unanswered(m);
-    if (bad) {
-      m.open = bad.id; m.said = `Not sent: “${clip(bad.quote)}” is marked With answer but has no answer.`;
-      view.draw(); document.querySelector("#tAnswer")?.focus(); return;
-    }
     const empty = blank(m);
     if (empty) {
       m.open = empty.id; m.said = `Not sent: the comment on “${clip(empty.quote)}” is empty.`;
@@ -768,6 +765,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     }
     if (!m.items.length && !m.overall.trim()) { m.said = "Not sent: add a mark or an overall comment first."; status(m); return; }
     m.busy = true; view.draw();
+    if (m.stale) { m.stale = false; m.n++; }           // the server still holds a With answer with no answer
     const saved = await save(m);
     if (!saved) { m.busy = false; m.said = ""; if (view?.m === m) view.draw(); return; }          // the status line says why
     if (drillsOn && m.items.some(i => i.type && !i.note)) { // PD3-58 (a comment makes no drill): the drills from these marks, then send
@@ -896,11 +894,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (!v || locked()) { if (!locked()) live.textContent = "Select a word in the text first."; return; }
       if (v.quote.length > 1000) { m.said = "Too long for one mark. Select fewer words."; return status(m); }
       if (!fits(m.items, v)) { live.textContent = "A type goes on unmarked words, inside or outside a comment. You can still comment on these."; return; }
-      const k = { id: newId(), ...v, type, mode: newMode, answer: "", comment: "" };
+      const k = { id: newId(), ...v, type, mode: "type", answer: "", comment: "" };        // With answer once one is written
       m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
       live.textContent = `Marked ${v.quote}: ${TYPES[type - 1][0]}`;
       change(m); draw();
-      if (k.mode === "answer") side.querySelector("#tAnswer")?.focus();
+      if (newMode === "answer") side.querySelector("#tAnswer")?.focus();
     }
 
     function comment() {
@@ -949,7 +947,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return b;
       }));
     }
-    const summary = k => k.type === null ? k.comment || "Not written yet" : k.mode === "answer" ? (k.answer.trim() ? "Answer: " + k.answer : "With answer: not written yet") : "Only type" + (k.comment ? " · " + k.comment : "");
+    const summary = k => k.type === null ? k.comment || "Not written yet" : k.mode === "answer" ? "Answer: " + k.answer : "Only type" + (k.comment ? " · " + k.comment : "");
     function row(k) {
       const open = m.open === k.id, type = k.note ? "Comment" + (k.type ? " · " + TYPES[k.type - 1][0] : "") : TYPES[k.type - 1][0];
       const sub = el("small", null, summary(k));
@@ -967,8 +965,12 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return n;
       };
       const badge = k.note ? el("span", { class: "t-cb", "aria-hidden": "true" }, icon("talk"), k.type || "") : el("span", { class: "t-n", "aria-hidden": "true" }, k.type);
-      const mode = () => [choose(`Mark on “${clip(k.quote)}”`, k.mode, v => { k.mode = v; change(m); draw(); if (v === "answer") side.querySelector("#tAnswer")?.focus(); }, "mode"),
-        k.mode === "answer" && field("tAnswer", `Right form for “${clip(k.quote)}”`, "answer", 1000, "The right form")];
+      const answer = () => {                      // text in it makes the mark With answer, none makes it Only type
+        const n = el("input", { class: "k-input", id: "tAnswer", type: "text", "aria-label": `Right form for “${clip(k.quote)}”`, placeholder: "The right form (optional)", maxlength: "1000", autocomplete: "off", spellcheck: "false", lang: "da", disabled: locked() });
+        n.value = k.mode === "answer" ? k.answer : "";          // an answer stored beside Only type stays unused
+        n.addEventListener("input", () => { const was = k.mode; k.answer = n.value; k.mode = n.value.trim() ? "answer" : "type"; sub.textContent = summary(k); change(m); if (k.mode !== was) paint(); });
+        return n;
+      };
       let fields = null;
       if (open && k.note) {
         const text = el("textarea", { class: "k-input", id: "tComment", "aria-label": `Comment on “${clip(k.quote)}”`, maxlength: "2000", placeholder: "Comment on this sentence", disabled: locked() });
@@ -977,8 +979,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         const types = el("select", { id: "tType", disabled: locked() }, el("option", { value: "" }, "No type"), TYPES.map(([en], i) => el("option", { value: String(i + 1) }, `${i + 1} ${en}`)));
         types.value = String(k.type || "");
         types.addEventListener("change", () => { k.type = +types.value || null; if (!k.type) { k.mode = "type"; k.answer = ""; } change(m); draw(); });
-        fields = el("div", { class: "t-fields" }, text, el("label", null, "Mistake type (optional)", types), k.type ? mode() : null);
-      } else if (open) fields = el("div", { class: "t-fields" }, mode(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"));
+        fields = el("div", { class: "t-fields" }, text, el("label", null, "Mistake type (optional)", types), k.type ? answer() : null);
+      } else if (open) fields = el("div", { class: "t-fields" }, answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"));
       return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, badge, what, del, fields);
     }
     function drawSide() {
@@ -1430,7 +1432,6 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!p || !p.dirty && p.rev !== rev || infoOf(lesson)?.started) picks.set(lesson.id, p = { rev, items: (s?.items || []).map(q => ({ ...q })), dirty: false });
     return p;
   };
-  const librarySize = () => Object.values(window.PD3Drills.counts).reduce((a, b) => a + b, 0);
   const countOf = type => (window.PD3Drills.counts[type] || 0) + bank.filter(q => q.type === type).length;
   const marksWith = type => lessons.reduce((n, l) => n + Object.values(l.marks || {}).reduce((k, m) => k + (m.items || []).filter(i => i.type === type).length, 0), 0);
   const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
@@ -1733,6 +1734,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (at < text.length) out.push([at, text.length]);
     return out;
   }
+  // PD3-66: a mark on only part of a phrase leaves its article beside the gap ("en ___" for "ryggen"): he should read it
+  const ARTICLE_AT_GAP = /(?<!\p{L})(?:en|et|den|det|de)\s+___|___\s+(?:en|et|den|det|de)(?!\p{L})/iu;
+  // his student's sentence as it will read, the answer in its place
+  const filled = q => { const [pre, post = ""] = q.q.split("___"); return el("span", { class: "t-q", lang: "da" }, pre, el("strong", { class: "t-filled" }, q.a), post); };
   // the sentence(s) of version 1 that hold a mark, with a gap where the marked words are
   function gapSentence(text, k) {
     const holding = sentences(text).filter(([a, b]) => a < k.end && b > k.start);
@@ -1847,8 +1852,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         fields = el("div", { class: "t-d-fields" }, el("label", { for: "tAns-" + e.id }, "Your answer"), n);
       }
       return el("li", { class: "t-d-q" + (e.on && ready ? " is-on" : e.needs && !ready ? " is-wait" : ""), "data-q": key }, el("label", { class: "t-d-tick" }, box),
-        el("span", { class: "t-d-body" }, question(q), ready ? answerLine(q) : null,
-          el("span", { class: "lk-tags" }, e.lib ? (e.same ? tag(null, "Same word") : sourceTag(q)) : sourceTag(q), el("span", { class: "lk-sub" }, FORMS[q.form]))), pen, fields);
+        el("span", { class: "t-d-body" }, !e.lib && ready ? filled(q) : [question(q), ready ? answerLine(q) : null],
+          el("span", { class: "lk-tags" }, e.lib ? (e.same ? tag(null, "Same word") : sourceTag(q)) : sourceTag(q), el("span", { class: "lk-sub" }, FORMS[q.form]),
+            !e.lib && ARTICLE_AT_GAP.test(q.q) && tag("info", "Check this sentence", "almost"))), pen, fields);
     }
     // the box he types in stays the same element (a phone keyboard composes into it)
     function patch(e, li) {
