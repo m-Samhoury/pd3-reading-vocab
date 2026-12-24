@@ -113,6 +113,31 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 @media (forced-colors: active) { .lk-m { outline: 1px solid CanvasText; } }
 .lk-paper { justify-self: stretch; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .lk-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.lk-hl { position: relative; border-radius: 14px; }
+.lk-hl-back { position: absolute; inset: 0; padding: 12px 14px; font-size: 1.0625rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; color: transparent; pointer-events: none; overflow: hidden; }
+.lk-hl-back mark { color: transparent; background: var(--gul-tint); border-radius: 4px; box-shadow: 0 0 0 1px var(--gul-tint), 0 3px 0 0 var(--ink); }
+.lk-hl.is-on { background: var(--paper); }
+.lk-hl.is-on textarea.k-input.k-input { position: relative; background: transparent; }
+.lk-hl textarea.k-input { overflow-wrap: anywhere; }
+.lk-check { display: grid; gap: 10px; }
+.lk-check:empty, .lk-ai:empty, .lk-uses:empty { display: none; }
+.lk-res { display: grid; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--paper); }
+.lk-res h3 { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 1.0625rem; }
+.lk-res h3 > span { min-width: 0; }
+.lk-res.is-ok { background: var(--right-tint); }
+.lk-res.is-warn { background: var(--almost-tint); }
+.lk-res.is-ok .bi > .en, .lk-res.is-warn .bi > .en { color: var(--ink); }
+.lk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lk-chip, .lk-chips li { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 9px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); font: 700 .9375rem/1.25 var(--body); text-align: left; }
+.lk-chips li { min-height: 36px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.lk-chip { box-shadow: inset 0 0 0 2px var(--line-strong); cursor: pointer; }
+.lk-chip b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.lk-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.lk-chip[aria-pressed="true"] .lk-n { background: var(--paper); color: var(--ink); }
+.lk-wait { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.lk-uses { font-size: .875rem; font-weight: 600; }
+.lk-ai { font-size: .875rem; color: var(--ink-2); }
+@media (forced-colors: active) { .lk-hl-back mark { outline: 1px solid CanvasText; } }
 .lk-narrowonly { display: none; }
 @media (min-width: 860px) { .k-card.lk-desk { padding: 24px 28px; } }
 @media (max-width: 859px) {
@@ -221,6 +246,22 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
     nWords: ["I gang · {0} ord", "In progress · {0} words"],
     notSaved: ["Ikke gemt. Serveren svarer ikke. Prøv igen.", "Not saved. The server does not answer. Try again."],
+    check: ["Tjek selv", "Check it yourself"], checkAgain: ["Tjek igen", "Check again"], checking: ["Tjekker din tekst …", "Checking your text …"], cancel: ["Annuller", "Cancel"],
+    aiLine: ["AI tæller fejlene og kan tage fejl. Teksten sendes til en AI-tjeneste. Din lærer ser resultatet.", "AI counts the mistakes and can be wrong. The text is sent to an AI service. Your teacher sees the result."],
+    checkShort: ["Skriv mindst 20 ord, før du tjekker eller sender.", "Write at least 20 words before you check or send."],
+    checkLong: ["Teksten er for lang til Tjek selv: højst {0} ord. Gør den kortere.", "The text is too long for the self-check: at most {0} words. Make it shorter."],
+    left1: ["1 tjek tilbage i dag", "1 check left today"], leftN: ["{0} tjek tilbage i dag", "{0} checks left today"], left0: ["Ingen tjek tilbage i dag", "No checks left today"],
+    look1: ["1 sted at kigge på", "1 place to look at"], lookN: ["{0} steder at kigge på", "{0} places to look at"],
+    tapType: ["Find dem selv. Tryk på en type for at se hvor.", "Find them yourself. Tap a type to see where."],
+    typeOn: ["Type {0} er markeret i din tekst. Ret dem der. Svaret får du ikke.", "Type {0} is marked in your text. Fix them there. You do not get the answer."],
+    typeGone: ["Ingen steder af type {0} er markeret længere. Din lærer kan stadig finde noget.", "No places of type {0} are marked any more. Your teacher may still find something."],
+    markedAt: ["Markeret: {0}", "Marked: {0}"],
+    placesDown: ["Stederne kunne ikke hentes. Tryk på typen igen.", "The places could not be loaded. Tap the type again."],
+    noneFound: ["Tjekket finder ikke flere fejl", "The check finds no more mistakes"], stillMay: ["Din lærer kan stadig finde noget.", "Your teacher may still find something."],
+    checkDown: ["Tjek selv virker ikke lige nu", "The self-check is not working right now"], savedTry: ["Din tekst er gemt. Prøv igen, eller tjek selv disse typer:", "Your text is saved. Try again, or check these types yourself:"],
+    keptTry: ["Din tekst er gemt på denne enhed. Prøv igen, eller tjek selv disse typer:", "Your text is saved on this device. Try again, or check these types yourself:"],
+    dayUsed: ["Du har brugt dagens {0} tjek", "You have used today’s {0} checks"], dayNext: ["Nye i morgen. Tjek selv disse typer:", "New ones tomorrow. Check these types yourself:"],
+    monthUsed: ["Månedens tjek er brugt op", "This month’s checks are used up"], monthNext: ["Nye næste måned. Tjek selv disse typer:", "New ones next month. Check these types yourself:"],
     stale: ["Kunne ikke hente nyt. Du ser det, der sidst blev hentet.", "Could not fetch anything new. You see what was fetched last."],
   };
   /** [Danish, English] with the arguments filled in; an argument may itself be such a pair */
@@ -400,12 +441,13 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 
   function makeEditor(lid, tid, v = 1) {
     const k = lid + "/" + tid + (v === 2 ? "/v2" : ""), ver = "v" + v, min = v === 2 ? 1 : MIN_WORDS;
-    const ed = { sending: false, note: "", rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
+    const ed = { sending: false, checking: false, note: "", rev: 0, goal: 0, dirty: false, busy: false, failed: false, other: null, sent: [], savedAt: "", timer: 0, started: false };
     const input = el("textarea", { class: "k-input lk-ta", id: "text-" + tid, lang: "da", spellcheck: "false", autocomplete: "off",
       autocorrect: "off", autocapitalize: "off", writingsuggestions: "false", maxlength: "20000", placeholder: T.placeholder[0], "data-focus": "text" });
     const bar = el("i"), barBox = el("div", { class: "k-bar", "aria-hidden": "true" }, bar), count = el("span", { class: "lk-count" });
     const saved = el("p", { class: "lk-saved", role: "status" }), other = el("div", { class: "lk-other", role: "alert", hidden: true });
     const sendBtn = el("button", { type: "button", class: "btn go", id: "send", "data-focus": "send" }, bi(v === 2 ? "send2" : "sendIt"));
+    const check = v === 1 ? selfCheck(ed, input, sendBtn, () => paint(), () => save(), lid, tid) : null;
     if (v === 2) {
       ed.backBtn = el("button", { type: "button", class: "btn", id: "backRead", "data-focus": "back2" }, bi("backRead"));
       ed.backBtn.addEventListener("click", () => { flush(); rewrite.set(lid + "/" + tid, false); render(); app.querySelector("#write2")?.focus(); });
@@ -413,8 +455,9 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     const why = el("div", { class: "lk-why", id: "why", role: "status" });
     sendBtn.setAttribute("aria-describedby", "why");
     ed.input = input;
-    ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T[v === 2 ? "yourNew" : "yourText"].join(" · ")), input,
-      el("div", { class: "k-meter" }, barBox, count), saved, other, why, el("div", { class: "lk-acts" }, v === 2 ? ed.backBtn : null, sendBtn));
+    ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T[v === 2 ? "yourNew" : "yourText"].join(" · ")), check ? check.box : input,
+      el("div", { class: "k-meter" }, barBox, count), saved, other, check ? check.result : null, why, check ? check.uses : null,
+      el("div", { class: "lk-acts" }, v === 2 ? ed.backBtn : null, check ? check.button : null, sendBtn), check ? check.ai : null);
 
     let said = "", otherShown = null, whySaid = "";
     const paint = () => {
@@ -430,9 +473,10 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const state = ed.other ? ["choose"] : ed.failed ? ["onDevice"] : ed.dirty ? ["saving"] : input.value.trim() && time ? ["savedAt", time] : null;
       const sig = JSON.stringify(state);
       if (sig !== said) { said = sig; saved.replaceChildren(...(state ? [bi(state[0], "span", ...state.slice(1))] : [])); }
-      sendBtn.setAttribute("aria-disabled", String(n < min || !!ed.other || ed.sending));
+      sendBtn.setAttribute("aria-disabled", String(n < min || !!ed.other || ed.sending || ed.checking));
+      check?.paint(n);
       if (ed.note === "underGoal" && n >= ed.goal) ed.note = "";
-      const line = n < min ? [v === 2 ? "emptyNew" : "tooShort"] : ed.note === "underGoal" ? ["underGoal", n, ed.goal] : ed.note ? [ed.note] : null;
+      const line = n < min ? [v === 2 ? "emptyNew" : check && checkInfo ? "checkShort" : "tooShort"] : ed.note === "underGoal" ? ["underGoal", n, ed.goal] : ed.note ? [ed.note] : null;
       const whySig = JSON.stringify(line);
       if (whySig !== whySaid) {
         whySaid = whySig;
@@ -451,7 +495,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       }
     };
     async function send() {
-      if (ed.sending || ed.other || countWords(input.value) < min) return;
+      if (ed.sending || ed.checking || ed.other || countWords(input.value) < min) return;
       ed.sending = true; ed.note = ""; backFailed = ""; input.readOnly = true; paint();
       const stop = note => {
         ed.sending = false; ed.note = note; input.readOnly = false; paint();
@@ -552,6 +596,139 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     input.addEventListener("blur", () => save());
     return ed;
   }
+  // ── Tjek selv (PD3-43): how many mistakes of each type, and on a tap where; never what is wrong or right ──
+  const MAX_CHECK_WORDS = 600;                             // the server refuses more
+  const WATCH = [8, 9, 2, 3];                              // the types to look for alone when there is no check
+  let checkInfo = null;                                    // {left, limit} from `get`; null: no Tjek selv for this code
+  /** the parts of the text box that belong to the check of one version 1 */
+  function selfCheck(ed, input, sendBtn, repaint, save, lid, tid) {
+    const back = el("div", { class: "lk-hl-back", "aria-hidden": "true" }), box = el("div", { class: "lk-hl" }, back, input);
+    const said = el("p", { class: "sr-only", role: "status" }), result = el("div", { class: "lk-check" });
+    const uses = el("p", { class: "lk-uses" }), ai = el("p", { class: "lk-ai", id: "aiLine" });
+    const button = el("button", { type: "button", class: "btn go", id: "selfCheck", "data-focus": "check", "aria-describedby": "why aiLine" });
+    box.append(said);
+    let res = null,          // {id, text, counts, total} of the last check, or {error}
+      open = 0, turn = 0, loadingType = 0, shownSig = "", placesDown = false, note = "";
+    const places = new Map();                              // type -> places in res.text
+    const chips = types => el("ul", { class: "lk-chips" }, ...types.map(n => el("li", { lang: "da" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(n)), TYPES[n - 1][0])));
+
+    /** where the shown places stand now: a place whose words were edited is gone */
+    function standing() {
+      const list = res && places.get(open);
+      if (!open || !list) return [];
+      const text = input.value, at = wordsOf(res.text);
+      return placesIn(res.text, text, list.map((p, i) => ({ id: i, start: p.start, end: p.end }))).flatMap((r, i) => {
+        const p = list[i], first = at.find(w => w.end > p.start && w.start < p.end);
+        if (r.changed || !first) return [];
+        const start = r.start + p.start - first.start, end = start + p.end - p.start;
+        return text.slice(start, end) === res.text.slice(p.start, p.end) ? [{ start, end }] : [];
+      });
+    }
+    function mark() {
+      const found = standing(), text = input.value, parts = [];
+      let done = 0;
+      for (const p of found) { if (p.start < done) continue; parts.push(text.slice(done, p.start), el("mark", null, text.slice(p.start, p.end))); done = p.end; }
+      box.classList.toggle("is-on", !!found.length);
+      back.replaceChildren(...(found.length ? [...parts, text.slice(done) + "\n"] : []));
+      // the box grows to its text while places show, so the marks behind it never scroll apart from the words
+      if (found.length && input.scrollHeight > input.clientHeight) input.style.height = input.scrollHeight + "px";
+      back.scrollTop = input.scrollTop;
+      const say = found.length ? pair("markedAt", found.map(p => text.slice(p.start, p.end)).join(", "))[0] : "";
+      if (said.textContent !== say) said.textContent = say;
+      return found.length;
+    }
+    input.addEventListener("scroll", () => { back.scrollTop = input.scrollTop; });
+
+    async function show(type) {
+      placesDown = false;
+      if (open === type) { open = 0; return repaint(); }
+      if (!places.has(type)) {
+        if (loadingType) return;
+        loadingType = type;
+        const mine = turn, r = await PD3Lektier.call("check.places", { as: "elev", lessonId: lid, taskId: tid, checkId: res.id, type });
+        loadingType = 0;
+        if (mine !== turn) return;
+        if (!r.ok || !Array.isArray(r.data?.places)) { placesDown = true; return repaint(); }
+        places.set(type, r.data.places);
+      }
+      open = type;
+      repaint();
+    }
+
+    async function run() {
+      const n = countWords(input.value);
+      if (ed.checking || ed.sending || ed.other || n < MIN_WORDS || checkInfo?.left === 0) return;
+      note = "";
+      if (n > MAX_CHECK_WORDS) { note = "checkLong"; return repaint(); }
+      const mine = ++turn;
+      ed.checking = true; ed.note = ""; res = null; open = 0; places.clear(); input.readOnly = true; repaint();
+      result.querySelector("#cancelCheck")?.focus({ preventScroll: true });
+      const end = next => {
+        ed.checking = false; input.readOnly = false; res = next; repaint();
+        if (document.activeElement === document.body && button.isConnected && !button.hidden) button.focus({ preventScroll: true });
+      };
+      while (ed.busy && mine === turn) await new Promise(r => setTimeout(r, 100));
+      if (ed.dirty) await save();                          // what is checked is what the server has
+      if (mine !== turn) return;
+      if (ed.other) return end(null);
+      if (ed.dirty) return end({ error: "down", unsaved: true });
+      const text = input.value;
+      const r = await PD3Lektier.call("check.run", { as: "elev", lessonId: lid, taskId: tid, rev: ed.rev });
+      if (checkInfo && typeof r.data?.left === "number") checkInfo.left = r.data.left;     // also after Annuller: the check is used
+      if (mine !== turn) return repaint();
+      if (r.ok && r.data?.check) return end({ ...r.data.check, text });
+      if (r.error === "day-limit" && checkInfo) checkInfo.left = 0;
+      if (r.error === "no-check") checkInfo = null;
+      end(r.error === "no-check" || r.error === "day-limit" ? null : { error: r.error });
+      if (r.error === "too-late" || r.error === "conflict" || r.error === "no-check") load();     // show what is true
+    }
+    button.addEventListener("click", run);
+
+    function view() {
+      if (ed.checking) {
+        const stop = el("button", { type: "button", class: "btn sm", id: "cancelCheck" }, bi("cancel"));
+        stop.addEventListener("click", () => { turn++; ed.checking = false; input.readOnly = false; repaint(); button.focus(); });
+        return el("div", { class: "lk-res" }, el("div", { class: "lk-wait" }, el("p", { role: "status" }, el("b", null, bi("checking"))), stop));
+      }
+      if (checkInfo.left === 0 && (!res || res.error)) return el("div", { class: "lk-res is-warn", role: "status" },
+        el("h3", null, icon("clock"), bi("dayUsed", "span", checkInfo.limit)), bi("dayNext", "p"), chips(WATCH));
+      if (!res) return null;
+      if (res.error === "month-cap") return el("div", { class: "lk-res is-warn", role: "status" }, el("h3", null, icon("clock"), bi("monthUsed")), bi("monthNext", "p"), chips(WATCH));
+      if (res.error === "too-long") return el("div", { class: "lk-res is-warn", role: "status" }, el("h3", null, icon("almost"), bi("checkLong", "span", MAX_CHECK_WORDS)));
+      if (res.error) return el("div", { class: "lk-res is-warn", role: "alert" }, el("h3", null, icon("almost"), bi("checkDown")), bi(res.unsaved ? "keptTry" : "savedTry", "p"), chips(WATCH));
+      if (!res.total) return el("div", { class: "lk-res is-ok", role: "status" }, el("h3", null, icon("check"), bi("noneFound")), bi("stillMay", "p"));
+      const buttons = Object.keys(res.counts).map(Number).map(n => {
+        const b = el("button", { type: "button", class: "lk-chip", lang: "da", "aria-pressed": String(open === n), "data-focus": "type-" + n, "data-type": String(n) },
+          el("span", { class: "lk-n", "aria-hidden": "true" }, String(n)), TYPES[n - 1][0], " ", el("b", null, String(res.counts[n])));
+        b.addEventListener("click", async () => { await show(n); result.querySelector(`[data-type="${n}"]`)?.focus({ preventScroll: true }); });
+        return b;
+      });
+      const marked = mark();
+      return el("div", { class: "lk-res" }, el("h3", null, bi(res.total === 1 ? "look1" : "lookN", "span", res.total)),
+        el("div", { class: "lk-chips", role: "group" }, ...buttons),
+        el("p", { role: "status" }, bi(placesDown ? "placesDown" : !open ? "tapType" : marked ? "typeOn" : "typeGone", "span", open)));
+    }
+
+    function paint(n) {
+      const on = !!checkInfo;
+      button.hidden = !on || ed.checking;
+      sendBtn.classList.toggle("go", !on);                 // with a check, the check is the first step
+      if (note && n <= MAX_CHECK_WORDS) note = "";
+      button.setAttribute("aria-disabled", String(n < MIN_WORDS || !!ed.other || ed.sending || checkInfo?.left === 0));
+      const found = mark();
+      const sig = JSON.stringify(on ? [res?.id, res?.error, ed.checking, open, placesDown, found > 0, checkInfo.left, note, !!ed.other] : null);
+      if (sig === shownSig) return;
+      shownSig = sig;
+      const checkedOnce = !!(res && !res.error);
+      button.replaceChildren(bi(checkedOnce ? "checkAgain" : res?.error ? "again" : "check"));
+      ai.replaceChildren(...(on ? [bi("aiLine")] : []));
+      uses.replaceChildren(...(on ? [note ? bi(note, "span", MAX_CHECK_WORDS) : bi(checkInfo.left === 0 ? "left0" : checkInfo.left === 1 ? "left1" : "leftN", "span", checkInfo.left)] : []));
+      const v = on && !ed.other ? view() : null;
+      result.replaceChildren(...(v ? [v] : []));
+    }
+    return { box, result, uses, ai, button, paint };
+  }
+
   function editor(l, t, v = 1) {
     const k = l.id + "/" + t.id + (v === 2 ? "/v2" : "");
     let ed = editors.get(k);
@@ -892,7 +1069,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; seen = ""; shown = ""; editors.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
+    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
@@ -903,7 +1080,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     const got = r.ok && r.data && Array.isArray(r.data.lessons) ? r.data.lessons.filter(l => l && typeof l === "object") : null;
     if (!got) return shown === "lessons" ? say("stale", "almost") : show("down");      // keep what is already on the screen
     say("");
-    const sig = JSON.stringify(got);
+    const sig = JSON.stringify([got, r.data.check]);
+    checkInfo = r.data.check && typeof r.data.check.left === "number" ? r.data.check : null;
     lessons = got; applyPending();
     if (!lessons.length) return show("empty");
     if (sig === seen && shown === "lessons") return;    // nothing new: nothing moves

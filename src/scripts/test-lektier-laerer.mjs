@@ -545,5 +545,31 @@ check("52 the tick stays beside its word, and small", await ev(`[...document.que
 await view(1280, false);
 await each("52-v2", async n => { await seed([two(ITEMS)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
+// ── PD3-43: the self-check line (AC-11): how often, how many, how many changed; never which or where ──
+const CHECKED = "Jeg har en hund og en kat. De ligger på en stol og sover hele dagen, mens jeg går på arbejde og tænker på dem.";
+const asElev = async (op, more) => (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op, lessonId: "sc", taskId: "c", version: 1, ...more }) })).json();
+const sentText = async ({ allowed = true, checks = 0, change = false } = {}) => {
+  await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ check: { allowed }, lessons: [{ id: "sc", date: inDays(3), topic: "Dyr", tasks: [{ id: "c", kind: "write", text: "Skriv om et dyr", goal: null, removed: false }] }] }) });
+  await asElev("draft", { text: CHECKED, rev: 0 });
+  for (let i = 0; i < checks; i++) await asElev("check.run", { rev: 1 });
+  if (change) await asElev("draft", { text: CHECKED.replace("en hund", "et hund"), rev: 1 });
+  await asElev("send", { rev: change ? 2 : 1 });
+  await open({ code: OWNER, hash: "#t=sc/c" });
+  await waitFor(`document.querySelector(".lk-task-line")`);
+};
+const line = () => ev(`document.querySelector(".lk-selfcheck")?.textContent || ""`);
+await view(1280, false);
+await sentText({ allowed: false });
+check("43 no Tjek selv for this code: no line", await line() === "", await line());
+await sentText();
+check("43 not used: says so", await line() === "Self-check (5 a day): not used for this text.", await line());
+await sentText({ checks: 1 });
+check("43 AC-11 used once, nothing changed", await line() === "Self-check (5 a day): used once. It counted 6 places; none were changed before sending.", await line());
+await sentText({ checks: 2, change: true });
+check("43 AC-11 used twice, one changed", await line() === "Self-check (5 a day): used twice. It counted 6 places; 1 was changed before sending.", await line());
+check("43 AC-8 no Tjek selv button on his page, and no counts per type", await ev(`!document.querySelector("#selfCheck, .lk-chip")`) === true && !/Præposition 3/.test(await line()));
+noErrors("43 self-check line");
+await each("43-line", async n => { await sentText({ checks: 1 }); await layout(n); await shot(n); });
+
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);

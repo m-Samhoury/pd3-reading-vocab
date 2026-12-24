@@ -420,7 +420,8 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
 
       if (op === "get") {
         const all = await getAll(as);
-        if (as !== "elev") return reply(200, all);
+        // the teacher's page says "not used" only where there is a Tjek selv at all
+        if (as !== "elev") return reply(200, { ...all, selfCheck: !!checker && (await checker.owner()) === hashCode(code) });
         return reply(200, { ...all, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
       }
       if (op === "check.run" || op === "check.places") {
