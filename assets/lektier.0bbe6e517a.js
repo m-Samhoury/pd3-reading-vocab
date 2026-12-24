@@ -77,5 +77,34 @@
     return out;
   }
 
-  window.PD3Lektier = { enabled, code, call, taskStatus, doneCount, daysLate, linked };
+  // ── drills (PD3-56/57/58) ──
+  const plain = s => String(s).normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da");
+  /** the sentence an "order" answer makes */
+  const sentence = (q, tiles) => [q.pre, ...tiles, q.post].filter(Boolean).join(" ").replace(/\s+([.,;:!?])/g, "$1");
+  /** capitals, spaces at the ends and a final full stop do not count; `answer` is a string, or the tiles in order */
+  function judge(q, answer) {
+    const given = plain(Array.isArray(answer) ? sentence(q, answer) : answer);
+    return [q.a, ...(q.alt || [])].some(x => plain(x) === given);
+  }
+  const progressOf = (lesson, key) => (lesson && lesson.work && lesson.work.drills && lesson.work.drills[key]) || {};
+  /** the lesson's sets, the picked one first, then those from the marks in task order */
+  function drillSets(lesson) {
+    const sets = (lesson && lesson.drills) || {};
+    return ["lesson", ...((lesson && lesson.tasks) || []).map(t => t.id)].filter(k => Object.prototype.hasOwnProperty.call(sets, k)).map(key => {
+      const s = sets[key], done = progressOf(lesson, key), seen = s.items.map(q => done[q.id]).filter(Boolean);
+      const total = s.count === undefined ? s.items.length : s.count, right = seen.filter(p => p.right).length;
+      return { key, rev: s.rev, givenAt: s.givenAt, locked: !!s.locked, total, right, first: seen.filter(p => p.first).length,
+        tried: seen.length, started: Object.keys(done).length > 0, done: total > 0 && right === total };
+    });
+  }
+  /** the question to show: the unseen ones in order, then the wrong ones, longest ago first; null when all are right */
+  function drillNext(lesson, key) {
+    const s = lesson && lesson.drills && lesson.drills[key];
+    if (!s) return null;
+    const done = progressOf(lesson, key);
+    return s.items.find(q => !done[q.id]) ||
+      s.items.filter(q => !done[q.id].right).sort((a, b) => String(done[a.id].at).localeCompare(String(done[b.id].at)))[0] || null;
+  }
+
+  window.PD3Lektier = { enabled, code, call, taskStatus, doneCount, daysLate, linked, drillSets, drillNext, judge, sentence };
 })();
