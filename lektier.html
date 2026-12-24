@@ -354,7 +354,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const marksOf = (l, t) => (l.marks && l.marks[t.id]) || null;
   const itemsOf = m => (m && Array.isArray(m.items) ? m.items.filter(isObj) : []).slice().sort((a, b) => a.start - b.start);
   function sentState(l, t) {
-    const st = PD3Lektier.taskStatus(l, t), n = itemsOf(marksOf(l, t)).length;
+    const st = PD3Lektier.taskStatus(l, t), n = toChange(itemsOf(marksOf(l, t))).length;
     return st === "marked" && n ? (n === 1 ? pair("marked1") : pair("markedN", n)) : pair(st);
   }
   function statusOf(l, t) {
@@ -812,7 +812,10 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
       if (Number.isInteger(p.start) && Number.isInteger(p.end) && p.end >= p.start && p.end <= text.length) (isNote(i) ? notes : found).push({ start: p.start, end: p.end, i });
     });
     // version 2 can move a place over the edge of a comment: the comment then grows around it
-    for (const n of notes) for (const p of found) if (p.start < n.end && p.end > n.start) { n.start = Math.min(n.start, p.start); n.end = Math.max(n.end, p.end); }
+    for (const n of notes) for (let grew = true; grew;) {
+      grew = false;
+      for (const p of found) if (p.start < n.end && p.end > n.start && (p.start < n.start || p.end > n.end)) { n.start = Math.min(n.start, p.start); n.end = Math.max(n.end, p.end); grew = true; }
+    }
     let parts = [], done = 0;
     const word = ({ start, end, i }) => {
       const p = { start, end };

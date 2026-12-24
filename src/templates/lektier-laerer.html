@@ -106,8 +106,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 /* a comment on a sentence: a turquoise band with its own bubble; marked words stay yellow inside it */
 .t-cb { display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 5px; border-radius: 7px; background: var(--turkis); color: var(--on-turkis); font: 800 .6875rem/1 var(--body); vertical-align: super; }
 .t-cb .k-i { width: 13px; height: 13px; margin: 0; }
-.t-badges .t-cb { position: absolute; pointer-events: auto; cursor: pointer; }
-.t-badges .t-cb::after { content: ""; position: absolute; inset: -11px -10px; }
+.t-badges .t-cb { position: absolute; z-index: 1; pointer-events: auto; cursor: pointer; }
+.t-badges .t-cb::after { content: ""; position: absolute; inset: -3px -8px 0; }
 .t-badges .t-cb.is-on { outline: 3px solid var(--focus); outline-offset: 1px; }
 .t-note { padding: 6px 0; border-radius: 6px; background: var(--turkis-tint); box-shadow: inset 0 -3px 0 var(--turkis-text); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .t-do { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -622,7 +622,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   async function sendBack(m) {
     const bad = unanswered(m);
     if (bad) {
-      m.open = bad.id; m.said = `Not sent: “${bad.quote}” is marked With answer but has no answer.`;
+      m.open = bad.id; m.said = `Not sent: “${clip(bad.quote)}” is marked With answer but has no answer.`;
       view.draw(); document.querySelector("#tAnswer")?.focus(); return;
     }
     const empty = blank(m);
@@ -666,7 +666,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const free = (a, b) => { for (let i = Math.min(a, b); i <= Math.max(a, b); i++) if (markAt(i)) return false; return true; };
     const value = () => { if (!m.sel) return null; const [a, b] = [Math.min(m.sel.a, m.sel.b), Math.max(m.sel.a, m.sel.b)]; return { start: W[a].start, end: W[b].end, quote: text.slice(W[a].start, W[b].end) }; };
     // the whole sentences the words a to b are in
-    const ends = i => /[.!?…\n]/.test(text.slice(W[i].end, W[i + 1].start));
+    // a full stop ends it only before a capital, so "3. maj" and "f.eks. toget" stay in one sentence
+    const ends = i => { const gap = text.slice(W[i].end, W[i + 1].start), next = text[W[i + 1].start]; return /[!?…\n]/.test(gap) || gap.includes(".") && next !== next.toLowerCase(); };
     const sentence = sel => { let a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b); while (a > 0 && !ends(a - 1)) a--; while (b < W.length - 1 && !ends(b)) b++; return { a, b }; };
     const isWhole = sel => { const s = sentence(sel); return s.a === Math.min(sel.a, sel.b) && s.b === Math.max(sel.a, sel.b); };
     // the sentence takes its full stop with it
@@ -704,13 +705,16 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       badges.replaceChildren(...m.items.map(k => {
         const rects = [...rangeOf(k.start, k.end).getClientRects()];
         if (k.note) {                                            // its bubble sits where the sentence begins
-          const r = rects[0], b = el("span", { class: "t-cb" + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: "Comment", style: `left:${Math.max(0, r.left - base.left - 12)}px;top:${r.top - base.top - 19}px` }, icon("talk"), k.type || "");
+          const r = rects[0], b = el("span", { class: "t-cb" + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: "Comment", style: `left:${Math.max(0, r.left - base.left - 4)}px;top:${r.top - base.top - 22}px` }, icon("talk"), k.type || "");
           b.addEventListener("click", () => openMark(k.id));
           return b;
         }
         const r = rects.at(-1);
         return el("span", { class: "t-n", "data-m": k.id, style: `left:${r.right - base.left - 8}px;top:${r.top - base.top - 12}px` }, k.type);
       }));
+      // a bubble never lies under a word's number: it steps to the right of it
+      for (const b of badges.querySelectorAll(".t-cb")) for (const n of [...badges.querySelectorAll(".t-n")].sort((x, y) => x.offsetLeft - y.offsetLeft))
+        if (b.offsetLeft < n.offsetLeft + n.offsetWidth && n.offsetLeft < b.offsetLeft + b.offsetWidth && b.offsetTop < n.offsetTop + n.offsetHeight && n.offsetTop < b.offsetTop + b.offsetHeight) b.style.left = n.offsetLeft + n.offsetWidth + 2 + "px";
     }
     function select(sel) {
       m.sel = sel;
@@ -737,7 +741,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const v = value();
       if (!v || locked()) { if (!locked()) live.textContent = "Select a word in the text first."; return; }
       if (v.quote.length > 1000) { m.said = "Too long for one mark. Select fewer words."; return status(m); }
-      if (!fits(m.items, v)) { live.textContent = "A type goes on words that are not marked yet. You can still comment on these."; return; }
+      if (!fits(m.items, v)) { live.textContent = "A type goes on unmarked words, inside or outside a comment. You can still comment on these."; return; }
       const k = { id: newId(), ...v, type, mode: newMode, answer: "", comment: "" };
       m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
       live.textContent = `Marked ${v.quote}: ${TYPES[type - 1][0]}`;
@@ -756,7 +760,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       change(m); draw();
       side.querySelector("#tComment")?.focus();
     }
-    function whole() { if (!m.sel || locked()) return; select(sentence(m.sel)); pal.querySelector('[data-k="comment"]')?.focus(); }
+    function whole() { if (locked()) return; select(sentence(m.sel || { a: m.cursor, b: m.cursor })); pal.querySelector('[data-k="comment"]')?.focus(); }
 
     function drawPal() {
       const v = value(), had = pal.contains(document.activeElement) && document.activeElement.dataset.k;
@@ -770,7 +774,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         if (all) all.addEventListener("click", whole);
         const note = el("button", { type: "button", class: "btn sm go", "data-k": "comment" }, icon("talk"), noteIn(commentSpan()) ? "Open the comment" : "Comment");
         note.addEventListener("click", comment);
-        acts = el("div", { class: "t-do" }, note, all, typed ? null : el("p", null, "Some of these words are marked. A type goes on words that are not."));
+        acts = el("div", { class: "t-do" }, note, all, typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not." : "A type cannot go across the edge of a comment."));
       }
       pal.replaceChildren(
         el("div", { class: "t-sel" }, el("span", null, v ? ["Selected: ", el("strong", null, `“${clip(v.quote)}”`), typed ? ". Tap a type, or comment." : "."] : "Select a word or a sentence in the text."), clear),
@@ -925,8 +929,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         else { live.textContent = text.slice(W[next].start, W[next].end) + (markAt(next) ? ", marked" : ""); paint(); }
       } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); keys = true; pick(m.cursor, e.shiftKey, false); }
       else if (e.key === "Escape") select(null);
-      else if (e.key === "s") { e.preventDefault(); whole(); box.focus(); }
-      else if (e.key === "c") { e.preventDefault(); comment(); }
+      else if (e.key.toLowerCase() === "s") { e.preventDefault(); whole(); box.focus(); }
+      else if (e.key.toLowerCase() === "c") { e.preventDefault(); comment(); }
       else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tag(+e.key); }
     });
 
@@ -1067,7 +1071,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const inside = places.filter(p => p.end <= text.length).sort((a, b) => a.start - b.start);
     const words = inside.filter(p => !p.mark.note);
     // version 2 can move a mark over the edge of a comment: the comment then grows around it
-    const notes = inside.filter(p => p.mark.note).map(n => words.reduce((g, w) => overlap(w, g) ? { ...g, start: Math.min(g.start, w.start), end: Math.max(g.end, w.end) } : g, n));
+    const notes = inside.filter(p => p.mark.note).map(n => {
+      const g = { ...n };
+      for (let grew = true; grew;) { grew = false; for (const w of words) if (overlap(w, g) && !within(w, g)) { g.start = Math.min(g.start, w.start); g.end = Math.max(g.end, w.end); grew = true; } }
+      return g;
+    }).sort((a, b) => a.start - b.start);
     const marked = (into, from, to, list) => {
       let at = from, last = null;
       for (const p of list) {
@@ -1114,6 +1122,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     d.say = () => { msg.textContent = d.clash ? "Not saved: this text was changed elsewhere. Reload the page to see the newest."
       : d.said || (d.failed ? "Not saved: the server does not answer. Your choices are still here." : d.saving ? "Saving …" : d.n && !decisionsDirty(d) ? "Saved. Your student sees it when you send back and close." : ""); };
     const words = v2.words;
+    count.hidden = !typed.length;
     function draw() {
       const all = d.all(), n = open(), had = document.activeElement?.dataset?.k;
       count.textContent = n ? `${n} for you to decide` : `${Object.values(all).filter(v => v === "fixed").length} of ${typed.length} fixed`;

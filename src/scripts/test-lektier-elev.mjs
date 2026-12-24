@@ -688,6 +688,14 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
   noErrors(`55 ${width} ${scheme} v2: no console errors`);
   await shot(`55-compare-${width}-${scheme}`);
 }
+const o1 = "med og vi et du jeg du. jeg.", o2 = "med ny3 plus3 et jeg du. plus0 jeg.";
+const om = (id, quote, extra) => ({ id, start: o1.indexOf(quote), end: o1.indexOf(quote) + quote.length, quote, type: 1, mode: "type", answer: "", comment: "", ...extra });
+await reset({ lessons: [NOW({ work: { ticks: {}, texts: { c: { v1: { rev: 1, text: o1, words: 8, updatedAt: stamp44, sentAt: stamp44 }, v2: { rev: 1, text: o2, words: 8, updatedAt: stamp44, sentAt: stamp44 } } } },
+  marks: { c: { rev: 1, openedAt: stamp44, sentBackAt: stamp44, overall: "", items: [om("a", "med og"), om("b", "vi"), om("c", "et du"), om("n", "et du jeg du.", { type: null, note: true, comment: "x" })], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } })] });
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+const second = await q(`(() => { const p = document.querySelector(".lk-ver:last-child .lk-paper").cloneNode(true); p.querySelectorAll(".lk-b, .lk-cbtn").forEach(n => n.remove()); return p.textContent; })()`);
+check("55 version 2 keeps every word once and every place", second === o2 && await q(`document.querySelectorAll(".lk-ver:last-child mark .lk-b").length`) === 3, second);
 await reset({ lessons: [] });
 
 await start2();

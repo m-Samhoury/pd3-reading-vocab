@@ -613,6 +613,34 @@ await click("#tSend"); await sleep(1500);
 check("55 sent back, and the learner has the comments", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.note).length === 2);
 noErrors("55");
 
+// the bubble must not take the taps meant for the words at the start of the sentence
+const lead = "Vi bor i en lille by. I går gik jeg en tur.";
+const leadL = mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(lead, at(-1)), v2: null } } });
+const leadNote = { id: "n", start: 22, end: lead.length, quote: lead.slice(22), type: null, mode: "type", answer: "", comment: "Fint.", note: true };
+for (const width of [375, 1280]) for (const marked of [true, false]) {
+  const w = (id, word, at0) => ({ id, start: at0, end: at0 + word.length, quote: word, type: 5, mode: "type", answer: "", comment: "" });
+  await seed([{ ...leadL, marks: { sw: { rev: 1, openedAt: at(0), sentBackAt: null, overall: "", items: [leadNote, ...(marked ? [w("a", "by", 18), w("b", "I", 22)] : [])], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } }]);
+  await view(width, false); await open({ code: OWNER });
+  const got = [];
+  for (const word of ["I", "by"]) { await tapWord(word); got.push(await ev(`document.querySelector(".t-mark.is-on .t-what")?.textContent || document.querySelector(".t-sel strong")?.textContent || ""`)); }
+  check(`55 a tap on the first word and the word before reaches the word (${width}, ${marked ? "marked" : "free"})`, got.every(t => !/^Comment/.test(t)) && /I/.test(got[0]) && /by/.test(got[1]), got);
+  await click(".t-badges .t-cb"); await sleep(150);
+  check(`55 and the bubble still opens the comment (${width}, ${marked ? "marked" : "free"})`, await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
+}
+await view(1280, false);
+const dates = "Den 3. maj tog jeg f.eks. toget til byen. Så gik jeg hjem.";
+await seed([mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(dates, at(-1)), v2: null } } })]); await open({ code: OWNER });
+await tapWord("maj"); await click('[data-k="whole"]'); await sleep(150);
+check("55 a date and an abbreviation do not end the sentence", await ev(`document.querySelector(".t-sel strong").textContent`) === "“Den 3. maj tog jeg f.eks. toget til byen”", await ev(`document.querySelector(".t-sel strong").textContent`));
+// a heavy rewrite makes mapped places overlap: every word once, every mark kept
+const o1 = "med og vi et du jeg du. jeg.", o2 = "med ny3 plus3 et jeg du. plus0 jeg.";
+const om = (id, quote, extra) => ({ id, start: o1.indexOf(quote), end: o1.indexOf(quote) + quote.length, quote, type: 1, mode: "type", answer: "", comment: "", ...extra });
+const ol = mk("v", inDays(-3), { ticks: {}, texts: { vw: { v1: textAt(o1, at(-3)), v2: textAt(o2, at(-1)) } } });
+ol.marks = { vw: { rev: 3, openedAt: at(-2), sentBackAt: at(-2), overall: "", items: [om("a", "med og"), om("b", "vi"), om("c", "et du"), om("n", "et du jeg du.", { type: null, note: true, comment: "x" })], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } };
+await seed([ol]); await open({ code: OWNER });
+const second = await ev(`(() => { const b = document.querySelectorAll(".t-cmp .t-marktext")[1].cloneNode(true); b.querySelectorAll(".t-n, .t-cb, .k-i").forEach(n => n.remove()); return b.textContent; })()`);
+check("55 version 2 shows every word once", second === o2, second);
+
 const note = (id, quote, comment, text = V1) => ({ id, start: text.indexOf(quote), end: text.indexOf(quote) + quote.length, quote, type: null, mode: "type", answer: "", comment, note: true });
 const withNote = [note("n", "Vi gik til læge og så ventede vi længe.", "Hele sætningen er lidt tung."), mark("b", "læge", 3, "")];
 await seed([two(withNote)]); await open({ code: OWNER });
