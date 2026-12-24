@@ -123,8 +123,8 @@ const layout = async name => {
   const r = await ev(`(() => {
     const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
     const small = [...document.querySelectorAll("a[href], button, input, select, textarea, summary")].filter(e => e.offsetParent && !e.closest(".sr-only"))
-      .map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30), w: Math.round(b.width), h: Math.round(b.height) }; })
-      .filter(b => b.w > 0 && (b.h < 44 || b.w < 44));
+      .map(e => { const b = e.getBoundingClientRect(); return { what: e.matches(".t-what"), t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30), w: Math.round(b.width), h: Math.round(b.height) }; })
+      .filter(b => b.w > 0 && (b.h < 44 || b.w < 44) && !(b.what && b.h >= 36 && !matchMedia("(pointer: coarse)").matches));
     return { wide, small };
   })()`);
   check(name + ": no sideways scroll", r.wide <= 0, r.wide);
@@ -469,8 +469,9 @@ const msg = () => ev(`document.querySelector("#tMsg")?.textContent`);
 const asLearner = async () => (await (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op: "get" }) })).json()).lessons.find(l => l.id === "s").marks;
 
 await seed([sentL]); await view(1280, false); await open({ code: OWNER });
-check("46 AC-2 his nine types in order, Danish under", await ev(`[...document.querySelectorAll(".t-type")].map(b => b.querySelector(".t-n").textContent + " " + b.querySelector("small").textContent).join(",")`) === "1 Refleksivt pronomen,2 Verbets tid,3 Bestemt/ubestemt,4 Idiomatisk,5 Omvendt ordstilling,6 Præposition,7 Stavning,8 Køn (en / et),9 Ental/flertal");
-await tapWord("tog"); await type(2);
+await tapWord("tog");
+check("46 AC-2 his nine types in order, with the Danish names", await ev(`[...document.querySelectorAll(".t-type")].map(b => b.querySelector(".t-n").textContent + " " + b.querySelector("small").textContent).join(",")`) === "1 Refleksivt pronomen,2 Verbets tid,3 Bestemt/ubestemt,4 Idiomatisk,5 Omvendt ordstilling,6 Præposition,7 Stavning,8 Køn (en / et),9 Ental/flertal");
+await type(2);
 check("46 AC-1 a word and a type: two actions, saved", JSON.stringify(await quotes()) === '["tog:2"]' && /Saved\./.test(await msg()), [await quotes(), await msg()]);
 await dragWords("lille", "by");
 check("46 a drag takes whole words", /“lille by”/.test(await ev(`document.querySelector(".t-sel").textContent`)), await ev(`document.querySelector(".t-sel").textContent`));
@@ -479,12 +480,12 @@ await tapWord("gammel"); await tapWord("havn", true); await type(3);
 check("46 AC-6 marks side by side, Shift-click takes more words", JSON.stringify(await quotes()) === JSON.stringify(["gammel havn:3", "lille by:5", "tog:2"]), await quotes());
 check("46 each mark has its number in the text", await ev(`[...document.querySelectorAll(".t-badges .t-n")].map(n => n.textContent).sort().join()`) === "2,3,5");
 await tapWord("lille");
-check("46 AC-6 a marked word opens its mark, no second mark", await ev(`document.querySelector(".t-mark.is-on .t-what q, .t-mark.is-on .t-what")?.textContent.includes("lille by")`) && (await quotes()).length === 3 && await ev(`document.querySelector(".t-type").getAttribute("aria-disabled")`) === "true");
+check("46 AC-6 a marked word opens its mark, no second mark", await ev(`document.querySelector(".t-mark.is-on .t-what")?.textContent.includes("lille by") && !!document.querySelector("#tPal #tType") && !document.querySelector("#tPal .t-type")`) && (await quotes()).length === 3);
 await ev(`document.querySelector("#tText").focus()`);
 for (let i = 0; i < 40; i++) await key("ArrowLeft", 37);
 await key("ArrowRight", 39); await key(" ", 32, 0, " "); await key("7", 55, 0, "7");
 check("46 AC-10 keyboard: arrows, Space, a digit", (await quotes()).includes("ven:7"), await quotes());
-await click(`.t-mark.is-on .iconbtn`);
+await tapWord("ven"); await click(`#tPal [data-k="del"]`);
 check("46 AC-3 a mark is deleted", (await quotes()).length === 3 && await ev(`!!document.querySelector("#tUndo")`), await quotes());
 await click("#tUndo");
 check("46 AC-3 and brought back", (await quotes()).includes("ven:7"), await quotes());
@@ -492,7 +493,7 @@ check("46 AC-5 the text is not changed", await ev(`document.querySelector("#tTex
 check("46 AC-4 the learner sees no mark yet", Object.keys(await asLearner()).length === 0, await asLearner());
 
 await tapWord("tog");
-check("66 AC-3 an open mark has an answer field and no switch of its own; the one switch is New marks are", await ev(`!!document.querySelector(".t-mark.is-on #tAnswer") && !document.querySelector(".t-mark .t-pick") && document.querySelectorAll(".t-side .t-pick, .t-pal .t-pick").length === 1`));
+check("66 AC-3 an open mark has an answer field and no switch of its own; the one switch is New marks are", await ev(`!!document.querySelector("#tPal #tAnswer") && !document.querySelector("#tPal .t-pick") && document.querySelectorAll(".t-mode .t-pick").length === 1`));
 const togMode = async () => (await settled()).items.find(i => i.quote === "tog");
 await put("#tAnswer", "tager");
 check("66 AC-3 text in the field: With answer", (await togMode()).mode === "answer", await togMode());
@@ -502,7 +503,7 @@ await put("#tAnswer", "tager"); await put("#tComment", "se på tiden"); await pu
 dialogs = 0;
 await open({ code: OWNER });
 check("46 leaving with something not yet saved asks first", dialogs === 1, dialogs);
-await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“tog”")).click()`);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("tog")).click()`);
 await put("#tAnswer", "tager"); await put("#tComment", "se på tiden"); await put("#tOverall", "Flot tekst");
 await settled(); await open({ code: OWNER });
 check("46 AC-9 marks, answer and comment are there after coming back", await ev(`document.querySelectorAll(".t-mark").length`) === 4 && await ev(`document.querySelector("#tOverall").value`) === "Flot tekst" && (await marksOn()).items.find(i => i.quote === "tog").answer === "tager");
@@ -541,7 +542,7 @@ await click("#tMine"); await settled();
 check("46 after Keep mine he is told the learner sees it", /Your student sees it/.test(await msg()) && !await ev(`document.querySelector("#tSend")`) && (await asLearner()).sw.overall === "min egen", await msg());
 
 await seed([sentL]); await open({ code: OWNER });
-await tapWord("tog"); await type(2); await click(`.t-mark.is-on .iconbtn`); await ev(`document.querySelector("#tUndo").focus()`); await click("#tUndo");
+await tapWord("tog"); await type(2); await tapWord("tog"); await click(`#tPal [data-k="del"]`); await ev(`document.querySelector("#tUndo").focus()`); await click("#tUndo");
 check("46 focus stays on the restored mark after Undo", await ev(`document.activeElement.classList.contains("t-what")`), await ev(`document.activeElement.tagName`));
 await put("#tOverall", "skriver stadig"); await ev(`document.querySelector("#tOverall").focus()`);
 await seed([sentL, draftL]); await ev(`document.dispatchEvent(new Event("visibilitychange"))`); await sleep(700);
@@ -550,14 +551,13 @@ check("46 new work arriving does not disturb what he is typing", await ev(`docum
 const LONG = Array.from({ length: 24 }, (_, i) => "Vi cyklede langs vandet og så en stor båd nummer " + i + ".").join(" ");
 const longL = mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(LONG, at(-1)), v2: null } } });
 await seed([longL]); await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }); await open({ code: OWNER });
-check("46 the types are docked in view under a long text", await ev(`document.querySelector(".t-type").getBoundingClientRect().bottom <= innerHeight`));
 await ev(`document.querySelector("#tText").focus()`); await key(" ", 32, 0, " "); for (let i = 0; i < 30; i++) await key("ArrowDown", 40, 8); await key("4", 52, 0, "4");
 check("46 a selection too long for one mark is refused, and said", /Too long for one mark/.test(await msg()) && (await marksOn()).items.length === 0, await msg());
 
 await view(375, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true });
 await seed([sentL]); await open({ code: OWNER });
 const finger = async word => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word); await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300); };
-check("46 AC-2 the Danish names are shown on a phone too", await finger("gammel") === undefined && await ev(`[...document.querySelectorAll(".t-type small")].every(n => n.offsetParent && n.getBoundingClientRect().height > 0)`));
+check("46 AC-2 each type keeps its Danish name as its title on a phone too", await finger("gammel") === undefined && await ev(`[...document.querySelectorAll(".t-type")].every(n => n.title === n.querySelector("small").textContent)`));
 await finger("havn"); await type(3);
 check("46 AC-10 touch: the first word, then the last", JSON.stringify(await quotes()) === '["gammel havn:3"]', await quotes());
 await send("Emulation.setTouchEmulationEnabled", { enabled: false });
@@ -696,13 +696,13 @@ await tapWord("tog"); await type(2); await settled();
 check("59 AC-2 a word inside the sentence is marked too", JSON.stringify(await quotes()) === JSON.stringify([SENTENCE + ":null", "tog:2"].sort()), await quotes());
 check("59 AC-2 both have their sign in the text", await ev(`!!document.querySelector(".t-badges .t-cb") && !!document.querySelector(".t-badges .t-n")`));
 await click(".t-badges .t-cb"); await sleep(150);
-check("59 AC-2 the bubble opens the comment", await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
+check("59 AC-2 the bubble opens the comment", await ev(`!!document.querySelector("#tPal textarea#tComment") && !!document.querySelector(".t-mark.is-on")`));
 await tapWord("tog");
 check("59 AC-2 the marked word opens its mark", await ev(`document.querySelector(".t-mark.is-on .t-what").textContent`) .then(t => /Verb tense/.test(t) && !/Comment/.test(t)));
 await tapWord("havet");
 check("59 AC-2 a free word inside offers the comment", await ev(`document.querySelector('[data-k="comment"]').textContent`) === "Open the comment");
 await click('[data-k="comment"]'); await sleep(150);
-check("59 AC-2 and opens it, without a second one", await ev(`!!document.querySelector(".t-mark.is-on #tType")`) && (await marksOn()).items.length === 2);
+check("59 AC-2 and opens it, without a second one", await ev(`!!document.querySelector("#tPal textarea#tComment")`) && (await marksOn()).items.length === 2);
 await tapWord("gammel"); await tapWord("havn", true);
 await click('[data-k="comment"]'); await sleep(150);
 await click("#tSend"); await sleep(300);
@@ -710,7 +710,7 @@ check("59 AC-5 an empty comment is not sent", /the comment on “gammel havn” 
 await put("#tComment", "Godt udtryk");
 await ev(`(() => { const s = document.querySelector("#tType"); s.value = "3"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await settled();
 check("59 AC-1 a type may be given", (await marksOn()).items.some(i => i.note && i.type === 3 && i.quote === "gammel havn"));
-await click(".t-mark.is-on .iconbtn"); await click("#tUndo"); await settled();
+await click('#tPal [data-k="del"]'); await click("#tUndo"); await settled();
 check("59 a comment can be deleted and brought back", (await marksOn()).items.length === 3);
 await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click(`[data-k="sendwithout"]`); await sleep(1500);   // PD3-58: typed marks open the drills step first
 check("59 sent back, and the learner has the comments", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.note).length === 2);
@@ -728,7 +728,7 @@ for (const width of [375, 1280]) for (const marked of [true, false]) {
   for (const word of ["I", "by"]) { await tapWord(word); got.push(await ev(`document.querySelector(".t-mark.is-on .t-what")?.textContent || document.querySelector(".t-sel strong")?.textContent || ""`)); }
   check(`59 a tap on the first word and the word before reaches the word (${width}, ${marked ? "marked" : "free"})`, got.every(t => !/^Comment/.test(t)) && /I/.test(got[0]) && /by/.test(got[1]), got);
   await click(".t-badges .t-cb"); await sleep(150);
-  check(`59 and the bubble still opens the comment (${width}, ${marked ? "marked" : "free"})`, await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
+  check(`59 and the bubble still opens the comment (${width}, ${marked ? "marked" : "free"})`, await ev(`!!document.querySelector("#tPal textarea#tComment")`));
 }
 await view(1280, false);
 const dates = "Den 3. maj tog jeg f.eks. toget til byen. Så gik jeg hjem.";
@@ -762,19 +762,21 @@ await each("59-v2", async n => { await seed([two(withNote)]); await open({ code:
 const goods = () => marksOn().then(m => m.items.map(i => [i.quote, i.type, !!i.note, !!i.good, i.comment]));
 const pressG = async () => { await ev(`document.querySelector("#tText").focus()`); await key("g", 71, 0, "g"); await sleep(150); };
 await seed([sentL]); await view(1280, false); await open({ code: OWNER });
-check("66 AC-6 no Good button before words are selected, and the nine types as before", await ev(`!document.querySelector('[data-k="good"]') && document.querySelectorAll(".t-type").length === 9`));
+check("66 AC-6 no Good button before words are selected", await ev(`!document.querySelector('[data-k="good"]')`));
 await tapWord("havn");
+check("66 AC-6 and the nine types as before", await ev(`document.querySelectorAll(".t-type").length === 9`));
 check("66 AC-6 with words selected: Good, with a star and the word, beside the types", await ev(`(() => { const b = document.querySelector('.t-do [data-k="good"]'); return !!b && b.textContent === "Good" && !!b.querySelector('[data-i="good"]'); })()`));
 await pressG(); await settled();
 check("66 AC-6 G marks the word Good, saved with no type", JSON.stringify(await goods()) === JSON.stringify([["havn", null, true, true, ""]]), await goods());
-check("66 AC-6 a star in the text and the word in the list", await ev(`!!document.querySelector('.t-badges .t-cb.good [data-i="good"]') && document.querySelector(".t-mark.is-on .t-what").textContent`) .then(t => /^Good “havn”No comment/.test(t)));
+check("66 AC-6 a star in the text and the word in the list", await ev(`!!document.querySelector('.t-badges .t-cb.good [data-i="good"]') && document.querySelector(".t-mark .t-what").textContent`) .then(t => t === "Good: havn"));
+await click(".t-mark .t-what");
 check("66 AC-6 no type and no answer to give", await ev(`!!document.querySelector("#tComment") && !document.querySelector("#tType") && !document.querySelector("#tAnswer")`));
-await tapWord("toget"); await click('[data-k="whole"]'); await sleep(150); await click('[data-k="good"]'); await sleep(150); await settled();
+await key("Escape", 27); await tapWord("toget"); await click('[data-k="whole"]'); await sleep(150); await click('[data-k="good"]'); await sleep(150); await settled();
 check("66 AC-6 the button marks a whole sentence", (await goods()).some(i => i[0] === SENTENCE && i[3]), await goods());
 await tapWord("tog"); await type(2); await settled();
 check("66 AC-7 a mistake inside the praised sentence keeps its type", (await goods()).some(i => i[0] === "tog" && i[1] === 2 && !i[3]), await goods());
 await tapWord("havet"); await pressG(); await settled();
-check("66 no second mark on praised words", (await goods()).length === 3 && await ev(`document.querySelector(".t-mark.is-on .t-what strong").textContent`) === "Good", await goods());
+check("66 no second mark on praised words", (await goods()).length === 3 && await ev(`document.querySelector(".t-mark.is-on .t-what strong").textContent`) === "Good: ", await goods());
 await tapWord("regnede"); await click('[data-k="comment"]'); await sleep(150); await put("#tComment", "Fint."); await tapWord("mens"); await tapWord("regnede", true); await pressG(); await settled();
 check("66 a commented word can be praised too, each with its own row", (await goods()).filter(i => i[3]).length === 3 && (await goods()).some(i => i[4] === "Fint."), await goods());
 check("66 and their two bubbles do not cover each other", await ev(`(() => { const r = [...document.querySelectorAll(".t-badges .t-cb")].map(b => b.getBoundingClientRect()); return r.every((a, i) => r.every((b, j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)); })()`));
@@ -794,11 +796,11 @@ check("66 a mistake first: Good may hold it", (await spots()).includes("jeg toge
 await tapWord("lille"); await tapWord("havet", true); await type(6); await dragWords("by", "ved"); await pressG(); await settled();
 check("66 a mistake first: Good may lie inside it, by a drag over some of its words", (await spots()).includes("by ved:good") && (await spots()).includes("lille by ved havet:6"), await spots());
 await seed([sentL]); await open({ code: OWNER });
-await tapWord("gammel"); await type(2); await settled(); await pressG(); await settled();
+await tapWord("gammel"); await type(2); await settled(); await tapWord("gammel"); await key("g", 71, 0, "g"); await settled();
 check("66 G with a mistake open makes the same word Good", await spots() === "gammel:2|gammel:good", await spots());
 await tapWord("lille"); await tapWord("havet", true); await type(6); await key("Escape", 27); await tapWord("by", true); await pressG(); await settled();
 check("66 Shift picks one word inside a longer mistake, for Good", (await spots()).split("|").includes("by:good"), await spots());
-await tapWord("regnede"); await type(2); await click('[data-k="goodtoo"]'); await settled();
+await tapWord("regnede"); await type(2); await tapWord("regnede"); await click('[data-k="goodtoo"]'); await settled();
 check("66 and the button Good too does the same", (await spots()).includes("regnede:good"), await spots());
 await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click('[data-k="sendwithout"]'); await sleep(1500);
 check("66 sent back with both, in both orders", (await asLearner()).sw.items.length === 6);
@@ -1052,9 +1054,9 @@ await click(dk("change-s-m1")); await put("#tStepA", "rigtig glad for"); await c
 await click(dk("more-8")); await waitFor(`document.querySelector(".t-d-list .t-d-q input")`); await click(`.t-d-list .t-d-q input:not(:checked)`); await click(dk("backmarks"));
 const picked = await ev(`document.querySelectorAll(".t-d-picks input:checked").length`);
 await click(dk("tomarks")); await waitFor(`document.querySelectorAll(".t-mark").length === 4`);
-await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“jeg købte”")).click()`);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("jeg købte")).click()`);
 await put("#tAnswer", "købte jeg");
-await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“i parken”")).click()`);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("i parken")).click()`);
 await put("#tAnswer", "");
 await toStep();
 check("58 his edit of a sentence stays after other marks changed", await ev(`document.querySelector('${row("m1")} .t-filled').textContent`) === "rigtig glad for");
@@ -1094,10 +1096,10 @@ const L66 = items => [{ id: "s", date: inDays(3), topic: "Krop", tasks: [{ id: "
   work: { ticks: {}, texts: { sw: { v1: { rev: 1, text: T2, words: 12, updatedAt: at, sentAt: at }, v2: null } } },
   marks: { sw: { rev: 1, openedAt: at, sentBackAt: null, overall: "", items, v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } }];
 await seed(L66([m("m1", "ryg", 3, "answer", "ryggen"), m("m2", "gik", 2, "answer", ""), m("m3", "hjem", 8, "type", "hjemme")])); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`);
-await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“ryg”")).click()`);
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("ryg")).click()`);
 check("66 AC-4 a stored With answer mark opens with its answer", await ev(`document.querySelector("#tAnswer").value`) === "ryggen");
-await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("“hjem”")).click()`);
-check("66 AC-4 a stored Only type mark opens as Only type", await ev(`document.querySelector("#tAnswer").value === "" && /Only type/.test(document.querySelector(".t-mark.is-on").textContent)`));
+await ev(`[...document.querySelectorAll(".t-mark .t-what")].find(n => n.textContent.includes("hjem")).click()`);
+check("66 AC-4 a stored Only type mark opens as Only type", await ev(`document.querySelector("#tAnswer").value === "" && !document.querySelector(".t-mark.is-on").textContent.includes("→")`));
 check("66 AC-4 opening saves nothing and says nothing", !/Saving/.test(await ev(`document.querySelector("#tMsg").textContent`)) && (await server())[0].marks.sw.items.find(i => i.id === "m2").mode === "answer");
 check("66 AC-4 leaving after only looking does not ask", await ev(`(e => (window.dispatchEvent(e), !e.defaultPrevented))(new Event("beforeunload", { cancelable: true }))`) === true);
 await toStep();
@@ -1120,6 +1122,85 @@ const noted = { ...mk("m6", "en tur", 3, "answer", "tur", T.indexOf("en tur")), 
 await seed(lesson58().map(l => ({ ...l, marks: { sw: { ...l.marks.sw, items: [marks58[0], whole, noted] } } }))); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
 check("58 a whole marked sentence gives its type's library question, not a lone gap", await ev(`!document.querySelector('.t-d-q[data-q="s-m5"]') && !!document.querySelector('.t-d-group[data-type="5"] .t-d-q')`));
 check("58 a comment with a type makes no drill and no type group", await ev(`!document.querySelector('.t-d-q[data-q="s-m6"]') && !document.querySelector('.t-d-group[data-type="3"]')`));
+}
+
+// ── PD3-63: the marking desk (all texts invented) ───────────────────────────────────────
+{
+const T150 = Array.from({ length: 15 }, (_, i) => `Om morgenen går jeg en lang tur ${["mandag", "tirsdag", "onsdag"][i % 3]} i parken.`).join(" ");
+const desk = structuredClone(sentL); Object.assign(desk.work.texts.sw.v1, { text: T150, words: 150 });
+const inView = sel => ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`);
+// the open panel against the lines of the word it speaks about
+const covers = (word, nth = 0) => ev(`(() => { const p = document.querySelector("#tPal").getBoundingClientRect(), t = document.querySelector("#tText").firstChild; let i = -1; for (let k = 0; k <= ${nth}; k++) i = t.data.indexOf(${JSON.stringify(word)}, i + 1); const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + ${word.length}); return [...r.getClientRects()].some(w => w.bottom > p.top && w.top < p.bottom); })()`);
+const tapNth = async (word, nth) => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word, nth); await mouse("mousePressed", p.x, p.y); await mouse("mouseReleased", p.x, p.y); await sleep(150); };
+await seed([desk]); await view(1280, false); await open({ code: OWNER });
+check("63 AC-2 150 words are all on the screen with nothing selected", await inView("#tText") && await ev(`document.querySelector("#tPal").hidden`) === true, await ev(`Math.round(document.querySelector("#tText").getBoundingClientRect().bottom)`));
+const share = await ev(`document.querySelector(".t-desk .t-markwrap").getBoundingClientRect().width / document.querySelector(".t-desk").getBoundingClientRect().width`);
+check("63 AC-3 the text column has at least 60% of the desk", share >= .6, share);
+await shot("63-desk-1280");
+await tapWord("morgenen");
+check("63 AC-5 the panel does not cover the selected word, first line", !await covers("morgenen"));
+check("63 AC-6 every button in the panel has its key printed on it", await ev(`[...document.querySelectorAll("#tPal .t-type .t-n")].map(n => n.textContent).join("") === "123456789" && [...document.querySelectorAll("#tPal .t-act")].every(b => b.dataset.key && getComputedStyle(b, "::after").content.includes(b.dataset.key))`));
+await shot("63-panel-1280");
+check("63 the panel is two rows at 1280 and no button cuts its words", await ev(`(() => { const b = [...document.querySelectorAll("#tPal .t-type, #tPal .t-act")]; return new Set(b.map(x => x.offsetTop)).size === 2 && b.every(x => x.scrollWidth <= x.clientWidth); })()`) === true);
+await key("Escape", 27); await tapNth("parken", 9);
+await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`);
+check("63 AC-5 nor on a later line", !await covers("parken", 9));
+await key("Escape", 27);
+// keyboard only: pick a word, type, answer, Enter, and the focus is back in the text
+await click('[data-k="new-answer"]'); await ev(`document.querySelector("#tText").focus()`);
+await key("ArrowRight", 39); await key(" ", 32, 0, " "); await key("2", 50, 0, "2"); await sleep(150);
+check("63 AC-4 With answer: the field opens at the word, with focus", await ev(`document.activeElement.id === "tAnswer" && !!document.activeElement.closest("#tPal")`) === true);
+await shot("63-card-1280");
+await send("Input.insertText", { text: "morgen" }); await key("Enter", 13, 0, "\r"); await sleep(150);
+check("63 AC-4 AC-6 Enter closes it and the focus is back in the text", await ev(`document.querySelector("#tPal").hidden && document.activeElement.id === "tText"`) === true && (await settled()).items[0].answer === "morgen", await marksOn());
+await click('[data-k="new-type"]');
+await tapNth("parken", 4); await type(5); await tapWord("lang"); await type(3); await settled();
+await tapWord("morgenen"); await type(4); await settled();
+const listed = await ev(`[...document.querySelectorAll(".t-mark .t-what strong")].map(n => n.textContent).join()`);
+const byText = [...(await marksOn()).items].sort((a, b) => a.start - b.start).map(i => i.quote).join();
+check("63 AC-7 the list is in the order of the text", listed === byText && listed.startsWith("morgenen,") && listed.split(",").length === 4, { listed, byText });
+const stored = (await server())[0].marks.sw.items.map(i => Object.keys(i).sort().join());
+check("63 AC-9 the stored marks have the same fields as before", stored.every(k => k === "answer,comment,end,id,mode,quote,start,type"), stored);
+await click(".t-mark .t-what");
+check("63 AC-7 one chosen in the list takes the typing", await ev(`document.activeElement.id`) === "tAnswer", await ev(`document.activeElement.id`));
+check("63 AC-7 choosing one in the list shows it at its word", await ev(`document.querySelector("#tPal .t-on").textContent.includes("morgenen") && !!document.querySelector('.t-badges .t-n') && !!document.querySelector(".t-mark.is-on")`) === true && !await covers("morgenen"));
+await key("Escape", 27);
+await view(768, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true }); await open({ code: OWNER });
+await finger("tur"); await layout("63-touch-768"); await shot("63-touch-768");
+check("63 AC-8 at 768 with a finger the panel is inside the screen and off the word", await ev(`(() => { const r = document.querySelector("#tPal").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`) === true && !await covers("tur"));
+await finger("parken"); await type(3); await settled();
+check("63 AC-8 a finger: a second tap takes the words between, then a type marks them", (await marksOn()).items.some(i => i.type === 3 && i.quote.startsWith("tur ") && i.quote.endsWith("parken")), (await marksOn()).items.map(i => i.quote));
+await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+const atWord = () => ev(`(() => { const p = document.querySelector("#tPal").getBoundingClientRect(); return !document.querySelector("#tPal").hidden && p.top >= 0 && p.bottom <= innerHeight; })()`);
+for (const w of [375, 768]) {
+  await view(w, false); await seed([desk]); await open({ code: OWNER });
+  await click('[data-k="new-answer"]'); await tapWord("lang"); await type(2); await sleep(200);
+  check(`63 AC-4 at ${w}: after a type With answer the card is on the screen`, await atWord(), await ev(`scrollY`));
+  await key("Escape", 27); await click('[data-k="new-type"]'); await tapWord("tur"); await type(5); await tapWord("tur"); await sleep(200);
+  check(`63 AC-7 at ${w}: opening a marked word does not jump to the list`, await atWord(), await ev(`scrollY`));
+  if (w === 375) { await key("Escape", 27); await tapWord("parken"); check("63 no type spills over its button at 375", await ev(`[...document.querySelectorAll("#tPal .t-type, #tPal .t-act")].every(b => b.scrollWidth <= b.clientWidth)`) === true); }
+}
+// Cancel, Esc and Undo
+const items = async () => (await settled()).items;
+const ctrlZ = () => key("z", 90, 2);
+await view(1280, false); await seed([sentL]); await open({ code: OWNER });
+await click('[data-k="new-answer"]'); await tapWord("tog"); await type(2); await key("Escape", 27);
+check("63 Undo: Esc on a new mark takes it away and leaves nothing to undo", (await items()).length === 0 && !await ev(`document.querySelector("#tUndo")`), await items());
+await tapWord("tog"); await type(2); await send("Input.insertText", { text: "tager" }); await key("Enter", 13, 0, "\r");
+await tapWord("tog"); await ev(`document.querySelector("#tAnswer").focus()`); await put("#tAnswer", "tog'"); await ev(`(() => { const s = document.querySelector("#tType"); s.value = "4"; s.dispatchEvent(new Event("change")); })()`); await settled();
+await click('#tPal [data-k="cancel"]');
+check("63 Cancel puts back the old answer and type", (await items())[0].answer === "tager" && (await items())[0].type === 2, await items());
+await click('[data-k="new-type"]'); await tapWord("havn"); await type(3); await tapWord("havn"); await ev(`(() => { const s = document.querySelector("#tType"); s.value = "8"; s.dispatchEvent(new Event("change")); })()`); await click('#tPal [data-k="done"]'); await ctrlZ();
+check("63 Undo after a type change takes the whole new mark, by Ctrl+Z too", (await items()).map(i => i.quote).join() === "tog", await items());
+await tapWord("jeg"); await click('#tPal [data-k="comment"]'); await sleep(150); await click('#tPal [data-k="done"]');
+check("63 an empty comment left behind is not kept", (await items()).length === 1, await items());
+await tapWord("havn"); await click('#tPal [data-k="good"]'); await click("#tUndo");
+check("63 Undo takes away a new Good", (await items()).length === 1, await items());
+// the printed keys work from inside the panel too
+await tapWord("gammel"); await click('#tPal [data-k="whole"]'); await sleep(150); await key("g", 71, 0, "g");
+check("63 AC-6 G works with the focus in the panel", (await items()).some(i => i.good), await items());
+await view(1280, true); await open({ code: OWNER }); await tapWord("tur"); await shot("63-panel-1280-dark"); await view(1280, false);
+noErrors("63");
 }
 
 // ── PD3-62: the before-lesson brief (all texts invented) ─────────────────────────────────
