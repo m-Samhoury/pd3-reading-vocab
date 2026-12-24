@@ -190,6 +190,26 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const SIDE_KEY = "pd3.lektier.side.v1";
   PD3.store.set(SIDE_KEY, "laerer");
 
+  // PD3-55: the drill library, one file per mistake type ({type: {src, n}}, written by the build), loaded when a type is opened
+  const DRILLS = {{DRILLS}};
+  const drillLoads = {};
+  window.PD3Drills = {
+    counts: Object.fromEntries(Object.entries(DRILLS).map(([t, f]) => [t, f.n])),
+    // the questions of one type; a failed load is tried again on the next call
+    load(type) {
+      const f = DRILLS[type];
+      if (!f) return Promise.reject(new Error("no such type"));
+      return drillLoads[type] ||= new Promise((ok, no) => {
+        const s = document.createElement("script");
+        s.src = f.src;
+        const failed = () => { delete drillLoads[type]; s.remove(); no(new Error("the questions did not load")); };
+        s.addEventListener("load", () => window.PD3_DRILLS?.[type] ? ok(window.PD3_DRILLS[type]) : failed());
+        s.addEventListener("error", failed);
+        document.head.append(s);
+      });
+    },
+  };
+
   // light / dark: the site adds this button only next to its page nav, which his page does not have
   document.querySelector(".themebtn").addEventListener("click", () => {
     const to = isDark() ? "light" : "dark";
