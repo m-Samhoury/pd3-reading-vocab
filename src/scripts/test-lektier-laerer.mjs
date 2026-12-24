@@ -774,6 +774,11 @@ await click(dk("give")); await waitFor(`/Given\\./.test(document.querySelector("
 check("56 AC-5 given: the server has the set", (await server())[0].drills.lesson.items.length === 2, (await server())[0].drills);
 check("56 the lesson row says how many drills", /2 drills/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)));
 check("56 a set counts as one more task, as on the learner page", /0 of 2 done/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)), await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`));
+const keep56 = await server(), given56 = keep56[0].drills;
+await seed(lesson56.map(l => ({ ...l, date: inDays(-3), work: { ticks: { r: new Date().toISOString() }, texts: {} }, drills: given56 }))); await open({ code: OWNER, hash: "#l=dr" }); await waitFor(`document.querySelector("#tCount")`);
+check("56 an open set past the date is late, as on the learner page", /3 days late/.test(await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`)), await ev(`document.querySelector('.lk-li[data-key="dr"]').textContent`));
+check("56 the preview counts and lists the set", await ev(`document.querySelector("#tCount").textContent`) === "1 af 2 færdige" && /øvelser fra din lærer/.test(await ev(`document.querySelector("#tPrev").textContent`)), await ev(`document.querySelector("#tPrev").textContent`));
+await seed(keep56); await open({ code: OWNER });
 await click('.lk-li[data-key="dr"] a'); await sleep(200);
 check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*Not started/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block")?.textContent`));
 await each("56-lesson", async n => { await layout(n); await shot(n); });

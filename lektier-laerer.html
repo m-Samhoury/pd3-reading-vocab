@@ -360,9 +360,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const sentAt = iso => { const d = new Date(iso); return `${enDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const lateText = n => n === 1 ? "1 day late" : `${n} days late`;
   // days late for a lesson: while something is undone, counted to today; after that, by its latest text
+  const setsOf = lesson => (drillsOn && api.drillSets?.(lesson)) || [];      // each set is one more task
   const lateOf = lesson => {
     const ids = live(lesson).map(t => t.id);
-    if (doneOf(lesson, ids) < ids.length) return api.daysLate(lesson);
+    if (doneOf(lesson, ids) < ids.length || setsOf(lesson).some(s => !s.done)) return api.daysLate(lesson);
     return Math.max(0, ...ids.map(id => textOf(lesson, id)?.sentAt).filter(Boolean).map(at => api.daysLate(lesson, at)));
   };
 
@@ -439,8 +440,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
       el("a", { class: "lk-lia", href: key === "new" || key === "drills" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
-    const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = (drillsOn && api.drillSets?.(l)) || [];
-      const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;   // a set of drills is one more task
+    const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = setsOf(l);
+      const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;
       const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
       const drills = drillsOn && givenSet(l) ? ` · ${plural(givenSet(l).items.length, "drill")}` : "";
       return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${all} done${drills}${late ? " · " + lateText(late) : ""}${unsaved}`, all <= 12 && klip(all, n)); };
@@ -484,15 +485,20 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const heading = () => isNew ? "Homework for a new lesson" : `${f.base.topic || "Lesson"}: homework for ${enDay(f.base.date)}`;
 
     function preview() {
-      const tasks = tasksOf(f), n = doneOf(f.base, tasks.map(t => t.id));
+      const tasks = tasksOf(f), sets = setsOf(f.base);
+      const n = doneOf(f.base, tasks.map(t => t.id)) + sets.filter(s => s.done).length;
       const kindTag = k => el("span", { class: "k-tag line" }, icon(KINDS[k][2]), el("span", { lang: "da" }, KINDS[k][0]), el("span", null, KINDS[k][1]));
       prev.replaceChildren(...(tasks.length ? [
         el("p", { class: "lk-meta" }, el("strong", null, f.topic || "Lektier"), f.date && el("span", { class: "k-tag line", lang: "da" }, "Til " + daDay(f.date)),
-          el("span", { class: "k-tag line", lang: "da", id: "tCount" }, `${n} af ${tasks.length} færdige`)),
+          el("span", { class: "k-tag line", lang: "da", id: "tCount" }, `${n} af ${tasks.length + sets.length} færdige`)),
         el("ul", { class: "lk-tasks" }, tasks.map(t => el("li", { class: "lk-task" + (isDone(f.base, t.id) ? " is-done" : "") },
           el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, isDone(f.base, t.id) ? "Done" : "Not done")),
           el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, kindTag(t.kind), t.kind === "write" && el("span", { class: "k-tag today", lang: "da" }, t.goal ? `${t.goal} ord · tekstfelt` : "tekstfelt")),
-            el("div", { class: "lk-title" }, ...api.linked(t.text)))))),
+            el("div", { class: "lk-title" }, ...api.linked(t.text))))),
+          sets.map(s => el("li", { class: "lk-task" + (s.done ? " is-done" : "") },
+            el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, s.done ? "Done" : "Not done")),
+            el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, el("span", { class: "k-tag line" }, el("span", { lang: "da" }, "Øvelser"), el("span", null, "Drills"))),
+              el("div", { class: "lk-title", lang: "da" }, s.total === 1 ? "1 øvelse fra din lærer" : `${s.total} øvelser fra din lærer`))))),
       ] : [el("p", { class: "lk-sub" }, "Each line becomes one task with its own tick.")]));
       kinds.replaceChildren(...(tasks.length ? [el("span", null, "Kind of each task"), ...tasks.map((t, i) => {
         const sel = el("select", { "aria-label": "Kind of task " + (i + 1), "data-i": i }, Object.entries(KINDS).map(([k, v]) => el("option", { value: k }, v[1])));
