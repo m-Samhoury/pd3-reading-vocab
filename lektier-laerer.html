@@ -1343,7 +1343,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const cancel = el("button", { type: "button", class: "btn quiet" }, "Cancel");
       const done = () => { const back = ed.from; ed = null; draw(); focusOn(back ? "edit-" + back : "write"); };
       cancel.addEventListener("click", done);
-      const del = ed.own && el("button", { type: "button", class: "btn sm quiet" }, "Delete question");
+      const del = ed.own && el("button", { type: "button", class: "btn sm quiet" }, ed.sure ? "Delete for good?" : "Delete question");
       del && del.addEventListener("click", async () => {
         const editing = ed, gone = ed.id;
         if (!editing.sure) { editing.sure = true; del.textContent = "Delete for good?"; return; }
