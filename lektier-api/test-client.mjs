@@ -88,6 +88,17 @@ sets.work.drills.lesson.a.right = sets.work.drills.lesson.c.right = true;
 ok(c.drillNext(sets, "lesson") === null && c.drillSets(sets)[0].done, "all right: done, nothing next");
 ok(c.drillSets({ tasks: [] }).length === 0 && c.drillSets(null).length === 0, "a lesson from an old server has no sets");
 
+// ── late (PD3-60): the due date is long past, the text was sent on the day ──
+const one1 = { id: "q" }, shut = { rev: 1, locked: true, count: 1, items: [] }, open1 = { rev: 1, locked: false, count: 1, items: [one1] };
+const lateL = (over = {}, sentAt = "2020-01-04T12:00:00") => ({ date: "2020-01-04", tasks: [{ id: "w" }, { id: "x", removed: true }], marks: {}, drills: {},
+  work: { ticks: {}, texts: { w: { v1: { words: 9, sentAt }, v2: null } } }, ...over });
+ok(c.lateDays(lateL({ drills: { w: shut } })) === 0 && c.homeworkDone(lateL({ drills: { w: shut } })), "late: a shut set from the marks does not count");
+ok(c.lateDays(lateL({ drills: { w: open1 } })) === 0, "late: nor when version 2 has opened it");
+ok(c.lateDays(lateL({ drills: { w: shut } }, "2020-01-06T12:00:00")) === 2, "late: a text sent late stays late by its own days");
+ok(c.lateDays(lateL({ drills: { lesson: open1, w: shut } })) > 300, "late: the picked set is homework and counts");
+ok(c.lateDays(lateL({}, null)) > 300 && c.lateDays(lateL({ drills: { w: shut } }, null)) > 300, "late: an unsent text counts to today");
+ok(c.lateDays({ date: "2020-01-04", tasks: [{ id: "w" }], work: { ticks: { w: true } } }) === 0, "late: an old lesson without sets or texts");
+
 server.close();
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);

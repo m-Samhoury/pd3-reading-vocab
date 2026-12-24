@@ -106,5 +106,18 @@
       s.items.filter(q => !done[q.id].right).sort((a, b) => String(done[a.id].at).localeCompare(String(done[b.id].at)))[0] || null;
   }
 
-  window.PD3Lektier = { enabled, code, call, taskStatus, doneCount, daysLate, linked, drillSets, drillNext, judge, sentence };
+  // ── late (PD3-60) ──
+  /** the tasks and the picked set. A set from the marks is not counted: it opens first after version 2, often past the date */
+  function homeworkDone(lesson) {
+    return doneCount(lesson) === ((lesson && lesson.tasks) || []).filter(t => !t.removed).length &&
+      drillSets(lesson).every(s => s.key !== "lesson" || s.done);
+  }
+  /** days late for a lesson: while homework is undone, counted to today; after that, by its latest text */
+  function lateDays(lesson) {
+    if (!homeworkDone(lesson)) return daysLate(lesson);
+    return Math.max(0, ...((lesson && lesson.tasks) || []).filter(t => !t.removed).map(t => (textsOf(lesson, t.id).v1 || {}).sentAt)
+      .filter(Boolean).map(at => daysLate(lesson, at)));
+  }
+
+  window.PD3Lektier = { enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, drillSets, drillNext, judge, sentence };
 })();

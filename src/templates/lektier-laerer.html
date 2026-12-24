@@ -376,13 +376,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const waiting = () => sentTexts().filter(x => !marksOf(x)?.sentBackAt || toDecide(x));
   const sentAt = iso => { const d = new Date(iso); return `${enDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const lateText = n => n === 1 ? "1 day late" : `${n} days late`;
-  // days late for a lesson: while something is undone, counted to today; after that, by its latest text
   const setsOf = lesson => (drillsOn && api.drillSets?.(lesson)) || [];      // each set is one more task
-  const lateOf = lesson => {
-    const ids = live(lesson).map(t => t.id);
-    if (doneOf(lesson, ids) < ids.length || setsOf(lesson).some(s => !s.done)) return api.daysLate(lesson);
-    return Math.max(0, ...ids.map(id => textOf(lesson, id)?.sentAt).filter(Boolean).map(at => api.daysLate(lesson, at)));
-  };
 
   // ── state ───────────────────────────────────────────────────────────────────────────
   let selfCheckOn = false;                              // `get` says whether this code has Tjek selv (PD3-43)
@@ -459,7 +453,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("a", { class: "lk-lia", href: key === "new" || key === "drills" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = setsOf(l);
       const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;
-      const late = lateOf(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
+      const late = api.lateDays(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
       const count = Object.values(l.drills || {}).reduce((n, d) => n + d.items.length, 0), drills = drillsOn && count ? ` · ${plural(count, "drill")}` : "";
       return row(l.id, i, l.topic || "Lesson", `${enDay(l.date)} · ${n} of ${all} done${drills}${late ? " · " + lateText(late) : ""}${unsaved}`, all <= 12 && klip(all, n)); };
     const textRow = x => { if (toDecide(x)) return row(x.key, "pen", `${x.lesson.topic || "Lesson"}: version 2`, `Came back ${sentAt(second(x).sentAt)}${v2s.get(x.key)?.failed ? " · not saved" : ""}`);

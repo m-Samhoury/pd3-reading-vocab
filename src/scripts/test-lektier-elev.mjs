@@ -1080,6 +1080,28 @@ await next();
 await click(`a[data-task="a"]`); await click(`a[data-task="~w"]`);
 check("58 the set says which text it is from", /Fra din tekst “En tur i skoven”/.test(await text()));
 noErrors("58 no console errors");
+// PD3-60: homework sent on its day is not late because a set from the marks is left, shut or open; a text sent late still is
+const ONTIME = (sentDay, { v2 = false, ticks = { a: true } } = {}) => { const l = SHUT(), sentAt = `${day(sentDay)}T10:00:00Z`, v1 = { ...l.work.texts.w.v1, sentAt };
+  return { ...l, date: day(-3), work: { ticks, texts: { w: { v1, v2: v2 ? { ...v1, sentAt: new Date().toISOString() } : null } } } }; };
+for (const [width, scheme] of [[375, "light"], [1280, "dark"]]) for (const v2 of [false, true]) {
+  const at = `${width} ${scheme} ${v2 ? "open" : "shut"}`;
+  await reset({ lessons: [ONTIME(-3, { v2 })] });
+  await open("lektier.html", { code: OWNER, width, scheme }); await settled();
+  check(`60 ${at}: only drills left, not late`, /Kun øvelser tilbage/.test(await text()) && !/for sent|stadig|Alt er lavet/.test(await text()) && await count() === "2 af 3", (await text()).slice(0, 200));
+  await looksRight(`60 ${at}: width, contrast, targets`);
+  await shot(`60-${v2 ? "open" : "shut"}-${width}-${scheme}`);
+  await open("index.html", { code: OWNER, width, scheme }); await waitFor(`document.getElementById("lk")`, 2500);
+  check(`60 ${at}: I dag says the same`, /kun øvelser tilbage/.test((await card()).text) && !/for sent/.test((await card()).text), (await card()).text);
+}
+for (const [what, l, say] of [["text sent a day late", ONTIME(-2), /1 dag for sent/], ["a task undone", ONTIME(-3, { ticks: {} }), /3 dage for sent/],
+  ["all done, text sent a day late", { ...ONTIME(-2), drills: {} }, /1 dag for sent/], ["all done on its day", { ...ONTIME(-3), drills: {} }, /[Aa]lt er lavet/]]) {
+  await reset({ lessons: [l] });
+  await open("lektier.html", { code: OWNER }); await settled();
+  check(`60 ${what}: Lektier says so`, say.test(await text()), (await text()).slice(0, 200));
+  await open("index.html", { code: OWNER }); await waitFor(`document.getElementById("lk")`, 2500);
+  check(`60 ${what}: I dag says the same`, say.test((await card()).text), (await card()).text);
+}
+noErrors("60 no console errors");
 // I dag counts a shut set
 await reset({ lessons: [SHUT()] });
 await open("index.html", { code: OWNER });

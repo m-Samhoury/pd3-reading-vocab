@@ -526,14 +526,14 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     const fresh = !done && !sets.some(x => x.started) && states.every(x => x === "none") && !Object.values((l.work && l.work.ticks) || {}).some(Boolean);
     const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d), now = new Date();
     const days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-    const all = total > 0 && done === total;
+    const all = total > 0 && done === total, late = total ? PD3Lektier.lateDays(l) : -days;
     const sig = JSON.stringify([l, days]);
     if (old && sig === lkShown) return;
     lkShown = sig;
     const WEEK = [["søndag", "Sunday"], ["mandag", "Monday"], ["tirsdag", "Tuesday"], ["onsdag", "Wednesday"], ["torsdag", "Thursday"], ["fredag", "Friday"], ["lørdag", "Saturday"]];
     const day = WEEK[at.getDay()];
-    const when = all ? ["alt er lavet", "all done"] : days === 0 ? ["i dag", "today"] : days === 1 ? ["i morgen", "tomorrow"]
-      : days > 1 ? [`om ${days} dage`, `in ${days} days`] : days === -1 ? ["1 dag for sent", "1 day late"] : [`${-days} dage for sent`, `${-days} days late`];
+    const when = all && !late ? ["alt er lavet", "all done"] : days === 0 ? ["i dag", "today"] : days === 1 ? ["i morgen", "tomorrow"]
+      : days > 1 ? [`om ${days} dage`, `in ${days} days`] : late === 0 ? ["kun øvelser tilbage", "only drills left"] : late === 1 ? ["1 dag for sent", "1 day late"] : [`${late} dage for sent`, `${late} days late`];
     const next = tasks.find(x => !(l.work && l.work.ticks && l.work.ticks[x.id]) && !["sent", "marked", "v2sent"].includes(PD3Lektier.taskStatus(l, x)));
     const openSet = sets.find(x => !x.done && !x.locked);
     const slots = Array.from({ length: total }, (_, i) => el("li", { class: i < done ? "is-done" : i === done ? "is-now" : null },
