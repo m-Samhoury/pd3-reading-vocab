@@ -99,8 +99,23 @@
 @media (pointer: coarse) { .t-marktext { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } }   /* a tap picks a word; the phone's Copy menu stays away */
 .t-marktext.r6o-annotatable .r6o-span-highlight-layer { z-index: -1; mix-blend-mode: normal; }
 .t-badges { position: absolute; inset: 0; pointer-events: none; }
+/* recogito.css paints a faint blue selection, which leaves the site's dark selection text unreadable in the dark */
+html ::selection { background: var(--gul); color: var(--on-gul); }
 .t-n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 800 .875rem/1 var(--body); }
 .t-badges .t-n { position: absolute; width: 17px; height: 17px; border-radius: 5px; font-size: .6875rem; }
+/* a comment on a sentence: a turquoise band with its own bubble; marked words stay yellow inside it */
+.t-cb { display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 5px; border-radius: 7px; background: var(--turkis); color: var(--on-turkis); font: 800 .6875rem/1 var(--body); vertical-align: super; }
+.t-cb .k-i { width: 13px; height: 13px; margin: 0; }
+.t-badges .t-cb { position: absolute; pointer-events: auto; cursor: pointer; }
+.t-badges .t-cb::after { content: ""; position: absolute; inset: -11px -10px; }
+.t-badges .t-cb.is-on { outline: 3px solid var(--focus); outline-offset: 1px; }
+.t-note { padding: 6px 0; border-radius: 6px; background: var(--turkis-tint); box-shadow: inset 0 -3px 0 var(--turkis-text); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.t-do { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.t-do p { font-size: .8125rem; color: var(--ink-2); flex: 1 1 100%; }
+.t-mark > .t-cb { justify-content: center; vertical-align: baseline; }
+.t-fields label { display: grid; gap: 4px; font-size: .875rem; font-weight: 700; justify-self: stretch; }
+.t-fields select { min-height: 44px; padding: 4px 8px; border-radius: 10px; font: inherit; font-weight: 500; background: var(--surface); color: var(--ink); border: 2px solid var(--line-strong); max-width: 100%; }
+.t-fields textarea.k-input.k-input { min-height: 84px; }
 html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-to-refresh off for the whole page */
 .t-pal { position: sticky; bottom: 8px; z-index: 30; display: grid; gap: 8px; padding: 12px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong), var(--shadow-2); }
 .t-sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: .9375rem; }
@@ -147,7 +162,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-dec { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .t-dec li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-content: start; justify-items: start; padding: 12px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px transparent; overflow-wrap: anywhere; }
 .t-dec li.is-open { box-shadow: inset 0 0 0 2px var(--almost); }
-.t-dec li > :not(.t-n) { grid-column: 2; }
+.t-dec li > :not(.t-n, .t-cb) { grid-column: 2; }
 .t-dec p { margin: 0; }
 .t-pick .k-i { margin-right: 4px; }
 @media (min-width: 1100px) { .t-cmp, .t-dec { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -554,8 +569,16 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return m;
   }
   const unanswered = m => m.items.find(i => i.mode === "answer" && !i.answer.trim());
+  // a comment without a type is only its text, so it needs one
+  const blank = m => m.items.find(i => i.type === null && !i.comment.trim());
+  const clip = q => q.length > 60 ? q.slice(0, 57).trimEnd() + "…" : q;
+  const overlap = (a, b) => a.start < b.end && a.end > b.start;
+  const within = (a, b) => b.start <= a.start && a.end <= b.end;
+  // marked words never share words, comments never share words, and a mark is inside a comment or outside it
+  const fits = (items, k) => items.every(o => o === k || !overlap(o, k) || (!!o.note !== !!k.note && within(o.note ? k : o, o.note ? o : k)));
   // after "Send back" the learner sees every save at once, so a half-made mark is not saved
-  const held = m => !m.sentBackAt ? "" : unanswered(m) ? `Not saved: “${unanswered(m).quote}” needs its answer, because your student already sees these marks.`
+  const held = m => !m.sentBackAt ? "" : unanswered(m) ? `Not saved: “${clip(unanswered(m).quote)}” needs its answer, because your student already sees these marks.`
+    : blank(m) ? `Not saved: write the comment on “${clip(blank(m).quote)}” or delete it, because your student already sees these marks.`
     : !m.items.length && !m.overall.trim() ? "Not saved: your student already sees this, so keep at least one mark or a comment." : "";
   function status(m, out = view?.m === m && document.querySelector("#tMsg")) {
     if (!out) return;
@@ -602,6 +625,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       m.open = bad.id; m.said = `Not sent: “${bad.quote}” is marked With answer but has no answer.`;
       view.draw(); document.querySelector("#tAnswer")?.focus(); return;
     }
+    const empty = blank(m);
+    if (empty) {
+      m.open = empty.id; m.said = `Not sent: the comment on “${clip(empty.quote)}” is empty.`;
+      view.draw(); document.querySelector("#tComment")?.focus(); return;
+    }
     if (!m.items.length && !m.overall.trim()) { m.said = "Not sent: add a mark or an overall comment first."; status(m); return; }
     m.busy = true; view.draw();
     let res = null;
@@ -626,27 +654,45 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const m = stateFor(x), text = x.text.text;
     const W = [...text.matchAll(/[\p{L}\p{M}\p{N}]+(?:[-'’.][\p{L}\p{M}\p{N}]+)*/gu)].map(w => ({ start: w.index, end: w.index + w[0].length }));
     const locked = () => m.closed || m.busy;
-    const box = el("div", { class: "t-marktext", id: "tText", lang: "da", tabindex: "0", role: "group", "aria-label": "The text. Arrows move, Space selects, 1 to 9 marks." }, text);
+    const box = el("div", { class: "t-marktext", id: "tText", lang: "da", tabindex: "0", role: "group", "aria-label": "The text. Arrows move, Space selects, S takes the sentence, C comments, 1 to 9 marks." }, text);
     const badges = el("div", { class: "t-badges", "aria-hidden": "true" });
     const wrap = el("div", { class: "t-markwrap" }, box, badges);
     const pal = el("div", { class: "t-pal", id: "tPal" }), side = el("div", { class: "t-side" });
     const live = el("p", { class: "sr-only", "aria-live": "polite" });
     let anno = null, watch = null, keys = false, down = null;
 
-    const markAt = i => m.items.find(k => W[i].start < k.end && W[i].end > k.start);
+    const markAt = i => m.items.find(k => !k.note && overlap(W[i], k));      // the marked word, not the comment around it
+    const noteOn = i => m.items.find(k => k.note && overlap(W[i], k));
     const free = (a, b) => { for (let i = Math.min(a, b); i <= Math.max(a, b); i++) if (markAt(i)) return false; return true; };
     const value = () => { if (!m.sel) return null; const [a, b] = [Math.min(m.sel.a, m.sel.b), Math.max(m.sel.a, m.sel.b)]; return { start: W[a].start, end: W[b].end, quote: text.slice(W[a].start, W[b].end) }; };
+    // the whole sentences the words a to b are in
+    const ends = i => /[.!?…\n]/.test(text.slice(W[i].end, W[i + 1].start));
+    const sentence = sel => { let a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b); while (a > 0 && !ends(a - 1)) a--; while (b < W.length - 1 && !ends(b)) b++; return { a, b }; };
+    const isWhole = sel => { const s = sentence(sel); return s.a === Math.min(sel.a, sel.b) && s.b === Math.max(sel.a, sel.b); };
+    // the sentence takes its full stop with it
+    const spanOf = sel => {
+      const a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b), stop = isWhole(sel) ? text.slice(W[b].end).match(/^[.!?…]+["'”»)]*/)?.[0].length || 0 : 0;
+      return { start: W[a].start, end: W[b].end + stop };
+    };
+    // what a comment would cover: the selection, grown around any marked word it cuts through
+    function commentSpan() {
+      let { start, end } = spanOf(m.sel);
+      for (const k of m.items) if (!k.note && overlap(k, { start, end })) { start = Math.min(start, k.start); end = Math.max(end, k.end); }
+      return { start, end, quote: text.slice(start, end) };
+    }
+    const noteIn = v => m.items.find(k => k.note && overlap(k, v));
     const rangeOf = (start, end) => { const r = document.createRange(); r.setStart(box.firstChild, start); r.setEnd(box.firstChild, end); return r; };
     const wordAt = (px, py) => W.findIndex(w => [...rangeOf(w.start, w.end).getClientRects()].some(r => px >= r.left - 3 && px <= r.right + 3 && py >= r.top - 10 && py <= r.bottom + 10));
 
     function paint() {
       const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
       const sel = value(), at = keys && W[m.cursor];
-      const list = [...m.items.map(k => ({ id: k.id, start: k.start, end: k.end })), sel && { id: "sel", ...sel }, at && { id: "cur", ...at }].filter(Boolean);
+      const list = [...[...m.items].sort((a, b) => !!b.note - !!a.note).map(k => ({ id: k.id, start: k.start, end: k.end })), sel && { id: "sel", ...sel }, at && { id: "cur", ...at }].filter(Boolean);
       anno?.setStyle(a => {
         if (a.id === "sel") return { fill: c("--kobolt"), fillOpacity: .32, underlineStyle: "solid", underlineColor: c("--kobolt-text"), underlineThickness: 3 };
         if (a.id === "cur") return { fill: c("--kobolt"), fillOpacity: .12, underlineStyle: "double", underlineColor: c("--focus"), underlineThickness: 5 };
         const k = m.items.find(i => i.id === a.id);
+        if (k?.note) return { fill: c("--turkis-tint"), fillOpacity: 1, underlineStyle: "solid", underlineColor: c("--turkis-text"), underlineThickness: m.open === a.id ? 6 : 3 };
         return { fill: c("--gul-tint"), fillOpacity: 1, underlineStyle: k?.mode === "answer" ? "solid" : "dashed", underlineColor: c("--gul-text"), underlineThickness: m.open === a.id ? 6 : 3 };
       });
       anno?.setAnnotations(list.map(k => ({ id: k.id, bodies: [], target: { annotation: k.id, selector: [{ start: k.start, end: k.end, quote: text.slice(k.start, k.end) }] } })));
@@ -656,7 +702,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (!box.isConnected) return;
       const base = wrap.getBoundingClientRect();
       badges.replaceChildren(...m.items.map(k => {
-        const r = [...rangeOf(k.start, k.end).getClientRects()].at(-1);
+        const rects = [...rangeOf(k.start, k.end).getClientRects()];
+        if (k.note) {                                            // its bubble sits where the sentence begins
+          const r = rects[0], b = el("span", { class: "t-cb" + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: "Comment", style: `left:${Math.max(0, r.left - base.left - 12)}px;top:${r.top - base.top - 19}px` }, icon("talk"), k.type || "");
+          b.addEventListener("click", () => openMark(k.id));
+          return b;
+        }
+        const r = rects.at(-1);
         return el("span", { class: "t-n", "data-m": k.id, style: `left:${r.right - base.left - 8}px;top:${r.top - base.top - 12}px` }, k.type);
       }));
     }
@@ -672,12 +724,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       row?.scrollIntoView({ block: "nearest" });
     }
     function pick(i, extend, touch) {
-      const k = markAt(i);
+      const k = markAt(i), s = m.sel, one = s && s.a === s.b;
       m.cursor = i;
-      if (k) return openMark(k.id);
-      if (locked()) return;
-      const s = m.sel, one = s && s.a === s.b;
-      if (s && extend && free(s.a, i)) return select({ a: s.a, b: i });
+      if (k && !(extend && s)) return openMark(k.id);
+      if (locked()) return noteOn(i) && openMark(noteOn(i).id);
+      if (s && extend) return select({ a: s.a, b: i });
       if (one && s.a === i) return select(null);
       if (one && touch && Math.abs(i - s.a) <= 8 && free(s.a, i)) return select({ a: s.a, b: i });
       select({ a: i, b: i });
@@ -686,6 +737,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const v = value();
       if (!v || locked()) { if (!locked()) live.textContent = "Select a word in the text first."; return; }
       if (v.quote.length > 1000) { m.said = "Too long for one mark. Select fewer words."; return status(m); }
+      if (!fits(m.items, v)) { live.textContent = "A type goes on words that are not marked yet. You can still comment on these."; return; }
       const k = { id: newId(), ...v, type, mode: newMode, answer: "", comment: "" };
       m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
       live.textContent = `Marked ${v.quote}: ${TYPES[type - 1][0]}`;
@@ -693,15 +745,38 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (k.mode === "answer") side.querySelector("#tAnswer")?.focus();
     }
 
+    function comment() {
+      if (!m.sel || locked()) { if (!locked()) live.textContent = "Select words or a sentence first."; return; }
+      const v = commentSpan(), there = noteIn(v);
+      if (there) { openMark(there.id); return side.querySelector("#tComment")?.focus(); }
+      if (v.quote.length > 5000) { m.said = "Too long for one comment. Select less."; return status(m); }
+      const k = { id: newId(), ...v, type: null, mode: "type", answer: "", comment: "", note: true };
+      m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
+      live.textContent = `Comment on ${v.quote}`;
+      change(m); draw();
+      side.querySelector("#tComment")?.focus();
+    }
+    function whole() { if (!m.sel || locked()) return; select(sentence(m.sel)); pal.querySelector('[data-k="comment"]')?.focus(); }
+
     function drawPal() {
       const v = value(), had = pal.contains(document.activeElement) && document.activeElement.dataset.k;
       pal.classList.toggle("has-sel", !!v);
       const clear = v && el("button", { type: "button", class: "btn sm quiet", "data-k": "clear" }, "Clear");
       if (clear) clear.addEventListener("click", () => select(null));
+      const typed = !!v && !locked() && fits(m.items, v);
+      let acts = null;
+      if (v && !locked()) {
+        const all = !isWhole(m.sel) && el("button", { type: "button", class: "btn sm", "data-k": "whole" }, "Whole sentence");
+        if (all) all.addEventListener("click", whole);
+        const note = el("button", { type: "button", class: "btn sm go", "data-k": "comment" }, icon("talk"), noteIn(commentSpan()) ? "Open the comment" : "Comment");
+        note.addEventListener("click", comment);
+        acts = el("div", { class: "t-do" }, note, all, typed ? null : el("p", null, "Some of these words are marked. A type goes on words that are not."));
+      }
       pal.replaceChildren(
-        el("div", { class: "t-sel" }, el("span", null, v ? ["Selected: ", el("strong", null, `“${v.quote}”`), ". Now tap a type."] : "Select a word in the text."), clear),
+        el("div", { class: "t-sel" }, el("span", null, v ? ["Selected: ", el("strong", null, `“${clip(v.quote)}”`), typed ? ". Tap a type, or comment." : "."] : "Select a word or a sentence in the text."), clear),
+        acts || "",
         el("div", { class: "t-types", role: "group", "aria-label": "Mistake types" }, TYPES.map(([en, da], i) => {
-          const b = el("button", { type: "button", class: "t-type", "data-k": "type" + (i + 1), "aria-disabled": String(!v || locked()) },
+          const b = el("button", { type: "button", class: "t-type", "data-k": "type" + (i + 1), "aria-disabled": String(!typed) },
             el("span", { class: "t-n" }, i + 1), el("span", null, en, el("small", { lang: "da" }, da)));
           b.addEventListener("click", () => tag(i + 1));
           return b;
@@ -716,13 +791,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return b;
       }));
     }
-    const summary = k => k.mode === "answer" ? (k.answer.trim() ? "Answer: " + k.answer : "With answer: not written yet") : "Only type" + (k.comment ? " · " + k.comment : "");
+    const summary = k => k.type === null ? k.comment || "Not written yet" : k.mode === "answer" ? (k.answer.trim() ? "Answer: " + k.answer : "With answer: not written yet") : "Only type" + (k.comment ? " · " + k.comment : "");
     function row(k) {
-      const open = m.open === k.id, type = TYPES[k.type - 1][0];
+      const open = m.open === k.id, type = k.note ? "Comment" + (k.type ? " · " + TYPES[k.type - 1][0] : "") : TYPES[k.type - 1][0];
       const sub = el("small", null, summary(k));
-      const what = el("button", { type: "button", class: "t-what", "aria-expanded": String(open), "data-k": "open-" + k.id }, el("span", null, el("strong", null, type), " “", k.quote, "”"), sub);
+      const what = el("button", { type: "button", class: "t-what", "aria-expanded": String(open), "data-k": "open-" + k.id }, el("span", null, el("strong", null, type), " “", clip(k.quote), "”"), sub);
       what.addEventListener("click", () => { m.open = open ? null : k.id; draw(); });
-      const del = el("button", { type: "button", class: "iconbtn", "aria-label": `Delete the mark on “${k.quote}”`, title: "Delete", disabled: locked() }, icon("x"));
+      const del = el("button", { type: "button", class: "iconbtn", "aria-label": `Delete the ${k.note ? "comment" : "mark"} on “${clip(k.quote)}”`, title: "Delete", disabled: locked() }, icon("x"));
       del.addEventListener("click", () => {
         m.items = m.items.filter(i => i !== k); m.gone = k; m.open = null; change(m); draw();
         side.querySelector("#tUndo")?.focus();
@@ -733,11 +808,20 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         n.addEventListener("input", () => { k[key] = n.value; sub.textContent = summary(k); change(m); });
         return n;
       };
-      return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, el("span", { class: "t-n", "aria-hidden": "true" }, k.type), what, del,
-        open && el("div", { class: "t-fields" },
-          choose(`Mark on “${k.quote}”`, k.mode, v => { k.mode = v; change(m); draw(); if (v === "answer") side.querySelector("#tAnswer")?.focus(); }, "mode"),
-          k.mode === "answer" && field("tAnswer", `Right form for “${k.quote}”`, "answer", 1000, "The right form"),
-          field("tComment", `Comment on “${k.quote}”`, "comment", 2000, "Short comment (optional)")));
+      const badge = k.note ? el("span", { class: "t-cb", "aria-hidden": "true" }, icon("talk"), k.type || "") : el("span", { class: "t-n", "aria-hidden": "true" }, k.type);
+      const mode = () => [choose(`Mark on “${clip(k.quote)}”`, k.mode, v => { k.mode = v; change(m); draw(); if (v === "answer") side.querySelector("#tAnswer")?.focus(); }, "mode"),
+        k.mode === "answer" && field("tAnswer", `Right form for “${clip(k.quote)}”`, "answer", 1000, "The right form")];
+      let fields = null;
+      if (open && k.note) {
+        const text = el("textarea", { class: "k-input", id: "tComment", "aria-label": `Comment on “${clip(k.quote)}”`, maxlength: "2000", placeholder: "Comment on this sentence", disabled: locked() });
+        text.value = k.comment;
+        text.addEventListener("input", () => { k.comment = text.value; sub.textContent = summary(k); change(m); });
+        const types = el("select", { id: "tType", disabled: locked() }, el("option", { value: "" }, "No type"), TYPES.map(([en], i) => el("option", { value: String(i + 1) }, `${i + 1} ${en}`)));
+        types.value = String(k.type || "");
+        types.addEventListener("change", () => { k.type = +types.value || null; if (!k.type) { k.mode = "type"; k.answer = ""; } change(m); draw(); });
+        fields = el("div", { class: "t-fields" }, text, el("label", null, "Mistake type (optional)", types), k.type ? mode() : null);
+      } else if (open) fields = el("div", { class: "t-fields" }, mode(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"));
+      return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, badge, what, del, fields);
     }
     function drawSide() {
       const on = side.contains(document.activeElement) ? document.activeElement : null;
@@ -752,11 +836,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         b.addEventListener("click", () => {
           const k = m.gone;
           m.gone = null;
-          if (!m.items.some(i => i.start < k.end && i.end > k.start)) { m.items.push(k); m.open = k.id; change(m); }
+          if (fits(m.items, k)) { m.items.push(k); m.open = k.id; change(m); }
           draw();
           side.querySelector(`[data-k="open-${k.id}"]`)?.focus();
         });
-        undo = el("div", { class: "t-gone" }, el("span", null, `Mark on “${m.gone.quote}” deleted.`), b);
+        undo = el("div", { class: "t-gone" }, el("span", null, `${m.gone.note ? "Comment" : "Mark"} on “${clip(m.gone.quote)}” deleted.`), b);
       }
       let clash = null;
       if (m.clash) {
@@ -769,7 +853,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       back.addEventListener("click", () => sendBack(m));
       const later = el("button", { type: "button", class: "btn quiet", id: "tLater", "data-k": "later" }, "Finish later");
       later.addEventListener("click", async () => { select(null); if (await save(m)) { m.said = "Saved. Your student sees nothing until you send it back."; status(m); } });
-      const rows = [...m.items].sort((a, b) => a.start - b.start).map(row);
+      const rows = [...m.items].sort((a, b) => a.start - b.start || !!b.note - !!a.note).map(row);
       side.replaceChildren(el("h3", null, `Your marks (${m.items.length})`), clash || "", undo || "",
         rows.length ? el("ul", { class: "t-marks" }, rows) : el("p", { class: "lk-sub" }, "No marks yet."),
         el("div", { class: "k-field" }, el("label", { for: "tOverall" }, "Overall comment"), overall),
@@ -837,16 +921,18 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         m.cursor = next; keys = true;
         const r = rangeOf(W[next].start, W[next].end).getBoundingClientRect(), floor = Math.min(innerHeight, pal.getBoundingClientRect().top);
         if (r.bottom > floor - 12) scrollBy(0, r.bottom - floor + 24); else if (r.top < 12) scrollBy(0, r.top - 24);
-        if (e.shiftKey && !locked() && free(from, next)) select({ a: from, b: next });
+        if (e.shiftKey && !locked()) select({ a: from, b: next });
         else { live.textContent = text.slice(W[next].start, W[next].end) + (markAt(next) ? ", marked" : ""); paint(); }
       } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); keys = true; pick(m.cursor, e.shiftKey, false); }
       else if (e.key === "Escape") select(null);
+      else if (e.key === "s") { e.preventDefault(); whole(); box.focus(); }
+      else if (e.key === "c") { e.preventDefault(); comment(); }
       else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tag(+e.key); }
     });
 
     const node = el("div", { class: "t-two" },
       el("div", { class: "t-left" }, wrap, live,
-        el("details", { class: "t-keys" }, el("summary", null, "Keys"), el("p", null, "Arrows move, Space selects, Shift + arrow takes more words, 1 to 9 marks, Esc clears. With the mouse: click a word, drag, or Shift-click.")),
+        el("details", { class: "t-keys" }, el("summary", null, "Keys"), el("p", null, "Arrows move, Space selects, Shift + arrow takes more words, S takes the whole sentence, C comments, 1 to 9 marks, Esc clears. With the mouse: click a word, drag, or Shift-click.")),
         pal), side);
     draw();
     function mount() {                               // Recogito measures the text, so it starts once the page shows it
@@ -856,7 +942,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         getSelection().removeAllRanges();
         const a0 = W.findIndex(w => w.end > s.start), b0 = W.findLastIndex(w => w.start < s.end);
         if (a0 < 0 || b0 < a0) return paint();
-        for (let i = a0; i <= b0; i++) if (markAt(i)) return openMark(markAt(i).id);
+        const one = markAt(a0);
+        if (one && markAt(b0) === one) return openMark(one.id);                              // a drag inside one mark
         if (locked()) return paint();
         m.cursor = a0; select({ a: a0, b: b0 });                                            // whole words, never half of one
       }));
@@ -977,19 +1064,35 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   // a text with its marked places lit, and nothing else
   function passage(text, places) {
     const box = el("div", { class: "t-marktext", lang: "da" });
-    let at = 0, last = null;
-    for (const p of [...places].sort((a, b) => a.start - b.start)) {
-      if (p.end > text.length) continue;
-      const fixed = p.decision === "fixed", still = p.decision === "notyet";
-      const badge = [el("span", { class: "t-n", role: "img", "aria-label": `${TYPES[p.mark.type - 1][0]}${fixed ? ", fixed" : still ? ", not yet" : ""}` }, String(p.mark.type)), fixed && icon("check"), still && icon("x")];
-      if (p.start < at) { last?.lastChild.append(...badge.filter(Boolean)); continue; }   // shares words with the mark before
-      const words = text.slice(p.start, p.end), cut = words.search(/\S*$/);
-      last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : still ? " still" : ""}` }, words.slice(0, cut),
-        el("span", { class: "t-nw" }, words.slice(cut), ...badge.filter(Boolean)));
-      box.append(text.slice(at, p.start), last);
-      at = p.end;
+    const inside = places.filter(p => p.end <= text.length).sort((a, b) => a.start - b.start);
+    const words = inside.filter(p => !p.mark.note);
+    // version 2 can move a mark over the edge of a comment: the comment then grows around it
+    const notes = inside.filter(p => p.mark.note).map(n => words.reduce((g, w) => overlap(w, g) ? { ...g, start: Math.min(g.start, w.start), end: Math.max(g.end, w.end) } : g, n));
+    const marked = (into, from, to, list) => {
+      let at = from, last = null;
+      for (const p of list) {
+        const fixed = p.decision === "fixed", still = p.decision === "notyet";
+        const badge = [el("span", { class: "t-n", role: "img", "aria-label": `${TYPES[p.mark.type - 1][0]}${fixed ? ", fixed" : still ? ", not yet" : ""}` }, String(p.mark.type)), fixed && icon("check"), still && icon("x")];
+        if (p.start < at) { last?.lastChild.append(...badge.filter(Boolean)); continue; }   // shares words with the mark before
+        const part = text.slice(p.start, p.end), cut = part.search(/\S*$/);
+        last = el("span", { class: `t-hit${p.mark.mode === "answer" ? " answer" : ""}${fixed ? " fixed" : still ? " still" : ""}` }, part.slice(0, cut),
+          el("span", { class: "t-nw" }, part.slice(cut), ...badge.filter(Boolean)));
+        into.append(text.slice(at, p.start), last);
+        at = p.end;
+      }
+      into.append(text.slice(at, Math.max(at, to)));
+    };
+    const bubble = p => el("span", { class: "t-cb", role: "img", "aria-label": "Comment" + (p.mark.type ? ", " + TYPES[p.mark.type - 1][0] : "") }, icon("talk"), p.mark.type || "");
+    let done = 0, lastNote = null;
+    for (const n of notes) {
+      if (n.start < done) { lastNote?.append(bubble(n)); continue; }
+      marked(box, done, n.start, words.filter(w => w.start >= done && w.start < n.start));
+      lastNote = el("span", { class: "t-note" }, bubble(n));
+      marked(lastNote, n.start, n.end, words.filter(w => w.start >= n.start && w.start < n.end));
+      box.append(lastNote);
+      done = n.end;
     }
-    box.append(text.slice(at));
+    marked(box, done, text.length, words.filter(w => w.start >= done));
     return box;
   }
 
@@ -998,9 +1101,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const found = Object.fromEntries(placesIn(v1, v2.text, items).map(p => [p.id, { ...p, text: v2.text.slice(p.start, p.end) }]));
     const given = m => m.mode === "answer" ? m.answer.trim() : "";   // "Only type" keeps a typed answer, unused
     const auto = m => !!given(m) && bare(found[m.id].text) === bare(given(m));
-    d.all = () => Object.fromEntries(d.items.map(m => [m.id, d.decisions[m.id] || (auto(m) ? "fixed" : "")]).filter(e => e[1]));
-    d.first ||= [...items].sort((a, b) => !!d.all()[a.id] - !!d.all()[b.id]).map(m => m.id);    // the open ones first, and they stay put
-    const open = () => d.items.length - Object.keys(d.all()).length;
+    const typed = d.items.filter(m => m.type);                  // a comment without a type is nothing to decide
+    d.all = () => Object.fromEntries(typed.map(m => [m.id, d.decisions[m.id] || (auto(m) ? "fixed" : "")]).filter(e => e[1]));
+    const settledRank = m => !m.type ? 2 : d.all()[m.id] ? 1 : 0;
+    d.first ||= [...items].sort((a, b) => settledRank(a) - settledRank(b)).map(m => m.id);    // the open ones first, and they stay put
+    const open = () => typed.length - Object.keys(d.all()).length;
     const head = el("h3", { class: "t-desk-h" }), count = tag(null, "", "today"), texts = el("div", { class: "t-cmp" }), list = el("ul", { class: "t-dec" });
     const need = el("p", { class: "k-help", id: "tNeed" }), msg = el("p", { class: "k-help", id: "tMsg", role: "status" });
     const comment = el("textarea", { class: "k-input", id: "tComment", maxlength: "5000" }); comment.value = d.comment;
@@ -1011,8 +1116,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const words = v2.words;
     function draw() {
       const all = d.all(), n = open(), had = document.activeElement?.dataset?.k;
-      count.textContent = n ? `${n} for you to decide` : `${Object.values(all).filter(v => v === "fixed").length} of ${d.items.length} fixed`;
-      head.textContent = n ? `${n} ${n === 1 ? "mark" : "marks"} for you to decide` : d.items.length ? `${d.items.length} ${d.items.length === 1 ? "mark" : "marks"}, all decided` : "No marks to decide";
+      count.textContent = n ? `${n} for you to decide` : `${Object.values(all).filter(v => v === "fixed").length} of ${typed.length} fixed`;
+      head.textContent = n ? `${n} ${n === 1 ? "mark" : "marks"} for you to decide` : typed.length ? `${typed.length} ${typed.length === 1 ? "mark" : "marks"}, all decided` : "No marks to decide";
       need.textContent = n ? `Decide the ${n === 1 ? "1 open mark" : n + " open marks"} first.` : "";
       send.setAttribute("aria-disabled", String(!!n || d.busy));
       comment.readOnly = d.busy;                    // what is being sent does not change under him
@@ -1021,14 +1126,17 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("section", null, el("h3", null, "Version 2 ", tag(null, `${words} words`)), passage(v2.text, items.map(m => ({ ...found[m.id], mark: m, decision: all[m.id] })))));
       list.replaceChildren(...d.first.map(id => {
         const m = d.items.find(i => i.id === id), now = found[id], mine = d.decisions[id];
+        const said = m.comment && el("p", { class: m.type ? "lk-sub" : null }, m.comment);
+        if (!m.type) return el("li", { "data-mark": id }, el("span", { class: "t-cb", "aria-hidden": "true" }, icon("talk")), el("strong", null, "Comment"),
+          el("p", { class: "lk-sub", lang: "da" }, "“", clip(m.quote), "”"), said);
         const why = !mine && auto(m) ? "Same as your answer. Set for you."
           : `${given(m) ? "Your answer: " + given(m) + "." : "Only type."} ${!now.text ? "The words are gone." : now.changed ? "Changed." : "Not changed."}`;
         const pick = (v, i, label) => { const b = el("button", { type: "button", "aria-pressed": String(all[id] === v), "data-k": id + v, class: v, disabled: d.busy }, icon(i), label);
           b.addEventListener("click", () => { d.decisions[id] = v; changeDecision(d); draw(); }); return b; };
         return el("li", { class: all[id] ? null : "is-open", "data-mark": id },
-          el("span", { class: "t-n" }, String(m.type)), el("strong", null, TYPES[m.type - 1][0]),
+          el("span", { class: "t-n" }, String(m.type)), el("strong", null, (m.note ? "Comment · " : "") + TYPES[m.type - 1][0]),
           el("p", { lang: "da" }, m.quote, " → ", el("strong", null, now.text || "–")),
-          el("p", { class: "lk-sub" }, why), m.comment && el("p", { class: "lk-sub" }, m.comment),
+          el("p", { class: "lk-sub" }, why), said,
           el("div", { class: "t-pick", role: "group", "aria-label": `Decision on “${m.quote}”` }, pick("fixed", "check", "Fixed"), pick("notyet", "x", "Not yet")));
       }));
       if (had) list.querySelector(`[data-k="${had}"]`)?.focus();
