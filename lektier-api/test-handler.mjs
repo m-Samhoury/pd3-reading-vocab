@@ -132,25 +132,43 @@ r = await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [{ ...
 ok(r.status === 200 && r.data.lesson.drills.lesson.rev === 1 && r.data.lesson.drills.lesson.count === 2 && !("junk" in r.data.lesson.drills.lesson.items[0]), "a set is given; unknown fields are dropped");
 ok((await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [gap] })).data.error === "conflict", "a stale give: 409 conflict");
 r = await laerer("drills.give", { ...d, set: "lesson", rev: 1, questions: [gap, pick, order] });
-ok(r.data.lesson.drills.lesson.rev === 2 && (await see(elev)).drills.lesson.items.length === 3, "he adds to the set; the learner has it at once");
+ok(r.data.lesson.drills.lesson.rev > 1 && (await see(elev)).drills.lesson.items.length === 3, "he adds to the set; the learner has it at once");
 ok((await laerer("drills.takeback", { ...d, set: "lesson", rev: 1 })).data.error === "conflict", "a stale take back: 409 conflict");
-r = await laerer("drills.takeback", { ...d, set: "lesson", rev: 2 });
+const rev2 = r.data.lesson.drills.lesson.rev;
+r = await laerer("drills.takeback", { ...d, set: "lesson", rev: rev2 });
 ok(!("lesson" in r.data.lesson.drills) && !("lesson" in (await see(elev)).drills), "taken back: gone for both");
 ok((await laerer("drills.takeback", { ...d, set: "lesson", rev: 0 })).status === 200, "take back with no set is harmless");
-r = await elev("drill.answer", { ...d, set: "lesson", rev: 2, qid: "g1", right: true });
+r = await elev("drill.answer", { ...d, set: "lesson", rev: rev2, qid: "g1", right: true });
 ok(r.status === 409 && r.data.error === "gone" && r.data.current.id === "d", "an answer to a set taken back: 409 gone with the lesson");
-await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [gap, pick] });
-ok((await elev("drill.answer", { ...d, set: "lesson", rev: 1, qid: "nope", right: true })).data.error === "gone", "unknown question: gone");
-ok((await elev("drill.answer", { ...d, set: "lesson", rev: 9, qid: "g1", right: true })).data.error === "gone", "another rev of the set: gone");
-await elev("drill.answer", { ...d, set: "lesson", rev: 1, qid: "g1", right: false });
-r = await elev("drill.answer", { ...d, set: "lesson", rev: 1, qid: "g1", right: true });
+r = await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [gap, pick] });
+const rv = r.data.lesson.drills.lesson.rev;
+ok(rv > rev2 && (await elev("drill.answer", { ...d, set: "lesson", rev: rev2, qid: "g1", right: true })).data.error === "gone", "a rev is never used twice: a stale answer misses the new set");
+ok((await elev("drill.answer", { ...d, set: "lesson", rev: rv, qid: "nope", right: true })).data.error === "gone", "unknown question: gone");
+ok((await elev("drill.answer", { ...d, set: "lesson", rev: 999, qid: "g1", right: true })).data.error === "gone", "another rev of the set: gone");
+await elev("drill.answer", { ...d, set: "lesson", rev: rv, qid: "g1", right: false });
+r = await elev("drill.answer", { ...d, set: "lesson", rev: rv, qid: "g1", right: true });
 let p = r.data.lesson.work.drills.lesson.g1;
 ok(p.first === false && p.right === true && p.at, "right the first time stays false after a later right answer");
-await elev("drill.answer", { ...d, set: "lesson", rev: 1, qid: "g1", right: false });
+await elev("drill.answer", { ...d, set: "lesson", rev: rv, qid: "g1", right: false });
 p = (await see(laerer)).work.drills.lesson.g1;
 ok(p.first === false && p.right === true, "once right stays right; the teacher sees it");
-ok((await laerer("drills.takeback", { ...d, set: "lesson", rev: 1 })).data.error === "too-late", "no take back once started");
-ok((await laerer("drills.give", { ...d, set: "lesson", rev: 1, questions: [gap] })).data.error === "too-late", "no change once started");
+ok((await laerer("drills.takeback", { ...d, set: "lesson", rev: rv })).data.error === "too-late", "no take back once started");
+ok((await laerer("drills.give", { ...d, set: "lesson", rev: rv, questions: [gap] })).data.error === "too-late", "no change once started");
+// an answer and a take back at the same moment write two files: the answer left over must count for nothing
+await seed(storage, { lessons: [{ id: "d", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: sent, v2: null } } } }] });
+r = await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [gap] });
+const old = r.data.lesson.drills.lesson.rev;
+await Promise.all([elev("drill.answer", { ...d, set: "lesson", rev: old, qid: "g1", right: true }), laerer("drills.takeback", { ...d, set: "lesson", rev: old })]);
+r = await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [gap] });
+ok(r.status === 200 && !("lesson" in r.data.lesson.work.drills) && (await laerer("drills.takeback", { ...d, set: "lesson", rev: r.data.lesson.drills.lesson.rev })).status === 200,
+  "after that race the new set is unstarted and can be taken back");
+for (const [why, q] of [["a word missing", { ...order, a: "I går vi." }], ["another word", { ...order, a: "I går de hjem." }]])
+  ok((await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [q] })).status === 400, `an order question nobody can get right: ${why}`);
+ok((await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [{ ...order, pre: "Ja,", tiles: ["vi", "vi", ",", "gerne"], post: "", a: "Ja, vi gerne, vi." }] })).status === 200, "repeated tiles and a comma tile are fine");
+// the earlier checks go on with a started set
+await seed(storage, { lessons: [{ id: "d", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: sent, v2: null } } } }] });
+r = await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [gap, pick] });
+await elev("drill.answer", { ...d, set: "lesson", rev: r.data.lesson.drills.lesson.rev, qid: "g1", right: true });
 
 // from the marks: shut until version 2
 const stu = { id: "s1", type: 6, form: "gap", src: "student", q: "Jeg er glad ___ haven.", a: "for", markId: "m1" };
@@ -163,9 +181,11 @@ await laerer("marks.sendback", { ...d, taskId: "t2", rev: 1 });
 let got = await elev("get");
 ok(got.data.lessons[0].drills.t2.locked === true && got.data.lessons[0].drills.t2.count === 1 && got.data.lessons[0].drills.t2.items.length === 0
   && !JSON.stringify(got.data).includes("glad ___"), "after the marks: the count, but no question (PD3-58 AC-4)");
-ok((await elev("drill.answer", { ...d, set: "t2", rev: 1, qid: "s1", right: true })).data.error === "gone", "a shut set takes no answer");
-await elev("draft", { ...d, taskId: "t2", version: 2, text: "Vi", rev: 0 });
-ok((await see(elev)).drills.t2.locked === true, "a draft of version 2 does not open it");
+const shut = got.data.lessons[0].drills.t2.rev;
+r = await elev("drill.answer", { ...d, set: "t2", rev: shut, qid: "s1", right: true });
+ok(r.data.error === "gone" && !JSON.stringify(r.data).includes("glad ___"), "a shut set takes no answer, and the refusal holds no question");
+r = await elev("draft", { ...d, taskId: "t2", version: 2, text: "Vi", rev: 0 });
+ok(!JSON.stringify(r.data).includes("glad ___") && (await see(elev)).drills.t2.locked === true, "a draft of version 2 does not open it");
 r = await elev("send", { ...d, taskId: "t2", version: 2, rev: 1 });
 ok(r.data.lesson.drills.t2.locked === false && r.data.lesson.drills.t2.items.length === 1, "version 2 sent: open (AC-4)");
 ok((await elev("takeback", { ...d, taskId: "t2" })).data.lesson.drills.t2.locked === true, "version 2 taken back: shut again");

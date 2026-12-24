@@ -153,7 +153,7 @@ Per code and lesson, so the two sides never write the same file (Tjek selv adds 
 
 ## The wire
 
-`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` (with the current lesson) or `too-late`; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
+`POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` or `gone` (with the current lesson) or `too-late`; 400 also `full`, `not-sent` and the text ops' codes; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
 
 ## Drills (PD3-56 to 58)
 

@@ -58,9 +58,14 @@ export async function seed(storage, state, code = MOCK_CODE) {
   for (const { work, marks, drills, ...homework } of state?.lessons || []) {
     const put = (part, data) => storage.put(`lektier/${hashCode(code)}/${homework.id}/${part}.json`, JSON.stringify(data));
     await put("homework", { rev: 1, docUrl: "", topic: "", ...homework });
-    if (work) await put("work", { ticks: {}, texts: {}, ...work });
+    if (work) {
+      // a seeded answer belongs to the seeded set, so it needs no rev of its own
+      const answers = Object.fromEntries(Object.entries(work.drills || {}).map(([key, byId]) =>
+        [key, Object.fromEntries(Object.entries(byId).map(([qid, p]) => [qid, { rev: drills?.[key]?.rev, ...p }]))]));
+      await put("work", { ticks: {}, texts: {}, ...work, drills: answers });
+    }
     if (marks) await put("marks", marks);
-    if (drills) await put("drills", { sets: drills });
+    if (drills) await put("drills", { seq: Math.max(0, ...Object.values(drills).map(s => s.rev)), sets: drills });
   }
 }
 

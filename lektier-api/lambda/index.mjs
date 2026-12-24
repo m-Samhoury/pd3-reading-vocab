@@ -135,6 +135,7 @@ function cleanQuestion(q) {
     out.tiles = list(q.tiles, 2, 12, 100);
     out.pre = str(q.pre ?? "", 600);
     out.post = str(q.post ?? "", 600);
+    if (!buildable(out)) throw bad();                    // a question nobody can get right
   } else {
     out.q = some(q.q, 600);
     if (q.form !== "fix" && !out.q.includes("___")) throw bad();
@@ -149,6 +150,22 @@ function cleanQuestion(q) {
   return out;
 }
 
+const plain = s => s.normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da");
+const sentence = parts => parts.filter(Boolean).join(" ").replace(/\s+([.,;:!?])/g, "$1");     // as in lektier-client.js
+/** can the tiles, in some order, make the answer? */
+function buildable(q) {
+  const target = plain(q.a);
+  const from = (used, left) => {
+    if (!left.length) return plain(sentence([...used, q.post])) === target;
+    return [...new Set(left)].some(t => {
+      const next = [...used, t];
+      return target.startsWith(sentence(next).normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da"))
+        && from(next, left.toSpliced(left.indexOf(t), 1));
+    });
+  };
+  return from([q.pre], q.tiles);
+}
+
 function cleanSet(items) {
   if (!Array.isArray(items) || !items.length || items.length > MAX_SET) throw bad();
   const out = items.map(cleanQuestion);
@@ -158,9 +175,16 @@ function cleanSet(items) {
 
 // ── records ─────────────────────────────────────────────────────────────────────────────
 const emptyWork = () => ({ ticks: {}, texts: {} });
-const started = (work, key) => Object.keys(work.drills?.[key] || {}).length > 0;
+// Every give gets a rev never used before in that lesson (drills.seq), and an answer is stamped with it. So an answer that
+// crossed a take back or a change (two files, no common lock) is left over and counts for nothing.
+/** the answers to the set as it is now */
+function progressOf(rec, key) {
+  const rev = rec.drills.sets[key]?.rev;
+  return Object.fromEntries(Object.entries(rec.work.drills?.[key] || {}).filter(([, p]) => p.rev === rev));
+}
+const started = (rec, key) => Object.keys(progressOf(rec, key)).length > 0;
 /** a set from the marks stays shut until the learner has sent version 2, or the task is closed without one */
-const isLocked = (rec, key) => key !== PICKED && !rec.work.texts[key]?.v2?.sentAt && !rec.marks[key]?.v2?.closedAt && !started(rec.work, key);
+const isLocked = (rec, key) => key !== PICKED && !rec.work.texts[key]?.v2?.sentAt && !rec.marks[key]?.v2?.closedAt && !started(rec, key);
 
 /** the sets as one side may see them: the learner gets no question of a shut set, and no marks set before the marks */
 function setsView(rec, as) {
@@ -179,7 +203,8 @@ const emptyMarks = () => ({ rev: 0, openedAt: null, sentBackAt: null, overall: "
 
 /** the Lesson as one side may see it */
 export function view(rec, as) {
-  const work = { ticks: rec.work.ticks, texts: {}, drills: rec.work.drills || {} };
+  const work = { ticks: rec.work.ticks, texts: {}, drills: {} };
+  for (const key of Object.keys(rec.drills?.sets || {})) if (started(rec, key)) work.drills[key] = progressOf(rec, key);
   for (const [tid, t] of Object.entries(rec.work.texts)) {
     const show = x => (x && (as === "elev" || x.sentAt) ? x : null);
     work.texts[tid] = { v1: show(t.v1), v2: show(t.v2) };
@@ -288,8 +313,8 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         const s = setOf(rec, key);
         if (!s || !Object.hasOwn(setsView(rec, as), key) || isLocked(rec, key) || s.rev !== rev || !s.items.some(q => q.id === qid)) throw gone(rec, as);
         const done = ((rec.work.drills ||= {})[key] ||= {});
-        const was = Object.hasOwn(done, qid) ? done[qid] : null;
-        done[qid] = { first: was ? was.first : right, right: right || !!was?.right, at: now() };
+        const was = Object.hasOwn(done, qid) && done[qid].rev === rev ? done[qid] : null;
+        done[qid] = { rev, first: was ? was.first : right, right: right || !!was?.right, at: now() };
       }];
     },
     takeback(a) {
@@ -330,7 +355,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   function setChange(a, fn) {
     const key = setKey(a.set), rev = int(a.rev, 0, 1e9);
     return ["drills", (rec, as) => {
-      if (started(rec.work, key)) throw tooLate();
+      if (started(rec, key)) throw tooLate();
       return fn(key, rev, setOf(rec, key), rec, as);
     }];
   }
@@ -344,7 +369,8 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
           if (!rec.work.texts[key]?.v1?.sentAt) throw new Fail(400, "not-sent");
         }
         if (rev !== (old?.rev || 0)) throw conflict(rec, as);
-        rec.drills.sets[key] = { rev: rev + 1, givenAt: now(), items };
+        rec.drills.seq = (rec.drills.seq || 0) + 1;
+        rec.drills.sets[key] = { rev: rec.drills.seq, givenAt: now(), items };
       });
     },
     "drills.takeback"(a) {
