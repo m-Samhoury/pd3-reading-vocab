@@ -1224,5 +1224,65 @@ check("62 on a new day the brief is drawn again, without a text sent before the 
 noErrors("62 self-check");
 }
 
+// ── PD3-67: a lesson marked as done goes to the archive ────────────────────────────────
+{
+const done = (id, days) => ({ ...mk(id, inDays(days), { ticks: { [id + "w"]: true, [id + "r"]: true }, texts: {} }) });
+const many = [done("next", 3), done("e1", -4), done("e2", -11), ...Array.from({ length: 10 }, (_, i) => ({ ...done("old" + i, -20 - 7 * i), archived: true }))];
+const list = () => ev(`[...document.querySelectorAll(".t-listcol .lk-li[data-key]")].filter(li => li.checkVisibility({ contentVisibilityAuto: true })).map(li => li.dataset.key).join()`);
+const arch = () => ev(`(() => { const d = document.querySelector(".t-arch"); return d ? d.querySelector("summary").textContent + "|" + d.open : ""; })()`);
+await view(1280, false); await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await seed(many); await open({ code: OWNER, stay: true });
+check("67 AC-8 the lessons stored before are in the list, the archive is closed", await arch() === "Archive (10)|false" && (await list()) === "brief,next,e1,e2", [await arch(), await list()]);
+check("67 AC-6 Give drills is on the screen without scrolling", await ev(`scrollY === 0 && document.querySelector(".t-give").getBoundingClientRect().bottom <= innerHeight`), await ev(`document.querySelector(".t-give").getBoundingClientRect().bottom`));
+await open({ code: OWNER, hash: "#l=e1" });
+await click('[data-k="archive"]'); await sleep(900);
+check("67 AC-1 a finished lesson goes to the archive at once", (await server()).find(l => l.id === "e1").archived === true && await arch() === "Archive (11)|false" && (await list()) === "brief,next,e2", [await arch(), await list()]);
+check("67 and it is said, with the way back", await ev(`document.querySelector("#tMsg").textContent + "|" + document.querySelector('[data-k="archive"]').textContent`) === "In the archive, at the end of the list.|Move back to lessons");
+await open({ code: OWNER, stay: true });
+check("67 AC-2 still there after a reload", await arch() === "Archive (11)|false" && !(await list()).includes("e1"));
+await click(".t-arch summary"); await click('.t-arch [data-key="e1"] a'); await sleep(300);
+check("67 AC-3 it opens with its tasks", await ev(`document.querySelectorAll(".lk-desk .lk-task").length`) === 2);
+await click('[data-k="archive"]'); await sleep(900);
+check("67 AC-3 and moves back", !(await server()).find(l => l.id === "e1").archived && (await list()).split(",").includes("e1") && await arch() === "Archive (10)|true", [await arch(), await list()]);
+
+const open67 = mk("late", inDays(-3), { ticks: {}, texts: {} });
+await seed([open67, done("next", 3)]); await open({ code: OWNER, hash: "#l=late" });
+await click('[data-k="archive"]'); await sleep(200);
+check("67 AC-5 with tasks not done it says so and asks", /^2 tasks not done\. Mark as done\?/.test(await ev(`document.querySelector(".t-done .t-ask").textContent`)) && !(await server()).find(l => l.id === "late").archived);
+await click(".t-done .btn.quiet"); await sleep(200);
+check("67 AC-5 Keep it here keeps it", !!(await ev(`!!document.querySelector('[data-k="archive"]')`)) && !(await server()).find(l => l.id === "late").archived);
+await click('[data-k="archive"]'); await click("#tDoneYes"); await sleep(900);
+check("67 AC-5 Move it anyway moves it", (await server()).find(l => l.id === "late").archived === true);
+
+const waits = { ...mk("w", inDays(-3), { ticks: { wr: true }, texts: { ww: { v1: textAt(SENT, at(-1)), v2: null } } }), archived: true };
+await seed([waits, done("next", 3)]); await open({ code: OWNER, stay: true });
+check("67 AC-4 a text in an archived lesson still waits, and the brief says where it is", (await list()).includes("t=w/ww") && /in the archive/.test(await ev(`document.querySelector(".b-wait").textContent`)) && await ev(`!document.querySelector(".b-late")`), [await list()]);
+await open({ code: OWNER, hash: "#l=w" });
+await click('[data-k="archive"]'); await sleep(900);
+check("67 moving back asks nothing", !(await server()).find(l => l.id === "w").archived);
+await click('[data-k="archive"]'); await sleep(200);
+check("67 AC-5 and marking it done says a text waits", /^A text waits for you\. Mark as done\?/.test(await ev(`document.querySelector(".t-done .t-ask").textContent`)));
+
+// put away, coming or marked: not the next lesson, and no "Sent back" row
+const ahead = { ...done("ahead", 2), archived: true };
+const marked = { ...mk("m", inDays(-3), { ticks: {}, texts: { mw: { v1: textAt(SENT, at(-2)), v2: null } } }), archived: true };
+marked.marks = { mw: { rev: 1, openedAt: at(-1), sentBackAt: at(-1), overall: "Fint.", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } };
+await seed([ahead, done("later", 9), marked]); await open({ code: OWNER, stay: true });
+check("67 an archived coming lesson is not the next lesson", await ev(`(() => { const t = document.querySelector(".b-desk").textContent; return t.includes("Next lesson: Rejsen later") && !t.includes("Rejsen ahead"); })()`));
+check("67 AC-4 nothing from the archive is listed as late", await ev(`!document.querySelector(".b-late")`));
+check("67 and its marked text has no row under Sent back", !(await list()).includes("t=m/mw"), await list());
+await open({ code: OWNER, hash: "#drills" });
+check("67 drills go to the later lesson", /Rejsen later/.test(await ev(`document.querySelector(".lk-desk").textContent`)) && !/Rejsen ahead/.test(await ev(`document.querySelector(".lk-desk").textContent`)));
+await open({ code: OWNER, hash: "#l=m" });
+check("67 its text still opens from the lesson, and nothing reads as late", await ev(`!!document.querySelector('.lk-desk a[href="#t=m/mw"]') && !/late/.test(document.querySelector(".lk-desk .lk-dh").textContent)`));
+
+await each("67-archive", async n => { await seed(many); await open({ code: OWNER, hash: "#l=e1" }); await layout(n); await shot(n); });
+await send("Emulation.setDeviceMetricsOverride", { width: 768, height: 900, deviceScaleFactor: 1, mobile: false });
+await seed(many); await open({ code: OWNER, hash: "#l=e1" });
+await click(".lk-all"); await click(".t-arch summary"); await sleep(200);
+check("67 at 768 the archive is reached through All lessons", await ev(`document.querySelector('.t-arch [data-key="old0"]').offsetParent !== null`));
+await view(1280, false);
+}
+
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);

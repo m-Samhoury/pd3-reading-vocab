@@ -421,6 +421,14 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         m.rev++;
       });
     },
+    // the lesson list's archive: nothing is deleted, and `rev` stays, so an open homework form can still be saved
+    "lesson.archive"(a) {
+      const on = bool(a.archived);
+      return ["homework", rec => {
+        if (!!rec.homework.archived === on) return false;
+        if (on) rec.homework.archived = true; else delete rec.homework.archived;
+      }];
+    },
     "v2.save"(a) {
       const rev = int(a.rev, 0, 1e9), comment = str(a.comment ?? "", 5000), close = bool(a.close);
       if (!isObj(a.decisions)) throw bad();
@@ -455,7 +463,8 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
       throw conflict(got.rec, as);
     }
     if (!got && (await lessonIds()).length >= MAX_LESSONS) throw new Fail(400, "full");
-    const homework = { id: lid, rev: rev + 1, ...cleanLesson(l, got?.rec.homework) };
+    // "done" (the archive) is set by lesson.archive alone: a save keeps it, whatever the page sends
+    const homework = { id: lid, rev: rev + 1, ...cleanLesson(l, got?.rec.homework), ...(got?.rec.homework.archived ? { archived: true } : {}) };
     try {
       await storage.put(key(lid, "homework"), JSON.stringify(homework), got ? { ifMatch: got.etags.homework } : { ifNoneMatch: "*" });
     } catch (e) {
