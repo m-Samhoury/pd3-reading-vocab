@@ -132,21 +132,10 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 .t-note.good { background: var(--right-tint); box-shadow: inset 0 -3px 0 var(--right); }
 .t-fields .t-good { justify-self: start; }
 .t-do .t-good .k-i, .t-fields .t-good .k-i { width: 18px; height: 18px; color: var(--right); }
-.t-do { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.t-do p { font-size: .8125rem; color: var(--ink-2); flex: 1 1 100%; }
-.t-mark > .t-cb { justify-content: center; vertical-align: baseline; }
 .t-fields label { display: grid; gap: 4px; font-size: .875rem; font-weight: 700; justify-self: stretch; }
 .t-fields select { min-height: 44px; padding: 4px 8px; border-radius: 10px; font: inherit; font-weight: 500; background: var(--surface); color: var(--ink); border: 2px solid var(--line-strong); max-width: 100%; }
 .t-fields textarea.k-input.k-input { min-height: 84px; }
 html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-to-refresh off for the whole page */
-.t-pal { position: sticky; bottom: 8px; z-index: 30; display: grid; gap: 8px; padding: 12px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong), var(--shadow-2); }
-.t-sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: .9375rem; }
-.t-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.t-type { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); text-align: left; font: 700 .8125rem/1.2 var(--body); cursor: pointer; box-shadow: inset 0 0 0 2px var(--line-strong); }
-.t-type small { display: block; font-weight: 500; color: var(--ink-2); font-size: .6875rem; }
-.t-type[aria-disabled="true"] { color: var(--ink-2); box-shadow: inset 0 0 0 2px var(--line); cursor: not-allowed; }
-.t-type[aria-disabled="true"] .t-n { background: var(--ink-2); }
-.t-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; font-weight: 700; }
 .t-pick { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sunk); }
 .t-pick button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 700 .875rem var(--body); cursor: pointer; }
 .t-pick button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); text-decoration: underline; text-underline-offset: 4px; }
@@ -155,19 +144,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-left, .t-side { display: grid; gap: 10px; min-width: 0; align-content: start; }
 .t-side h3 { font-size: 1rem; margin: 0; }
 .t-marks { list-style: none; margin: 0; padding: 4px; display: grid; gap: 8px; }
-.t-mark { display: grid; grid-template-columns: 26px minmax(0, 1fr) 44px; gap: 0 10px; align-items: center; padding: 4px 4px 4px 10px; border-radius: 16px; background: var(--paper); }
-.t-mark.is-on { box-shadow: 0 0 0 3px var(--focus); padding-bottom: 10px; }
-.t-mark .iconbtn { order: 0; }                /* the top bar's .iconbtn order must not move it under the fields */
-.t-what { display: grid; min-height: 48px; align-content: center; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 500 .875rem/1.35 var(--body); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
-.t-what strong { font-size: .9375rem; }
-.t-what small { color: var(--ink-2); }
-.t-fields { grid-column: 1 / -1; display: grid; gap: 8px; justify-items: start; padding-right: 6px; }
 .t-fields .k-input.k-input, .t-side textarea.k-input.k-input { width: 100%; min-width: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); }
-.t-fields .k-input.k-input { min-height: 44px; padding: 8px 12px; border-radius: 10px; }
 .t-side textarea.k-input.k-input { min-height: 84px; }
-.t-gone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 4px 12px; border-radius: 14px; border: 2px dashed var(--line-strong); font-size: .875rem; }
 .t-marktext.r6o-annotatable:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-@media (max-height: 500px) { .t-pal { position: static; } }    /* a phone on its side: docked, the types would cover the text */
 .t-cmp { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .t-cmp > section { display: grid; gap: 8px; min-width: 0; }
 .t-cmp h3, .t-desk-h { font-size: 1rem; margin: 0; }
@@ -192,15 +171,17 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   .t-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
   .t-marks { overflow: auto; min-height: 80px; flex: 0 1 auto; }
 }
-@media (max-width: 859px) {
-  .t-pal { padding: 8px; }
-  .t-pal:not(.has-sel) .t-types, .t-pal:not(.has-sel) .t-mode, .t-keys { display: none; }
-  .t-type { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 3px; padding: 6px 4px; font-size: .75rem; }
-  .t-type small { font-size: .625rem; overflow-wrap: anywhere; hyphens: auto; }
-}
 @media (max-width: 480px) { .t-role, .brand > span:not(.logo) { display: none; } }
 /* drills (PD3-56) */
 .t-d { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.t-type { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 52px; padding: 6px 8px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); text-align: left; font: 700 .8125rem/1.2 var(--body); cursor: pointer; box-shadow: inset 0 0 0 2px var(--line-strong); }
+.t-type small { display: block; font-weight: 500; color: var(--ink-2); font-size: .6875rem; }
+.t-type[aria-disabled="true"] { color: var(--ink-2); box-shadow: inset 0 0 0 2px var(--line); cursor: not-allowed; }
+.t-type[aria-disabled="true"] .t-n { background: var(--ink-2); }
+@media (max-width: 859px) {
+  .t-type { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 3px; padding: 6px 4px; font-size: .75rem; }
+  .t-type small { font-size: .625rem; overflow-wrap: anywhere; hyphens: auto; }
+}
 .t-d-types { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .t-d-types .t-type { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; overflow-wrap: anywhere; }
 .t-d-types .t-type[aria-pressed="true"] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 3px var(--kobolt-text); text-decoration: underline; text-underline-offset: 3px; }
@@ -256,6 +237,79 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .t-d-sum { list-style: none; margin: 0; padding: 0; }
 .t-d-lock { background: var(--kobolt-tint); padding: 12px; border-radius: 14px; font-weight: 500; }
 .t-d-lock .k-i { flex: none; }
+/* PD3-63: the marking desk. The text is the big thing; the types and the mark's card open at the word */
+.t-deskcard { display: grid; gap: 10px; padding: 16px 20px 20px; }
+.t-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.t-top h2 { font-size: 1.25rem; margin-right: auto; overflow-wrap: anywhere; }
+.t-subhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.t-subhead > div:first-child { flex: 1 1 320px; min-width: 0; }
+.t-subhead .lk-task-line { font-weight: 700; overflow-wrap: anywhere; }
+.t-subhead .lk-selfcheck { font-size: .875rem; }
+.t-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; font-weight: 700; }
+.t-mode .t-pick { padding: 2px; }
+@media (min-width: 1100px) { .t-two.t-desk { grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; } }
+.t-desk .t-markwrap { container-type: inline-size; }
+.t-desk .t-marktext { padding: 12px 18px; line-height: 2; }
+@media (pointer: coarse) { .t-desk .t-marktext { line-height: 2.5; } }
+.t-desk .t-badges .t-n { width: 16px; height: 16px; }
+.t-desk .t-badges .t-cb { height: 16px; padding: 0 4px; border-radius: 5px; }
+.t-desk .t-badges .t-cb .k-i { width: 11px; height: 11px; }
+.t-pal { position: absolute; left: 0; right: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong), var(--shadow-2); }
+.t-pal[hidden] { display: none; }
+.t-pal::before { content: ""; position: absolute; left: var(--x, 40px); top: -6px; width: 14px; height: 14px; margin-left: -7px; background: linear-gradient(135deg, var(--surface) 50%, transparent 50%); border: solid var(--line-strong); border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; transform: rotate(45deg); }
+.t-pal.up::before { top: auto; bottom: -6px; transform: rotate(225deg); }
+.t-pal .t-types, .t-pal .t-do { display: contents; }
+.t-pal .t-type, .t-pal .t-act { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; padding: 3px 5px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); text-align: left; font: 700 .75rem/1.15 var(--body); cursor: pointer; box-shadow: inset 0 0 0 2px var(--line-strong); }
+.t-pal .t-type { flex: 1 1 calc(16.6% - 5px); }
+.t-pal .t-type:nth-child(n+7) { flex-basis: 70px; min-width: min-content; padding-inline: 4px; }
+.t-pal .t-act { flex: 1 1 70px; min-width: min-content; justify-content: space-between; gap: 2px; padding: 3px 3px 3px 5px; }
+.t-pal .t-type .t-n { width: 18px; height: 18px; border-radius: 6px; font-size: .75rem; }
+.t-pal .t-type small { display: none; }
+.t-pal .t-type:hover:not([aria-disabled="true"]), .t-pal .t-act:hover { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
+.t-pal .t-type[aria-disabled="true"] { color: var(--ink-2); box-shadow: inset 0 0 0 2px var(--line); cursor: not-allowed; }
+.t-pal .t-type[aria-disabled="true"] .t-n { background: var(--ink-2); }
+.t-pal .t-act::after { content: attr(data-key); flex: none; display: inline-grid; place-items: center; min-width: 16px; height: 20px; padding: 0 3px; border-radius: 6px; background: var(--sunk); font: 800 .6875rem/1 var(--body); }
+.t-pal .t-do p { flex: 1 1 100%; font-size: .875rem; color: var(--ink-2); }
+.t-cardh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; min-height: 44px; font-size: .9375rem; }
+.t-cardh .t-cb { margin-left: 6px; }
+.t-on { min-width: 0; flex: 1 1 8ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-pal .t-del { color: var(--wrong); }
+.t-pal select { width: auto; min-height: 44px; max-width: 100%; padding: 4px 8px; border-radius: 10px; font: 700 .9375rem var(--body); background: var(--surface); color: var(--ink); border: 2px solid var(--line-strong); }
+.t-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.t-fields > .k-input.k-input { flex: 1 1 180px; min-height: 44px; padding: 8px 12px; border-radius: 10px; }
+.t-fields > textarea.k-input.k-input { flex-basis: 100%; min-height: 72px; }
+.t-ends { display: flex; gap: 8px; margin-left: auto; }
+.t-pal .btn[data-key]::after { content: attr(data-key); margin-left: 6px; padding: 2px 5px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 10%, transparent); font-size: .6875rem; }
+.t-sideh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.t-sideh h3 { flex: none; white-space: nowrap; line-height: 1.2; }
+.t-sideh h3 small { display: block; font: 500 .8125rem/1.2 var(--body); color: var(--ink-2); }
+.t-sideh .t-undo { min-height: 44px; min-width: 44px; margin: -8px 0; padding-inline: 8px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--link); text-decoration: underline; }
+.t-mark { display: grid; }
+.t-desk .t-marks { align-content: start; }
+.t-what { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 36px; padding: 3px 8px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); font: 500 .875rem/1.25 var(--body); text-align: left; cursor: pointer; }
+.t-what > .t-n, .t-what > .t-cb { flex: none; justify-content: center; width: 24px; height: 24px; padding: 0; vertical-align: baseline; }
+.t-what > .k-i { flex: none; width: 16px; height: 16px; margin-left: auto; color: var(--ink-2); }
+.t-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-what:hover { background: var(--sunk); }
+.t-what[aria-current="true"] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
+@media (pointer: coarse) { .t-what { min-height: 44px; } }
+.t-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.t-foot p { margin: 0; }
+.t-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; }
+.t-legend span { padding: 1px 4px 4px; }
+.t-legend .only { background: var(--gul-tint); text-decoration: underline dashed var(--gul-text) 2px; text-underline-offset: 4px; }
+.t-legend .with { background: var(--gul-tint); text-decoration: underline solid var(--gul-text) 2px; text-underline-offset: 4px; }
+.t-legend .cm { background: var(--turkis-tint); box-shadow: inset 0 -3px 0 var(--turkis-text); }
+.t-legend .good { background: var(--right-tint); box-shadow: inset 0 -3px 0 var(--right); }
+.t-legend .k-i { width: 11px; height: 11px; margin-right: 3px; }
+.t-touch { display: none; flex: 1 1 100%; font-size: .8125rem; color: var(--ink-2); }
+@media (pointer: coarse) { .t-touch { display: block; } }
+.t-foot .t-keys[open] { flex: 1 1 100%; }
+@media (min-width: 1100px) { .t-desk .t-side { max-height: calc(100vh - var(--t-top, 200px) - 12px); } }
+@media (max-width: 1099px) { .t-desk .t-marks { max-height: 340px; overflow: auto; } }
+@container (max-width: 629px) { .t-pal .t-type, .t-pal .t-type:nth-child(n+7) { flex-basis: calc(20% - 5px); } .t-pal .t-act { flex: 1 1 calc(25% - 5px); } }
+@container (max-width: 545px) { .t-pal .t-type, .t-pal .t-type:nth-child(n+7), .t-pal .t-act { flex-basis: calc(33.3% - 5px); } }
+@media (max-width: 620px) { .t-pal .t-act::after, .t-pal .btn[data-key]::after { display: none; } }
 /* PD3-62: the before-lesson brief (b-) */
 .b-desk { display: grid; gap: 16px; padding: 16px 20px 20px; }
 .b-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
@@ -757,7 +811,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const bare = i => i.mode === "answer" && !i.answer.trim();   // With answer and none written (saved before PD3-66) is Only type; saved as that at Send, not on opening
       marking.set(x.key, m = { key: x.key, lessonId: x.lesson.id, taskId: x.task.id, sentAt: x.text.sentAt, rev: s.rev, overall: s.overall,
         items: s.items.map(i => ({ ...i, ...(bare(i) ? { mode: "type" } : {}) })), sentBackAt: s.sentBackAt, closed: !!s.v2?.closedAt, n: 0, stale: s.items.some(bare), savedN: 0, saving: null, timer: 0,
-        failed: false, busy: false, said: "", clash: null, open: null, gone: null, sel: null, cursor: 0 });
+        failed: false, busy: false, said: "", clash: null, open: null, was: null, undo: null, sel: null, cursor: 0, field: false });
     }
     return m;
   }
@@ -869,7 +923,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const box = el("div", { class: "t-marktext", id: "tText", lang: "da", tabindex: "0", role: "group", "aria-label": "The text. G marks Good. Arrows move, Space selects, S takes the sentence, C comments, 1 to 9 marks." }, text);
     const badges = el("div", { class: "t-badges", "aria-hidden": "true" });
     const wrap = el("div", { class: "t-markwrap" }, box, badges);
-    const pal = el("div", { class: "t-pal", id: "tPal" }), side = el("div", { class: "t-side" });
+    const pal = el("div", { class: "t-pal", id: "tPal", role: "group", "aria-label": "Mark these words", hidden: true }), side = el("div", { class: "t-side" });
+    const mode = el("div", { class: "t-mode" });
+    let popAt = null, popUp = true;                  // what the panel is at, and whether it opened above it
     const live = el("p", { class: "sr-only", "aria-live": "polite" });
     let anno = null, watch = null, keys = false, down = null;
 
@@ -931,34 +987,77 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       badges.replaceChildren(...m.items.map(k => {
         const rects = [...rangeOf(k.start, k.end).getClientRects()];
         if (k.note) {                                            // its bubble sits where the sentence begins
-          const r = rects[0], b = el("span", { class: "t-cb" + (k.good ? " good" : "") + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: k.good ? "Good" : "Comment", style: `left:${Math.max(0, r.left - base.left - 4)}px;top:${r.top - base.top - 22}px` }, icon(k.good ? "good" : "talk"), k.type || "");
+          const r = rects[0], b = el("span", { class: "t-cb" + (k.good ? " good" : "") + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: k.good ? "Good" : "Comment", style: `left:${Math.max(0, r.left - base.left - 2)}px;top:${r.top - base.top - 9}px` }, icon(k.good ? "good" : "talk"), k.type || "");
           b.addEventListener("click", () => openMark(k.id));
           return b;
         }
         const r = rects.at(-1);
-        return el("span", { class: "t-n", "data-m": k.id, style: `left:${r.right - base.left - 8}px;top:${r.top - base.top - 12}px` }, k.type);
+        return el("span", { class: "t-n", "data-m": k.id, style: `left:${r.right - base.left - 7}px;top:${r.top - base.top - 9}px` }, k.type);
       }));
       // a bubble never lies under a word's number: it steps to the right of it
       const bubbles = [...badges.querySelectorAll(".t-cb")];       // nor under another bubble
       for (const [i, b] of bubbles.entries()) for (const n of [...badges.querySelectorAll(".t-n"), ...bubbles.slice(0, i)].sort((x, y) => x.offsetLeft - y.offsetLeft))
         if (b.offsetLeft < n.offsetLeft + n.offsetWidth && n.offsetLeft < b.offsetLeft + b.offsetWidth && b.offsetTop < n.offsetTop + n.offsetHeight && n.offsetTop < b.offsetTop + b.offsetHeight) b.style.left = n.offsetLeft + n.offsetWidth + 2 + "px";
+      placePop();
     }
+    // the panel is as wide as the text and never on the line it speaks about: above it (that is read already), else below
+    function placePop() {
+      const k = pal.hidden ? null : m.sel ? value() : m.items.find(i => i.id === m.open);
+      if (!k) { popAt = null; return; }
+      const r = [...rangeOf(k.start, k.end).getClientRects()], base = wrap.getBoundingClientRect(), h = pal.offsetHeight;
+      const top = r[0].top, bottom = r.at(-1).bottom, at = m.sel ? `${m.sel.a}-${m.sel.b}` : m.open, anew = at !== popAt;
+      if (anew) { popAt = at; popUp = top - 11 - h >= 6; }
+      pal.classList.toggle("up", popUp);
+      pal.style.top = (popUp ? top - base.top - h - 11 : bottom - base.top + 8) + "px";
+      const line = r.filter(x => Math.abs(popUp ? x.top - top : x.bottom - bottom) < 4);
+      pal.style.setProperty("--x", Math.max(24, Math.min(base.width - 24, (line[0].left + line.at(-1).right) / 2 - base.left)) + "px");
+      if (anew && !popUp && bottom + 8 + h > innerHeight) scrollBy(0, bottom + 18 + h - innerHeight);
+    }
+    const toText = () => box.focus({ preventScroll: true });
+    // Undo names the last mark, comment or deletion; back() gives the id of a mark it brought back
+    const thingOf = k => k.good ? "Good mark" : k.note ? "comment" : "mark";
+    const taken = k => ({ what: `Take away the ${thingOf(k)}`, quote: k.quote, back: () => { m.items = m.items.filter(i => i !== k); return null; } });
+    function undo() {
+      const u = m.undo;
+      if (!u || m.open || locked()) return;
+      m.undo = null;
+      const id = u.back();
+      change(m); draw();
+      (id ? side.querySelector(`[data-k="open-${id}"]`) : box)?.focus({ preventScroll: true });
+    }
+    // the open card is left. Cancel puts back what was there when it opened, also a mark just made; an empty comment never stays
+    function leave(cancel) {
+      const k = m.items.find(i => i.id === m.open), was = k && m.was?.id === k.id ? m.was : null;
+      m.open = null; m.was = null; m.field = false;
+      if (!k || locked()) return;
+      if (cancel && was?.fresh || k.note && !k.good && k.type === null && !k.comment.trim()) { m.items = m.items.filter(i => i !== k); m.undo = null; change(m); }
+      else if (cancel && was && JSON.stringify(k) !== JSON.stringify(was.old)) { Object.assign(k, was.old); change(m); }
+      else if (k.note && was?.fresh) m.undo = taken(k);
+    }
+    function close(cancel) { leave(cancel); keys = true; draw(); toText(); }
     function select(sel) {
+      if (sel && m.open) { leave(); drawSide(); }
       m.sel = sel;
       const v = value();
       live.textContent = v ? `Selected ${v.quote}` : "";
       drawPal(); paint();
     }
-    function openMark(id) {
-      m.open = id; m.sel = null; draw();
-      const row = side.querySelector(`li[data-m="${id}"]`);
-      row?.scrollIntoView({ block: "nearest" });
+    function openMark(id, fresh) {
+      if (m.open !== id) {
+        if (m.open) leave();
+        const k = m.items.find(i => i.id === id);
+        if (!k) return draw();
+        m.was = { id, old: { ...k }, fresh: !!fresh };
+      }
+      m.open = id; m.sel = null; m.field = !down?.touch; draw();          // a finger: no keyboard over the text unasked
+      side.querySelector(`li[data-m="${id}"]`)?.scrollIntoView({ block: "nearest" });
     }
     function pick(i, extend, touch) {
       const k = markAt(i), s = m.sel, one = s && s.a === s.b;
       m.cursor = i;
       if (k && !extend) return openMark(k.id);                   // with Shift a marked word is selected, so it can be Good
       if (locked()) return noteOn(i) && openMark(noteOn(i).id);
+      if (m.open) { leave(); draw(); }
       if (s && extend) return select({ a: s.a, b: i });
       if (one && s.a === i) return select(null);
       if (one && touch && Math.abs(i - s.a) <= 8 && free(s.a, i)) return select({ a: s.a, b: i });
@@ -966,26 +1065,31 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     }
     function tag(type) {
       const v = value();
-      if (!v || locked()) { if (!locked()) live.textContent = "Select a word in the text first."; return; }
+      if (locked()) return;
+      if (!v) {                                                  // a mistake that is open gets this type instead
+        const on = m.items.find(k => k.id === m.open && !k.note);
+        if (!on) { live.textContent = "Select a word in the text first."; return; }
+        on.type = type; live.textContent = `Now ${TYPES[type - 1][0]}`; change(m); return draw();
+      }
       if (v.quote.length > 1000) { m.said = "Too long for one mark. Select fewer words."; return status(m); }
       if (!fits(m.items, v)) { live.textContent = "A type goes on unmarked words, inside or outside a comment. You can still comment on these."; return; }
       const k = { id: newId(), ...v, type, mode: "type", answer: "", comment: "" };        // With answer once one is written
-      m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
+      m.items.push(k); m.sel = null; m.undo = taken(k);
       live.textContent = `Marked ${v.quote}: ${TYPES[type - 1][0]}`;
-      change(m); draw();
-      if (newMode === "answer") side.querySelector("#tAnswer")?.focus();
+      change(m);
+      if (newMode === "answer") return openMark(k.id, true);
+      draw(); toText();
     }
 
     function comment() {
       if (!m.sel || locked()) { if (!locked()) live.textContent = "Select words or a sentence first."; return; }
       const v = commentSpan(), there = noteIn(v);
-      if (there) { openMark(there.id); return side.querySelector("#tComment")?.focus(); }
+      if (there) return openMark(there.id);
       if (v.quote.length > 5000) { m.said = "Too long for one comment. Select less."; return status(m); }
       const k = { id: newId(), ...v, type: null, mode: "type", answer: "", comment: "", note: true };
-      m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
+      m.items.push(k); m.sel = null;
       live.textContent = `Comment on ${v.quote}`;
-      change(m); draw();
-      side.querySelector("#tComment")?.focus();
+      change(m); openMark(k.id, true);
     }
     // praise on words or a sentence: no type, no answer, and a comment only if there is something to add
     function good() {
@@ -996,40 +1100,82 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       if (there) return openMark(there.id);
       if (v.quote.length > 5000) { m.said = "Too long for one mark. Select less."; return status(m); }
       const k = { id: newId(), ...v, type: null, mode: "type", answer: "", comment: "", note: true, good: true };
-      m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
+      leave();
+      m.items.push(k); m.sel = null; m.undo = taken(k);
       live.textContent = `Good: ${v.quote}`;
-      change(m); draw();
+      change(m); draw(); toText();
     }
     function whole() { if (locked()) return; select(sentence(m.sel || { a: m.cursor, b: m.cursor })); pal.querySelector('[data-k="comment"]')?.focus(); }
 
-    function drawPal() {
-      const v = value(), had = pal.contains(document.activeElement) && document.activeElement.dataset.k;
-      pal.classList.toggle("has-sel", !!v);
-      const clear = v && el("button", { type: "button", class: "btn sm quiet", "data-k": "clear" }, "Clear");
-      if (clear) clear.addEventListener("click", () => select(null));
-      const typed = !!v && !locked() && fits(m.items, v);
-      let acts = null;
-      if (v && !locked()) {
-        const all = !isWhole(m.sel) && el("button", { type: "button", class: "btn sm", "data-k": "whole" }, "Whole sentence");
-        if (all) all.addEventListener("click", whole);
-        const note = el("button", { type: "button", class: "btn sm go", "data-k": "comment" }, icon("talk"), noteIn(commentSpan()) ? "Open the comment" : "Comment");
-        note.addEventListener("click", comment);
-        const praise = el("button", { type: "button", class: "btn sm t-good", "data-k": "good", title: "Key G" }, icon("good"), goodIn(goodSpan()) ? "Open the Good mark" : "Good");
-        praise.addEventListener("click", good);
-        acts = el("div", { class: "t-do" }, note, praise, all, typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not."
-          : `A type cannot go across the edge of a ${m.items.some(k => k.good && overlap(k, v) && !within(k, v) && !within(v, k)) ? "Good mark" : "comment"}.`));
-      }
-      pal.replaceChildren(
-        el("div", { class: "t-sel" }, el("span", null, v ? ["Selected: ", el("strong", null, `“${clip(v.quote)}”`), typed ? ". Tap a type, or comment." : "."] : "Select a word or a sentence in the text."), clear),
-        acts || "",
+    const keyed = (n, key) => { n.dataset.key = key; return n; };     // the key is printed by CSS, so the name stays the name
+    const act = (k, name, key, run, ...pre) => { const b = keyed(el("button", { type: "button", class: "t-act" + (k === "good" ? " t-good" : ""), "data-k": k }, ...pre, name), key); b.addEventListener("click", run); return b; };
+    function panel(v) {
+      const typed = fits(m.items, v);
+      return [
+        el("p", { class: "sr-only t-sel" }, "Selected: ", el("strong", null, `“${clip(v.quote)}”`)),
         el("div", { class: "t-types", role: "group", "aria-label": "Mistake types" }, TYPES.map(([en, da], i) => {
-          const b = el("button", { type: "button", class: "t-type", "data-k": "type" + (i + 1), "aria-disabled": String(!typed) },
+          const b = el("button", { type: "button", class: "t-type", "data-k": "type" + (i + 1), "aria-disabled": String(!typed), title: da, "aria-keyshortcuts": String(i + 1) },
             el("span", { class: "t-n" }, i + 1), el("span", null, en, el("small", { lang: "da" }, da)));
           b.addEventListener("click", () => tag(i + 1));
           return b;
         })),
-        el("div", { class: "t-mode" }, el("span", null, "New marks are"), choose("New marks are", newMode, value => { newMode = value; drawPal(); }, "new")));
-      if (had) pal.querySelector(`[data-k="${had}"]`)?.focus();
+        el("div", { class: "t-do" },
+          act("good", goodIn(goodSpan()) ? "Open the Good mark" : "Good", "G", good, icon("good")),
+          act("comment", noteIn(commentSpan()) ? "Open the comment" : "Comment", "C", comment),
+          !isWhole(m.sel) && act("whole", "Whole sentence", "S", whole),
+          act("clear", "Cancel", "Esc", () => { select(null); toText(); }),
+          typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not."
+            : `A type cannot go across the edge of a ${m.items.some(k => k.good && overlap(k, v) && !within(k, v) && !within(v, k)) ? "Good mark" : "comment"}.`))];
+    }
+    const badgeOf = k => k.note ? el("span", { class: k.good ? "t-cb good" : "t-cb", "aria-hidden": "true" }, icon(k.good ? "good" : "talk"), k.type || "") : el("span", { class: "t-n", "aria-hidden": "true" }, k.type);
+    function card(k) {
+      const off = locked();
+      const field = (id, label, key, max, hint, tagName = "input") => {
+        const n = el(tagName, { class: "k-input", id, type: tagName === "input" ? "text" : null, "aria-label": label, placeholder: hint, maxlength: String(max), autocomplete: "off", spellcheck: "false", lang: "da", disabled: off });
+        n.value = k[key];
+        n.addEventListener("input", () => { k[key] = n.value; change(m); drawSide(); });
+        return n;
+      };
+      const answer = () => {                      // text in it makes the mark With answer, none makes it Only type
+        const n = el("input", { class: "k-input", id: "tAnswer", type: "text", "aria-label": `Right form for “${clip(k.quote)}”`, placeholder: "The right form (optional)", maxlength: "1000", autocomplete: "off", spellcheck: "false", lang: "da", disabled: off });
+        n.value = k.mode === "answer" ? k.answer : "";          // an answer stored beside Only type stays unused
+        n.addEventListener("input", () => { const was = k.mode; k.answer = n.value; k.mode = n.value.trim() ? "answer" : "type"; change(m); drawSide(); if (k.mode !== was) paint(); });
+        return n;
+      };
+      const types = el("select", { id: "tType", "aria-label": "Mistake type", disabled: off }, k.note && el("option", { value: "" }, "No mistake type"), TYPES.map(([en], i) => el("option", { value: String(i + 1) }, `${i + 1} ${en}`)));
+      types.value = String(k.type || "");
+      types.addEventListener("change", () => { k.type = +types.value || null; if (!k.type) { k.mode = "type"; k.answer = ""; } change(m); draw(); });
+      const del = el("button", { type: "button", class: "btn sm quiet t-del", "data-k": "del", "aria-label": `Delete the ${thingOf(k)} on “${clip(k.quote)}”`, disabled: off }, "Delete");
+      del.addEventListener("click", () => {
+        m.items = m.items.filter(i => i !== k); m.open = null; m.was = null;
+        m.undo = { what: `Bring back the ${thingOf(k)}`, quote: k.quote, back: () => { if (!fits(m.items, k)) return null; m.items.push(k); return k.id; } };
+        change(m); draw();
+        side.querySelector("#tUndo")?.focus({ preventScroll: true });
+      });
+      const cancel = keyed(el("button", { type: "button", class: "btn sm quiet", "data-k": "cancel" }, "Cancel"), "Esc"), done = keyed(el("button", { type: "button", class: "btn sm", "data-k": "done" }, "Done"), "Enter");
+      cancel.addEventListener("click", () => close(true));
+      done.addEventListener("click", () => close(false));
+      let fields;
+      if (k.good) fields = [field("tComment", `Say why “${clip(k.quote)}” is good`, "comment", 2000, "Say why (optional)")];
+      else if (k.note) fields = [field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Comment on this sentence", "textarea"), types, k.type ? answer() : null];
+      else {
+        const too = !off && !goodIn(k) && el("button", { type: "button", class: "btn sm t-good", "data-k": "goodtoo", title: "Key G" }, icon("good"), "Good too");
+        if (too) too.addEventListener("click", () => { m.sel = null; good(); });
+        fields = [answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"), too];
+      }
+      return [el("div", { class: "t-cardh" }, k.note ? [badgeOf(k), el("strong", null, k.good ? "Good" : "Comment")] : types,
+          el("span", { class: "t-on" }, `on “${clip(k.quote)}”`), del),
+        el("div", { class: "t-fields" }, fields, el("div", { class: "t-ends" }, cancel, done))];
+    }
+    function drawPal() {
+      const v = locked() ? null : value(), k = !v && m.items.find(i => i.id === m.open);
+      const on = pal.contains(document.activeElement) ? document.activeElement : null;
+      const had = on && (on.dataset.k || on.id), caret = on && "selectionStart" in on ? [on.selectionStart, on.selectionEnd] : null;
+      pal.hidden = !v && !k;
+      pal.classList.toggle("has-sel", !!v);
+      pal.replaceChildren(...(v ? panel(v) : k ? card(k) : []));
+      const again = had && pal.querySelector(`[data-k="${had}"], #${had}`);
+      if (again) { again.focus({ preventScroll: true }); if (caret && again.setSelectionRange) again.setSelectionRange(...caret); }
     }
     function choose(label, on, set, key) {
       return el("div", { class: "t-pick", role: "group", "aria-label": label }, [["type", "Only type"], ["answer", "With answer"]].map(([v, name]) => {
@@ -1038,47 +1184,19 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return b;
       }));
     }
-    const summary = k => k.type === null ? k.comment || (k.good ? "No comment" : "Not written yet") : k.mode === "answer" ? "Answer: " + k.answer : "Only type" + (k.comment ? " · " + k.comment : "");
     function row(k) {
       const open = m.open === k.id, type = k.good ? "Good" : k.note ? "Comment" + (k.type ? " · " + TYPES[k.type - 1][0] : "") : TYPES[k.type - 1][0];
-      const thing = k.good ? "Good mark" : k.note ? "comment" : "mark";
-      const sub = el("small", null, summary(k));
-      const what = el("button", { type: "button", class: "t-what", "aria-expanded": String(open), "data-k": "open-" + k.id }, el("span", null, el("strong", null, type), " “", clip(k.quote), "”"), sub);
-      what.addEventListener("click", () => { m.open = open ? null : k.id; draw(); });
-      const del = el("button", { type: "button", class: "iconbtn", "aria-label": `Delete the ${thing} on “${clip(k.quote)}”`, title: "Delete", disabled: locked() }, icon("x"));
-      del.addEventListener("click", () => {
-        m.items = m.items.filter(i => i !== k); m.gone = k; m.open = null; change(m); draw();
-        side.querySelector("#tUndo")?.focus();
+      const said = el("span", { class: "sr-only" }, type + ": ");
+      const line = k.good ? [el("strong", null, "Good: "), clip(k.quote)] : k.note ? [said, k.comment || "Not written yet"]
+        : [said, el("strong", null, clip(k.quote)), k.mode === "answer" ? " → " + k.answer : ""];
+      const what = el("button", { type: "button", class: "t-what", "aria-current": open ? "true" : null, "data-k": "open-" + k.id, title: type + (k.comment ? ": " + k.comment : "") },
+        badgeOf(k), el("span", { class: "t-line", lang: "da" }, line), k.comment && (!k.note || k.good) && icon("talk"));
+      what.addEventListener("click", () => {
+        if (open) return close(false);
+        openMark(k.id);
+        box.ownerDocument.querySelector("#tPal")?.scrollIntoView({ block: "nearest" });   // its word, with the card at it
       });
-      const field = (id, label, key, max, hint) => {
-        const n = el("input", { class: "k-input", id, type: "text", "aria-label": label, placeholder: hint, maxlength: String(max), autocomplete: "off", spellcheck: "false", lang: "da", disabled: locked() });
-        n.value = k[key];
-        n.addEventListener("input", () => { k[key] = n.value; sub.textContent = summary(k); change(m); });
-        return n;
-      };
-      const badge = k.note ? el("span", { class: k.good ? "t-cb good" : "t-cb", "aria-hidden": "true" }, icon(k.good ? "good" : "talk"), k.type || "") : el("span", { class: "t-n", "aria-hidden": "true" }, k.type);
-      const answer = () => {                      // text in it makes the mark With answer, none makes it Only type
-        const n = el("input", { class: "k-input", id: "tAnswer", type: "text", "aria-label": `Right form for “${clip(k.quote)}”`, placeholder: "The right form (optional)", maxlength: "1000", autocomplete: "off", spellcheck: "false", lang: "da", disabled: locked() });
-        n.value = k.mode === "answer" ? k.answer : "";          // an answer stored beside Only type stays unused
-        n.addEventListener("input", () => { const was = k.mode; k.answer = n.value; k.mode = n.value.trim() ? "answer" : "type"; sub.textContent = summary(k); change(m); if (k.mode !== was) paint(); });
-        return n;
-      };
-      let fields = null;
-      if (open && k.good) fields = el("div", { class: "t-fields" }, field("tComment", `Say why “${clip(k.quote)}” is good`, "comment", 2000, "Say why (optional)"));
-      else if (open && k.note) {
-        const text = el("textarea", { class: "k-input", id: "tComment", "aria-label": `Comment on “${clip(k.quote)}”`, maxlength: "2000", placeholder: "Comment on this sentence", disabled: locked() });
-        text.value = k.comment;
-        text.addEventListener("input", () => { k.comment = text.value; sub.textContent = summary(k); change(m); });
-        const types = el("select", { id: "tType", disabled: locked() }, el("option", { value: "" }, "No type"), TYPES.map(([en], i) => el("option", { value: String(i + 1) }, `${i + 1} ${en}`)));
-        types.value = String(k.type || "");
-        types.addEventListener("change", () => { k.type = +types.value || null; if (!k.type) { k.mode = "type"; k.answer = ""; } change(m); draw(); });
-        fields = el("div", { class: "t-fields" }, text, el("label", null, "Mistake type (optional)", types), k.type ? answer() : null);
-      } else if (open) {
-        const too = !locked() && !goodIn(k) && el("button", { type: "button", class: "btn sm t-good", "data-k": "goodtoo", title: "Key G" }, icon("good"), "Good too");
-        if (too) too.addEventListener("click", () => { m.sel = null; good(); });
-        fields = el("div", { class: "t-fields" }, answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"), too);
-      }
-      return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, badge, what, del, fields);
+      return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, what);
     }
     function drawSide() {
       const on = side.contains(document.activeElement) ? document.activeElement : null;
@@ -1087,17 +1205,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const overall = el("textarea", { class: "k-input", id: "tOverall", maxlength: "5000", placeholder: "What should your student look at first?", disabled: locked() });
       overall.value = m.overall;
       overall.addEventListener("input", () => { m.overall = overall.value; change(m); });
-      let undo = null;
-      if (m.gone && !locked()) {
-        const b = el("button", { type: "button", class: "btn sm", id: "tUndo", "data-k": "undo" }, "Undo");
-        b.addEventListener("click", () => {
-          const k = m.gone;
-          m.gone = null;
-          if (fits(m.items, k)) { m.items.push(k); m.open = k.id; change(m); }
-          draw();
-          side.querySelector(`[data-k="open-${k.id}"]`)?.focus();
-        });
-        undo = el("div", { class: "t-gone" }, el("span", null, `${m.gone.good ? "Good mark" : m.gone.note ? "Comment" : "Mark"} on “${clip(m.gone.quote)}” deleted.`), b);
+      let back1 = null;
+      if (m.undo && !m.open && !locked()) {
+        const q = m.undo.quote;
+        back1 = el("button", { type: "button", class: "btn sm quiet t-undo", id: "tUndo", "data-k": "undo", title: `${m.undo.what}: “${clip(q)}” (Ctrl or Cmd + Z)` }, `Undo “${q.length > 12 ? q.slice(0, 11).trimEnd() + "…" : q}”`);
+        back1.addEventListener("click", undo);
       }
       let clash = null;
       if (m.clash) {
@@ -1109,10 +1221,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       const back = el("button", { type: "button", class: "btn go", id: "tSend", "data-k": "send", disabled: m.busy }, m.busy ? "Sending …" : "Send back to student");
       back.addEventListener("click", () => sendBack(m));
       const later = el("button", { type: "button", class: "btn quiet", id: "tLater", "data-k": "later" }, "Finish later");
-      later.addEventListener("click", async () => { select(null); if (await save(m)) { m.said = "Saved. Your student sees nothing until you send it back."; status(m); } });
-      const rows = [...m.items].sort((a, b) => a.start - b.start || !!b.note - !!a.note).map(row);
-      side.replaceChildren(el("h3", null, `Your marks (${m.items.length})`), clash || "", undo || "",
-        rows.length ? el("ul", { class: "t-marks" }, rows) : el("p", { class: "lk-sub" }, "No marks yet."),
+      later.addEventListener("click", async () => { leave(); m.sel = null; draw(); if (await save(m)) { m.said = "Saved. Your student sees nothing until you send it back."; status(m); } });
+      const rows = [...m.items].sort((a, b) => a.start - b.start || !!b.note - !!a.note).map(row), goods = m.items.filter(k => k.good).length;
+      side.replaceChildren(el("div", { class: "t-sideh" }, el("h3", null, `Your marks (${m.items.length - goods})`, goods > 0 && el("small", null, `and ${goods} Good`)), back1), clash || "",
+        rows.length ? el("ul", { class: "t-marks" }, rows) : el("p", { class: "lk-sub" }, "None yet. Click a word in the text."),
         el("div", { class: "k-field" }, el("label", { for: "tOverall" }, "Overall comment"), overall),
         m.closed ? "" : m.sentBackAt ? el("p", { class: "lk-sub" }, "Sent back. A change you make now is shown to your student at once.")
           : el("div", { class: "lk-row-btns" }, back, later),
@@ -1159,7 +1271,12 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       wrap.append(start);
       return wrap;
     }
-    function draw() { drawPal(); drawSide(); paint(); }
+    function draw() {
+      mode.replaceChildren(el("span", null, "New marks are"), choose("New marks are", newMode, value => { newMode = value; draw(); mode.querySelector(`[data-k="new-${value}"]`)?.focus(); }, "new"));
+      drawSide(); drawPal(); paint();
+      if (m.field) (pal.querySelector("#tAnswer") || pal.querySelector("#tComment"))?.focus({ preventScroll: true });
+      if (box.isConnected) m.field = false;
+    }
 
     box.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse" }; keys = false; });   // iPhone Safari does not say it on click
     box.addEventListener("click", e => {
@@ -1176,24 +1293,38 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         e.preventDefault(); e.stopPropagation();
         const next = Math.max(0, Math.min(W.length - 1, m.cursor + step)), from = m.sel ? m.sel.a : m.cursor;
         m.cursor = next; keys = true;
-        const r = rangeOf(W[next].start, W[next].end).getBoundingClientRect(), floor = Math.min(innerHeight, pal.getBoundingClientRect().top);
-        if (r.bottom > floor - 12) scrollBy(0, r.bottom - floor + 24); else if (r.top < 12) scrollBy(0, r.top - 24);
+        const r = rangeOf(W[next].start, W[next].end).getBoundingClientRect();
+        if (r.bottom > innerHeight - 12) scrollBy(0, r.bottom - innerHeight + 24); else if (r.top < 12) scrollBy(0, r.top - 24);
+        if (m.open) { leave(); draw(); }
         if (e.shiftKey && !locked()) select({ a: from, b: next });
+        else if (m.sel) select(null);
         else { live.textContent = text.slice(W[next].start, W[next].end) + (markAt(next) ? ", marked" : ""); paint(); }
       } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); keys = true; pick(m.cursor, e.shiftKey, false); }
-      else if (e.key === "Escape") select(null);
+      else if (e.key === "Escape") { if (m.sel) select(null); else if (m.open) close(true); }
       else if (e.key.toLowerCase() === "s") { e.preventDefault(); whole(); box.focus(); }
       else if (e.key.toLowerCase() === "c") { e.preventDefault(); comment(); }
       else if (e.key.toLowerCase() === "g") { e.preventDefault(); good(); }
       else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tag(+e.key); }
     });
 
-    const node = el("div", { class: "t-two" },
+    // in the card: Enter saves and goes back to the text, Esc puts it back as it was
+    pal.addEventListener("keydown", e => {
+      if (e.key === "Escape") { e.preventDefault(); if (m.sel) { select(null); toText(); } else close(true); }
+      else if (e.key === "Enter" && !e.shiftKey && e.target.matches("input, textarea")) { e.preventDefault(); close(false); }
+    });
+    wrap.append(pal);
+    const legend = el("p", { class: "t-legend", "aria-hidden": "true" }, el("span", { class: "only" }, "Only type"), el("span", { class: "with" }, "With answer"), el("span", { class: "cm" }, "Comment"), el("span", { class: "good" }, icon("good"), "Good"));
+    const node = el("div", { class: "t-two t-desk" },
       el("div", { class: "t-left" }, wrap, live,
-        el("details", { class: "t-keys" }, el("summary", null, "Keys"), el("p", null, "Arrows move, Space selects, Shift + arrow takes more words, S takes the whole sentence, C comments, 1 to 9 marks, G marks Good, Esc clears. With the mouse: click a word, drag, or Shift-click.")),
-        pal), side);
+        el("div", { class: "t-foot" }, legend, el("p", { class: "t-touch" }, "Tap a second word to take all the words between. Tap the same word again to let go."),
+          el("details", { class: "t-keys" }, el("summary", null, "All keys"), el("p", null, "Arrows move, Space selects, Shift + arrow takes more words, S takes the whole sentence, C comments, G marks Good, 1 to 9 marks a mistake, Enter saves, Esc cancels, Ctrl or Cmd + Z undoes. With the mouse: click a word, drag, or Shift-click.")))),
+      side);
+    node.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "z" && !e.target.matches("input, textarea, select")) { e.preventDefault(); undo(); }
+    });
     draw();
     function mount() {                               // Recogito measures the text, so it starts once the page shows it
+      node.style.setProperty("--t-top", Math.round(node.getBoundingClientRect().top + scrollY) + "px");     // his marks end at the window's edge
       anno = RecogitoJS.createTextAnnotator(box, { renderer: "SPANS" });
       anno.on("createAnnotation", a => setTimeout(() => {
         const s = a.target.selector[0];
@@ -1204,13 +1335,14 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         // a drag inside one mark opens it; over some of its words only, it selects them, so they can be Good
         if (one && markAt(b0) === one && (a0 === b0 || W[a0].start <= one.start && W[b0].end >= one.end)) return openMark(one.id);
         if (locked()) return paint();
+        if (m.open) { leave(); draw(); }
         m.cursor = a0; select({ a: a0, b: b0 });                                            // whole words, never half of one
       }));
       paint();
       watch = new ResizeObserver(() => place()); watch.observe(box);
       document.fonts?.ready.then(place);
     }
-    return { m, node, mount, draw, paint, destroy() { watch?.disconnect(); anno?.destroy(); anno = null; } };
+    return { m, node, mode, mount, draw, paint, destroy() { watch?.disconnect(); anno?.destroy(); anno = null; } };
   }
 
   // ── version 2 ───────────────────────────────────────────────────────────────────────
@@ -1474,17 +1606,17 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const step = marking.get(x.key);
     if (step?.step && !step.sentBackAt && current(step, x) && drillsOn) return marksStep(x, step);
     const late = api.daysLate(x.lesson, x.text.sentAt), goal = x.task.goal, back = x.lesson.marks?.[x.task.id]?.sentBackAt;
-    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH" },
-      el("header", { class: "lk-dh" },
-        el("p", { class: "lk-meta" }, tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
-          tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", marksOf(x).v2?.closedAt ? "Closed" : "Sent back", "right")),
-        el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`)),
-      el("p", { class: "lk-task-line" }, ...api.linked(x.task.text)),
-      selfCheckLine(x),
+    view = marker(x);
+    return el("section", { class: "k-card lk-desk t-deskcard", "aria-labelledby": "deskH" },
+      el("header", { class: "t-top" },
+        el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`),
+        tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
+        tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", marksOf(x).v2?.closedAt ? "Closed" : "Sent back", "right")),
+      el("div", { class: "t-subhead" }, el("div", null, el("p", { class: "lk-task-line" }, ...api.linked(x.task.text)), selfCheckLine(x)), view.mode),
       back && copyLink(x),
       ...drillsOfText(x),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
-      (view = marker(x)).node);
+      view.node);
   }
   // "opened" means the text was shown to him: from then on the learner cannot take it back
   const opening = new Set(), refused = new Set();
