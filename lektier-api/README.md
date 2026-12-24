@@ -9,7 +9,7 @@ The server behind `lektier.html` (the learner) and `lektier-laerer.html` (the te
 | File | What |
 |---|---|
 | `lambda/index.mjs`, `lambda/check.mjs` | the handler, and Tjek selv (deployed with the Anthropic SDK) |
-| `check-setup.sh`, `build-zip.sh`, `measure.mjs` | Tjek selv: key and owner code, the zip, and the measurement |
+| `check-setup.sh`, `build-zip.sh`, `measure.mjs` | Tjek selv: the key, the zip, and the measurement |
 | `mock-server.mjs` | the same handler on an in-memory storage, for building and testing the pages |
 | `test-handler.mjs`, `test-client.mjs` | tests, no AWS: `node lektier-api/test-handler.mjs && node lektier-api/test-check.mjs && node lektier-api/test-client.mjs` |
 | `admin-setup.sh`, `deploy-policy.json` | the one-time administrator step: the function's role and the deploying user's permissions |
@@ -102,7 +102,7 @@ A new code starts with no homework. To take the homework along, sign in as admin
 AWS_PROFILE=admin ./lektier-api/move-code.sh
 ```
 
-The old code then sees nothing. The teacher opens the new sync link once. Tjek selv moves to the new code too, but a running function keeps the old one until it restarts: deploy the code again (below).
+The old code then sees nothing. The teacher opens the new sync link once.
 
 ## Change the code later
 
@@ -116,8 +116,8 @@ aws lambda update-function-code --function-name pd3-lektier --region eu-north-1 
 Under the learner's text: how many mistakes of each of the nine types, and, one type at a time, where. Never a correction: the model returns only `{type, quote, occurrence}`, and every place is looked up in the learner's own text.
 
 - **The text goes to the Claude API** (nothing else: no task, comment or name). The teacher sees, after the text is sent, only how often it was checked, the total of the first check and how many of those places were changed.
-- **Who may:** only one sync code (its SHA-256 is in Parameter Store). Every other code is told there is no check, and reaches no AI.
-- **Limits:** 5 checks a day (Copenhagen), 600 words, and a monthly spend limit of 10 dollars set in the Claude Console. A check the API never accepted is not counted.
+- **Who may:** every sync code. Anyone who visits the site can make a code, so a stranger can use checks too; the monthly spend limit is what caps the cost, and when it is reached the check is off for everyone until the next month.
+- **Limits:** 5 checks a day per code (Copenhagen), 600 words, and a monthly spend limit of 10 dollars set in the Claude Console. A check the API never accepted is not counted.
 - **On the pages:** the learner sees *Tjek selv* under the text only when `get` answers `check: {left, limit}`. The teacher's page shows one self-check line when a check was made, or when `get` answers `selfCheck: true`.
 - **Kept:** each check (time, text, places) in `checks.json` beside the lesson, private like the rest.
 
@@ -133,7 +133,7 @@ Set up once, each step with the owner's yes:
    aws lambda update-function-configuration --function-name pd3-lektier --region eu-north-1 --timeout 60 --memory-size 256
    ```
 
-The function reads the key and the code once per cold start: after changing them, deploy the code again.
+The function reads the key once per cold start: after changing it, deploy the code again.
 
 ### Measure before go-live (AC-9)
 

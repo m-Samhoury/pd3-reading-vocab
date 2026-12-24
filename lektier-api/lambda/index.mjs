@@ -234,7 +234,7 @@ export function view(rec, as) {
 
 const copenhagenDay = iso => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date(iso));
 
-/** checker: {owner() -> the allowed code's hash or null, ask(text) -> {marks}}; without one there is no Tjek selv */
+/** checker: {ready() -> is it set up, ask(text) -> {marks}}; without one there is no Tjek selv. Every sync code may use it */
 export function createHandler(storage, { now = () => new Date().toISOString(), checker = null } = {}) {
   /** everything one request may touch lies under its own code's prefix */
   function space(prefix) {
@@ -573,12 +573,12 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
       if (as !== "elev" && as !== "laerer") throw bad();
       op = String(a.op);
       const { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, questions, questionOp } = space(`${PREFIX}${hashCode(code)}/`);
-      const mayCheck = async () => !!checker && as === "elev" && (await checker.owner()) === hashCode(code);
+      const mayCheck = async () => !!checker && as === "elev" && (await checker.ready());
 
       if (op === "get") {
         const all = await getAll(as);
         // the teacher's page says "not used" only where there is a Tjek selv at all
-        if (as !== "elev") return reply(200, { ...all, drills: true, questions: await questions(), selfCheck: !!checker && (await checker.owner()) === hashCode(code) });
+        if (as !== "elev") return reply(200, { ...all, drills: true, questions: await questions(), selfCheck: !!checker && (await checker.ready()) });
         return reply(200, { ...all, drills: true, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
       }
       if (op === "check.run" || op === "check.places") {
