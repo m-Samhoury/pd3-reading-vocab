@@ -611,9 +611,9 @@ const openType = async n => { await click(dk("dtype-" + n)); await waitFor(`docu
 const asLearner = async (op, more) => (await fetch(MOCK, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op, lessonId: "dr", ...more }) })).json();
 const drills = () => ev(`document.querySelector("#tDrillMsg")?.textContent`);
 await view(1280, false); await seed(lesson56); await open({ code: OWNER });
-check("56 the Give drills row, with the number of questions", /Give drills.*From the library · 302 questions/s.test(await ev(`document.querySelector('.lk-li[data-key="drills"]')?.textContent`)));
+check("56 the Give drills row, with the number of questions", new RegExp(`Give drills.*From the library · ${await ev("Object.values(PD3Drills.counts).reduce((a, b) => a + b, 0)")} questions`, "s").test(await ev(`document.querySelector('.lk-li[data-key="drills"]')?.textContent`)));
 await click('.lk-li[data-key="drills"] a'); await waitFor(`document.querySelector(".t-d-q")`);
-check("56 nine types with their counts", await ev(`[...document.querySelectorAll(".t-d-types button small")].map(n => parseInt(n.textContent)).join()`) === "20,41,21,32,104,26,13,28,17");
+check("56 nine types with their counts", await ev(`[...document.querySelectorAll(".t-d-types button small")].map(n => parseInt(n.textContent)).join()`) === await ev(`Object.values(PD3Drills.counts).join()`));
 check("56 AC-1 empty set: the button is off and says why", await ev(`document.querySelector('[data-k="give"]').getAttribute("aria-disabled")`) === "true" && /Tick a question/.test(await ev(`document.querySelector("#tWhy").textContent`)));
 await click(dk("give")); await sleep(300);
 check("56 AC-1 pressing it gives nothing", /tick a question first/.test(await drills()) && !(await server())[0].drills?.lesson);
@@ -648,13 +648,41 @@ check("56 AC-3 the copy takes the original's place in the set", await there(dk("
 await send("Page.reload"); await sleep(300); await waitFor(`document.querySelector(".t-d-q")`);
 check("56 AC-4 a reload keeps the ticks", await setHead() === "For next lesson (1)", await setHead());
 await open({ code: OWNER, hash: "#drills" }); await openType(8);
-check("56 AC-4 a fresh device has his own questions", await ev(`document.querySelectorAll(".t-d-q").length`) === 30, await ticks());
+check("56 AC-4 a fresh device has his own questions", await ev(`document.querySelectorAll(".t-d-q").length === PD3Drills.counts[8] + 2`) === true, await ticks());
 // order question of his own
 await openType(5); await click(dk("write")); await ev(`(() => { const s = document.querySelector("#tEd-form"); s.value = "order"; s.dispatchEvent(new Event("change")); })()`);
 await put("#tEd-tiles", "i går / ringede / jeg"); await put("#tEd-post", ".");
 check("56 an order question shows the sentence it makes", await ev(`document.querySelector("#tEdMade").textContent`) === "i går ringede jeg.");
 await click(dk("ed-save")); await waitFor(`!document.querySelector("#tEd")`);
 check("56 the order question is saved with its answer", (await bankNow()).at(-1).a === "i går ringede jeg.");
+// an order question of the library keeps its answer when saved untouched (its tiles are stored mixed up)
+await openType(5);
+const lib5 = await ev(`PD3Drills.load(5).then(q => q.find(x => x.form === "order"))`);
+await click(dk("edit-" + lib5.id));
+check("56 AC-3 the editor shows the tiles in the right order", await ev(`document.querySelector("#tEdMade").textContent`) === lib5.a, await ev(`document.querySelector("#tEdMade").textContent`));
+await click(dk("ed-save")); await waitFor(`!document.querySelector("#tEd")`);
+check("56 AC-3 saved untouched, the copy has the same answer", (await bankNow()).at(-1).a === lib5.a && (await bankNow()).at(-1).base === lib5.id, (await bankNow()).at(-1));
+// typed text is not thrown away
+await click(dk("write")); await put("#tEd-q", "En sætning ___."); await click(dk("dtype-2")); await sleep(300); await click(dk("write"));
+check("56 typed text stays across a type change and a second Write your own", await ev(`document.querySelector("#tEd-q")?.value`) === "En sætning ___.");
+await ev(`[...document.querySelectorAll("#tEd button")].find(b => b.textContent === "Cancel").click()`);
+// deleting his own question takes two presses
+const ownQ = (await bankNow()).find(q => q.form === "gap");
+await openType(8); await click(dk("edit-" + ownQ.id));
+const delBtn = `[...document.querySelectorAll("#tEd button")].find(b => /Delete/.test(b.textContent))`;
+await ev(`${delBtn}.click()`); const kept = (await bankNow()).length;
+await ev(`${delBtn}.click()`); await waitFor(`!document.querySelector("#tEd")`);
+check("56 delete asks once more, then removes it", (await bankNow()).length === kept - 1, kept);
+// focus stays on the control that was used
+const focused = () => ev(`document.activeElement.dataset.k || document.activeElement.id || document.activeElement.tagName`);
+await open({ code: OWNER }); await click('.lk-li[data-key="drills"] a'); await waitFor(`document.querySelector(".t-d-q")`);
+check("56 AC-7 focus after opening the screen", await focused() === "deskH", await focused());
+await ev(`document.querySelector('[data-k="dtype-3"]').focus()`); await key("Enter", 13, 0, "\r"); await waitFor(`document.querySelector('[data-k="dtype-3"][aria-pressed="true"]') && document.querySelector(".t-d-q")`);
+check("56 AC-7 focus stays on the type", await focused() === "dtype-3", await focused());
+await click(dk("tick-" + await ev(`document.querySelector(".t-d-q").dataset.q`)));
+await ev(`document.querySelector('[data-k="give"]').focus()`); await key("Enter", 13, 0, "\r"); await waitFor(`/Given\\./.test(document.querySelector("#tDrillMsg")?.textContent) && document.querySelector(".t-d-q")`);
+check("56 AC-7 focus stays on Give", await focused() === "give", await focused());
+await seed(lesson56); await open({ code: OWNER, hash: "#drills" }); await openType(8);
 // give, take back
 await openType(8);
 for (const q of await ev(`[...document.querySelectorAll(".t-d-q")].slice(0, 2).map(n => n.dataset.q)`)) await click(dk("tick-" + q));
@@ -665,7 +693,8 @@ await click('.lk-li[data-key="dr"] a'); await sleep(200);
 check("56 AC-5 the lesson shows the set with its number", /Drills: 2 questions.*Not started/s.test(await ev(`document.querySelector(".t-d-block").textContent`)), await ev(`document.querySelector(".t-d-block")?.textContent`));
 await each("56-lesson", async n => { await layout(n); await shot(n); });
 await view(1280, false);
-await click(dk("takeback")); await waitFor(`/Taken back/.test(document.querySelector("#app").textContent) || !document.querySelector('[data-k="takeback"]')`); await sleep(200);
+await click(dk("takeback")); await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`); await sleep(200);
+check("56 AC-5 take back says so", /Taken back/.test(await drills()), await drills());
 check("56 AC-5 take back removes it", !(await server())[0].drills?.lesson, (await server())[0].drills);
 // started: no take back, no change
 await open({ code: OWNER, hash: "#drills" }); await openType(8);
@@ -680,7 +709,7 @@ check("56 a started set cannot change", /Given \(1\)/.test(await setHead()) && !
 noErrors("56 give and take back", /409/);
 // a long type and the layouts
 await seed(lesson56); await view(1280, false); await open({ code: OWNER, hash: "#drills" }); await openType(5);
-check("56 AC-6 104 questions: the list scrolls and the set stays in view", await ev(`(() => { const l = document.querySelector(".t-d-list"), s = document.querySelector(".t-d-side").getBoundingClientRect(); l.scrollTop = 9999; return l.scrollTop > 0 && s.bottom <= innerHeight + 200 && s.top >= 0; })()`) === true);
+check("56 AC-6 104 questions: the list scrolls and the set stays in view", await ev(`(() => { document.querySelector(".t-d").scrollIntoView(); const l = document.querySelector(".t-d-list"), s = document.querySelector(".t-d-side").getBoundingClientRect(); l.scrollTop = 9999; return l.scrollTop > 0 && s.bottom <= innerHeight && s.top >= 0; })()`) === true);
 await each("56-library", async n => { await open({ code: OWNER, hash: "#drills" }); await openType(8); await click(dk("tick-" + await ev(`document.querySelector(".t-d-q").dataset.q`))); await layout(n); await shot(n); await click(dk("write")); await layout(n + "-editor"); await shot(n + "-editor"); });
 // a server that does not know drills: nothing about them
 await view(1280, false); await open({ code: OWNER });
