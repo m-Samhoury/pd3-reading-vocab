@@ -455,6 +455,9 @@ He marks a sent text with nine mistake types and sends it back (PD3-46). The mar
 
 When version 2 comes back it waits for him: both versions with only the marked places lit, *Fixed* or *Not yet* for each mark, an optional comment, and *Send back and close*. A new word equal to his answer starts as *Fixed*. After *Send back* he can also close a task without a version 2.
 
+**Drill library (PD3-55).** `render.py` reads `pd3-data/drill-library.json` from the PD3 project, checks it (`src/scripts/check_drills.py`; a broken question stops the build and is named) and writes one `assets/drills-<type>.<hash>.js` per mistake type. The teacher's page loads a type's file only when the type is opened (`window.PD3Drills`). Only the library goes into these public files: never homework, marks, names or the teacher's own questions. Test of the check: `python3 src/scripts/test_check_drills.py`.
+
+
 ## Layout
 
 | Path | What |

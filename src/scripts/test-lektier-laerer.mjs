@@ -584,5 +584,20 @@ await waitFor(`document.querySelector(".lk-task-line")`);
 check("54 AC-1 AC-4 the sent text's task line: a link that wraps", await hrefs() === URL1 + " noopener noreferrer" && await ev(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs());
 await view(1280, false);
 
+// ── PD3-55: the drill library ──
+const LIB = path.join(process.env.PD3_EXAMS || path.join(siteRoot, "..", "PD3 samples collection (2004-2024)"), "pd3-data", "drill-library.json");
+const drillRequests = () => requests.filter(u => /\/drills-/.test(u)).map(u => u.replace(/.*\/drills-(\d)\..*/, "$1")).join();
+await seed([]); await open({ code: OWNER });
+check("55 AC-4 opening the page loads no drill file", drillRequests() === "", drillRequests());
+const three = await ev(`PD3Drills.load(3).then(q => ({ n: q.length, types: [...new Set(q.map(x => x.type))].join() }))`);
+check("55 AC-4 opening type 3 loads only its file", drillRequests() === "3" && three.types === "3", { three, req: drillRequests() });
+await ev(`PD3Drills.load(3)`);
+check("55 AC-4 opening it again loads nothing", drillRequests() === "3", drillRequests());
+const got = await ev(`Promise.all(Object.keys(PD3Drills.counts).map(t => PD3Drills.load(t).then(q => [t, PD3Drills.counts[t], q.length])))`);
+const lib = existsSync(LIB) ? JSON.parse(readFileSync(LIB, "utf8")).items : null;
+check("55 AC-5 nine types, each count equals its file and the library file", !!lib && got.length === 9 && got.every(([t, n, len]) => n === len && n === lib.filter(q => q.type === Number(t)).length), { got, lib: !!lib });
+check("55 an unknown type is refused", await ev(`PD3Drills.load(10).then(() => "loaded", e => e.message)`) === "no such type");
+noErrors("55 library");
+
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);
