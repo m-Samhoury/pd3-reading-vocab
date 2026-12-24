@@ -154,6 +154,27 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 .lk-uses { font-size: .875rem; font-weight: 600; }
 .lk-ai { font-size: .875rem; color: var(--ink-2); }
 @media (forced-colors: active) { .lk-hl-back mark { outline: 1px solid CanvasText; } }
+/* drills (PD3-57) */
+.lk-dr { display: grid; gap: 14px; justify-self: stretch; justify-items: start; min-width: 0; }
+.lk-dr .k-klip { color: var(--ink); }
+.lk-ask { justify-self: stretch; padding: 16px 18px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.25rem; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.lk-gap { display: inline-block; width: 4em; height: 1.15em; vertical-align: -.22em; border-radius: 5px; background: var(--gul-tint); box-shadow: inset 0 -3px 0 var(--gul-text); }
+.lk-wrongq { text-decoration: underline wavy var(--wrong); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.lk-ans { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; justify-self: stretch; margin: 0; }
+.lk-ans .k-input.k-input { flex: 1 1 220px; width: auto; max-width: 420px; }
+.lk-ans.is-long .k-input.k-input { max-width: none; flex-basis: 100%; }
+.lk-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-self: stretch; min-width: 0; }
+.lk-line { padding: 10px 12px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; font-weight: 700; line-height: 1.5; min-height: 66px; }
+.lk-tile { min-height: 44px; min-width: 44px; padding: 6px 14px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line-strong); font: 700 1.0625rem/1.3 var(--body); cursor: pointer; overflow-wrap: anywhere; }
+.lk-pool { min-height: 44px; }
+.lk-opts .lk-tile { display: inline-flex; align-items: center; gap: 8px; }
+.lk-opts .lk-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.lk-opts .lk-tile .k-i { width: 18px; height: 18px; }
+.lk-fbx { justify-self: stretch; overflow-wrap: anywhere; }
+.lk-fbx h3 { min-width: 0; }
+.lk-shut { justify-self: stretch; }
+.lk-shut > .k-i { width: 28px; height: 28px; }
+.lk-fbx .k-fb-act { justify-content: flex-end; }
 .lk-narrowonly { display: none; }
 @media (min-width: 860px) { .k-card.lk-desk { padding: 24px 28px; } }
 @media (max-width: 859px) {
@@ -278,6 +299,18 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     keptTry: ["Din tekst er gemt på denne enhed. Prøv igen, eller tjek selv disse typer:", "Your text is saved on this device. Try again, or check these types yourself:"],
     dayUsed: ["Du har brugt dagens {0} tjek", "You have used today’s {0} checks"], dayNext: ["Nye i morgen. Tjek selv disse typer:", "New ones tomorrow. Check these types yourself:"],
     monthUsed: ["Månedens tjek er brugt op", "This month’s checks are used up"], monthNext: ["Nye næste måned. Tjek selv disse typer:", "New ones next month. Check these types yourself:"],
+    drill1: ["1 øvelse fra din lærer", "1 drill from your teacher"], drillN: ["{0} øvelser fra din lærer", "{0} drills from your teacher"],
+    drillTag: ["Øvelser", "Drills"], fromText: ["Fra din tekst “{0}”", "From your text “{0}”"], fromAText: ["Fra din tekst", "From your text"],
+    dGap: ["Skriv ordet, der mangler", "Write the missing word"], dGapPh: ["Skriv ordet", "Write the word"], dPick: ["Vælg det rigtige ord", "Choose the right word"],
+    dOrder: ["Sæt ordene i rækkefølge", "Put the words in order"], dFix: ["Skriv det rigtigt", "Write it correctly"], dLine: ["Din sætning", "Your sentence"],
+    dRemove: ["Fjern “{0}”", "Remove “{0}”"], dBlank: ["tomt felt", "blank"], dCheck: ["Tjek", "Check"], dTheirs: ["Svaret er din lærers.", "The answer is your teacher’s."],
+    dRight: ["Rigtigt. Et klip!", "Right. One punch!"], dWrong: ["Ikke helt. Din lærers svar: {0}", "Not quite. Your teacher’s answer: {0}"],
+    dLater: ["Den kommer igen senere.", "It comes back later."], dYouWrote: ["I din tekst skrev du “{0}”.", "In your text you wrote “{0}”."], dNext: ["Videre", "Next"],
+    dShut: ["Åbner efter version 2", "Opens after version 2"], dShutHead: ["Åbner, når du har sendt version 2", "Opens when you have sent version 2"],
+    dShutWhy: ["Find først fejlene selv. Så kommer øvelserne.", "Find the mistakes yourself first. Then the drills come."],
+    dAll: ["Alle rigtige!", "All right!"], dFirst: ["{0} af {1} rigtige i første forsøg.", "{0} of {1} right the first time."],
+    dAgain: ["Øv igen", "Practise again"], dPractice: ["Øvning. Den tæller ikke med.", "Practice. It does not count."], dStop: ["Stop øvningen", "Stop practising"],
+    dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
     stale: ["Kunne ikke hente nyt. Du ser det, der sidst blev hentet.", "Could not fetch anything new. You see what was fetched last."],
   };
   /** [Danish, English] with the arguments filled in; an argument may itself be such a pair */
@@ -322,11 +355,16 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 
   const tasksOf = l => (Array.isArray(l.tasks) ? l.tasks : []).filter(t => t && !t.removed);
   const ticked = (l, t) => !!(l.work && l.work.ticks && l.work.ticks[t.id]);
-  const isDone = (l, t) => ticked(l, t) || isSent(l, t);
+  const isDone = (l, t) => (t.set ? t.set.done : ticked(l, t) || isSent(l, t));
   const isSent = (l, t) => ["sent", "marked", "v2sent"].includes(PD3Lektier.taskStatus(l, t));
   const newest = () => lessons[lessons.length - 1];                 // `get` sorts by due date, oldest first
   const lesson = () => lessons.find(l => l.id === sel.lid) || newest();
-  const openTask = l => tasksOf(l).find(t => t.id === sel.tid) || tasksOf(l).find(t => !isDone(l, t)) || tasksOf(l)[0];
+  // a set of drills is one more task of the lesson; its id starts with "~", which no task id does
+  const setsOf = l => PD3Lektier.drillSets(l);
+  const allOf = l => [...tasksOf(l), ...setsOf(l).map(set => ({ id: "~" + set.key, set }))];
+  const doneAll = l => PD3Lektier.doneCount(l) + setsOf(l).filter(s => s.done).length;
+  // without a choice: the first task there is something to do with, so not a shut set
+  const openTask = l => allOf(l).find(t => t.id === sel.tid) || allOf(l).find(t => !isDone(l, t) && !(t.set && t.set.locked)) || allOf(l)[0];
   const href = (lid, tid) => "#o=" + encodeURIComponent(lid) + (tid ? "/" + encodeURIComponent(tid) : "");
   function readHash() {
     const m = /^#o=([^/]+)(?:\/(.+))?$/.exec(location.hash);
@@ -340,7 +378,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const [y, m, d] = String(l.date).split("-").map(Number), at = new Date(y, m - 1, d);
     if (!y || !m || !d || Number.isNaN(at.getTime())) return null;
     const now = new Date(), days = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-    const all = tasksOf(l).length, finished = all > 0 && PD3Lektier.doneCount(l) === all;
+    const all = allOf(l).length, finished = all > 0 && doneAll(l) === all;
     const text = pair("due", WEEK[at.getDay()], `${d}/${m}`);
     if (finished) {        // as on the teacher's page: by the latest text sent
       const n = Math.max(0, ...tasksOf(l).map(t => serverText(l, t.id)?.sentAt).filter(Boolean).map(at => PD3Lektier.daysLate(l, at)));
@@ -380,6 +418,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return b;
   };
   function row(l, t, cur) {
+    if (t.set) return setRow(l, t, cur);
     const [ic] = kindOf(t), st = statusOf(l, t);
     const parts = PD3Lektier.linked(t.text), hasUrl = parts.length > 1;
     const to = { href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null };
@@ -396,11 +435,11 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     if (!rest.length) return null;
     return el("div", { class: tag }, el("h2", { class: "lk-mini" }, bi(l === newest() ? "earlier" : "others")),
       el("ul", { class: "lk-old" }, ...rest.map(x => el("li", null, el("a", { href: href(x.id), "data-focus": `old-${tag}-${x.id}` },
-        topic(x, "span"), el("small", null, `${shortDate(x)} · ${pair("of", PD3Lektier.doneCount(x), tasksOf(x).length)[0]}${tasksOf(x).some(t => PD3Lektier.taskStatus(x, t) === "marked") ? " · " + pair("marked")[0] : ""}`))))));
+        topic(x, "span"), el("small", null, `${shortDate(x)} · ${pair("of", doneAll(x), allOf(x).length)[0]}${tasksOf(x).some(t => PD3Lektier.taskStatus(x, t) === "marked") ? " · " + pair("marked")[0] : ""}`))))));
   }
 
   function list(l) {
-    const tasks = tasksOf(l), done = PD3Lektier.doneCount(l), cur = openTask(l), d = due(l);
+    const tasks = allOf(l), done = doneAll(l), cur = openTask(l), d = due(l);
     const allBtn = tasks.length > 1 ? el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(allTasks), "aria-controls": "tasks", "data-focus": "all" },
       bi(allTasks ? "fewer" : "all", "span", tasks.length)) : null;
     const aside = el("aside", { class: "k-ticket soft lk-list" + (allTasks ? " is-all" : ""), "aria-label": "Lektier" },
@@ -410,7 +449,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
         d && d.late && !d.finished ? bi("still", "p") : null,
         el("div", { class: "lk-prog" }, slots(tasks.length, done), el("b", { id: "count" }, bi("of", "span", done, tasks.length)))),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
-      el("div", { class: "k-part" }, allBtn, tasks.length ? el("ul", { class: "lk-lis", id: "tasks" }, ...tasks.map(t => row(l, t, t === cur))) : bi("noTasks", "p"),
+      el("div", { class: "k-part" }, allBtn, tasks.length ? el("ul", { class: "lk-lis", id: "tasks" }, ...tasks.map(t => row(l, t, !!cur && t.id === cur.id))) : bi("noTasks", "p"),
         docLink(l, "lk-doc", "doc")),
       lessons.length > 1 ? [el("div", { class: "k-perf lk-wide", "aria-hidden": "true" }), older(l, "k-part lk-wide")] : null);
     if (allBtn) allBtn.addEventListener("click", () => { allTasks = !allTasks; render(); });
@@ -1034,11 +1073,204 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const flush = () => editors.forEach(ed => ed.save());
   addEventListener("pagehide", flush);
   addEventListener("online", flush);
+  addEventListener("online", () => sendAnswers());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+
+  // ── drills (PD3-57): one question at a time; every answer is saved at once ──
+  const setName = n => (n === 1 ? pair("drill1") : pair("drillN", n));
+  const drillState = new Map();            // "lessonId/key" -> what is on the screen: the question, what is typed, the answer shown
+  // An answer is kept on this device until the server has it, so a reload without a connection cannot turn a second try
+  // into a first one. They are sent one at a time, in the order they were given.
+  const OUTBOX = "pd3.lektier.drillout.v1";          // [{lid, key, rev, qid, right, at}]
+  const outbox = () => { const o = store.get(OUTBOX, []); return Array.isArray(o) ? o.filter(isObj) : []; };
+  const sameAnswer = (a, b) => a.lid === b.lid && a.key === b.key && a.qid === b.qid && a.at === b.at;
+  let sending = false, notSent = false;
+  const progressOf = (l, key, qid) => (l.work && l.work.drills && l.work.drills[key] && l.work.drills[key][qid]) || null;
+  function setProgress(l, key, qid, p) {
+    l.work = l.work || {}; const all = { ...l.work.drills }, one = { ...all[key] };
+    one[qid] = p;
+    all[key] = one; l.work.drills = all;
+  }
+  function setRow(l, t, cur) {
+    const s = t.set, name = setName(s.total), count = s.done ? pair("done") : pair("of", s.right, s.total);
+    // two sets can have the same number: a set from a text says so
+    const st = s.locked ? pair("dShut") : s.key === "lesson" ? count : count.map((x, i) => x + " · " + pair("fromAText")[i].toLocaleLowerCase("da"));
+    return el("li", { class: "lk-li" + (cur ? " is-cur" : "") + (s.done ? " is-done" : "") },
+      el("span", { class: "lk-tick", "aria-hidden": "true", "aria-checked": String(s.done) }, el("span", null, icon("check"))),
+      el("a", { class: "lk-lia", href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null },
+        el("span", { lang: "da" }, name[0]),
+        el("small", null, icon(s.locked ? "lock" : "again"), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))));
+  }
+  /** the state of one set, and the question it shows (null: all are right and nothing is being practised) */
+  function drillNow(l, key) {
+    const k = l.id + "/" + key, s = l.drills[key];
+    let st = drillState.get(k);
+    if (!st || st.rev !== s.rev) drillState.set(k, st = { rev: s.rev, qid: "", queue: null });
+    let q = st.result ? s.items.find(x => x.id === st.qid)            // an answer on the screen stays until Videre
+      : st.queue ? s.items.find(x => x.id === st.queue[0]) : PD3Lektier.drillNext(l, key);
+    q = q || null;
+    if (q && st.qid !== q.id) Object.assign(st, { qid: q.id, typed: "", picked: "", chosen: [], result: null });
+    return { st, q, s };
+  }
+  const redraw = focus => { render(); app.querySelector(focus)?.focus({ preventScroll: true }); };
+  function answer(l, key, q, given) {
+    const { st } = drillNow(l, key);
+    if (st.result) return;
+    const right = PD3Lektier.judge(q, given);
+    st.result = { right, at: performance.now() };
+    if (st.queue) return redraw("#drillNext");
+    store.set(OUTBOX, [...outbox(), { lid: l.id, key, rev: st.rev, qid: q.id, right, at: new Date().toISOString() }]);
+    writes++; seen = "";
+    applyPending(); redraw("#drillNext");
+    sendAnswers();
+  }
+  async function sendAnswers() {
+    if (sending) return;
+    sending = true;
+    let sent = 0, e;
+    while ((e = outbox()[0])) {
+      const r = await PD3Lektier.call("drill.answer", { as: "elev", lessonId: e.lid, set: e.key, rev: e.rev, qid: e.qid, right: e.right });
+      notSent = !r.ok && ["down", "off", "no-code"].includes(r.error);
+      if (notSent) break;                                        // kept; tried again at the next load or when online
+      store.set(OUTBOX, outbox().filter(x => !sameAnswer(x, e)));
+      writes++; seen = ""; sent++;
+      const i = lessons.findIndex(x => x.id === e.lid), next = r.ok ? r.data && r.data.lesson : r.data && r.data.current;
+      if (i >= 0 && next) lessons[i] = next;
+      if (r.error === "gone") drillState.delete(e.lid + "/" + e.key);        // taken back or changed: just show what is there
+      applyPending();
+    }
+    sending = false;
+    if ((sent || notSent) && shown === "lessons") render();
+  }
+  function nextQuestion(l, key) {
+    const { st } = drillNow(l, key);
+    if (st.queue) {
+      const done = st.queue.shift();
+      if (!st.result.right) st.queue.push(done);
+      if (!st.queue.length) st.queue = null;
+    }
+    Object.assign(st, { result: null, qid: "" });
+    render();
+    (app.querySelector(".lk-desk [data-first]") || app.querySelector("#deskH"))?.focus({ preventScroll: true });
+  }
+
+  /** the sentence with its blanks: empty, or filled with the answer */
+  const gapped = (text, fill) => String(text).split("___").flatMap((part, i) => (i ? [fill ? el("b", null, fill)
+    : el("span", { class: "lk-gap" }, el("span", { class: "sr-only" }, ` (${T.dBlank[0]}) `)), part] : [part]));
+  function askView(l, key, q, st) {
+    const locked = !!st.result, da = { lang: "da", translate: "no" };
+    const check = (ready, send) => {
+      const b = el("button", { type: "submit", class: "btn go", "data-focus": "dcheck", "aria-disabled": ready() ? null : "true" }, bi("dCheck"));
+      const form = el("form", { class: "lk-ans", novalidate: "" });
+      form.addEventListener("submit", e => { e.preventDefault(); if (ready()) send(); });
+      return { form, b };
+    };
+    const typed = (label, long) => {
+      const input = el("input", { class: "k-input", type: "text", id: "drillInput", "data-focus": "dinput", "data-first": "", lang: "da", autocomplete: "off", autocorrect: "off",
+        autocapitalize: "off", spellcheck: "false", writingsuggestions: "false", enterkeyhint: "done", maxlength: "600", "aria-label": label[0], placeholder: q.form === "gap" ? T.dGapPh[0] : label[0] });
+      input.value = st.typed;
+      const ready = () => !!input.value.trim(), { form, b } = check(ready, () => answer(l, key, q, input.value));
+      input.addEventListener("input", () => { st.typed = input.value; if (ready()) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true"); });
+      if (long) form.classList.add("is-long");
+      form.append(input, b);
+      return form;
+    };
+    if (q.form === "gap" || q.form === "fix") {
+      const sentence = el("div", { class: "lk-ask", ...da }, q.form === "gap" ? gapped(q.q, locked && q.a)
+        : locked ? el("b", null, q.a) : el("span", { class: "lk-wrongq" }, q.q));
+      return [el("p", null, el("b", null, bi(q.form === "gap" ? "dGap" : "dFix"))), sentence,
+        locked ? null : typed(pair(q.form === "gap" ? "dGap" : "dFix"), q.form === "fix" && q.q.length > 24)];
+    }
+    if (q.form === "pick") {
+      const opts = q.opts.map((o, i) => {
+        const b = el("button", { type: "button", class: "lk-tile", "aria-pressed": String(st.picked === o), "data-focus": "dopt" + i, "data-first": i ? null : "", ...da }, st.picked === o ? icon("check") : null, o);
+        b.addEventListener("click", () => { st.picked = o; render(); });
+        return b;
+      });
+      const { form, b } = check(() => !!st.picked, () => answer(l, key, q, st.picked));
+      form.append(b);
+      return [el("p", null, el("b", null, bi("dPick"))), el("div", { class: "lk-ask", ...da }, gapped(q.q, locked && q.a)),
+        locked ? null : [el("div", { class: "lk-tiles lk-opts", role: "group", "aria-label": T.dPick[0] }, ...opts), form]];
+    }
+    // order: a tap (or Enter) moves a word up to the sentence, a tap on it there moves it back
+    let order = q.tiles.map((_, i) => i);
+    for (let n = 1; n < order.length && PD3Lektier.judge(q, order.map(i => q.tiles[i])); n++) order = [...order.slice(1), order[0]];
+    const tile = (i, inLine) => {
+      const b = el("button", { type: "button", class: "lk-tile", "data-focus": "dtile" + i, "data-first": !inLine && i === order.find(x => !st.chosen.includes(x)) ? "" : null,
+        "aria-label": inLine ? pair("dRemove", q.tiles[i])[0] : null, ...da }, q.tiles[i]);
+      b.addEventListener("click", () => {
+        st.chosen = inLine ? st.chosen.filter(x => x !== i) : [...st.chosen, i];
+        render();
+        (app.querySelector(".lk-pool .lk-tile") || app.querySelector(".lk-ans .btn"))?.focus({ preventScroll: true });
+      });
+      return b;
+    };
+    if (locked) return [el("p", null, el("b", null, bi("dOrder"))), el("div", { class: "lk-ask", ...da }, q.a)];
+    const { form, b } = check(() => st.chosen.length === q.tiles.length, () => answer(l, key, q, st.chosen.map(i => q.tiles[i])));
+    form.append(b);
+    return [el("p", null, el("b", null, bi("dOrder"))),
+      el("div", { class: "lk-tiles lk-line", role: "group", "aria-label": T.dLine[0], "aria-live": "polite", ...da },
+        q.pre ? el("span", null, q.pre) : null, ...st.chosen.map(i => tile(i, true)), st.chosen.length < q.tiles.length ? el("span", { class: "lk-gap" }) : null, q.post ? el("span", null, q.post) : null),
+      st.chosen.length < q.tiles.length ? el("div", { class: "lk-tiles lk-pool", ...da }, ...order.filter(i => !st.chosen.includes(i)).map(i => tile(i, false))) : null, form];
+  }
+  function feedback(l, key, q, st) {
+    const right = st.result.right, items = itemsOf(marksOf(l, { id: key }));
+    const wrote = q.src === "student" ? items.find(m => m.id === q.markId)?.quote : "";
+    const next = el("button", { type: "button", class: "btn go", id: "drillNext", "data-focus": "dnext" }, bi("dNext"));
+    // a double or a held Enter on the answer must not skip past the teacher's answer
+    next.addEventListener("keydown", e => { if (e.repeat) e.preventDefault(); });
+    next.addEventListener("click", () => { if (performance.now() - st.result.at > 300) nextQuestion(lesson(), key); });
+    const waiting = notSent && outbox().some(e => e.lid === l.id && e.key === key);
+    return el("div", { class: "k-fb lk-fbx " + (right ? "right" : "wrong"), role: "status" }, el("span", { class: "k-fb-ico" }, icon(right ? "check" : "x")),
+      el("h3", null, right ? bi("dRight") : bi("dWrong", "span", q.a)),
+      el("div", { class: "k-fb-body" }, right ? null : bi("dLater", "p"), wrote ? bi("dYouWrote", "p", wrote) : null,
+        q.note ? el("p", { lang: "da", translate: "no" }, q.note) : null, waiting ? el("p", null, el("b", null, bi("dNotSaved"))) : null),
+      el("div", { class: "k-fb-act" }, next));
+  }
+  /** a set from the teacher's marks before version 2: nothing of it is here, the server holds it back (PD3-58) */
+  function shutView(l, key) {
+    const write = el("button", { type: "button", class: "btn go", id: "drillWrite", "data-focus": "dwrite" },
+      bi(serverText(l, key, "v2") || draftOf(l.id + "/" + key + "/v2") ? "go2" : "write2"));
+    write.addEventListener("click", () => {
+      rewrite.set(l.id + "/" + key, true);
+      open(l.id, key);
+      app.querySelector(".lk-ta")?.focus();
+    });
+    return el("div", { class: "k-empty lk-shut" }, icon("lock"), el("p", null, el("b", null, bi("dShutHead"))), bi("dShutWhy", "p"), write);
+  }
+  function drillDesk(l, t) {
+    const key = t.set.key, now = t.set;
+    const head = [el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon("again"), bi("drillTag")),
+      key === "lesson" ? null : el("span", { class: "k-tag line" }, l.topic ? bi("fromText", "span", l.topic) : bi("fromAText")),
+      now.done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : null),
+      el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, two(...setName(now.total)))];
+    const card = (...inside) => el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id }, head, ...inside);
+    if (now.locked) return card(shutView(l, key));
+    const { st, q, s } = drillNow(l, key);
+    const count = st.queue ? [s.items.length - st.queue.length, s.items.length] : [now.right, now.total];
+    const progress = el("div", { class: "lk-prog" }, slots(count[1], count[0]), el("b", null, bi("of", "span", ...count)));
+    let body;
+    if (!q) {
+      const again = el("button", { type: "button", class: "btn", id: "drillAgain", "data-focus": "dagain", "data-first": "" }, icon("again"), bi("dAgain"));
+      again.addEventListener("click", () => { st.queue = s.items.map(x => x.id); st.qid = ""; redraw(".lk-desk [data-first]"); });
+      body = [el("p", null, el("b", null, bi("dAll"))), bi("dFirst", "p", now.first, now.total), again];
+    } else {
+      let stop = null;
+      if (st.queue) {
+        const b = el("button", { type: "button", class: "btn text", "data-focus": "dstop" }, bi("dStop"));
+        b.addEventListener("click", () => { Object.assign(st, { queue: null, qid: "", result: null }); redraw("#drillAgain"); });
+        stop = [bi("dPractice", "p"), b];
+      }
+      body = [el("p", { class: "lk-ty" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(q.type)), two(...typeName(q))),
+        askView(l, key, q, st), st.result ? feedback(l, key, q, st) : bi("dTheirs", "p"), stop];
+    }
+    return card(el("div", { class: "lk-dr" }, progress, ...body.flat(Infinity)));
+  }
 
   function desk(l) {
     const t = openTask(l);
     if (!t) return el("section", { class: "k-card lk-desk" }, bi("noTasks", "p"));
+    if (t.set) return drillDesk(l, t);
     const [ic, kind] = kindOf(t), done = isDone(l, t), url = /^https?:\/\//i.test(String(l.docUrl || "")) ? l.docUrl : "";
     const mark = el("button", { type: "button", class: "btn" + (done ? "" : " go"), id: "taskDone", "data-focus": "done",
       "aria-disabled": pendingTicks.has(l.id + "/" + t.id) ? "true" : null }, icon(done ? "again" : "check"), bi(done ? "undo" : "markDone"));
@@ -1070,6 +1302,12 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   }
 
   const applyPending = () => {
+    for (const e of outbox()) {
+      const l = lessons.find(x => x.id === e.lid);
+      if (!l || !l.drills || !l.drills[e.key] || l.drills[e.key].rev !== e.rev) continue;
+      const was = progressOf(l, e.key, e.qid);
+      setProgress(l, e.key, e.qid, { rev: e.rev, first: was ? was.first : e.right, right: e.right || !!(was && was.right), at: was && was.at > e.at ? was.at : e.at });
+    }
     for (const [k, done] of pendingTicks) {
       const [lid, tid] = k.split("/"), l = lessons.find(x => x.id === lid);
       if (l) { l.work = l.work || {}; l.work.ticks = { ...l.work.ticks, [tid]: done }; }
@@ -1106,7 +1344,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const l = lesson(), box = app.querySelector(".lk-list");
     box.classList.remove("is-all");
     const all = box.querySelector(".lk-all");
-    if (all) { all.setAttribute("aria-expanded", "false"); all.replaceChildren(bi("all", "span", tasksOf(l).length)); }
+    if (all) { all.setAttribute("aria-expanded", "false"); all.replaceChildren(bi("all", "span", allOf(l).length)); }
     for (const a of box.querySelectorAll("a[data-task]")) {
       const cur = a.dataset.task === tid;
       a.toggleAttribute("aria-current", cur); if (cur) a.setAttribute("aria-current", "true");
@@ -1130,7 +1368,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
+    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); drillState.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
@@ -1145,6 +1383,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     checkInfo = r.data.check && typeof r.data.check.left === "number" ? r.data.check : null;
     lessons = got; applyPending();
     if (!lessons.length) return show("empty");
+    sendAnswers();                                      // those still waiting on this device
     if (sig === seen && shown === "lessons") return;    // nothing new: nothing moves
     seen = sig;
     render();
