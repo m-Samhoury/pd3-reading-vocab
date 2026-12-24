@@ -308,7 +308,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 @media (min-width: 1100px) { .t-desk .t-side { max-height: calc(100vh - var(--t-top, 200px) - 12px); } }
 @media (max-width: 1099px) { .t-desk .t-marks { max-height: 340px; overflow: auto; } }
 @container (max-width: 629px) { .t-pal .t-type, .t-pal .t-type:nth-child(n+7) { flex-basis: calc(20% - 5px); } .t-pal .t-act { flex: 1 1 calc(25% - 5px); } }
-@container (max-width: 545px) { .t-pal .t-type, .t-pal .t-type:nth-child(n+7), .t-pal .t-act { flex-basis: calc(33.3% - 5px); } }
+@container (max-width: 545px) { .t-pal .t-type, .t-pal .t-type:nth-child(n+7), .t-pal .t-act { flex-basis: calc(33.3% - 5px); }
+  .t-pal .t-type { padding-inline: 3px; font-size: .6875rem; overflow-wrap: anywhere; } }
 @media (max-width: 620px) { .t-pal .t-act::after, .t-pal .btn[data-key]::after { display: none; } }
 /* PD3-62: the before-lesson brief (b-) */
 .b-desk { display: grid; gap: 16px; padding: 16px 20px 20px; }
@@ -874,7 +875,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   async function sendBack(m) {
     const empty = blank(m);
     if (empty) {
-      m.open = empty.id; m.said = `Not sent: the comment on “${clip(empty.quote)}” is empty.`;
+      m.sel = null; m.was = { id: empty.id, old: { ...empty } }; m.open = empty.id; m.said = `Not sent: the comment on “${clip(empty.quote)}” is empty.`;
       view.draw(); document.querySelector("#tComment")?.focus(); return;
     }
     if (!m.items.length && !m.overall.trim()) { m.said = "Not sent: add a mark or an overall comment first."; status(m); return; }
@@ -1045,12 +1046,21 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     function openMark(id, fresh) {
       if (m.open !== id) {
         if (m.open) leave();
-        const k = m.items.find(i => i.id === id);
-        if (!k) return draw();
-        m.was = { id, old: { ...k }, fresh: !!fresh };
+        const found = m.items.find(i => i.id === id);
+        if (!found) return draw();
+        m.was = { id, old: { ...found }, fresh: !!fresh };
       }
-      m.open = id; m.sel = null; m.field = !down?.touch; draw();          // a finger: no keyboard over the text unasked
-      side.querySelector(`li[data-m="${id}"]`)?.scrollIntoView({ block: "nearest" });
+      const k = m.items.find(i => i.id === id);
+      // a new mark or a comment takes the typing; on an old mistake the focus stays in the text, so G and 1 to 9 act on it.
+      // a finger: no keyboard over the text unasked
+      m.open = id; m.sel = null; m.cursor = Math.max(0, W.findIndex(w => w.end > k.start));
+      m.field = !down?.touch && (!!fresh || !!k.note); draw();
+      // only the list scrolls to the row, never the window: the list is under the text on a narrow screen
+      const li = side.querySelector(`li[data-m="${id}"]`);
+      if (li) {
+        const a = li.getBoundingClientRect(), b = li.parentNode.getBoundingClientRect();
+        li.parentNode.scrollTop += Math.min(0, a.top - b.top) || Math.max(0, a.bottom - b.bottom);
+      }
     }
     function pick(i, extend, touch) {
       const k = markAt(i), s = m.sel, one = s && s.a === s.b;
@@ -1301,16 +1311,23 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         else { live.textContent = text.slice(W[next].start, W[next].end) + (markAt(next) ? ", marked" : ""); paint(); }
       } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); keys = true; pick(m.cursor, e.shiftKey, false); }
       else if (e.key === "Escape") { if (m.sel) select(null); else if (m.open) close(true); }
-      else if (e.key.toLowerCase() === "s") { e.preventDefault(); whole(); box.focus(); }
-      else if (e.key.toLowerCase() === "c") { e.preventDefault(); comment(); }
-      else if (e.key.toLowerCase() === "g") { e.preventDefault(); good(); }
-      else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tag(+e.key); }
+      else printed(e);
     });
+    // the keys printed on the panel's buttons
+    function printed(e) {
+      const k = e.key.toLowerCase();
+      if (!/^[scg1-9]$/.test(k)) return;
+      e.preventDefault();
+      if (k === "s") { whole(); box.focus(); } else if (k === "c") comment(); else if (k === "g") good(); else tag(+k);
+    }
 
     // in the card: Enter saves and goes back to the text, Esc puts it back as it was
     pal.addEventListener("keydown", e => {
       if (e.key === "Escape") { e.preventDefault(); if (m.sel) { select(null); toText(); } else close(true); }
-      else if (e.key === "Enter" && !e.shiftKey && e.target.matches("input, textarea")) { e.preventDefault(); close(false); }
+      else if (e.key === "Enter" && !e.shiftKey && e.target.matches("input, textarea")) {
+        if (e.target.matches("textarea") && matchMedia("(pointer: coarse)").matches) return;     // a phone has no other way to a new line
+        e.preventDefault(); close(false);
+      } else if (m.sel && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches("input, textarea, select")) printed(e);
     });
     wrap.append(pal);
     const legend = el("p", { class: "t-legend", "aria-hidden": "true" }, el("span", { class: "only" }, "Only type"), el("span", { class: "with" }, "With answer"), el("span", { class: "cm" }, "Comment"), el("span", { class: "good" }, icon("good"), "Good"));

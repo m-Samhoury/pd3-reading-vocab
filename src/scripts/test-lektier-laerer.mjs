@@ -557,7 +557,7 @@ check("46 a selection too long for one mark is refused, and said", /Too long for
 await view(375, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true });
 await seed([sentL]); await open({ code: OWNER });
 const finger = async word => { await ev(`document.querySelector("#tText").scrollIntoView({ block: "start" })`); const p = await point(word); await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300); };
-check("46 AC-2 the Danish names are in the tooltips on a phone too", await finger("gammel") === undefined && await ev(`[...document.querySelectorAll(".t-type")].every(n => n.title === n.querySelector("small").textContent)`));
+check("46 AC-2 each type keeps its Danish name as its title on a phone too", await finger("gammel") === undefined && await ev(`[...document.querySelectorAll(".t-type")].every(n => n.title === n.querySelector("small").textContent)`));
 await finger("havn"); await type(3);
 check("46 AC-10 touch: the first word, then the last", JSON.stringify(await quotes()) === '["gammel havn:3"]', await quotes());
 await send("Emulation.setTouchEmulationEnabled", { enabled: false });
@@ -696,13 +696,13 @@ await tapWord("tog"); await type(2); await settled();
 check("59 AC-2 a word inside the sentence is marked too", JSON.stringify(await quotes()) === JSON.stringify([SENTENCE + ":null", "tog:2"].sort()), await quotes());
 check("59 AC-2 both have their sign in the text", await ev(`!!document.querySelector(".t-badges .t-cb") && !!document.querySelector(".t-badges .t-n")`));
 await click(".t-badges .t-cb"); await sleep(150);
-check("59 AC-2 the bubble opens the comment", await ev(`!!document.querySelector("#tPal #tComment") && !!document.querySelector(".t-mark.is-on")`));
+check("59 AC-2 the bubble opens the comment", await ev(`!!document.querySelector("#tPal textarea#tComment") && !!document.querySelector(".t-mark.is-on")`));
 await tapWord("tog");
 check("59 AC-2 the marked word opens its mark", await ev(`document.querySelector(".t-mark.is-on .t-what").textContent`) .then(t => /Verb tense/.test(t) && !/Comment/.test(t)));
 await tapWord("havet");
 check("59 AC-2 a free word inside offers the comment", await ev(`document.querySelector('[data-k="comment"]').textContent`) === "Open the comment");
 await click('[data-k="comment"]'); await sleep(150);
-check("59 AC-2 and opens it, without a second one", await ev(`!!document.querySelector("#tPal #tType")`) && (await marksOn()).items.length === 2);
+check("59 AC-2 and opens it, without a second one", await ev(`!!document.querySelector("#tPal textarea#tComment")`) && (await marksOn()).items.length === 2);
 await tapWord("gammel"); await tapWord("havn", true);
 await click('[data-k="comment"]'); await sleep(150);
 await click("#tSend"); await sleep(300);
@@ -796,7 +796,7 @@ check("66 a mistake first: Good may hold it", (await spots()).includes("jeg toge
 await tapWord("lille"); await tapWord("havet", true); await type(6); await dragWords("by", "ved"); await pressG(); await settled();
 check("66 a mistake first: Good may lie inside it, by a drag over some of its words", (await spots()).includes("by ved:good") && (await spots()).includes("lille by ved havet:6"), await spots());
 await seed([sentL]); await open({ code: OWNER });
-await tapWord("gammel"); await type(2); await settled(); await tapWord("gammel"); await pressG(); await settled();
+await tapWord("gammel"); await type(2); await settled(); await tapWord("gammel"); await key("g", 71, 0, "g"); await settled();
 check("66 G with a mistake open makes the same word Good", await spots() === "gammel:2|gammel:good", await spots());
 await tapWord("lille"); await tapWord("havet", true); await type(6); await key("Escape", 27); await tapWord("by", true); await pressG(); await settled();
 check("66 Shift picks one word inside a longer mistake, for Good", (await spots()).split("|").includes("by:good"), await spots());
@@ -1165,9 +1165,39 @@ await click(".t-mark .t-what");
 check("63 AC-7 choosing one in the list shows it at its word", await ev(`document.querySelector("#tPal .t-on").textContent.includes("morgenen") && !!document.querySelector('.t-badges .t-n') && !!document.querySelector(".t-mark.is-on")`) === true && !await covers("morgenen"));
 await key("Escape", 27);
 await view(768, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true }); await open({ code: OWNER });
-await tapWord("tur"); await layout("63-touch-768"); await shot("63-touch-768");
+await finger("tur"); await layout("63-touch-768"); await shot("63-touch-768");
 check("63 AC-8 at 768 with a finger the panel is inside the screen and off the word", await ev(`(() => { const r = document.querySelector("#tPal").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`) === true && !await covers("tur"));
+await finger("parken"); await type(3); await settled();
+check("63 AC-8 a finger: a second tap takes the words between, then a type marks them", (await marksOn()).items.some(i => i.type === 3 && i.quote.startsWith("tur ") && i.quote.endsWith("parken")), (await marksOn()).items.map(i => i.quote));
 await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+const atWord = () => ev(`(() => { const p = document.querySelector("#tPal").getBoundingClientRect(); return !document.querySelector("#tPal").hidden && p.top >= 0 && p.bottom <= innerHeight; })()`);
+for (const w of [375, 768]) {
+  await view(w, false); await seed([desk]); await open({ code: OWNER });
+  await click('[data-k="new-answer"]'); await tapWord("lang"); await type(2); await sleep(200);
+  check(`63 AC-4 at ${w}: after a type With answer the card is on the screen`, await atWord(), await ev(`scrollY`));
+  await key("Escape", 27); await click('[data-k="new-type"]'); await tapWord("tur"); await type(5); await tapWord("tur"); await sleep(200);
+  check(`63 AC-7 at ${w}: opening a marked word does not jump to the list`, await atWord(), await ev(`scrollY`));
+  if (w === 375) { await key("Escape", 27); await tapWord("parken"); check("63 no type spills over its button at 375", await ev(`[...document.querySelectorAll("#tPal .t-type, #tPal .t-act")].every(b => b.scrollWidth <= b.clientWidth)`) === true); }
+}
+// Cancel, Esc and Undo
+const items = async () => (await settled()).items;
+const ctrlZ = () => key("z", 90, 2);
+await view(1280, false); await seed([sentL]); await open({ code: OWNER });
+await click('[data-k="new-answer"]'); await tapWord("tog"); await type(2); await key("Escape", 27);
+check("63 Undo: Esc on a new mark takes it away and leaves nothing to undo", (await items()).length === 0 && !await ev(`document.querySelector("#tUndo")`), await items());
+await tapWord("tog"); await type(2); await send("Input.insertText", { text: "tager" }); await key("Enter", 13, 0, "\r");
+await tapWord("tog"); await ev(`document.querySelector("#tAnswer").focus()`); await put("#tAnswer", "tog'"); await ev(`(() => { const s = document.querySelector("#tType"); s.value = "4"; s.dispatchEvent(new Event("change")); })()`); await settled();
+await click('#tPal [data-k="cancel"]');
+check("63 Cancel puts back the old answer and type", (await items())[0].answer === "tager" && (await items())[0].type === 2, await items());
+await click('[data-k="new-type"]'); await tapWord("havn"); await type(3); await tapWord("havn"); await ev(`(() => { const s = document.querySelector("#tType"); s.value = "8"; s.dispatchEvent(new Event("change")); })()`); await click('#tPal [data-k="done"]'); await ctrlZ();
+check("63 Undo after a type change takes the whole new mark, by Ctrl+Z too", (await items()).map(i => i.quote).join() === "tog", await items());
+await tapWord("jeg"); await click('#tPal [data-k="comment"]'); await sleep(150); await key("Escape", 27);
+check("63 an empty comment left behind is not kept", (await items()).length === 1, await items());
+await tapWord("havn"); await click('#tPal [data-k="good"]'); await click("#tUndo");
+check("63 Undo takes away a new Good", (await items()).length === 1, await items());
+// the printed keys work from inside the panel too
+await tapWord("gammel"); await click('#tPal [data-k="whole"]'); await sleep(150); await key("g", 71, 0, "g");
+check("63 AC-6 G works with the focus in the panel", (await items()).some(i => i.good), await items());
 await view(1280, true); await open({ code: OWNER }); await tapWord("tur"); await shot("63-panel-1280-dark"); await view(1280, false);
 noErrors("63");
 }
