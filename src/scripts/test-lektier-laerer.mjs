@@ -655,5 +655,18 @@ const shown = { ...sentL, marks: { sw: { rev: 1, openedAt: at(0), sentBackAt: nu
 await each("59-marking", async n => { await seed([shown]); await open({ code: OWNER }); await click(".t-badges .t-cb"); await sleep(200); await layout(n); await shot(n); });
 await each("59-v2", async n => { await seed([two(withNote)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
+// ── PD3-54: web addresses in task text are links ──
+const URL1 = "https://example.org/opgave/" + "meget-lang-".repeat(10) + "slut";
+const hrefs = () => ev(`[...document.querySelectorAll("#app a.lk-url")].map(a => a.getAttribute("href") + " " + a.rel).join()`);
+await view(375, false); await seed([]); await open({ code: OWNER, hash: "#new" });
+await put("#tLines", `Læs ${URL1}. javascript:alert(1)`);
+check("54 AC-1 AC-2 his preview: the address is a link", await hrefs() === URL1 + " noopener noreferrer" && await ev(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs());
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [{ id: "sc", date: inDays(3), topic: "Dyr", tasks: [{ id: "c", kind: "write", text: `Skriv om ${URL1}`, goal: null, removed: false }] }] }) });
+await asElev("draft", { text: CHECKED, rev: 0 }); await asElev("send", { rev: 1 });
+await open({ code: OWNER, hash: "#t=sc/c" });
+await waitFor(`document.querySelector(".lk-task-line")`);
+check("54 AC-1 AC-4 the sent text's task line: a link that wraps", await hrefs() === URL1 + " noopener noreferrer" && await ev(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs());
+await view(1280, false);
+
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);

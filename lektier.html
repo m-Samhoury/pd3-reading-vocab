@@ -49,6 +49,12 @@
 .lk-lia small { display: flex; align-items: center; gap: 5px; font-size: .8125rem; font-weight: 500; }
 .lk-lia small .k-i { width: 14px; height: 14px; }
 .lk-li.is-done .lk-lia > span { font-weight: 500; }
+.lk-url { overflow-wrap: anywhere; }
+.lk-lia.has-url { position: relative; }
+.lk-cover { position: absolute; inset: 0; border-radius: inherit; }
+.has-url > span, .has-url > small { position: relative; pointer-events: none; }
+.has-url .lk-url { pointer-events: auto; }
+.lk-desk h2 { overflow-wrap: anywhere; min-width: 0; }
 .lk-tick { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; border-radius: 50%; color: var(--ink); cursor: pointer; }
 .lk-tick > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px dashed color-mix(in srgb, currentColor 55%, transparent); }
 .lk-tick .k-i { width: 18px; height: 18px; opacity: 0; }
@@ -186,7 +192,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.27e66ba731.js"></script>
-<script src="assets/lektier.3a2903cfbe.js"></script>
+<script src="assets/lektier.a03130312a.js"></script>
 <script>
 (() => {
   const { el, store } = PD3;
@@ -375,10 +381,14 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   };
   function row(l, t, cur) {
     const [ic] = kindOf(t), st = statusOf(l, t);
+    const parts = PD3Lektier.linked(t.text), hasUrl = parts.length > 1;
+    const to = { href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null };
+    const inside = [el("span", { lang: "da", translate: "no" }, ...parts),
+      el("small", { id: "st-" + t.id }, icon(ic), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))];
+    // a link cannot sit inside the row's link: with an address, the row's link lies over the row and the address over it
     return el("li", { class: ("lk-li" + (cur ? " is-cur" : "") + (isDone(l, t) ? " is-done" : "")) }, tickButton(l, t),
-      el("a", { class: "lk-lia", href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null },
-        el("span", { lang: "da", translate: "no" }, String(t.text)),
-        el("small", null, icon(ic), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))));
+      hasUrl ? el("div", { class: "lk-lia has-url" }, el("a", { class: "lk-cover", ...to, "aria-label": String(t.text), "aria-describedby": "st-" + t.id, lang: "da" }), ...inside)
+        : el("a", { class: "lk-lia", ...to }, ...inside));
   }
 
   function older(l, tag) {
@@ -1015,8 +1025,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const a = [...app.querySelectorAll("a[data-task]")].find(x => x.dataset.task === tid);
     if (!a) return;
     const n = countWords(text), st = n ? pair("nWords", n) : pair("none_");
-    a.querySelector(".lk-st").textContent = st[0];
-    a.querySelector(".lk-sten").textContent = ` (${st[1]})`;
+    a.closest("li").querySelector(".lk-st").textContent = st[0];
+    a.closest("li").querySelector(".lk-sten").textContent = ` (${st[1]})`;
     const tag = app.querySelector(".lk-desk .lk-state");
     if (tag && tag.closest(".lk-desk").dataset.task === tid) tag.replaceWith(stateTag(n));
   }
@@ -1036,7 +1046,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
         isSent(l, t) ? el("span", { class: "k-tag line" }, icon("check"), two(...sentState(l, t))) : done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
-      el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, String(t.text)),
+      el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, ...PD3Lektier.linked(t.text)),
       t.kind !== "write" ? null : ["marked", "v2sent"].includes(PD3Lektier.taskStatus(l, t)) ? markedView(l, t) : isSent(l, t) ? sentView(l, t) : editor(l, t),
       el("div", { class: "lk-acts" }, byHand(l, t) ? mark : null, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
   }
@@ -1100,7 +1110,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     for (const a of box.querySelectorAll("a[data-task]")) {
       const cur = a.dataset.task === tid;
       a.toggleAttribute("aria-current", cur); if (cur) a.setAttribute("aria-current", "true");
-      a.parentElement.classList.toggle("is-cur", cur);
+      a.closest("li").classList.toggle("is-cur", cur);
     }
     app.querySelector(".lk-desk").replaceWith(desk(l));
     app.querySelector("#deskH").focus({ preventScroll: true });
