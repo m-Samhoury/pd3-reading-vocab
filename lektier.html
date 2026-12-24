@@ -528,12 +528,13 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     }
     sendBtn.addEventListener("click", () => {
       const n = countWords(input.value);
+      if (ed.checking) return;
       if (ed.goal && n >= min && n < ed.goal && !ed.sending && !ed.other) { ed.note = "underGoal"; paint(); return; }
       if (v === 2 && n >= min && plain(input.value) === plain(ed.v1) && !ed.sending && !ed.other) { ed.note = "sameAsV1"; paint(); return; }   // asked once
       send();
     });
     const keepLocal = () => setDraft(k, { text: input.value, base: ed.rev, ...(ed.sent.length ? { sent: ed.sent } : {}) });
-    const adopt = rec => { input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; ed.sent = []; ed.note = ""; setDraft(k, null); };
+    const adopt = rec => { if (String(rec.text || "") !== input.value) check?.reset(); input.value = String(rec.text || ""); ed.rev = rec.rev; ed.savedAt = rec.updatedAt; ed.dirty = ed.failed = false; ed.other = null; ed.sent = []; ed.note = ""; setDraft(k, null); };
     const plan = ms => { clearTimeout(ed.timer); ed.timer = setTimeout(save, ms); };
 
     async function save() {
@@ -604,11 +605,11 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   function selfCheck(ed, input, sendBtn, repaint, save, lid, tid) {
     const back = el("div", { class: "lk-hl-back", "aria-hidden": "true" }), box = el("div", { class: "lk-hl" }, back, input);
     const said = el("p", { class: "sr-only", role: "status" }), result = el("div", { class: "lk-check" });
-    const uses = el("p", { class: "lk-uses" }), ai = el("p", { class: "lk-ai", id: "aiLine" });
+    const uses = el("p", { class: "lk-uses", role: "status" }), ai = el("p", { class: "lk-ai", id: "aiLine" });
     const button = el("button", { type: "button", class: "btn go", id: "selfCheck", "data-focus": "check", "aria-describedby": "why aiLine" });
     box.append(said);
     let res = null,          // {id, text, counts, total} of the last check, or {error}
-      open = 0, turn = 0, loadingType = 0, shownSig = "", placesDown = false, note = "";
+      open = 0, turn = 0, want = 0, shownSig = "", placesDown = false, note = "";
     const places = new Map();                              // type -> places in res.text
     const chips = types => el("ul", { class: "lk-chips" }, ...types.map(n => el("li", { lang: "da" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(n)), TYPES[n - 1][0])));
 
@@ -639,17 +640,16 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     }
     input.addEventListener("scroll", () => { back.scrollTop = input.scrollTop; });
 
-    async function show(type) {
+    async function show(type) {                            // the last tap wins
       placesDown = false;
-      if (open === type) { open = 0; return repaint(); }
+      if (open === type) { open = want = 0; return repaint(); }
+      want = type;
       if (!places.has(type)) {
-        if (loadingType) return;
-        loadingType = type;
         const mine = turn, r = await PD3Lektier.call("check.places", { as: "elev", lessonId: lid, taskId: tid, checkId: res.id, type });
-        loadingType = 0;
         if (mine !== turn) return;
-        if (!r.ok || !Array.isArray(r.data?.places)) { placesDown = true; return repaint(); }
-        places.set(type, r.data.places);
+        if (r.ok && Array.isArray(r.data?.places)) places.set(type, r.data.places);
+        if (want !== type) return;
+        if (!places.has(type)) { placesDown = true; return repaint(); }
       }
       open = type;
       repaint();
@@ -686,7 +686,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 
     function view() {
       if (ed.checking) {
-        const stop = el("button", { type: "button", class: "btn sm", id: "cancelCheck" }, bi("cancel"));
+        const stop = el("button", { type: "button", class: "btn sm", id: "cancelCheck", "data-focus": "cancel" }, bi("cancel"));
         stop.addEventListener("click", () => { turn++; ed.checking = false; input.readOnly = false; repaint(); button.focus(); });
         return el("div", { class: "lk-res" }, el("div", { class: "lk-wait" }, el("p", { role: "status" }, el("b", null, bi("checking"))), stop));
       }
@@ -700,7 +700,9 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const buttons = Object.keys(res.counts).map(Number).map(n => {
         const b = el("button", { type: "button", class: "lk-chip", lang: "da", "aria-pressed": String(open === n), "data-focus": "type-" + n, "data-type": String(n) },
           el("span", { class: "lk-n", "aria-hidden": "true" }, String(n)), TYPES[n - 1][0], " ", el("b", null, String(res.counts[n])));
-        b.addEventListener("click", async () => { await show(n); result.querySelector(`[data-type="${n}"]`)?.focus({ preventScroll: true }); });
+        b.addEventListener("click", async () => { await show(n);
+          const at = document.activeElement;                 // never pull the focus out of the text
+          if (at === document.body || at?.classList.contains("lk-chip")) result.querySelector(`[data-type="${n}"]`)?.focus({ preventScroll: true }); });
         return b;
       });
       const marked = mark();
@@ -726,7 +728,11 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       const v = on && !ed.other ? view() : null;
       result.replaceChildren(...(v ? [v] : []));
     }
-    return { box, result, uses, ai, button, paint };
+    function reset() {
+      turn++; res = null; open = want = 0; places.clear(); placesDown = false; note = ""; shownSig = "";
+      if (ed.checking) { ed.checking = false; input.readOnly = false; }
+    }
+    return { box, result, uses, ai, button, paint, reset };
   }
 
   function editor(l, t, v = 1) {

@@ -797,6 +797,33 @@ for (const [name, set, say] of [["down", { fail: "down" }, /virker ikke lige nu.
   check(`43 ${name}: Send is still on`, await q(`document.getElementById("send").getAttribute("aria-disabled")`) === "false",
     await q(`[document.getElementById("send").getAttribute("aria-disabled"), document.querySelector(".lk-why").textContent, document.querySelector(".lk-other").hidden, ${ta}.value.length]`));
 }
+// places come slowly: the last tap wins, and the focus stays in the text
+const slowPlaces = () => q(`(() => { const real = PD3Lektier.call; PD3Lektier.call = async (op, x) => { if (op === "check.places") await new Promise(go => setTimeout(go, 700)); return real(op, x); }; })()`);
+await startCheck();
+await runCheck();
+await slowPlaces();
+await click('.lk-chip[data-type="8"]');
+await click('.lk-chip[data-type="6"]');
+await q(`${ta}.focus()`);
+await sleep(1200);
+check("43 two quick taps: the last type shows", JSON.stringify(await marks()) === '["på","på","på"]', await marks());
+check("43 places arriving never take the focus from the text", await q(`document.activeElement === ${ta}`) === true);
+// Send under the word goal while a check runs
+await startCheck({ delay: 1500 });
+await click("#selfCheck");
+await click("#send");
+check("43 Send while checking: no dead Send alligevel", await q(`!document.getElementById("sendAnyway")`) === true);
+await sleep(1800);
+// another text arrives in the box: the old check goes
+await startCheck();
+await runCheck();
+await click('.lk-chip[data-type="8"]');
+await waitFor(`document.querySelector(".lk-hl-back mark")`, 4000);
+await elev("draft", { version: 1, text: "En helt anden tekst om en bil.", rev: (await serverDraft()).rev });
+await q(`${ta}.blur(); document.dispatchEvent(new Event("visibilitychange"))`);
+await waitFor(`${ta}.value.startsWith("En helt")`, 5000);
+check("43 the text from the other device is in the box", (await q(`${ta}.value`)).startsWith("En helt"), await q(`${ta}.value`));
+check("43 a text from another device clears the old result and marks", (await marks()).length === 0 && await q(`!document.querySelector(".lk-check .lk-res")`) === true, await res());
 await startCheck({ delay: 1500 });
 await click("#selfCheck");
 await waitFor(`document.getElementById("cancelCheck")`, 4000);
