@@ -129,6 +129,31 @@ const s2 = (await laerer("get")).data.lessons[0].work.texts.t2.v2.sentAt;
 r = await laerer("v2.save", { ...c, v2SentAt: s2, rev: 3, decisions: {}, comment: "", close: true });
 ok(r.status === 200 && r.data.lesson.marks.t2.v2.closedAt, "a comment without a type needs no decision");
 
+// ── a Good mark ──
+await seed(storage, { lessons: [{ id: "g", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: null } } } }] });
+const g = { lessonId: "g", taskId: "t2" };
+const praise = { ...said, good: true };
+ok((await laerer("marks.save", { ...g, rev: 0, items: [{ ...praise, note: false, type: 1 }], overall: "" })).status === 400, "a mistake type is never Good");
+ok((await laerer("marks.save", { ...g, rev: 0, items: [{ ...praise, type: 2 }], overall: "" })).status === 400, "a typed comment is never Good");
+r = await laerer("marks.save", { ...g, rev: 0, items: [praise, { ...said, id: "n2", start: 8, end: 12, quote: text.slice(8, 12), comment: "x" }], overall: "" });
+ok(r.status === 200 && r.data.lesson.marks.t2.items[0].good === true && !("good" in r.data.lesson.marks.t2.items[1]), "Good is kept, and only where it was set");
+ok((await laerer("marks.sendback", { ...g, rev: 1 })).status === 200 && (await elev("get")).data.lessons[0].marks.t2.items[0].good === true, "Good needs no words, and the learner gets it");
+await elev("draft", { ...g, version: 2, text: "Vi", rev: 0 });
+await elev("send", { ...g, version: 2, rev: 1 });
+const s3 = (await laerer("get")).data.lessons[0].work.texts.t2.v2.sentAt;
+r = await laerer("v2.save", { ...g, v2SentAt: s3, rev: 2, decisions: {}, comment: "", close: true });
+ok(r.status === 200 && r.data.lesson.marks.t2.v2.closedAt, "a Good mark needs no decision");
+
+// a Good mark and a mistake on the same words, whichever holds the other
+await seed(storage, { lessons: [{ id: "o", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: null } } } }] });
+const o = { lessonId: "o", taskId: "t2" };
+const span = (id, start, end, more) => ({ id, start, end, quote: text.slice(start, end), type: null, mode: "type", answer: "", comment: "", ...more });
+const around = span("g1", 0, 12, { note: true, good: true }), held = span("w1", 0, 4, { type: 3 });
+const inside = span("g2", 14, 18, { note: true, good: true }), holds = span("w2", 13, 22, { type: 4 });
+r = await laerer("marks.save", { ...o, rev: 0, items: [around, held, holds, inside], overall: "" });
+ok(r.status === 200 && r.data.lesson.marks.t2.items.length === 4, "a Good mark may hold a mistake, and lie inside one");
+ok((await laerer("marks.sendback", { ...o, rev: 1 })).status === 200 && (await elev("get")).data.lessons[0].marks.t2.items.length === 4, "and the learner gets both");
+
 // ── drills ──
 const gap = { id: "g1", type: 6, form: "gap", src: "exam", q: "Han venter ___ bussen.", a: "på" };
 const pick = { id: "p1", type: 8, form: "pick", src: "draft", q: "___ have", opts: ["en", "et"], a: "en" };

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.369ec4b9e4.css">
+<link rel="stylesheet" href="assets/common.81eb1ac15f.css">
 <style>
 .lk-page { display: grid; gap: 18px; padding-top: 16px; align-content: start; }
 .lk-narrow { max-width: 720px; }
@@ -98,6 +98,10 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-note.is-on { box-shadow: inset 0 0 0 2px var(--focus), inset 0 -3px 0 var(--turkis-text); }
 .lk-cb { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 7px; background: var(--turkis); color: var(--on-turkis); font: 800 .75rem/1 var(--body); vertical-align: 2px; }
 .lk-cb .k-i { width: 14px; height: 14px; }
+/* praise: green with a star and the word, so it is told apart without the colour too */
+.lk-note.good { background: var(--right-tint); box-shadow: inset 0 -3px 0 var(--right); }
+.lk-note.good.is-on { box-shadow: inset 0 0 0 2px var(--focus), inset 0 -3px 0 var(--right); }
+.lk-cb.good { background: var(--right); color: var(--right-tint); }
 /* the button is 44 px for a finger; the bubble inside it stays small */
 .lk-cbtn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; margin: -10px -5px -10px -9px; padding: 0 9px; border: 0; border-radius: 10px; background: none; vertical-align: middle; cursor: pointer; }
 /* recogito.css is only on his page, but the selection has to stay readable on both */
@@ -271,7 +275,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     markedN: ["Rettet · {0} steder", "Marked · {0} places"], marked1: ["Rettet · 1 sted", "Marked · 1 place"],
     overall: ["Din lærers kommentar", "Your teacher's comment"], nOf: ["{0} af {1}", "{0} of {1}"],
     prevPlace: ["Forrige sted", "Previous place"], nextPlace: ["Næste sted", "Next place"],
-    aComment: ["Kommentar til en sætning", "Comment on a sentence"], onlyType: ["Kun type", "Only the type"], withAnswer: ["Med svar", "With his answer"], findIt: ["Find selv det rigtige.", "Find the right form yourself."],
+    aComment: ["Kommentar til en sætning", "Comment on a sentence"], aGood: ["Godt skrevet", "Well written"], onlyType: ["Kun type", "Only the type"], withAnswer: ["Med svar", "With his answer"], findIt: ["Find selv det rigtige.", "Find the right form yourself."],
     showAnswer: ["Vis svar", "Show the answer"], heWrites: ["Din lærer skriver:", "Your teacher writes:"], place: ["sted {0}", "place {0}"],
     write2: ["Skriv version 2", "Write version 2"], go2: ["Fortsæt version 2", "Continue version 2"], backRead: ["Tilbage", "Back"],
     send2: ["Send version 2", "Send version 2"], yourNew: ["Din nye tekst", "Your new text"], v1h: ["Version 1", "Version 1"], v2h: ["Version 2", "Version 2"],
@@ -809,7 +813,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const TYPES = [["Refleksivt pronomen", "Reflexive pronoun"], ["Verbets tid", "Verb tense"], ["Bestemt/ubestemt", "Definite / indefinite"],
     ["Idiomatisk", "Idiomatic"], ["Omvendt ordstilling", "Inversion"], ["Præposition", "Preposition"], ["Stavning", "Spelling"],
     ["Køn (en / et)", "Gender"], ["Ental/flertal", "Singular / plural"]];
-  const typeName = x => TYPES[x.type - 1] || (x.type === null ? ["Kommentar", "Comment"] : ["Andet", "Other"]);
+  const typeName = x => TYPES[x.type - 1] || (x.good ? T.aGood : x.type === null ? ["Kommentar", "Comment"] : ["Andet", "Other"]);
   const toChange = items => items.filter(x => x.type !== null);       // a comment without a type asks for no change
   const noteAt = new Map();                                // "lessonId/taskId" -> the id of the open note
   const answers = new Set();                               // "lessonId/taskId/markId": answers asked for
@@ -891,7 +895,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     };
     // a comment: its bubble, then its words with the marked places among them; a tap outside those opens it
     const bubble = (n, host) => {
-      const it = look(n.i), b = el("button", { type: "button", class: "lk-cbtn", "data-m": it.id, "data-focus": it.key + it.id, "aria-label": `${text.slice(n.start, n.end) || "–"}: ${it.name}` }, el("span", { class: "lk-cb lk-b", "aria-hidden": "true" }, icon("talk"), it.badge));
+      const it = look(n.i), b = el("button", { type: "button", class: "lk-cbtn", "data-m": it.id, "data-focus": it.key + it.id, "aria-label": `${text.slice(n.start, n.end) || "–"}: ${it.name}` }, el("span", { class: it.good ? "lk-cb lk-b good" : "lk-cb lk-b", "aria-hidden": "true" }, icon(it.good ? "good" : "talk"), it.good ? el("span", { lang: "da" }, "Godt") : it.badge));
       b.addEventListener("click", e => { e.stopPropagation(); show(n.i); });
       spots.push({ ids: [n.i], node: host || b, names: [it.name], words: "", note: true });
       return b;
@@ -902,10 +906,13 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     for (const e of events) {
       if (box && e.start >= boxEnd) shut();
       if (!e.note) { word(e); continue; }
-      if (box) { parts.push(bubble(e)); continue; }                 // two comments on the same words: two bubbles
+      if (box) {                                                    // a second one: its bubble where its own words begin
+        if (e.start > done) { parts.push(text.slice(done, e.start)); done = e.start; }
+        parts.push(bubble(e)); continue;
+      }
       if (e.start < done) { parts.push(bubble(e)); continue; }
       parts.push(text.slice(done, e.start)); done = e.start; boxEnd = e.end;
-      const node = el("span", { class: "lk-note" });
+      const node = el("span", { class: look(e.i).good ? "lk-note good" : "lk-note" });
       box = { el: node, outer: parts };
       parts = [bubble(e, node)];
       node.addEventListener("click", () => show(e.i));
@@ -933,13 +940,13 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     };
     const spots = [];
     const first = marked(text, items, i => ({ cls: items[i].mode === "answer" ? "ans" : "only", id: String(items[i].id), key: "m-",
-      badge: items[i].note ? (items[i].type ? String(items[i].type) : null) : badge(String(items[i].type)), name: `${pair("place", i + 1)[0]}, ${typeName(items[i])[0]}` }), show1, i => !!items[i].note);
+      good: !!items[i].good, badge: items[i].note ? (items[i].type ? String(items[i].type) : null) : badge(String(items[i].type)), name: `${pair("place", i + 1)[0]}, ${typeName(items[i])[0]}` }), show1, i => !!items[i].note);
     spots.push(...first.spots);
     let second = null;
     if (sent2) {
       second = marked(String(two2.text || ""), found, i => {
         const [cls, ic, key] = verdict(i) || ["", "", ""];
-        if (items[i].note) return { cls, id: String(items[i].id), key: "n-", badge: items[i].type ? String(items[i].type) : null, name: `${pair("place", i + 1)[0]}, ${key ? pair(key)[0] : typeName(items[i])[0]}` };
+        if (items[i].note) return { cls, good: !!items[i].good, id: String(items[i].id), key: "n-", badge: items[i].type ? String(items[i].type) : null, name: `${pair("place", i + 1)[0]}, ${key ? pair(key)[0] : typeName(items[i])[0]}` };
         return { cls, rank: ["is-still", "is-same", "is-changed", "is-fixed"].indexOf(cls), id: String(items[i].id), key: "n-", badge: el("span", { class: "lk-b lk-vb", "aria-hidden": "true" }, el("span", { class: "lk-n sm" }, String(items[i].type)), ic ? icon(ic) : null), name: `${pair("place", i + 1)[0]}, ${pair(key)[0]}` };
       }, show1, i => !!items[i].note);
       spots.push(...second.spots);
@@ -964,7 +971,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
       spots.forEach(({ ids, node }) => { const on = ids.includes(at); node.classList.toggle("is-on", on); if (on) node.setAttribute("aria-current", "true"); else node.removeAttribute("aria-current"); });
       const v = sent2 ? verdict(at) : null, now = sent2 ? String(two2.text || "").slice(found[at].start, found[at].end) : "";
       bar.replaceChildren(
-        el("div", { class: "lk-nb-top" }, el("span", { class: "lk-ty" }, x.note ? el("span", { class: "lk-cb", "aria-hidden": "true" }, icon("talk"), x.type ? String(x.type) : null) : el("span", { class: "lk-n", "aria-hidden": "true" }, String(x.type)), two(da, en)),
+        el("div", { class: "lk-nb-top" }, el("span", { class: "lk-ty" }, x.note ? el("span", { class: x.good ? "lk-cb good" : "lk-cb", "aria-hidden": "true" }, icon(x.good ? "good" : "talk"), x.type ? String(x.type) : null) : el("span", { class: "lk-n", "aria-hidden": "true" }, String(x.type)), two(da, en)),
           el("span", { class: "lk-nb-nav" }, step("nPrev", "back", "prevPlace", -1), el("b", null, bi("nOf", "span", at + 1, items.length)), step("nNext", "chev", "nextPlace", 1))),
         el("p", { class: "lk-quote", lang: "da", translate: "no" }, `“${x.quote || ""}”`, sent2 && found[at].changed ? ` → “${now || "–"}”` : ""),
         v ? el("p", { class: "lk-ansline" }, el("span", { class: "k-tag " + (v[0] === "is-fixed" ? "right" : v[0] === "is-still" ? "wrong" : "line") }, v[1] ? icon(v[1]) : null, bi(v[2]))) : "",
@@ -979,8 +986,12 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const mine2 = draftOf(k + "/v2"), unsent2 = sent2 && mine2 && mine2.text.trim() && mine2.text !== two2.text ? mine2.text : closed && !sent2 ? String((mine2 || two2 || {}).text || "") : "";
     const notSent = x => (x ? [bi("unsent", "p"), el("p", { class: "lk-paper lk-unsent", lang: "da", translate: "no" }, x)] : null);
     const overall = m && m.overall ? el("div", { class: "lk-overall" }, el("h3", null, bi("overall")), el("p", { lang: "da", translate: "no" }, String(m.overall))) : null;
-    const noteKey = items.some(x => x.note) ? el("li", null, el("span", { class: "lk-cb", "aria-hidden": "true" }, icon("talk")), bi("aComment")) : null;
-    const keys = pairs => { const list = legend(pairs); if (noteKey) list.append(noteKey); return list; };
+    const noteKey = (has, cls, ic, key) => has ? el("li", null, el("span", { class: cls, "aria-hidden": "true" }, icon(ic)), bi(key)) : null;
+    const keys = pairs => {
+      const list = legend(pairs);
+      list.append(...[noteKey(items.some(x => x.note && !x.good), "lk-cb", "talk", "aComment"), noteKey(items.some(x => x.good), "lk-cb good", "good", "aGood")].filter(Boolean));
+      return list;
+    };
     const notes = items.length ? [bar, keys([["only", "3", "onlyType"], ["ans", "6", "withAnswer"]])] : null;
     const column = (head, ...inner) => el("div", { class: "lk-ver" }, el("h3", { class: "lk-mini" }, T[head][0] === T[head][1] ? T[head][0] : bi(head)), ...inner);   // one "Version 2", not twice
 

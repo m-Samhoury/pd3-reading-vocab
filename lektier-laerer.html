@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Schibsted+Grotesk:wght@400..800&display=swap">
 <script>try { const m = localStorage.getItem("pd3.theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) { /* ignore */ }</script>
-<link rel="stylesheet" href="assets/common.369ec4b9e4.css">
+<link rel="stylesheet" href="assets/common.81eb1ac15f.css">
 <link rel="stylesheet" href="src/vendor/recogito.css?v=4.4.0">
 <style>
 /* Lektier, the teacher's screen (PD3-39 on). English, laptop first. Tokens and k- parts come from common.css.
@@ -127,6 +127,11 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 .t-badges .t-cb::after { content: ""; position: absolute; inset: -3px -8px 0; }
 .t-badges .t-cb.is-on { outline: 3px solid var(--focus); outline-offset: 1px; }
 .t-note { padding: 6px 0; border-radius: 6px; background: var(--turkis-tint); box-shadow: inset 0 -3px 0 var(--turkis-text); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* "Good": praise, green with a star */
+.t-cb.good { background: var(--right); color: var(--right-tint); }
+.t-note.good { background: var(--right-tint); box-shadow: inset 0 -3px 0 var(--right); }
+.t-fields .t-good { justify-self: start; }
+.t-do .t-good .k-i, .t-fields .t-good .k-i { width: 18px; height: 18px; color: var(--right); }
 .t-do { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .t-do p { font-size: .8125rem; color: var(--ink-2); flex: 1 1 100%; }
 .t-mark > .t-cb { justify-content: center; vertical-align: baseline; }
@@ -756,13 +761,20 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     }
     return m;
   }
-  // a comment without a type is only its text, so it needs one
-  const blank = m => m.items.find(i => i.type === null && !i.comment.trim());
+  // a comment without a type is only its text, so it needs one; "Good" says enough by itself
+  const blank = m => m.items.find(i => i.type === null && !i.good && !i.comment.trim());
   const clip = q => q.length > 60 ? q.slice(0, 57).trimEnd() + "…" : q;
   const overlap = (a, b) => a.start < b.end && a.end > b.start;
   const within = (a, b) => b.start <= a.start && a.end <= b.end;
-  // marked words never share words, comments never share words, and a mark is inside a comment or outside it
-  const fits = (items, k) => items.every(o => o === k || !overlap(o, k) || (!!o.note !== !!k.note && within(o.note ? k : o, o.note ? o : k)));
+  // Marked words never share words, comments never do, nor do two Good marks; a comment and a Good may. A mark is inside
+  // a comment or outside it. A Good may hold a mark or lie inside one.
+  const fits = (items, k) => items.every(o => {
+    if (o === k || !overlap(o, k)) return true;
+    if (o.note && k.note) return !!o.good !== !!k.good;
+    if (!o.note && !k.note) return false;
+    const [note, mark] = o.note ? [o, k] : [k, o];
+    return within(mark, note) || !!note.good && within(note, mark);
+  });
   // after "Send back" the learner sees every save at once, so a half-made mark is not saved
   const held = m => !m.sentBackAt ? "" : blank(m) ? `Not saved: write the comment on “${clip(blank(m).quote)}” or delete it, because your student already sees these marks.`
     : !m.items.length && !m.overall.trim() ? "Not saved: your student already sees this, so keep at least one mark or a comment." : "";
@@ -854,7 +866,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const m = stateFor(x), text = x.text.text;
     const W = [...text.matchAll(/[\p{L}\p{M}\p{N}]+(?:[-'’.][\p{L}\p{M}\p{N}]+)*/gu)].map(w => ({ start: w.index, end: w.index + w[0].length }));
     const locked = () => m.closed || m.busy;
-    const box = el("div", { class: "t-marktext", id: "tText", lang: "da", tabindex: "0", role: "group", "aria-label": "The text. Arrows move, Space selects, S takes the sentence, C comments, 1 to 9 marks." }, text);
+    const box = el("div", { class: "t-marktext", id: "tText", lang: "da", tabindex: "0", role: "group", "aria-label": "The text. G marks Good. Arrows move, Space selects, S takes the sentence, C comments, 1 to 9 marks." }, text);
     const badges = el("div", { class: "t-badges", "aria-hidden": "true" });
     const wrap = el("div", { class: "t-markwrap" }, box, badges);
     const pal = el("div", { class: "t-pal", id: "tPal" }), side = el("div", { class: "t-side" });
@@ -881,7 +893,21 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       for (const k of m.items) if (!k.note && overlap(k, { start, end })) { start = Math.min(start, k.start); end = Math.max(end, k.end); }
       return { start, end, quote: text.slice(start, end) };
     }
-    const noteIn = v => m.items.find(k => k.note && overlap(k, v));
+    const noteIn = v => m.items.find(k => k.note && !k.good && overlap(k, v));
+    const goodIn = v => m.items.find(k => k.good && overlap(k, v));
+    // what praise would cover: the selection, grown only where it would cut through a marked word
+    function goodSpan() {
+      let { start, end } = spanOf(m.sel);
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const k of m.items) {
+          const span = { start, end };
+          if (k.note || !overlap(k, span) || within(k, span) || within(span, k)) continue;
+          start = Math.min(start, k.start); end = Math.max(end, k.end); grew = true;
+        }
+      }
+      return { start, end, quote: text.slice(start, end) };
+    }
     const rangeOf = (start, end) => { const r = document.createRange(); r.setStart(box.firstChild, start); r.setEnd(box.firstChild, end); return r; };
     const wordAt = (px, py) => W.findIndex(w => [...rangeOf(w.start, w.end).getClientRects()].some(r => px >= r.left - 3 && px <= r.right + 3 && py >= r.top - 10 && py <= r.bottom + 10));
 
@@ -893,7 +919,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         if (a.id === "sel") return { fill: c("--kobolt"), fillOpacity: .32, underlineStyle: "solid", underlineColor: c("--kobolt-text"), underlineThickness: 3 };
         if (a.id === "cur") return { fill: c("--kobolt"), fillOpacity: .12, underlineStyle: "double", underlineColor: c("--focus"), underlineThickness: 5 };
         const k = m.items.find(i => i.id === a.id);
-        if (k?.note) return { fill: c("--turkis-tint"), fillOpacity: 1, underlineStyle: "solid", underlineColor: c("--turkis-text"), underlineThickness: m.open === a.id ? 6 : 3 };
+        if (k?.note) return { fill: c(k.good ? "--right-tint" : "--turkis-tint"), fillOpacity: 1, underlineStyle: "solid", underlineColor: c(k.good ? "--right" : "--turkis-text"), underlineThickness: m.open === a.id ? 6 : 3 };
         return { fill: c("--gul-tint"), fillOpacity: 1, underlineStyle: k?.mode === "answer" ? "solid" : "dashed", underlineColor: c("--gul-text"), underlineThickness: m.open === a.id ? 6 : 3 };
       });
       anno?.setAnnotations(list.map(k => ({ id: k.id, bodies: [], target: { annotation: k.id, selector: [{ start: k.start, end: k.end, quote: text.slice(k.start, k.end) }] } })));
@@ -905,7 +931,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       badges.replaceChildren(...m.items.map(k => {
         const rects = [...rangeOf(k.start, k.end).getClientRects()];
         if (k.note) {                                            // its bubble sits where the sentence begins
-          const r = rects[0], b = el("span", { class: "t-cb" + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: "Comment", style: `left:${Math.max(0, r.left - base.left - 4)}px;top:${r.top - base.top - 22}px` }, icon("talk"), k.type || "");
+          const r = rects[0], b = el("span", { class: "t-cb" + (k.good ? " good" : "") + (m.open === k.id ? " is-on" : ""), "data-m": k.id, title: k.good ? "Good" : "Comment", style: `left:${Math.max(0, r.left - base.left - 4)}px;top:${r.top - base.top - 22}px` }, icon(k.good ? "good" : "talk"), k.type || "");
           b.addEventListener("click", () => openMark(k.id));
           return b;
         }
@@ -913,7 +939,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return el("span", { class: "t-n", "data-m": k.id, style: `left:${r.right - base.left - 8}px;top:${r.top - base.top - 12}px` }, k.type);
       }));
       // a bubble never lies under a word's number: it steps to the right of it
-      for (const b of badges.querySelectorAll(".t-cb")) for (const n of [...badges.querySelectorAll(".t-n")].sort((x, y) => x.offsetLeft - y.offsetLeft))
+      const bubbles = [...badges.querySelectorAll(".t-cb")];       // nor under another bubble
+      for (const [i, b] of bubbles.entries()) for (const n of [...badges.querySelectorAll(".t-n"), ...bubbles.slice(0, i)].sort((x, y) => x.offsetLeft - y.offsetLeft))
         if (b.offsetLeft < n.offsetLeft + n.offsetWidth && n.offsetLeft < b.offsetLeft + b.offsetWidth && b.offsetTop < n.offsetTop + n.offsetHeight && n.offsetTop < b.offsetTop + b.offsetHeight) b.style.left = n.offsetLeft + n.offsetWidth + 2 + "px";
     }
     function select(sel) {
@@ -930,7 +957,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     function pick(i, extend, touch) {
       const k = markAt(i), s = m.sel, one = s && s.a === s.b;
       m.cursor = i;
-      if (k && !(extend && s)) return openMark(k.id);
+      if (k && !extend) return openMark(k.id);                   // with Shift a marked word is selected, so it can be Good
       if (locked()) return noteOn(i) && openMark(noteOn(i).id);
       if (s && extend) return select({ a: s.a, b: i });
       if (one && s.a === i) return select(null);
@@ -960,6 +987,19 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       change(m); draw();
       side.querySelector("#tComment")?.focus();
     }
+    // praise on words or a sentence: no type, no answer, and a comment only if there is something to add
+    function good() {
+      // with nothing selected, the open mistake's own words
+      const own = !m.sel && m.items.find(k => k.id === m.open && !k.note);
+      if (!(m.sel || own) || locked()) { if (!locked()) live.textContent = "Select words or a sentence first."; return; }
+      const v = own ? { start: own.start, end: own.end, quote: own.quote } : goodSpan(), there = goodIn(v);
+      if (there) return openMark(there.id);
+      if (v.quote.length > 5000) { m.said = "Too long for one mark. Select less."; return status(m); }
+      const k = { id: newId(), ...v, type: null, mode: "type", answer: "", comment: "", note: true, good: true };
+      m.items.push(k); m.sel = null; m.open = k.id; m.gone = null;
+      live.textContent = `Good: ${v.quote}`;
+      change(m); draw();
+    }
     function whole() { if (locked()) return; select(sentence(m.sel || { a: m.cursor, b: m.cursor })); pal.querySelector('[data-k="comment"]')?.focus(); }
 
     function drawPal() {
@@ -974,7 +1014,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         if (all) all.addEventListener("click", whole);
         const note = el("button", { type: "button", class: "btn sm go", "data-k": "comment" }, icon("talk"), noteIn(commentSpan()) ? "Open the comment" : "Comment");
         note.addEventListener("click", comment);
-        acts = el("div", { class: "t-do" }, note, all, typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not." : "A type cannot go across the edge of a comment."));
+        const praise = el("button", { type: "button", class: "btn sm t-good", "data-k": "good", title: "Key G" }, icon("good"), goodIn(goodSpan()) ? "Open the Good mark" : "Good");
+        praise.addEventListener("click", good);
+        acts = el("div", { class: "t-do" }, note, praise, all, typed ? null : el("p", null, m.items.some(k => !k.note && overlap(k, v)) ? "Some of these words are marked. A type goes on words that are not."
+          : `A type cannot go across the edge of a ${m.items.some(k => k.good && overlap(k, v) && !within(k, v) && !within(v, k)) ? "Good mark" : "comment"}.`));
       }
       pal.replaceChildren(
         el("div", { class: "t-sel" }, el("span", null, v ? ["Selected: ", el("strong", null, `“${clip(v.quote)}”`), typed ? ". Tap a type, or comment." : "."] : "Select a word or a sentence in the text."), clear),
@@ -995,13 +1038,14 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return b;
       }));
     }
-    const summary = k => k.type === null ? k.comment || "Not written yet" : k.mode === "answer" ? "Answer: " + k.answer : "Only type" + (k.comment ? " · " + k.comment : "");
+    const summary = k => k.type === null ? k.comment || (k.good ? "No comment" : "Not written yet") : k.mode === "answer" ? "Answer: " + k.answer : "Only type" + (k.comment ? " · " + k.comment : "");
     function row(k) {
-      const open = m.open === k.id, type = k.note ? "Comment" + (k.type ? " · " + TYPES[k.type - 1][0] : "") : TYPES[k.type - 1][0];
+      const open = m.open === k.id, type = k.good ? "Good" : k.note ? "Comment" + (k.type ? " · " + TYPES[k.type - 1][0] : "") : TYPES[k.type - 1][0];
+      const thing = k.good ? "Good mark" : k.note ? "comment" : "mark";
       const sub = el("small", null, summary(k));
       const what = el("button", { type: "button", class: "t-what", "aria-expanded": String(open), "data-k": "open-" + k.id }, el("span", null, el("strong", null, type), " “", clip(k.quote), "”"), sub);
       what.addEventListener("click", () => { m.open = open ? null : k.id; draw(); });
-      const del = el("button", { type: "button", class: "iconbtn", "aria-label": `Delete the ${k.note ? "comment" : "mark"} on “${clip(k.quote)}”`, title: "Delete", disabled: locked() }, icon("x"));
+      const del = el("button", { type: "button", class: "iconbtn", "aria-label": `Delete the ${thing} on “${clip(k.quote)}”`, title: "Delete", disabled: locked() }, icon("x"));
       del.addEventListener("click", () => {
         m.items = m.items.filter(i => i !== k); m.gone = k; m.open = null; change(m); draw();
         side.querySelector("#tUndo")?.focus();
@@ -1012,7 +1056,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         n.addEventListener("input", () => { k[key] = n.value; sub.textContent = summary(k); change(m); });
         return n;
       };
-      const badge = k.note ? el("span", { class: "t-cb", "aria-hidden": "true" }, icon("talk"), k.type || "") : el("span", { class: "t-n", "aria-hidden": "true" }, k.type);
+      const badge = k.note ? el("span", { class: k.good ? "t-cb good" : "t-cb", "aria-hidden": "true" }, icon(k.good ? "good" : "talk"), k.type || "") : el("span", { class: "t-n", "aria-hidden": "true" }, k.type);
       const answer = () => {                      // text in it makes the mark With answer, none makes it Only type
         const n = el("input", { class: "k-input", id: "tAnswer", type: "text", "aria-label": `Right form for “${clip(k.quote)}”`, placeholder: "The right form (optional)", maxlength: "1000", autocomplete: "off", spellcheck: "false", lang: "da", disabled: locked() });
         n.value = k.mode === "answer" ? k.answer : "";          // an answer stored beside Only type stays unused
@@ -1020,7 +1064,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return n;
       };
       let fields = null;
-      if (open && k.note) {
+      if (open && k.good) fields = el("div", { class: "t-fields" }, field("tComment", `Say why “${clip(k.quote)}” is good`, "comment", 2000, "Say why (optional)"));
+      else if (open && k.note) {
         const text = el("textarea", { class: "k-input", id: "tComment", "aria-label": `Comment on “${clip(k.quote)}”`, maxlength: "2000", placeholder: "Comment on this sentence", disabled: locked() });
         text.value = k.comment;
         text.addEventListener("input", () => { k.comment = text.value; sub.textContent = summary(k); change(m); });
@@ -1028,7 +1073,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         types.value = String(k.type || "");
         types.addEventListener("change", () => { k.type = +types.value || null; if (!k.type) { k.mode = "type"; k.answer = ""; } change(m); draw(); });
         fields = el("div", { class: "t-fields" }, text, el("label", null, "Mistake type (optional)", types), k.type ? answer() : null);
-      } else if (open) fields = el("div", { class: "t-fields" }, answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"));
+      } else if (open) {
+        const too = !locked() && !goodIn(k) && el("button", { type: "button", class: "btn sm t-good", "data-k": "goodtoo", title: "Key G" }, icon("good"), "Good too");
+        if (too) too.addEventListener("click", () => { m.sel = null; good(); });
+        fields = el("div", { class: "t-fields" }, answer(), field("tComment", `Comment on “${clip(k.quote)}”`, "comment", 2000, "Short comment (optional)"), too);
+      }
       return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, badge, what, del, fields);
     }
     function drawSide() {
@@ -1048,7 +1097,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           draw();
           side.querySelector(`[data-k="open-${k.id}"]`)?.focus();
         });
-        undo = el("div", { class: "t-gone" }, el("span", null, `${m.gone.note ? "Comment" : "Mark"} on “${clip(m.gone.quote)}” deleted.`), b);
+        undo = el("div", { class: "t-gone" }, el("span", null, `${m.gone.good ? "Good mark" : m.gone.note ? "Comment" : "Mark"} on “${clip(m.gone.quote)}” deleted.`), b);
       }
       let clash = null;
       if (m.clash) {
@@ -1135,12 +1184,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       else if (e.key === "Escape") select(null);
       else if (e.key.toLowerCase() === "s") { e.preventDefault(); whole(); box.focus(); }
       else if (e.key.toLowerCase() === "c") { e.preventDefault(); comment(); }
+      else if (e.key.toLowerCase() === "g") { e.preventDefault(); good(); }
       else if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tag(+e.key); }
     });
 
     const node = el("div", { class: "t-two" },
       el("div", { class: "t-left" }, wrap, live,
-        el("details", { class: "t-keys" }, el("summary", null, "Keys"), el("p", null, "Arrows move, Space selects, Shift + arrow takes more words, S takes the whole sentence, C comments, 1 to 9 marks, Esc clears. With the mouse: click a word, drag, or Shift-click.")),
+        el("details", { class: "t-keys" }, el("summary", null, "Keys"), el("p", null, "Arrows move, Space selects, Shift + arrow takes more words, S takes the whole sentence, C comments, 1 to 9 marks, G marks Good, Esc clears. With the mouse: click a word, drag, or Shift-click.")),
         pal), side);
     draw();
     function mount() {                               // Recogito measures the text, so it starts once the page shows it
@@ -1151,7 +1201,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         const a0 = W.findIndex(w => w.end > s.start), b0 = W.findLastIndex(w => w.start < s.end);
         if (a0 < 0 || b0 < a0) return paint();
         const one = markAt(a0);
-        if (one && markAt(b0) === one) return openMark(one.id);                              // a drag inside one mark
+        // a drag inside one mark opens it; over some of its words only, it selects them, so they can be Good
+        if (one && markAt(b0) === one && (a0 === b0 || W[a0].start <= one.start && W[b0].end >= one.end)) return openMark(one.id);
         if (locked()) return paint();
         m.cursor = a0; select({ a: a0, b: b0 });                                            // whole words, never half of one
       }));
@@ -1294,12 +1345,12 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       }
       into.append(text.slice(at, Math.max(at, to)));
     };
-    const bubble = p => el("span", { class: "t-cb", role: "img", "aria-label": "Comment" + (p.mark.type ? ", " + TYPES[p.mark.type - 1][0] : "") }, icon("talk"), p.mark.type || "");
+    const bubble = p => el("span", { class: p.mark.good ? "t-cb good" : "t-cb", role: "img", "aria-label": p.mark.good ? "Good" : "Comment" + (p.mark.type ? ", " + TYPES[p.mark.type - 1][0] : "") }, icon(p.mark.good ? "good" : "talk"), p.mark.type || "");
     let done = 0, lastNote = null;
     for (const n of notes) {
       if (n.start < done) { lastNote?.append(bubble(n)); continue; }
       marked(box, done, n.start, words.filter(w => w.start >= done && w.start < n.start));
-      lastNote = el("span", { class: "t-note" }, bubble(n));
+      lastNote = el("span", { class: n.mark.good ? "t-note good" : "t-note" }, bubble(n));
       marked(lastNote, n.start, n.end, words.filter(w => w.start >= n.start && w.start < n.end));
       box.append(lastNote);
       done = n.end;
@@ -1340,7 +1391,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       list.replaceChildren(...d.first.map(id => {
         const m = d.items.find(i => i.id === id), now = found[id], mine = d.decisions[id];
         const said = m.comment && el("p", { class: m.type ? "lk-sub" : null }, m.comment);
-        if (!m.type) return el("li", { "data-mark": id }, el("span", { class: "t-cb", "aria-hidden": "true" }, icon("talk")), el("strong", null, "Comment"),
+        if (!m.type) return el("li", { "data-mark": id }, el("span", { class: m.good ? "t-cb good" : "t-cb", "aria-hidden": "true" }, icon(m.good ? "good" : "talk")), el("strong", null, m.good ? "Good" : "Comment"),
           el("p", { class: "lk-sub", lang: "da" }, "“", clip(m.quote), "”"), said);
         const why = !mine && auto(m) ? "Same as your answer. Set for you."
           : `${given(m) ? "Your answer: " + given(m) + "." : "Only type."} ${!now.text ? "The words are gone." : now.changed ? "Changed." : "Not changed."}`;

@@ -651,6 +651,54 @@ const counter = () => q(`document.querySelector(".lk-count")?.textContent || ""`
 const vers = () => q(`document.querySelectorAll(".lk-ver").length`);
 const fixedText = "Forresten: " + v1text.replace("jeg gik", "gik jeg").replace("træ,", "træer,");
 const start2 = async (opts = {}) => { await reset(markedState()); await open("lektier.html#o=now/c", { code: OWNER, ...opts }); await settled(); await click("#write2"); };
+// ── PD3-66: a Good mark is praise ──
+const praise = { ...mk("g1", "i skoven", null, "type"), note: true, good: true };
+await reset(markedState({ items: [...items, praise] }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("66 AC-7 praise is not counted as a place", await row() === "Rettet · 3 steder" && /Rettet · 3 steder/.test(await page()), await row());
+check("66 AC-6 a star and the word Godt where the praise is", await q(`(() => { const b = document.querySelector(".lk-note.good > .lk-cbtn .lk-cb.good"); return !!b && b.textContent === "Godt" && !!b.querySelector('[data-i="good"]'); })()`) === true);
+await click(".lk-note.good > .lk-cbtn");
+check("66 AC-6 its note says so in Danish and English, with no answer line", /Godt skrevet/.test(await noteText()) && /Well written/.test(await noteText()) && !/Kun type|Med svar|Kommentar/.test(await noteText()), await noteText());
+check("66 the legend names it", /Godt skrevet/.test(await q(`document.querySelector(".lk-legend").textContent`)) && !/Kommentar til/.test(await q(`document.querySelector(".lk-legend").textContent`)));
+await click("#write2");
+check("66 AC-7 version 2 counts only the mistakes", await counter() === "0 af 3 steder ændret", await counter());
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await reset(markedState({ items: [...items, praise] }));
+  await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
+  await settled();
+  await click(".lk-note.good > .lk-cbtn");
+  await looksRight(`66 ${width} ${scheme}: width, contrast, targets`);
+  noErrors(`66 ${width} ${scheme}: no console errors`);
+  await shot(`66-good-${width}-${scheme}`);
+}
+// praise inside a mistake, around one, and beside a comment on the same words: each can be opened
+const good = (id, quote) => ({ ...mk(id, quote, null, "type"), note: true, good: true });
+const both = [...items, good("g2", "gik"), good("g3", "Der var mange træ,"), { ...mk("c1", "Der var mange træ,", null, "type", "", "Pas på."), note: true }];
+await reset(markedState({ items: both }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+const opened = [];
+for (const sel of ['.lk-cbtn[data-m="g2"]', 'mark[data-m="m1"]', '.lk-cbtn[data-m="g3"]', 'mark[data-m="m2"]', '.lk-cbtn[data-m="c1"]']) { await click(sel); opened.push(await noteText()); }
+check("66 AC-6 praise and a mistake on the same words can each be opened", /Godt skrevet.*“gik”/.test(opened[0]) && /Omvendt ordstilling/.test(opened[1]) && /Godt skrevet.*“Der var mange træ,”/.test(opened[2]) && /Ental/.test(opened[3]) && /Pas på/.test(opened[4]), opened.map(t => t.slice(0, 60)));
+await reset(markedState({ items: [{ ...mk("c2", "Der var mange træ,", null, "type", "", "Pas på."), note: true }, good("g4", "mange")] }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("66 praise inside a comment begins at the praised word", await q(`document.querySelector('.lk-cbtn[data-m="g4"]').previousSibling.textContent`) === "Der var ");
+await reset(markedState({ items: both }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("66 and the text still reads as written", await q(`(() => { const p = document.querySelector(".lk-marked .lk-paper").cloneNode(true); p.querySelectorAll(".lk-n, .lk-cbtn").forEach(n => n.remove()); return p.textContent; })()`) === v1text);
+await reset(markedState({ items: [praise] }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+check("66 AC-7 only praise: marked, no places", await row() === "Rettet", await row());
+await reset(markedState({ items: [...items, praise] }));
+await open("index.html", { code: OWNER });
+await waitFor(`!!document.getElementById("lk")`, 5000);
+check("66 AC-7 I dag counts the mistakes only", /Rettet af din lærer · 3 steder/.test(await q(`document.getElementById("lk").textContent`)));
+await reset({ lessons: [] });
+
 // ── PD3-59: a comment on a sentence ──────────────────────────────────────────────
 const sentence = "Der var mange træ, og jeg så en stor hund som løb meget hurtigt forbi mig og væk.";
 const said = { ...mk("n1", sentence, null, "type", "", "Del den i to sætninger."), note: true };

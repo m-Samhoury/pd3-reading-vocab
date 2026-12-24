@@ -123,8 +123,11 @@ function cleanItems(items, text) {
     // a note is a comment on a run of words (a sentence): it may have no type, and may hold marked words
     const note = m.note === true, type = note && (m.type === null || m.type === undefined) ? null : int(m.type, 1, 9);
     if (type === null && m.mode !== "type") throw bad();
+    // "Good" is praise, not a mistake: it is a comment without a type, and needs no words of its own
+    const good = m.good === true;
+    if (good && !(note && type === null)) throw bad();
     return { id: mid, start, end, quote: str(m.quote, note ? 5000 : 1000), type, mode: m.mode,
-      answer: type === null ? "" : str(m.answer ?? "", 1000), comment: str(m.comment ?? "", 2000), ...(note ? { note } : {}) };
+      answer: type === null ? "" : str(m.answer ?? "", 1000), comment: str(m.comment ?? "", 2000), ...(note ? { note } : {}), ...(good ? { good } : {}) };
   });
 }
 
@@ -352,7 +355,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   }
   function checkSendable(m) {
     if (m.items.some(x => x.mode === "answer" && !x.answer.trim())) throw new Fail(400, "no-answer");
-    if (m.items.some(x => x.type === null && !x.comment.trim())) throw new Fail(400, "no-comment");
+    if (m.items.some(x => x.type === null && !x.good && !x.comment.trim())) throw new Fail(400, "no-comment");
     if (!m.items.length && !m.overall.trim()) throw new Fail(400, "empty");
   }
   const checkRev = (m, rev, rec, as) => { if (rev !== m.rev) throw conflict(rec, as); };

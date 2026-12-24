@@ -758,6 +758,58 @@ const shown = { ...sentL, marks: { sw: { rev: 1, openedAt: at(0), sentBackAt: nu
 await each("59-marking", async n => { await seed([shown]); await open({ code: OWNER }); await click(".t-badges .t-cb"); await sleep(200); await layout(n); await shot(n); });
 await each("59-v2", async n => { await seed([two(withNote)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
+// ── PD3-66: a Good mark, praise on words or a sentence ─────────────────────────────────
+const goods = () => marksOn().then(m => m.items.map(i => [i.quote, i.type, !!i.note, !!i.good, i.comment]));
+const pressG = async () => { await ev(`document.querySelector("#tText").focus()`); await key("g", 71, 0, "g"); await sleep(150); };
+await seed([sentL]); await view(1280, false); await open({ code: OWNER });
+check("66 AC-6 no Good button before words are selected, and the nine types as before", await ev(`!document.querySelector('[data-k="good"]') && document.querySelectorAll(".t-type").length === 9`));
+await tapWord("havn");
+check("66 AC-6 with words selected: Good, with a star and the word, beside the types", await ev(`(() => { const b = document.querySelector('.t-do [data-k="good"]'); return !!b && b.textContent === "Good" && !!b.querySelector('[data-i="good"]'); })()`));
+await pressG(); await settled();
+check("66 AC-6 G marks the word Good, saved with no type", JSON.stringify(await goods()) === JSON.stringify([["havn", null, true, true, ""]]), await goods());
+check("66 AC-6 a star in the text and the word in the list", await ev(`!!document.querySelector('.t-badges .t-cb.good [data-i="good"]') && document.querySelector(".t-mark.is-on .t-what").textContent`) .then(t => /^Good “havn”No comment/.test(t)));
+check("66 AC-6 no type and no answer to give", await ev(`!!document.querySelector("#tComment") && !document.querySelector("#tType") && !document.querySelector("#tAnswer")`));
+await tapWord("toget"); await click('[data-k="whole"]'); await sleep(150); await click('[data-k="good"]'); await sleep(150); await settled();
+check("66 AC-6 the button marks a whole sentence", (await goods()).some(i => i[0] === SENTENCE && i[3]), await goods());
+await tapWord("tog"); await type(2); await settled();
+check("66 AC-7 a mistake inside the praised sentence keeps its type", (await goods()).some(i => i[0] === "tog" && i[1] === 2 && !i[3]), await goods());
+await tapWord("havet"); await pressG(); await settled();
+check("66 no second mark on praised words", (await goods()).length === 3 && await ev(`document.querySelector(".t-mark.is-on .t-what strong").textContent`) === "Good", await goods());
+await tapWord("regnede"); await click('[data-k="comment"]'); await sleep(150); await put("#tComment", "Fint."); await tapWord("mens"); await tapWord("regnede", true); await pressG(); await settled();
+check("66 a commented word can be praised too, each with its own row", (await goods()).filter(i => i[3]).length === 3 && (await goods()).some(i => i[4] === "Fint."), await goods());
+check("66 and their two bubbles do not cover each other", await ev(`(() => { const r = [...document.querySelectorAll(".t-badges .t-cb")].map(b => b.getBoundingClientRect()); return r.every((a, i) => r.every((b, j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)); })()`));
+await each("66-marking", async n => { await open({ code: OWNER }); await layout(n); await shot(n); });
+await view(1280, false); await open({ code: OWNER }); await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`);
+check("66 AC-7 praise makes no drill", await ev(`!document.querySelector('.t-d-q[data-q*="good"]') && document.querySelectorAll(".t-d-group").length === 1`), await ev(`[...document.querySelectorAll(".t-d-group")].map(g => g.dataset.type).join()`));
+await click('[data-k="sendwithout"]'); await sleep(1500);
+check("66 AC-6 sent back: praise needs no words", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.good).length === 3, await msg());
+
+// praise and a mistake on the same words, in both orders
+const spots = () => marksOn().then(m => m.items.map(i => `${i.quote}:${i.good ? "good" : i.type}`).sort().join("|"));
+await seed([sentL]); await open({ code: OWNER });
+await tapWord("gammel"); await pressG(); await tapWord("var"); await tapWord("havn", true); await type(4); await settled();
+check("66 Good first: a mistake may hold it", await spots() === "gammel:good|var en gammel havn:4", await spots());
+await tapWord("toget"); await type(2); await tapWord("jeg"); await tapWord("til", true); await pressG(); await settled();
+check("66 a mistake first: Good may hold it", (await spots()).includes("jeg toget til:good") && (await spots()).includes("toget:2"), await spots());
+await tapWord("lille"); await tapWord("havet", true); await type(6); await dragWords("by", "ved"); await pressG(); await settled();
+check("66 a mistake first: Good may lie inside it, by a drag over some of its words", (await spots()).includes("by ved:good") && (await spots()).includes("lille by ved havet:6"), await spots());
+await seed([sentL]); await open({ code: OWNER });
+await tapWord("gammel"); await type(2); await settled(); await pressG(); await settled();
+check("66 G with a mistake open makes the same word Good", await spots() === "gammel:2|gammel:good", await spots());
+await tapWord("lille"); await tapWord("havet", true); await type(6); await key("Escape", 27); await tapWord("by", true); await pressG(); await settled();
+check("66 Shift picks one word inside a longer mistake, for Good", (await spots()).split("|").includes("by:good"), await spots());
+await tapWord("regnede"); await type(2); await click('[data-k="goodtoo"]'); await settled();
+check("66 and the button Good too does the same", (await spots()).includes("regnede:good"), await spots());
+await click("#tSend"); await waitFor(`document.querySelector('[data-k="sendwithout"]')`); await click('[data-k="sendwithout"]'); await sleep(1500);
+check("66 sent back with both, in both orders", (await asLearner()).sw.items.length === 6);
+
+const praise = { ...note("g", "Vi gik til læge og så ventede vi længe.", ""), good: true };
+await seed([two([praise, mark("b", "læge", 3, "")])]); await open({ code: OWNER });
+check("66 version 2 view: the praise in both texts, and nothing to decide on it", await ev(`[...document.querySelectorAll(".t-cmp .t-marktext")].map(b => !!b.querySelector(".t-note.good .t-cb.good")).join()`) === "true,true" && await count() === "1,1,1", await count());
+check("66 and it is listed as Good", await ev(`document.querySelector('.t-dec li[data-mark="g"]').textContent`).then(t => t.startsWith("Good“Vi gik")));
+await click('[data-k="bfixed"]'); await click("#tClose"); await sleep(1500);
+check("66 AC-7 closed with only the mistake decided", !!(await server())[0].marks.vw.v2.closedAt);
+
 // ── PD3-54: web addresses in task text are links ──
 const URL1 = "https://example.org/opgave/" + "meget-lang-".repeat(10) + "slut";
 const hrefs = () => ev(`[...document.querySelectorAll("#app a.lk-url")].map(a => a.getAttribute("href") + " " + a.rel).join()`);
