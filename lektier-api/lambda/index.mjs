@@ -152,16 +152,18 @@ function cleanQuestion(q) {
 
 const plain = s => s.normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da");
 const sentence = parts => parts.filter(Boolean).join(" ").replace(/\s+([.,;:!?])/g, "$1");     // as in lektier-client.js
-/** can the tiles, in some order, make the answer? */
+/** can the tiles, in some order, make the answer? Dead ends are remembered: tiles that read alike would else take minutes */
 function buildable(q) {
-  const target = plain(q.a);
+  const target = plain(q.a), dead = new Set();
   const from = (used, left) => {
+    const so = plain(sentence(used));
     if (!left.length) return plain(sentence([...used, q.post])) === target;
-    return [...new Set(left)].some(t => {
-      const next = [...used, t];
-      return target.startsWith(sentence(next).normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da"))
-        && from(next, left.toSpliced(left.indexOf(t), 1));
-    });
+    if (!target.startsWith(so)) return false;
+    const state = JSON.stringify([so, [...left].sort()]);
+    if (dead.has(state)) return false;
+    const found = [...new Set(left)].some(t => from([...used, t], left.toSpliced(left.indexOf(t), 1)));
+    if (!found) dead.add(state);
+    return found;
   };
   return from([q.pre], q.tiles);
 }

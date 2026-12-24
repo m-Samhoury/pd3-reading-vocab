@@ -164,6 +164,9 @@ ok(r.status === 200 && !("lesson" in r.data.lesson.work.drills) && (await laerer
   "after that race the new set is unstarted and can be taken back");
 for (const [why, q] of [["a word missing", { ...order, a: "I går vi." }], ["another word", { ...order, a: "I går de hjem." }]])
   ok((await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [q] })).status === 400, `an order question nobody can get right: ${why}`);
+const alike = { ...order, pre: "", post: "", tiles: Array.from({ length: 12 }, (_, i) => Array(i % 6 + 1).fill("a").join(" ")), a: "a ".repeat(42) + "b" };
+const t0 = Date.now();
+ok((await laerer("questions.save", { question: alike })).status === 400 && Date.now() - t0 < 2000, "tiles that read alike are refused quickly");
 ok((await laerer("drills.give", { ...d, set: "lesson", rev: 0, questions: [{ ...order, pre: "Ja,", tiles: ["vi", "vi", ",", "gerne"], post: "", a: "Ja, vi gerne, vi." }] })).status === 200, "repeated tiles and a comma tile are fine");
 // the earlier checks go on with a started set
 await seed(storage, { lessons: [{ id: "d", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: sent, v2: null } } } }] });
