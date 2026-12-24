@@ -863,7 +863,7 @@ const sent = await lessonNow();
 check("58 sent back with the set for that task", !!sent.marks.sw.sentBackAt && sent.drills.sw.items.length === count && sent.drills.sw.items.filter(q => q.src === "student").length === 4 && sent.drills.sw.items.every(q => q.a), sent.drills);
 check("58 AC-4 the learner gets no question of it before version 2", await learner58("get").then(r => JSON.stringify(r.lessons[0].drills.sw.items) === "[]"), await learner58("get"));
 check("58 AC-4 his page says when it opens, with take back", /Opens after version 2/.test(await ev(`document.querySelector('[data-set="sw"]').textContent`)) && await ev(`!!document.querySelector('[data-k="takeback-sw"]')`));
-await each("58-sent", async m => { await layout(m); await shot(m); });
+await each("58-sent", async m => { await sleep(300); await layout(m); await shot(m); });   // the marks move a moment after a resize
 await view(1280, false);
 await click(dk("takeback-sw"));
 check("58 take back says so", await waitFor(`/Taken back/.test(document.querySelector("#tDrillMsg")?.textContent)`));
