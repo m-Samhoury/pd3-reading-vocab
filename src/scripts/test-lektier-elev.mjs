@@ -651,42 +651,45 @@ const counter = () => q(`document.querySelector(".lk-count")?.textContent || ""`
 const vers = () => q(`document.querySelectorAll(".lk-ver").length`);
 const fixedText = "Forresten: " + v1text.replace("jeg gik", "gik jeg").replace("træ,", "træer,");
 const start2 = async (opts = {}) => { await reset(markedState()); await open("lektier.html#o=now/c", { code: OWNER, ...opts }); await settled(); await click("#write2"); };
-// ── PD3-55: a comment on a sentence ──────────────────────────────────────────────
+// ── PD3-59: a comment on a sentence ──────────────────────────────────────────────
 const sentence = "Der var mange træ, og jeg så en stor hund som løb meget hurtigt forbi mig og væk.";
 const said = { ...mk("n1", sentence, null, "type", "", "Del den i to sætninger."), note: true };
 const noted = [...items, said];
 await reset(markedState({ items: noted }));
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();
-check("55 AC-3 the sentence is marked around its marked places", await q(`[...document.querySelectorAll(".lk-note mark")].map(m => m.dataset.m).join()`) === "m2,m3" && await q(`!!document.querySelector(".lk-note > .lk-cbtn")`) === true);
-check("55 the text itself is as it was", await q(`(() => { const p = document.querySelector(".lk-marked .lk-paper").cloneNode(true); p.querySelectorAll(".lk-n, .lk-cbtn").forEach(n => n.remove()); return p.textContent; })()`) === v1text);
+check("59 AC-3 the sentence is marked around its marked places", await q(`[...document.querySelectorAll(".lk-note mark")].map(m => m.dataset.m).join()`) === "m2,m3" && await q(`!!document.querySelector(".lk-note > .lk-cbtn")`) === true);
+check("59 the text itself is as it was", await q(`(() => { const p = document.querySelector(".lk-marked .lk-paper").cloneNode(true); p.querySelectorAll(".lk-n, .lk-cbtn").forEach(n => n.remove()); return p.textContent; })()`) === v1text);
 await click(".lk-note > .lk-cbtn");
-check("55 AC-3 the bubble shows the comment, with no answer line", /Kommentar/.test(await noteText()) && /Del den i to sætninger/.test(await noteText()) && !/Kun type|Med svar/.test(await noteText()), await noteText());
+check("59 AC-3 the bubble shows the comment, with no answer line", /Kommentar/.test(await noteText()) && /Del den i to sætninger/.test(await noteText()) && !/Kun type|Med svar/.test(await noteText()), await noteText());
 await click('mark[data-m="m2"]');
-check("55 AC-2 a marked word inside opens its own note", /Ental\/flertal/.test(await noteText()) && !/Del den i to/.test(await noteText()), await noteText());
+check("59 AC-2 a marked word inside opens its own note", /Ental\/flertal/.test(await noteText()) && !/Del den i to/.test(await noteText()), await noteText());
 await q(`document.querySelector(".lk-note").click()`);
-check("55 a tap elsewhere in the sentence opens the comment", /Del den i to/.test(await noteText()));
-check("55 the legend names the comment", /Kommentar til en sætning/.test(await q(`document.querySelector(".lk-legend").textContent`)));
+check("59 a tap elsewhere in the sentence opens the comment", /Del den i to/.test(await noteText()));
+check("59 the legend names the comment", /Kommentar til en sætning/.test(await q(`document.querySelector(".lk-legend").textContent`)));
 await click("#write2");
-check("55 AC-5 version 2 counts only the marked places", await counter() === "0 af 3 steder ændret", await counter());
+check("59 AC-5 version 2 counts only the marked places", await counter() === "0 af 3 steder ændret", await counter());
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
   await reset(markedState({ items: noted }));
   await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
   await settled();
   await click(".lk-note > .lk-cbtn");
-  await looksRight(`55 ${width} ${scheme}: width, contrast, targets`);
-  check(`55 ${width} ${scheme}: selected text stays readable`, await q(`(() => { const s = getComputedStyle(document.querySelector(".lk-paper"), "::selection"); return s.backgroundColor !== s.color && !/, 0?\\.\\d+\\)/.test(s.backgroundColor); })()`) === true);
-  noErrors(`55 ${width} ${scheme}: no console errors`);
-  await shot(`55-marked-${width}-${scheme}`);
+  await looksRight(`59 ${width} ${scheme}: width, contrast, targets`);
+  const contrast = await q(`(() => { const s = getComputedStyle(document.querySelector(".lk-paper"), "::selection");
+    const lum = c => { const [r, g, b] = c.match(/[0-9.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const a = lum(s.color), b = lum(s.backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); })()`);
+  check(`59 ${width} ${scheme}: selected text stays readable`, contrast >= 4.5, contrast);
+  noErrors(`59 ${width} ${scheme}: no console errors`);
+  await shot(`59-marked-${width}-${scheme}`);
   await reset(markedState({ items: noted }));
   const s2 = await post({ as: "elev", op: "draft", lessonId: "now", taskId: "c", version: 2, rev: 0, text: v1text.replace("jeg gik", "gik jeg").replace("træ,", "træer,") });
   await post({ as: "elev", op: "send", lessonId: "now", taskId: "c", version: 2, rev: 1 });
   await open("lektier.html#o=now/c", { code: OWNER, width, scheme });
   await settled();
-  check(`55 ${width} ${scheme}: the comment is in both versions`, await q(`[...document.querySelectorAll(".lk-ver")].map(v => !!v.querySelector(".lk-note .lk-cbtn")).join()`) === "true,true");
-  await looksRight(`55 ${width} ${scheme} v2: width, contrast, targets`);
-  noErrors(`55 ${width} ${scheme} v2: no console errors`);
-  await shot(`55-compare-${width}-${scheme}`);
+  check(`59 ${width} ${scheme}: the comment is in both versions`, await q(`[...document.querySelectorAll(".lk-ver")].map(v => !!v.querySelector(".lk-note .lk-cbtn")).join()`) === "true,true");
+  await looksRight(`59 ${width} ${scheme} v2: width, contrast, targets`);
+  noErrors(`59 ${width} ${scheme} v2: no console errors`);
+  await shot(`59-compare-${width}-${scheme}`);
 }
 const o1 = "med og vi et du jeg du. jeg.", o2 = "med ny3 plus3 et jeg du. plus0 jeg.";
 const om = (id, quote, extra) => ({ id, start: o1.indexOf(quote), end: o1.indexOf(quote) + quote.length, quote, type: 1, mode: "type", answer: "", comment: "", ...extra });
@@ -695,7 +698,7 @@ await reset({ lessons: [NOW({ work: { ticks: {}, texts: { c: { v1: { rev: 1, tex
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();
 const second = await q(`(() => { const p = document.querySelector(".lk-ver:last-child .lk-paper").cloneNode(true); p.querySelectorAll(".lk-b, .lk-cbtn").forEach(n => n.remove()); return p.textContent; })()`);
-check("55 version 2 keeps every word once and every place", second === o2 && await q(`document.querySelectorAll(".lk-ver:last-child mark .lk-b").length`) === 3, second);
+check("59 version 2 keeps every word once and every place", second === o2 && await q(`document.querySelectorAll(".lk-ver:last-child mark .lk-b").length`) === 3, second);
 await reset({ lessons: [] });
 
 await start2();

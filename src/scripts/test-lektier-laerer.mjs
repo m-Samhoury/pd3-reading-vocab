@@ -571,7 +571,7 @@ check("43 AC-8 no Tjek selv button on his page, and no counts per type", await e
 noErrors("43 self-check line");
 await each("43-line", async n => { await sentText({ checks: 1 }); await layout(n); await shot(n); });
 
-// ── PD3-55: a comment on a sentence ────────────────────────────────────────────────────
+// ── PD3-59: a comment on a sentence ────────────────────────────────────────────────────
 // what a selection really looks like: the colours of ::selection, as contrast
 const selectionContrast = sel => ev(`(() => { const s = getComputedStyle(document.querySelector(${JSON.stringify(sel)}), "::selection");
   const lum = c => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
@@ -580,38 +580,38 @@ const selectionContrast = sel => ev(`(() => { const s = getComputedStyle(documen
 const SENTENCE = "I går tog jeg toget til en lille by ved havet.";
 const inWords = () => marksOn().then(m => m.items.map(i => [i.quote, i.type, !!i.note, i.comment]));
 await seed([sentL]); await view(1280, true); await open({ code: OWNER });
-check("55 dark: selected text stays readable", await selectionContrast("#tText") >= 4.5 && await selectionContrast("#tOverall") >= 4.5, await selectionContrast("#tText"));
+check("59 dark: selected text stays readable", await selectionContrast("#tText") >= 4.5 && await selectionContrast("#tOverall") >= 4.5, await selectionContrast("#tText"));
 await view(1280, false);
-check("55 light: selected text stays readable", await selectionContrast("#tText") >= 4.5, await selectionContrast("#tText"));
+check("59 light: selected text stays readable", await selectionContrast("#tText") >= 4.5, await selectionContrast("#tText"));
 await tapWord("toget"); await click('[data-k="whole"]'); await sleep(150);
-check("55 AC-1 Whole sentence takes the sentence", (await ev(`document.querySelector(".t-sel strong").textContent`)).startsWith("“I går tog jeg toget") && await ev(`!document.querySelector('[data-k="whole"]')`));
+check("59 AC-1 Whole sentence takes the sentence", (await ev(`document.querySelector(".t-sel strong").textContent`)).startsWith("“I går tog jeg toget") && await ev(`!document.querySelector('[data-k="whole"]')`));
 await click('[data-k="comment"]'); await sleep(150);
-check("55 AC-1 a comment opens without a type, ready to write", await ev(`document.activeElement.id + "|" + document.querySelector("#tType").value`) === "tComment|");
+check("59 AC-1 a comment opens without a type, ready to write", await ev(`document.activeElement.id + "|" + document.querySelector("#tType").value`) === "tComment|");
 await put("#tComment", "Pas på rækkefølgen her."); await settled();
-check("55 AC-1 it is saved with its full stop and no type", JSON.stringify(await inWords()) === JSON.stringify([[SENTENCE, null, true, "Pas på rækkefølgen her."]]), await inWords());
+check("59 AC-1 it is saved with its full stop and no type", JSON.stringify(await inWords()) === JSON.stringify([[SENTENCE, null, true, "Pas på rækkefølgen her."]]), await inWords());
 await tapWord("tog"); await type(2); await settled();
-check("55 AC-2 a word inside the sentence is marked too", JSON.stringify(await quotes()) === JSON.stringify([SENTENCE + ":null", "tog:2"].sort()), await quotes());
-check("55 AC-2 both have their sign in the text", await ev(`!!document.querySelector(".t-badges .t-cb") && !!document.querySelector(".t-badges .t-n")`));
+check("59 AC-2 a word inside the sentence is marked too", JSON.stringify(await quotes()) === JSON.stringify([SENTENCE + ":null", "tog:2"].sort()), await quotes());
+check("59 AC-2 both have their sign in the text", await ev(`!!document.querySelector(".t-badges .t-cb") && !!document.querySelector(".t-badges .t-n")`));
 await click(".t-badges .t-cb"); await sleep(150);
-check("55 AC-2 the bubble opens the comment", await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
+check("59 AC-2 the bubble opens the comment", await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
 await tapWord("tog");
-check("55 AC-2 the marked word opens its mark", await ev(`document.querySelector(".t-mark.is-on .t-what").textContent`) .then(t => /Verb tense/.test(t) && !/Comment/.test(t)));
+check("59 AC-2 the marked word opens its mark", await ev(`document.querySelector(".t-mark.is-on .t-what").textContent`) .then(t => /Verb tense/.test(t) && !/Comment/.test(t)));
 await tapWord("havet");
-check("55 AC-2 a free word inside offers the comment", await ev(`document.querySelector('[data-k="comment"]').textContent`) === "Open the comment");
+check("59 AC-2 a free word inside offers the comment", await ev(`document.querySelector('[data-k="comment"]').textContent`) === "Open the comment");
 await click('[data-k="comment"]'); await sleep(150);
-check("55 AC-2 and opens it, without a second one", await ev(`!!document.querySelector(".t-mark.is-on #tType")`) && (await marksOn()).items.length === 2);
+check("59 AC-2 and opens it, without a second one", await ev(`!!document.querySelector(".t-mark.is-on #tType")`) && (await marksOn()).items.length === 2);
 await tapWord("gammel"); await tapWord("havn", true);
 await click('[data-k="comment"]'); await sleep(150);
 await click("#tSend"); await sleep(300);
-check("55 AC-5 an empty comment is not sent", /the comment on “gammel havn” is empty/.test(await msg()) && !(await marksOn()).sentBackAt, await msg());
+check("59 AC-5 an empty comment is not sent", /the comment on “gammel havn” is empty/.test(await msg()) && !(await marksOn()).sentBackAt, await msg());
 await put("#tComment", "Godt udtryk");
 await ev(`(() => { const s = document.querySelector("#tType"); s.value = "3"; s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await settled();
-check("55 AC-1 a type may be given", (await marksOn()).items.some(i => i.note && i.type === 3 && i.quote === "gammel havn"));
+check("59 AC-1 a type may be given", (await marksOn()).items.some(i => i.note && i.type === 3 && i.quote === "gammel havn"));
 await click(".t-mark.is-on .iconbtn"); await click("#tUndo"); await settled();
-check("55 a comment can be deleted and brought back", (await marksOn()).items.length === 3);
+check("59 a comment can be deleted and brought back", (await marksOn()).items.length === 3);
 await click("#tSend"); await sleep(1500);
-check("55 sent back, and the learner has the comments", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.note).length === 2);
-noErrors("55");
+check("59 sent back, and the learner has the comments", !!(await marksOn()).sentBackAt && (await asLearner()).sw.items.filter(i => i.note).length === 2);
+noErrors("59");
 
 // the bubble must not take the taps meant for the words at the start of the sentence
 const lead = "Vi bor i en lille by. I går gik jeg en tur.";
@@ -623,15 +623,15 @@ for (const width of [375, 1280]) for (const marked of [true, false]) {
   await view(width, false); await open({ code: OWNER });
   const got = [];
   for (const word of ["I", "by"]) { await tapWord(word); got.push(await ev(`document.querySelector(".t-mark.is-on .t-what")?.textContent || document.querySelector(".t-sel strong")?.textContent || ""`)); }
-  check(`55 a tap on the first word and the word before reaches the word (${width}, ${marked ? "marked" : "free"})`, got.every(t => !/^Comment/.test(t)) && /I/.test(got[0]) && /by/.test(got[1]), got);
+  check(`59 a tap on the first word and the word before reaches the word (${width}, ${marked ? "marked" : "free"})`, got.every(t => !/^Comment/.test(t)) && /I/.test(got[0]) && /by/.test(got[1]), got);
   await click(".t-badges .t-cb"); await sleep(150);
-  check(`55 and the bubble still opens the comment (${width}, ${marked ? "marked" : "free"})`, await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
+  check(`59 and the bubble still opens the comment (${width}, ${marked ? "marked" : "free"})`, await ev(`!!document.querySelector(".t-mark.is-on #tType")`));
 }
 await view(1280, false);
 const dates = "Den 3. maj tog jeg f.eks. toget til byen. Så gik jeg hjem.";
 await seed([mk("s", inDays(-3), { ticks: {}, texts: { sw: { v1: textAt(dates, at(-1)), v2: null } } })]); await open({ code: OWNER });
 await tapWord("maj"); await click('[data-k="whole"]'); await sleep(150);
-check("55 a date and an abbreviation do not end the sentence", await ev(`document.querySelector(".t-sel strong").textContent`) === "“Den 3. maj tog jeg f.eks. toget til byen”", await ev(`document.querySelector(".t-sel strong").textContent`));
+check("59 a date and an abbreviation do not end the sentence", await ev(`document.querySelector(".t-sel strong").textContent`) === "“Den 3. maj tog jeg f.eks. toget til byen”", await ev(`document.querySelector(".t-sel strong").textContent`));
 // a heavy rewrite makes mapped places overlap: every word once, every mark kept
 const o1 = "med og vi et du jeg du. jeg.", o2 = "med ny3 plus3 et jeg du. plus0 jeg.";
 const om = (id, quote, extra) => ({ id, start: o1.indexOf(quote), end: o1.indexOf(quote) + quote.length, quote, type: 1, mode: "type", answer: "", comment: "", ...extra });
@@ -639,21 +639,21 @@ const ol = mk("v", inDays(-3), { ticks: {}, texts: { vw: { v1: textAt(o1, at(-3)
 ol.marks = { vw: { rev: 3, openedAt: at(-2), sentBackAt: at(-2), overall: "", items: [om("a", "med og"), om("b", "vi"), om("c", "et du"), om("n", "et du jeg du.", { type: null, note: true, comment: "x" })], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } };
 await seed([ol]); await open({ code: OWNER });
 const second = await ev(`(() => { const b = document.querySelectorAll(".t-cmp .t-marktext")[1].cloneNode(true); b.querySelectorAll(".t-n, .t-cb, .k-i").forEach(n => n.remove()); return b.textContent; })()`);
-check("55 version 2 shows every word once", second === o2, second);
+check("59 version 2 shows every word once", second === o2, second);
 
 const note = (id, quote, comment, text = V1) => ({ id, start: text.indexOf(quote), end: text.indexOf(quote) + quote.length, quote, type: null, mode: "type", answer: "", comment, note: true });
 const withNote = [note("n", "Vi gik til læge og så ventede vi længe.", "Hele sætningen er lidt tung."), mark("b", "læge", 3, "")];
 await seed([two(withNote)]); await open({ code: OWNER });
-check("55 AC-3 version 2 view: the comment around the marked word, in both texts", await ev(`[...document.querySelectorAll(".t-cmp .t-marktext")].map(b => !!b.querySelector(".t-note .t-hit") && !!b.querySelector(".t-note .t-cb")).join()`) === "true,true");
-check("55 AC-3 his words are there", /Hele sætningen er lidt tung/.test(await ev(`document.querySelector(".t-dec").textContent`)));
-check("55 AC-5 only the typed mark needs a decision", await count() === "1,1,1", await count());
+check("59 AC-3 version 2 view: the comment around the marked word, in both texts", await ev(`[...document.querySelectorAll(".t-cmp .t-marktext")].map(b => !!b.querySelector(".t-note .t-hit") && !!b.querySelector(".t-note .t-cb")).join()`) === "true,true");
+check("59 AC-3 his words are there", /Hele sætningen er lidt tung/.test(await ev(`document.querySelector(".t-dec").textContent`)));
+check("59 AC-5 only the typed mark needs a decision", await count() === "1,1,1", await count());
 await click('[data-k="bfixed"]'); await click("#tClose"); await sleep(1500);
-check("55 AC-5 closed with the comment undecided", !!(await server())[0].marks.vw.v2.closedAt);
+check("59 AC-5 closed with the comment undecided", !!(await server())[0].marks.vw.v2.closedAt);
 const shown = { ...sentL, marks: { sw: { rev: 1, openedAt: at(0), sentBackAt: null, overall: "", items: [
   { ...note("n", SENTENCE, "Pas på rækkefølgen her.", SENT) }, { id: "w", start: SENT.indexOf("tog"), end: SENT.indexOf("tog") + 3, quote: "tog", type: 2, mode: "type", answer: "", comment: "" },
   { ...note("o", "Der var en gammel havn", "Godt.", SENT) }], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } };
-await each("55-marking", async n => { await seed([shown]); await open({ code: OWNER }); await click(".t-badges .t-cb"); await sleep(200); await layout(n); await shot(n); });
-await each("55-v2", async n => { await seed([two(withNote)]); await open({ code: OWNER }); await layout(n); await shot(n); });
+await each("59-marking", async n => { await seed([shown]); await open({ code: OWNER }); await click(".t-badges .t-cb"); await sleep(200); await layout(n); await shot(n); });
+await each("59-v2", async n => { await seed([two(withNote)]); await open({ code: OWNER }); await layout(n); await shot(n); });
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);
