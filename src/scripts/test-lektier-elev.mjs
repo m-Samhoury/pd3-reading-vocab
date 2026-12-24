@@ -672,6 +672,16 @@ for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [
   noErrors(`66 ${width} ${scheme}: no console errors`);
   await shot(`66-good-${width}-${scheme}`);
 }
+// praise inside a mistake, around one, and beside a comment on the same words: each can be opened
+const good = (id, quote) => ({ ...mk(id, quote, null, "type"), note: true, good: true });
+const both = [...items, good("g2", "gik"), good("g3", "Der var mange træ,"), { ...mk("c1", "Der var mange træ,", null, "type", "", "Pas på."), note: true }];
+await reset(markedState({ items: both }));
+await open("lektier.html#o=now/c", { code: OWNER });
+await settled();
+const opened = [];
+for (const sel of ['.lk-cbtn[data-m="g2"]', 'mark[data-m="m1"]', '.lk-cbtn[data-m="g3"]', 'mark[data-m="m2"]', '.lk-cbtn[data-m="c1"]']) { await click(sel); opened.push(await noteText()); }
+check("66 AC-6 praise and a mistake on the same words can each be opened", /Godt skrevet.*“gik”/.test(opened[0]) && /Omvendt ordstilling/.test(opened[1]) && /Godt skrevet.*“Der var mange træ,”/.test(opened[2]) && /Ental/.test(opened[3]) && /Pas på/.test(opened[4]), opened.map(t => t.slice(0, 60)));
+check("66 and the text still reads as written", await q(`(() => { const p = document.querySelector(".lk-marked .lk-paper").cloneNode(true); p.querySelectorAll(".lk-n, .lk-cbtn").forEach(n => n.remove()); return p.textContent; })()`) === v1text);
 await reset(markedState({ items: [praise] }));
 await open("lektier.html#o=now/c", { code: OWNER });
 await settled();
