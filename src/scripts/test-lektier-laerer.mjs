@@ -1162,6 +1162,7 @@ check("63 AC-7 the list is in the order of the text", listed === byText && liste
 const stored = (await server())[0].marks.sw.items.map(i => Object.keys(i).sort().join());
 check("63 AC-9 the stored marks have the same fields as before", stored.every(k => k === "answer,comment,end,id,mode,quote,start,type"), stored);
 await click(".t-mark .t-what");
+check("63 AC-7 one chosen in the list takes the typing", await ev(`document.activeElement.id`) === "tAnswer", await ev(`document.activeElement.id`));
 check("63 AC-7 choosing one in the list shows it at its word", await ev(`document.querySelector("#tPal .t-on").textContent.includes("morgenen") && !!document.querySelector('.t-badges .t-n') && !!document.querySelector(".t-mark.is-on")`) === true && !await covers("morgenen"));
 await key("Escape", 27);
 await view(768, false); await send("Emulation.setTouchEmulationEnabled", { enabled: true }); await open({ code: OWNER });
@@ -1191,7 +1192,7 @@ await click('#tPal [data-k="cancel"]');
 check("63 Cancel puts back the old answer and type", (await items())[0].answer === "tager" && (await items())[0].type === 2, await items());
 await click('[data-k="new-type"]'); await tapWord("havn"); await type(3); await tapWord("havn"); await ev(`(() => { const s = document.querySelector("#tType"); s.value = "8"; s.dispatchEvent(new Event("change")); })()`); await click('#tPal [data-k="done"]'); await ctrlZ();
 check("63 Undo after a type change takes the whole new mark, by Ctrl+Z too", (await items()).map(i => i.quote).join() === "tog", await items());
-await tapWord("jeg"); await click('#tPal [data-k="comment"]'); await sleep(150); await key("Escape", 27);
+await tapWord("jeg"); await click('#tPal [data-k="comment"]'); await sleep(150); await click('#tPal [data-k="done"]');
 check("63 an empty comment left behind is not kept", (await items()).length === 1, await items());
 await tapWord("havn"); await click('#tPal [data-k="good"]'); await click("#tUndo");
 check("63 Undo takes away a new Good", (await items()).length === 1, await items());

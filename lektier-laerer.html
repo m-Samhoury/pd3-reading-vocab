@@ -1205,6 +1205,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         if (open) return close(false);
         openMark(k.id);
         box.ownerDocument.querySelector("#tPal")?.scrollIntoView({ block: "nearest" });   // its word, with the card at it
+        if (!matchMedia("(pointer: coarse)").matches) box.ownerDocument.querySelector("#tPal #tAnswer, #tPal #tComment")?.focus({ preventScroll: true });
       });
       return el("li", { class: "t-mark" + (open ? " is-on" : ""), "data-m": k.id }, what);
     }
