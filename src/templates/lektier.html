@@ -162,6 +162,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-opts .lk-tile .k-i { width: 18px; height: 18px; }
 .lk-fbx { justify-self: stretch; overflow-wrap: anywhere; }
 .lk-fbx h3 { min-width: 0; }
+.lk-shut { justify-self: stretch; }
+.lk-shut > .k-i { width: 28px; height: 28px; }
 .lk-fbx .k-fb-act { justify-content: flex-end; }
 .lk-narrowonly { display: none; }
 @media (min-width: 860px) { .k-card.lk-desk { padding: 24px 28px; } }
@@ -294,6 +296,8 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     dRemove: ["Fjern “{0}”", "Remove “{0}”"], dBlank: ["tomt felt", "blank"], dCheck: ["Tjek", "Check"], dTheirs: ["Svaret er din lærers.", "The answer is your teacher’s."],
     dRight: ["Rigtigt. Et klip!", "Right. One punch!"], dWrong: ["Ikke helt. Din lærers svar: {0}", "Not quite. Your teacher’s answer: {0}"],
     dLater: ["Den kommer igen senere.", "It comes back later."], dYouWrote: ["I din tekst skrev du “{0}”.", "In your text you wrote “{0}”."], dNext: ["Videre", "Next"],
+    dShut: ["Åbner efter version 2", "Opens after version 2"], dShutHead: ["Åbner, når du har sendt version 2", "Opens when you have sent version 2"],
+    dShutWhy: ["Find først fejlene selv. Så kommer øvelserne.", "Find the mistakes yourself first. Then the drills come."],
     dAll: ["Alle rigtige!", "All right!"], dFirst: ["{0} af {1} rigtige i første forsøg.", "{0} of {1} right the first time."],
     dAgain: ["Øv igen", "Practise again"], dPractice: ["Øvning. Den tæller ikke med.", "Practice. It does not count."], dStop: ["Stop øvningen", "Stop practising"],
     dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
@@ -346,10 +350,11 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const newest = () => lessons[lessons.length - 1];                 // `get` sorts by due date, oldest first
   const lesson = () => lessons.find(l => l.id === sel.lid) || newest();
   // a set of drills is one more task of the lesson; its id starts with "~", which no task id does
-  const setsOf = l => PD3Lektier.drillSets(l).filter(s => !s.locked);
+  const setsOf = l => PD3Lektier.drillSets(l);
   const allOf = l => [...tasksOf(l), ...setsOf(l).map(set => ({ id: "~" + set.key, set }))];
   const doneAll = l => PD3Lektier.doneCount(l) + setsOf(l).filter(s => s.done).length;
-  const openTask = l => allOf(l).find(t => t.id === sel.tid) || allOf(l).find(t => !isDone(l, t)) || allOf(l)[0];
+  // without a choice: the first task there is something to do with, so not a shut set
+  const openTask = l => allOf(l).find(t => t.id === sel.tid) || allOf(l).find(t => !isDone(l, t) && !(t.set && t.set.locked)) || allOf(l)[0];
   const href = (lid, tid) => "#o=" + encodeURIComponent(lid) + (tid ? "/" + encodeURIComponent(tid) : "");
   function readHash() {
     const m = /^#o=([^/]+)(?:\/(.+))?$/.exec(location.hash);
@@ -1042,12 +1047,14 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     all[key] = one; l.work.drills = all;
   }
   function setRow(l, t, cur) {
-    const s = t.set, st = s.done ? pair("done") : pair("of", s.right, s.total), name = setName(s.total);
+    const s = t.set, name = setName(s.total), count = s.done ? pair("done") : pair("of", s.right, s.total);
+    // two sets can have the same number: a set from a text says so
+    const st = s.locked ? pair("dShut") : s.key === "lesson" ? count : count.map((x, i) => x + " · " + pair("fromAText")[i].toLocaleLowerCase("da"));
     return el("li", { class: "lk-li" + (cur ? " is-cur" : "") + (s.done ? " is-done" : "") },
       el("span", { class: "lk-tick", "aria-hidden": "true", "aria-checked": String(s.done) }, el("span", null, icon("check"))),
       el("a", { class: "lk-lia", href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null },
         el("span", { lang: "da" }, name[0]),
-        el("small", null, icon("again"), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))));
+        el("small", null, icon(s.locked ? "lock" : "again"), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))));
   }
   /** the state of one set, and the question it shows (null: all are right and nothing is being practised) */
   function drillNow(l, key) {
@@ -1175,12 +1182,25 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
         q.note ? el("p", { lang: "da", translate: "no" }, q.note) : null, waiting ? el("p", null, el("b", null, bi("dNotSaved"))) : null),
       el("div", { class: "k-fb-act" }, next));
   }
+  /** a set from the teacher's marks before version 2: nothing of it is here, the server holds it back (PD3-58) */
+  function shutView(l, key) {
+    const write = el("button", { type: "button", class: "btn go", id: "drillWrite", "data-focus": "dwrite" }, bi("write2"));
+    write.addEventListener("click", () => {
+      rewrite.set(l.id + "/" + key, true);
+      open(l.id, key);
+      app.querySelector(".lk-ta")?.focus();
+    });
+    return el("div", { class: "k-empty lk-shut" }, icon("lock"), el("p", null, el("b", null, bi("dShutHead"))), bi("dShutWhy", "p"), write);
+  }
   function drillDesk(l, t) {
-    const key = t.set.key, { st, q, s } = drillNow(l, key), now = t.set;
+    const key = t.set.key, now = t.set;
     const head = [el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon("again"), bi("drillTag")),
       key === "lesson" ? null : el("span", { class: "k-tag line" }, l.topic ? bi("fromText", "span", l.topic) : bi("fromAText")),
       now.done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : null),
       el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, two(...setName(now.total)))];
+    const card = (...inside) => el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id }, head, ...inside);
+    if (now.locked) return card(shutView(l, key));
+    const { st, q, s } = drillNow(l, key);
     const count = st.queue ? [s.items.length - st.queue.length, s.items.length] : [now.right, now.total];
     const progress = el("div", { class: "lk-prog" }, slots(count[1], count[0]), el("b", null, bi("of", "span", ...count)));
     let body;
@@ -1198,7 +1218,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
       body = [el("p", { class: "lk-ty" }, el("span", { class: "lk-n", "aria-hidden": "true" }, String(q.type)), two(...typeName(q))),
         askView(l, key, q, st), st.result ? feedback(l, key, q, st) : bi("dTheirs", "p"), stop];
     }
-    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id }, head, el("div", { class: "lk-dr" }, progress, ...body.flat(Infinity)));
+    return card(el("div", { class: "lk-dr" }, progress, ...body.flat(Infinity)));
   }
 
   function desk(l) {

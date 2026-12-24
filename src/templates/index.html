@@ -518,7 +518,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     if (!l) { if (old) old.remove(); lkShown = ""; return; }
     const box = old || el("section", { class: "k-ticket soft k-side", id: "lk", "aria-labelledby": "lkh" });
     const tasks = (Array.isArray(l.tasks) ? l.tasks : []).filter(x => x && !x.removed);
-    const sets = PD3Lektier.drillSets(l).filter(x => !x.locked), total = tasks.length + sets.length;     // a set of drills is one more task
+    const sets = PD3Lektier.drillSets(l), total = tasks.length + sets.length;     // a set of drills is one more task
     const done = PD3Lektier.doneCount(l) + sets.filter(x => x.done).length;
     const states = tasks.map(x => PD3Lektier.taskStatus(l, x));
     const marked = states.includes("marked");
@@ -535,7 +535,7 @@ html[lang="en"] .todayen, html[lang="en"] .lblen { display: none; }
     const when = all ? ["alt er lavet", "all done"] : days === 0 ? ["i dag", "today"] : days === 1 ? ["i morgen", "tomorrow"]
       : days > 1 ? [`om ${days} dage`, `in ${days} days`] : days === -1 ? ["1 dag for sent", "1 day late"] : [`${-days} dage for sent`, `${-days} days late`];
     const next = tasks.find(x => !(l.work && l.work.ticks && l.work.ticks[x.id]) && !["sent", "marked", "v2sent"].includes(PD3Lektier.taskStatus(l, x)));
-    const openSet = sets.find(x => !x.done);
+    const openSet = sets.find(x => !x.done && !x.locked);
     const slots = Array.from({ length: total }, (_, i) => el("li", { class: i < done ? "is-done" : i === done ? "is-now" : null },
       el("i", { class: "k-i", "data-i": "check" }), i < done ? null : el("span", null, String(i + 1))));
     box.replaceChildren(
