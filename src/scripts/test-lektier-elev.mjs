@@ -39,7 +39,7 @@ const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, fo
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
 const stop = () => { try { chrome.kill(); } catch { /* gone */ } try { mock.kill(); } catch { /* gone */ } };
 process.on("exit", stop);
-setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 590000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 900000);
 
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
@@ -874,6 +874,124 @@ for (const width of [375, 1280]) {
 await open("index.html", { code: OWNER });
 await settled();
 check("54 AC-1 I dag: the next task's address is a link", await hrefs("#lk a.lk-url") === `https://example.org/side_(to) ${LONG}` && await q(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs("#lk a.lk-url"));
+await reset({ lessons: [] });
+
+// PD3-57: drills
+const Q1 = { id: "q-gap", type: 6, form: "gap", src: "exam", q: "Han venter ___ bussen.", a: "på", note: "vente på noget" };
+const Q2 = { id: "q-pick", type: 8, form: "pick", src: "draft", q: "Jeg har ___ lille have.", opts: ["en", "et"], a: "en" };
+const Q3 = { id: "q-order", type: 5, form: "order", src: "exam", pre: "I går", tiles: ["vi", "gik"], post: "en lang tur.", a: "I går gik vi en lang tur." };
+const Q4 = { id: "q-fix", type: 7, form: "fix", src: "yours", q: "intereseret", a: "interesseret", alt: ["meget interesseret"] };
+const DRILLS = () => ({ lesson: { rev: 1, givenAt: "2027-01-01T10:00:00Z", items: [Q1, Q2, Q3, Q4] } });
+const DL = (over = {}) => NOW({ tasks: [TASKS[0]], drills: DRILLS(), ...over });
+const key = async (name, code, text) => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: code, text: type === "keyDown" ? text : undefined }); await sleep(150); };
+const enterInput = async value => { await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event("input", { bubbles: true })); })()`); await key("Enter", 13, "\r"); await sleep(350); };
+const fb = () => q(`document.querySelector(".lk-fbx")?.textContent || ""`);
+const askText = () => q(`document.querySelector(".lk-ask")?.textContent || ""`);
+const next = async () => { await click("#drillNext"); await sleep(150); };
+const tileByText = t => `[...document.querySelectorAll(".lk-pool .lk-tile")].find(b => b.textContent === ${JSON.stringify(t)})`;
+const teacher = async () => (await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "get" }) })).json()).lessons.find(l => l.id === "now");
+
+for (const [width, scheme] of [[1280, "light"], [375, "dark"], [375, "light"], [1280, "dark"]]) {
+  const at = `${width} ${scheme}`;
+  await reset({ lessons: [DL()] });
+  await open("lektier.html", { code: OWNER, width, scheme, extra: { "pd3-ord:progress:v1": { untouched: 1 } } });
+  await settled();
+  if (width < 600) await click(".lk-all");
+  check(`57 ${at} the set is a row of the checklist, and counts as a task`, /4 øvelser fra din lærer/.test(await text()) && await count() === "0 af 2", await count());
+  await click(`a[data-task="~lesson"]`);
+  check(`57 ${at} one question, its mistake type, a slot per question`, /Præposition/.test(await text()) && await q(`document.querySelectorAll(".lk-desk .k-klip li").length`) === 4 && /Han venter/.test(await askText()));
+  await looksRight(`57 AC-8 ${at} the gap question`);
+  await shot(`drill-gap-${width}-${scheme}`);
+  await enterInput("til");
+  check(`57 AC-2 ${at} wrong: the teacher's answer is shown`, /Din lærers svar: på/.test(await fb()) && /kommer igen senere/.test(await fb()) && /vente på noget/.test(await fb()), await fb());
+  await looksRight(`57 AC-8 ${at} the wrong answer`);
+  await shot(`drill-wrong-${width}-${scheme}`);
+  await next();
+  check(`57 ${at} then the next question, not the wrong one again`, /lille have/.test(await askText()));
+  await looksRight(`57 AC-8 ${at} choose one`);
+  await q(`[...document.querySelectorAll(".lk-opts .lk-tile")].find(b => b.textContent === "en").click()`); await sleep(150);
+  await click(".lk-dr form .btn"); await sleep(300);
+  check(`57 ${at} choose one: right`, /Rigtigt/.test(await fb()) && /Jeg har en lille have/.test(await askText()));
+  await shot(`drill-right-${width}-${scheme}`);
+  await next();
+  await looksRight(`57 AC-8 ${at} word order`);
+  await shot(`drill-order-${width}-${scheme}`);
+  if (width > 600) {      // keyboard only
+    await q(`${tileByText("gik")}.focus()`); await key("Enter", 13, "\r");
+    check(`57 AC-7 ${at} Enter moves a word up, focus goes to the next word`, await q(`document.activeElement.textContent`) === "vi" && await q(`document.querySelector(".lk-line .lk-tile").textContent`) === "gik");
+    await key("Enter", 13, "\r");
+    check(`57 AC-7 ${at} all words placed: focus is on Tjek`, await q(`document.activeElement.textContent.startsWith("Tjek")`) === true);
+    await key("Enter", 13, "\r"); await sleep(300);
+  } else {                // a finger
+    for (const word of ["gik", "vi"]) {
+      const r = await q(`(() => { const b = ${tileByText(word)}; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+      await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: r[0], y: r[1] }] });
+      await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300);
+    }
+    check(`57 AC-7 ${at} a finger places the words`, await q(`[...document.querySelectorAll(".lk-line .lk-tile")].map(b => b.textContent).join()`) === "gik,vi");
+    await click(".lk-line .lk-tile");
+    check(`57 AC-7 ${at} a tap on a placed word takes it back`, await q(`document.querySelectorAll(".lk-pool .lk-tile").length`) === 1);
+    await q(`${tileByText("gik")}.click()`); await sleep(150);
+    await q(`[...document.querySelectorAll(".lk-line .lk-tile")].find(b => b.textContent === "vi").click()`); await sleep(150);
+    await q(`${tileByText("vi")}.click()`); await sleep(150);
+    await click(".lk-dr form .btn"); await sleep(300);
+  }
+  check(`57 ${at} word order: right`, /Rigtigt/.test(await fb()), await fb());
+  await next();
+  await looksRight(`57 AC-8 ${at} write it right`);
+  await shot(`drill-fix-${width}-${scheme}`);
+  // AC-3: a reload opens the same question
+  await send("Page.reload"); await sleep(200); await waitFor(`document.readyState === "complete"`); await settled();
+  check(`57 AC-3 ${at} a reload opens the same question`, /intereseret/.test(await askText()), await askText());
+  await enterInput("  Interesseret. ");
+  check(`57 AC-1 ${at} capitals, spaces and a full stop do not count`, /Rigtigt/.test(await fb()), await fb());
+  await next();
+  check(`57 ${at} the wrong one comes back`, /Han venter/.test(await askText()));
+  check(`57 ${at} not done yet`, await count() === "0 af 2");
+  await enterInput("PÅ");
+  check(`57 ${at} every question right once: the lesson's count goes up`, await count() === "1 af 2", await count());
+  await next();
+  check(`57 ${at} done: says how many were right the first time`, /Alle rigtige/.test(await text()) && /3 af 4 rigtige i første forsøg/.test(await text()), await text());
+  await looksRight(`57 AC-8 ${at} done`);
+  await shot(`drill-done-${width}-${scheme}`);
+  const l = await teacher(), done = l.work.drills.lesson;
+  check(`57 AC-5 ${at} the teacher's number equals a hand count`, Object.values(done).filter(p => p.first).length === 3 && Object.keys(done).length === 4, done);
+  // practice does not change his numbers
+  requests = [];
+  await click("#drillAgain"); await enterInput("til");
+  check(`57 ${at} practice: says it does not count, sends nothing`, /tæller ikke med/.test(await text()) && !apiCalls().some(r => r.postData?.includes("drill.answer")));
+  await next();
+  check(`57 ${at} practice goes on to the next question`, /lille have/.test(await askText()));
+  await click(`[data-focus="dstop"]`);
+  check(`57 ${at} stop: back to the done view`, /Alle rigtige/.test(await text()) && await count() === "1 af 2");
+  check(`57 AC-4 ${at} Ord & Fraser progress is untouched`, await q(`localStorage.getItem("pd3-ord:progress:v1")`) === '{"untouched":1}');
+  noErrors(`57 AC-8 ${at} no console errors`);
+}
+
+// AC-6: taken back while the set is open
+await reset({ lessons: [DL()] });
+await open("lektier.html#o=now/~lesson", { code: OWNER });
+await settled();
+await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "drills.takeback", lessonId: "now", set: "lesson", rev: 1 }) })).text();
+await enterInput("på");
+check("57 AC-6 a set taken back leaves the checklist, without an error text", !/øvelser fra din lærer/.test(await text()) && await q(`document.getElementById("note").textContent`) === "" && await count() === "0 af 1", await text());
+noErrors("57 AC-6 no console errors (the server's 409 aside)", /409/);
+// an answer that cannot be saved is not lost and not counted
+await reset({ lessons: [DL()] });
+await open("lektier.html#o=now/~lesson", { code: OWNER });
+await settled();
+await q(`window.__fetch = fetch; window.fetch = () => Promise.reject(new TypeError("offline"))`);
+await enterInput("på");
+check("57 AC-3 offline: says the answer is not saved", /ikke gemt/.test(await fb()) && await q(`document.querySelectorAll(".lk-desk .k-klip .is-done").length`) === 0, await fb());
+await q(`window.fetch = window.__fetch`);
+await click("#drillNext"); await sleep(400);
+check("57 AC-3 the retry saves it", !/ikke gemt/.test(await fb()) && (await teacher()).work.drills.lesson["q-gap"].first === true);
+// I dag counts the set
+await reset({ lessons: [DL({ work: { ticks: { a: true }, texts: {} } })] });
+await open("index.html", { code: OWNER });
+await settled();
+await waitFor(`document.getElementById("lk")`);
+check("57 I dag: the set counts and is named as next", /1 af 2 færdige/.test(await q(`document.getElementById("lk")?.textContent || ""`)) && /4 øvelser fra din lærer/.test(await q(`document.getElementById("lk")?.textContent || ""`)), await q(`document.getElementById("lk")?.textContent || ""`));
 await reset({ lessons: [] });
 
 console.log(failures ? `${failures} FAIL` : "all ok");
