@@ -39,7 +39,7 @@ const profile = path.join(out, "profile"); rmSync(profile, { recursive: true, fo
 const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
 const stop = () => { try { chrome.kill(); } catch { /* gone */ } try { mock.kill(); } catch { /* gone */ } };
 process.on("exit", stop);
-setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 590000);
+setTimeout(() => { console.log("SAFETY TIMEOUT"); stop(); process.exit(2); }, 900000);
 
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break; } catch { await sleep(200); } }
@@ -924,6 +924,182 @@ for (const width of [375, 1280]) {
 await open("index.html", { code: OWNER });
 await settled();
 check("54 AC-1 I dag: the next task's address is a link", await hrefs("#lk a.lk-url") === `https://example.org/side_(to) ${LONG}` && await q(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs("#lk a.lk-url"));
+await reset({ lessons: [] });
+
+// PD3-57: drills
+const Q1 = { id: "q-gap", type: 6, form: "gap", src: "exam", q: "Han venter ___ bussen.", a: "på", note: "vente på noget" };
+const Q2 = { id: "q-pick", type: 8, form: "pick", src: "draft", q: "Jeg har ___ lille have.", opts: ["en", "et"], a: "en" };
+const Q3 = { id: "q-order", type: 5, form: "order", src: "exam", pre: "I går", tiles: ["vi", "gik"], post: "en lang tur.", a: "I går gik vi en lang tur." };
+const Q4 = { id: "q-fix", type: 7, form: "fix", src: "yours", q: "intereseret", a: "interesseret", alt: ["meget interesseret"] };
+const DRILLS = () => ({ lesson: { rev: 1, givenAt: "2027-01-01T10:00:00Z", items: [Q1, Q2, Q3, Q4] } });
+const DL = (over = {}) => NOW({ tasks: [TASKS[0]], drills: DRILLS(), ...over });
+const key = async (name, code, text) => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: code, text: type === "keyDown" ? text : undefined }); await sleep(150); };
+const enterInput = async value => { await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event("input", { bubbles: true })); })()`); await key("Enter", 13, "\r"); await sleep(350); };
+const fb = () => q(`document.querySelector(".lk-fbx")?.textContent || ""`);
+const askText = () => q(`document.querySelector(".lk-ask")?.textContent || ""`);
+const next = async () => { await click("#drillNext"); await sleep(150); };
+const tileByText = t => `[...document.querySelectorAll(".lk-pool .lk-tile")].find(b => b.textContent === ${JSON.stringify(t)})`;
+const teacher = async () => (await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "get" }) })).json()).lessons.find(l => l.id === "now");
+
+for (const [width, scheme] of [[1280, "light"], [375, "dark"], [375, "light"], [1280, "dark"]]) {
+  const at = `${width} ${scheme}`;
+  await reset({ lessons: [DL()] });
+  await open("lektier.html", { code: OWNER, width, scheme, extra: { "pd3-ord:progress:v1": { untouched: 1 } } });
+  await settled();
+  if (width < 600) await click(".lk-all");
+  check(`57 ${at} the set is a row of the checklist, and counts as a task`, /4 øvelser fra din lærer/.test(await text()) && await count() === "0 af 2", await count());
+  await click(`a[data-task="~lesson"]`);
+  check(`57 ${at} one question, its mistake type, a slot per question`, /Præposition/.test(await text()) && await q(`document.querySelectorAll(".lk-desk .k-klip li").length`) === 4 && /Han venter/.test(await askText()));
+  await looksRight(`57 AC-8 ${at} the gap question`);
+  await shot(`drill-gap-${width}-${scheme}`);
+  await enterInput("til");
+  check(`57 AC-2 ${at} wrong: the teacher's answer is shown`, /Din lærers svar: på/.test(await fb()) && /kommer igen senere/.test(await fb()) && /vente på noget/.test(await fb()), await fb());
+  await looksRight(`57 AC-8 ${at} the wrong answer`);
+  await shot(`drill-wrong-${width}-${scheme}`);
+  await next();
+  check(`57 ${at} then the next question, not the wrong one again`, /lille have/.test(await askText()));
+  await looksRight(`57 AC-8 ${at} choose one`);
+  await q(`[...document.querySelectorAll(".lk-opts .lk-tile")].find(b => b.textContent === "en").click()`); await sleep(150);
+  check(`57 AC-8 ${at} the picked word has a mark, not only a colour`, await q(`!!document.querySelector('.lk-opts [aria-pressed="true"] .k-i[data-i="check"]')`) === true);
+  await click(".lk-dr form .btn"); await sleep(300);
+  check(`57 ${at} choose one: right`, /Rigtigt/.test(await fb()) && /Jeg har en lille have/.test(await askText()));
+  await shot(`drill-right-${width}-${scheme}`);
+  await next();
+  await looksRight(`57 AC-8 ${at} word order`);
+  await shot(`drill-order-${width}-${scheme}`);
+  if (width > 600) {      // keyboard only
+    await q(`${tileByText("gik")}.focus()`); await key("Enter", 13, "\r");
+    check(`57 AC-7 ${at} Enter moves a word up, focus goes to the next word`, await q(`document.activeElement.textContent`) === "vi" && await q(`document.querySelector(".lk-line .lk-tile").textContent`) === "gik");
+    await key("Enter", 13, "\r");
+    check(`57 AC-7 ${at} all words placed: focus is on Tjek`, await q(`document.activeElement.textContent.startsWith("Tjek")`) === true);
+    await key("Enter", 13, "\r"); await sleep(300);
+  } else {                // a finger
+    for (const word of ["gik", "vi"]) {
+      const r = await q(`(() => { const b = ${tileByText(word)}; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+      await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: r[0], y: r[1] }] });
+      await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(300);
+    }
+    check(`57 AC-7 ${at} a finger places the words`, await q(`[...document.querySelectorAll(".lk-line .lk-tile")].map(b => b.textContent).join()`) === "gik,vi");
+    await click(".lk-line .lk-tile");
+    check(`57 AC-7 ${at} a tap on a placed word takes it back`, await q(`document.querySelectorAll(".lk-pool .lk-tile").length`) === 1);
+    await q(`${tileByText("gik")}.click()`); await sleep(150);
+    await q(`[...document.querySelectorAll(".lk-line .lk-tile")].find(b => b.textContent === "vi").click()`); await sleep(150);
+    await q(`${tileByText("vi")}.click()`); await sleep(150);
+    await click(".lk-dr form .btn"); await sleep(300);
+  }
+  check(`57 ${at} word order: right`, /Rigtigt/.test(await fb()), await fb());
+  await next();
+  await looksRight(`57 AC-8 ${at} write it right`);
+  await shot(`drill-fix-${width}-${scheme}`);
+  // AC-3: a reload opens the same question
+  await send("Page.reload"); await sleep(200); await waitFor(`document.readyState === "complete"`); await settled();
+  check(`57 AC-3 ${at} a reload opens the same question`, /intereseret/.test(await askText()), await askText());
+  await enterInput("  Interesseret. ");
+  check(`57 AC-1 ${at} capitals, spaces and a full stop do not count`, /Rigtigt/.test(await fb()), await fb());
+  await next();
+  check(`57 ${at} the wrong one comes back`, /Han venter/.test(await askText()));
+  check(`57 ${at} not done yet`, await count() === "0 af 2");
+  await enterInput("PÅ");
+  check(`57 ${at} every question right once: the lesson's count goes up`, await count() === "1 af 2", await count());
+  await next();
+  check(`57 ${at} done: says how many were right the first time`, /Alle rigtige/.test(await text()) && /3 af 4 rigtige i første forsøg/.test(await text()), await text());
+  await looksRight(`57 AC-8 ${at} done`);
+  await shot(`drill-done-${width}-${scheme}`);
+  const l = await teacher(), done = l.work.drills.lesson;
+  check(`57 AC-5 ${at} the teacher's number equals a hand count`, Object.values(done).filter(p => p.first).length === 3 && Object.keys(done).length === 4, done);
+  // practice does not change his numbers
+  requests = [];
+  await click("#drillAgain"); await enterInput("til");
+  check(`57 ${at} practice: says it does not count, sends nothing`, /tæller ikke med/.test(await text()) && !apiCalls().some(r => r.postData?.includes("drill.answer")));
+  await next();
+  check(`57 ${at} practice goes on to the next question`, /lille have/.test(await askText()));
+  await click(`[data-focus="dstop"]`);
+  check(`57 ${at} stop: back to the done view`, /Alle rigtige/.test(await text()) && await count() === "1 af 2");
+  check(`57 AC-4 ${at} Ord & Fraser progress is untouched`, await q(`localStorage.getItem("pd3-ord:progress:v1")`) === '{"untouched":1}');
+  noErrors(`57 AC-8 ${at} no console errors`);
+}
+
+// AC-6: taken back while the set is open
+await reset({ lessons: [DL()] });
+await open("lektier.html#o=now/~lesson", { code: OWNER });
+await settled();
+await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "laerer", op: "drills.takeback", lessonId: "now", set: "lesson", rev: 1 }) })).text();
+await enterInput("på");
+check("57 AC-6 a set taken back leaves the checklist, without an error text", !/øvelser fra din lærer/.test(await text()) && await q(`document.getElementById("note").textContent`) === "" && await count() === "0 af 1", await text());
+noErrors("57 AC-6 no console errors (the server's 409 aside)", /409/);
+// an answer given without a connection is kept over a reload, so a second try never counts as the first
+await reset({ lessons: [DL()] });
+await open("lektier.html#o=now/~lesson", { code: OWNER });
+await settled();
+await q(`window.fetch = () => Promise.reject(new TypeError("offline"))`);
+await enterInput("til");
+check("57 AC-3 offline: says the answer is not sent yet", /ikke sendt endnu/.test(await fb()), await fb());
+await send("Page.reload"); await sleep(200); await waitFor(`document.readyState === "complete"`); await settled(); await sleep(600);
+check("57 AC-5 after the reload the kept answer is sent as the first try", (await teacher()).work.drills.lesson["q-gap"].first === false && await q(`localStorage.getItem("pd3.lektier.drillout.v1")`) === "[]" && /lille have/.test(await askText()), await askText());
+// a redraw from another device keeps what is typed and where the focus is
+await reset({ lessons: [DL()] });
+await open("lektier.html#o=now/~lesson", { code: OWNER });
+await settled();
+await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.value = "halvt skre"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op: "tick", lessonId: "now", taskId: "a", done: true }) })).text();
+await q(`document.dispatchEvent(new Event("visibilitychange"))`); await sleep(600);
+check("57 a redraw keeps the typed text and the focus", await count() === "1 af 2" && await q(`document.activeElement.id === "drillInput" && document.activeElement.value === "halvt skre"`) === true);
+// a long word, and a double Enter
+const LONG_WORD = "sundhedsforsikringsordningen";
+await reset({ lessons: [DL({ drills: { lesson: { rev: 1, givenAt: "2027-01-01T10:00:00Z", items: [{ ...Q1, a: LONG_WORD + LONG_WORD }, Q2] } } })] });
+await open("lektier.html#o=now/~lesson", { code: OWNER, width: 375 });
+await settled();
+await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.value = "til"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+await key("Enter", 13, "\r"); await key("Enter", 13, "\r");
+check("57 a double Enter keeps the teacher's answer on screen", /Din lærers svar/.test(await fb()), await fb());
+await looksRight("57 AC-8 375 a very long word in the answer: no sideways scroll");
+// PD3-58: a set from the teacher's marks is shut until version 2 is sent
+const WALK = "Jeg gik en tur i skoven i går med min nabo og vi så tre fugle en lille sø og mange høje træer der.";
+const MARKED = { rev: 2, openedAt: "2027-01-02T10:00:00Z", sentBackAt: "2027-01-02T11:00:00Z", overall: "Godt.", items: [{ id: "m1", start: 0, end: 7, quote: WALK.slice(0, 7), type: 2, mode: "type", answer: "", comment: "" }], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } };
+const SHUT = () => NOW({ tasks: [TASKS[0], { id: "w", kind: "write", text: "Skriv om din tur", goal: 40, removed: false }],
+  work: { ticks: {}, texts: { w: { v1: { rev: 1, text: WALK, words: 26, sentAt: "2027-01-01T10:00:00Z" }, v2: null } } }, marks: { w: MARKED },
+  drills: { w: { rev: 1, givenAt: "2027-01-02T11:00:00Z", items: [{ ...Q1, src: "student", markId: "m1" }, Q2] } } });
+for (const [width, scheme] of [[1280, "light"], [375, "dark"], [375, "light"], [1280, "dark"]]) {
+  const at = `${width} ${scheme}`;
+  await reset({ lessons: [SHUT()] });
+  await open("lektier.html#o=now/~w", { code: OWNER, width, scheme });
+  await settled();
+  check(`58 ${at} the shut set is a counted row that says when it opens`, /2 øvelser fra din lærer/.test(await text()) && /Åbner efter version 2/.test(await text()) && await count() === "1 af 3", await count());
+  check(`58 AC-4 ${at} no question of it is on the page`, /Åbner, når du har sendt version 2/.test(await text()) && !/Han venter|lille have/.test(await text()) && !(await q(`document.getElementById("drillInput")`)));
+  await looksRight(`58 AC-8 ${at} the shut set`);
+  await shot(`drill-shut-${width}-${scheme}`);
+}
+await click("#drillWrite");
+check("58 the button opens the text with the version 2 box", await q(`document.querySelector(".lk-desk").dataset.task === "w" && document.activeElement.classList.contains("lk-ta")`) === true);
+await q(`(() => { const i = document.querySelector(".lk-ta"); i.value = "Jeg gik en tur i skoven."; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+await click("#send"); await sleep(600);
+check("58 AC-4 version 2 sent: the set opens at once", /0 af 2 · fra din tekst/.test(await text()) && !/Åbner efter version 2/.test(await text()), await text());
+await click(`a[data-task="~w"]`);
+await enterInput("til");
+await next();
+await click(`a[data-task="a"]`); await click(`a[data-task="~w"]`);
+check("58 the set says which text it is from", /Fra din tekst “En tur i skoven”/.test(await text()));
+noErrors("58 no console errors");
+// I dag counts a shut set
+await reset({ lessons: [SHUT()] });
+await open("index.html", { code: OWNER });
+await settled();
+await waitFor(`document.getElementById("lk")`);
+const lk = await q(`document.getElementById("lk")?.textContent || ""`);
+check("58 I dag: a shut set is counted, and not named as next", /1 af 3 færdige/.test(lk) && !/øvelser fra din lærer/.test(lk), lk);
+// AC-5: closed without a version 2
+const closed = SHUT(); closed.marks.w = { ...MARKED, v2: { ...MARKED.v2, closedAt: "2027-01-03T10:00:00Z" } };
+await reset({ lessons: [closed] });
+await open("lektier.html#o=now/~w", { code: OWNER });
+await settled();
+check("58 AC-5 closed without a version 2: the set is open", /Han venter/.test(await askText()), await text());
+
+// I dag counts the set
+await reset({ lessons: [DL({ work: { ticks: { a: true }, texts: {} } })] });
+await open("index.html", { code: OWNER });
+await settled();
+await waitFor(`document.getElementById("lk")`);
+check("57 I dag: the set counts and is named as next", /1 af 2 færdige/.test(await q(`document.getElementById("lk")?.textContent || ""`)) && /4 øvelser fra din lærer/.test(await q(`document.getElementById("lk")?.textContent || ""`)), await q(`document.getElementById("lk")?.textContent || ""`));
 await reset({ lessons: [] });
 
 console.log(failures ? `${failures} FAIL` : "all ok");
