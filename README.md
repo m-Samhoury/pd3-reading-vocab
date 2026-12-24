@@ -455,6 +455,8 @@ Texts without a file use the browser voice (🔊 and 🐢 are hidden when there 
 
 A saved lesson opens as its status (PD3-64): each task with where it stands, late days, a button to each sent text and the drills given. The form and its preview open on *Edit homework* and for a new lesson. An unsent text is never shown to him, so a writing task reads *Nothing sent yet* until it is sent.
 
+*Mark as done* on a lesson's status view moves it to *Archive (n)* at the end of the list (PD3-67); it asks first when tasks are not done or a text waits. Nothing is deleted, the learner's page does not change, and what waits stays under *Waiting for you*.
+
 When a text is sent, the learner can copy a link to it (*Kopiér link til din lærer*); after *Send back*, the teacher can copy a link to the task for the student. The link holds only the lesson and task ids and needs the sync code on the device; the page sends nothing itself (PD3-65).
 
 He marks a sent text with nine mistake types and sends it back (PD3-46). Each mark has one answer field: with text in it the mark is *With answer*, without it *Only type* (*New marks are* only decides whether the mark’s card opens after a type). *Give drills* is a button under the lesson list. The marks are painted by Recogito Text Annotator 4.4.0 (BSD-3-Clause, `src/vendor/recogito.js` with its licence); the page loads it from `src/vendor/` and nowhere else.
