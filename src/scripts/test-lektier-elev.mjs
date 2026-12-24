@@ -1053,6 +1053,47 @@ await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.
 await key("Enter", 13, "\r"); await key("Enter", 13, "\r");
 check("57 a double Enter keeps the teacher's answer on screen", /Din lærers svar/.test(await fb()), await fb());
 await looksRight("57 AC-8 375 a very long word in the answer: no sideways scroll");
+// PD3-58: a set from the teacher's marks is shut until version 2 is sent
+const WALK = "Jeg gik en tur i skoven i går med min nabo og vi så tre fugle en lille sø og mange høje træer der.";
+const MARKED = { rev: 2, openedAt: "2027-01-02T10:00:00Z", sentBackAt: "2027-01-02T11:00:00Z", overall: "Godt.", items: [{ id: "m1", start: 0, end: 7, quote: WALK.slice(0, 7), type: 2, mode: "type", answer: "", comment: "" }], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } };
+const SHUT = () => NOW({ tasks: [TASKS[0], { id: "w", kind: "write", text: "Skriv om din tur", goal: 40, removed: false }],
+  work: { ticks: {}, texts: { w: { v1: { rev: 1, text: WALK, words: 26, sentAt: "2027-01-01T10:00:00Z" }, v2: null } } }, marks: { w: MARKED },
+  drills: { w: { rev: 1, givenAt: "2027-01-02T11:00:00Z", items: [{ ...Q1, src: "student", markId: "m1" }, Q2] } } });
+for (const [width, scheme] of [[1280, "light"], [375, "dark"], [375, "light"], [1280, "dark"]]) {
+  const at = `${width} ${scheme}`;
+  await reset({ lessons: [SHUT()] });
+  await open("lektier.html#o=now/~w", { code: OWNER, width, scheme });
+  await settled();
+  check(`58 ${at} the shut set is a counted row that says when it opens`, /2 øvelser fra din lærer/.test(await text()) && /Åbner efter version 2/.test(await text()) && await count() === "1 af 3", await count());
+  check(`58 AC-4 ${at} no question of it is on the page`, /Åbner, når du har sendt version 2/.test(await text()) && !/Han venter|lille have/.test(await text()) && !(await q(`document.getElementById("drillInput")`)));
+  await looksRight(`58 AC-8 ${at} the shut set`);
+  await shot(`drill-shut-${width}-${scheme}`);
+}
+await click("#drillWrite");
+check("58 the button opens the text with the version 2 box", await q(`document.querySelector(".lk-desk").dataset.task === "w" && document.activeElement.classList.contains("lk-ta")`) === true);
+await q(`(() => { const i = document.querySelector(".lk-ta"); i.value = "Jeg gik en tur i skoven."; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+await click("#send"); await sleep(600);
+check("58 AC-4 version 2 sent: the set opens at once", /0 af 2 · fra din tekst/.test(await text()) && !/Åbner efter version 2/.test(await text()), await text());
+await click(`a[data-task="~w"]`);
+await enterInput("til");
+await next();
+await click(`a[data-task="a"]`); await click(`a[data-task="~w"]`);
+check("58 the set says which text it is from", /Fra din tekst “En tur i skoven”/.test(await text()));
+noErrors("58 no console errors");
+// I dag counts a shut set
+await reset({ lessons: [SHUT()] });
+await open("index.html", { code: OWNER });
+await settled();
+await waitFor(`document.getElementById("lk")`);
+const lk = await q(`document.getElementById("lk")?.textContent || ""`);
+check("58 I dag: a shut set is counted, and not named as next", /1 af 3 færdige/.test(lk) && !/øvelser fra din lærer/.test(lk), lk);
+// AC-5: closed without a version 2
+const closed = SHUT(); closed.marks.w = { ...MARKED, v2: { ...MARKED.v2, closedAt: "2027-01-03T10:00:00Z" } };
+await reset({ lessons: [closed] });
+await open("lektier.html#o=now/~w", { code: OWNER });
+await settled();
+check("58 AC-5 closed without a version 2: the set is open", /Han venter/.test(await askText()), await text());
+
 // I dag counts the set
 await reset({ lessons: [DL({ work: { ticks: { a: true }, texts: {} } })] });
 await open("index.html", { code: OWNER });
