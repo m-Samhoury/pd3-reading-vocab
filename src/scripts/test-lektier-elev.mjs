@@ -910,6 +910,7 @@ for (const [width, scheme] of [[1280, "light"], [375, "dark"], [375, "light"], [
   check(`57 ${at} then the next question, not the wrong one again`, /lille have/.test(await askText()));
   await looksRight(`57 AC-8 ${at} choose one`);
   await q(`[...document.querySelectorAll(".lk-opts .lk-tile")].find(b => b.textContent === "en").click()`); await sleep(150);
+  check(`57 AC-8 ${at} the picked word has a mark, not only a colour`, await q(`!!document.querySelector('.lk-opts [aria-pressed="true"] .k-i[data-i="check"]')`) === true);
   await click(".lk-dr form .btn"); await sleep(300);
   check(`57 ${at} choose one: right`, /Rigtigt/.test(await fb()) && /Jeg har en lille have/.test(await askText()));
   await shot(`drill-right-${width}-${scheme}`);
@@ -976,16 +977,23 @@ await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as
 await enterInput("på");
 check("57 AC-6 a set taken back leaves the checklist, without an error text", !/øvelser fra din lærer/.test(await text()) && await q(`document.getElementById("note").textContent`) === "" && await count() === "0 af 1", await text());
 noErrors("57 AC-6 no console errors (the server's 409 aside)", /409/);
-// an answer that cannot be saved is not lost and not counted
+// an answer given without a connection is kept over a reload, so a second try never counts as the first
 await reset({ lessons: [DL()] });
 await open("lektier.html#o=now/~lesson", { code: OWNER });
 await settled();
-await q(`window.__fetch = fetch; window.fetch = () => Promise.reject(new TypeError("offline"))`);
-await enterInput("på");
-check("57 AC-3 offline: says the answer is not saved", /ikke gemt/.test(await fb()) && await q(`document.querySelectorAll(".lk-desk .k-klip .is-done").length`) === 0, await fb());
-await q(`window.fetch = window.__fetch`);
-await click("#drillNext"); await sleep(400);
-check("57 AC-3 the retry saves it", !/ikke gemt/.test(await fb()) && (await teacher()).work.drills.lesson["q-gap"].first === true);
+await q(`window.fetch = () => Promise.reject(new TypeError("offline"))`);
+await enterInput("til");
+check("57 AC-3 offline: says the answer is not sent yet", /ikke sendt endnu/.test(await fb()), await fb());
+await send("Page.reload"); await sleep(200); await waitFor(`document.readyState === "complete"`); await settled(); await sleep(600);
+check("57 AC-5 after the reload the kept answer is sent as the first try", (await teacher()).work.drills.lesson["q-gap"].first === false && await q(`localStorage.getItem("pd3.lektier.drillout.v1")`) === "[]" && /lille have/.test(await askText()), await askText());
+// a redraw from another device keeps what is typed and where the focus is
+await reset({ lessons: [DL()] });
+await open("lektier.html#o=now/~lesson", { code: OWNER });
+await settled();
+await q(`(() => { const i = document.getElementById("drillInput"); i.focus(); i.value = "halvt skre"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+await (await fetch(api, { method: "POST", body: JSON.stringify({ code: OWNER, as: "elev", op: "tick", lessonId: "now", taskId: "a", done: true }) })).text();
+await q(`document.dispatchEvent(new Event("visibilitychange"))`); await sleep(600);
+check("57 a redraw keeps the typed text and the focus", await count() === "1 af 2" && await q(`document.activeElement.id === "drillInput" && document.activeElement.value === "halvt skre"`) === true);
 // I dag counts the set
 await reset({ lessons: [DL({ work: { ticks: { a: true }, texts: {} } })] });
 await open("index.html", { code: OWNER });

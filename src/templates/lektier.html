@@ -157,7 +157,9 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
 .lk-line { padding: 10px 12px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); font-size: 1.0625rem; font-weight: 700; line-height: 1.5; min-height: 66px; }
 .lk-tile { min-height: 44px; min-width: 44px; padding: 6px 14px; border: 0; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line-strong); font: 700 1.0625rem/1.3 var(--body); cursor: pointer; overflow-wrap: anywhere; }
 .lk-pool { min-height: 44px; }
+.lk-opts .lk-tile { display: inline-flex; align-items: center; gap: 8px; }
 .lk-opts .lk-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.lk-opts .lk-tile .k-i { width: 18px; height: 18px; }
 .lk-fbx { justify-self: stretch; }
 .lk-fbx .k-fb-act { justify-content: flex-end; }
 .lk-narrowonly { display: none; }
@@ -293,7 +295,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     dLater: ["Den kommer igen senere.", "It comes back later."], dYouWrote: ["I din tekst skrev du “{0}”.", "In your text you wrote “{0}”."], dNext: ["Videre", "Next"],
     dAll: ["Alle rigtige!", "All right!"], dFirst: ["{0} af {1} rigtige i første forsøg.", "{0} of {1} right the first time."],
     dAgain: ["Øv igen", "Practise again"], dPractice: ["Øvning. Den tæller ikke med.", "Practice. It does not count."], dStop: ["Stop øvningen", "Stop practising"],
-    dNotSaved: ["Svaret er ikke gemt. Tjek din forbindelse.", "Your answer is not saved. Check your connection."], dRetry: ["Gem svaret igen", "Save the answer again"],
+    dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
     stale: ["Kunne ikke hente nyt. Du ser det, der sidst blev hentet.", "Could not fetch anything new. You see what was fetched last."],
   };
   /** [Danish, English] with the arguments filled in; an argument may itself be such a pair */
@@ -1020,16 +1022,22 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   const flush = () => editors.forEach(ed => ed.save());
   addEventListener("pagehide", flush);
   addEventListener("online", flush);
+  addEventListener("online", () => sendAnswers());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 
   // ── drills (PD3-57): one question at a time; every answer is saved at once ──
   const setName = n => (n === 1 ? pair("drill1") : pair("drillN", n));
   const drillState = new Map();            // "lessonId/key" -> what is on the screen: the question, what is typed, the answer shown
-  const pendingAnswers = new Map();        // "lessonId/key/qid" -> progress on its way to the server
+  // An answer is kept on this device until the server has it, so a reload without a connection cannot turn a second try
+  // into a first one. They are sent one at a time, in the order they were given.
+  const OUTBOX = "pd3.lektier.drillout.v1";          // [{lid, key, rev, qid, right, at}]
+  const outbox = () => { const o = store.get(OUTBOX, []); return Array.isArray(o) ? o.filter(isObj) : []; };
+  const sameAnswer = (a, b) => a.lid === b.lid && a.key === b.key && a.qid === b.qid && a.at === b.at;
+  let sending = false, notSent = false;
   const progressOf = (l, key, qid) => (l.work && l.work.drills && l.work.drills[key] && l.work.drills[key][qid]) || null;
   function setProgress(l, key, qid, p) {
     l.work = l.work || {}; const all = { ...l.work.drills }, one = { ...all[key] };
-    if (p) one[qid] = p; else delete one[qid];
+    one[qid] = p;
     all[key] = one; l.work.drills = all;
   }
   function setRow(l, t, cur) {
@@ -1048,7 +1056,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     let q = st.result ? s.items.find(x => x.id === st.qid)            // an answer on the screen stays until Videre
       : st.queue ? s.items.find(x => x.id === st.queue[0]) : PD3Lektier.drillNext(l, key);
     q = q || null;
-    if (q && st.qid !== q.id) Object.assign(st, { qid: q.id, typed: "", picked: "", chosen: [], result: null, failed: false, saving: false });
+    if (q && st.qid !== q.id) Object.assign(st, { qid: q.id, typed: "", picked: "", chosen: [], result: null });
     return { st, q, s };
   }
   const redraw = focus => { render(); app.querySelector(focus)?.focus({ preventScroll: true }); };
@@ -1058,25 +1066,28 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     const right = PD3Lektier.judge(q, given);
     st.result = { right };
     if (st.queue) return redraw("#drillNext");
-    const was = progressOf(l, key, q.id);
-    saveAnswer(l.id, key, st, was, { rev: st.rev, first: was ? was.first : right, right: right || !!(was && was.right), at: new Date().toISOString() });
-  }
-  async function saveAnswer(lid, key, st, was, p) {
-    const qid = st.qid, k = `${lid}/${key}/${qid}`, l = lessons.find(x => x.id === lid);
-    if (!l || pendingAnswers.has(k)) return;
-    Object.assign(st, { saving: true, failed: false });
+    store.set(OUTBOX, [...outbox(), { lid: l.id, key, rev: st.rev, qid: q.id, right, at: new Date().toISOString() }]);
     writes++; seen = "";
-    pendingAnswers.set(k, p); applyPending(); redraw("#drillNext");
-    const r = await PD3Lektier.call("drill.answer", { as: "elev", lessonId: lid, set: key, rev: st.rev, qid, right: st.result.right });
-    pendingAnswers.delete(k); writes++; seen = "";
-    const i = lessons.findIndex(x => x.id === lid);
-    if (i < 0) return;
-    st.saving = false;
-    if (r.ok && r.data && r.data.lesson) lessons[i] = r.data.lesson;
-    else if (r.error === "gone" && r.data && r.data.current) { lessons[i] = r.data.current; drillState.delete(lid + "/" + key); }   // taken back or changed: just show what is there
-    else { setProgress(lessons[i], key, qid, was); st.failed = { was, p }; }
-    applyPending();
-    if (shown === "lessons") { const at = app.contains(document.activeElement) && document.activeElement.id; render(); if (at === "drillNext" || !at) app.querySelector("#drillNext")?.focus({ preventScroll: true }); }
+    applyPending(); redraw("#drillNext");
+    sendAnswers();
+  }
+  async function sendAnswers() {
+    if (sending) return;
+    sending = true;
+    let sent = 0, e;
+    while ((e = outbox()[0])) {
+      const r = await PD3Lektier.call("drill.answer", { as: "elev", lessonId: e.lid, set: e.key, rev: e.rev, qid: e.qid, right: e.right });
+      notSent = !r.ok && ["down", "off", "no-code"].includes(r.error);
+      if (notSent) break;                                        // kept; tried again at the next load or when online
+      store.set(OUTBOX, outbox().filter(x => !sameAnswer(x, e)));
+      writes++; seen = ""; sent++;
+      const i = lessons.findIndex(x => x.id === e.lid), next = r.ok ? r.data && r.data.lesson : r.data && r.data.current;
+      if (i >= 0 && next) lessons[i] = next;
+      if (r.error === "gone") drillState.delete(e.lid + "/" + e.key);        // taken back or changed: just show what is there
+      applyPending();
+    }
+    sending = false;
+    if ((sent || notSent) && shown === "lessons") render();
   }
   function nextQuestion(l, key) {
     const { st } = drillNow(l, key);
@@ -1119,7 +1130,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     }
     if (q.form === "pick") {
       const opts = q.opts.map((o, i) => {
-        const b = el("button", { type: "button", class: "lk-tile", "aria-pressed": String(st.picked === o), "data-focus": "dopt" + i, "data-first": i ? null : "", ...da }, o);
+        const b = el("button", { type: "button", class: "lk-tile", "aria-pressed": String(st.picked === o), "data-focus": "dopt" + i, "data-first": i ? null : "", ...da }, st.picked === o ? icon("check") : null, o);
         b.addEventListener("click", () => { st.picked = o; render(); });
         return b;
       });
@@ -1152,16 +1163,13 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   function feedback(l, key, q, st) {
     const right = st.result.right, items = itemsOf(marksOf(l, { id: key }));
     const wrote = q.src === "student" ? items.find(m => m.id === q.markId)?.quote : "";
-    const next = st.failed ? el("button", { type: "button", class: "btn go", id: "drillNext", "data-focus": "dretry" }, bi("dRetry"))
-      : el("button", { type: "button", class: "btn go", id: "drillNext", "data-focus": "dnext", "aria-disabled": st.saving ? "true" : null }, bi("dNext"));
-    next.addEventListener("click", () => {
-      if (st.saving) return;
-      if (st.failed) saveAnswer(l.id, key, st, st.failed.was, st.failed.p); else nextQuestion(lesson(), key);
-    });
+    const next = el("button", { type: "button", class: "btn go", id: "drillNext", "data-focus": "dnext" }, bi("dNext"));
+    next.addEventListener("click", () => nextQuestion(lesson(), key));
+    const waiting = notSent && outbox().some(e => e.lid === l.id && e.key === key);
     return el("div", { class: "k-fb lk-fbx " + (right ? "right" : "wrong"), role: "status" }, el("span", { class: "k-fb-ico" }, icon(right ? "check" : "x")),
       el("h3", null, right ? bi("dRight") : bi("dWrong", "span", q.a)),
       el("div", { class: "k-fb-body" }, right ? null : bi("dLater", "p"), wrote ? bi("dYouWrote", "p", wrote) : null,
-        q.note ? el("p", { lang: "da", translate: "no" }, q.note) : null, st.failed ? el("p", { role: "alert" }, el("b", null, bi("dNotSaved"))) : null),
+        q.note ? el("p", { lang: "da", translate: "no" }, q.note) : null, waiting ? el("p", null, el("b", null, bi("dNotSaved"))) : null),
       el("div", { class: "k-fb-act" }, next));
   }
   function drillDesk(l, t) {
@@ -1225,9 +1233,11 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
   }
 
   const applyPending = () => {
-    for (const [k, p] of pendingAnswers) {
-      const [lid, key, qid] = k.split("/"), l = lessons.find(x => x.id === lid);
-      if (l && l.drills && l.drills[key]) setProgress(l, key, qid, p);
+    for (const e of outbox()) {
+      const l = lessons.find(x => x.id === e.lid);
+      if (!l || !l.drills || !l.drills[e.key] || l.drills[e.key].rev !== e.rev) continue;
+      const was = progressOf(l, e.key, e.qid);
+      setProgress(l, e.key, e.qid, { rev: e.rev, first: was ? was.first : e.right, right: e.right || !!(was && was.right), at: was && was.at > e.at ? was.at : e.at });
     }
     for (const [k, done] of pendingTicks) {
       const [lid, tid] = k.split("/"), l = lessons.find(x => x.id === lid);
@@ -1304,6 +1314,7 @@ span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, t
     checkInfo = r.data.check && typeof r.data.check.left === "number" ? r.data.check : null;
     lessons = got; applyPending();
     if (!lessons.length) return show("empty");
+    sendAnswers();                                      // those still waiting on this device
     if (sig === seen && shown === "lessons") return;    // nothing new: nothing moves
     seen = sig;
     render();
