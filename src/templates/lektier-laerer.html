@@ -714,7 +714,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     m.busy = true; view.draw();
     const saved = await save(m);
     if (!saved) { m.busy = false; m.said = ""; if (view?.m === m) view.draw(); return; }          // the status line says why
-    if (drillsOn && m.items.some(i => i.type)) {          // PD3-58: the drills from these marks, then send
+    if (drillsOn && m.items.some(i => i.type && !i.note)) { // PD3-58 (a comment makes no drill): the drills from these marks, then send
       m.busy = false; m.step = true;
       if (cur !== m.key) return relist();
       render(); return document.querySelector("#deskH")?.focus();
@@ -1669,7 +1669,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const typesOf = items => [...new Set(items.map(i => i.type))];
   function stepFor(x, m) {
     let d = steps.get(x.key);
-    const marked = m.items.filter(i => i.type);
+    const marked = m.items.filter(i => i.type && !i.note);
     const stamp = JSON.stringify([x.text.sentAt, marked.map(i => [i.id, i.type, i.mode, i.answer, i.start, i.end])]);
     if (d && d.stamp === stamp) return d;
     const old = d;
@@ -1705,7 +1705,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     try {
       const all = await Promise.all(missing.map(t => window.PD3Drills.load(t.type)));
       missing.forEach((t, i) => {
-        const words = m.items.filter(k => k.type === t.type).flatMap(k => wordsIn((k.mode === "answer" ? k.answer : "") + " " + k.quote)).filter(w => w.length > 1 && !STOP.has(w));
+        const words = m.items.filter(k => k.type === t.type && !k.note).flatMap(k => wordsIn((k.mode === "answer" ? k.answer : "") + " " + k.quote)).filter(w => w.length > 1 && !STOP.has(w));
         const same = all[i].find(q => wordsIn([q.q, q.a, (q.tiles || []).join(" ")].join(" ")).some(w => words.includes(w)));
         const q = same || all[i][0];
         if (q && !d.entries.some(e => e.lib?.id === q.id)) d.entries.push({ type: t.type, lib: { ...q }, same: !!same, on: true });
@@ -1842,7 +1842,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           el("ul", { class: "t-d-picks" }, d.entries.filter(e => e.type === t.type).map(row)));
       });
       node.replaceChildren(
-        el("header", { class: "lk-dh" }, back, el("p", { class: "lk-meta" }, tag("check", plural(m.items.filter(i => i.type).length, "mark") + " done", "right"), tag(null, `${lesson.topic || "Lesson"} · version 1`)),
+        el("header", { class: "lk-dh" }, back, el("p", { class: "lk-meta" }, tag("check", plural(m.items.filter(i => i.type && !i.note).length, "mark") + " done", "right"), tag(null, `${lesson.topic || "Lesson"} · version 1`)),
           el("h2", { id: "deskH", tabindex: "-1" }, "Drills from your marks")),
         el("div", { class: "t-two" },
           el("div", { class: "lk-stack t-d-groups" }, el("p", { class: "lk-sub" }, "Picked to match what you marked. Untick, edit or add."),

@@ -911,10 +911,12 @@ await seed(L2); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`doc
 const sent2 = await ev(`[...document.querySelectorAll('.t-d-q[data-q^="s-"] .t-q')].map(n => n.textContent).join("|")`);
 check("58 the whole sentence is used", sent2 === "Vi ses den 5.  i haven.|Jeg kan f.eks. cykle  arbejde.", sent2);
 noErrors("58", /500/);
-// a typed comment on a whole sentence: no drill that is only a gap
-const whole = { ...mk("m5", "Vi ses i morgen", 5, "answer", "Vi ses i overmorgen", T.indexOf("Vi ses")), note: true };
-await seed(lesson58().map(l => ({ ...l, marks: { sw: { ...l.marks.sw, items: [marks58[0], whole] } } }))); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
-check("58 a comment on a whole sentence gives its type's library question, not a lone gap", await ev(`!document.querySelector('.t-d-q[data-q="s-m5"]') && !!document.querySelector('.t-d-group[data-type="5"] .t-d-q')`));
+// a whole sentence marked gives no lone gap; a comment with a type makes no drill and no group
+const whole = mk("m5", "Vi ses i morgen", 5, "answer", "Vi ses i overmorgen", T.indexOf("Vi ses"));
+const noted = { ...mk("m6", "en tur", 3, "answer", "tur", T.indexOf("en tur")), note: true };
+await seed(lesson58().map(l => ({ ...l, marks: { sw: { ...l.marks.sw, items: [marks58[0], whole, noted] } } }))); await open({ code: OWNER, hash: "#t=s/sw" }); await waitFor(`document.querySelector("#tSend")`); await toStep();
+check("58 a whole marked sentence gives its type's library question, not a lone gap", await ev(`!document.querySelector('.t-d-q[data-q="s-m5"]') && !!document.querySelector('.t-d-group[data-type="5"] .t-d-q')`));
+check("58 a comment with a type makes no drill and no type group", await ev(`!document.querySelector('.t-d-q[data-q="s-m6"]') && !document.querySelector('.t-d-group[data-type="3"]')`));
 }
 
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
