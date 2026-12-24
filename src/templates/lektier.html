@@ -82,6 +82,20 @@ textarea.k-input.k-input.lk-ta { min-height: 260px; font-size: 1.0625rem; line-h
 .lk-other > .bi > .en { color: var(--ink); }
 .lk-why { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .9375rem; color: var(--ink-2); }
 .lk-why:empty { display: none; }
+.lk-wordslot:empty { display: none; }
+.lk-own { display: grid; gap: 10px; min-width: 0; }
+.lk-own-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 0; font-size: .9375rem; font-weight: 700; }
+.lk-own-p { margin: 0; font-size: .9375rem; color: var(--ink-2); }
+.lk-own-p:empty { display: none; }
+.lk-words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lk-words li { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 14px 4px 6px; border-radius: 999px; font-weight: 600; box-shadow: inset 0 0 0 2px var(--line-strong); overflow-wrap: anywhere; }
+.lk-words .dot { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--line-strong); }
+.lk-words .dot .k-i { width: 14px; height: 14px; opacity: 0; }
+.lk-words li.is-used { background: var(--right-tint); box-shadow: inset 0 0 0 2px var(--right); }
+.lk-words li.is-used .dot { border: 0; background: var(--right); color: var(--right-tint); }
+.lk-words li.is-used .dot .k-i { opacity: 1; }
+textarea.k-input.k-input.lk-words-in { min-height: 0; font-size: 1rem; line-height: 1.6; }
+.lk-own .btn[aria-disabled="true"] { opacity: .5; }
 span.lk-tick { cursor: default; }
 span.lk-tick:hover > span { border-color: color-mix(in srgb, currentColor 55%, transparent); }
 .lk-overall { display: grid; gap: 6px; justify-self: stretch; padding: 16px 18px; border-radius: 18px; background: var(--gul-tint); color: var(--ink); }
@@ -319,6 +333,15 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     dAgain: ["Øv igen", "Practise again"], dPractice: ["Øvning. Den tæller ikke med.", "Practice. It does not count."], dStop: ["Stop øvningen", "Stop practising"],
     dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
     copyLink: ["Kopiér link til din lærer", "Copy link for your teacher"], copied: ["Linket er kopieret", "Link copied"], copyByHand: ["Kopiér linket herfra:", "Copy the link from here:"],
+    ownWords: ["Egne ord", "Your own words"], ownUsed: ["{0} af {1} brugt", "{0} of {1} used"], ownIn: ["brugt", "used"], ownOut: ["ikke brugt", "not used"],
+    ownAdd: ["Tilføj nye ord", "Add new words"], ownEdit: ["Ret ordene", "Change the words"], ownCopy: ["Kopiér til Egne ord", "Copy for your own words"],
+    ownLabel: ["Nye ord, ét på hver linje", "New words, one per line"], ownHow: ["Skriv betydningen efter =, hvis du vil: en henvisning = a referral", "Add a meaning after = if you like."],
+    ownSave: ["Gem ordene", "Save the words"], ownCancel: ["Annuller", "Cancel"], ownClose: ["Luk", "Close"], ownCopyNow: ["Kopiér listen", "Copy the list"],
+    ownCopied: ["Listen er kopieret", "The list is copied"], ownByHand: ["Markér og kopiér listen selv.", "Select the list and copy it yourself."],
+    ownLong: ["Højst {0} ord, og højst 80 tegn pr. ord.", "At most {0} words, and 80 letters a word."],
+    ownFail: ["Ordene er ikke gemt. Prøv igen.", "The words are not saved. Try again."],
+    ownOther: ["Listen er ændret på en anden enhed. Tryk Gem igen for at gemme din.", "The list was changed on another device. Press Save again to keep yours."],
+    ownWait: ["Henter Ord & Fraser …", "Loading Ord & Fraser …"], ownNoOrd: ["Kunne ikke tjekke mod Ord & Fraser.", "Could not check against Ord & Fraser."],
     stale: ["Kunne ikke hente nyt. Du ser det, der sidst blev hentet.", "Could not fetch anything new. You see what was fetched last."],
   };
   /** [Danish, English] with the arguments filled in; an argument may itself be such a pair */
@@ -523,7 +546,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     sendBtn.setAttribute("aria-describedby", "why");
     ed.input = input;
     ed.node = el("div", { class: "lk-write" }, el("label", { class: "sr-only", for: "text-" + tid }, T[v === 2 ? "yourNew" : "yourText"].join(" · ")), check ? check.box : input,
-      el("div", { class: "k-meter" }, barBox, count), saved, other, check ? check.result : null, why, check ? check.uses : null,
+      el("div", { class: "k-meter" }, barBox, count), saved, other, el("div", { class: "lk-wordslot" }), check ? check.result : null, why, check ? check.uses : null,
       el("div", { class: "lk-acts" }, v === 2 ? ed.backBtn : null, check ? check.button : null, sendBtn), check ? check.ai : null);
 
     let said = "", otherShown = null, whySaid = "";
@@ -809,6 +832,136 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     ed.update(l, t);
     return ed.node;
   }
+  // ── new words (PD3-51): the homework's own small list, a tick when the text uses a word, and the list for Egne ord ──
+  const ORD_SRC = "{{ORD_SRC}}", MAX_OWN = 60, OLD_IN = "Allerede i Ord & Fraser (skal ikke med):";
+  let wordsOn = false;                                     // the server keeps words (from `get`)
+  const wordState = new Map();                             // lessonId -> {mode:""|"edit"|"copy", text, rev, note, busy}
+  const noteOf = ([key, ...args]) => bi(key, "span", ...args);
+  const ownOf = l => ((l.work && l.work.words && l.work.words.items) || []).filter(w => w && typeof w.da === "string");
+  const lineOf = w => w.en ? `${w.da} = ${w.en}` : w.da;
+  /** "word = meaning" lines -> [{da, en}], each word once; null when a line or the list is too long */
+  function readWords(text) {
+    const out = [], seen = new Set();
+    for (const line of String(text).split("\n")) {
+      const at = line.indexOf("="), da = (at < 0 ? line : line.slice(0, at)).trim().replace(/\s+/g, " "), en = at < 0 ? "" : line.slice(at + 1).trim();
+      const k = da.toLocaleLowerCase("da");
+      if (!da || seen.has(k)) continue;
+      if (da.length > 80 || en.length > 200) return null;
+      seen.add(k); out.push({ da, en });
+    }
+    return out.length > MAX_OWN ? null : out;
+  }
+  let ordKnown = null, ordLoad = "";                       // the words of Ord & Fraser; "" | "wait" | "failed"
+  function loadOrd(done) {
+    if (ordKnown || ordLoad === "wait") return;
+    const read = () => {
+      const O = window.ORD, key = PD3Lektier.wordKey, set = new Set();
+      for (const list of [O.own, O.words, O.oral, O.reading]) for (const w of list || [])
+        for (const form of [w.da, ...String(w.forms || "").split("·")]) set.add(key(String(form)));
+      set.delete("");
+      ordKnown = set; ordLoad = ""; done();
+    };
+    if (window.ORD) return read();
+    ordLoad = "wait";
+    const s = el("script", { src: ORD_SRC });
+    s.addEventListener("load", () => (window.ORD ? read() : (ordLoad = "failed", done())));
+    s.addEventListener("error", () => { s.remove(); ordLoad = "failed"; done(); });
+    document.head.append(s);
+  }
+  function listText(items) {
+    const old = w => ordKnown && ordKnown.has(PD3Lektier.wordKey(w.da));
+    const fresh = items.filter(w => !old(w)).map(lineOf), had = items.filter(old).map(w => w.da);
+    return [...fresh, ...(had.length ? [...(fresh.length ? [""] : []), OLD_IN, ...had] : [])].join("\n");
+  }
+  /** the block under the text of a writing task; `node.paint(text)` moves the ticks */
+  function wordsBlock(l) {
+    const st = wordState.get(l.id) || { mode: "", text: "", rev: 0, note: null, busy: false };
+    wordState.set(l.id, st);
+    const items = ownOf(l), node = el("div", { class: "lk-own" });
+    const redraw = focus => { render(); if (focus) app.querySelector(`[data-focus="${focus}"]`)?.focus({ preventScroll: true }); };
+    const button = (focus, key, ic, cls, run) => {
+      const b = el("button", { type: "button", class: "btn " + cls, id: focus, "data-focus": focus }, ic ? icon(ic) : null, bi(key));
+      b.addEventListener("click", run);
+      return b;
+    };
+    const head = el("p", { class: "lk-own-h", id: "ownHead" }), list = el("ul", { class: "lk-words", "aria-labelledby": "ownHead" });
+    const chips = items.map(w => {
+      const state = el("span", { class: "sr-only" });
+      const li = el("li", null, el("span", { class: "dot", "aria-hidden": "true" }, icon("check")), el("span", { lang: "da", translate: "no" }, w.da), state);
+      list.append(li);
+      return { w, li, state };
+    });
+    node.paint = text => {
+      let used = 0;
+      for (const c of chips) {
+        const on = PD3Lektier.usedWord(c.w.da, text);
+        used += on;
+        c.li.classList.toggle("is-used", on);
+        c.state.textContent = ", " + T[on ? "ownIn" : "ownOut"][0];
+      }
+      head.replaceChildren(bi("ownWords"), ...(items.length ? [bi("ownUsed", "span", used, items.length)] : []));
+    };
+    node.append(head, ...(items.length ? [list] : []));
+    if (st.mode === "edit") {
+      const input = el("textarea", { class: "k-input lk-words-in", id: "ownText", "data-focus": "ownText", rows: "6", lang: "da", spellcheck: "false", autocapitalize: "off", "aria-describedby": "ownHow" });
+      input.value = st.text;
+      input.addEventListener("input", () => { st.text = input.value; });
+      node.append(el("label", { for: "ownText" }, bi("ownLabel")), input, el("p", { class: "lk-own-p", id: "ownHow" }, bi("ownHow")),
+        el("div", { class: "lk-acts" }, button("ownSave", "ownSave", "check", "solid", () => saveWords(l.id)),
+          button("ownCancel", "ownCancel", "", "", () => { st.mode = ""; st.note = null; redraw("ownOpen"); })));
+    } else {
+      if (st.mode === "copy") {
+        const out = el("textarea", { class: "k-input lk-words-in", id: "ownList", "data-focus": "ownList", rows: String(Math.min(12, items.length + 3)), readonly: "", "aria-label": T.ownCopy.join(" · ") });
+        out.value = listText(items);
+        const wait = ordLoad === "wait";
+        const copy = button("ownCopyNow", "ownCopyNow", "", "solid", async () => {
+          if (wait) return;
+          try { await navigator.clipboard.writeText(out.value); st.note = ["ownCopied"]; } catch (e) { st.note = ["ownByHand"]; out.focus(); out.select(); }
+          node.querySelector(".lk-own-note").replaceChildren(noteOf(st.note));
+        });
+        copy.setAttribute("aria-disabled", String(wait));
+        node.append(out, wait ? el("p", { class: "lk-own-p", role: "status" }, bi("ownWait")) : ordKnown ? "" : el("p", { class: "lk-own-p" }, bi("ownNoOrd")),
+          el("div", { class: "lk-acts" }, copy, button("ownClose", "ownClose", "", "", () => { st.mode = ""; st.note = null; redraw("ownCopy"); })));
+      } else {
+        node.append(el("div", { class: "lk-acts" }, button("ownOpen", items.length ? "ownEdit" : "ownAdd", "pen", "", () => {
+          Object.assign(st, { mode: "edit", note: null, rev: (l.work && l.work.words && l.work.words.rev) || 0, text: items.map(lineOf).join("\n") + (items.length ? "\n" : "") });
+          redraw("ownText");
+        }), items.length ? button("ownCopy", "ownCopy", "", "", () => {
+          st.mode = "copy"; st.note = null;
+          loadOrd(() => { if (shown === "lessons") render(); });
+          redraw("ownCopyNow");
+        }) : null));
+      }
+    }
+    node.append(el("p", { class: "lk-own-p lk-own-note", role: "status" }, st.note ? noteOf(st.note) : null));
+    return node;
+  }
+  async function saveWords(lid) {
+    const st = wordState.get(lid);
+    if (!st || st.busy) return;
+    const words = readWords(st.text);
+    if (!words) { st.note = ["ownLong", MAX_OWN]; return render(); }
+    st.busy = true; st.note = null; writes++; seen = "";
+    const r = await PD3Lektier.call("words.save", { as: "elev", lessonId: lid, words, rev: st.rev });
+    st.busy = false; writes++; seen = "";
+    if (wordState.get(lid) !== st) return;                 // the sync code changed meanwhile
+    const got = r.ok ? r.data && r.data.lesson : r.status === 409 && r.data && r.data.current;
+    const i = lessons.findIndex(x => x.id === lid);
+    if (got && i >= 0) { lessons[i] = got; applyPending(); }
+    if (r.ok && got) st.mode = "";
+    else if (got) { st.note = ["ownOther"]; st.rev = (got.work && got.work.words && got.work.words.rev) || 0; }
+    else st.note = ["ownFail"];
+    if (shown === "lessons") { render(); app.querySelector(st.mode ? '[data-focus="ownSave"]' : '[data-focus="ownOpen"]')?.focus({ preventScroll: true }); }
+  }
+  /** puts the block under the text of an open writing task and ticks it from what the box holds */
+  function addWords(desk, l, t) {
+    if (!wordsOn || t.kind !== "write") return;
+    const block = wordsBlock(l), slot = desk.querySelector(".lk-wordslot");
+    if (slot) slot.replaceChildren(block); else desk.querySelector(".lk-write")?.after(block);
+    const box = desk.querySelector("textarea.lk-ta"), sent = l.work && l.work.texts && l.work.texts[t.id];
+    block.paint(box ? box.value : String((sent && sent.v2 && sent.v2.sentAt && sent.v2.text) || currentText(l, t)));
+  }
+
   // ── the marked text: his comment, the text with its places, one note at a time ──
   const TYPES = [["Refleksivt pronomen", "Reflexive pronoun"], ["Verbets tid", "Verb tense"], ["Bestemt/ubestemt", "Definite / indefinite"],
     ["Idiomatisk", "Idiomatic"], ["Omvendt ordstilling", "Inversion"], ["Præposition", "Preposition"], ["Stavning", "Spelling"],
@@ -1314,12 +1467,14 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const mark = el("button", { type: "button", class: "btn" + (done ? "" : " go"), id: "taskDone", "data-focus": "done",
       "aria-disabled": pendingTicks.has(l.id + "/" + t.id) ? "true" : null }, icon(done ? "again" : "check"), bi(done ? "undo" : "markDone"));
     mark.addEventListener("click", () => tick(l.id, t.id, !ticked(l, t)));
-    return el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
+    const card = el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
         isSent(l, t) ? el("span", { class: "k-tag line" }, icon("check"), two(...sentState(l, t))) : done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, ...PD3Lektier.linked(t.text)),
       t.kind !== "write" ? null : ["marked", "v2sent"].includes(PD3Lektier.taskStatus(l, t)) ? markedView(l, t) : isSent(l, t) ? sentView(l, t) : editor(l, t),
       el("div", { class: "lk-acts" }, byHand(l, t) ? mark : null, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
+    addWords(card, l, t);
+    return card;
   }
 
   function screen() {
@@ -1393,6 +1548,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     app.querySelector("#deskH").focus({ preventScroll: true });
     if (matchMedia("(max-width: 859px)").matches) box.scrollIntoView({ block: "nearest" });
   }
+  app.addEventListener("input", e => { if (e.target.matches("textarea.lk-ta")) app.querySelector(".lk-own")?.paint(e.target.value); });
   addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid) { sel = h; justSent = sentElsewhere = backFailed = ""; if (shown === "lessons") { render(); app.querySelector("#deskH")?.focus(); } } });
 
   let shown = "", asked = null, turn = 0, seen = "", midnight = 0, writes = 0;
@@ -1407,7 +1563,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); drillState.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
+    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); wordState.clear(); wordsOn = false; drillState.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");
@@ -1418,7 +1574,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const got = r.ok && r.data && Array.isArray(r.data.lessons) ? r.data.lessons.filter(l => l && typeof l === "object") : null;
     if (!got) return shown === "lessons" ? say("stale", "almost") : show("down");      // keep what is already on the screen
     say("");
-    const sig = JSON.stringify([got, r.data.check]);
+    const sig = JSON.stringify([got, r.data.check, r.data.words]);
+    wordsOn = r.data.words === true;
     checkInfo = r.data.check && typeof r.data.check.left === "number" ? r.data.check : null;
     lessons = got; applyPending();
     if (!lessons.length) return show("empty");

@@ -119,5 +119,28 @@
       .filter(Boolean).map(at => daysLate(lesson, at)));
   }
 
-  window.PD3Lektier = { enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, drillSets, drillNext, judge, sentence };
+  // ── new words (PD3-51) ──
+  const END = "(?:s|n|t|r|e|en|et|er|ne|ns|ts|es|ens|ets|ers|ene|rne|erne|enes|ernes|rnes|ede|de|te|ende)?";
+  const VEND = "(?:en|et|er|ens|ets|ene|erne|enes|ernes|ede)";       // the endings that double a consonant or drop an e
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  /** the word as it is looked for: no article or "at", no "+ noget", lower case */
+  const wordKey = s => String(s).normalize("NFC").split("+")[0].split("·")[0].trim().toLocaleLowerCase("da").replace(/^(en|et|at)\s+/, "").replace(/\s+/g, " ");
+  /** is the word, or one of its common endings, in the text? Never a part of another word */
+  function usedWord(word, text) {
+    const toks = wordKey(word).split(" ").filter(Boolean);
+    if (!toks.length) return false;
+    const one = t => {
+      if (t === "sig") return "(?:sig|mig|dig|os|jer)";
+      if (toks.length > 1 && t.length <= 3) return esc(t);
+      const alt = [esc(t) + END];
+      if (/[aeiouyæøå][bdfglmnprst]$/.test(t)) alt.push(esc(t + t.slice(-1)) + VEND);
+      if (t.length > 3 && /e[lnr]$/.test(t)) alt.push(esc(t.slice(0, -2) + t.slice(-1)) + VEND);
+      if (t.length > 2 && t.endsWith("e")) alt.push(esc(t.slice(0, -1)) + "(?:t|et|te|ede)");
+      return "(?:" + alt.join("|") + ")";
+    };
+    return new RegExp("(?<![\\p{L}\\p{N}-])" + toks.map(one).join("\\s+") + "(?![\\p{L}\\p{N}-])", "u")
+      .test(String(text).normalize("NFC").toLocaleLowerCase("da"));
+  }
+
+  window.PD3Lektier = { usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, drillSets, drillNext, judge, sentence };
 })();

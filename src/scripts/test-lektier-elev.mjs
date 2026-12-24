@@ -1199,6 +1199,79 @@ check("65 AC-4 with the code set up it lands on the text", await waitFor(`docume
 noErrors("65 no console errors");
 }
 
+// ── PD3-51: new words, a tick when used, the list for Egne ord (all texts invented) ──
+{
+const clip = () => q(`Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: s => { window._copied = s; return Promise.resolve(); } } })`);
+const lessonNow = (over = {}) => ({ lessons: [NOW({ work: { ticks: {}, texts: {}, ...over } })] });
+const type = (css, v) => q(`(n => { n.value = ${JSON.stringify(v)}; n.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelector("${css}"))`);
+const chips = () => q(`[...document.querySelectorAll(".lk-words li")].map(li => li.querySelector("[lang]").textContent + (li.classList.contains("is-used") ? "+" : "-")).join(" ")`);
+const headText = () => q(`document.querySelector("#ownHead")?.textContent || ""`);
+const box = () => q(`document.querySelector("textarea.lk-ta").value`);
+
+await reset(lessonNow());
+await open("lektier.html#o=now/c", { code: OWNER }); await settled();
+check("51 an empty list: a button to add words", await waitFor(`document.querySelector("#ownOpen")`) && /Tilføj nye ord/.test(await q(`document.querySelector("#ownOpen").textContent`)));
+await type("textarea.lk-ta", "Jeg fik en tur");
+await click("#ownOpen");
+await type("#ownText", "en henvisning = a referral\nglæde sig til\nbil\n\nBil\ngul");
+await click("#ownSave"); await waitFor(`document.querySelector(".lk-words li")`);
+check("51 AC-1 the words are saved, blanks and doubles dropped", await chips() === "en henvisning- glæde sig til- bil- gul-", await chips());
+check("51 AC-3 adding words leaves the text as it was", await box() === "Jeg fik en tur", await box());
+await type("textarea.lk-ta", "Jeg har fået henvisningerne. Vi glæder os til turen. Bilen holder. Billetten ligger der, og bilisten venter.");
+check("51 AC-2 endings tick, parts of other words do not", await chips() === "en henvisning+ glæde sig til+ bil+ gul-", await chips());
+check("51 AC-6 the count is in words", /3 af 4 brugt/.test(await headText()), await headText());
+await type("textarea.lk-ta", "Billetten til bilisten er guldgul, og henvisningsattesten mangler.");
+check("51 AC-2 longer words that only start the same do not tick", await chips() === "en henvisning- glæde sig til- bil- gul-", await chips());
+const table = [["henvisning", "henvisninger", true], ["henvisning", "Henvisningen.", true], ["en sygdom", "sygdommen", true], ["cykel", "cyklerne", true],
+  ["at tale", "han talte", true], ["bo", "bogen", false], ["lys", "belyst", false], ["øl", "søløven", false], ["e-mail", "e-mailen", true],
+  ["mail", "e-mail", false], ["en læge + hos", "lægens", true], ["", "noget", false]];
+const got = await q(`${JSON.stringify(table)}.filter(([w, t, want]) => PD3Lektier.usedWord(w, t) !== want)`);
+check("51 AC-2 the matching table", Array.isArray(got) && !got.length, got);
+await open("lektier.html#o=now/c", { code: OWNER }); await settled();
+check("51 AC-1 they are there on another device", await waitFor(`document.querySelectorAll(".lk-words li").length === 4`));
+await click("#ownOpen");
+check("51 AC-1 the list opens as lines", await q(`document.getElementById("ownText").value`) === "en henvisning = a referral\nglæde sig til\nbil\ngul\n");
+await type("#ownText", "en henvisning = a note from the doctor\nbil\nskovtur");
+await click("#ownSave"); await waitFor(`document.querySelectorAll(".lk-words li").length === 3`);
+check("51 AC-1 changed and removed", await chips() === "en henvisning- bil- skovtur-", await chips());
+await click("#ownOpen"); await type("#ownText", "x".repeat(81)); await click("#ownSave");
+check("51 a too long word: said, not saved, kept in the box", /Højst 60/.test(await text()) && (await q(`document.getElementById("ownText").value.length`)) === 81, [await q(`document.querySelector(".lk-own")?.textContent`), await q(`document.getElementById("ownText")?.value.length`)]);
+await q(`fetch("${api}", { method: "POST", body: JSON.stringify({ code: "${OWNER}", as: "elev", op: "words.save", lessonId: "now", rev: 2, words: [{ da: "sø" }] }) }).then(r => r.status)`);
+await type("#ownText", "skov"); await click("#ownSave"); await sleep(300);
+check("51 AC-1 a list changed elsewhere is not overwritten unasked", /anden enhed/.test(await text()) && await q(`document.getElementById("ownText").value`) === "skov");
+await click("#ownSave"); await waitFor(`document.querySelectorAll(".lk-words li").length === 1`);
+check("51 Save again keeps mine", await chips() === "skov-", await chips());
+// AC-4: the copy list, one own word of Ord & Fraser and one new
+await reset(lessonNow({ words: { rev: 1, items: [{ da: "en skovsnegl", en: "a slug" }, { da: "gul", en: "" }, { da: "en undersøgelse", en: "" }] } }));
+await open("lektier.html#o=now/c", { code: OWNER }); await settled();
+check("51 the Ord & Fraser data is not loaded with the page", await q(`!window.ORD && !document.querySelector('script[src^="ord/"]')`));
+await click("#ownCopy");
+check("51 AC-4 the list: new words as lines, the known ones apart and marked", await waitFor(`/Ord & Fraser/.test(document.getElementById("ownList")?.value || "")`) &&
+  await q(`document.getElementById("ownList").value`) === "en skovsnegl = a slug\n\nAllerede i Ord & Fraser (skal ikke med):\ngul\nen undersøgelse", await q(`document.getElementById("ownList")?.value`));
+await clip(); await click("#ownCopyNow");
+check("51 AC-4 copy puts that list on the clipboard, and says so", (await q(`window._copied`)) === (await q(`document.getElementById("ownList").value`)) && /Listen er kopieret/.test(await text()));
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await reset(lessonNow({ words: { rev: 1, items: [{ da: "en henvisning", en: "a referral" }, { da: "gul", en: "" }, { da: "et meget langt sammensat ord uden ende", en: "" }] } }));
+  await open("lektier.html#o=now/c", { code: OWNER, width, scheme }); await settled();
+  await waitFor(`document.querySelector(".lk-words li")`); await type("textarea.lk-ta", "Jeg fik en henvisning.");
+  await looksRight(`51 AC-6 ticks ${width} ${scheme}`); await q(`document.querySelector(".lk-own").scrollIntoView()`); await shot(`51-words-${width}-${scheme}`);
+  await click("#ownOpen"); await looksRight(`51 AC-6 edit ${width} ${scheme}`); await shot(`51-edit-${width}-${scheme}`);
+  await click("#ownCancel"); await click("#ownCopy"); await waitFor(`document.getElementById("ownList")`); await looksRight(`51 AC-6 copy ${width} ${scheme}`); await shot(`51-copy-${width}-${scheme}`);
+}
+// sent text: the list stays, ticked from the sent text
+await reset(lessonNow({ words: { rev: 1, items: [{ da: "skov", en: "" }] }, texts: { c: { v1: { rev: 1, text: "Vi gik en tur i skoven.", words: 6, updatedAt: "2027-01-03T10:00:00Z", sentAt: "2027-01-03T10:00:00Z" }, v2: null } } }));
+await open("lektier.html#o=now/c", { code: OWNER }); await settled();
+check("51 a sent text: the list is under it, ticked", await waitFor(`document.querySelector(".lk-words li.is-used")`), await chips());
+noErrors("51 no console errors");
+// AC-7: a server that does not keep words yet
+await reset(lessonNow());
+await q(`1`);
+const old = await send("Page.addScriptToEvaluateOnNewDocument", { source: `const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a); if (!String(a[1]?.body).includes('"get"')) return r; const d = await r.json(); delete d.words; return new Response(JSON.stringify(d), { status: r.status }); };` });
+await open("lektier.html#o=now/c", { code: OWNER }); await settled(); await sleep(300);
+check("51 AC-7 an older server: no word list", await q(`!!document.querySelector("textarea.lk-ta") && !document.querySelector(".lk-own")`));
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: old.result.identifier });
+}
+
 console.log(failures ? `${failures} FAIL` : "all ok");
 stop(); site.close();
 process.exit(failures ? 1 : 0);
