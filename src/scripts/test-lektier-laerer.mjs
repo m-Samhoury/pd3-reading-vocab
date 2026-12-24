@@ -1080,7 +1080,7 @@ const item = (id, quote, type, mode, answer) => ({ id, start: V1.indexOf(quote),
 const V2MARKS = [item("a", "en is", 8, "answer", "et is"), item("b", "til", 6, "answer", "ned til"), item("c", "bådene", 9, "type", ""), { ...item("d", "min ven", null, "type", ""), note: true }];
 const q = (id, type) => ({ id, type, form: "gap", q: "Jeg går ___ skole.", a: "i", src: "yours" });
 // the hand count: [type, first try right, days ago, how many]
-const ANSWERS = [[5, false, 1, 2], [5, true, 2, 2], [6, false, 3, 1], [6, true, 13, 2], [8, true, 4, 2], [1, false, 5, 1], [2, false, 20, 1]];
+const ANSWERS = [[5, false, 1, 2], [5, true, 2, 2], [6, false, 3, 1], [6, true, 13, 2], [8, true, 4, 2], [1, false, 5, 3], [2, false, 14, 1]];
 const items = ANSWERS.flatMap(([type, , , n], i) => Array.from({ length: n }, (_, k) => q(`q${i}-${k}`, type)));
 const done = Object.fromEntries(ANSWERS.flatMap(([, first, ago, n], i) => Array.from({ length: n }, (_, k) => [`q${i}-${k}`, { first, right: true, at: at(-ago) }])));
 const later = les("later", inDays(9), "Senere", [task("z", "read", "Læs tekst 9")]);
@@ -1112,8 +1112,8 @@ check("62 AC-4 and how many are done", /Next lesson: En weekend2 of 6 done/.test
 const lateRows = await rowsOf(".b-late li");
 check("62 AC-4 late: the open task of an earlier lesson, with the days", lateRows.length === 1 && /Hos lægen: Lær 8 ord om kroppen3 days late/.test(lateRows[0]), lateRows);
 const drillRows = await ev(`[...document.querySelectorAll(".b-dr[href]")].map(a => a.closest("li").dataset.type + ":" + [...a.querySelectorAll(".b-num")].map(n => n.textContent).join("/")).join(" ")`);
-check("62 AC-5 wrong/right per type equal the hand count, older than two weeks left out", drillRows === "5:2/2 6:1/2 1:1/0", drillRows);
-check("62 AC-5 the types with no mistake share one line, and the total", /All right: Gender \(2\)/.test(await bText()) && /10 questions · the last two weeks/.test(await bText()), await bText());
+check("62 AC-5 wrong/right per type equal the hand count, older than two weeks left out", drillRows === "5:2/2 1:3/0 6:1/2", drillRows);
+check("62 AC-5 the types with no mistake share one line, and the total", /All right: Gender \(2\)/.test(await bText()) && /12 questions · the last two weeks/.test(await bText()), await bText());
 check("62 AC-6 no repeated-mistakes row at all", !/again|Repeated/i.test(await bText()));
 const bottom = `Math.ceil(document.querySelector('[data-view="brief"]').getBoundingClientRect().bottom + scrollY)`;
 check("62 AC-7 the whole brief fits 1280 x 800", await ev(bottom) <= 800, await ev(bottom));
@@ -1146,6 +1146,11 @@ check("62 the list's row brings the brief back", await ev(`!!document.querySelec
 check("62 a late row opens its lesson", await goes(".b-late a", `document.querySelector("#deskH").textContent === "Hos lægen"`));
 check("62 a drill row opens its type in the library", await goes('.b-dr[href]', `document.querySelector('[data-k="dtype-5"]')?.getAttribute("aria-pressed") === "true"`));
 
+// a question he is typing in the library survives a drill row
+await brief(); await click('.b-dr[href]'); await waitFor(`document.querySelector('[data-k="write"]')`); await click('[data-k="write"]'); await put("#tEd-q", "Min egen ___.");
+await click('.lk-li[data-key="brief"] a'); await sleep(200); await click('.b-dr[href]'); await sleep(300);
+check("62 a typed, unsaved question is still there after a drill row", await ev(`document.querySelector("#tEd-q")?.value`) === "Min egen ___.");
+
 await seed([next]); await brief();
 check("62 nothing waiting: it says so", /Nothing\. Every text is marked and sent back\./.test(await bText()) && (await waits()).length === 0 && !(await ev(`document.querySelector(".b-late")`)), await bText());
 check("62 no drills in the period: it says so", /No drills done in this time\./.test(await bText()), await bText());
@@ -1161,6 +1166,9 @@ await asElev("draft", { text: CHECKED, rev: 0 }); await asElev("check.run", { re
 await brief();
 check("62 self-check: how many it counted and how many were changed", /Self-check.*Dyrchanged 1 of 2/.test(await bText()), await bText());
 check("62 the self-check row opens the text", await goes('.b-plain', `/It counted 2 places; 1 was changed/.test(document.querySelector(".lk-selfcheck")?.textContent)`));
+// the tab left open until another day: drawn again, and a text older than the two weeks is gone from Self-check
+await brief(); await ev(`(() => { const R = Date; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + 15 * 864e5); } static now() { return R.now() + 15 * 864e5; } }; document.dispatchEvent(new Event("visibilitychange")); })()`);
+check("62 on a new day the brief is drawn again, without a text sent before the two weeks", await waitFor(`/Self-check.*Not used in this time/.test(document.querySelector('[data-view="brief"]').textContent)`), await bText());
 noErrors("62 self-check");
 }
 

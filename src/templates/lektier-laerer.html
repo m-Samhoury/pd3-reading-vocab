@@ -2065,7 +2065,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("span", { class: "b-num" }, String(x.wrong)), el("span", { class: "b-num b-ok" }, String(x.right)));
       row.dataset.type = x.type;
       row.firstChild.setAttribute("aria-label", `${x.type} ${x.name}: ${x.wrong} wrong, ${x.right} right. Give drills on it`);
-      row.firstChild.addEventListener("click", () => { dType = x.type; dForm = ""; ed = null; });
+      row.firstChild.addEventListener("click", () => { dType = x.type; dForm = ""; if (!ed?.typed) ed = null; });
       return row; });
     return briefSection("Drills, first try", `${count ? plural(count, "question") + " · " : ""}the last two weeks`,
       !count && el("p", { class: "lk-sub" }, "No drills done in this time."),
@@ -2083,7 +2083,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         return briefRow("#" + x.key, "b-plain", el("span", { class: "b-n" }, x.lesson.topic || "Lesson"), el("span", { class: "b-st" }, c.total ? `changed ${c.changed} of ${c.total}` : "found none"));
       })));
   }
+  let briefDay = "";                                // the day it was drawn: its days and dates go stale at midnight
   function brief() {
+    briefDay = today();
     const next = nextLesson(), late = briefLate();
     const days = next && Math.round((Date.parse(next.date) - Date.parse(today())) / 864e5);
     return el("section", { class: "k-card lk-desk b-desk", "data-view": "brief", "aria-labelledby": "deskH" },
@@ -2130,6 +2132,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const now = res.data.questions || [], sameBank = JSON.stringify(now) === JSON.stringify(bank), sameDrills = !!res.data.drills === drillsOn;
     bank = now; drillsOn = !!res.data.drills;
     if (JSON.stringify(res.data.lessons) === JSON.stringify(lessons) && sameBank && sameDrills) {   // nothing new: leave the page as it is
+      if (cur === "brief" && briefDay !== today()) return render();
       const x = sentTexts().find(i => i.key === cur);
       return x ? markOpened(x) : undefined;
     }
