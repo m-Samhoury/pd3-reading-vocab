@@ -831,9 +831,39 @@ await I.close();
   check("20 AC-2 offline reviews on both devices are merged", (await h(Q)).endsWith("2026-12-23,2026-12-24") && (await h(P)).endsWith("2026-12-23,2026-12-24"), [await h(P), await h(Q)]);
   const names = async d => (await d.json(G + "mine:v1")).groups.map(g => g.name);
   check("20 AC-4 a deleted Mine ord group stays deleted on both", !(await names(P)).includes("Min A") && !(await names(Q)).includes("Min A") && (await names(Q)).includes("Min B"), [await names(P), await names(Q)]);
-  // I dag
-  await Q.goto("index.html");
-  check("20 AC-6 I dag shows Sidst øvet for Ord from the other device's cards", await Q.waitFor(`[...document.querySelectorAll("p")].some(p => /Sidst øvet: (?!aldrig)/.test(p.textContent))`, 4000), await Q.ev(`[...document.querySelectorAll("p")].map(p => p.textContent).filter(x => x.includes("Sidst øvet"))`));
+  // I dag on a device with no Guidet læring data of its own
+  await Q.ev(`(() => { const k = ${JSON.stringify(G + "l2b:v1")}, o = JSON.parse(localStorage.getItem(k)); o.last = ["2026-12-21", "2B", "3/8"]; localStorage.setItem(k, JSON.stringify(o)); })()`);
+  await Q.sync();
+  const R = await new Device("GR").init();
+  await R.goto("index.html", { seed: { "pd3.theme": "light" } });
+  await R.ev(`PD3Sync.join(${JSON.stringify(code)})`); await R.goto("index.html");
+  const seen = () => R.ev(`[...document.querySelectorAll("p")].map(p => p.textContent).filter(x => x.startsWith("Sidst øvet"))`);
+  await R.waitFor(`document.querySelectorAll("p").length > 3`, 4000);
+  const lines = await seen();
+  check("20 AC-6 I dag shows the other device's Læs and Ord dates", lines.some(x => x.includes("21.12.2026")) && lines.some(x => x.includes("24.12.2026")), lines);
+  await R.close();
+  // connected before this change: the sync state has no Guidet keys yet
+  const U = await new Device("GU").init(), V = await new Device("GV").init();
+  await U.goto("study-sheet.html", { seed: { "pd3.theme": "light" } }); await U.ev(`PD3Sync.create()`);
+  await V.goto("study-sheet.html", { seed: { "pd3.theme": "light" } }); await V.ev(`PD3Sync.join(${JSON.stringify(await U.ev(`PD3Sync.code()`))})`);
+  const old = async (d, cards, fc, groups) => {
+    await d.ev(`(() => { const s = JSON.parse(localStorage.getItem("pd3.sync.v1")); for (const k of Object.keys(s.doc)) if (k.startsWith("pd3-assisted")) delete s.doc[k]; localStorage.setItem("pd3.sync.v1", JSON.stringify(s)); })()`);
+    await d.set(G + "progress:v1", { cards }); await d.set(G + "fcbatch:v1", { all: fc }); await d.set(G + "mine:v1", { groups }); await d.set(G + "fcdir", d === U ? "da" : "en");
+  };
+  await old(U, { en_skole: card([[DAY, 5]]) }, { order: ["en_skole"], done: [0, 1], score: {}, cur: null }, [{ ...group("mine_a1_0", "Oral Mark 1", ["en_skole"]), level: "3" }]);
+  await old(V, { en_uddannelse: card([[DAY2, 4]]) }, { order: ["en_skole"], done: [], score: {}, cur: null }, [group("mine_b1_0", "Oral Mark 1", ["en_uddannelse"])]);
+  await U.sync(); await V.sync(); await U.sync(); await V.sync();
+  const got = [];
+  for (const d of [U, V]) got.push({ cards: Object.keys((await d.json(G + "progress:v1")).cards).sort().join(), done: (await d.json(G + "fcbatch:v1")).all.done.length, groups: (await d.json(G + "mine:v1")).groups });
+  check("20 AC-3 devices connected before this change merge without loss", got.every(x => x.cards === "en_skole,en_uddannelse" && x.done === 2), got);
+  check("20 AC-4 ready-made lists that differ fold into one with the words of both", got.every(x => x.groups.length === 1 && x.groups[0].id === "mine_a1_0" && x.groups[0].ids.slice().sort().join() === "en_skole,en_uddannelse" && x.groups[0].level === "3"), got.map(x => x.groups));
+  await U.close(); await V.close();
+  // another tab writes the groups while Guidet læring is open
+  await Q.goto(PAGE);
+  await Q.ev(`window.__m = 1; const f = document.createElement("iframe"); f.src = "study-sheet.html"; document.body.append(f); new Promise(r => { f.onload = r; })`);
+  await Q.ev(`(() => { const w = document.querySelector("iframe").contentWindow, k = ${JSON.stringify(G + "mine:v1")}, o = JSON.parse(w.localStorage.getItem(k)); o.groups.push({ id: "mine_zz", name: "Fra telefonen", ids: ["en_skole"] }); w.localStorage.setItem(k, JSON.stringify(o)); })()`);
+  await sleep(1500); await Q.ready();
+  check("20 AC-3 Guidet læring reloads when its groups change in another document", await Q.ev(`window.__m === undefined`) === true && (await Q.json(G + "mine:v1")).groups.some(g => g.id === "mine_zz"));
   // an old server: it drops the Guidet keys from its answer
   await P.goto(PAGE);
   await P.ev(`(() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o), j = await r.json(); for (const k of Object.keys(j.keys)) if (k.startsWith("pd3-assisted")) delete j.keys[k]; return new Response(JSON.stringify(j), { status: r.status }); }; })()`);

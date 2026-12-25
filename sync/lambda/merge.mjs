@@ -232,7 +232,8 @@ function mergeEntry(rule, a, b, id) {
     case "union":
       return [at, unionStrings(a[1], b[1], id === "used:seen" ? 400 : 300)];
     case "lwwset":
-      return Math.min(a[0], b[0]) === 0 ? [at, unionStrings(a[1], b[1], 400)] : newer();
+      // only the incoming side can be a device that has just connected: then keep the misses of both
+      return b[0] === 0 ? [at, unionStrings(a[1], b[1], 400)] : newer();
     case "max":
       return [at, Math.max(a[1], b[1])];
     case "tally": {
@@ -242,10 +243,12 @@ function mergeEntry(rule, a, b, id) {
     case "bydate":
       return [at, a[1][2] === b[1][2] ? newer()[1] : b[1][2] > a[1][2] ? b[1] : a[1]];
     case "fcb": {
-      // at a first connect the selection with more finished batches wins; after that the newest (a reshuffle counts)
-      const done = (x) => (Array.isArray(x[1].done) ? x[1].done.length : 0);
-      if (Math.min(a[0], b[0]) === 0 && done(a) !== done(b)) return [at, (done(b) > done(a) ? b : a)[1]];
-      return newer();
+      // one selection's state is taken whole (the batch numbers belong to its own shuffle): the later reshuffle, else
+      // the one further on. Opening a selection saves an empty state, which must never beat practised batches.
+      const reset = (x) => (isNum(x[1].reset) ? x[1].reset : 0);
+      const far = (x) => (Array.isArray(x[1].done) ? x[1].done.length * 2 : 0) + (x[1].cur ? 1 : 0);
+      const d = reset(b) - reset(a) || far(b) - far(a);
+      return [at, d > 0 ? b[1] : d < 0 ? a[1] : newer()[1]];
     }
     default: { // lww
       if (b[0] !== a[0]) return b[0] > a[0] ? b : a;

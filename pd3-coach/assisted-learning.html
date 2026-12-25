@@ -3342,6 +3342,7 @@ function fcBatchDone() {
 function fcReshuffle() {
   if (!confirm(t("fc.confirm"))) return;
   FC.st.order = fcOrder(FC.st.order); FC.st.done = []; FC.st.score = {}; FC.st.cur = null;
+  FC.st.reset = Date.now();   // sync: a reshuffle beats the finished batches of the other device
   FC.screen = "setup"; fcSave(); fcRender();
 }
 // how far the batch is: first pass counts the batch; the drill counts the rounds' right answers on top

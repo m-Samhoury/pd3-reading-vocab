@@ -383,18 +383,23 @@ await check("guidet score lists, seen lists, trap counts and tallies are not los
   const m = two("mock:v1", { "rows:scores": ent(1, [["2026-12-02", 3]]), "used:used": ent(1, ["p"]) }, { "rows:scores": ent(2, [["2026-12-01", 4]]), "used:used": ent(2, ["q"]) });
   assert.deepEqual(m["rows:scores"][1], [["2026-12-01", 4], ["2026-12-02", 3]]);
   assert.deepEqual(m["used:used"][1], ["p", "q"]);
-  const l = two("l2b:v1", { "trap:x": ent(9, 2), "set:s": ent(9, [3, 5, "2026-12-01"]), miss: ent(0, ["a"]) }, { "trap:x": ent(1, 4), "set:s": ent(1, [5, 5, "2026-12-04"]), miss: ent(7, ["b"]) });
+  const l = two("l2b:v1", { "trap:x": ent(9, 2), "set:s": ent(9, [3, 5, "2026-12-01"]), miss: ent(7, ["a"]) }, { "trap:x": ent(1, 4), "set:s": ent(1, [5, 5, "2026-12-04"]), miss: ent(0, ["b"]) });
   assert.equal(l["trap:x"][1], 4);
   assert.deepEqual(l["set:s"][1], [5, 5, "2026-12-04"]);
   assert.deepEqual(l.miss[1], ["a", "b"]);
   assert.deepEqual(two("l2b:v1", { miss: ent(3, ["a"]) }, { miss: ent(7, []) }).miss[1], []);
+  assert.deepEqual(two("l2b:v1", { miss: ent(0, ["a"]) }, { miss: ent(7, []) }).miss[1], []);
   assert.deepEqual(two("grammar:v2", { "t:a": ent(9, [1, 2]) }, { "t:a": ent(1, [3, 6]) })["t:a"][1], [3, 6]);
 });
-await check("guidet flashcard batch: at a first connect the further one wins, later the newest (a reshuffle counts)", () => {
-  const far = { order: ["a"], done: [0, 1] }, near = { order: ["b"], done: [0] }, fresh = { order: ["c"], done: [] };
-  assert.deepEqual(two("fcbatch:v1", { "s:all": ent(0, near) }, { "s:all": ent(0, far) })["s:all"][1], far);
-  assert.deepEqual(two("fcbatch:v1", { "s:all": ent(8, near) }, { "s:all": ent(0, far) })["s:all"], [8, far]);
-  assert.deepEqual(two("fcbatch:v1", { "s:all": ent(8, far) }, { "s:all": ent(9, fresh) })["s:all"][1], fresh);
+await check("guidet flashcard batch: the further one wins, a reshuffle beats it, an empty state never does", () => {
+  const far = { order: ["a"], done: [0, 1], cur: null }, near = { order: ["b"], done: [0], cur: null }, opened = { order: ["c"], done: [], score: {}, cur: null };
+  const busy = { order: ["d"], done: [], cur: { bi: 0 } }, shuffled = { ...opened, reset: 5 };
+  const win = (a, b) => two("fcbatch:v1", { "s:all": a }, { "s:all": b })["s:all"];
+  assert.deepEqual(win(ent(8, near), ent(0, far)), [8, far]);
+  assert.deepEqual(win(ent(8, far), ent(9, opened))[1], far);
+  assert.deepEqual(win(ent(8, busy), ent(9, opened))[1], busy);
+  assert.deepEqual(win(ent(8, far), ent(9, shuffled))[1], shuffled);
+  assert.deepEqual(win(ent(9, shuffled), ent(3, far))[1], shuffled);
 });
 await check("guidet Mine ord: a deletion wins when newer; a group under another id is dropped", () => {
   const g = { id: "mine_1", name: "A", ids: ["x"] };

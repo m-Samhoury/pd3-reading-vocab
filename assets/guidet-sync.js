@@ -22,8 +22,8 @@
    Design: every synced key is split into entries id → [stamp, value]; the server merges entry by entry (see sync/README.md).
 
    ALLOWLIST RULE: this file only calls localStorage.getItem / setItem with a key from KEYS or STATE_KEY. It never calls
-   localStorage.key(), .length, .clear() or removeItem on a progress key, and never iterates storage. Theme, language, view
-   state, Guidet læring (pd3-assisted-learning:*) and every other key (mbp.* of Medborgerskabsprøven) are never read or changed.
+   localStorage.key(), .length, .clear() or removeItem on a progress key, and never iterates storage. Theme, language, the site's
+   view state and every other key (mbp.* of Medborgerskabsprøven) are never read or changed.
    Every storage access is in try/catch. With SYNC_URL empty (or a file:// page) this file defines PD3Sync.enabled() = false and does nothing else. */
 (() => {
   "use strict";
@@ -203,9 +203,16 @@
         else if (at >= 0) groups[at] = { ...groups[at], ...v };
         else groups.push(v);
       }
-      // a ready-made word list made on both devices arrives twice: keep one of two identical groups
-      const sig = g => isObj(g) && Array.isArray(g.ids) ? JSON.stringify([String(g.name).trim().toLowerCase(), [...g.ids].sort(), g.avoid || "", g.level || ""]) : null;
-      groups = groups.filter(g => !(sig(g) && groups.some(h => h !== g && sig(h) === sig(g) && String(h.id) < String(g.id))));
+      // a ready-made word list (id mine_<time>_<n>) is made on each device by itself: same name, fold into one with the words of both
+      const preset = g => isObj(g) && Array.isArray(g.ids) && /^mine_[a-z0-9]+_\d+$/.test(g.id) ? String(g.name).trim().toLowerCase() : null;
+      const first = new Map();
+      for (const g of groups.filter(preset).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+        const kept = first.get(preset(g));
+        if (!kept) { first.set(preset(g), { ...g }); continue; }
+        kept.ids = [...new Set([...kept.ids, ...g.ids])];
+        for (const f of ["avoid", "level"]) if (!kept[f] && g[f]) kept[f] = g[f];
+      }
+      groups = groups.flatMap(g => !preset(g) ? [g] : first.get(preset(g)).id === g.id ? [first.get(preset(g))] : []);
       out.groups = groups;
       return JSON.stringify(out);
     }
@@ -539,6 +546,16 @@
     if (e.key === STATE_KEY) { notify(); return; }
     if (e.key && PAGE_SET.has(e.key) && KEYS[e.key] && connected()) { pending[e.key] = { raw: e.newValue, enc: null, a: null, src: "storage" }; notify(); }
   });
+
+  // Guidet læring holds the Mine ord groups in memory and writes them all back: a stale page would delete a group that
+  // arrived through another tab, and the deletion would sync. So it reloads when the stored groups change under it.
+  if (PAGE === "assisted-learning.html") {
+    const MINE = "pd3-assisted-learning:mine:v1";
+    let left = null;
+    addEventListener("storage", e => { if (e.key === MINE && connected()) location.reload(); });
+    addEventListener("pagehide", () => { left = getRaw(MINE); });
+    addEventListener("pageshow", e => { if (e.persisted && connected() && getRaw(MINE) !== left) location.reload(); });
+  }
 
   // ── #sync=<code> link: removed from the address at once ────────────────────────────────
   let link = null;
