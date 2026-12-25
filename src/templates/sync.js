@@ -31,6 +31,8 @@
     "pd3.flash.v1": { codec: "flash", rules: { "c:": ["most", "object"], "settings": ["lww", "object"] }, resets: ["c:"], caps: {} },
     "pd3.test.v1":  { codec: "test",  rules: { "h:": ["keep", "history"], "w:": ["most", "object"] }, resets: ["h:", "w:"], caps: { "h:": 100 } },
     "pd3.idag.v1":  { codec: "idag",  rules: { "written": ["lww", "isoOrNull"], "oral": ["lww", "isoOrNull"], "s:": ["keep", "true"] }, resets: [], caps: { "s:": 100 } },
+    // Ord & Fraser (PD3-19): one entry per word
+    "pd3-ord:progress:v1": { codec: "ord", rules: { "i:": ["ord", "object"] }, resets: [], caps: {} },
     // Guidet læring (the page is built in the data project): its 14 keys
     "pd3-assisted-learning:progress:v1":     { codec: "gcards", rules: { "c:": ["srs", "object"] }, resets: [], caps: {} },
     "pd3-assisted-learning:groups":          { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
@@ -52,10 +54,11 @@
   const GUIDET = Object.keys(KEYS).filter(k => k.startsWith("pd3-assisted-learning:"));
   // keys each page reads into memory at load: a change to one of them needs a reload (or the note) before it shows
   const PAGE_KEYS = {
-    "index.html": ["pd3.oral.v1", "pd3.flash.v1", "pd3.test.v1", "pd3.idag.v1", ...["progress:v1", "l2b:v1", "mock:v1"].map(k => "pd3-assisted-learning:" + k)], "mundtlig.html": ORAL,
+    "index.html": ["pd3.oral.v1", "pd3.flash.v1", "pd3.test.v1", "pd3.idag.v1", "pd3-ord:progress:v1", ...["progress:v1", "l2b:v1", "mock:v1"].map(k => "pd3-assisted-learning:" + k)], "mundtlig.html": ORAL,
     "praesentation.html": ["pd3.pres.v1"], "flashcards.html": ["pd3.flash.v1", "pd3.test.v1"], "study-sheet.html": [],
-    // pd3-ord:progress:v1 is not in KEYS (not synced yet), so a sync answer never reloads this page or shows the note
-    "ord-fraser.html": ["pd3-ord:progress:v1"],
+    // ord-fraser reads pd3-ord:progress:v1 from storage for every plan and answer, so a sync answer writes it straight in,
+    // never reloads and never shows the note; the page repaints its start screen itself (PD3-19)
+    "ord-fraser.html": [],
     "lektier.html": [], "lektier-laerer.html": [],     // they show no synced key
     "assisted-learning.html": GUIDET,
   };
@@ -124,6 +127,9 @@
         if (BADID.has(id) || !isObj(v) || !Array.isArray(v.ratings)) continue;
         out[id] = { ...v, ratings: v.ratings.filter(r => isObj(r) && typeof r.d === "string" && typeof r.r === "string").map(r => ({ d: r.d, r: r.r })) };
       }
+    } else if (c === "ord") {
+      if (!isObj(o) || (o.items !== undefined && !isObj(o.items))) return null;
+      for (const [id, v] of Object.entries(o.items || {})) if (!BADID.has(id) && isObj(v)) out["i:" + id] = v;
     } else if (c === "known") {
       if (!Array.isArray(o)) return null;
       for (const id of o) if (typeof id === "string" && !BADID.has(id)) out[id] = true;
@@ -230,6 +236,11 @@
       if (!isObj(cur)) return null;
       out = { ...cur };
       for (const id of Object.keys(ents)) out[id] = ents[id];
+    } else if (c === "ord") {
+      if (!isObj(cur) || (cur.items !== undefined && !isObj(cur.items))) return null;
+      const items = { ...(cur.items || {}) };
+      for (const id of idsWith(ents, "i:")) items[id.slice(2)] = { ...(isObj(items[id.slice(2)]) ? items[id.slice(2)] : {}), ...ents[id] };
+      out = { ...cur, v: 1, items };
     } else if (c === "known") {
       if (!Array.isArray(cur)) return null;
       out = Object.keys(ents).filter(i => ents[i] === true).sort();
@@ -290,14 +301,14 @@
     const dec = decode(key, raw), rec = recOf(s, key);
     if (dec === null) return !had;
     const now = Date.now(), codec = KEYS[key].codec;
-    // a device that was connected before Guidet læring synced meets its keys for the first time: a baseline, not a change
-    if (!had && GUIDET.includes(key)) base = true;
+    // a device that was connected before Guidet læring or Ord & Fraser synced meets the key for the first time: a baseline, not a change
+    if (!had && (GUIDET.includes(key) || codec === "ord")) base = true;
     let changed = !had;
     const take = (id, val) => {
       const h = hash(val), cur = rec.e[id];
       if (base) {
         if (val === null || (cur && cur[1] === h) || !shapeOk(key, id, val)) return;
-        rec.e[id] = [["lww", "fcb"].includes(ruleOf(key, id)[0]) ? 0 : now, h, 1]; changed = true; return;
+        rec.e[id] = [["lww", "fcb", "ord"].includes(ruleOf(key, id)[0]) ? 0 : now, h, 1]; changed = true; return;
       }
       if (val === null && (!cur || cur[1] === HNULL)) return;
       if (cur && cur[1] === h) return;

@@ -16,7 +16,7 @@
     "sync.btn.new": ["Del og hent fremskridt (nyt fremskridt venter)", "Share and restore progress (new progress waiting)"],
   });
 
-  // With a code connected, "only in this browser" is no longer true for the synced pages (not Ord & Fraser: its progress is not synced).
+  // With a code connected, "only in this browser" is no longer true for the synced pages.
   // The sentence is swapped inside I18N, so a later language switch or repaint keeps the right wording.
   const synced = (da, en) => ({ da: [da, "Fremskridt gemmes i denne browser og synkroniseres med din kode."], en: [en, "Progress is stored in this browser and synced with your code."] });
   const WHERE = {
@@ -25,6 +25,8 @@
     "pr.footer": { da: ["Din tekst gemmes kun i denne browser.", "Din tekst gemmes i denne browser og synkroniseres med din kode."],
                    en: ["Your text is stored only in this browser.", "Your text is stored in this browser and synced with your code."] },
     "foot": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),        // Guidet læring
+    "of.footer": { da: ["Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.", "Dit fremskridt gemmes i denne browser og synkroniseres med din kode. Lydindstillingen gemmes kun her."],
+                   en: ["Your progress and the sound setting are stored only in this browser – use Export to move them.", "Your progress is stored in this browser and synced with your code. The sound setting is stored only here."] },
     "info.p3": { da: ["Fremskridt gemmes kun i denne browser på denne enhed.", "Fremskridt gemmes i denne browser og synkroniseres med din kode."],
                  en: ["Progress is stored only in this browser on this device.", "Progress is stored in this browser and synced with your code."] },
     "idx.cd.hint": { da: ["Gemmes kun i denne browser.", "Gemmes i denne browser og synkroniseres med din kode."],

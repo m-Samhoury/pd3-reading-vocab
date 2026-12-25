@@ -457,7 +457,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 <footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="ord/data.fd99283ab7.js"></script>
-<script src="assets/common.4db935986b.js"></script>
+<script src="assets/common.89137aedd9.js"></script>
 <script>
 (() => {
   const { el, ai, shuffle } = PD3;
@@ -2532,6 +2532,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   if (langBtn) langBtn.addEventListener("click", () => { document.querySelectorAll(".ai").forEach(a => { a.title = t("ai.title"); }); muteUI(); if (!startEl.hidden) renderStart(); else { renderKlip(); picLabels(); } });
 
   renderStart();
+
+  // PD3-19: progress that arrived from the other device (sync.js has already stored it). A running session is left
+  // alone: it reads storage at every answer, and its end screen plans from what is stored then.
+  const stored = () => { try { return localStorage.getItem(PKEY); } catch (e) { return null; } };
+  let seen = stored();
+  if (window.PD3Sync && PD3Sync.enabled()) PD3Sync.onState(() => {
+    const now = stored();
+    if (now === seen) return;
+    seen = now;
+    if (!startEl.hidden) renderStart();
+  });
 
   document.title = t("of.doctitle");
   applyTexts(document);

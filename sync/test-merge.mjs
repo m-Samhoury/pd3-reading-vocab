@@ -445,5 +445,33 @@ await check("guidet Mine ord: a deletion wins when newer; a group under another 
   assert.deepEqual(two("mine:v1", { "g:mine_2": ent(1, g) }, {}), {});
 });
 
+// ---- Ord & Fraser (PD3-19)
+const ORD_KEY = "pd3-ord:progress:v1";
+const word = (last, n, more = {}) => ({ box: 1, due: "2027-01-01", run: 1, seen: "2026-12-01", last, fejl: null, n, w: 0, step: 2, rs: 1, ...more });
+const ord = (e) => snap({ [ORD_KEY]: rec(e) });
+const both = (a, b) => {
+  const ab = E(merge(ord({ "i:w": a }), ord({ "i:w": b })), ORD_KEY)["i:w"], ba = E(merge(ord({ "i:w": b }), ord({ "i:w": a })), ORD_KEY)["i:w"];
+  assert.deepEqual(ab, ba);
+  return ab;
+};
+await check("ord: the later practice day wins, whatever the stamps, and unknown fields stay", () => {
+  const old = ent(900, word("2026-12-02", 9)), newer = ent(100, word("2026-12-05", 2, { box: 3, later: { x: 1 } }));
+  assert.deepEqual(both(old, newer), newer);
+  assert.deepEqual(both(ent(900, word(null, 0)), newer), newer);
+});
+await check("ord: same day, the later answer wins (a wrong retry keeps n)", () => {
+  const right = ent(100, word("2026-12-05", 3)), wrong = ent(200, word("2026-12-05", 3, { box: 0, fejl: "2026-12-05" }));
+  assert.deepEqual(both(right, wrong), wrong);
+});
+await check("ord: same day against a device that has just connected (stamp 0): the one practised more", () => {
+  const more = ent(0, word("2026-12-05", 7)), less = ent(500, word("2026-12-05", 2));
+  assert.deepEqual(both(more, less), more);
+  assert.deepEqual(both(ent(0, word("2026-12-05", 2)), ent(500, word("2026-12-05", 7)))[0], 500);
+});
+await check("ord: words of one device only are kept; a value that is not an object is dropped", () => {
+  const m = merge(ord({ "i:a": ent(1, word("2026-12-01", 1)), "i:bad": ent(1, 5) }), ord({ "i:b": ent(1, word("2026-12-02", 1)) }));
+  assert.deepEqual(Object.keys(E(m, ORD_KEY)).sort(), ["i:a", "i:b"]);
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

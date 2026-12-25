@@ -8,6 +8,7 @@
 //   most  (c:*, w:*)          the side with the larger `seen`; tie: larger stamp; tie: stored
 //   lww   (everything else)   larger stamp; tie: a non-null value beats null, then stored
 //   keep  (h:*, s:*, d:*)     stored's value, stamp = the larger
+//   ord   (pd3-ord i:*)       the item with the later `last` day; same day: larger stamp (a stamp of 0 = just connected: larger `n`)
 // Resets (r): per prefix the larger stamp wins; entries under that prefix with stamp <= the reset are dropped on both sides.
 // Missing keys or entries mean "no news", never "deleted". Caps keep the N largest ids (h: by number, s:/d: by string).
 
@@ -24,6 +25,8 @@ export const KEYS = {
   "pd3.flash.v1": { codec: "flash", rules: { "c:": ["most", "object"], "settings": ["lww", "object"] }, resets: ["c:"], caps: {} },
   "pd3.test.v1":  { codec: "test",  rules: { "h:": ["keep", "history"], "w:": ["most", "object"] }, resets: ["h:", "w:"], caps: { "h:": 100 } },
   "pd3.idag.v1":  { codec: "idag",  rules: { "written": ["lww", "isoOrNull"], "oral": ["lww", "isoOrNull"], "s:": ["keep", "true"] }, resets: [], caps: { "s:": 100 } },
+  // Ord & Fraser (PD3-19): one entry per word
+  "pd3-ord:progress:v1": { codec: "ord", rules: { "i:": ["ord", "object"] }, resets: [], caps: {} },
   // Guidet læring (the page is built in the data project): its 14 keys
   "pd3-assisted-learning:progress:v1":     { codec: "gcards", rules: { "c:": ["srs", "object"] }, resets: [], caps: {} },
   "pd3-assisted-learning:groups":          { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
@@ -295,6 +298,14 @@ function mergeEntry(rule, a, b, id) {
       return [Math.max(a[0], b[0]), a[1]];
     case "srs":
       return [at, mergeCard(a, b)];
+    case "ord": {       // an Ord & Fraser word, the whole item of one side: the later day of practice (as PD3-13's import)
+      const day = (x) => (typeof x[1].last === "string" ? x[1].last : "");
+      if (day(a) !== day(b)) return day(b) > day(a) ? b : a;
+      if (a[0] && b[0] && a[0] !== b[0]) return b[0] > a[0] ? b : a;   // same day: the later answer
+      const n = (x) => (isNum(x[1].n) ? x[1].n : 0);                   // one side only just connected: the more often practised
+      if (n(a) !== n(b)) return n(b) > n(a) ? b : a;
+      return b[0] > a[0] ? b : a;
+    }
     case "rows":
       return [at, unionRows(a[1], b[1], 20)];
     case "union":

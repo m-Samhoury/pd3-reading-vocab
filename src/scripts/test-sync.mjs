@@ -514,7 +514,7 @@ const fordiBefore = (await A.json("pd3.flash.v1")).cards.fordi;
   await A.set("pd3.oral.en", "0" === (await A.get("pd3.oral.en")) ? "1" : "0"); await sleep(5); await A.sync();
   const to = await B.ev(`performance.timeOrigin`); await B.sync();
   check("10 a key the page does not read is written without note or reload", await B.get("pd3.oral.en") === await A.get("pd3.oral.en") && await B.ev(`document.querySelectorAll(".syncnote").length`) === 0 && await B.ev(`performance.timeOrigin`) === to);
-  // Ord & Fraser: its progress key is only in PAGE_KEYS (not synced), so an answer that changes another page's key neither reloads it nor shows the note
+  // Ord & Fraser reads no other page's key, so an answer that changes another page's key neither reloads it nor shows the note
   await A.goto("study-sheet.html"); await B.goto("study-sheet.html");
   await A.set("pd3.oral.samtale.read", (await A.get("pd3.oral.samtale.read")) === "1" ? "0" : "1"); await sleep(5); await A.sync();
   mockOpts.delay = 1500;
@@ -739,7 +739,7 @@ await I.close();
   await N.goto("index.html"); await N.ev(`PD3Sync.create()`); await N.goto("mundtlig.html");
   check("19 AC-1 the synced wording is there after a reload too", NEW.test(await N.ev(WHERE["mundtlig.html"])));
   await N.goto("ord-fraser.html");
-  check("19 AC-1 Ord & Fraser (progress not synced) keeps its wording", /gemmes kun i denne browser/.test(await N.text(".foot")));
+  check("19 AC-1 Ord & Fraser says synced too", /synkroniseres med din kode/.test(await N.text(".foot")) && !/kun i denne browser/.test(await N.text(".foot")), (await N.text(".foot")).slice(-120));
   await N.ev(`PD3Sync.disconnect()`);
   // 200% text
   const luk = [];
@@ -912,6 +912,58 @@ await I.close();
   check("20 AC-5 opened from disk: no sync file is asked for", await P.ev(`![...document.scripts].some(s => s.src.includes("guidet-sync")) && !document.querySelector(".syncbtn")`) === true);
   check("20 no console errors on Guidet læring", P.errors.length === 0 && Q.errors.length === 0, [...P.errors, ...Q.errors].slice(0, 4));
   await P.close(); await Q.close();
+}
+
+// ── 21 Ord & Fraser progress (PD3-19) ────────────────────────────────────────────────────────
+{
+  const K = "pd3-ord:progress:v1";
+  const word = (last, n, more = {}) => ({ box: 1, due: "2027-01-01", run: 1, seen: "2026-12-01", last, fejl: null, n, w: 0, step: 2, rs: 1, ...more });
+  const items = async d => (await d.json(K) || {}).items || {};
+  const P = await new Device("OP").init(), Q = await new Device("OQ").init();
+  await P.goto("study-sheet.html", { seed: { "pd3.theme": "light", [K]: { v: 1, items: { both: word("2026-12-02", 1), onlyP: word("2026-12-03", 1, { future: 7 }) } } } });
+  await Q.goto("study-sheet.html", { seed: { "pd3.theme": "light", "pd3-ord:mute:v1": "1", [K]: { v: 1, items: { both: word("2026-12-05", 2, { box: 3, fejl: "2026-12-05" }), onlyQ: word("2026-12-04", 1) } } } });
+  await P.ev(`PD3Sync.create()`); await Q.ev(`PD3Sync.join(${JSON.stringify(await P.ev(`PD3Sync.code()`))})`); await P.sync();
+  const got = [await items(P), await items(Q)];
+  check("21 after connecting both devices hold both devices' words, and the later practice day wins", got.every(x => x.onlyP && x.onlyQ && x.onlyP.future === 7 && x.both.box === 3 && x.both.fejl === "2026-12-05"), got);
+  check("21 the sound setting is not synced", await P.get("pd3-ord:mute:v1") === null);
+  // the same word practised on both: the later answer wins
+  const answer = async (d, id, more) => { const o = await d.json(K); o.items[id] = { ...o.items[id], last: "2026-12-20", ...more }; await d.set(K, o); };
+  await answer(P, "both", { box: 4 }); await P.sync(); await sleep(20); await answer(Q, "both", { box: 0 }); await Q.sync(); await P.sync();
+  check("21 the same word practised on both: the newer answer wins on both", (await items(P)).both.box === 0 && (await items(Q)).both.box === 0, [(await items(P)).both, (await items(Q)).both]);
+  // the start screen is repainted in place
+  await P.goto("ord-fraser.html"); await Q.goto("ord-fraser.html");
+  await P.ev(`window.__m = 1`);
+  const rows = () => P.ev(`[...document.querySelectorAll("#ordList tbody tr, table tbody tr")].filter(r => r.querySelector(".ord-li-due").textContent).length`);
+  const id = await P.ev(`document.querySelector("tr[data-word]").dataset.word`);
+  const before = await rows();
+  const q = await Q.json(K); q.items[id] = word("2026-12-21", 1); await Q.set(K, q); await Q.sync(); await P.sync(); await sleep(200);
+  check("21 the start screen shows the other device's word without a reload or a note", await P.ev(`window.__m`) === 1 && await rows() === before + 1 && await P.ev(`document.querySelectorAll(".syncnote").length`) === 0, [before, await rows()]);
+  // a running session is never reloaded, and keeps its card and its answers
+  await P.click("#ordGo"); await sleep(300);
+  for (let i = 0; i < 8 && !await P.ev(`!!document.querySelector("#ordCard .ord-choice")`); i++) { await P.click("#ordNext"); await sleep(300); }
+  const card = () => P.ev(`document.querySelector("#ordCard").innerHTML`);
+  const shown = await card();
+  const q2 = await Q.json(K); q2.items.remote_mid = word("2026-12-22", 1); await Q.set(K, q2); await Q.sync(); await P.sync(); await sleep(200);
+  check("21 a sync during a session: no reload, no note, the same card", await P.ev(`window.__m`) === 1 && await P.ev(`document.querySelectorAll(".syncnote").length`) === 0 && await card() === shown && !!(await items(P)).remote_mid);
+  const had = JSON.stringify(await items(P));
+  await P.click("#ordCard .ord-choice"); await sleep(500);
+  const now = await items(P);
+  check("21 an answer after that sync is stored next to what arrived", !!now.remote_mid && JSON.stringify(now) !== had, Object.keys(now));
+  await P.sync(); await Q.sync();
+  check("21 and reaches the other device", stable(await items(Q)) === stable(await items(P)));
+  // connected before this change: the sync state has no Ord key yet
+  const U = await new Device("OU").init(), V = await new Device("OV").init();
+  await U.goto("study-sheet.html", { seed: { "pd3.theme": "light" } }); await U.ev(`PD3Sync.create()`);
+  await V.goto("study-sheet.html", { seed: { "pd3.theme": "light" } }); await V.ev(`PD3Sync.join(${JSON.stringify(await U.ev(`PD3Sync.code()`))})`);
+  for (const [d, w] of [[U, word("2026-12-10", 8)], [V, word("2026-12-10", 2)]]) {
+    await d.ev(`(() => { const s = JSON.parse(localStorage.getItem("pd3.sync.v1")); delete s.doc[${JSON.stringify(K)}]; localStorage.setItem("pd3.sync.v1", JSON.stringify(s)); })()`);
+    await d.set(K, { v: 1, items: { same: w, [d === U ? "u" : "v"]: word("2026-12-09", 1) } });
+  }
+  await V.sync(); await U.sync(); await V.sync();
+  const old = [await items(U), await items(V)];
+  check("21 devices connected before this change merge without loss (same word, same day: the more practised)", old.every(x => x.u && x.v && x.same.n === 8), old);
+  check("21 no console errors", [P, Q, U, V].every(d => d.errors.length === 0), [P, Q, U, V].flatMap(d => d.errors).slice(0, 4));
+  for (const d of [P, Q, U, V]) await d.close();
 }
 
 // ── 17 screenshots ───────────────────────────────────────────────────────────────────────────
