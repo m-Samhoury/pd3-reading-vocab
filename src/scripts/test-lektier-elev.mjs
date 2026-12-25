@@ -1296,6 +1296,7 @@ check("61 AC-6 only a mark with an answer shows one", await q(`[...document.quer
 check("61 AC-7 caught in the self-check is its own line, not in the counts", /4\/1: 1/.test(await q(`document.querySelector('[data-stats="caught"]')?.textContent || ""`)), await q(`document.querySelector('[data-stats="caught"]')?.textContent`));
 check("61 AC-5 the direction and its values, by hand: 4 marks in 24 words, then 1 in 22", /Færre fejl i dine seneste tekster/.test(await text()) && /16,7 → 4,5 pr\. 100 ord/.test(await text()), await q(`document.querySelector(".st").firstElementChild.textContent`));
 check("61 AC-8 the numbers are in a table too", await q(`document.querySelectorAll(".st table tbody tr").length`) === 6);
+check("61 the current row looks current", await q(`getComputedStyle(document.getElementById("statsLink")).boxShadow !== "none"`));
 check("61 the row is marked as current", await q(`document.getElementById("statsLink").getAttribute("aria-current")`) === "true" && await q(`!document.querySelector("a[data-task][aria-current]")`));
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
   await open("lektier.html#stats", { code: OWNER, width, scheme }); await settled(); await waitFor(`document.querySelector(".st")`);
