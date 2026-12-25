@@ -77,6 +77,44 @@
     return out;
   }
 
+  // ── a web address as a named button with the site's logo (the pages style .lk-logo and .lk-chip) ──
+  // [key, name, host]; add a site here and its drawing in LOGOS. "web" and "ext" are one-colour shapes in the text's colour
+  const SITES = [["youtube", "YouTube", /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/], ["gdocs", "Google Docs", /^docs\.google\.com$/],
+    ["gdrive", "Google Drive", /^drive\.google\.com$/], ["dr", "DR", /(^|\.)dr\.dk$/], ["spotify", "Spotify", /(^|\.)spotify\.com$/]];
+  const LOGOS = {
+    youtube: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20x='1'%20y='4.5'%20width='22'%20height='15'%20rx='4.5'%20fill='%23f00'/%3E%3Cpath%20d='M10%208.6v6.8l6-3.4z'%20fill='white'/%3E%3C/svg%3E",
+    gdocs: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M6%202h8l5%205v13a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2z'%20fill='%234285f4'/%3E%3Cpath%20d='M14%202v5h5z'%20fill='%23a1c2fa'/%3E%3Cpath%20d='M8%2012h8M8%2015h8M8%2018h5'%20stroke='white'%20stroke-width='1.5'/%3E%3C/svg%3E",
+    gdrive: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M8.3%203h7.4L22%2014h-7.4z'%20fill='%23fbbc04'/%3E%3Cpath%20d='M8.3%203L2%2014l3.7%206.5L12%209.5z'%20fill='%230f9d58'/%3E%3Cpath%20d='M5.7%2020.5h12.6L22%2014H9.4z'%20fill='%234285f4'/%3E%3C/svg%3E",
+    dr: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%23c8102e'/%3E%3Ctext%20x='12'%20y='16.4'%20font-family='Arial,Helvetica,sans-serif'%20font-weight='700'%20font-size='11.5'%20text-anchor='middle'%20fill='white'%3EDR%3C/text%3E%3C/svg%3E",
+    spotify: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='11'%20fill='%231db954'/%3E%3Cg%20fill='none'%20stroke='white'%20stroke-linecap='round'%3E%3Cpath%20d='M6.5%209.3c3.8-1.1%207.8-.8%2011%201'%20stroke-width='2'/%3E%3Cpath%20d='M7.2%2012.7c3.1-.9%206.3-.6%209%20.9'%20stroke-width='1.7'/%3E%3Cpath%20d='M7.9%2015.8c2.5-.7%204.9-.5%207%20.7'%20stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E",
+    web: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M3%2012h18M12%203c2.8%202.6%204%205.6%204%209s-1.2%206.4-4%209c-2.8-2.6-4-5.6-4-9s1.2-6.4%204-9z'/%3E%3C/g%3E%3C/svg%3E",
+    ext: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='black'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%206h9v9M18%206L6.5%2017.5'/%3E%3C/g%3E%3C/svg%3E",
+  };
+  /** {logo: a key of LOGOS or null, name: the site's name, or its host for a site without a logo} */
+  function site(url) {
+    const host = new URL(url).hostname.replace(/^www\./, ""), s = SITES.find(x => x[2].test(host));
+    return s ? { logo: s[0], name: s[1] } : { logo: null, name: host };
+  }
+  function logo(key) {
+    const i = document.createElement("i"), img = `url("${LOGOS[key]}")`;
+    i.className = "lk-logo" + (key === "ext" ? " lk-ext" : ""); i.dataset.site = key; i.setAttribute("aria-hidden", "true");
+    if (key === "web" || key === "ext") { i.style.background = "currentColor"; i.style.webkitMask = i.style.mask = img + " center / contain no-repeat"; }
+    else i.style.backgroundImage = img;
+    return i;
+  }
+  /** a task's text: `urls`, `parts` (as linked(), every address a button with the site's logo and name) and `words`
+      (the text without the addresses). `note` is the hidden text that says the link opens in a new tab */
+  function taskLinks(text, note) {
+    const parts = linked(text), urls = parts.filter(p => p.nodeType).map(a => a.href);
+    for (const a of parts) if (a.nodeType) {
+      const s = site(a.href), sr = document.createElement("span");
+      sr.className = "sr-only"; sr.textContent = note;
+      a.classList.add("lk-chip"); a.title = a.href; a.replaceChildren(logo(s.logo || "web"), s.name, logo("ext"), sr);
+    }
+    const words = parts.filter(p => !p.nodeType).join(" ").replace(/\s+/g, " ").replace(/\s+([.,;:!?)])/g, "$1").replace(/[\s:(–-]+$/, "").trim();
+    return { urls, parts, words };
+  }
+
   // ── drills (PD3-56/57/58) ──
   const plain = s => String(s).normalize("NFC").trim().replace(/\s+/g, " ").replace(/\s*\.$/, "").toLocaleLowerCase("da");
   /** the sentence an "order" answer makes */
@@ -143,5 +181,5 @@
       .test(String(text).normalize("NFC").toLocaleLowerCase("da"));
   }
 
-  window.PD3Lektier = { usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, drillSets, drillNext, judge, sentence };
+  window.PD3Lektier = { usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, site, logo, taskLinks, drillSets, drillNext, judge, sentence };
 })();

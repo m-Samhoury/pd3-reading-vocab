@@ -50,6 +50,16 @@
 .lk-lia small .k-i { width: 14px; height: 14px; }
 .lk-li.is-done .lk-lia > span { font-weight: 500; }
 .lk-url { overflow-wrap: anywhere; }
+/* a web address: a button with the site's logo and name; the address itself is under "Vis link" in the open task */
+.lk-logo { display: inline-block; flex: none; width: 18px; height: 18px; background: center / contain no-repeat; }
+.lk-logo.lk-ext { width: 12px; height: 12px; }
+.lk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 8px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.lk-chip:hover { background: var(--sunk); }
+.lk-raw { font-size: .8125rem; min-width: 0; }
+.lk-raw summary { cursor: pointer; width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.lk-raw summary::-webkit-details-marker { display: none; }
+.lk-raw code { display: block; padding: 6px 8px; border-radius: 8px; background: var(--sunk); color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+.lk-raw code + code { margin-top: 4px; }
 .lk-lia.has-url { position: relative; }
 .lk-cover { position: absolute; inset: 0; border-radius: inherit; }
 .has-url > span, .has-url > small { position: relative; pointer-events: none; }
@@ -266,7 +276,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     of: ["{0} af {1}", "{0} of {1}"],
     all: ["Alle {0} opgaver", "All {0} tasks"], fewer: ["Vis kun den åbne", "Show only the open one"],
     noTasks: ["Der er ingen opgaver i denne lektie.", "There are no tasks in this homework."],
-    doc: ["Din lærers dokument", "Your teacher's document"], openDoc: ["Åbn dokumentet", "Open the document"],
+    doc: ["Din lærers dokument", "Your teacher's document"], openDoc: ["Åbn dokumentet", "Open the document"], showLink: ["Vis link", "Show link"], showLinks: ["Vis links", "Show links"],
     earlier: ["Tidligere lektier", "Earlier homework"], others: ["Andre lektier", "Other homework"],
     read: ["Læs", "Read"], watch: ["Se", "Watch"], words: ["Ord", "Words"], write: ["Skriv", "Write"], prepare: ["Forbered", "Prepare"], kother: ["Andet", "Other"],
     done: ["Færdig", "Done"], notDone: ["Ikke færdig", "Not done"],
@@ -353,6 +363,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const two = (da, en, tag = "span") => el(tag, { class: "bi" }, el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
   const bi = (key, tag = "span", ...args) => two(...pair(key, ...args), tag);
   const icon = name => el("i", { class: "k-i", "data-i": name, "aria-hidden": "true" });
+  /** a task's text with every web address as a named button (PD3Lektier.taskLinks) */
+  const taskLinks = text => PD3Lektier.taskLinks(text, " (åbner i ny fane)");
 
   function syncButton(key) {
     const open = document.querySelector(".syncbtn");       // syncui.js; missing where sync cannot run
@@ -456,7 +468,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   function row(l, t, cur) {
     if (t.set) return setRow(l, t, cur);
     const [ic] = kindOf(t), st = statusOf(l, t);
-    const parts = PD3Lektier.linked(t.text), hasUrl = parts.length > 1;
+    const parts = taskLinks(t.text).parts, hasUrl = parts.length > 1;
     const to = { href: href(l.id, t.id), "data-focus": "task-" + t.id, "data-task": t.id, "aria-current": cur ? "true" : null };
     const inside = [el("span", { lang: "da", translate: "no" }, ...parts),
       el("small", { id: "st-" + t.id }, icon(ic), el("span", { lang: "da", class: "lk-st" }, st[0]), el("span", { class: "sr-only lk-sten", lang: "en" }, ` (${st[1]})`))];
@@ -1485,7 +1497,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const card = el("section", { class: "k-card lk-desk", "aria-labelledby": "deskH", "data-task": t.id },
       el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, icon(ic), bi(kind)),
         isSent(l, t) ? el("span", { class: "k-tag line" }, icon("check"), two(...sentState(l, t))) : done ? el("span", { class: "k-tag right" }, icon("check"), bi("done")) : t.kind === "write" ? stateTag(countWords(currentText(l, t))) : null),
-      el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, ...PD3Lektier.linked(t.text)),
+      el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, ...taskLinks(t.text).parts),
+      (urls => urls.length > 0 && el("details", { class: "lk-raw" }, el("summary", null, bi(urls.length > 1 ? "showLinks" : "showLink")), urls.map(u => el("code", { translate: "no" }, u))))(taskLinks(t.text).urls),
       t.kind !== "write" ? null : ["marked", "v2sent"].includes(PD3Lektier.taskStatus(l, t)) ? markedView(l, t) : isSent(l, t) ? sentView(l, t) : editor(l, t),
       el("div", { class: "lk-acts" }, byHand(l, t) ? mark : null, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
     addWords(card, l, t);

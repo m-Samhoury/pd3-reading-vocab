@@ -823,6 +823,16 @@ await asElev("draft", { text: CHECKED, rev: 0 }); await asElev("send", { rev: 1 
 await open({ code: OWNER, hash: "#t=sc/c" });
 await waitFor(`document.querySelector(".lk-task-line")`);
 check("54 AC-1 AC-4 the sent text's task line: a link that wraps", await hrefs() === URL1 + " noopener noreferrer" && await ev(`document.documentElement.scrollWidth <= innerWidth`) === true, await hrefs());
+// a web address is a button with the site's logo; the address itself is under "Show link"
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [{ id: "lk", date: inDays(3), topic: "Film", tasks: [
+  { id: "y", kind: "watch", text: "Se https://www.youtube.com/watch?v=abc", goal: null, removed: false }, { id: "w", kind: "write", text: "Skriv 50 ord", goal: 50, removed: false }] }] }) });
+await open({ code: OWNER, hash: "#l=lk" }); await waitFor(`document.querySelector(".lk-task")`);
+check("links: the kind tag opens the address in a new tab, with the site's logo", await ev(`(a => [a.getAttribute("href"), a.target, a.querySelector(".lk-logo").dataset.site, a.textContent].join())(document.querySelector("#app .lk-task a.lk-go"))`) === "https://www.youtube.com/watch?v=abc,_blank,youtube,SeWatch (opens in a new tab)");
+check("links: the title names the site, not the address", await ev(`[...document.querySelectorAll("#app .lk-task .lk-title")].map(e => e.textContent).join()`) === "Se YouTube,Skriv 50 ord");
+check("links: Show link holds the whole address, closed at first", await ev(`(d => [d.length, d[0].open, d[0].querySelector("code").textContent].join())(document.querySelectorAll("#app .lk-raw"))`) === "1,false,https://www.youtube.com/watch?v=abc");
+check("links: a task without an address keeps its plain tag", await ev(`document.querySelectorAll("#app .lk-task")[1].querySelector(".k-tag").tagName + document.querySelectorAll("#app .lk-task a.lk-url").length`) === "SPAN1");
+await open({ code: OWNER, hash: "#brief" }); await waitFor(`document.querySelector(".b-n")`);
+check("links: Before the lesson names the site too", await ev(`document.querySelector(".b-n").textContent`) === "Se YouTube");
 await view(1280, false);
 
 // ── PD3-55: the drill library ──
