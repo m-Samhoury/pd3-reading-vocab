@@ -245,7 +245,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.4db935986b.js"></script>
-<script src="assets/lektier.80b155647c.js"></script>
+<script src="assets/lektier.85c5b05a91.js"></script>
 <script src="assets/lektier-stats.9210d569da.js"></script>
 <script>
 (() => {
@@ -1517,11 +1517,11 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   }
 
   function statsDesk() {
-    const due = cardsOn ? PD3Lektier.mistakeCards(lessons).filter(c => PD3Lektier.cardDue(c)).length : 0;
+    const cards = cardsOn ? PD3Lektier.mistakeCards(lessons) : [], due = cards.filter(c => PD3Lektier.cardDue(c)).length;
     return el("section", { class: "k-card lk-desk lk-stats", "aria-labelledby": "deskH" },
       el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, bi("myMistakes")),
       due ? el("p", { class: "lk-acts" }, el("a", { class: "btn go", href: "#cards", id: "practise", "data-focus": "practise" }, icon("cards"), bi("cPractise"))) : null,
-      PD3Stats.view(lessons, cardsOn ? { practise: quote => { const spec = "q/" + cardWords(quote); return roundOf(spec, PD3Lektier.mistakeCards(lessons)).length ? "#cards=" + encodeURIComponent(spec) : null; } } : {}));
+      PD3Stats.view(lessons, cardsOn ? { practise: quote => { const spec = "q/" + cardWords(quote); return roundOf(spec, cards).length ? "#cards=" + encodeURIComponent(spec) : null; } } : {}));
   }
 
   // ── Mine fejl as cards (PD3-49): a round of the learner's own sentences; each card's place is saved at once ──
@@ -1600,6 +1600,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const over = run.over, left = c.marks.filter(m => !run.found.has(m.id));
     const tap = i => {
       if (run.over || run.miss === i) return;          // a double tap is one miss
+      run.hid = null;                                  // the undo goes once the next card is being answered
       const hit = marksAt(tokens[i]).filter(m => !run.found.has(m.id));
       if (hit.length) {
         hit.forEach(m => run.found.add(m.id)); run.miss = -1;

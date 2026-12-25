@@ -148,18 +148,20 @@
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const addDays = (day, n) => { const [y, m, d] = day.split("-").map(Number); return dayKey(new Date(y, m - 1, d + n)); };
   // a full stop after these does not end a sentence
-  const SHORT = new Set(["f.eks", "bl.a", "kl", "ca", "dvs", "osv", "nr", "evt", "pga", "inkl", "ekskl", "hr", "dr", "st"]);
+  const SHORT = new Set(["f.eks", "bl.a", "kl", "ca", "dvs", "nr", "evt", "pga", "inkl", "ekskl", "hr", "dr", "st"]);
   /** the sentences of a text as [from, to), without the space around them. One ends at a line break, or at . ! ?
       followed by a capital: so "den 3. maj" and "f.eks. Anna" stay whole */
   function sentences(text) {
     const out = [];
     const add = (a, b) => { const s = text.slice(a, b), lead = s.length - s.trimStart().length, to = a + s.trimEnd().length; if (to > a + lead) out.push([a + lead, to]); };
     let at = 0;
-    const end = /\n|[.!?]+["”»)]*(?=[ \t]+["“”»«(]?\p{Lu})/gu;
+    const end = /\n|[.!?]+["”»)]*(?=[^\S\n]+["“”»«(]?\p{Lu})/gu;
     let m;
     while ((m = end.exec(text))) {
       const word = (/[\p{L}.]*$/u.exec(text.slice(at, m.index)) || [""])[0].toLocaleLowerCase("da");
       if (m[0][0] === "." && SHORT.has(word)) continue;
+      // a date with a capital month: "den 3. Maj"
+      if (m[0] === "." && /\d$/.test(text.slice(at, m.index)) && /^\s+(Januar|Februar|Marts|April|Maj|Juni|Juli|August|September|Oktober|November|December)/.test(text.slice(m.index + 1))) continue;
       add(at, m.index + m[0].length); at = m.index + m[0].length;
     }
     add(at, text.length);
