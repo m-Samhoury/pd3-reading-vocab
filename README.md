@@ -478,6 +478,8 @@ When version 2 comes back it waits for him: both versions with only the marked p
 
 **Lektier: Mine fejl (PD3-61).** The learner (`#stats`, Danish or English) and the teacher (same view, English) see the mistakes of the texts that were sent back: the words marked in more than one text, each mistake type per 100 words with the plain count, and how many the self-check caught. It is worked out in the page from the lessons (`src/templates/lektier-stats.js`, built as `assets/lektier-stats.<hash>.js`); nothing new is saved. The teacher's before-lesson brief also names what was written again. A right form shows only where the teacher gave it as the answer. The self-check numbers reach the learner only with the `pd3-lektier` function of PD3-61. `src/fixtures/lektier-stats.sample.json` holds invented texts for hand counting.
 
+**Lektier: Øv mine fejl (PD3-49).** Every sentence with mistakes the teacher marked in a sent-back text becomes a card: tap the wrong words; a first miss gives the type, a second shows the place. A right form shows only where the teacher gave it. Cards met without a miss come back after 1, 3, 7, 16 and 35 days, missed ones the next day; a card can be hidden. Ways in: *Mine fejl* (the due cards, or one repeated word) and under the two versions (the places not fixed). The cards are worked out by `lektier.js` (`mistakeCards`); only where each card stands is saved, on the Lektier server. Needs the `pd3-lektier` function with `card.save`.
+
 ## Layout
 
 | Path | What |

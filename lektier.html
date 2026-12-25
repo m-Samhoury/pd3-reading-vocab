@@ -65,6 +65,15 @@
 .lk-all { display: none; margin-bottom: 8px; }
 .lk-doc a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--ink); }
 .lk-doc { margin: 8px 0 0; }
+.lk-cards { display: grid; gap: 14px; align-content: start; }
+.lk-cards > * { justify-self: stretch; min-width: 0; margin: 0; }
+.lk-sent { font-size: 1.25rem; font-weight: 700; line-height: 2.4; padding: 14px; border-radius: 20px; background: var(--sunk); overflow-wrap: anywhere; }
+.lk-wd { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; margin: 0 1px; padding: 0 7px; border: 0; border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; line-height: 1.2; cursor: pointer; vertical-align: middle; box-shadow: inset 0 -2px 0 var(--line-strong); }
+.lk-wd.is-hit { background: var(--right-tint); box-shadow: inset 0 0 0 3px var(--right); }
+.lk-wd.is-miss { background: var(--wrong-tint); box-shadow: inset 0 0 0 3px var(--wrong); }
+.lk-wd[aria-disabled="true"] { cursor: default; }
+.lk-cmarks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lk-cmarks li { display: grid; gap: 4px; overflow-wrap: anywhere; }
 #statsLink[aria-current] { padding: 0 12px; border-radius: 12px; background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
 .lk-mini { font-size: .9375rem; font-weight: 700; margin: 0 0 6px; }
 .lk-old { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -236,8 +245,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 <footer class="wrap foot" id="foot"></footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.4db935986b.js"></script>
-<script src="assets/lektier.76f44c7656.js"></script>
-<script src="assets/lektier-stats.9b268c31c3.js"></script>
+<script src="assets/lektier.29c2a51d26.js"></script>
+<script src="assets/lektier-stats.16d5c9ecb0.js"></script>
 <script>
 (() => {
   const { el, store } = PD3;
@@ -337,6 +346,17 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
     copyLink: ["Kopiér link til din lærer", "Copy link for your teacher"], copied: ["Linket er kopieret", "Link copied"], copyByHand: ["Kopiér linket herfra:", "Copy the link from here:"],
     myMistakes: ["Mine fejl", "My mistakes"],
+    cPractise: ["Øv mine fejl", "Practise my mistakes"], cMissing: ["Øv de {0}, der mangler", "Practise the {0} not fixed yet"], cMissing1: ["Øv den, der mangler", "Practise the one not fixed yet"],
+    cOf: ["Kort {0} af {1}", "Card {0} of {1}"], cFrom: ["Fra “{0}”, {1}", "From “{0}”, {1}"], cTap1: ["Tryk på det ord, der er forkert.", "Tap the word that is wrong."],
+    cTapN: ["Der er {0} fejl. Tryk på dem.", "There are {0} mistakes. Tap them."], cMore: ["Rigtigt. Find {0} mere.", "Right. Find {0} more."],
+    cMiss: ["Ikke det ord. Prøv igen.", "Not that word. Try again."], cHint: ["Hjælp: fejlen er af denne type.", "Hint: the mistake is of this type."],
+    cRight: ["Rigtigt. Et klip!", "Right. One punch!"], cShown: ["Her er fejlen.", "Here is the mistake."], cWrite: ["Skriv det rigtigt, hvis du vil.", "Write it correctly, if you like."],
+    cSee: ["Vis din lærers form", "Show your teacher’s form"], cHeWrites: ["Din lærer skriver:", "Your teacher writes:"], cHeSaid: ["Din lærers kommentar:", "Your teacher’s comment:"],
+    cV2: ["I version 2 skrev du (rettet):", "In version 2 you wrote (fixed):"], cNext: ["Videre", "Next"], cHide: ["Skjul kortet", "Hide this card"], cHidden: ["Kortet er skjult.", "The card is hidden."], cUndo: ["Fortryd", "Undo"],
+    cDone: ["{0} af {1} uden fejl.", "{0} of {1} without a miss."], cAgain: ["Kortene kommer igen senere, dem med fejl i morgen.", "The cards come back later, the missed ones tomorrow."],
+    cNone: ["Ingen kort lige nu", "No cards right now"], cNextDay: ["Det næste kort kommer {0}.", "The next card comes on {0}."], cBack: ["Tilbage til Mine fejl", "Back to My mistakes"],
+    cWord: ["rigtigt valgt", "right"], cWrongWord: ["forkert valgt", "not this one"],
+    cNotSent: ["Kortet er ikke gemt endnu. Det gemmes, når du har forbindelse.", "The card is not saved yet. It is saved when you are online."],
     ownWords: ["Egne ord", "Your own words"], ownUsed: ["{0} af {1} brugt", "{0} of {1} used"], ownIn: ["brugt", "used"], ownOut: ["ikke brugt", "not used"],
     ownAdd: ["Tilføj nye ord", "Add new words"], ownEdit: ["Ret ordene", "Change the words"], ownCopy: ["Kopiér til Egne ord", "Copy for your own words"],
     ownLabel: ["Nye ord, ét på hver linje", "New words, one per line"], ownHow: ["Skriv betydningen efter =, hvis du vil: en henvisning = a referral", "Add a meaning after = if you like."],
@@ -403,6 +423,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const href = (lid, tid) => "#o=" + encodeURIComponent(lid) + (tid ? "/" + encodeURIComponent(tid) : "");
   function readHash() {
     if (location.hash === "#stats") return { lid: "", tid: "", stats: true };      // PD3-61: Mine fejl
+    const c = /^#cards(?:=(.+))?$/.exec(location.hash);                              // PD3-49: "", "q/<words>" or "n/<lesson>/<task>"
+    if (c) { let spec = ""; try { spec = decodeURIComponent(c[1] || ""); } catch (e) { /* every due card */ } return { lid: "", tid: "", stats: true, cards: spec }; }
     const m = /^#o=([^/]+)(?:\/(.+))?$/.exec(location.hash);
     const dec = x => { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
     return m ? { lid: dec(m[1]), tid: dec(m[2]) } : { lid: "", tid: "" };
@@ -1186,6 +1208,9 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
         justSent === k + "/v2" ? el("p", { role: "status" }, el("b", null, bi("punch2"))) : null,
         closed ? null : copyLink(l, t),
         items.length ? [bar, keys(closed ? [["is-fixed", icon("check"), "fixedOne"], ["is-still", icon("x"), "missingOne"]] : [["is-changed", icon("pen"), "changedOne"], ["is-same", "3", "unchangedOne"]])] : null,
+        cardsOn && closed && items.some(x => !x.note && x.type && v2m.decisions && v2m.decisions[x.id] === "notyet")
+          ? el("div", { class: "lk-acts" }, el("a", { class: "btn", href: "#cards=" + encodeURIComponent(`n/${l.id}/${t.id}`), id: "practiseMissing", "data-focus": "practise" }, icon("cards"),
+            (n => (n === 1 ? bi("cMissing1") : bi("cMissing", "span", n)))(items.filter(x => !x.note && x.type && v2m.decisions[x.id] === "notyet").length))) : null,
         back, notSent(unsent2), notSent(unsent));
     }
     if (writing) return el("div", { class: "lk-write lk-marked" }, overall,
@@ -1281,6 +1306,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   addEventListener("pagehide", flush);
   addEventListener("online", flush);
   addEventListener("online", () => sendAnswers());
+  addEventListener("online", () => sendCards());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 
   // ── drills (PD3-57): one question at a time; every answer is saved at once ──
@@ -1492,12 +1518,142 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return card;
   }
 
-  const statsDesk = () => el("section", { class: "k-card lk-desk lk-stats", "aria-labelledby": "deskH" },
-    el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, bi("myMistakes")), PD3Stats.view(lessons));
+  function statsDesk() {
+    const due = cardsOn ? PD3Lektier.mistakeCards(lessons).filter(c => PD3Lektier.cardDue(c)).length : 0;
+    return el("section", { class: "k-card lk-desk lk-stats", "aria-labelledby": "deskH" },
+      el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, bi("myMistakes")),
+      due ? el("p", { class: "lk-acts" }, el("a", { class: "btn go", href: "#cards", id: "practise", "data-focus": "practise" }, icon("cards"), bi("cPractise"))) : null,
+      PD3Stats.view(lessons, cardsOn ? { practise: quote => "#cards=" + encodeURIComponent("q/" + cardWords(quote)) } : {}));
+  }
+
+  // ── Mine fejl as cards (PD3-49): a round of the learner's own sentences; each card's place is saved at once ──
+  const CARDS_OUT = "pd3.lektier.cardout.v1";          // [{lid, tid, offset, box, due, hidden, at}] until the server has it
+  const ROUND = 6;
+  let cardsOn = false, run = null, cardSending = false, cardNotSent = false;
+  const cardOut = () => { const o = store.get(CARDS_OUT, []); return Array.isArray(o) ? o.filter(isObj) : []; };
+  const cardWords = s => String(s).normalize("NFC").toLocaleLowerCase("da").replace(/\s+/g, " ").replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu, "");
+  function roundOf(spec, cards) {
+    const open = cards.filter(c => !(c.saved && c.saved.hidden));
+    if (spec.startsWith("q/")) return open.filter(c => c.marks.some(m => cardWords(m.quote) === spec.slice(2))).slice(0, ROUND);
+    if (spec.startsWith("n/")) { const [, lid, tid] = spec.split("/"); return open.filter(c => c.lid === lid && c.tid === tid && c.marks.some(m => m.state === "notyet")); }
+    // cards met before come first, by their day; then the new ones, the latest text first
+    return open.filter(c => PD3Lektier.cardDue(c)).sort((a, b) => (a.saved ? 0 : 1) - (b.saved ? 0 : 1) || String(a.saved ? a.saved.due : b.sentAt).localeCompare(String(b.saved ? b.saved.due : a.sentAt))).slice(0, ROUND);
+  }
+  const fresh = () => ({ misses: 0, miss: -1, found: new Set(), over: "", typed: "", see: false });
+  function saveCard(c, change) {
+    const was = c.saved || { box: 0, due: PD3Lektier.cardNext(c, false).due, hidden: false };
+    store.set(CARDS_OUT, [...cardOut(), { lid: c.lid, tid: c.tid, offset: c.offset, box: was.box, due: was.due, hidden: !!was.hidden, ...change, at: new Date().toISOString() }]);
+    writes++; seen = "";
+    applyPending();
+    sendCards();
+  }
+  async function sendCards() {
+    if (cardSending) return;
+    cardSending = true;
+    let e, sent = 0;
+    while ((e = cardOut()[0])) {
+      const { lid, ...data } = e;
+      const r = await PD3Lektier.call("card.save", { as: "elev", lessonId: lid, taskId: data.tid, offset: data.offset, box: data.box, due: data.due, hidden: data.hidden, at: data.at });
+      cardNotSent = !r.ok && ["down", "off", "no-code"].includes(r.error);
+      if (cardNotSent) break;
+      store.set(CARDS_OUT, cardOut().filter(x => !(x.lid === e.lid && x.tid === e.tid && x.offset === e.offset && x.at === e.at)));
+      writes++; seen = ""; sent++;
+      const i = lessons.findIndex(x => x.id === lid), got = r.ok && r.data && r.data.lesson;
+      if (i >= 0 && got) { lessons[i] = got; applyPending(); }
+    }
+    cardSending = false;
+    if ((cardNotSent || sent) && shown === "lessons" && sel.cards !== undefined) render();
+  }
+
+  function cardsDesk() {
+    const all = PD3Lektier.mistakeCards(lessons);
+    if (!run || run.spec !== sel.cards) run = { spec: sel.cards, keys: roundOf(sel.cards, all).map(c => c.key), i: 0, clean: 0, done: 0, hid: null, ...fresh() };
+    const at = k => all.find(c => c.key === k);
+    while (run.i < run.keys.length && !at(run.keys[run.i])) run.keys.splice(run.i, 1);       // a card the teacher took back
+    const c = at(run.keys[run.i]);
+    const head = el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, bi("cPractise"));
+    const back = el("a", { class: "btn quiet sm", href: "#stats", "data-focus": "cback" }, icon("x"), bi("cBack"));
+    const hid = run.hid && el("p", { class: "lk-meta", role: "status" }, bi("cHidden"), el("button", { type: "button", class: "btn sm", id: "cardUndo", "data-focus": "cundo" }, bi("cUndo")));
+    hid && hid.querySelector("button").addEventListener("click", () => {
+      const h = run.hid; run.hid = null;
+      const card = PD3Lektier.mistakeCards(lessons).find(x => x.key === h);
+      if (card) { saveCard(card, { hidden: false }); run.keys.splice(run.i, 0, h); Object.assign(run, fresh()); }
+      redraw("#deskH");
+    });
+    const box = (...kids) => el("section", { class: "k-card lk-desk lk-cards", "aria-labelledby": "deskH" }, head, ...kids.filter(Boolean),
+      cardNotSent && cardOut().length ? el("p", { class: "lk-why", role: "alert" }, bi("cNotSent")) : null);
+    if (!c) {
+      const later = all.filter(x => !(x.saved && x.saved.hidden) && x.saved && !PD3Lektier.cardDue(x)).map(x => x.saved.due).sort()[0];
+      const day = later ? later.slice(8).replace(/^0/, "") + "/" + later.slice(5, 7).replace(/^0/, "") : "";
+      return box(hid,
+        run.done ? el("div", { class: "k-fb right", role: "status" }, el("span", { class: "k-fb-ico" }, icon("check")), el("h3", null, bi("cDone", "span", run.clean, run.done)), el("div", { class: "k-fb-body" }, bi("cAgain", "p")))
+          : el("div", { class: "k-empty" }, bi("cNone", "h3"), day ? bi("cNextDay", "p", day) : null),
+        el("p", { class: "lk-acts" }, back));
+    }
+    const tokens = [...c.sentence.matchAll(/\S+/g)].map(m => ({ text: m[0], from: m.index, to: m.index + m[0].length }));
+    const marksAt = t => c.marks.filter(m => m.from < t.to && m.to > t.from);
+    const over = run.over, left = c.marks.filter(m => !run.found.has(m.id));
+    const tap = i => {
+      if (run.over) return;
+      const hit = marksAt(tokens[i]).filter(m => !run.found.has(m.id));
+      if (hit.length) {
+        hit.forEach(m => run.found.add(m.id)); run.miss = -1;
+        if (c.marks.every(m => run.found.has(m.id))) finish("found");
+      } else if (!marksAt(tokens[i]).length) {
+        run.misses++; run.miss = i;
+        if (run.misses > 1) finish("shown");
+      }
+      redraw(run.over ? "#cardNext" : `[data-focus="w-${i}"]`);
+    };
+    const finish = how => {
+      run.over = how;
+      const clean = how === "found" && !run.misses;
+      run.done++; if (clean) run.clean++;
+      saveCard(c, PD3Lektier.cardNext(c, clean));
+    };
+    const sentence = el("div", { class: "lk-sent", lang: "da", translate: "no" }, tokens.map((t, i) => {
+      const marked = marksAt(t), hit = marked.length > 0 && (over === "shown" || marked.some(m => run.found.has(m.id))), miss = run.miss === i;
+      const b = el("button", { type: "button", class: "lk-wd" + (hit ? " is-hit" : miss ? " is-miss" : ""), "data-focus": "w-" + i, "aria-disabled": over ? "true" : null }, t.text,
+        hit ? icon("check") : miss ? icon("x") : null, hit || miss ? el("span", { class: "sr-only" }, ` (${pair(hit ? "cWord" : "cWrongWord")[0]})`) : null);
+      b.addEventListener("click", () => tap(i));
+      return [b, " "];
+    }).flat());
+    const type = n => el("span", { class: "k-tag line" }, `${n} `, el("span", { lang: "da" }, PD3Stats.typeName(n)[0]), el("span", { class: "sr-only", lang: "en" }, ` (${PD3Stats.typeName(n)[1]})`));
+    const answered = c.marks.some(m => m.answer), see = over === "shown" || run.see;
+    const detail = () => el("ul", { class: "lk-cmarks" }, c.marks.map(m => el("li", null,
+      el("span", null, type(m.type), " ", el("b", { lang: "da", translate: "no" }, m.quote)),
+      m.comment ? el("span", null, pair("cHeSaid")[0], " ", el("span", { translate: "no" }, m.comment)) : null,
+      m.answer && see ? el("span", null, pair("cHeWrites")[0], " ", el("b", { lang: "da", translate: "no" }, m.answer)) : null)));
+    let write = null;
+    if (over === "found" && answered && !run.see) {
+      const input = el("input", { class: "k-input", id: "cardText", lang: "da", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "data-focus": "ctext", "aria-describedby": "cardTextLabel", value: run.typed });
+      input.addEventListener("input", () => { run.typed = input.value; });
+      const b = el("button", { type: "button", class: "btn", id: "cardSee", "data-focus": "csee" }, bi("cSee"));
+      b.addEventListener("click", () => { run.see = true; redraw("#cardNext"); });
+      write = el("div", { class: "k-field" }, el("label", { for: "cardText", id: "cardTextLabel" }, bi("cWrite")), input, b);
+    }
+    let fb = null;
+    const feedback = (kind, ic, title, ...inner) => el("div", { class: "k-fb " + kind, role: "status" }, el("span", { class: "k-fb-ico" }, icon(ic)), el("h3", null, title), el("div", { class: "k-fb-body" }, ...inner.filter(Boolean)));
+    if (over) fb = feedback(over === "found" ? "right" : "wrong", over === "found" ? "check" : "x", bi(over === "found" ? "cRight" : "cShown"), detail(), write,
+      run.typed && run.see ? el("p", { lang: "da", translate: "no" }, run.typed) : null,
+      c.fixed ? el("p", null, pair("cV2")[0], " ", el("span", { lang: "da", translate: "no" }, c.fixed)) : null);
+    else if (run.miss >= 0) fb = feedback("wrong", "x", bi("cMiss"), bi("cHint", "p"), el("p", null, [...new Set(left.map(m => m.type))].map(n => [type(n), " "]).flat()));
+    else if (run.found.size) fb = feedback("right", "check", bi("cMore", "span", left.length));
+    const next = over && el("button", { type: "button", class: "btn go", id: "cardNext", "data-focus": "cnext" }, bi("cNext"));
+    next && next.addEventListener("click", () => { run.i++; run.hid = null; Object.assign(run, fresh()); redraw("#deskH"); });
+    const hide = el("button", { type: "button", class: "btn quiet sm", id: "cardHide", "data-focus": "chide" }, bi("cHide"));
+    hide.addEventListener("click", () => { saveCard(c, { hidden: true }); run.hid = c.key; run.keys.splice(run.i, 1); Object.assign(run, fresh()); redraw("#cardUndo"); });
+    const d = new Date(c.sentAt);
+    return box(hid,
+      el("p", { class: "lk-meta" }, el("span", { class: "k-tag line" }, bi("cOf", "span", run.i + 1, run.keys.length)),
+        el("span", { class: "k-tag line" }, bi("cFrom", "span", c.topic, `${d.getDate()}/${d.getMonth() + 1}`))),
+      c.marks.length > 1 ? bi("cTapN", "p", c.marks.length) : bi("cTap1", "p"),
+      sentence, fb, el("p", { class: "lk-acts" }, next, hide, back));
+  }
   function screen() {
     const l = lesson(), t = sel.stats ? null : openTask(l);
     if (t) sel.tid = t.id;                       // ticking the open task does not move on to another one
-    return el("div", { class: "lk-md" }, list(l), sel.stats ? statsDesk() : desk(l), older(l, "lk-narrowonly"));
+    return el("div", { class: "lk-md" }, list(l), sel.cards !== undefined && cardsOn ? cardsDesk() : sel.stats ? statsDesk() : desk(l), older(l, "lk-narrowonly"));
   }
   /** redraw in place: the focus and the scroll position stay where they were */
   function render() {
@@ -1521,6 +1677,10 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
       if (!l || !l.drills || !l.drills[e.key] || l.drills[e.key].rev !== e.rev) continue;
       const was = progressOf(l, e.key, e.qid);
       setProgress(l, e.key, e.qid, { rev: e.rev, first: was ? was.first : e.right, right: e.right || !!(was && was.right), at: was && was.at > e.at ? was.at : e.at });
+    }
+    for (const e of cardOut()) {
+      const l = lessons.find(x => x.id === e.lid);
+      if (l) { l.work = l.work || {}; l.work.cards = { ...l.work.cards, [`${e.tid}:${e.offset}`]: { box: e.box, due: e.due, hidden: e.hidden, at: e.at } }; }
     }
     for (const [k, done] of pendingTicks) {
       const [lid, tid] = k.split("/"), l = lessons.find(x => x.id === lid);
@@ -1552,7 +1712,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   });
   /** opens a task: only the right side is new; the list stays and marks the open task */
   function open(lid, tid) {
-    sel = { lid, tid }; justSent = sentElsewhere = backFailed = "";
+    sel = { lid, tid }; run = null; justSent = sentElsewhere = backFailed = "";
     history.pushState(null, "", href(lid, tid));
     allTasks = false;
     const l = lesson(), box = app.querySelector(".lk-list");
@@ -1569,7 +1729,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     app.querySelector("#deskH").focus({ preventScroll: true });
     if (matchMedia("(max-width: 859px)").matches) box.scrollIntoView({ block: "nearest" });
   }
-  addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid || h.stats !== sel.stats) { sel = h; justSent = sentElsewhere = backFailed = ""; if (shown === "lessons") { flush(); render(); app.querySelector("#deskH")?.focus(); } } });
+  addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid || h.stats !== sel.stats || h.cards !== sel.cards) { sel = h; justSent = sentElsewhere = backFailed = ""; run = null; if (shown === "lessons") { flush(); render(); app.querySelector("#deskH")?.focus(); } } });
 
   let shown = "", asked = null, turn = 0, seen = "", midnight = 0, writes = 0;
   function show(name) {
@@ -1594,12 +1754,14 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const got = r.ok && r.data && Array.isArray(r.data.lessons) ? r.data.lessons.filter(l => l && typeof l === "object") : null;
     if (!got) return shown === "lessons" ? say("stale", "almost") : show("down");      // keep what is already on the screen
     say("");
-    const sig = JSON.stringify([got, r.data.check, r.data.words]);
+    const sig = JSON.stringify([got, r.data.check, r.data.words, r.data.cards]);
     wordsOn = r.data.words === true;
+    cardsOn = r.data.cards === true;
     checkInfo = r.data.check && typeof r.data.check.left === "number" ? r.data.check : null;
     lessons = got; applyPending();
     if (!lessons.length) return show("empty");
     sendAnswers();                                      // those still waiting on this device
+    sendCards();
     if (sig === seen && shown === "lessons") return;    // nothing new: nothing moves
     seen = sig;
     render();

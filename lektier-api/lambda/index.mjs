@@ -23,6 +23,7 @@ const PICKED = "lesson";               // the key of the set picked from the lib
 const MAX_SET = 100;
 const MAX_QUESTIONS = 500;             // his own, per code
 const MAX_OWN = 60;                    // the learner's new words per homework (PD3-51)
+const MAX_CARDS = 500;       // per lesson
 const MAX_LESSONS = 200;              // per code: anyone can make a code
 
 export const hashCode = code => createHash("sha256").update(code).digest("hex");
@@ -225,7 +226,8 @@ const emptyMarks = () => ({ rev: 0, openedAt: null, sentBackAt: null, overall: "
 
 /** the Lesson as one side may see it */
 export function view(rec, as) {
-  const work = { ticks: rec.work.ticks, texts: {}, drills: {}, ...(rec.work.words ? { words: rec.work.words } : {}) };
+  const work = { ticks: rec.work.ticks, texts: {}, drills: {}, ...(rec.work.words ? { words: rec.work.words } : {}),
+    ...(rec.work.cards && as === "elev" ? { cards: rec.work.cards } : {}) };
   for (const key of Object.keys(rec.drills?.sets || {})) if (started(rec, key)) work.drills[key] = progressOf(rec, key);
   for (const [tid, t] of Object.entries(rec.work.texts)) {
     const show = x => (x && (as === "elev" || x.sentAt) ? x : null);
@@ -336,6 +338,20 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         const done = ((rec.work.drills ||= {})[key] ||= {});
         const was = Object.hasOwn(done, qid) && done[qid].rev === rev ? done[qid] : null;
         done[qid] = { rev, first: was ? was.first : right, right: right || !!was?.right, at: now() };
+      }];
+    },
+    // PD3-49: where one card of the learner's own mistakes stands; `at` is the device's time, an older one is dropped
+    "card.save"(a) {
+      const tid = id(a.taskId), off = int(a.offset, 0, 100000), box = int(a.box, 0, 5), hidden = bool(a.hidden);
+      const due = str(a.due, 10), at = str(a.at, 30);
+      if (!/^\d{4}-\d\d-\d\d$/.test(due) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at)) throw bad();
+      return ["work", rec => {
+        task(rec, tid);
+        if (!rec.marks[tid]?.sentBackAt) throw bad();
+        const cards = (rec.work.cards ||= {}), k = `${tid}:${off}`;
+        if (Object.hasOwn(cards, k) && cards[k].at >= at) return false;
+        if (!Object.hasOwn(cards, k) && Object.keys(cards).length >= MAX_CARDS) throw bad();
+        cards[k] = { box, due, hidden, at };
       }];
     },
     "words.save"(a) {
@@ -611,7 +627,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         const all = await getAll(as);
         // the teacher's page says "not used" only where there is a Tjek selv at all
         if (as !== "elev") return reply(200, { ...all, drills: true, questions: await questions(), selfCheck: !!checker && (await checker.ready()) });
-        return reply(200, { ...all, drills: true, words: true, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
+        return reply(200, { ...all, drills: true, words: true, cards: true, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
       }
       if (op === "check.run" || op === "check.places") {
         if (!(await mayCheck())) throw new Fail(403, "no-check");

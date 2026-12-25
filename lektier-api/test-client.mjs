@@ -99,6 +99,28 @@ ok(c.lateDays(lateL({ drills: { lesson: open1, w: shut } })) > 300, "late: the p
 ok(c.lateDays(lateL({}, null)) > 300 && c.lateDays(lateL({ drills: { w: shut } }, null)) > 300, "late: an unsent text counts to today");
 ok(c.lateDays({ date: "2020-01-04", tasks: [{ id: "w" }], work: { ticks: { w: true } } }) === 0, "late: an old lesson without sets or texts");
 
+// ── PD3-49: the cards ──
+{
+  const fixture = JSON.parse(readFileSync(new URL("../src/fixtures/lektier-stats.sample.json", import.meta.url), "utf8"));
+  const lessons = () => JSON.parse(JSON.stringify(fixture.lessons));
+  const cards = c.mistakeCards(lessons());
+  ok(cards.length === 6 && !cards.some(x => x.lid === "s4"), "cards: one per marked sentence of the texts sent back");
+  const two = cards.find(x => x.lid === "s1" && x.marks.length === 2);
+  ok(two && two.sentence === "Han har et hus og vil bygge et hus mere." && two.marks.every(m => two.sentence.slice(m.from, m.to) === m.quote), "cards: two marks in a sentence give one card");
+  ok(cards.filter(x => x.lid === "s3").length === 1 && cards.find(x => x.lid === "s3").marks.length === 1, "cards: comments and praise make no card");
+  ok(cards.find(x => x.lid === "s1" && x.offset === 0).marks[0].answer === "tilfreds med" && two.marks.every(m => m.answer === ""), "cards: a right form only where the teacher gave one");
+  const v2 = lessons(); v2[0].work.texts.w.v2 = { text: "Min nabo er tilfreds med haven. Han har et hus og vil bygge et hus mere.", sentAt: "2027-01-05T10:00:00Z" };
+  ok(c.mistakeCards(v2).find(x => x.lid === "s1" && x.offset === 0).fixed === "Min nabo er tilfreds med haven.", "cards: the learner's own fixed sentence from version 2");
+  let card = { saved: null };
+  const steps = [];
+  let day = "2027-12-30";
+  for (let i = 0; i < 6; i++) { card.saved = c.cardNext(card, true, day); steps.push(card.saved.due); day = card.saved.due; }
+  ok(steps.join(" ") === "2027-12-31 2028-01-03 2028-01-10 2028-01-26 2028-03-01 2028-04-05", "cards: longer breaks while it goes well " + steps.join(" "));
+  ok(c.cardNext(card, false, "2028-01-01").box === 0 && c.cardNext(card, false, "2028-01-01").due === "2028-01-02", "cards: a miss comes back tomorrow");
+  ok(c.cardNext(card, true, "2028-01-01").due === card.saved.due, "cards: a try before its day does not push it further");
+  ok(!c.cardDue({ saved: { due: "2020-01-01", hidden: true } }) && c.cardDue({ saved: { due: "2027-01-01" } }, "2027-01-01"), "cards: hidden never, due from its day");
+}
+
 server.close();
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);

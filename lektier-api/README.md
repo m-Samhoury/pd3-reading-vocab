@@ -163,6 +163,10 @@ A mark is a mistake (`type` 1 to 9), a comment on a sentence (`note: true`, `typ
 
 Since PD3-61 a lesson sent to the learner also carries `checks`, the same self-check counts per text that the teacher gets (never the places).
 
+## Cards (PD3-49)
+
+`card.save` (learner only): `{lessonId, taskId, offset, box, due, hidden, at}` keeps `work.cards["<taskId>:<offset of the sentence>"]`. A save older than the one kept (`at`) is dropped. Only for a text that was sent back; 500 cards a lesson. `get` says `cards: true`; the teacher's answer has no `cards`.
+
 ## The archive (PD3-67)
 
 `lesson.archive` (`lessonId`, `archived: true|false`, teacher only) sets or removes `archived: true` in the lesson's `homework.json`. Nothing else changes: `rev` stays, `lesson.save` keeps the mark whatever the page sends, and the learner's page ignores it.
