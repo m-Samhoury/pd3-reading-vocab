@@ -243,11 +243,11 @@ function mergeEntry(rule, a, b, id) {
     case "bydate":
       return [at, a[1][2] === b[1][2] ? newer()[1] : b[1][2] > a[1][2] ? b[1] : a[1]];
     case "fcb": {
-      // one selection's state is taken whole (the batch numbers belong to its own shuffle): the later reshuffle, else
-      // the one further on. Opening a selection saves an empty state, which must never beat practised batches.
+      // one selection's state is taken whole (the batch numbers belong to its own shuffle): the later reshuffle or repeat
+      // (not of a device that has only just connected), else the one further on. Opening a selection saves an empty state, which must never beat practised batches.
       const reset = (x) => (isNum(x[1].reset) ? x[1].reset : 0);
       const far = (x) => (Array.isArray(x[1].done) ? x[1].done.length * 2 : 0) + (x[1].cur ? 1 : 0);
-      const d = reset(b) - reset(a) || far(b) - far(a);
+      const d = (b[0] === 0 ? 0 : reset(b) - reset(a)) || far(b) - far(a);
       return [at, d > 0 ? b[1] : d < 0 ? a[1] : newer()[1]];
     }
     default: { // lww

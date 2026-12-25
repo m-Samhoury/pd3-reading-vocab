@@ -79,7 +79,7 @@
     "lektier.html": [], "lektier-laerer.html": [],     // they show no synced key
     "assisted-learning.html": GUIDET,
   };
-  const PAGE = (location.pathname.split("/").pop() || "index.html");
+  const PAGE = (location.pathname.split("/").pop() || "index.html").replace(/^([^.]+)$/, "$1.html");   // /assisted-learning is served too
   const PAGE_SET = new Set(PAGE_KEYS[PAGE] || Object.keys(KEYS));
 
   // ── small helpers ─────────────────────────────────────────────────────────────────────

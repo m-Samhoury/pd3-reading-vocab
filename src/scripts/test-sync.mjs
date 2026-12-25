@@ -849,13 +849,14 @@ await I.close();
   const old = async (d, cards, fc, groups) => {
     await d.ev(`(() => { const s = JSON.parse(localStorage.getItem("pd3.sync.v1")); for (const k of Object.keys(s.doc)) if (k.startsWith("pd3-assisted")) delete s.doc[k]; localStorage.setItem("pd3.sync.v1", JSON.stringify(s)); })()`);
     await d.set(G + "progress:v1", { cards }); await d.set(G + "fcbatch:v1", { all: fc }); await d.set(G + "mine:v1", { groups }); await d.set(G + "fcdir", d === U ? "da" : "en");
+    await d.set(G + "l2b:v1", { miss: [d === U ? "m1" : "m2"] });
   };
   await old(U, { en_skole: card([[DAY, 5]]) }, { order: ["en_skole"], done: [0, 1], score: {}, cur: null }, [{ ...group("mine_a1_0", "Oral Mark 1", ["en_skole"]), level: "3" }]);
   await old(V, { en_uddannelse: card([[DAY2, 4]]) }, { order: ["en_skole"], done: [], score: {}, cur: null }, [group("mine_b1_0", "Oral Mark 1", ["en_uddannelse"])]);
   await U.sync(); await V.sync(); await U.sync(); await V.sync();
   const got = [];
-  for (const d of [U, V]) got.push({ cards: Object.keys((await d.json(G + "progress:v1")).cards).sort().join(), done: (await d.json(G + "fcbatch:v1")).all.done.length, groups: (await d.json(G + "mine:v1")).groups });
-  check("20 AC-3 devices connected before this change merge without loss", got.every(x => x.cards === "en_skole,en_uddannelse" && x.done === 2), got);
+  for (const d of [U, V]) got.push({ cards: Object.keys((await d.json(G + "progress:v1")).cards).sort().join(), done: (await d.json(G + "fcbatch:v1")).all.done.length, miss: (await d.json(G + "l2b:v1")).miss.slice().sort().join(), groups: (await d.json(G + "mine:v1")).groups });
+  check("20 AC-3 devices connected before this change merge without loss", got.every(x => x.cards === "en_skole,en_uddannelse" && x.done === 2 && x.miss === "m1,m2"), got);
   check("20 AC-4 ready-made lists that differ fold into one with the words of both", got.every(x => x.groups.length === 1 && x.groups[0].id === "mine_a1_0" && x.groups[0].ids.slice().sort().join() === "en_skole,en_uddannelse" && x.groups[0].level === "3"), got.map(x => x.groups));
   await U.close(); await V.close();
   // another tab writes the groups while Guidet læring is open

@@ -400,6 +400,9 @@ await check("guidet flashcard batch: the further one wins, a reshuffle beats it,
   assert.deepEqual(win(ent(8, busy), ent(9, opened))[1], busy);
   assert.deepEqual(win(ent(8, far), ent(9, shuffled))[1], shuffled);
   assert.deepEqual(win(ent(9, shuffled), ent(3, far))[1], shuffled);
+  const repeat = { order: ["a"], done: [0], cur: { bi: 1 }, reset: 7 };
+  assert.deepEqual(win(ent(8, far), ent(9, repeat))[1], repeat);       // a repeated batch stays repeated
+  assert.deepEqual(win(ent(8, far), ent(0, repeat))[1], far);          // but not from a device that has just connected
 });
 await check("guidet Mine ord: a deletion wins when newer; a group under another id is dropped", () => {
   const g = { id: "mine_1", name: "A", ids: ["x"] };

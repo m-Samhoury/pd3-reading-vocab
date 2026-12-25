@@ -3264,7 +3264,9 @@ function fcLoad(scope, pool) {
   if (!old || !Array.isArray(old.order)) return { order: fcOrder(pool), done: [], score: {}, cur: null };
   const kept = old.order.filter(id => have.has(id)), seen = new Set(kept);
   old.order = [...kept, ...fcOrder(pool.filter(id => !seen.has(id)))];
+  const had = (old.done || []).length;
   old.done = (old.done || []).filter(bi => bi * FC_SIZE < old.order.length);
+  if (old.done.length < had) old.reset = Date.now();   // sync: a shorter selection must not be overruled by the longer one
   old.score = old.score || {};
   if (old.cur && old.cur.bi * FC_SIZE >= old.order.length) old.cur = null;
   if (old.cur) { old.cur.queue = old.cur.queue.filter(id => have.has(id)); old.cur.pile = old.cur.pile.filter(id => have.has(id)); }
@@ -3295,7 +3297,10 @@ function startFlash(groups, ids) {
 // one batch: enter it (resuming the saved card if it is the one in progress), then decide what is shown next
 function fcEnter(bi) {
   const cur = FC.st.cur && FC.st.cur.bi === bi ? FC.st.cur : null;
-  if (!cur) { FC.st.done = FC.st.done.filter(x => x !== bi); delete FC.st.score[bi]; }
+  if (!cur) {
+    if (FC.st.done.includes(bi)) FC.st.reset = Date.now();   // sync: a repeat, like a reshuffle, beats the finished state
+    FC.st.done = FC.st.done.filter(x => x !== bi); delete FC.st.score[bi];
+  }
   FC.bi = bi;
   if (cur) Object.assign(FC, { phase: cur.phase, queue: cur.queue, pile: cur.pile, first: cur.first, loop: cur.loop });
   else Object.assign(FC, { phase: "first", queue: shuffle(fcIds(bi)), pile: [], first: {}, loop: 1 });
