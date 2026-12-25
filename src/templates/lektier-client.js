@@ -95,6 +95,46 @@
     const host = new URL(url).hostname.replace(/^www\./, ""), s = SITES.find(x => x[2].test(host));
     return s ? { logo: s[0], name: s[1] } : { logo: null, name: host };
   }
+  // ── what is behind an address: its own title, so two videos do not both read "YouTube" ──
+  // Only these sites tell a page their titles (oEmbed, no key). Elsewhere the name comes from the address itself
+  const OEMBED = { youtube: "https://www.youtube.com/oembed?format=json&url=", spotify: "https://open.spotify.com/oembed?url=" };
+  const TITLES = "pd3-linktitles:v1", asked = new Map();
+  const titles = () => { try { return JSON.parse(localStorage.getItem(TITLES)) || {}; } catch (e) { return {}; } };
+  /** the best name known without asking: a looked-up title, else words or an id from the address, else the site */
+  function linkName(url) {
+    const saved = titles()[url];
+    if (saved) return saved;
+    lookUp(url);
+    const s = site(url), path = new URL(url).pathname;
+    if (s.logo === "gdocs" || s.logo === "gdrive") {
+      const id = /\/d\/([\w-]+)|\/folders\/([\w-]+)/.exec(path);
+      return id ? `${s.name} …${(id[1] || id[2]).slice(-4)}` : s.name;
+    }
+    if (OEMBED[s.logo]) return s.name;
+    let last = path.split("/").filter(Boolean).pop() || "";
+    try { last = decodeURIComponent(last); } catch (e) {}
+    last = last.replace(/\.\w{2,5}$/, "");
+    return /\p{L}{2,}[-_]\p{L}{2,}/u.test(last) ? last.replace(/[-_]+/g, " ") : s.name;
+  }
+  /** the title from the site, asked once; null where it cannot be had */
+  function lookUp(url) {
+    const s = site(url);
+    if (!OEMBED[s.logo]) return Promise.resolve(null);
+    if (!asked.has(url)) asked.set(url, fetch(OEMBED[s.logo] + encodeURIComponent(url), { referrerPolicy: "no-referrer" })
+      .then(r => r.ok ? r.json() : null).then(j => {
+        const title = j && typeof j.title === "string" ? j.title.trim().slice(0, 200) : "";
+        if (title) try { localStorage.setItem(TITLES, JSON.stringify(Object.fromEntries([...Object.entries(titles()), [url, title]].slice(-300)))); } catch (e) {}
+        return title || null;
+      }).catch(() => null));
+    return asked.get(url);
+  }
+  /** a span with the address's name, filled in when the site answers */
+  function nameNode(url) {
+    const n = document.createElement("span");
+    n.className = "lk-name"; n.translate = false; n.textContent = linkName(url);
+    if (!titles()[url]) lookUp(url).then(t => { if (t) n.textContent = t; });
+    return n;
+  }
   function logo(key) {
     const i = document.createElement("i"), img = `url("${LOGOS[key]}")`;
     i.className = "lk-logo" + (key === "ext" ? " lk-ext" : ""); i.dataset.site = key; i.setAttribute("aria-hidden", "true");
@@ -108,8 +148,8 @@
     const parts = linked(text), urls = parts.filter(p => p.nodeType).map(a => a.href);
     for (const a of parts) if (a.nodeType) {
       const s = site(a.href), sr = document.createElement("span");
-      sr.className = "sr-only"; sr.textContent = note;
-      a.classList.add("lk-chip"); a.title = a.href; a.replaceChildren(logo(s.logo || "web"), s.name, logo("ext"), sr);
+      sr.className = "sr-only"; sr.textContent = (s.logo ? `, ${s.name}` : "") + note;   // the logo alone says which site
+      a.classList.add("lk-link"); a.title = a.href; a.replaceChildren(logo(s.logo || "web"), nameNode(a.href), logo("ext"), sr);
     }
     const words = parts.filter(p => !p.nodeType).join(" ").replace(/\s+/g, " ").replace(/\s+([.,;:!?)])/g, "$1").replace(/[\s:(–-]+$/, "").trim();
     return { urls, parts, words };
@@ -255,5 +295,5 @@
     return { box: up, due: addDays(day, CARD_DAYS[up]) };
   }
 
-  window.PD3Lektier = { dayKey, mistakeCards, cardDue, cardNext, usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, site, logo, taskLinks, drillSets, drillNext, judge, sentence };
+  window.PD3Lektier = { dayKey, mistakeCards, cardDue, cardNext, usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, site, logo, taskLinks, linkName, nameNode, drillSets, drillNext, judge, sentence };
 })();

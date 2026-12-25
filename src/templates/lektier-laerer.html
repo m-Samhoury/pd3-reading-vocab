@@ -92,11 +92,12 @@
 .lk-url { overflow-wrap: anywhere; }
 /* a web address in a task: a button with the site's logo; the address itself is under "Show link" */
 .lk-logo { display: inline-block; flex: none; width: 18px; height: 18px; background: center / contain no-repeat; }
-.lk-go, .lk-chip { text-decoration: none; color: var(--ink); cursor: pointer; }
+.lk-go, .lk-link { text-decoration: none; color: var(--ink); cursor: pointer; }
 .lk-go.lk-go { min-height: 32px; background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
-.lk-go:hover, .lk-chip:hover { background: var(--sunk); }
+.lk-go:hover, .lk-link:hover { background: var(--sunk); }
 .lk-logo.lk-ext { width: 12px; height: 12px; }
-.lk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line-strong); font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.lk-link { display: inline-flex; max-width: 100%; margin: 2px 0; text-align: left; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line-strong); font-weight: 700; vertical-align: middle; }
+.lk-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
 .lk-raw { font-size: .8125rem; min-width: 0; }
 .lk-raw summary { cursor: pointer; width: fit-content; min-height: 28px; display: flex; align-items: center; font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .lk-raw summary::-webkit-details-marker { display: none; }
@@ -483,7 +484,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const NEWTAB = " (opens in a new tab)", taskLinks = text => api.taskLinks(text, NEWTAB);
   const newTab = () => [api.logo("ext"), el("span", { class: "sr-only" }, NEWTAB)];
   /** the text where a link cannot be (a row that is a link itself): every address as its site's name */
-  const plainTask = text => api.linked(text).map(p => p.nodeType ? api.site(p.href).name : p).join("");
+  const plainTask = text => api.linked(text).map(p => p.nodeType ? api.linkName(p.href) : p).join("");
   const rawLinks = urls => urls.length > 0 && el("details", { class: "lk-raw" }, el("summary", null, urls.length > 1 ? "Show links" : "Show link"), urls.map(u => el("code", { translate: "no" }, u)));
   /** a task as its row shows it: with an address the kind tag is the button that opens it, and the title has no address ("Se" alone gets the site's name) */
   function taskHead(task) {
@@ -492,7 +493,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const site = api.site(urls[0]), k = KINDS[task.kind];
     const go = el("a", { class: "k-tag line lk-url lk-go", href: urls[0], target: "_blank", rel: "noopener noreferrer", title: `Open ${site.name}` },
       site.logo ? api.logo(site.logo) : icon(k[2]), el("span", { lang: "da" }, k[0]), el("span", null, k[1]), ...newTab());
-    return { tag: go, title: urls.length > 1 ? parts : [/\s/.test(words) ? words : `${words} ${site.name}`.trim()], raw: rawLinks(urls) };
+    return { tag: go, title: urls.length > 1 ? parts : [words && words + (/\s/.test(words) ? " · " : " "), api.nameNode(urls[0])], raw: rawLinks(urls) };
   }
   const linesOf = text => text.split("\n").map(l => l.trim()).filter(Boolean);
   const pairs = s => { const t = s.toLowerCase().replace(/\s+/g, " "), out = []; for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2)); return out; };
