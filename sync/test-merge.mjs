@@ -430,6 +430,14 @@ await check("guidet flashcard batches: finished ones of both devices are kept, o
   assert.deepEqual([r.done, r.cur.bi], [[1], 2]);
   assert.deepEqual(win(ent(9, repeat), ent(8, { order, done: [1, 2], cur: null })).done, [1]);
   assert.deepEqual(win(ent(8, p3), ent(8, p3)), p3);
+  const shuffledOnce = { order, done: [], score: {}, cur: null, reset: 5, redo: {} };
+  assert.deepEqual(win(ent(8, shuffledOnce), ent(8, shuffledOnce)), shuffledOnce);
+  // at a join the result carries the stored side's marks, so its next change does not replace the selection
+  const joined = win(ent(8, { order, done: [], cur: null }), ent(0, { order, done: [0, 1], score: {}, cur: null, reset: 9 }));
+  assert.deepEqual([[...joined.done].sort(), joined.reset], [[0, 1], undefined]);
+  // a repeat the first device left half done does not remove the joiner's finished batch
+  const half = win(ent(8, repeat), ent(0, { order, done: [2], score: {}, cur: null }));
+  assert.deepEqual([half.done, half.redo], [[2], repeat.redo]);
 });
 await check("guidet Mine ord: a deletion wins when newer; a group under another id is dropped", () => {
   const g = { id: "mine_1", name: "A", ids: ["x"] };

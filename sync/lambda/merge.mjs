@@ -221,7 +221,8 @@ function curFar(c) {
 
 // a = stored, b = incoming entry. A reshuffle (later reset) replaces the selection. Otherwise every batch with the same
 // cards keeps what either device finished; a repeated batch (later redo) is as that device left it; of two unfinished
-// cards in one batch the further one stays. Stamp 0 = just connected: its reset and redo do not count.
+// cards in one batch the further one stays. If one side has just connected (stamp 0),
+// redo does not count, and the result keeps the stored side's reset and redo marks.
 function mergeBatches(a, b) {
   const joining = b[0] === 0;
   const num = (x) => (isNum(x) ? x : 0);
@@ -233,10 +234,11 @@ function mergeBatches(a, b) {
   const base = win[1], other = lose[1];
   const at = new Map();
   for (let i = 0; i * FC_SIZE < list(base.order).length; i++) at.set(batchKey(base, i), i);
-  const redo = (side, bi) => (joining && side === b ? 0 : num(obj(side[1].redo)[bi]));
+  const redo = (side, bi) => (joining ? 0 : num(obj(side[1].redo)[bi]));
   const done = new Set(list(base.done));
   const score = { ...obj(base.score) };
-  const redone = { ...obj(joining && win === b ? {} : base.redo) };
+  const marks = joining ? a[1].redo : base.redo;
+  const redone = { ...obj(marks) };
   let cur = base.cur || null;
   let theirs = null;   // the other side's card in progress, under this order's batch number
   for (let j = 0; j * FC_SIZE < list(other.order).length; j++) {
@@ -261,12 +263,16 @@ function mergeBatches(a, b) {
   if (theirs && done.has(theirs.bi)) theirs = null;
   if (theirs) {
     if (!cur) cur = theirs;
-    else if (theirs.bi === cur.bi ? curFar(theirs) > curFar(cur) : !joining && lose[0] > win[0]) cur = theirs;
+    else if (theirs.bi === cur.bi || joining ? curFar(theirs) > curFar(cur) : lose[0] > win[0]) cur = theirs;
   }
   const out = { ...base, done: [...done], cur };
   if (base.score !== undefined || Object.keys(score).length) out.score = score;
-  if (Object.keys(redone).length) out.redo = redone;
+  if (marks !== undefined || Object.keys(redone).length) out.redo = redone;
   else delete out.redo;
+  if (joining) {
+    if (a[1].reset === undefined) delete out.reset;
+    else out.reset = a[1].reset;
+  }
   return out;
 }
 

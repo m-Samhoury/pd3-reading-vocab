@@ -345,7 +345,7 @@
         let val;
         if (id in dec) val = hash(dec[id]) === ent[1] ? dec[id] : undefined;
         else if (ent[1] === HNULL) val = null;
-        else if (ent[1] === HFALSE && KEYS[key].codec === "known") val = false;
+        else if (ent[1] === HFALSE && (KEYS[key].codec === "known" || id.startsWith("miss:"))) val = false;
         if (val === undefined) { if (!(id in dec) && !full) ent[2] = 0; continue; }
         if (!shapeOk(key, id, val)) continue;
         e[id] = [ent[0], val]; sk[id] = ent[1];
