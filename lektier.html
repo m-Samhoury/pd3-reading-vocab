@@ -202,7 +202,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   .lk-wide { display: none !important; }
   .lk-narrowonly { display: block; }
   .lk-all { display: inline-flex; }
-  .lk-list:not(.is-all) .lk-li:not(.is-cur) { display: none; }
+  .lk-list:not(.is-all):not(.is-stats) .lk-li:not(.is-cur) { display: none; }
+  .lk-list.is-stats .lk-all { display: none; }
 }
 </style>
 </head>
@@ -235,7 +236,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.a1bb271b7c.js"></script>
 <script src="assets/lektier.76f44c7656.js"></script>
-<script src="assets/lektier-stats.beb732a9b9.js"></script>
+<script src="assets/lektier-stats.9b268c31c3.js"></script>
 <script>
 (() => {
   const { el, store } = PD3;
@@ -476,7 +477,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const tasks = allOf(l), done = doneAll(l), cur = sel.stats ? null : openTask(l), d = due(l);
     const allBtn = tasks.length > 1 ? el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(allTasks), "aria-controls": "tasks", "data-focus": "all" },
       bi(allTasks ? "fewer" : "all", "span", tasks.length)) : null;
-    const aside = el("aside", { class: "k-ticket soft lk-list" + (allTasks ? " is-all" : ""), "aria-label": "Lektier" },
+    const aside = el("aside", { class: "k-ticket soft lk-list" + (allTasks ? " is-all" : "") + (sel.stats ? " is-stats" : ""), "aria-label": "Lektier" },
       el("div", { class: "k-part lk-head2" }, topic(l, "h1"),
         d ? el("p", { class: "lk-meta" }, el("span", { class: "k-tag " + (d.late ? "almost" : "line") }, d.late ? [icon("clock"), two(...d.when)] : two(...d.text)),
           d.late ? two(...d.text) : two(...d.when)) : null,
@@ -1499,11 +1500,12 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   }
   /** redraw in place: the focus and the scroll position stay where they were */
   function render() {
-    const opened = [...app.querySelectorAll(".st details")].map(d => d.open);      // stay as they were left
+    const partOf = d => d.dataset.type || "table";
+    const opened = new Map([...app.querySelectorAll(".st details")].map(d => [partOf(d), d.open]));      // stay as they were left
     const at = app.contains(document.activeElement) ? document.activeElement.closest("[data-focus]") : null;
     const key = at && at.dataset.focus, y = scrollY;
     show("lessons");
-    app.querySelectorAll(".st details").forEach((d, i) => { if (i < opened.length) d.open = opened[i]; });
+    app.querySelectorAll(".st details").forEach(d => { if (opened.has(partOf(d))) d.open = opened.get(partOf(d)); });
     if (key) app.querySelector(`[data-focus="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
     scrollTo(0, y);
   }
@@ -1553,7 +1555,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     history.pushState(null, "", href(lid, tid));
     allTasks = false;
     const l = lesson(), box = app.querySelector(".lk-list");
-    box.classList.remove("is-all");
+    box.classList.remove("is-all", "is-stats");
     const all = box.querySelector(".lk-all");
     if (all) { all.setAttribute("aria-expanded", "false"); all.replaceChildren(bi("all", "span", allOf(l).length)); }
     box.querySelector("#statsLink")?.removeAttribute("aria-current");

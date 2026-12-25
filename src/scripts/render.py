@@ -163,7 +163,7 @@ def main(private=False):
     out = os.path.join(ROOT, "private") if private else OUT
     assets = os.path.join(out, "assets")
     os.makedirs(assets, exist_ok=True)
-    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js", "drills-*.js"):      # drop the previous build's hashed files
+    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js", "lektier-stats.*.js", "drills-*.js"):      # drop the previous build's hashed files
         for old in glob.glob(os.path.join(assets, pat)):
             os.remove(old)
     # the QR library (vendored, MIT) is a hashed file of its own; the bundle loads it only when the sync popup shows a code

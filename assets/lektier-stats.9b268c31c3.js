@@ -6,12 +6,13 @@
     ["Idiomatisk", "Idiomatic"], ["Omvendt ordstilling", "Inversion"], ["Præposition", "Preposition"], ["Stavning", "Spelling"],
     ["Køn (en / et)", "Gender"], ["Ental/flertal", "Singular / plural"]];
   const TREND_FROM = 3;                       // fewer texts show no direction
+  const COLS = 4;                             // columns for the latest texts only; the table has them all
   const CSS = `
-.st { display: grid; gap: 26px; min-width: 0; justify-self: stretch; }
+.st { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; min-width: 0; justify-self: stretch; }
 .st h3, .st h4 { margin: 0; }
 .st h3 { font-size: 1.125rem; }
 .st h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 2.6em; margin-bottom: 8px; font-size: .9375rem; line-height: 1.25; }
-.st-sec { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.st-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; align-content: start; }
 .st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 26px 32px; align-items: start; }
 .st-n { display: inline-grid; flex: none; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 800 .875rem/1 var(--body); }
 .st-ty { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: .9375rem; }
@@ -35,7 +36,7 @@
 .st-col { display: flex; flex: 1; min-width: 0; height: 100%; flex-direction: column; justify-content: flex-end; align-items: center; }
 .st-col i { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; background: var(--st-bar); }
 .st-col span { margin-bottom: 2px; font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.st-x { display: flex; gap: 2px; font-size: .75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.st-x { display: flex; gap: 2px; font-size: .6875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .st-x span { flex: 1; min-width: 0; text-align: center; }
 .st details > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 10px; cursor: pointer; font-weight: 700; list-style: none; }
 .st details > summary::-webkit-details-marker { display: none; }
@@ -46,6 +47,7 @@
 .st-marks { display: grid; margin: 0 0 8px !important; }
 .st-marks li { display: grid; gap: 4px; padding: 10px 0 10px 4px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .st-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .875rem; color: var(--ink-2); }
+.st details { min-width: 0; }
 .st-tbl { overflow-x: auto; }
 :root { --st-bar: var(--kobolt); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-bar: var(--kobolt-text); } }
@@ -115,7 +117,7 @@
     // the type to look for: the most marked in the two latest texts, then in all
     const lately = type => texts.slice(-2).reduce((s, x) => s + nOf(x, type), 0);
     const watch = order.slice().sort((a, b) => lately(b) - lately(a) || count(b) - count(a))[0] || null;
-    return { texts, order, count, nOf, per, direction, watch, recent: Math.min(2, texts.length), recurring: recurring(texts), total: all.length };
+    return { texts, order, count, nOf, per, direction, watch, lately, recent: Math.min(2, texts.length), recurring: recurring(texts), total: all.length };
   }
 
   function view(lessons, { en = false } = {}) {
@@ -130,8 +132,9 @@
     const root = el("div", { class: "st" });
     if (!texts.length || !s.total) {
       root.append(el("div", { class: "k-empty", "data-stats": "none" }, el("ol", { class: "k-klip lg", "aria-hidden": "true" }, Array.from({ length: 5 }, () => el("li"))),
-        bi("Ingen markeringer endnu", "No marks yet", "h3"),
-        bi("Når din lærer har rettet en tekst, kan du se dine fejl her.", "When a text has been marked, the mistakes show here.", "p")));
+        texts.length ? bi("Ingen fejl markeret", "No mistakes marked", "h3") : bi("Ingen markeringer endnu", "No marks yet", "h3"),
+        texts.length ? bi("Der er ingen fejl med en type i dine rettede tekster.", "No mistake with a type is marked in the texts sent back.", "p")
+          : bi("Når din lærer har rettet en tekst, kan du se dine fejl her.", "When a text has been marked, the mistakes show here.", "p")));
       return root;
     }
     const d = s.direction, head = el("div", { class: "st-sec" });
@@ -146,7 +149,7 @@
         bi(`${dec(d.first)} → ${dec(d.last)} pr. 100 ord (${span[0]})`, `${dec(d.first)} → ${dec(d.last)} per 100 words (${span[1]})`, "p", { class: "st-small" }));
     }
     head.append(el("p", { class: "st-watch" }, bi("Hold øje med:", "Watch for:"), type(s.watch),
-      el("span", { class: "st-small" }, s.recent > 1 ? t(`(flest i de seneste ${s.recent} tekster)`, `(most in the latest ${s.recent} texts)`) : t("(flest i din tekst)", "(most in the text)"))));
+      el("span", { class: "st-small" }, !s.lately(s.watch) ? t("(flest i alle tekster)", "(most in all texts)") : s.recent > 1 ? t(`(flest i de seneste ${s.recent} tekster)`, `(most in the latest ${s.recent} texts)`) : t("(flest i din tekst)", "(most in the text)"))));
 
     const max = Math.max(...s.order.map(s.count)), unseen = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => !s.count(n));
     const came = el("section", { class: "st-sec", "data-stats": "recurring" }, bi("Ord, der kommer igen", "Words that come back", "h3"),
@@ -163,33 +166,35 @@
     root.append(head, el("div", { class: "st-two" }, came, bars));
 
     if (texts.length > 1) {
+      const drawn = texts.slice(-COLS);
       const cols = (vals, top, label, ns) => [el("div", { class: "st-cols", role: "img", "aria-label": label }, vals.map(v => {
         const i = el("i"); i.style.height = `${top ? Math.round(52 * v / top) : 0}px`;
         return el("div", { class: "st-col" }, el("span", null, v ? dec(v) : "0"), i);
-      })), el("div", { class: "st-x", "aria-hidden": "true" }, texts.map(x => el("span", null, x.date))),
+      })), el("div", { class: "st-x", "aria-hidden": "true" }, drawn.map(x => el("span", null, x.date))),
         el("div", { class: "st-x", "aria-hidden": "true" }, ns.map(n => el("span", null, String(n))))];
-      const label = (head_, vals) => `${head_}: ${texts.map((x, i) => `${x.date} ${dec(vals[i])}`).join(", ")}`;
-      const tot = texts.map(x => s.per(x)), top = Math.max(...s.order.flatMap(n => texts.map(x => s.per(x, n))));
+      const label = (head_, vals) => `${head_}: ${drawn.map((x, i) => `${x.date} ${dec(vals[i])}`).join(", ")}`;
+      const tot = texts.map(x => s.per(x)), top = Math.max(...s.order.flatMap(n => drawn.map(x => s.per(x, n))));
       const table = el("table", { class: "k-tbl" },
         el("thead", null, el("tr", null, el("th", null, "Type"), texts.map(x => el("th", { class: "n" }, x.date)))),
         el("tbody", null, s.order.map(n => el("tr", null, el("td", null, type(n)), texts.map(x => el("td", { class: "n" }, `${s.nOf(x, n)} (${dec(s.per(x, n))})`)))),
           el("tr", null, el("td", null, t("I alt", "All")), texts.map((x, i) => el("td", { class: "n" }, `${s.nOf(x)} (${dec(tot[i])})`))),
           el("tr", null, el("td", null, t("Ord i teksten", "Words in the text")), texts.map(x => el("td", { class: "n" }, String(x.words))))));
       root.append(el("section", { class: "st-sec", "data-stats": "trend" }, bi("Tekst for tekst, pr. 100 ord", "Text by text, per 100 words", "h3"),
-        el("p", { class: "st-small" }, t("Over søjlen: pr. 100 ord. Under datoen: antal fejl.", "Above the bar: per 100 words. Under the date: number of marks.")),
+        bi("Over søjlen: pr. 100 ord. Under datoen: antal fejl.", "Above the bar: per 100 words. Under the date: number of marks.", "p", { class: "st-small" }),
+        texts.length > COLS ? bi(`Søjlerne viser de seneste ${COLS} tekster. Alle står i tabellen.`, `The bars show the latest ${COLS} texts. The table has them all.`, "p", { class: "st-small" }) : null,
         el("div", { class: "st-total" }, el("h4", null, bi("I alt", "All types"), el("span", { class: "st-small" }, t("egen skala", "own scale"))),
-          cols(tot, Math.max(...tot), label(t("I alt", "All types"), tot), texts.map(x => s.nOf(x)))),
+          cols(tot.slice(-COLS), Math.max(...tot.slice(-COLS)), label(t("I alt", "All types"), tot.slice(-COLS)), drawn.map(x => s.nOf(x)))),
         el("div", { class: "st-multi" }, s.order.map(n => {
-          const vals = texts.map(x => s.per(x, n));
-          return el("div", null, el("h4", null, num(n), name(n)), cols(vals, top, label(TY[n][en ? 1 : 0], vals), texts.map(x => s.nOf(x, n))));
+          const vals = drawn.map(x => s.per(x, n));
+          return el("div", null, el("h4", null, num(n), name(n)), cols(vals, top, label(TY[n][en ? 1 : 0], vals), drawn.map(x => s.nOf(x, n))));
         })),
         el("details", null, el("summary", null, icon("chev"), bi("Vis tallene som tabel", "Show the numbers as a table")), el("div", { class: "st-tbl" }, table))));
     }
     const caught = texts.filter(x => x.caught !== null);
     if (caught.length) root.append(el("section", { class: "st-sec", "data-stats": "caught" },
       bi("Fundet i Tjek selv, før du sendte", en ? "Caught in the self-check before sending" : "Caught in the self-check before sending", "h3"),
-      el("p", { class: "st-small" }, t("Steder, som tjekket fandt, og som du ændrede, før du sendte. Det er et skøn: tjekket kan tage fejl.",
-        "Places the check counted that were changed before sending. An estimate: the check can be wrong.")),
+      bi("Steder, som tjekket fandt, og som du ændrede, før du sendte. Det er et skøn: tjekket kan tage fejl.",
+        "Places the check counted that were changed before sending. An estimate: the check can be wrong.", "p", { class: "st-small" }),
       el("p", null, caught.map((x, i) => [i ? " · " : "", `${x.date}: `, el("b", null, String(x.caught))]))));
 
     const state = m => (m.state === "fixed" ? el("span", { class: "k-tag right" }, icon("check"), t("Rettet", "Fixed"))
@@ -201,7 +206,7 @@
         el("ul", { class: "st-marks" }, texts.slice().reverse().flatMap(x => x.marks.filter(m => m.type === n).map(m => el("li", null,
           el("b", { lang: "da", translate: "no" }, m.quote),
           m.answer ? el("span", null, t("Din lærer skriver: ", "Your answer: "), el("b", { lang: "da", translate: "no" }, m.answer)) : null,
-          el("span", { class: "st-meta" }, el("span", null, el("span", { lang: "da", translate: "no" }, x.title), ` · ${x.date}`), state(m)))))))))));
+          el("span", { class: "st-meta" }, el("span", null, x.title ? [el("span", { lang: "da", translate: "no" }, x.title), " · "] : null, x.date), state(m)))))))))));
     return root;
   }
 
