@@ -29,8 +29,8 @@ await check("null stored: merge(null, x) is sanitized x (AC-4)", () => {
   assert.deepEqual(merge(null, x), sanitize(x));
   assert.deepEqual(merge(null, x), x);
 });
-await check("unknown keys dropped: mbp, theme, lang, assisted-learning, study (AC-3)", () => {
-  const bad = ["mbp.v1.progress", "pd3.theme", "pd3.lang", "pd3-assisted-learning:progress:v1", "pd3.study.v1", "other.key", "__proto__"];
+await check("unknown keys dropped: mbp, theme, lang, klip, study (AC-3)", () => {
+  const bad = ["mbp.v1.progress", "pd3.theme", "pd3.lang", "pd3.klip.v1", "pd3.study.v1", "other.key", "__proto__"];
   const keys = {};
   for (const k of bad) keys[k] = rec({ _: ent(1, "x") });
   keys["pd3.oral.en"] = rec({ _: ent(1, "1") });
@@ -361,6 +361,45 @@ await check("handler: stores only allowlisted keys", async () => {
   const r = await h(evt("POST", { code: CODE }, JSON.stringify(snap({ "mbp.v1.progress": rec({ _: ent(1, "x") }), "pd3.theme": rec({ _: ent(1, "dark") }), "pd3.oral.en": rec({ _: ent(1, "1") }) }))));
   assert.deepEqual(Object.keys(body(r).keys), ["pd3.oral.en"]);
   assert.ok(!st.files.get("progress/ABCDEFGHJKLMNPQR.json").text.includes("mbp"));
+});
+
+// ── Guidet læring ──
+const G = "pd3-assisted-learning:";
+const two = (key, a, b) => merge(snap({ [G + key]: rec(a) }), snap({ [G + key]: rec(b) })).keys[G + key].e;
+await check("guidet: all 14 keys are in the allowlist", () => {
+  assert.equal(Object.keys(KEYS).filter((k) => k.startsWith(G)).length, 14);
+});
+await check("guidet cards: reviews of both are kept, the schedule comes from the side reviewed last", () => {
+  const a = { history: [["2026-12-01", 5], ["2026-12-03", 4]], interval: 9, introduced: "2026-12-01" };
+  const b = { history: [["2026-12-01", 5], ["2026-12-05", 2]], interval: 1, introduced: "2026-12-02" };
+  const [at, v] = two("progress:v1", { "c:x": ent(50, a) }, { "c:x": ent(10, b) })["c:x"];
+  assert.equal(at, 50);
+  assert.equal(v.interval, 1);
+  assert.equal(v.introduced, "2026-12-01");
+  assert.deepEqual(v.history, [["2026-12-01", 5], ["2026-12-03", 4], ["2026-12-05", 2]]);
+  assert.deepEqual(two("progress:v1", { "c:x": ent(5, a) }, { "c:x": ent(5, a) })["c:x"][1], a);
+});
+await check("guidet score lists, seen lists, trap counts and tallies are not lost", () => {
+  const m = two("mock:v1", { "rows:scores": ent(1, [["2026-12-02", 3]]), "used:used": ent(1, ["p"]) }, { "rows:scores": ent(2, [["2026-12-01", 4]]), "used:used": ent(2, ["q"]) });
+  assert.deepEqual(m["rows:scores"][1], [["2026-12-01", 4], ["2026-12-02", 3]]);
+  assert.deepEqual(m["used:used"][1], ["p", "q"]);
+  const l = two("l2b:v1", { "trap:x": ent(9, 2), "set:s": ent(9, [3, 5, "2026-12-01"]), miss: ent(0, ["a"]) }, { "trap:x": ent(1, 4), "set:s": ent(1, [5, 5, "2026-12-04"]), miss: ent(7, ["b"]) });
+  assert.equal(l["trap:x"][1], 4);
+  assert.deepEqual(l["set:s"][1], [5, 5, "2026-12-04"]);
+  assert.deepEqual(l.miss[1], ["a", "b"]);
+  assert.deepEqual(two("l2b:v1", { miss: ent(3, ["a"]) }, { miss: ent(7, []) }).miss[1], []);
+  assert.deepEqual(two("grammar:v2", { "t:a": ent(9, [1, 2]) }, { "t:a": ent(1, [3, 6]) })["t:a"][1], [3, 6]);
+});
+await check("guidet flashcard batch: at a first connect the further one wins, later the newest (a reshuffle counts)", () => {
+  const far = { order: ["a"], done: [0, 1] }, near = { order: ["b"], done: [0] }, fresh = { order: ["c"], done: [] };
+  assert.deepEqual(two("fcbatch:v1", { "s:all": ent(0, near) }, { "s:all": ent(0, far) })["s:all"][1], far);
+  assert.deepEqual(two("fcbatch:v1", { "s:all": ent(8, near) }, { "s:all": ent(0, far) })["s:all"], [8, far]);
+  assert.deepEqual(two("fcbatch:v1", { "s:all": ent(8, far) }, { "s:all": ent(9, fresh) })["s:all"][1], fresh);
+});
+await check("guidet Mine ord: a deletion wins when newer; a group under another id is dropped", () => {
+  const g = { id: "mine_1", name: "A", ids: ["x"] };
+  assert.equal(two("mine:v1", { "g:mine_1": ent(1, g) }, { "g:mine_1": ent(2, null) })["g:mine_1"][1], null);
+  assert.deepEqual(two("mine:v1", { "g:mine_2": ent(1, g) }, {}), {});
 });
 
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");

@@ -5002,5 +5002,7 @@ function summary() {
 
 load();
 </script>
+<script>/* the share/scan button: the file comes with the published site (PD3 site repo), not with a copy opened from disk */
+if (/^https?:$/.test(location.protocol) && !location.pathname.includes("/pd3-coach/")) document.body.append(Object.assign(document.createElement("script"), { src: "assets/guidet-sync.js" }));</script>
 </body>
 </html>

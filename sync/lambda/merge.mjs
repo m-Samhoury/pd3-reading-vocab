@@ -24,6 +24,22 @@ export const KEYS = {
   "pd3.flash.v1": { codec: "flash", rules: { "c:": ["most", "object"], "settings": ["lww", "object"] }, resets: ["c:"], caps: {} },
   "pd3.test.v1":  { codec: "test",  rules: { "h:": ["keep", "history"], "w:": ["most", "object"] }, resets: ["h:", "w:"], caps: { "h:": 100 } },
   "pd3.idag.v1":  { codec: "idag",  rules: { "written": ["lww", "isoOrNull"], "oral": ["lww", "isoOrNull"], "s:": ["keep", "true"] }, resets: [], caps: { "s:": 100 } },
+  // Guidet læring (the page is built in the data project): its 14 keys
+  "pd3-assisted-learning:progress:v1":     { codec: "gcards", rules: { "c:": ["srs", "object"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:groups":          { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:homeview":        { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:fcdir":           { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:fcmode":          { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:fcbatch:v1":      { codec: "gbatch", rules: { "s:": ["fcb", "object"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:mine:v1":         { codec: "gmine",  rules: { "g:": ["lww", "groupOrNull"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:mine-presets:v1": { codec: "known",  rules: { "*": ["lww", "bool"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:grammar:v2":      { codec: "gtally", rules: { "t:": ["tally", "tally"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:logic:v1":        { codec: "gtally", rules: { "t:": ["tally", "tally"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:sort:v1":         { codec: "gsort",  rules: { "set": ["lww", "string"], "w:": ["tally", "tally"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:mock:v1":         { codec: "gmock",  rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:l2b:v1":          { codec: "gl2b",   rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"], "miss": ["lwwset", "strings"], "trap:": ["max", "number"],
+                                                                      "set:": ["bydate", "setres"], "last": ["lww", "row"] }, resets: [], caps: {} },
+  "pd3-assisted-learning:tr:v1":           { codec: "gtr",    rules: { "t:": ["lww", "string"] }, resets: [], caps: {} },
 };
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -47,6 +63,12 @@ export const SHAPES = {
   true: (x) => x === true,
   history: (x) => isObj(x) && isNum(x.ts),
   isoOrNull: (x) => x === null || (typeof x === "string" && DAY_RE.test(x)),
+  tally: (x) => Array.isArray(x) && x.length === 2 && x.every(isNum),
+  rows: (x) => Array.isArray(x) && x.every((r) => Array.isArray(r) && typeof r[0] === "string"),
+  row: (x) => Array.isArray(x) && typeof x[0] === "string",
+  strings: (x) => Array.isArray(x) && x.every((s) => typeof s === "string"),
+  setres: (x) => Array.isArray(x) && typeof x[2] === "string",
+  groupOrNull: (x, id) => x === null || (isObj(x) && id === "g:" + x.id && typeof x.name === "string" && Array.isArray(x.ids)),
 };
 
 // The [rule, shape] of an entry id in a key: exact id, else the longest prefix ending in ":", else "*"; null = no rule.
@@ -109,7 +131,7 @@ function sanitizeKey(key, rec) {
       const ent = src.e[id];
       if (!Array.isArray(ent) || ent.length !== 2 || !isNum(ent[0]) || ent[0] < 0) continue;
       const shape = SHAPES[rule[1]];
-      if (!shape(ent[1])) continue;
+      if (!shape(ent[1], id)) continue;
       if (rule[1] === "history" && !(id.slice(2) !== "" && Number(id.slice(2)) === ent[1].ts)) continue;
       e[id] = [ent[0], rule[1] === "ratings" ? cleanRatings(ent[1]) : ent[1]];
     }
@@ -153,8 +175,43 @@ function seenOf(v) {
   return isNum(v.seen) ? v.seen : 0;
 }
 
-// a = stored entry, b = incoming entry, both [stamp, value]
-function mergeEntry(rule, a, b) {
+// Both lists, each row as often as the side that has it most, oldest day first.
+function unionRows(a, b, keep) {
+  const count = new Map();
+  for (const x of a) { const k = JSON.stringify(x); count.set(k, (count.get(k) || 0) + 1); }
+  const seen = new Map();
+  const out = a.slice();
+  for (const x of b) {
+    const k = JSON.stringify(x);
+    const n = seen.get(k) || 0;
+    seen.set(k, n + 1);
+    if (n >= (count.get(k) || 0)) out.push(x);
+  }
+  const day = (x) => (Array.isArray(x) ? String(x[0]) : "");
+  out.sort((x, y) => (day(x) < day(y) ? -1 : day(x) > day(y) ? 1 : 0));
+  return out.slice(-keep);
+}
+const unionStrings = (a, b, keep) => [...new Set([...a, ...b])].slice(-keep);
+
+// A Guidet læring card: the reviews of both (the page keeps the last 10); the schedule from the side reviewed last.
+function mergeCard(a, b) {
+  const hist = (c) => (Array.isArray(c[1].history) ? c[1].history.filter((h) => Array.isArray(h)) : []);
+  const last = (c) => { const h = hist(c); return h.length ? String(h[h.length - 1][0]) : ""; };
+  let win;
+  if (last(a) !== last(b)) win = last(b) > last(a) ? b : a;
+  else if (hist(a).length !== hist(b).length) win = hist(b).length > hist(a).length ? b : a;
+  else win = b[0] > a[0] ? b : a;
+  const out = { ...win[1] };
+  if (hist(a).length || hist(b).length) out.history = unionRows(hist(a), hist(b), 10);
+  const first = [a[1].introduced, b[1].introduced].filter((d) => typeof d === "string").sort()[0];
+  if (first) out.introduced = first;
+  return out;
+}
+
+// a = stored entry, b = incoming entry, both [stamp, value]; stamp 0 = the value a device had when it connected
+function mergeEntry(rule, a, b, id) {
+  const at = Math.max(a[0], b[0]);
+  const newer = () => (b[0] > a[0] ? b : a);
   switch (rule[0]) {
     case "log": {
       const winner = b[0] > a[0] ? b : a;
@@ -168,6 +225,28 @@ function mergeEntry(rule, a, b) {
     }
     case "keep":
       return [Math.max(a[0], b[0]), a[1]];
+    case "srs":
+      return [at, mergeCard(a, b)];
+    case "rows":
+      return [at, unionRows(a[1], b[1], 20)];
+    case "union":
+      return [at, unionStrings(a[1], b[1], id === "used:seen" ? 400 : 300)];
+    case "lwwset":
+      return Math.min(a[0], b[0]) === 0 ? [at, unionStrings(a[1], b[1], 400)] : newer();
+    case "max":
+      return [at, Math.max(a[1], b[1])];
+    case "tally": {
+      const d = b[1][1] - a[1][1] || b[1][0] - a[1][0];
+      return [at, d > 0 ? b[1] : d < 0 ? a[1] : newer()[1]];
+    }
+    case "bydate":
+      return [at, a[1][2] === b[1][2] ? newer()[1] : b[1][2] > a[1][2] ? b[1] : a[1]];
+    case "fcb": {
+      // at a first connect the selection with more finished batches wins; after that the newest (a reshuffle counts)
+      const done = (x) => (Array.isArray(x[1].done) ? x[1].done.length : 0);
+      if (Math.min(a[0], b[0]) === 0 && done(a) !== done(b)) return [at, (done(b) > done(a) ? b : a)[1]];
+      return newer();
+    }
     default: { // lww
       if (b[0] !== a[0]) return b[0] > a[0] ? b : a;
       if ((a[1] === null) !== (b[1] === null)) return a[1] === null ? b : a;
@@ -192,7 +271,7 @@ export function merge(stored, incoming) {
     for (const id of new Set([...Object.keys(a.e), ...Object.keys(b.e)])) {
       const ea = live(a.e[id], id) ? a.e[id] : null;
       const eb = live(b.e[id], id) ? b.e[id] : null;
-      if (ea && eb) e[id] = mergeEntry(ruleFor(key, id), ea, eb);
+      if (ea && eb) e[id] = mergeEntry(ruleFor(key, id), ea, eb, id);
       else if (ea || eb) e[id] = ea || eb;
     }
     applyCaps(key, e);
