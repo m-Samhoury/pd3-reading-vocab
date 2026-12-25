@@ -156,7 +156,7 @@
       s.recurring.length ? el("ol", { class: "st-rec" }, s.recurring.map(r => el("li", null,
         el("b", { class: "st-q", lang: "da", translate: "no" }, r.quote), el("span", { class: "st-count" }, t(`${r.texts.size} tekster`, `${r.texts.size} texts`)),
         el("span", { class: "st-sub" }, type(r.type), el("span", null, [...r.texts].map(i => texts[i].date).join(" · ")),
-          practise ? el("a", { class: "btn sm st-go", href: practise(r.quote) }, bi("Øv denne", "Practise this one")) : null))))
+          practise && practise(r.quote) ? el("a", { class: "btn sm st-go", href: practise(r.quote) }, bi("Øv denne", "Practise this one")) : null))))
         : bi("Her kommer ord og udtryk, der har været forkerte i mindst to tekster.", "Words that were wrong in at least two texts show here.", "p", { class: "st-small" }));
     const bars = el("section", { class: "st-sec", "data-stats": "types" }, bi("Typer i alle tekster", "Types in all texts", "h3"),
       el("ul", { class: "st-bars" }, s.order.map(n => {
@@ -214,5 +214,5 @@
   /** for the teacher's brief: the top words that came back */
   const repeated = (lessons, max = 3) => recurring(collect(lessons)).slice(0, max).map(r => ({ quote: r.quote, type: r.type, texts: r.texts.size, typeName: TY[r.type][1] }));
 
-  window.PD3Stats = { view, repeated, numbers, typeName: n => TY[n] };
+  window.PD3Stats = { view, repeated, numbers, typeName: n => TY[n], keyOf };
 })();

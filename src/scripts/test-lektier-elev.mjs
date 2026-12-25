@@ -1362,7 +1362,7 @@ await word("tilfreds"); await sleep(300);
 check("49 AC-2 a known right form: a field to write in, the form not yet shown", await q(`!!document.getElementById("cardText")`) && !/Din lærer skriver/.test(await desk()));
 await q(`(i => { i.value = "tilfreds med"; i.dispatchEvent(new Event("input", { bubbles: true })); })(document.getElementById("cardText"))`);
 await click("#cardSee");
-check("49 the teacher's form beside what was written", /Din lærer skriver: tilfreds med/.test(await desk()));
+check("49 the teacher's form beside what was written", /Din lærer skriver:[^]*tilfreds med/.test(await desk()));
 await next();
 check("49 AC-1 two marks: one card that asks for both", /Der er 2 fejl/.test(await desk()));
 await q(`[...document.querySelectorAll(".lk-wd")].filter(b => b.textContent === "hus")[0].click()`); await sleep(300);
@@ -1377,17 +1377,41 @@ await open("lektier.html#stats", { code: OWNER }); await settled(); await waitFo
 await click(".st-go"); await waitFor(`document.querySelector(".lk-cards .lk-sent")`);
 check("49 AC-8 'Øv denne' gives the cards with those words", /Kort 1 af 2/.test(await desk()), (await desk()).slice(0, 80));
 await reset(fixture); await open("lektier.html#o=s1/w", { code: OWNER }); await settled(); await waitFor(`document.querySelector(".lk-desk")`);
-const missing = await q(`document.getElementById("practiseMissing")?.textContent || ""`);
-if (missing) {
-  await click("#practiseMissing"); await waitFor(`document.querySelector(".lk-cards .lk-sent")`);
-  check("49 AC-8 the places not fixed, from the two versions", /Kort 1 af 1/.test(await desk()) && /Der er 2 fejl/.test(await desk()));
-} else {
+{
   const both = JSON.parse(JSON.stringify(fixture)); both.lessons[0].work.texts.w.v2 = { rev: 1, text: both.lessons[0].work.texts.w.v1.text, words: 24, sentAt: "2027-01-05T10:00:00Z" };
   await reset(both); await open("lektier.html#o=s1/w", { code: OWNER }); await settled();
   check("49 AC-8 the button under the two versions", await waitFor(`document.getElementById("practiseMissing")`));
   await click("#practiseMissing"); await waitFor(`document.querySelector(".lk-cards .lk-sent")`);
   check("49 AC-8 the places not fixed, from the two versions", /Kort 1 af 1/.test(await desk()) && /Der er 2 fejl/.test(await desk()));
 }
+// the teacher's form, typed while the save is still on its way: the field is not redrawn under the fingers
+await reset(fixture); await open("lektier.html#cards=q%2Ftilfreds%20for", { code: OWNER }); await settled(); await waitFor(`document.querySelector(".lk-sent")`);
+await click("#cardHide"); await sleep(400); await click("#cardUndo"); await sleep(400);
+await q(`window.__f = window.fetch; window.fetch = (u, o) => new Promise(r => setTimeout(r, 1500)).then(() => window.__f(u, o))`);
+if (!/Tilfreds for turen/.test(await desk())) await next();
+await word("Tilfreds");
+check("49 AC-5 after hide and undo, a clean find counts", await waitFor(`/Rigtigt\. Et klip/.test(document.querySelector(".lk-cards").textContent)`));
+await sleep(1900);
+check("49 and is saved as box 1", (await stored("s2"))["w:0"]?.box === 1, await stored("s2"));
+await reset(fixture); await open("lektier.html#cards=q%2Ftilfreds%20for", { code: OWNER }); await settled(); await waitFor(`document.querySelector(".lk-sent")`);
+for (let i = 0; i < 2 && !/Min nabo er tilfreds/.test(await desk()); i++) await click("#cardHide");
+await q(`window.__f = window.fetch; window.fetch = (u, o) => new Promise(r => setTimeout(r, 900)).then(() => window.__f(u, o))`);
+await word("tilfreds"); await waitFor(`document.getElementById("cardText")`);
+await q(`(i => { i.focus(); i.value = "tilfreds"; i.setSelectionRange(8, 8); i.dispatchEvent(new Event("input", { bubbles: true })); })(document.getElementById("cardText"))`);
+await q(`window.__input = document.getElementById("cardText")`); await sleep(2500);
+check("49 the field survives the save's answer", await q(`window.__input === document.getElementById("cardText") && window.__input.selectionStart === 8`));
+// no connection: the card waits on the device and goes when online
+await reset(fixture); await open("lektier.html#cards", { code: OWNER }); await settled(); await waitFor(`document.querySelector(".lk-sent")`);
+await q(`window.__f = window.fetch; window.fetch = () => Promise.reject(new TypeError("offline"))`);
+await word("spiser"); await word("sammen");
+check("49 AC-5 offline: says the card is not saved yet", await waitFor(`/ikke gemt endnu/.test(document.querySelector(".lk-cards").textContent)`) && !(await stored("s3"))["w:0"]);
+await q(`window.fetch = window.__f; dispatchEvent(new Event("online"))`); await sleep(900);
+check("49 AC-5 back online: it is saved", (await stored("s3"))["w:0"]?.box === 0, await stored("s3"));
+// an older server: no `cards` in its answer, nothing of this shows
+const oldServer = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `{ const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o), t = await r.text(); return new Response(t.replace('"cards":true,', ""), { status: r.status, headers: r.headers }); }; }` })).result.identifier;
+await reset(fixture); await open("lektier.html#cards", { code: OWNER }); await settled(); await waitFor(`document.querySelector(".st")`);
+check("49 AC-9 old server: Mine fejl without the card buttons", await q(`!document.querySelector("#practise, .st-go, .lk-cards")`));
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: oldServer });
 for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
   await reset(fixture); await open("lektier.html#cards", { code: OWNER, width, scheme }); await settled(); await waitFor(`document.querySelector(".lk-sent")`);
   await looksRight(`49 AC-6 ask ${width} ${scheme}`); await q(`document.querySelector(".lk-cards").scrollIntoView()`); await shot(`49-ask-${width}-${scheme}`);

@@ -343,8 +343,10 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
     // PD3-49: where one card of the learner's own mistakes stands; `at` is the device's time, an older one is dropped
     "card.save"(a) {
       const tid = id(a.taskId), off = int(a.offset, 0, 100000), box = int(a.box, 0, 5), hidden = bool(a.hidden);
-      const due = str(a.due, 10), at = str(a.at, 30);
+      const due = str(a.due, 10);
+      let at = str(a.at, 30);
       if (!/^\d{4}-\d\d-\d\d$/.test(due) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(at)) throw bad();
+      if (Date.parse(at) > Date.parse(now()) + 5 * 60000) at = new Date(now()).toISOString();      // a clock set ahead must not freeze a card
       return ["work", rec => {
         task(rec, tid);
         if (!rec.marks[tid]?.sentBackAt) throw bad();
