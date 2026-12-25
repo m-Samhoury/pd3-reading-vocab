@@ -90,6 +90,19 @@
 .lk-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .lk-task.is-done .lk-title { color: var(--ink-2); }
 .lk-url { overflow-wrap: anywhere; }
+/* a web address in a task: a button with the site's logo; the address itself is under "Show link" */
+.lk-logo { display: inline-block; flex: none; width: 18px; height: 18px; background: center / contain no-repeat; }
+.lk-go, .lk-chip { text-decoration: none; color: var(--ink); cursor: pointer; }
+.lk-go.lk-go { min-height: 32px; background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
+.lk-go:hover, .lk-chip:hover { background: var(--sunk); }
+.lk-logo.lk-ext { width: 12px; height: 12px; }
+.lk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line-strong); font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.lk-raw { font-size: .8125rem; min-width: 0; }
+.lk-raw summary { cursor: pointer; width: fit-content; min-height: 28px; display: flex; align-items: center; font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.lk-raw summary::-webkit-details-marker { display: none; }
+.lk-raw[open] summary { margin-bottom: 4px; }
+.lk-raw code { display: block; padding: 6px 8px; border-radius: 8px; background: var(--sunk); color: var(--ink); overflow-wrap: anywhere; user-select: all; font-weight: 500; }
+.lk-raw code + code { margin-top: 4px; }
 .lk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .lk-tick { display: grid; place-items: center; width: 44px; height: 44px; }
 .lk-tick > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px dashed var(--line-strong); }
@@ -380,7 +393,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 <main class="wrap" id="app" tabindex="-1"></main>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.4db935986b.js"></script>
-<script src="assets/lektier.85c5b05a91.js"></script>
+<script src="assets/lektier.c08f9ebe77.js"></script>
 <script src="assets/lektier-stats.9210d569da.js"></script>
 <script src="src/vendor/recogito.js?v=4.4.0"></script>
 <script>
@@ -466,6 +479,21 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (starts(line, "forbered|prepare")) return "prepare";
     return "other";
   };
+  // ── web addresses in a task: a button with the site's logo opens it; the address itself is under "Show link" ──
+  const NEWTAB = " (opens in a new tab)", taskLinks = text => api.taskLinks(text, NEWTAB);
+  const newTab = () => [api.logo("ext"), el("span", { class: "sr-only" }, NEWTAB)];
+  /** the text where a link cannot be (a row that is a link itself): every address as its site's name */
+  const plainTask = text => api.linked(text).map(p => p.nodeType ? api.site(p.href).name : p).join("");
+  const rawLinks = urls => urls.length > 0 && el("details", { class: "lk-raw" }, el("summary", null, urls.length > 1 ? "Show links" : "Show link"), urls.map(u => el("code", { translate: "no" }, u)));
+  /** a task as its row shows it: with an address the kind tag is the button that opens it, and the title has no address ("Se" alone gets the site's name) */
+  function taskHead(task) {
+    const { urls, parts, words } = taskLinks(task.text);
+    if (!urls.length) return { tag: kindTag(task.kind), title: parts, raw: false };
+    const site = api.site(urls[0]), k = KINDS[task.kind];
+    const go = el("a", { class: "k-tag line lk-url lk-go", href: urls[0], target: "_blank", rel: "noopener noreferrer", title: `Open ${site.name}` },
+      site.logo ? api.logo(site.logo) : icon(k[2]), el("span", { lang: "da" }, k[0]), el("span", null, k[1]), ...newTab());
+    return { tag: go, title: urls.length > 1 ? parts : [/\s/.test(words) ? words : `${words} ${site.name}`.trim()], raw: rawLinks(urls) };
+  }
   const linesOf = text => text.split("\n").map(l => l.trim()).filter(Boolean);
   const pairs = s => { const t = s.toLowerCase().replace(/\s+/g, " "), out = []; for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2)); return out; };
   const alike = (a, b) => {
@@ -549,8 +577,8 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const kindTag = k => el("span", { class: "k-tag line" }, icon(KINDS[k][2]), el("span", { lang: "da" }, KINDS[k][0]), el("span", null, KINDS[k][1]));
   const drillsTag = () => el("span", { class: "k-tag line" }, el("span", { lang: "da" }, "Øvelser"), el("span", null, "Drills"));
   const tick = done => el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, done ? "Done" : "Not done"));
-  const statusRow = (done, tags, title, action) => el("li", { class: "lk-task" + (done ? " is-done" : "") }, tick(done),
-    el("div", { class: "lk-body" }, el("div", { class: "lk-title" }, ...title), el("div", { class: "lk-tags" }, ...tags)), action);
+  const statusRow = (done, tags, title, action, more) => el("li", { class: "lk-task" + (done ? " is-done" : "") }, tick(done),
+    el("div", { class: "lk-body" }, el("div", { class: "lk-title" }, ...title), el("div", { class: "lk-tags" }, ...tags), more), action);
   /** how one task stands: {done, icon, text, cls, late (days), open (the button to its text)} */
   function taskState(lesson, task) {
     const t = lesson.work?.texts?.[task.id], m = lesson.marks?.[task.id], status = api.taskStatus(lesson, task), done = isDone(lesson, task.id);
@@ -565,9 +593,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return { done, icon: null, text: task.kind === "write" ? "Nothing sent yet" : "Not done", cls: "line", late };
   }
   function taskRow(lesson, task) {
-    const s = taskState(lesson, task);
-    return statusRow(s.done, [kindTag(task.kind), tag(s.icon, s.text, s.cls), s.late > 0 && tag("clock", lateText(s.late), "almost")], api.linked(task.text),
-      s.open && el("a", { class: "btn sm", href: s.open.href }, s.open.label));
+    const s = taskState(lesson, task), h = taskHead(task);
+    return statusRow(s.done, [h.tag, tag(s.icon, s.text, s.cls), s.late > 0 && tag("clock", lateText(s.late), "almost")], h.title,
+      s.open && el("a", { class: "btn sm", href: s.open.href }, s.open.label), h.raw);
   }
   // "Mark as done" puts a lesson in the list's archive; it asks first when something is left in it
   function archiveButton(lesson, left) {
@@ -713,10 +741,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       prev.replaceChildren(...(tasks.length ? [
         el("p", { class: "lk-meta" }, el("strong", null, f.topic || "Lektier"), f.date && el("span", { class: "k-tag line", lang: "da" }, "Til " + daDay(f.date)),
           el("span", { class: "k-tag line", lang: "da", id: "tCount" }, `${n} af ${tasks.length + sets.length} færdige`)),
-        el("ul", { class: "lk-tasks" }, tasks.map(t => el("li", { class: "lk-task" + (isDone(f.base, t.id) ? " is-done" : "") },
+        el("ul", { class: "lk-tasks" }, tasks.map(t => [t, taskHead(t)]).map(([t, h]) => el("li", { class: "lk-task" + (isDone(f.base, t.id) ? " is-done" : "") },
           el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, isDone(f.base, t.id) ? "Done" : "Not done")),
-          el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, kindTag(t.kind), t.kind === "write" && el("span", { class: "k-tag today", lang: "da" }, t.goal ? `${t.goal} ord · tekstfelt` : "tekstfelt")),
-            el("div", { class: "lk-title" }, ...api.linked(t.text))))),
+          el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, h.tag, t.kind === "write" && el("span", { class: "k-tag today", lang: "da" }, t.goal ? `${t.goal} ord · tekstfelt` : "tekstfelt")),
+            el("div", { class: "lk-title" }, ...h.title), h.raw))),
           sets.map(s => el("li", { class: "lk-task" + (s.done ? " is-done" : "") },
             el("span", { class: "lk-tick" }, el("span", { "aria-hidden": "true" }, icon("check")), el("span", { class: "sr-only" }, s.done ? "Done" : "Not done")),
             el("div", { class: "lk-body" }, el("div", { class: "lk-tags" }, drillsTag()),
@@ -1677,7 +1705,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: text for ${enDay(x.lesson.date)}`),
         tag("pen", "Version 1"), tag(null, goal ? `${x.text.words} of ${goal} words` : `${x.text.words} words`),
         tag(null, `Sent ${sentAt(x.text.sentAt)}`), late > 0 && tag("clock", lateText(late), "almost"), back && tag("check", marksOf(x).v2?.closedAt ? "Closed" : "Sent back", "right")),
-      el("div", { class: "t-subhead" }, el("div", null, el("p", { class: "lk-task-line" }, ...api.linked(x.task.text)), selfCheckLine(x)), view.mode),
+      el("div", { class: "t-subhead" }, el("div", null, el("p", { class: "lk-task-line" }, ...taskLinks(x.task.text).parts), rawLinks(taskLinks(x.task.text).urls), selfCheckLine(x)), view.mode),
       back && copyLink(x),
       ...drillsOfText(x),
       el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
@@ -1759,7 +1787,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     lesson = lessons.find(l => l.id === lesson.id) || lesson;   // the form's copy may be older than what a set has done since
     const next = nextLesson()?.id === lesson.id, set = givenSet(lesson);
     const said = el("p", { class: "k-help", id: "tDrillMsg", role: "status" }, dSaid);
-    const fromMarks = live(lesson).filter(t => lesson.drills?.[t.id]).map(t => setBlock(lesson, t.id, `From your marks on “${t.text.slice(0, 40)}”`));
+    const fromMarks = live(lesson).filter(t => lesson.drills?.[t.id]).map(t => setBlock(lesson, t.id, `From your marks on “${plainTask(t.text).slice(0, 40)}”`));
     const picked = set ? setBlock(lesson, "lesson", "Drills", next && el("a", { class: "btn sm", href: "#drills" }, "Change"))
       : next || dSaid || status && !fromMarks.length ? el("div", { class: "t-d-block" }, el("h3", null, "Drills"), el("p", { class: "lk-sub" }, "None given."), !status && next && el("a", { class: "btn sm", href: "#drills" }, "Give drills")) : null;
     return picked || fromMarks.length ? el("div", { class: "lk-stack" }, picked, fromMarks, said) : null;
@@ -2258,7 +2286,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   const briefSince = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (BRIEF_DAYS - 1)); return d; };
   // PD3-67: what is late is decided here, so a lesson in the archive is left out here and nowhere else
   const briefLate = () => [...lessons].filter(l => !l.archived && l.date < today()).sort((a, b) => a.date.localeCompare(b.date)).flatMap(l => [
-    ...live(l).filter(t => !taskState(l, t).done).map(t => ({ lesson: l, text: t.text })),
+    ...live(l).filter(t => !taskState(l, t).done).map(t => ({ lesson: l, text: plainTask(t.text) })),
     ...setsOf(l).filter(s => s.key === "lesson" && !s.done).map(() => ({ lesson: l, text: "Øvelser (your drills)" })),
   ]);
   // version 2: the marks only he can settle (the same rule as on its own screen)
@@ -2302,7 +2330,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("p", null, el("a", { class: "btn" + (waiting().length ? "" : " go"), href: "#new" }, "New lesson")));
     const tasks = live(next), sets = setsOf(next), n = doneOf(next, tasks.map(t => t.id)) + sets.filter(s => s.done).length;
     return briefSection(`Next lesson: ${next.topic || "Lesson"}`, `${n} of ${tasks.length + sets.length} done`, el("ul", { class: "b-rows" },
-      tasks.map(t => { const s = taskState(next, t); return briefTask(s.open?.href || "#l=" + next.id, s.done, clip(t.text), s.text); }),
+      tasks.map(t => { const s = taskState(next, t); return briefTask(s.open?.href || "#l=" + next.id, s.done, clip(plainTask(t.text)), s.text); }),
       sets.map(s => briefTask("#l=" + next.id, s.done, s.key === "lesson" ? "Øvelser (your drills)" : "Øvelser (from your marks)",
         s.locked ? "Opens after version 2" : `${s.right} of ${plural(s.total, "question")} done`))));
   }
