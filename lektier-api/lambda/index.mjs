@@ -240,13 +240,12 @@ export function view(rec, as) {
     }
   }
   const drills = setsView(rec, as);
-  if (as !== "laerer") return { ...rec.homework, work, marks, drills };
   const checks = {};        // only how often, how many and how many changed; only for a text he has received
   for (const [tid, list] of Object.entries(rec.checks?.tasks || {})) {
     const v1 = rec.work.texts[tid]?.v1;
     if (v1?.sentAt && list.length) checks[tid] = { used: list.length, total: list[0].places.length, changed: countChanged(list[0].text, v1.text, list[0].places) };
   }
-  return { ...rec.homework, work, marks, drills, ...(Object.keys(checks).length ? { checks } : {}) };
+  return { ...rec.homework, work, marks, drills, ...(Object.keys(checks).length ? { checks } : {}) };   // both sides: how many, never where
 }
 
 const copenhagenDay = iso => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date(iso));

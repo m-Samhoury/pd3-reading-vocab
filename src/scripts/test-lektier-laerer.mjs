@@ -1365,5 +1365,30 @@ check("67 at 768 the archive is reached through All lessons", await ev(`document
 await view(1280, false);
 }
 
+// ── PD3-61: the teacher sees the same mistakes in English, and the repeated ones in the brief ──
+{
+const fixture = JSON.parse(readFileSync(path.join(siteRoot, "src/fixtures/lektier-stats.sample.json"), "utf8"));
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify(fixture) });
+await open({ code: OWNER, stay: true });
+const brief = await ev(`[...document.querySelectorAll(".b-rep")].map(n => n.textContent).join("|")`);
+check("61 the brief shows what was written again", /tilfreds for.*in 2 texts/.test(brief) && !/hus/.test(brief), brief);
+await click(".b-rep"); await waitFor(`document.querySelector(".st")`);
+const bars = await ev(`[...document.querySelectorAll('[data-stats="types"] li')].map(li => li.dataset.type + ":" + li.querySelector("b").textContent).join(" ")`);
+check("61 AC-9 the same numbers as the learner's page", bars === "6:3 8:2 5:1 7:1", bars);
+check("61 AC-9 in English, from a row in the Lessons column", await ev(`/Words that come back/.test(document.querySelector(".st").textContent) && !document.querySelector(".st .bi") && document.querySelector('[data-key="stats"]').getAttribute("aria-current") === "true"`));
+await shot("61-stats-teacher");
+await each("61-stats", async n => {
+  await open({ code: OWNER, hash: "#stats" }); await waitFor(`document.querySelector(".st")`);
+  await ev(`document.querySelectorAll(".st details").forEach(d => d.open = true)`); await layout(n); await shot(n);
+});
+await each("61-brief", async n => { await open({ code: OWNER, stay: true }); await waitFor(`document.querySelector(".b-rep")`);
+  // the brief's rows are under 44 px with a mouse (PD3-62), so the size check is for the phone widths
+  if (n.includes("-375-")) await layout(n); else check(n + ": no sideways scroll", await ev(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
+  await shot(n); });
+await fetch(MOCK + "__reset", { method: "POST", body: JSON.stringify({ lessons: [fixture.lessons[2]] }) });
+await open({ code: OWNER, stay: true });
+check("61 AC-6 nothing repeated: no row in the brief", await ev(`!!document.querySelector('[data-view="brief"]') && !document.querySelector(".b-rep")`));
+}
+
 console.log(failures ? `\n${failures} FAIL` : "\nall ok");
 cleanup(); process.exit(failures ? 1 : 0);

@@ -313,5 +313,13 @@ for (const [w, why] of [[[{ da: "" }], "an empty word"], [[{ da: "hus" }, { da: 
   ok((await save(2, w)).status === 400, `${why}: 400`);
 ok((await laerer("words.save", { lessonId: "s1", rev: 2, words: [] })).status === 400, "only the learner saves words");
 
+// ── PD3-61: both sides get the self-check's numbers, never its places ──
+{
+  const fixture = JSON.parse((await import("node:fs")).readFileSync(new URL("../src/fixtures/lektier-stats.sample.json", import.meta.url), "utf8"));
+  await seed(storage, fixture);
+  const e = (await elev("get")).data.lessons[0], t = (await laerer("get")).data.lessons[0];
+  ok(JSON.stringify(e.checks) === JSON.stringify(t.checks) && e.checks.w.total === 1 && !JSON.stringify(e.checks).includes("places"), "the learner gets the same self-check numbers, no places");
+}
+
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);

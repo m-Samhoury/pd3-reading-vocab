@@ -163,7 +163,7 @@ def main(private=False):
     out = os.path.join(ROOT, "private") if private else OUT
     assets = os.path.join(out, "assets")
     os.makedirs(assets, exist_ok=True)
-    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js", "drills-*.js"):      # drop the previous build's hashed files
+    for pat in ("pd3-data.*.js", "common.*.css", "common.*.js", "qrcode.*.js", "lektier.*.js", "lektier-stats.*.js", "drills-*.js"):      # drop the previous build's hashed files
         for old in glob.glob(os.path.join(assets, pat)):
             os.remove(old)
     # the QR library (vendored, MIT) is a hashed file of its own; the bundle loads it only when the sync popup shows a code
@@ -196,6 +196,11 @@ def main(private=False):
     lektier_name = f"lektier.{hashlib.sha1(lektier.encode('utf-8')).hexdigest()[:10]}.js"
     with open(os.path.join(assets, lektier_name), "w", encoding="utf-8") as f:
         f.write(lektier)
+    # PD3-61: the learner's mistakes, one view for both Lektier pages
+    stats = open(os.path.join(TPL, "lektier-stats.js"), encoding="utf-8").read()
+    stats_name = f"lektier-stats.{hashlib.sha1(stats.encode('utf-8')).hexdigest()[:10]}.js"
+    with open(os.path.join(assets, stats_name), "w", encoding="utf-8") as f:
+        f.write(stats)
     # the drill library (PD3-55): one file per mistake type, loaded by the teacher's page only when the type is opened
     drill_files = {}
     for t in check_drills.TYPES:
@@ -214,7 +219,7 @@ def main(private=False):
         html = open(os.path.join(TPL, src), encoding="utf-8").read()
         html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
             .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
-            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name).replace("{{ORD_SRC}}", ord_data)\
+            .replace("{{ORD_IDS}}", ids).replace("{{LEKTIER_SRC}}", "assets/" + lektier_name).replace("{{ORD_SRC}}", ord_data).replace("{{STATS_SRC}}", "assets/" + stats_name)\
             .replace("{{DRILLS}}", json.dumps(drill_files, separators=(",", ":")))
         open(os.path.join(out, dst), "w", encoding="utf-8").write(html)
         print(f"{dst}: {len(html.encode('utf-8')) / 1024:.0f} KB")
@@ -240,7 +245,7 @@ def main(private=False):
             print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
         else:
             print("note: ord/data.*.js missing: run src/scripts/build_ord.py (ord-fraser.html not written)")
-    print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in [*names.values(), qr_name, lektier_name]))
+    print("assets: " + ", ".join(f"{n} {os.path.getsize(os.path.join(assets, n)) / 1024:.0f} KB" for n in [*names.values(), qr_name, lektier_name, stats_name]))
     mapped = sum(1 for i in meta["l3_items"] if i["word_id"])
     print(f"L3 items: {len(meta['l3_items'])}, mapped to words: {mapped}")
 

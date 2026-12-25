@@ -161,6 +161,8 @@ A mark is a mistake (`type` 1 to 9), a comment on a sentence (`note: true`, `typ
 
 `POST <url>`, body as `text/plain`: `{"code", "as": "elev"|"laerer", "op", ...}`. The code is never in the address and is never logged. Answers: 200; 400 bad input; 403 `no-check`; 405 not POST; 409 `conflict` or `gone` (with the current lesson) or `too-late`; 400 also `full`, `not-sent` and the text ops' codes; 413 too large; 429 `day-limit` or `month-cap`; 500; 503 `down` (the check failed).
 
+Since PD3-61 a lesson sent to the learner also carries `checks`, the same self-check counts per text that the teacher gets (never the places).
+
 ## The archive (PD3-67)
 
 `lesson.archive` (`lessonId`, `archived: true|false`, teacher only) sets or removes `archived: true` in the lesson's `homework.json`. Nothing else changes: `rev` stays, `lesson.save` keeps the mark whatever the page sends, and the learner's page ignores it.
