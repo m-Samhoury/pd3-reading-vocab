@@ -2533,6 +2533,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   renderStart();
 
+  // PD3-19: progress that arrived from the other device (sync.js has already stored it). A running session is left
+  // alone: it reads storage at every answer, and its end screen plans from what is stored then.
+  const stored = () => { try { return localStorage.getItem(PKEY); } catch (e) { return null; } };
+  let seen = stored();
+  if (window.PD3Sync && PD3Sync.enabled()) PD3Sync.onState(() => {
+    const now = stored();
+    if (now === seen) return;
+    seen = now;
+    if (!startEl.hidden) renderStart();
+  });
+
   document.title = t("of.doctitle");
   applyTexts(document);
 })();

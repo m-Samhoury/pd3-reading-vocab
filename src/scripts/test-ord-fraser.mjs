@@ -1726,7 +1726,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   await load();
   const srcs = await ev(`[...document.scripts].map(s => s.getAttribute("src") || "").filter(x => /(^|\\/)common\\.[0-9a-f]+\\.js$/.test(x))`);
   const text = srcs.map(x => { try { return readFileSync(path.join(siteRoot, x), "utf8"); } catch { return ""; } }).join("\n");
-  check("L-14 the common JS bundle named in the page has PAGE_KEYS \"ord-fraser.html\": [\"pd3-ord:progress:v1\"]", srcs.length >= 1 && /"ord-fraser\.html":\s*\["pd3-ord:progress:v1"\]/.test(text), srcs);
+  check("L-14 the common JS bundle named in the page has PAGE_KEYS \"ord-fraser.html\": [] (a sync answer never reloads it, PD3-19)", srcs.length >= 1 && /"ord-fraser\.html":\s*\[\]/.test(text), srcs);
 }
 
 // ── L-15 the start screen's top bar is as high as index.html's (AC-18) ─────────────────────────────────────

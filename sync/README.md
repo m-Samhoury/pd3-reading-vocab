@@ -176,6 +176,7 @@ Only these `localStorage` keys. The page script (`src/templates/sync.js`) and `m
 | `pd3.flash.v1` | Flashcards | cards `c:<id>`: the one with more reviews wins; `settings`: newest wins; reset prefix `c:` |
 | `pd3.test.v1` | Flashcard tests | runs `h:<ts>`: union, last 100; per-word stats `w:<id>`: more tests wins; reset prefixes `h:`, `w:` |
 | `pd3.idag.v1` | I dag | exam dates `written`, `oral`: newest wins; Skriv dates `s:<date>`: union, last 100 |
+| `pd3-ord:progress:v1` | Ord & Fraser | one entry per word `i:<id>`: the whole item with the later practice day (`last`); same day: the later answer (a device that has just connected: the one practised more times, `n`) |
 | `pd3-assisted-learning:progress:v1` | Guidet læring cards | `c:<id>`: the reviews of both (last 10); the schedule from the side reviewed last |
 | `…:mine:v1`, `…:mine-presets:v1` | Mine ord groups | `g:<id>`: newest wins, a deleted group is `null`; ready-made lists done: union |
 | `…:grammar:v2`, `…:logic:v1`, `…:sort:v1` | drill scores | the side with more answers wins, per item |
@@ -185,7 +186,7 @@ Only these `localStorage` keys. The page script (`src/templates/sync.js`) and `m
 
 Guidet læring is built in the data project and loads the button from `assets/guidet-sync.js`, which `render.py` writes.
 
-Never synced: `pd3.theme`, `pd3.lang`, view state (`pd3-oral:rescue:v1`, `pd3-oral:group:v1`, `pd3-oral:famopen:v1`, `pd3-oral:bilgroup:v1`, `pd3.study.v1`), the Mundtlig test session (`sessionStorage`), `pd3.klip.v1` and every other key on the origin (`mbp.*` and so on).
+Never synced: `pd3.theme`, `pd3.lang`, view state (`pd3-oral:rescue:v1`, `pd3-oral:group:v1`, `pd3-oral:famopen:v1`, `pd3-oral:bilgroup:v1`, `pd3.study.v1`), the Mundtlig test session (`sessionStorage`), `pd3.klip.v1`, the Ord & Fraser settings (`pd3-ord:mute:v1`, its word choice and Gentag rotation) and every other key on the origin (`mbp.*` and so on).
 
 ## Merge rules in short
 
