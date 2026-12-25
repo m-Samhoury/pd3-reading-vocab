@@ -13,7 +13,36 @@
   Object.assign(I18N, {
     "sync.btn": ["Del og hent fremskridt", "Share and restore progress"],
     "sync.btn.on": ["Del og hent fremskridt (synkroniseret)", "Share and restore progress (synced)"],
+    "sync.btn.new": ["Del og hent fremskridt (nyt fremskridt venter)", "Share and restore progress (new progress waiting)"],
   });
+
+  // With a code connected, "only in this browser" is no longer true for the synced pages (not Ord & Fraser: its progress is not synced).
+  // The sentence is swapped inside I18N, so a later language switch or repaint keeps the right wording.
+  const synced = (da, en) => ({ da: [da, "Fremskridt gemmes i denne browser og synkroniseres med din kode."], en: [en, "Progress is stored in this browser and synced with your code."] });
+  const WHERE = {
+    "footer": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),
+    "or.footer": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),
+    "pr.footer": { da: ["Din tekst gemmes kun i denne browser.", "Din tekst gemmes i denne browser og synkroniseres med din kode."],
+                   en: ["Your text is stored only in this browser.", "Your text is stored in this browser and synced with your code."] },
+    "idx.cd.hint": { da: ["Gemmes kun i denne browser.", "Gemmes i denne browser og synkroniseres med din kode."],
+                     en: ["Saved only in this browser.", "Saved in this browser and synced with your code."] },
+  };
+  const plain = {};   // key → the page's own [da, en]
+  function footers() {
+    const on = PD3Sync.connected();
+    for (const [key, w] of Object.entries(WHERE)) {
+      if (!I18N[key]) continue;                 // another page's string
+      const own = plain[key] || (plain[key] = I18N[key]);
+      const next = on ? [own[0].replace(...w.da), own[1].replace(...w.en)] : own;
+      const was = t(key);
+      I18N[key] = next;
+      const now = t(key);
+      if (was === now) continue;
+      document.querySelectorAll(`[data-i18n="${key}"]`).forEach(n => { n.textContent = now; });
+      const foot = key === "footer" && document.getElementById("foot");
+      if (foot && foot.textContent === was) foot.textContent = now;
+    }
+  }
 
   let btn, pop, tab = "del", scanner = null, qrLoading = null, noteEl = null, copyTimer = null;
   const tabs = {}, panels = {};
@@ -104,9 +133,10 @@
   // "synced" = the last attempt succeeded and this code has been synced at least once (a code alone is not enough)
   const syncedOk = () => PD3Sync.connected() && PD3Sync.lastSync() > 0 && !PD3Sync.failed();
   function updateButton() {
-    const on = syncedOk(), label = t(on ? "sync.btn.on" : "sync.btn");
+    const on = syncedOk(), news = PD3Sync.pending(), label = t(news ? "sync.btn.new" : on ? "sync.btn.on" : "sync.btn");
     btn.title = label; btn.setAttribute("aria-label", label);
     btn.classList.toggle("on", on);
+    btn.classList.toggle("news", news);
   }
   function statusNode() {
     const last = PD3Sync.lastSync();
@@ -188,6 +218,7 @@
     scanMsg = el("p", { class: "syncmsg", role: "status" });
     scanInput.addEventListener("keydown", e => { if (e.key === "Enter") scanConnect.click(); });
     scanConnect.addEventListener("click", () => {
+      if (!/[a-z0-9]/i.test(scanInput.value)) { setMsg(bi("Skriv koden først.", "Type the code first.")); scanInput.focus(); return; }
       stopScan(); scanConnect.disabled = true; setMsg(null);
       PD3Sync.join(scanInput.value).then(r => {
         if (r === "ok") { setMsg(bi("Forbundet. Siden genindlæses …", "Connected. Reloading the page …")); location.reload(); return; }
@@ -274,7 +305,7 @@
     const go = el("button", { type: "button", class: "btn solid" }, bi("Opdatér siden", "Reload page"));
     const later = el("button", { type: "button", class: "btn quiet" }, bi("Senere", "Later"));
     go.addEventListener("click", () => { go.disabled = true; PD3Sync.applyPending(); });
-    later.addEventListener("click", () => PD3Sync.dismissPending());
+    later.addEventListener("click", () => { PD3Sync.dismissPending(); btn.focus({ preventScroll: true }); });
     noteEl = el("div", { class: "syncnote sheet", role: "status" }, bi("Nyt fremskridt fra din anden enhed.", "New progress from your other device.", "p"), el("div", { class: "syncrow" }, go, later));
     // in normal flow, directly under the top bar: it pushes the page down while it shows and covers nothing
     const bar = document.querySelector(".topbar");
@@ -290,9 +321,11 @@
   btn.addEventListener("click", () => { if (pop.hidden) open(tab, null); else close(true); });
   addEventListener("pagehide", stopScan);
   PD3Sync.onState(() => {
-    updateButton(); refreshStatus(); showNote();
+    updateButton(); refreshStatus(); showNote(); footers();
     if (!pop.hidden && tab === "del" && PD3Sync.connected() && shownSynced !== (PD3Sync.lastSync() > 0)) renderDel();
   });
+  // the pages add their own strings and draw their footers after this file runs
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", footers); else setTimeout(footers, 0);
   const link = PD3Sync.pendingLink();
   if (link) open("scan", link);
 })();

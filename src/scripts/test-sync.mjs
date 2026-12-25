@@ -8,7 +8,7 @@
 // first write after connecting, null is not a clear, reset before join, encoders do not touch what is not there, the wire contract,
 // steady state (6b-6g), newest wins (7), reset and import (8), no change to other keys (9), picking up new progress (10: automatic
 // reload or the note), the #sync= link (11), wrong code and server errors (12, 13), broken local values (14), the camera (15), the
-// popup's keyboard and focus (16) and screenshots at 375/1280 px, light and dark (17).
+// popup's keyboard and focus (16), the sync polish points (19) and screenshots at 375/1280 px, light and dark (17).
 // Prints one "ok"/"FAIL" line per check, writes screenshots into the scratch dir, counts console errors as failures (the browser's own
 // network line for a failed request to the sync URL is excluded). Exit code 1 on any failure. Chrome is muted and always killed.
 import { spawn } from "node:child_process";
@@ -703,12 +703,90 @@ await I.close();
     if (!(r.note && r.flow && r.underBar && r.inside && r.hit.length === 0 && r.sw)) bad.push([f, width, dark, r]);
     if (f !== "study-sheet.html") await B.shot(`note-${f.replace(".html", "")}-${width}-${dark ? "dark" : "light"}`);
     await B.click(".syncnote .btn.quiet"); await sleep(150);
-    const sig2 = await B.ev(SIG);
-    if (sig0 !== sig1 || sig0 !== sig2 || await B.ev(`document.querySelectorAll(".syncnote").length`) !== 0) bad.push([f, width, dark, "the step or focus changed when the note appeared or went", sig0.slice(0, 60), sig1.slice(0, 60), sig2.slice(0, 60)]);
+    const sig2 = await B.ev(SIG), onBtn = await B.ev(`document.activeElement === document.querySelector(".syncbtn")`);
+    const step = s => s.slice(0, s.lastIndexOf("|"));   // Senere moves the focus to the sync button on purpose; the step stays
+    if (sig0 !== sig1 || step(sig0) !== step(sig2) || !onBtn || await B.ev(`document.querySelectorAll(".syncnote").length`) !== 0) bad.push([f, width, dark, "the step or focus changed when the note appeared or went", sig0.slice(0, 60), sig1.slice(0, 60), sig2.slice(0, 60)]);
     if (f === "mundtlig.html" && r.actionbar === 0) bad.push([f, width, "no action bar to test against"]);
   }
   check("18 the new-progress note sits in normal flow under the top bar and does not overlap the action bar, timer or controls (4 pages, 375/1280, light/dark)", bad.length === 0, bad.slice(0, 3));
   await B.view(1280, false);
+}
+
+// ── 19 sync polish: footers, 200% text, Skjul engelsk, pending dot, focus after Senere, empty code ──
+{
+  const N = await new Device("N").init({ width: 375 });
+  const OLD = /(Fremskridt gemmes|Din tekst gemmes|Gemmes) kun i denne browser|(stored|Saved) only in this browser/;
+  const NEW = /synkroniseres med din kode|synced with your code/;
+  const WHERE = { "index.html": `document.getElementById("foot").textContent + " | " + document.querySelector('[data-i18n="idx.cd.hint"]').textContent`,
+    "mundtlig.html": `document.querySelector('[data-i18n="or.footer"]').textContent`, "praesentation.html": `document.querySelector('[data-i18n="pr.footer"]').textContent`,
+    "flashcards.html": `document.getElementById("foot").textContent`, "study-sheet.html": `document.getElementById("foot").textContent` };
+  const bad = [];
+  await N.goto("index.html", { seed: { "pd3.lang": "da" } });
+  for (const [f, expr] of Object.entries(WHERE)) {
+    await N.goto(f);
+    const before = await N.ev(expr);
+    await N.ev(`PD3Sync.create()`); await sleep(100);
+    const now = await N.ev(expr);
+    await N.click(".langbtn"); await sleep(100);
+    const en = await N.ev(expr);
+    await N.ev(`PD3Sync.disconnect()`); await sleep(100);
+    const off = await N.ev(expr);
+    await N.click(".langbtn"); await sleep(100);
+    const back = await N.ev(expr);
+    if (!(OLD.test(before) && !NEW.test(before) && NEW.test(now) && !OLD.test(now) && /synced with your code/.test(en) && !OLD.test(en) && OLD.test(off) && !NEW.test(off) && back === before)) bad.push([f, before.slice(-80), now.slice(-80), en.slice(-80), off.slice(-80)]);
+  }
+  check("19 AC-1 footers: synced wording while a code is connected (DA, EN), the old wording without one", bad.length === 0, bad.slice(0, 2));
+  await N.goto("index.html"); await N.ev(`PD3Sync.create()`); await N.goto("mundtlig.html");
+  check("19 AC-1 the synced wording is there after a reload too", NEW.test(await N.ev(WHERE["mundtlig.html"])));
+  await N.goto("ord-fraser.html");
+  check("19 AC-1 Ord & Fraser (progress not synced) keeps its wording", /gemmes kun i denne browser/.test(await N.text(".foot")));
+  await N.ev(`PD3Sync.disconnect()`);
+  // 200% text
+  const luk = [];
+  for (const width of [375, 1280]) for (const f of ["study-sheet.html", "mundtlig.html"]) {
+    await N.view(width, false); await N.goto(f);
+    await N.ev(`document.documentElement.style.fontSize = "200%"; 1`);
+    await N.click(".syncbtn"); await sleep(150);
+    const r = await N.ev(`(() => { const p = document.querySelector(".syncpop"), b = p.querySelector(".synchead .btn"), pr = p.getBoundingClientRect(), r = b.getBoundingClientRect(),
+      top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { in: r.left >= pr.left && r.right <= pr.right && r.top >= pr.top && r.bottom <= pr.bottom && r.right <= ${width} && r.left >= 0, whole: b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1,
+        hit: b.contains(top), sw: p.scrollWidth <= p.clientWidth + 1, w: [r.left, r.right, pr.left, pr.right] }; })()`);
+    await N.shot(`popup-200-${f.replace(".html", "")}-${width}`);
+    if (!(r.in && r.whole && r.hit && r.sw)) luk.push([f, width, r]);
+  }
+  check("19 AC-2 at 200% text the popup's Luk button is whole and inside the popup (375/1280)", luk.length === 0, luk);
+  // Skjul engelsk
+  await N.view(375, false); await N.goto("mundtlig.html");
+  await N.ev(`document.body.classList.add("hide-en"); 1`);
+  await N.click(".syncbtn");
+  const shown = sel => N.ev(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(sel)})]; return a.length > 0 && a.every(e => getComputedStyle(e).display !== "none"); })()`);
+  check("19 AC-3 Skjul engelsk: the popup's English lines still show", await shown(".syncpop #syncPanel-del .en, .syncpop .synchead .en, .syncpop .pick .en"));
+  await N.click(".syncpop .synchead .btn");
+  await N.ev(`window.dispatchEvent(new StorageEvent("storage", { key: "pd3.oral.v1", newValue: "{}" })); 1`);
+  // no code: a storage change is ignored, so connect first
+  await N.ev(`PD3Sync.create()`); await N.ev(`window.dispatchEvent(new StorageEvent("storage", { key: "pd3.oral.v1", newValue: "{}" })); 1`); await sleep(150);
+  check("19 AC-3 Skjul engelsk: the note's English lines still show", await shown(".syncnote .en"));
+  const dot = await N.ev(`(() => { const b = document.querySelector(".syncbtn"), c = getComputedStyle(b, "::after"); const news = { cls: b.classList.contains("news"), label: b.getAttribute("aria-label"), bg: c.backgroundColor, content: c.content };
+    b.classList.remove("news"); news.onBg = getComputedStyle(b, "::after").backgroundColor; b.classList.add("news"); return news; })()`);
+  check("19 AC-4 a pending note puts its own dot and label on the sync button", dot.cls && dot.label.includes("nyt fremskridt venter") && dot.content !== "none" && dot.bg !== dot.onBg, dot);
+  await N.shot("note-dot-375");
+  await N.click(".syncnote .btn.quiet"); await sleep(100);
+  const after = await N.ev(`(() => { const b = document.querySelector(".syncbtn"); return { cls: b.classList.contains("news"), label: b.getAttribute("aria-label"), focus: document.activeElement === b, note: !!document.querySelector(".syncnote") }; })()`);
+  check("19 AC-4 the dot and label go when the note goes", !after.cls && !after.note && !after.label.includes("venter"), after);
+  check("19 AC-5 after Senere the focus is on the sync button", after.focus === true, after);
+  await N.ev(`PD3Sync.disconnect()`);
+  // empty code
+  await N.goto("study-sheet.html"); await N.click(".syncbtn"); await N.click("#syncTab-scan");
+  const sent = mockOpts.log.length;
+  const got = [];
+  for (const v of ["", "  - "]) {
+    await N.ev(`document.querySelector(".syncinput").value = ${JSON.stringify(v)}; 1`);
+    await N.click("#syncPanel-scan .btn.solid"); await sleep(200);
+    got.push(await N.ev(`({ da: document.querySelector("#syncPanel-scan .syncmsg .da").textContent, en: document.querySelector("#syncPanel-scan .syncmsg .en").textContent, focus: document.activeElement === document.querySelector(".syncinput") })`));
+  }
+  check("19 AC-6 Forbind with an empty field asks for a code, sends nothing, keeps the focus in the field", got.every(g => g.da === "Skriv koden først." && g.en === "Type the code first." && g.focus) && mockOpts.log.length === sent, [got, mockOpts.log.length - sent]);
+  check("19 no console errors", N.errors.length === 0, N.errors.slice(0, 3));
+  await N.close();
 }
 
 // ── 17 screenshots ───────────────────────────────────────────────────────────────────────────
