@@ -179,8 +179,8 @@ Only these `localStorage` keys. The page script (`src/templates/sync.js`) and `m
 | `pd3-assisted-learning:progress:v1` | Guidet læring cards | `c:<id>`: the reviews of both (last 10); the schedule from the side reviewed last |
 | `…:mine:v1`, `…:mine-presets:v1` | Mine ord groups | `g:<id>`: newest wins, a deleted group is `null`; ready-made lists done: union |
 | `…:grammar:v2`, `…:logic:v1`, `…:sort:v1` | drill scores | the side with more answers wins, per item |
-| `…:mock:v1`, `…:l2b:v1` | Læsning 3 and 2B | score lists and seen lists: union; trap counts: the larger; misses, sets, last: newest |
-| `…:fcbatch:v1` | flashcard batches | per selection, taken whole: the later reshuffle, else the one further on |
+| `…:mock:v1`, `…:l2b:v1` | Læsning 3 and 2B | score lists and seen lists: union; trap counts: the larger; 2B misses: per word, last change wins; sets, last: newest |
+| `…:fcbatch:v1` | flashcard batches | per selection: a later reshuffle replaces it; else finished batches with the same cards from both, a repeated batch as last repeated, and of one half-done batch the further one |
 | `…:groups`, `…:homeview`, `…:fcdir`, `…:fcmode`, `…:tr:v1` | picked topics, view settings, cached translations | newest wins |
 
 Guidet læring is built in the data project and loads the button from `assets/guidet-sync.js`, which `render.py` writes.

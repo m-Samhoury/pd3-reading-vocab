@@ -3298,7 +3298,7 @@ function startFlash(groups, ids) {
 function fcEnter(bi) {
   const cur = FC.st.cur && FC.st.cur.bi === bi ? FC.st.cur : null;
   if (!cur) {
-    if (FC.st.done.includes(bi)) FC.st.reset = Date.now();   // sync: a repeat, like a reshuffle, beats the finished state
+    if (FC.st.done.includes(bi)) (FC.st.redo = FC.st.redo || {})[bi] = Date.now();   // sync: a repeat beats the finished batch
     FC.st.done = FC.st.done.filter(x => x !== bi); delete FC.st.score[bi];
   }
   FC.bi = bi;
@@ -3347,7 +3347,7 @@ function fcBatchDone() {
 function fcReshuffle() {
   if (!confirm(t("fc.confirm"))) return;
   FC.st.order = fcOrder(FC.st.order); FC.st.done = []; FC.st.score = {}; FC.st.cur = null;
-  FC.st.reset = Date.now();   // sync: a reshuffle beats the finished batches of the other device
+  FC.st.redo = {}; FC.st.reset = Date.now();   // sync: a reshuffle beats the finished batches of the other device
   FC.screen = "setup"; fcSave(); fcRender();
 }
 // how far the batch is: first pass counts the batch; the drill counts the rounds' right answers on top

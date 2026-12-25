@@ -37,7 +37,7 @@ export const KEYS = {
   "pd3-assisted-learning:logic:v1":        { codec: "gtally", rules: { "t:": ["tally", "tally"] }, resets: [], caps: {} },
   "pd3-assisted-learning:sort:v1":         { codec: "gsort",  rules: { "set": ["lww", "string"], "w:": ["tally", "tally"] }, resets: [], caps: {} },
   "pd3-assisted-learning:mock:v1":         { codec: "gmock",  rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"] }, resets: [], caps: {} },
-  "pd3-assisted-learning:l2b:v1":          { codec: "gl2b",   rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"], "miss": ["lwwset", "strings"], "trap:": ["max", "number"],
+  "pd3-assisted-learning:l2b:v1":          { codec: "gl2b",   rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"], "miss:": ["lww", "bool"], "trap:": ["max", "number"],
                                                                       "set:": ["bydate", "setres"], "last": ["lww", "row"] }, resets: [], caps: {} },
   "pd3-assisted-learning:tr:v1":           { codec: "gtr",    rules: { "t:": ["lww", "string"] }, resets: [], caps: {} },
 };
@@ -208,6 +208,68 @@ function mergeCard(a, b) {
   return out;
 }
 
+// Guidet læring flashcards: {order, done, score, cur, reset, redo}. A batch is FC_SIZE cards of the order (the page's size).
+const FC_SIZE = 20;
+const list = (x) => (Array.isArray(x) ? x : []);
+const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
+const batchKey = (v, bi) => list(v.order).slice(bi * FC_SIZE, (bi + 1) * FC_SIZE).sort().join("\n");
+// how far into its batch: cards answered in the first pass, then the wrong ones got right in the drill
+function curFar(c) {
+  const first = obj(c.first), n = Object.keys(first).length;
+  return c.phase === "first" || !c.phase ? n : 1000 + Object.values(first).filter((x) => x === false).length - list(c.pile).length;
+}
+
+// a = stored, b = incoming entry. A reshuffle (later reset) replaces the selection. Otherwise every batch with the same
+// cards keeps what either device finished; a repeated batch (later redo) is as that device left it; of two unfinished
+// cards in one batch the further one stays. Stamp 0 = just connected: its reset and redo do not count.
+function mergeBatches(a, b) {
+  const joining = b[0] === 0;
+  const num = (x) => (isNum(x) ? x : 0);
+  const reset = (x) => num(x[1].reset);
+  if (!joining && reset(a) !== reset(b)) return reset(b) > reset(a) ? b[1] : a[1];
+  const answered = (v) => (v.cur ? 1 + curFar(v.cur) : 0);   // any card in progress beats none
+  const d = list(b[1].done).length - list(a[1].done).length || answered(b[1]) - answered(a[1]) || b[0] - a[0];
+  const [win, lose] = d > 0 ? [b, a] : [a, b];
+  const base = win[1], other = lose[1];
+  const at = new Map();
+  for (let i = 0; i * FC_SIZE < list(base.order).length; i++) at.set(batchKey(base, i), i);
+  const redo = (side, bi) => (joining && side === b ? 0 : num(obj(side[1].redo)[bi]));
+  const done = new Set(list(base.done));
+  const score = { ...obj(base.score) };
+  const redone = { ...obj(joining && win === b ? {} : base.redo) };
+  let cur = base.cur || null;
+  let theirs = null;   // the other side's card in progress, under this order's batch number
+  for (let j = 0; j * FC_SIZE < list(other.order).length; j++) {
+    const i = at.get(batchKey(other, j));
+    if (i === undefined) continue;
+    const mine = redo(win, i), their = redo(lose, j);
+    if (their < mine) continue;
+    const has = list(other.done).includes(j);
+    const c = other.cur && other.cur.bi === j ? { ...other.cur, bi: i } : null;
+    if (their > mine) {   // repeated there since: take that batch as it is
+      redone[i] = their;
+      done.delete(i); delete score[i];
+      if (cur && cur.bi === i) cur = null;
+    }
+    if (has && !done.has(i)) {
+      done.add(i);
+      if (obj(other.score)[j] !== undefined) score[i] = other.score[j];
+    }
+    if (c) theirs = c;
+  }
+  if (cur && done.has(cur.bi)) cur = null;
+  if (theirs && done.has(theirs.bi)) theirs = null;
+  if (theirs) {
+    if (!cur) cur = theirs;
+    else if (theirs.bi === cur.bi ? curFar(theirs) > curFar(cur) : !joining && lose[0] > win[0]) cur = theirs;
+  }
+  const out = { ...base, done: [...done], cur };
+  if (base.score !== undefined || Object.keys(score).length) out.score = score;
+  if (Object.keys(redone).length) out.redo = redone;
+  else delete out.redo;
+  return out;
+}
+
 // a = stored entry, b = incoming entry, both [stamp, value]; stamp 0 = the value a device had when it connected
 function mergeEntry(rule, a, b, id) {
   const at = Math.max(a[0], b[0]);
@@ -231,9 +293,6 @@ function mergeEntry(rule, a, b, id) {
       return [at, unionRows(a[1], b[1], 20)];
     case "union":
       return [at, unionStrings(a[1], b[1], id === "used:seen" ? 400 : 300)];
-    case "lwwset":
-      // only the incoming side can be a device that has just connected: then keep the misses of both
-      return b[0] === 0 ? [at, unionStrings(a[1], b[1], 400)] : newer();
     case "max":
       return [at, Math.max(a[1], b[1])];
     case "tally": {
@@ -242,14 +301,8 @@ function mergeEntry(rule, a, b, id) {
     }
     case "bydate":
       return [at, a[1][2] === b[1][2] ? newer()[1] : b[1][2] > a[1][2] ? b[1] : a[1]];
-    case "fcb": {
-      // one selection's state is taken whole (the batch numbers belong to its own shuffle): the later reshuffle or repeat
-      // (not of a device that has only just connected), else the one further on. Opening a selection saves an empty state, which must never beat practised batches.
-      const reset = (x) => (isNum(x[1].reset) ? x[1].reset : 0);
-      const far = (x) => (Array.isArray(x[1].done) ? x[1].done.length * 2 : 0) + (x[1].cur ? 1 : 0);
-      const d = (b[0] === 0 ? 0 : reset(b) - reset(a)) || far(b) - far(a);
-      return [at, d > 0 ? b[1] : d < 0 ? a[1] : newer()[1]];
-    }
+    case "fcb":
+      return [at, mergeBatches(a, b)];
     default: { // lww
       if (b[0] !== a[0]) return b[0] > a[0] ? b : a;
       if ((a[1] === null) !== (b[1] === null)) return a[1] === null ? b : a;

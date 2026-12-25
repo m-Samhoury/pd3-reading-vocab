@@ -859,6 +859,28 @@ await I.close();
   check("20 AC-3 devices connected before this change merge without loss", got.every(x => x.cards === "en_skole,en_uddannelse" && x.done === 2 && x.miss === "m1,m2"), got);
   check("20 AC-4 ready-made lists that differ fold into one with the words of both", got.every(x => x.groups.length === 1 && x.groups[0].id === "mine_a1_0" && x.groups[0].ids.slice().sort().join() === "en_skole,en_uddannelse" && x.groups[0].level === "3"), got.map(x => x.groups));
   await U.close(); await V.close();
+  // part-batches and finished batches of two devices that share a shuffle order; 2B misses
+  const W = await new Device("GW").init(), X = await new Device("GX").init();
+  const order = Array.from({ length: 60 }, (_, n) => "w" + n);
+  const part = n => ({ bi: 0, phase: "first", queue: order.slice(n, 20), pile: [], first: Object.fromEntries(order.slice(0, n).map(id => [id, true])), loop: 1 });
+  await W.goto("study-sheet.html", { seed: { "pd3.theme": "light", [G + "fcbatch:v1"]: { all: { order, done: [], score: {}, cur: part(2) } }, [G + "l2b:v1"]: { miss: ["m1", "old"] } } });
+  await X.goto("study-sheet.html", { seed: { "pd3.theme": "light", [G + "fcbatch:v1"]: { all: { order, done: [], score: {}, cur: part(15) } }, [G + "l2b:v1"]: { miss: ["m2", "old"] } } });
+  await W.ev(`PD3Sync.create()`); await X.ev(`PD3Sync.join(${JSON.stringify(await W.ev(`PD3Sync.code()`))})`); await W.sync();
+  const cur = async d => Object.keys((await d.json(G + "fcbatch:v1")).all.cur.first).length;
+  check("20 AC-8 the further half-done batch stays on both at first connect", await cur(W) === 15 && await cur(X) === 15, [await cur(W), await cur(X)]);
+  const fin = async (d, bi, drop, add) => {
+    const fc = (await d.json(G + "fcbatch:v1")).all; fc.done.push(bi); if (fc.cur && fc.cur.bi === bi) fc.cur = null;
+    await d.set(G + "fcbatch:v1", { all: fc });
+    const l = await d.json(G + "l2b:v1"); l.miss = l.miss.filter(m => m !== drop).concat(add);
+    await d.set(G + "l2b:v1", l);
+  };
+  await fin(W, 2, "old", "m3"); await fin(X, 1, "-", "m4");
+  await W.sync(); await X.sync(); await W.sync();
+  const two = [];
+  for (const d of [W, X]) two.push({ done: (await d.json(G + "fcbatch:v1")).all.done.slice().sort().join(), miss: (await d.json(G + "l2b:v1")).miss.slice().sort().join() });
+  check("20 AC-9 different batches finished on two devices are both kept", two.every(x => x.done === "1,2"), two);
+  check("20 AC-10 2B misses of both are kept, a word answered right leaves the list", two.every(x => x.miss === "m1,m2,m3,m4"), two);
+  await W.close(); await X.close();
   // another tab writes the groups while Guidet læring is open
   await Q.goto(PAGE);
   await Q.ev(`window.__m = 1; const f = document.createElement("iframe"); f.src = "study-sheet.html"; document.body.append(f); new Promise(r => { f.onload = r; })`);

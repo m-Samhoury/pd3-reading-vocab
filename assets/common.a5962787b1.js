@@ -758,7 +758,7 @@ const PD3 = (() => {
     "pd3-assisted-learning:logic:v1":        { codec: "gtally", rules: { "t:": ["tally", "tally"] }, resets: [], caps: {} },
     "pd3-assisted-learning:sort:v1":         { codec: "gsort",  rules: { "set": ["lww", "string"], "w:": ["tally", "tally"] }, resets: [], caps: {} },
     "pd3-assisted-learning:mock:v1":         { codec: "gmock",  rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"] }, resets: [], caps: {} },
-    "pd3-assisted-learning:l2b:v1":          { codec: "gl2b",   rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"], "miss": ["lwwset", "strings"], "trap:": ["max", "number"],
+    "pd3-assisted-learning:l2b:v1":          { codec: "gl2b",   rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"], "miss:": ["lww", "bool"], "trap:": ["max", "number"],
                                                                         "set:": ["bydate", "setres"], "last": ["lww", "row"] }, resets: [], caps: {} },
     "pd3-assisted-learning:tr:v1":           { codec: "gtr",    rules: { "t:": ["lww", "string"] }, resets: [], caps: {} },
   };
@@ -881,7 +881,7 @@ const PD3 = (() => {
     else if (c === "gtr") each("t:", o);
     else if (c === "gsort") { put("set", o.set); each("w:", o.words); }
     else if (c === "gmock") { put("rows:scores", o.scores); each("rows:mine:", o.mine); put("used:used", o.used); put("used:mineUsed", o.mineUsed); }
-    else if (c === "gl2b") { each("rows:", o.scores); put("used:seen", o.seen); put("miss", o.miss); each("trap:", o.traps); each("set:", o.sets); put("last", o.last); }
+    else if (c === "gl2b") { each("rows:", o.scores); put("used:seen", o.seen); if (Array.isArray(o.miss)) for (const m of o.miss) if (typeof m === "string") put("miss:" + m, true); each("trap:", o.traps); each("set:", o.sets); put("last", o.last); }
     return out;
   }
   /** the merged entries laid over what is stored: nothing local is removed, except a Mine ord group deleted on either device */
@@ -915,7 +915,11 @@ const PD3 = (() => {
       const rest = id.slice(id.indexOf(":") + 1);
       if (c === "gcards") { cards = cards || sub("cards"); cards[rest] = { ...(isObj(cards[rest]) ? cards[rest] : {}), ...v }; }
       else if (c === "gbatch" || c === "gtally" || c === "gtr") out[rest] = v;
-      else if (id === "set" || id === "miss" || id === "last") out[id] = v;
+      else if (id === "set" || id === "last") out[id] = v;
+      else if (id.startsWith("miss:")) {
+        const had = Array.isArray(out.miss) ? out.miss : [];
+        out.miss = v ? (had.includes(rest) ? had : [...had, rest]) : had.filter(m => m !== rest);
+      }
       else if (id.startsWith("w:")) (words = words || sub("words"))[rest] = v;
       else if (id.startsWith("trap:")) (traps = traps || sub("traps"))[rest] = v;
       else if (id.startsWith("set:")) (sets = sets || sub("sets"))[rest] = v;
@@ -1007,7 +1011,7 @@ const PD3 = (() => {
       const h = hash(val), cur = rec.e[id];
       if (base) {
         if (val === null || (cur && cur[1] === h) || !shapeOk(key, id, val)) return;
-        rec.e[id] = [["lww", "lwwset", "fcb"].includes(ruleOf(key, id)[0]) ? 0 : now, h, 1]; changed = true; return;
+        rec.e[id] = [["lww", "fcb"].includes(ruleOf(key, id)[0]) ? 0 : now, h, 1]; changed = true; return;
       }
       if (val === null && (!cur || cur[1] === HNULL)) return;
       if (cur && cur[1] === h) return;
@@ -1016,6 +1020,7 @@ const PD3 = (() => {
     };
     for (const id of Object.keys(dec)) take(id, dec[id]);
     if (codec === "known" && !base) for (const id of Object.keys(rec.e)) if (rec.e[id][1] === HTRUE && !(id in dec)) take(id, false);
+    if (codec === "gl2b" && !base && raw !== null) for (const id of Object.keys(rec.e)) if (id.startsWith("miss:") && rec.e[id][1] === HTRUE && !(id in dec)) take(id, false);
     if (codec === "gmine" && !base && raw !== null) for (const id of Object.keys(rec.e)) if (rec.e[id][1] !== HNULL && !(id in dec)) take(id, null);
     return changed;
   }
