@@ -176,8 +176,16 @@ Only these `localStorage` keys. The page script (`src/templates/sync.js`) and `m
 | `pd3.flash.v1` | Flashcards | cards `c:<id>`: the one with more reviews wins; `settings`: newest wins; reset prefix `c:` |
 | `pd3.test.v1` | Flashcard tests | runs `h:<ts>`: union, last 100; per-word stats `w:<id>`: more tests wins; reset prefixes `h:`, `w:` |
 | `pd3.idag.v1` | I dag | exam dates `written`, `oral`: newest wins; Skriv dates `s:<date>`: union, last 100 |
+| `pd3-assisted-learning:progress:v1` | Guidet læring cards | `c:<id>`: the reviews of both (last 10); the schedule from the side reviewed last |
+| `…:mine:v1`, `…:mine-presets:v1` | Mine ord groups | `g:<id>`: newest wins, a deleted group is `null`; ready-made lists done: union |
+| `…:grammar:v2`, `…:logic:v1`, `…:sort:v1` | drill scores | the side with more answers wins, per item |
+| `…:mock:v1`, `…:l2b:v1` | Læsning 3 and 2B | score lists and seen lists: union; trap counts: the larger; 2B misses: per word, last change wins; sets, last: newest |
+| `…:fcbatch:v1` | flashcard batches | per selection: a later reshuffle replaces it; else finished batches with the same cards from both, a repeated batch as last repeated, and of one half-done batch the further one |
+| `…:groups`, `…:homeview`, `…:fcdir`, `…:fcmode`, `…:tr:v1` | picked topics, view settings, cached translations | newest wins |
 
-Never synced: `pd3.theme`, `pd3.lang`, view state (`pd3-oral:rescue:v1`, `pd3-oral:group:v1`, `pd3-oral:famopen:v1`, `pd3-oral:bilgroup:v1`, `pd3.study.v1`), the Mundtlig test session (`sessionStorage`), Guidet læring (`pd3-assisted-learning:*`, a follow-up ticket) and every other key on the origin (`mbp.*` and so on).
+Guidet læring is built in the data project and loads the button from `assets/guidet-sync.js`, which `render.py` writes.
+
+Never synced: `pd3.theme`, `pd3.lang`, view state (`pd3-oral:rescue:v1`, `pd3-oral:group:v1`, `pd3-oral:famopen:v1`, `pd3-oral:bilgroup:v1`, `pd3.study.v1`), the Mundtlig test session (`sessionStorage`), `pd3.klip.v1` and every other key on the origin (`mbp.*` and so on).
 
 ## Merge rules in short
 

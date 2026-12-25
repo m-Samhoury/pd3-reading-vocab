@@ -716,8 +716,8 @@ const PD3 = (() => {
    Design: every synced key is split into entries id → [stamp, value]; the server merges entry by entry (see sync/README.md).
 
    ALLOWLIST RULE: this file only calls localStorage.getItem / setItem with a key from KEYS or STATE_KEY. It never calls
-   localStorage.key(), .length, .clear() or removeItem on a progress key, and never iterates storage. Theme, language, view
-   state, Guidet læring (pd3-assisted-learning:*) and every other key (mbp.* of Medborgerskabsprøven) are never read or changed.
+   localStorage.key(), .length, .clear() or removeItem on a progress key, and never iterates storage. Theme, language, the site's
+   view state and every other key (mbp.* of Medborgerskabsprøven) are never read or changed.
    Every storage access is in try/catch. With SYNC_URL empty (or a file:// page) this file defines PD3Sync.enabled() = false and does nothing else. */
 (() => {
   "use strict";
@@ -745,17 +745,35 @@ const PD3 = (() => {
     "pd3.flash.v1": { codec: "flash", rules: { "c:": ["most", "object"], "settings": ["lww", "object"] }, resets: ["c:"], caps: {} },
     "pd3.test.v1":  { codec: "test",  rules: { "h:": ["keep", "history"], "w:": ["most", "object"] }, resets: ["h:", "w:"], caps: { "h:": 100 } },
     "pd3.idag.v1":  { codec: "idag",  rules: { "written": ["lww", "isoOrNull"], "oral": ["lww", "isoOrNull"], "s:": ["keep", "true"] }, resets: [], caps: { "s:": 100 } },
+    // Guidet læring (the page is built in the data project): its 14 keys
+    "pd3-assisted-learning:progress:v1":     { codec: "gcards", rules: { "c:": ["srs", "object"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:groups":          { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:homeview":        { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:fcdir":           { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:fcmode":          { codec: "raw",    rules: { "_": ["lww", "string"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:fcbatch:v1":      { codec: "gbatch", rules: { "s:": ["fcb", "object"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:mine:v1":         { codec: "gmine",  rules: { "g:": ["lww", "groupOrNull"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:mine-presets:v1": { codec: "known",  rules: { "*": ["lww", "bool"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:grammar:v2":      { codec: "gtally", rules: { "t:": ["tally", "tally"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:logic:v1":        { codec: "gtally", rules: { "t:": ["tally", "tally"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:sort:v1":         { codec: "gsort",  rules: { "set": ["lww", "string"], "w:": ["tally", "tally"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:mock:v1":         { codec: "gmock",  rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:l2b:v1":          { codec: "gl2b",   rules: { "rows:": ["rows", "rows"], "used:": ["union", "strings"], "miss:": ["lww", "bool"], "trap:": ["max", "number"],
+                                                                        "set:": ["bydate", "setres"], "last": ["lww", "row"] }, resets: [], caps: {} },
+    "pd3-assisted-learning:tr:v1":           { codec: "gtr",    rules: { "t:": ["lww", "string"] }, resets: [], caps: {} },
   };
   const ORAL = ["pd3.oral.v1", "pd3-oral-vocab:known:v1", "pd3.oral.en", "pd3-oral:lytforst:v1", "pd3-oral-vocab:cloze:v1", "pd3.oral.samtale.read", "pd3-oral:lyt:v1"];
+  const GUIDET = Object.keys(KEYS).filter(k => k.startsWith("pd3-assisted-learning:"));
   // keys each page reads into memory at load: a change to one of them needs a reload (or the note) before it shows
   const PAGE_KEYS = {
-    "index.html": ["pd3.oral.v1", "pd3.flash.v1", "pd3.test.v1", "pd3.idag.v1"], "mundtlig.html": ORAL,
+    "index.html": ["pd3.oral.v1", "pd3.flash.v1", "pd3.test.v1", "pd3.idag.v1", ...["progress:v1", "l2b:v1", "mock:v1"].map(k => "pd3-assisted-learning:" + k)], "mundtlig.html": ORAL,
     "praesentation.html": ["pd3.pres.v1"], "flashcards.html": ["pd3.flash.v1", "pd3.test.v1"], "study-sheet.html": [],
     // pd3-ord:progress:v1 is not in KEYS (not synced yet), so a sync answer never reloads this page or shows the note
     "ord-fraser.html": ["pd3-ord:progress:v1"],
     "lektier.html": [], "lektier-laerer.html": [],     // they show no synced key
+    "assisted-learning.html": GUIDET,
   };
-  const PAGE = (location.pathname.split("/").pop() || "index.html");
+  const PAGE = (location.pathname.split("/").pop() || "index.html").replace(/^([^.]+)$/, "$1.html");   // /assisted-learning is served too
   const PAGE_SET = new Set(PAGE_KEYS[PAGE] || Object.keys(KEYS));
 
   // ── small helpers ─────────────────────────────────────────────────────────────────────
@@ -789,6 +807,12 @@ const PD3 = (() => {
     presdoc: v => isObj(v) && typeof v.text === "string" && Array.isArray(v.chunks) && v.chunks.every(c => typeof c === "string"),
     true: v => v === true, history: (v, id) => isObj(v) && typeof v.ts === "number" && isFinite(v.ts) && id === "h:" + v.ts,
     isoOrNull: v => v === null || isIso(v),
+    tally: v => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === "number" && isFinite(n)),
+    rows: v => Array.isArray(v) && v.every(r => Array.isArray(r) && typeof r[0] === "string"),
+    row: v => Array.isArray(v) && typeof v[0] === "string",
+    strings: v => Array.isArray(v) && v.every(x => typeof x === "string"),
+    setres: v => Array.isArray(v) && typeof v[2] === "string",
+    groupOrNull: (v, id) => v === null || (isObj(v) && id === "g:" + v.id && typeof v.name === "string" && Array.isArray(v.ids)),
   };
   /** the rule entry [rule, shape] of an id: exact, else the longest prefix ending in ":", else "*" */
   function ruleOf(key, id) {
@@ -807,6 +831,7 @@ const PD3 = (() => {
     if (raw === null) return out;
     if (c === "raw") { out._ = raw; return out; }
     const o = parse(raw);
+    if (c[0] === "g") return decodeGuidet(key, c, o, out);
     if (c === "oral") {
       if (!isObj(o)) return null;
       for (const [id, v] of Object.entries(o)) {
@@ -844,6 +869,67 @@ const PD3 = (() => {
     }
     return out;
   }
+  // Guidet læring: one entry per card, group, score list and so on. Only well-formed parts become entries.
+  function decodeGuidet(key, c, o, out) {
+    if (!isObj(o)) return null;
+    const put = (id, v) => { if (!BADID.has(id) && v !== undefined && shapeOk(key, id, v)) out[id] = v; };
+    const each = (p, obj) => { if (isObj(obj)) for (const [k, v] of Object.entries(obj)) if (!BADID.has(k)) put(p + k, v); };
+    if (c === "gcards") each("c:", o.cards);
+    else if (c === "gbatch") each("s:", o);
+    else if (c === "gmine") { if (Array.isArray(o.groups)) for (const g of o.groups) if (isObj(g) && typeof g.id === "string") put("g:" + g.id, g); }
+    else if (c === "gtally") each("t:", o);
+    else if (c === "gtr") each("t:", o);
+    else if (c === "gsort") { put("set", o.set); each("w:", o.words); }
+    else if (c === "gmock") { put("rows:scores", o.scores); each("rows:mine:", o.mine); put("used:used", o.used); put("used:mineUsed", o.mineUsed); }
+    else if (c === "gl2b") { each("rows:", o.scores); put("used:seen", o.seen); if (Array.isArray(o.miss)) for (const m of o.miss) if (typeof m === "string") put("miss:" + m, true); each("trap:", o.traps); each("set:", o.sets); put("last", o.last); }
+    return out;
+  }
+  /** the merged entries laid over what is stored: nothing local is removed, except a Mine ord group deleted on either device */
+  function encodeGuidet(c, cur, ents) {
+    if (!isObj(cur)) return null;
+    const out = { ...cur };
+    const sub = f => (out[f] = isObj(out[f]) ? { ...out[f] } : {});
+    if (c === "gmine") {
+      let groups = Array.isArray(cur.groups) ? cur.groups.slice() : [];
+      for (const [id, v] of Object.entries(ents)) {
+        const at = groups.findIndex(g => isObj(g) && "g:" + g.id === id);
+        if (v === null) { if (at >= 0) groups.splice(at, 1); }
+        else if (at >= 0) groups[at] = { ...groups[at], ...v };
+        else groups.push(v);
+      }
+      // a ready-made word list (id mine_<time>_<n>) is made on each device by itself: same name, fold into one with the words of both
+      const preset = g => isObj(g) && Array.isArray(g.ids) && /^mine_[a-z0-9]+_\d+$/.test(g.id) ? String(g.name).trim().toLowerCase() : null;
+      const first = new Map();
+      for (const g of groups.filter(preset).sort((a, b) => (a.id < b.id ? -1 : 1))) {
+        const kept = first.get(preset(g));
+        if (!kept) { first.set(preset(g), { ...g }); continue; }
+        kept.ids = [...new Set([...kept.ids, ...g.ids])];
+        for (const f of ["avoid", "level"]) if (!kept[f] && g[f]) kept[f] = g[f];
+      }
+      groups = groups.flatMap(g => !preset(g) ? [g] : first.get(preset(g)).id === g.id ? [first.get(preset(g))] : []);
+      out.groups = groups;
+      return JSON.stringify(out);
+    }
+    let cards, scores, mine, words, traps, sets;
+    for (const [id, v] of Object.entries(ents)) {
+      const rest = id.slice(id.indexOf(":") + 1);
+      if (c === "gcards") { cards = cards || sub("cards"); cards[rest] = { ...(isObj(cards[rest]) ? cards[rest] : {}), ...v }; }
+      else if (c === "gbatch" || c === "gtally" || c === "gtr") out[rest] = v;
+      else if (id === "set" || id === "last") out[id] = v;
+      else if (id.startsWith("miss:")) {
+        const had = Array.isArray(out.miss) ? out.miss : [];
+        out.miss = v ? (had.includes(rest) ? had : [...had, rest]) : had.filter(m => m !== rest);
+      }
+      else if (id.startsWith("w:")) (words = words || sub("words"))[rest] = v;
+      else if (id.startsWith("trap:")) (traps = traps || sub("traps"))[rest] = v;
+      else if (id.startsWith("set:")) (sets = sets || sub("sets"))[rest] = v;
+      else if (id.startsWith("used:")) out[rest] = v;
+      else if (c === "gmock" && id === "rows:scores") out.scores = v;
+      else if (c === "gmock") (mine = mine || sub("mine"))[rest.slice("mine:".length)] = v;
+      else (scores = scores || sub("scores"))[rest] = v;
+    }
+    return JSON.stringify(out);
+  }
   const idsWith = (ents, p) => Object.keys(ents).filter(i => i.startsWith(p));
   /** merged entries {id: value} over the current stored value → new raw string, or null when there is nothing to write */
   function encode(key, raw, ents) {
@@ -852,6 +938,7 @@ const PD3 = (() => {
     if (c === "raw") return typeof ents._ === "string" ? ents._ : null;
     let cur = raw === null ? (c === "known" ? [] : {}) : parse(raw);
     if (cur === undefined) return null;
+    if (c[0] === "g") return encodeGuidet(c, cur, ents);
     let out;
     if (c === "oral") {
       if (!isObj(cur)) return null;
@@ -917,12 +1004,14 @@ const PD3 = (() => {
     const dec = decode(key, raw), rec = recOf(s, key);
     if (dec === null) return !had;
     const now = Date.now(), codec = KEYS[key].codec;
+    // a device that was connected before Guidet læring synced meets its keys for the first time: a baseline, not a change
+    if (!had && GUIDET.includes(key)) base = true;
     let changed = !had;
     const take = (id, val) => {
       const h = hash(val), cur = rec.e[id];
       if (base) {
         if (val === null || (cur && cur[1] === h) || !shapeOk(key, id, val)) return;
-        rec.e[id] = [ruleOf(key, id)[0] === "lww" ? 0 : now, h, 1]; changed = true; return;
+        rec.e[id] = [["lww", "fcb"].includes(ruleOf(key, id)[0]) ? 0 : now, h, 1]; changed = true; return;
       }
       if (val === null && (!cur || cur[1] === HNULL)) return;
       if (cur && cur[1] === h) return;
@@ -931,6 +1020,8 @@ const PD3 = (() => {
     };
     for (const id of Object.keys(dec)) take(id, dec[id]);
     if (codec === "known" && !base) for (const id of Object.keys(rec.e)) if (rec.e[id][1] === HTRUE && !(id in dec)) take(id, false);
+    if (codec === "gl2b" && !base && raw !== null) for (const id of Object.keys(rec.e)) if (id.startsWith("miss:") && rec.e[id][1] === HTRUE && !(id in dec)) take(id, false);
+    if (codec === "gmine" && !base && raw !== null) for (const id of Object.keys(rec.e)) if (rec.e[id][1] !== HNULL && !(id in dec)) take(id, null);
     return changed;
   }
   function scanAll(s) { let ch = false; for (const key of Object.keys(KEYS)) if (scanKey(s, key, false)) ch = true; return ch; }
@@ -948,7 +1039,7 @@ const PD3 = (() => {
         let val;
         if (id in dec) val = hash(dec[id]) === ent[1] ? dec[id] : undefined;
         else if (ent[1] === HNULL) val = null;
-        else if (ent[1] === HFALSE && KEYS[key].codec === "known") val = false;
+        else if (ent[1] === HFALSE && (KEYS[key].codec === "known" || id.startsWith("miss:"))) val = false;
         if (val === undefined) { if (!(id in dec) && !full) ent[2] = 0; continue; }
         if (!shapeOk(key, id, val)) continue;
         e[id] = [ent[0], val]; sk[id] = ent[1];
@@ -1155,6 +1246,16 @@ const PD3 = (() => {
     if (e.key && PAGE_SET.has(e.key) && KEYS[e.key] && connected()) { pending[e.key] = { raw: e.newValue, enc: null, a: null, src: "storage" }; notify(); }
   });
 
+  // Guidet læring holds the Mine ord groups in memory and writes them all back: a stale page would delete a group that
+  // arrived through another tab, and the deletion would sync. So it reloads when the stored groups change under it.
+  if (PAGE === "assisted-learning.html") {
+    const MINE = "pd3-assisted-learning:mine:v1";
+    let left = null;
+    addEventListener("storage", e => { if (e.key === MINE && connected()) location.reload(); });
+    addEventListener("pagehide", () => { left = getRaw(MINE); });
+    addEventListener("pageshow", e => { if (e.persisted && connected() && getRaw(MINE) !== left) location.reload(); });
+  }
+
   // ── #sync=<code> link: removed from the address at once ────────────────────────────────
   let link = null;
   if (location.hash.startsWith("#sync=")) {
@@ -1199,6 +1300,9 @@ const PD3 = (() => {
     "or.footer": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),
     "pr.footer": { da: ["Din tekst gemmes kun i denne browser.", "Din tekst gemmes i denne browser og synkroniseres med din kode."],
                    en: ["Your text is stored only in this browser.", "Your text is stored in this browser and synced with your code."] },
+    "foot": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),        // Guidet læring
+    "info.p3": { da: ["Fremskridt gemmes kun i denne browser på denne enhed.", "Fremskridt gemmes i denne browser og synkroniseres med din kode."],
+                 en: ["Progress is stored only in this browser on this device.", "Progress is stored in this browser and synced with your code."] },
     "idx.cd.hint": { da: ["Gemmes kun i denne browser.", "Gemmes i denne browser og synkroniseres med din kode."],
                      en: ["Saved only in this browser.", "Saved in this browser and synced with your code."] },
   };
@@ -1214,8 +1318,8 @@ const PD3 = (() => {
       const now = t(key);
       if (was === now) continue;
       document.querySelectorAll(`[data-i18n="${key}"]`).forEach(n => { n.textContent = now; });
-      const foot = key === "footer" && document.getElementById("foot");
-      if (foot && foot.textContent === was) foot.textContent = now;
+      // texts a page wrote itself (the footer, the help dialog)
+      document.querySelectorAll("#foot, dialog p").forEach(n => { if (n.textContent === was) n.textContent = now; });
     }
   }
 

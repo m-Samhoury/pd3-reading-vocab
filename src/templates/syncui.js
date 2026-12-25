@@ -24,6 +24,9 @@
     "or.footer": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),
     "pr.footer": { da: ["Din tekst gemmes kun i denne browser.", "Din tekst gemmes i denne browser og synkroniseres med din kode."],
                    en: ["Your text is stored only in this browser.", "Your text is stored in this browser and synced with your code."] },
+    "foot": synced("Fremskridt gemmes kun i denne browser.", "Progress is stored only in this browser."),        // Guidet læring
+    "info.p3": { da: ["Fremskridt gemmes kun i denne browser på denne enhed.", "Fremskridt gemmes i denne browser og synkroniseres med din kode."],
+                 en: ["Progress is stored only in this browser on this device.", "Progress is stored in this browser and synced with your code."] },
     "idx.cd.hint": { da: ["Gemmes kun i denne browser.", "Gemmes i denne browser og synkroniseres med din kode."],
                      en: ["Saved only in this browser.", "Saved in this browser and synced with your code."] },
   };
@@ -39,8 +42,8 @@
       const now = t(key);
       if (was === now) continue;
       document.querySelectorAll(`[data-i18n="${key}"]`).forEach(n => { n.textContent = now; });
-      const foot = key === "footer" && document.getElementById("foot");
-      if (foot && foot.textContent === was) foot.textContent = now;
+      // texts a page wrote itself (the footer, the help dialog)
+      document.querySelectorAll("#foot, dialog p").forEach(n => { if (n.textContent === was) n.textContent = now; });
     }
   }
 
