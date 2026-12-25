@@ -235,6 +235,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.a1bb271b7c.js"></script>
 <script src="assets/lektier.76f44c7656.js"></script>
+<script src="assets/lektier-stats.beb732a9b9.js"></script>
 <script>
 (() => {
   const { el, store } = PD3;
@@ -333,6 +334,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     dAgain: ["Øv igen", "Practise again"], dPractice: ["Øvning. Den tæller ikke med.", "Practice. It does not count."], dStop: ["Stop øvningen", "Stop practising"],
     dNotSaved: ["Svaret er ikke sendt endnu. Det sendes, når du har forbindelse.", "Your answer is not sent yet. It goes when you are online."],
     copyLink: ["Kopiér link til din lærer", "Copy link for your teacher"], copied: ["Linket er kopieret", "Link copied"], copyByHand: ["Kopiér linket herfra:", "Copy the link from here:"],
+    myMistakes: ["Mine fejl", "My mistakes"],
     ownWords: ["Egne ord", "Your own words"], ownUsed: ["{0} af {1} brugt", "{0} of {1} used"], ownIn: ["brugt", "used"], ownOut: ["ikke brugt", "not used"],
     ownAdd: ["Tilføj nye ord", "Add new words"], ownEdit: ["Ret ordene", "Change the words"], ownCopy: ["Kopiér til Egne ord", "Copy for your own words"],
     ownLabel: ["Nye ord, ét på hver linje", "New words, one per line"], ownHow: ["Skriv betydningen efter =, hvis du vil: en henvisning = a referral", "Add a meaning after = if you like."],
@@ -398,6 +400,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const openTask = l => allOf(l).find(t => t.id === sel.tid) || allOf(l).find(t => !isDone(l, t) && !(t.set && t.set.locked)) || allOf(l)[0];
   const href = (lid, tid) => "#o=" + encodeURIComponent(lid) + (tid ? "/" + encodeURIComponent(tid) : "");
   function readHash() {
+    if (location.hash === "#stats") return { lid: "", tid: "", stats: true };      // PD3-61: Mine fejl
     const m = /^#o=([^/]+)(?:\/(.+))?$/.exec(location.hash);
     const dec = x => { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
     return m ? { lid: dec(m[1]), tid: dec(m[2]) } : { lid: "", tid: "" };
@@ -470,7 +473,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   }
 
   function list(l) {
-    const tasks = allOf(l), done = doneAll(l), cur = openTask(l), d = due(l);
+    const tasks = allOf(l), done = doneAll(l), cur = sel.stats ? null : openTask(l), d = due(l);
     const allBtn = tasks.length > 1 ? el("button", { type: "button", class: "btn sm lk-all", "aria-expanded": String(allTasks), "aria-controls": "tasks", "data-focus": "all" },
       bi(allTasks ? "fewer" : "all", "span", tasks.length)) : null;
     const aside = el("aside", { class: "k-ticket soft lk-list" + (allTasks ? " is-all" : ""), "aria-label": "Lektier" },
@@ -481,7 +484,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
         el("div", { class: "lk-prog" }, slots(tasks.length, done), el("b", { id: "count" }, bi("of", "span", done, tasks.length)))),
       el("div", { class: "k-perf", "aria-hidden": "true" }),
       el("div", { class: "k-part" }, allBtn, tasks.length ? el("ul", { class: "lk-lis", id: "tasks" }, ...tasks.map(t => row(l, t, !!cur && t.id === cur.id))) : bi("noTasks", "p"),
-        docLink(l, "lk-doc", "doc")),
+        docLink(l, "lk-doc", "doc"),
+        el("p", { class: "lk-doc" }, el("a", { href: "#stats", "data-focus": "stats", id: "statsLink", "aria-current": sel.stats ? "true" : null }, icon("search"), bi("myMistakes")))),
       lessons.length > 1 ? [el("div", { class: "k-perf lk-wide", "aria-hidden": "true" }), older(l, "k-part lk-wide")] : null);
     if (allBtn) allBtn.addEventListener("click", () => { allTasks = !allTasks; render(); });
     return aside;
@@ -1486,16 +1490,20 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return card;
   }
 
+  const statsDesk = () => el("section", { class: "k-card lk-desk lk-stats", "aria-labelledby": "deskH" },
+    el("h2", { id: "deskH", tabindex: "-1", "data-focus": "head" }, bi("myMistakes")), PD3Stats.view(lessons));
   function screen() {
-    const l = lesson(), t = openTask(l);
+    const l = lesson(), t = sel.stats ? null : openTask(l);
     if (t) sel.tid = t.id;                       // ticking the open task does not move on to another one
-    return el("div", { class: "lk-md" }, list(l), desk(l), older(l, "lk-narrowonly"));
+    return el("div", { class: "lk-md" }, list(l), sel.stats ? statsDesk() : desk(l), older(l, "lk-narrowonly"));
   }
   /** redraw in place: the focus and the scroll position stay where they were */
   function render() {
+    const opened = [...app.querySelectorAll(".st details")].map(d => d.open);      // stay as they were left
     const at = app.contains(document.activeElement) ? document.activeElement.closest("[data-focus]") : null;
     const key = at && at.dataset.focus, y = scrollY;
     show("lessons");
+    app.querySelectorAll(".st details").forEach((d, i) => { if (i < opened.length) d.open = opened[i]; });
     if (key) app.querySelector(`[data-focus="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
     scrollTo(0, y);
   }
@@ -1548,6 +1556,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     box.classList.remove("is-all");
     const all = box.querySelector(".lk-all");
     if (all) { all.setAttribute("aria-expanded", "false"); all.replaceChildren(bi("all", "span", allOf(l).length)); }
+    box.querySelector("#statsLink")?.removeAttribute("aria-current");
     for (const a of box.querySelectorAll("a[data-task]")) {
       const cur = a.dataset.task === tid;
       a.toggleAttribute("aria-current", cur); if (cur) a.setAttribute("aria-current", "true");
@@ -1557,7 +1566,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     app.querySelector("#deskH").focus({ preventScroll: true });
     if (matchMedia("(max-width: 859px)").matches) box.scrollIntoView({ block: "nearest" });
   }
-  addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid) { sel = h; justSent = sentElsewhere = backFailed = ""; if (shown === "lessons") { render(); app.querySelector("#deskH")?.focus(); } } });
+  addEventListener("hashchange", () => { const h = readHash(); if (h.lid !== sel.lid || h.tid !== sel.tid || h.stats !== sel.stats) { sel = h; justSent = sentElsewhere = backFailed = ""; if (shown === "lessons") { flush(); render(); app.querySelector("#deskH")?.focus(); } } });
 
   let shown = "", asked = null, turn = 0, seen = "", midnight = 0, writes = 0;
   function show(name) {

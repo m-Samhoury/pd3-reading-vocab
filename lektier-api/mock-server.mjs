@@ -55,7 +55,7 @@ export async function seed(storage, state, code = MOCK_CODE) {
     await storage.put(`lektier/${hashCode(code)}/.check/${day}.json`, JSON.stringify({ n: Math.min(DAY_LIMIT, state.check.used) }));
   }
   if (state?.questions) await storage.put(`lektier/${hashCode(code)}/.drills/questions.json`, JSON.stringify({ items: state.questions }));
-  for (const { work, marks, drills, ...homework } of state?.lessons || []) {
+  for (const { work, marks, drills, checks, ...homework } of state?.lessons || []) {
     const put = (part, data) => storage.put(`lektier/${hashCode(code)}/${homework.id}/${part}.json`, JSON.stringify(data));
     await put("homework", { rev: 1, docUrl: "", topic: "", ...homework });
     if (work) {
@@ -65,6 +65,7 @@ export async function seed(storage, state, code = MOCK_CODE) {
       await put("work", { ticks: {}, texts: {}, ...work, drills: answers });
     }
     if (marks) await put("marks", marks);
+    if (checks) await put("checks", checks);
     if (drills) await put("drills", { seq: Math.max(0, ...Object.values(drills).map(s => s.rev)), sets: drills });
   }
 }

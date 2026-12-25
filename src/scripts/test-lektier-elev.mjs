@@ -1280,6 +1280,37 @@ check("51 AC-7 an older server: no word list", await q(`!!document.querySelector
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: old.result.identifier });
 }
 
+// ── PD3-61: Mine fejl, against a hand count of three made-up marked texts (a fourth is not sent back) ──
+{
+const fixture = JSON.parse(readFileSync(path.join(repo, "src/fixtures/lektier-stats.sample.json"), "utf8"));
+const bars = () => q(`[...document.querySelectorAll('[data-stats="types"] li')].map(li => li.dataset.type + ":" + li.querySelector("b").textContent).join(" ")`);
+const came = () => q(`[...document.querySelectorAll('[data-stats="recurring"] li')].map(li => li.querySelector(".st-q").textContent + "|" + li.querySelector(".st-count").textContent).join(" ")`);
+const all = () => q(`document.querySelectorAll('[data-stats="all"] .st-marks li').length`);
+await reset(fixture); await open("lektier.html", { code: OWNER }); await settled();
+check("61 a row in the lesson opens Mine fejl", await waitFor(`document.getElementById("statsLink")`));
+await click("#statsLink"); await waitFor(`document.querySelector(".st")`);
+check("61 AC-3 the counts per type equal the hand count", await bars() === "6:3 8:2 5:1 7:1", await bars());
+check("61 AC-4 marked in two texts comes back; twice in one text does not", await came() === "tilfreds for|2 tekster", await came());
+check("61 AC-5 every mark with a type is listed once", await all() === 7, await all());
+check("61 AC-6 only a mark with an answer shows one", await q(`[...document.querySelectorAll(".st-marks li")].filter(li => /Din lærer skriver/.test(li.textContent)).length`) === 1);
+check("61 AC-7 caught in the self-check is its own line, not in the counts", /4\/1: 1/.test(await q(`document.querySelector('[data-stats="caught"]')?.textContent || ""`)), await q(`document.querySelector('[data-stats="caught"]')?.textContent`));
+check("61 a direction from three texts, per 100 words", /pr\. 100 ord/.test(await text()) && /(Færre|Flere|Omtrent)/.test(await text()));
+check("61 AC-8 the numbers are in a table too", await q(`document.querySelectorAll(".st table tbody tr").length`) === 6);
+check("61 the row is marked as current", await q(`document.getElementById("statsLink").getAttribute("aria-current")`) === "true" && await q(`!document.querySelector("a[data-task][aria-current]")`));
+for (const [width, scheme] of [[375, "light"], [375, "dark"], [1280, "light"], [1280, "dark"]]) {
+  await open("lektier.html#stats", { code: OWNER, width, scheme }); await settled(); await waitFor(`document.querySelector(".st")`);
+  await looksRight(`61 AC-10 ${width} ${scheme}`); await shot(`61-stats-${width}-${scheme}`);
+}
+await open("lektier.html#stats", { code: OWNER }); await settled();
+await click('a[data-task="w"]');
+check("61 a task click goes back to the task", await waitFor(`document.querySelector('.lk-desk[data-task="w"]') && !document.querySelector(".st")`));
+await reset({ lessons: [fixture.lessons[0]] }); await open("lektier.html#stats", { code: OWNER }); await settled();
+check("61 one text: no direction yet", /for tidligt/.test(await text()) && await q(`!document.querySelector('[data-stats="trend"]')`));
+await reset({ lessons: [fixture.lessons[3]] }); await open("lektier.html#stats", { code: OWNER }); await settled();
+check("61 nothing marked yet", await waitFor(`document.querySelector('[data-stats="none"]')`));
+noErrors("61 no console errors");
+}
+
 console.log(failures ? `${failures} FAIL` : "all ok");
 stop(); site.close();
 process.exit(failures ? 1 : 0);

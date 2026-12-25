@@ -476,6 +476,8 @@ When version 2 comes back it waits for him: both versions with only the marked p
 
 **Lektier: new words (PD3-51).** Under the text of a writing task the learner keeps a list of new words for that homework. A word gets a tick when the text uses it or a common ending of it (`PD3Lektier.usedWord`; never a part of another word). *Kopiér til Egne ord* gives the list as `word = meaning` lines for the `egne-ord` batch in chat, with the words already in Ord & Fraser listed apart; the Ord data file is loaded only when that panel opens. Needs the `pd3-lektier` function with `words.save`.
 
+**Lektier: Mine fejl (PD3-61).** The learner (`#stats`, Danish or English) and the teacher (same view, English) see the mistakes of the texts that were sent back: the words marked in more than one text, each mistake type per 100 words with the plain count, and how many the self-check caught. It is worked out in the page from the lessons (`src/templates/lektier-stats.js`, built as `assets/lektier-stats.<hash>.js`); nothing new is saved. The teacher's before-lesson brief also names what was written again. A right form shows only where the teacher gave it as the answer. The self-check numbers reach the learner only with the `pd3-lektier` function of PD3-61. `src/fixtures/lektier-stats.sample.json` holds invented texts for hand counting.
+
 ## Layout
 
 | Path | What |

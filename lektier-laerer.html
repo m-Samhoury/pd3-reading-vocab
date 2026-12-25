@@ -38,8 +38,9 @@
 .t-arch > summary::before { content: "▸"; }
 .t-arch[open] > summary::before { content: "▾"; }
 .t-done .t-ask { display: grid; gap: 8px; }
-.t-give { width: 100%; justify-content: center; margin-top: 14px; }
-.t-give[aria-current] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
+.t-lbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.t-lbtns .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding-inline: 10px; }
+.t-lbtns .btn[aria-current] { background: var(--kobolt-tint); box-shadow: inset 0 0 0 2px var(--kobolt-text); }
 .t-listhead h1 { font-size: 1.375rem; }
 .t-listhead .btn { white-space: nowrap; padding-inline: 12px; }
 .lk-mini { font-size: .9375rem; font-weight: 700; margin: 14px 0 6px; }
@@ -355,11 +356,11 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 .b-plain { grid-template-columns: minmax(0, 1fr) auto; }
 .b-page { padding-bottom: 12px; }
 .t-listcol .lk-mini { margin-top: 9px; }
-.t-listcol .t-give { margin-top: 8px; }   /* the first row of the list must not push a lesson past 800 px */
+.t-listcol .t-lbtns { margin-top: 8px; }   /* the first row of the list must not push a lesson past 800 px */
 @media (pointer: coarse), (max-width: 560px) { .b-a { min-height: 44px; } }
 @media (max-width: 560px) {
   .b-wait { grid-template-columns: minmax(0, 1fr); padding: 12px; } .b-wait > .k-i { display: none; }
-  .b-a:not(.b-dr, .b-plain) .b-st { grid-column: 2; white-space: normal; }
+  .b-a:not(.b-dr, .b-plain, .b-rep) .b-st { grid-column: 2; white-space: normal; }
 }
 </style>
 
@@ -380,6 +381,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="assets/common.a1bb271b7c.js"></script>
 <script src="assets/lektier.76f44c7656.js"></script>
+<script src="assets/lektier-stats.beb732a9b9.js"></script>
 <script src="src/vendor/recogito.js?v=4.4.0"></script>
 <script>
 (() => {
@@ -650,7 +652,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     const coming = byDate.filter(l => l.date >= today()), past = byDate.filter(l => l.date < today()).reverse();
     const row = (key, i, title, sub, extra) => el("li", { class: "lk-li" + (cur === key ? " is-cur" : ""), "data-key": key },
       el("span", { class: "t-ico" }, icon(i)),
-      el("a", { class: "lk-lia", href: key === "new" || key === "brief" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
+      el("a", { class: "lk-lia", href: key === "new" || key === "brief" || key === "stats" ? "#" + key : key.startsWith("t=") ? "#" + key : "#l=" + key, "aria-current": cur === key ? "true" : null }, el("span", null, title), el("small", null, sub), extra));
     const lessonRow = (l, i) => { const ids = live(l).map(t => t.id), sets = setsOf(l);
       const all = ids.length + sets.length, n = doneOf(l, ids) + sets.filter(s => s.done).length;
       const late = l.archived ? 0 : api.lateDays(l), unsaved = drafts.get(l.id)?.said ? " · not saved" : "";
@@ -681,7 +683,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
           row(x.key, "check", `${x.lesson.topic || "Lesson"}: marked text`, marksOf(x).v2?.closedAt ? `Closed ${sentAt(marksOf(x).v2.closedAt)}` : `Sent back ${sentAt(marksOf(x).sentBackAt)}`))),
         group("Earlier", past.map(l => lessonRow(l, "check"))),
         archive(archived.map(l => lessonRow(l, "check")))),
-        drillsOn && el("a", { class: "btn sm t-give", href: "#drills", "data-key": "drills", "aria-current": cur === "drills" ? "true" : null }, icon("cards"), "Give drills")));   // under the lessons, not a row among them
+        el("div", { class: "t-lbtns" },                // under the lessons, not rows among them; side by side, so the column grows no taller
+          drillsOn && el("a", { class: "btn sm t-give", href: "#drills", "data-key": "drills", "aria-current": cur === "drills" ? "true" : null }, "Give drills"),
+          lessons.length > 0 && el("a", { class: "btn sm", href: "#stats", "data-key": "stats", "aria-current": cur === "stats" ? "true" : null }, "Mistakes"))));
     all.addEventListener("click", () => { listOpen = !listOpen; col.classList.toggle("is-open", listOpen); all.setAttribute("aria-expanded", String(listOpen)); all.textContent = listOpen ? "Hide lessons" : "All lessons"; });
     return col;
   }
@@ -2341,8 +2345,17 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
         el("div", { class: "b-col" },
           late.length > 0 && briefSection("Late", null, el("ul", { class: "b-rows b-late" }, late.map(x => briefRow("#l=" + x.lesson.id, "", ...briefHole(false),
             el("span", { class: "b-n" }, `${x.lesson.topic || "Lesson"}: ${clip(x.text)}`), tag("clock", lateText(api.daysLate(x.lesson)), "almost"))))),
-          briefNext(next)),
+          briefNext(next), briefRepeated()),
         el("div", { class: "b-col" }, drillsOn && briefDrillBlock(), briefSelfCheck())));
+  }
+
+  // PD3-61: the learner's mistakes, the same view in English
+  const stats = () => el("section", { class: "k-card lk-desk", "data-view": "stats", "aria-labelledby": "deskH" },
+    el("h2", { id: "deskH", tabindex: "-1" }, "The student's mistakes"), PD3Stats.view(lessons, { en: true }));
+  function briefRepeated() {
+    const list = PD3Stats.repeated(lessons);
+    return list.length > 0 && briefSection("Your student wrote this again", "marked in more than one text", el("ul", { class: "b-rows" }, list.map(r => briefRow("#stats", "b-rep",
+      el("span", { class: "t-n", title: r.typeName }, String(r.type)), el("span", { class: "b-n", lang: "da" }, `“${r.quote}”`), el("span", { class: "b-st" }, `in ${r.texts} texts`)))));
   }
 
   const noLibrary = () => el("section", { class: "k-card lk-desk lk-stack", "aria-labelledby": "deskH" },
@@ -2350,12 +2363,13 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
 
   // what to open when the address names nothing: a waiting text, else the next lesson, else the latest
   const fallback = () => lessons.length ? "brief" : null;   // PD3-62: with no item chosen, the brief
-  const exists = key => key === "new" || key === "brief" && lessons.length > 0 || key === "drills" && drillsOn || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
+  const exists = key => key === "new" || (key === "brief" || key === "stats") && lessons.length > 0 || key === "drills" && drillsOn || lessons.some(l => l.id === key) || sentTexts().some(x => x.key === key);
   function fromHash() {
     const h = location.hash;
     if (h === "#new") return "new";
     if (h === "#drills" && drillsOn) return "drills";
     if (h === "#brief") return fallback();
+    if (h === "#stats") return lessons.length ? "stats" : null;
     const key = h.startsWith("#l=") ? h.slice(3) : h.startsWith("#t=") ? h.slice(1) : null;
     return key && exists(key) ? key : fallback();
   }
@@ -2366,7 +2380,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (!cur) return show(emptyScreen());
     const x = cur.startsWith("t=") ? sentTexts().find(i => i.key === cur) : null;
     view?.destroy(); view = null;
-    app.replaceChildren(el("div", { class: "lk-page" + (cur === "brief" ? " b-page" : ""), "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "brief" ? brief() : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : cur === "new" || drafts.has(cur) ? homework(cur, said) : statusView(lessonOf(cur), said))));
+    app.replaceChildren(el("div", { class: "lk-page" + (cur === "brief" ? " b-page" : ""), "data-state": "ready" }, el("div", { class: "lk-md" }, listColumn(), x ? reading(x) : cur === "stats" ? stats() : cur === "brief" ? brief() : cur === "drills" ? (nextLesson() ? library(nextLesson()) : noLibrary()) : cur === "new" || drafts.has(cur) ? homework(cur, said) : statusView(lessonOf(cur), said))));
     if (x) { view?.mount(); markOpened(x); }          // the drills step has no marking view
   }
   // back on the tab: fetch what the learner has sent since, without touching anything he has typed
