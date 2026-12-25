@@ -321,5 +321,25 @@ ok((await laerer("words.save", { lessonId: "s1", rev: 2, words: [] })).status ==
   ok(JSON.stringify(e.checks) === JSON.stringify(t.checks) && e.checks.w.total === 1 && !JSON.stringify(e.checks).includes("places"), "the learner gets the same self-check numbers, no places");
 }
 
+// ── PD3-49: where a card of the learner's own mistakes stands ──
+{
+  const fixture = JSON.parse((await import("node:fs")).readFileSync(new URL("../src/fixtures/lektier-stats.sample.json", import.meta.url), "utf8"));
+  await seed(storage, fixture);
+  const card = (more = {}) => ({ lessonId: "s1", taskId: "w", offset: 32, box: 1, due: "2027-02-01", hidden: false, at: "2020-01-31T10:00:00.000Z", ...more });
+  ok((await elev("get")).data.cards === true, "get says the server keeps cards");
+  let r = await elev("card.save", card());
+  ok(r.status === 200 && r.data.lesson.work.cards["w:32"].due === "2027-02-01", "a card's place is saved");
+  r = await elev("card.save", card({ due: "2027-03-01", at: "2020-01-30T10:00:00.000Z" }));
+  ok(r.status === 200 && r.data.lesson.work.cards["w:32"].due === "2027-02-01", "an older save is dropped");
+  r = await elev("card.save", card({ hidden: true, at: "2020-01-31T11:00:00.000Z" }));
+  ok(r.data.lesson.work.cards["w:32"].hidden === true, "a newer one wins");
+  r = await elev("card.save", card({ offset: 40, at: "2099-01-01T00:00:00.000Z" }));
+  ok(r.data.lesson.work.cards["w:40"].at < "2099", "a clock set ahead is brought back");
+  ok(!(await laerer("get")).data.lessons[0].work.cards, "the teacher does not get the cards");
+  ok((await laerer("card.save", card())).status === 400, "only the learner saves a card");
+  for (const [bad, why] of [[{ box: 6 }, "box 6"], [{ due: "soon" }, "no day"], [{ at: "now" }, "no time"], [{ offset: -1 }, "offset"], [{ taskId: "nope" }, "unknown task"], [{ lessonId: "s4" }, "a text not sent back"]])
+    ok((await elev("card.save", card(bad))).status === 400, `card ${why}: 400`);
+}
+
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);

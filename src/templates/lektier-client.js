@@ -181,5 +181,79 @@
       .test(String(text).normalize("NFC").toLocaleLowerCase("da"));
   }
 
-  window.PD3Lektier = { usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, site, logo, taskLinks, drillSets, drillNext, judge, sentence };
+  // ── Mine fejl as cards (PD3-49): the learner's own sentences with the teacher's marks ──
+  const CARD_DAYS = [1, 1, 3, 7, 16, 35];                     // days until the next time, by box
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const addDays = (day, n) => { const [y, m, d] = day.split("-").map(Number); return dayKey(new Date(y, m - 1, d + n)); };
+  // a full stop after these does not end a sentence
+  const SHORT = new Set(["f.eks", "bl.a", "kl", "ca", "dvs", "nr", "evt", "pga", "inkl", "ekskl", "hr", "dr", "st"]);
+  /** the sentences of a text as [from, to), without the space around them. One ends at a line break, or at . ! ?
+      followed by a capital: so "den 3. maj" and "f.eks. Anna" stay whole */
+  function sentences(text) {
+    const out = [];
+    const add = (a, b) => { const s = text.slice(a, b), lead = s.length - s.trimStart().length, to = a + s.trimEnd().length; if (to > a + lead) out.push([a + lead, to]); };
+    let at = 0;
+    const end = /\n|[.!?]+["”»)]*(?=[^\S\n]+["“”»«(]?\p{Lu})/gu;
+    let m;
+    while ((m = end.exec(text))) {
+      const word = (/[\p{L}.]*$/u.exec(text.slice(at, m.index)) || [""])[0].toLocaleLowerCase("da");
+      if (m[0][0] === "." && SHORT.has(word)) continue;
+      // a date with a capital month: "den 3. Maj"
+      if (m[0] === "." && /\d$/.test(text.slice(at, m.index)) && /^\s+(Januar|Februar|Marts|April|Maj|Juni|Juli|August|September|Oktober|November|December)/.test(text.slice(m.index + 1))) continue;
+      add(at, m.index + m[0].length); at = m.index + m[0].length;
+    }
+    add(at, text.length);
+    return out;
+  }
+  const bag = s => String(s).normalize("NFC").toLocaleLowerCase("da").match(/[\p{L}\p{N}]+/gu) || [];
+  /** the learner's own version 2 sentence closest to this one: at least half of its words, else none */
+  function sameSentence(sentence, v2) {
+    const want = bag(sentence);
+    let best = "", score = 0;
+    for (const [a, b] of sentences(v2)) {
+      const s = v2.slice(a, b), have = bag(s), n = want.filter(w => { const i = have.indexOf(w); if (i < 0) return false; have.splice(i, 1); return true; }).length;
+      if (n > score) { score = n; best = s; }
+    }
+    return want.length && score * 2 >= want.length ? best : "";
+  }
+  const changedSentence = (sentence, v2) => { const s = sameSentence(sentence, v2); return s === sentence ? "" : s; };
+  /** one card for every sentence with marked mistakes in a text that was sent back */
+  function mistakeCards(lessons) {
+    const out = [];
+    for (const l of lessons || []) for (const t of l.tasks || []) {
+      const m = l.marks && l.marks[t.id], x = textsOf(l, t.id), v1 = x.v1;
+      if (t.removed || !m || !m.sentBackAt || !v1 || !v1.sentAt) continue;
+      const text = String(v1.text), spans = sentences(text), closed = !!(m.v2 && m.v2.closedAt);
+      const marks = (m.items || []).filter(i => i.type >= 1 && i.type <= 9 && !i.note && !i.good && i.end > i.start);
+      let groups = [];
+      for (const i of marks) {
+        const hit = spans.filter(([a, b]) => a < i.end && b > i.start);
+        if (!hit.length) continue;
+        const g = { from: hit[0][0], to: hit[hit.length - 1][1], marks: [i] };
+        for (const o of groups.filter(o => o.from < g.to && o.to > g.from)) { g.from = Math.min(g.from, o.from); g.to = Math.max(g.to, o.to); g.marks.push(...o.marks); groups = groups.filter(y => y !== o); }
+        groups.push(g);
+      }
+      for (const g of groups.sort((a, b) => a.from - b.from)) {
+        const sentence = text.slice(g.from, g.to);
+        const list = g.marks.sort((a, b) => a.start - b.start).map(i => ({ id: String(i.id), from: Math.max(0, i.start - g.from), to: i.end - g.from,
+          type: i.type, quote: String(i.quote), answer: i.mode === "answer" ? String(i.answer || "") : "", comment: String(i.comment || ""),
+          state: closed && m.v2.decisions ? m.v2.decisions[i.id] || "" : "" }));
+        const saved = l.work && l.work.cards && l.work.cards[`${t.id}:${g.from}`];
+        out.push({ lid: l.id, tid: t.id, offset: g.from, key: `${l.id}/${t.id}:${g.from}`, topic: String(l.topic || ""), sentAt: String(v1.sentAt), sentence, marks: list,
+          fixed: list.every(k => k.state === "fixed") && x.v2 && x.v2.sentAt ? changedSentence(sentence, String(x.v2.text)) : "", saved: saved || null });
+      }
+    }
+    return out;
+  }
+  const cardDue = (card, day = dayKey()) => !(card.saved && card.saved.hidden) && (!card.saved || card.saved.due <= day);
+  /** after a try: longer breaks while it goes well, tomorrow after a miss. A clean try before its day changes nothing */
+  function cardNext(card, clean, day = dayKey()) {
+    const box = (card.saved && card.saved.box) || 0;
+    if (!clean) return { box: 0, due: addDays(day, 1) };
+    if (!cardDue(card, day)) return { box, due: card.saved.due };
+    const up = Math.min(box + 1, 5);
+    return { box: up, due: addDays(day, CARD_DAYS[up]) };
+  }
+
+  window.PD3Lektier = { dayKey, mistakeCards, cardDue, cardNext, usedWord, wordKey, enabled, code, call, taskStatus, doneCount, daysLate, homeworkDone, lateDays, linked, site, logo, taskLinks, drillSets, drillNext, judge, sentence };
 })();
