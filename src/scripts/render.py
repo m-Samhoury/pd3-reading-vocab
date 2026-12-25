@@ -172,6 +172,16 @@ def main(private=False):
     with open(os.path.join(assets, qr_name), "w", encoding="utf-8") as f:
         f.write(qr)
     js = js.replace("{{QR_SRC}}", "assets/" + qr_name)
+    # Guidet læring's sync button (the page comes from the data project): a file with a fixed name, so its template can load it
+    rules = css[css.index("/* sync popup (syncui.js)"):]
+    end = "@media print { .syncpop, .syncnote { display: none; } }"
+    rules = rules[:rules.index(end) + len(end)]
+    # the tabs (.pick) are not in the block Guidet læring pasted from common.css
+    rules = "\n".join(re.findall(r"^\.pick[ .:\[].*?\}\s*$", css, re.M | re.S)) + "\n" + rules
+    read = lambda name: open(os.path.join(TPL, name), encoding="utf-8").read()
+    guidet = "\n".join([read("guidet-sync-shim.js").replace("{{CSS}}", json.dumps(rules, ensure_ascii=False)), read("sync.js"), read("syncui.js")])
+    with open(os.path.join(assets, "guidet-sync.js"), "w", encoding="utf-8") as f:
+        f.write(guidet.replace("{{QR_SRC}}", "assets/" + qr_name))
     files = {"pd3-data": f"window.PD3_RAW={data};\n", "common-css": css, "common-js": js}
     names = {}
     for key, text in files.items():

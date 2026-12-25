@@ -29,8 +29,8 @@ await check("null stored: merge(null, x) is sanitized x (AC-4)", () => {
   assert.deepEqual(merge(null, x), sanitize(x));
   assert.deepEqual(merge(null, x), x);
 });
-await check("unknown keys dropped: mbp, theme, lang, assisted-learning, study (AC-3)", () => {
-  const bad = ["mbp.v1.progress", "pd3.theme", "pd3.lang", "pd3-assisted-learning:progress:v1", "pd3.study.v1", "other.key", "__proto__"];
+await check("unknown keys dropped: mbp, theme, lang, klip, study (AC-3)", () => {
+  const bad = ["mbp.v1.progress", "pd3.theme", "pd3.lang", "pd3.klip.v1", "pd3.study.v1", "other.key", "__proto__"];
   const keys = {};
   for (const k of bad) keys[k] = rec({ _: ent(1, "x") });
   keys["pd3.oral.en"] = rec({ _: ent(1, "1") });
@@ -361,6 +361,88 @@ await check("handler: stores only allowlisted keys", async () => {
   const r = await h(evt("POST", { code: CODE }, JSON.stringify(snap({ "mbp.v1.progress": rec({ _: ent(1, "x") }), "pd3.theme": rec({ _: ent(1, "dark") }), "pd3.oral.en": rec({ _: ent(1, "1") }) }))));
   assert.deepEqual(Object.keys(body(r).keys), ["pd3.oral.en"]);
   assert.ok(!st.files.get("progress/ABCDEFGHJKLMNPQR.json").text.includes("mbp"));
+});
+
+// ── Guidet læring ──
+const G = "pd3-assisted-learning:";
+const two = (key, a, b) => merge(snap({ [G + key]: rec(a) }), snap({ [G + key]: rec(b) })).keys[G + key].e;
+await check("guidet: all 14 keys are in the allowlist", () => {
+  assert.equal(Object.keys(KEYS).filter((k) => k.startsWith(G)).length, 14);
+});
+await check("guidet cards: reviews of both are kept, the schedule comes from the side reviewed last", () => {
+  const a = { history: [["2026-12-01", 5], ["2026-12-03", 4]], interval: 9, introduced: "2026-12-01" };
+  const b = { history: [["2026-12-01", 5], ["2026-12-05", 2]], interval: 1, introduced: "2026-12-02" };
+  const [at, v] = two("progress:v1", { "c:x": ent(50, a) }, { "c:x": ent(10, b) })["c:x"];
+  assert.equal(at, 50);
+  assert.equal(v.interval, 1);
+  assert.equal(v.introduced, "2026-12-01");
+  assert.deepEqual(v.history, [["2026-12-01", 5], ["2026-12-03", 4], ["2026-12-05", 2]]);
+  assert.deepEqual(two("progress:v1", { "c:x": ent(5, a) }, { "c:x": ent(5, a) })["c:x"][1], a);
+});
+await check("guidet score lists, seen lists, trap counts and tallies are not lost", () => {
+  const m = two("mock:v1", { "rows:scores": ent(1, [["2026-12-02", 3]]), "used:used": ent(1, ["p"]) }, { "rows:scores": ent(2, [["2026-12-01", 4]]), "used:used": ent(2, ["q"]) });
+  assert.deepEqual(m["rows:scores"][1], [["2026-12-01", 4], ["2026-12-02", 3]]);
+  assert.deepEqual(m["used:used"][1], ["p", "q"]);
+  const l = two("l2b:v1", { "trap:x": ent(9, 2), "set:s": ent(9, [3, 5, "2026-12-01"]) }, { "trap:x": ent(1, 4), "set:s": ent(1, [5, 5, "2026-12-04"]) });
+  assert.equal(l["trap:x"][1], 4);
+  assert.deepEqual(l["set:s"][1], [5, 5, "2026-12-04"]);
+  assert.deepEqual(two("grammar:v2", { "t:a": ent(9, [1, 2]) }, { "t:a": ent(1, [3, 6]) })["t:a"][1], [3, 6]);
+});
+await check("guidet flashcard batch: the further one wins, a reshuffle beats it, an empty state never does", () => {
+  const far = { order: ["a"], done: [0, 1], cur: null }, near = { order: ["b"], done: [0], cur: null }, opened = { order: ["c"], done: [], score: {}, cur: null };
+  const busy = { order: ["d"], done: [], cur: { bi: 0 } }, shuffled = { ...opened, reset: 5 };
+  const win = (a, b) => two("fcbatch:v1", { "s:all": a }, { "s:all": b })["s:all"];
+  assert.deepEqual(win(ent(8, near), ent(0, far)), [8, far]);
+  assert.deepEqual(win(ent(8, far), ent(9, opened))[1], far);
+  assert.deepEqual(win(ent(8, busy), ent(9, opened))[1], busy);
+  assert.deepEqual(win(ent(8, far), ent(9, shuffled))[1], shuffled);
+  assert.deepEqual(win(ent(9, shuffled), ent(3, far))[1], shuffled);
+  const repeat = { order: ["a"], done: [0], cur: { bi: 1 }, reset: 7 };
+  assert.deepEqual(win(ent(8, far), ent(9, repeat))[1], repeat);       // a repeated batch stays repeated
+  assert.deepEqual(win(ent(8, far), ent(0, repeat))[1], far);          // but not from a device that has just connected
+});
+await check("guidet 2B misses: both devices' are kept, the last change to one word wins", () => {
+  const m = two("l2b:v1", { "miss:a": ent(7, true), "miss:c": ent(3, true) }, { "miss:b": ent(5, true), "miss:c": ent(9, false) });
+  assert.deepEqual([m["miss:a"][1], m["miss:b"][1], m["miss:c"][1]], [true, true, false]);
+});
+await check("guidet flashcard batches: finished ones of both devices are kept, of one half-done batch the further card", () => {
+  const order = Array.from({ length: 60 }, (_, i) => "c" + String(i).padStart(2, "0"));
+  const win = (a, b) => two("fcbatch:v1", { "s:all": a }, { "s:all": b })["s:all"][1];
+  const at = (bi, n) => ({ bi, phase: "first", queue: [], pile: [], first: Object.fromEntries(order.slice(0, n).map((id) => [id, true])) });
+  const p3 = { order, done: [2], score: { 2: { ok: 1 } }, cur: null }, p2 = { order, done: [1], score: { 1: { ok: 2 } }, cur: null };
+  for (const b of [ent(9, p2), ent(0, p2)]) {
+    const m = win(ent(8, p3), b);
+    assert.deepEqual([...m.done].sort(), [1, 2]);
+    assert.deepEqual(Object.keys(m.score).sort(), ["1", "2"]);
+  }
+  const small = { order, done: [], cur: at(0, 2) }, big = { order, done: [], cur: at(0, 15) };
+  for (const b of [ent(0, big), ent(9, big)]) assert.equal(Object.keys(win(ent(8, small), b).cur.first).length, 15);
+  assert.equal(Object.keys(win(ent(8, big), ent(0, small)).cur.first).length, 15);
+  // finished on one device: the other's card in that batch is over
+  assert.equal(win(ent(8, big), ent(9, { order, done: [0], cur: null })).cur, null);
+  // the same cards under another batch number still count
+  const moved = { order: [...order.slice(20, 40), ...order.slice(0, 20), ...order.slice(40)], done: [0], score: { 0: { ok: 7 } }, cur: null };
+  const n = win(ent(8, p3), ent(9, moved));
+  assert.deepEqual([n.done.length, n.done.includes(0) || n.done.includes(1)], [2, true]);
+  // a repeat marks only its batch
+  const repeat = { order, done: [], cur: at(2, 1), redo: { 2: 100 } };
+  const r = win(ent(8, { order, done: [1, 2], cur: null }), ent(9, repeat));
+  assert.deepEqual([r.done, r.cur.bi], [[1], 2]);
+  assert.deepEqual(win(ent(9, repeat), ent(8, { order, done: [1, 2], cur: null })).done, [1]);
+  assert.deepEqual(win(ent(8, p3), ent(8, p3)), p3);
+  const shuffledOnce = { order, done: [], score: {}, cur: null, reset: 5, redo: {} };
+  assert.deepEqual(win(ent(8, shuffledOnce), ent(8, shuffledOnce)), shuffledOnce);
+  // at a join the result carries the stored side's marks, so its next change does not replace the selection
+  const joined = win(ent(8, { order, done: [], cur: null }), ent(0, { order, done: [0, 1], score: {}, cur: null, reset: 9 }));
+  assert.deepEqual([[...joined.done].sort(), joined.reset], [[0, 1], undefined]);
+  // a repeat the first device left half done does not remove the joiner's finished batch
+  const half = win(ent(8, repeat), ent(0, { order, done: [2], score: {}, cur: null }));
+  assert.deepEqual([half.done, half.redo], [[2], repeat.redo]);
+});
+await check("guidet Mine ord: a deletion wins when newer; a group under another id is dropped", () => {
+  const g = { id: "mine_1", name: "A", ids: ["x"] };
+  assert.equal(two("mine:v1", { "g:mine_1": ent(1, g) }, { "g:mine_1": ent(2, null) })["g:mine_1"][1], null);
+  assert.deepEqual(two("mine:v1", { "g:mine_2": ent(1, g) }, {}), {});
 });
 
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
