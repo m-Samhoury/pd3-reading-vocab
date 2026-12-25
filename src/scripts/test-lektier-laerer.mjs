@@ -835,6 +835,11 @@ await open({ code: OWNER, hash: "#brief" }); await waitFor(`document.querySelect
 check("links: Before the lesson names the site too", await ev(`document.querySelector(".b-n").textContent`) === "Se YouTube");
 await view(1280, false);
 
+await ev(`localStorage.setItem("pd3-linktitles:v1", JSON.stringify({ "https://www.youtube.com/watch?v=abc": "En tur i skoven" }))`);
+await ev(`location.hash = "#l=lk"`); await waitFor(`document.querySelector("#app .lk-task")`);
+check("links: a looked-up title names the video", await ev(`document.querySelector("#app .lk-task .lk-title").textContent`) === "Se En tur i skoven");
+await ev(`localStorage.removeItem("pd3-linktitles:v1")`);
+
 // ── PD3-55: the drill library ──
 const LIB = path.join(process.env.PD3_EXAMS || path.join(siteRoot, "..", "PD3 samples collection (2004-2024)"), "pd3-data", "drill-library.json");
 const drillRequests = () => requests.filter(u => /\/drills-/.test(u)).map(u => u.replace(/.*\/drills-(\d)\..*/, "$1")).join();

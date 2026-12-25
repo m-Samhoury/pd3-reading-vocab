@@ -53,8 +53,9 @@
 /* a web address: a button with the site's logo and name; the address itself is under "Vis link" in the open task */
 .lk-logo { display: inline-block; flex: none; width: 18px; height: 18px; background: center / contain no-repeat; }
 .lk-logo.lk-ext { width: 12px; height: 12px; }
-.lk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 8px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 700; white-space: nowrap; vertical-align: middle; }
-.lk-chip:hover { background: var(--sunk); }
+.lk-link { display: inline-flex; max-width: 100%; margin: 2px 0; text-align: left; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 8px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 700; vertical-align: middle; }
+.lk-link:hover { background: var(--sunk); }
+.lk-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
 .lk-raw { font-size: .8125rem; min-width: 0; }
 .lk-raw summary { cursor: pointer; width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
 .lk-raw summary::-webkit-details-marker { display: none; }
