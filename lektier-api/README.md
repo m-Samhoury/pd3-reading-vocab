@@ -177,4 +177,4 @@ Since PD3-61 a lesson sent to the learner also carries `checks`, the same self-c
 
 ## Known limit
 
-*Open* (teacher) and *take back* (learner) at the very same moment can both succeed, because they write two different files. The text then counts as opened and unsent; the learner sends it again. The same small window exists between closing without a version 2 and sending one.
+The learner can take a sent text back at any time (`takeback`), also after it was opened or the task closed. Every version taken back is kept in `work.json` under `history` (the last 20). Unsent marks on version 1 follow their words into the edited text; a review of a version 2 that was taken back is reset (and kept in the history, never shown). A version 1 whose marks are sent back is edited as version 2. **Deploy the function before pages that offer this.**

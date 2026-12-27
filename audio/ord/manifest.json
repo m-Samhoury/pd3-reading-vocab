@@ -1,5 +1,15 @@
 {
  "items": {
+  "Alle ansatte bidrager til sundhedsvæsenet gennem skatten.": {
+   "cost": 58,
+   "file": "audio/ord/e_e_bidrage_3.56692dff4e.mp3",
+   "hash": "56692dff4e",
+   "id": "e-e-bidrage_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Alle borgere får et gult sundhedskort fra kommunen.": {
    "cost": 52,
    "file": "audio/ord/e_e_gul_3.7658e0e5e0.mp3",
@@ -70,6 +80,16 @@
    "provider": "cartesia",
    "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
+  "Alle skal bidrage med noget.": {
+   "cost": 28,
+   "file": "audio/ord/e_e_bidrage_2.bc9d397ee6.mp3",
+   "hash": "bc9d397ee6",
+   "id": "e-e-bidrage_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Alle, der bor i Danmark, er omfattet af sygesikringen.": {
    "cost": 54,
    "file": "audio/ord/e_e_omfattet_3.986937eaf1.mp3",
@@ -119,6 +139,16 @@
    "model": "sonic-3.6",
    "provider": "cartesia",
    "voice": "58405400-47bd-4003-8b56-77006537ce63"
+  },
+  "Appen giver en tidsbesparelse på ti minutter.": {
+   "cost": 46,
+   "file": "audio/ord/e_e_tidsbesparelse_2.54c10f13b3.mp3",
+   "hash": "54c10f13b3",
+   "id": "e-e-tidsbesparelse_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
   "Arbejdet giver dem en struktur i hverdagen, og det har en positiv påvirkning på sundheden.": {
    "cost": 92,
@@ -200,6 +230,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Borgerne vil gerne have læger tættere på deres hjem.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_taet_4.7a85c0790e.mp3",
+   "hash": "7a85c0790e",
+   "id": "e-e-taet_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Branden gav omfattende skader på sygehuset.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_omfattende_4.fdb0fce552.mp3",
+   "hash": "fdb0fce552",
+   "id": "e-e-omfattende_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Brugerbetaling på museer kan være en barriere for mange familier.": {
    "cost": 67,
    "file": "audio/ord/o_kultur_brugerbetaling_s.3cf3a36d2d.mp3",
@@ -210,11 +260,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Butikken har åbent indtil klokken otte.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_indtil_2.53a4e0a3b1.mp3",
+   "hash": "53a4e0a3b1",
+   "id": "e-e-indtil_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Børn har brug for trygge rammer.": {
+   "cost": 33,
+   "file": "audio/ord/e_e_rammer_1.0dfe15b8a8.mp3",
+   "hash": "0dfe15b8a8",
+   "id": "e-e-rammer_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Børnene glæder sig til jul.": {
    "cost": 29,
    "file": "audio/ord/x_glaede_sig_til_1.9505636346.mp3",
    "hash": "9505636346",
    "id": "x-glaede_sig_til-1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Børnene sover bedst i vante rammer.": {
+   "cost": 36,
+   "file": "audio/ord/e_e_vant_2.e82372296b.mp3",
+   "hash": "e82372296b",
+   "id": "e-e-vant_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -270,6 +350,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Danmark har et omfattende velfærdssystem.": {
+   "cost": 42,
+   "file": "audio/ord/e_e_omfattende_3.e89d60a481.mp3",
+   "hash": "e89d60a481",
+   "id": "e-e-omfattende_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "De bar kisten ind i kirken.": {
    "cost": 27,
    "file": "audio/ord/e_e_kiste_2.2ae1f547a7.mp3",
@@ -307,6 +397,26 @@
    "id": "o-unge-under-18-og-kriminalitet-proeve_graenser-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "De fleste patienter er tilfredse med behandlingen.": {
+   "cost": 50,
+   "file": "audio/ord/e_e_tilfreds_med_3.45abb8c9a3.mp3",
+   "hash": "45abb8c9a3",
+   "id": "e-e-tilfreds_med_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "De foreløbige tal viser flere indlæggelser i år.": {
+   "cost": 51,
+   "file": "audio/ord/e_e_foreloebig_3.25490edfc9.mp3",
+   "hash": "25490edfc9",
+   "id": "e-e-foreloebig_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -357,6 +467,36 @@
    "id": "o-daginstitutioner-dele-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "De ovennævnte regler gælder fra januar.": {
+   "cost": 41,
+   "file": "audio/ord/e_e_ovennaevnte_3.e10318843d.mp3",
+   "hash": "e10318843d",
+   "id": "e-e-ovennaevnte_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "De pårørende får for lidt hjælp fra kommunen.": {
+   "cost": 49,
+   "file": "audio/ord/e_e_paaroerende_3.74ce1b6684.mp3",
+   "hash": "74ce1b6684",
+   "id": "e-e-paaroerende_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "De pårørende venter i venteværelset.": {
+   "cost": 39,
+   "file": "audio/ord/e_e_paaroerende_2.c3b2ff8adb.mp3",
+   "hash": "c3b2ff8adb",
+   "id": "e-e-paaroerende_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -425,6 +565,16 @@
    "file": "audio/ord/e_e_omfattet_2.8b7a61c89c.mp3",
    "hash": "8b7a61c89c",
    "id": "e-e-omfattet_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Den lange tur var en anstrengelse.": {
+   "cost": 34,
+   "file": "audio/ord/e_e_anstrengelse_2.8f221190f0.mp3",
+   "hash": "8f221190f0",
+   "id": "e-e-anstrengelse_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -700,6 +850,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Det er besværligt at parkere i byen.": {
+   "cost": 37,
+   "file": "audio/ord/e_e_besvaerlig_1.ecf3c518ad.mp3",
+   "hash": "ecf3c518ad",
+   "id": "e-e-besvaerlig_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er en anstrengelse at løbe op ad trappen.": {
+   "cost": 46,
+   "file": "audio/ord/e_e_anstrengelse_1.f788438a02.mp3",
+   "hash": "f788438a02",
+   "id": "e-e-anstrengelse_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Det er en måde at holde forbindelsen med familie og venner, især hvis de bor langt væk.": {
    "cost": 90,
    "file": "audio/ord/o_brug_af_sociale_medier_holde_forbindel.57e61e0955.mp3",
@@ -710,11 +880,31 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Det er en stor tidsbesparelse for mig.": {
+   "cost": 38,
+   "file": "audio/ord/e_e_tidsbesparelse_1.6d8a3651ec.mp3",
+   "hash": "6d8a3651ec",
+   "id": "e-e-tidsbesparelse_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Det er en ulempe, at der er langt til lægen.": {
    "cost": 45,
    "file": "audio/ord/e_e_ulempe_2.49a6f5e99d.mp3",
    "hash": "49a6f5e99d",
    "id": "e-e-ulempe_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er et omfattende arbejde.": {
+   "cost": 29,
+   "file": "audio/ord/e_e_omfattende_1.f72b9c888b.mp3",
+   "hash": "f72b9c888b",
+   "id": "e-e-omfattende_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -735,6 +925,16 @@
    "file": "audio/ord/e_e_grundlaeggende_2.284a06ff08.mp3",
    "hash": "284a06ff08",
    "id": "e-e-grundlaeggende_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er kun en foreløbig plan.": {
+   "cost": 30,
+   "file": "audio/ord/e_e_foreloebig_2.b2771a4511.mp3",
+   "hash": "b2771a4511",
+   "id": "e-e-foreloebig_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -790,6 +990,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Det er netop det, jeg mener.": {
+   "cost": 28,
+   "file": "audio/ord/e_e_netop_1.a9d854a355.mp3",
+   "hash": "a9d854a355",
+   "id": "e-e-netop_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Det er svært at få en studiebolig i København.": {
    "cost": 49,
    "file": "audio/ord/o_studieboliger_studiebolig_s.8ab054646f.mp3",
@@ -805,6 +1015,16 @@
    "file": "audio/ord/e_e_usund_1.741f15956e.mp3",
    "hash": "741f15956e",
    "id": "e-e-usund_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er valgfrit, om du vil deltage.": {
+   "cost": 35,
+   "file": "audio/ord/e_e_valgfri_2.4bfefcb6a5.mp3",
+   "hash": "4bfefcb6a5",
+   "id": "e-e-valgfri_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -1060,6 +1280,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Det nye hospital ligger tæt på motorvejen.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_taet_3.5dc5b6a96a.mp3",
+   "hash": "5dc5b6a96a",
+   "id": "e-e-taet_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Det skaber mulighed for en sund livsstil gennem aktiv transport": {
    "cost": 63,
    "file": "audio/ord/o_transportformer_en_sund_livsstil_s.06d8339b11.mp3",
@@ -1200,6 +1430,36 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Du kan henvende dig til mig i receptionen.": {
+   "cost": 42,
+   "file": "audio/ord/e_e_henvende_sig_1.2923a9d6a7.mp3",
+   "hash": "2923a9d6a7",
+   "id": "e-e-henvende_sig_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Du kan opnå meget på et år.": {
+   "cost": 30,
+   "file": "audio/ord/e_e_opnaa_1.543ea0242a.mp3",
+   "hash": "543ea0242a",
+   "id": "e-e-opnaa_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Du risikerer at miste dit pas.": {
+   "cost": 30,
+   "file": "audio/ord/e_e_risikere_1.0deaaca5f2.mp3",
+   "hash": "0deaaca5f2",
+   "id": "e-e-risikere_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Du skal passe på din telefon.": {
    "cost": 30,
    "file": "audio/ord/x_passe_paa_2.fddb990a5c.mp3",
@@ -1227,6 +1487,16 @@
    "id": "o-uddannelsesvalg-jobgaranti-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Efter oplægget fik politikerne mange spørgsmål.": {
+   "cost": 50,
+   "file": "audio/ord/e_e_oplaeg_4.af1a8ad260.mp3",
+   "hash": "af1a8ad260",
+   "id": "e-e-oplaeg_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -2570,11 +2840,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Er du pårørende til patienten?": {
+   "cost": 32,
+   "file": "audio/ord/e_e_paaroerende_1.3587e419fb.mp3",
+   "hash": "3587e419fb",
+   "id": "e-e-paaroerende_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Er du tilfreds med resultatet?": {
+   "cost": 30,
+   "file": "audio/ord/e_e_tilfreds_med_2.9978223d85.mp3",
+   "hash": "9978223d85",
+   "id": "e-e-tilfreds_med_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Er jeg omfattet af ordningen?": {
    "cost": 29,
    "file": "audio/ord/e_e_omfattet_1.e5aeaed9d4.mp3",
    "hash": "e5aeaed9d4",
    "id": "e-e-omfattet_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Er kurset valgfrit eller obligatorisk?": {
+   "cost": 38,
+   "file": "audio/ord/e_e_valgfri_1.2031b1e964.mp3",
+   "hash": "2031b1e964",
+   "id": "e-e-valgfri_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -2610,11 +2910,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Flere af de ovennævnte sygehuse skal lukke.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_ovennaevnte_4.2ccafb4e98.mp3",
+   "hash": "2ccafb4e98",
+   "id": "e-e-ovennaevnte_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Flere borgere henvender sig til lægen med stress.": {
+   "cost": 50,
+   "file": "audio/ord/e_e_henvende_sig_3.3f4b41f11a.mp3",
+   "hash": "3f4b41f11a",
+   "id": "e-e-henvende_sig_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Flere danskere vælger behandling på et privathospital.": {
    "cost": 56,
    "file": "audio/ord/e_e_privathospital_3.cca8799f06.mp3",
    "hash": "cca8799f06",
    "id": "e-e-privathospital_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Flere læger kritiserer udsagnet om vaccinen.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_udsagn_4.bcab29e69a.mp3",
+   "hash": "bcab29e69a",
+   "id": "e-e-udsagn_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -2787,6 +3117,26 @@
    "id": "o-arbejdsmiljoe-yde_sit_bedste-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Foreløbig bor jeg hos min bror.": {
+   "cost": 32,
+   "file": "audio/ord/e_e_foreloebig_1.1e76c4c6a6.mp3",
+   "hash": "1e76c4c6a6",
+   "id": "e-e-foreloebig_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Forskerne antager, at flere vil blive syge.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_antage_3.bc8fa7c56d.mp3",
+   "hash": "bc8fa7c56d",
+   "id": "e-e-antage_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -3420,6 +3770,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Har du det rigtige udstyr til turen?": {
+   "cost": 36,
+   "file": "audio/ord/e_e_udstyr_1.3c5e5e7a61.mp3",
+   "hash": "3c5e5e7a61",
+   "id": "e-e-udstyr_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Har du gode kost- og motionsvaner?": {
    "cost": 34,
    "file": "audio/ord/e_e_kost_og_motionsvaner_2.718f92ddab.mp3",
@@ -3590,6 +3950,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hospitalet holder lukket indtil videre.": {
+   "cost": 39,
+   "file": "audio/ord/e_e_indtil_4.a9134b3029.mp3",
+   "hash": "a9134b3029",
+   "id": "e-e-indtil_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hun blev forkølet efter turen.": {
    "cost": 31,
    "file": "audio/ord/x_forkoelet_3.2142336b46.mp3",
@@ -3645,6 +4015,16 @@
    "file": "audio/ord/x_taenke_over_3.07841fe059.mp3",
    "hash": "07841fe059",
    "id": "x-taenke_over-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvad betyder den nye lov egentlig for patienterne?": {
+   "cost": 50,
+   "file": "audio/ord/e_e_egentlig_3.e6c0c5deaf.mp3",
+   "hash": "e6c0c5deaf",
+   "id": "e-e-egentlig_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -3720,6 +4100,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hvad laver du egentlig nu?": {
+   "cost": 26,
+   "file": "audio/ord/e_e_egentlig_1.7295ec7ffe.mp3",
+   "hash": "7295ec7ffe",
+   "id": "e-e-egentlig_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvad mener I med det?": {
    "cost": 21,
    "file": "audio/ord/x_p_hvad_mener_du_med_2.a7014d7290.mp3",
@@ -3790,11 +4180,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hvad vil du gerne opnå med kurset?": {
+   "cost": 35,
+   "file": "audio/ord/e_e_opnaa_2.4231835c84.mp3",
+   "hash": "4231835c84",
+   "id": "e-e-opnaa_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvem skal jeg henvende mig til om lejligheden?": {
+   "cost": 46,
+   "file": "audio/ord/e_e_henvende_sig_2.22ecf7f2b7.mp3",
+   "hash": "22ecf7f2b7",
+   "id": "e-e-henvende_sig_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvilke sundhedsydelser kan jeg få gratis?": {
    "cost": 42,
    "file": "audio/ord/e_e_sundhedsydelse_1.be04160820.mp3",
    "hash": "be04160820",
    "id": "e-e-sundhedsydelse_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Hvilket udsagn er rigtigt?": {
+   "cost": 26,
+   "file": "audio/ord/e_e_udsagn_1.0dcd5a94fd.mp3",
+   "hash": "0dcd5a94fd",
+   "id": "e-e-udsagn_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4250,6 +4670,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Hvorfor er du utilfreds med din løn?": {
+   "cost": 37,
+   "file": "audio/ord/e_e_utilfreds_med_2.2d85820860.mp3",
+   "hash": "2d85820860",
+   "id": "e-e-utilfreds_med_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Hvornår så du ham sidst?": {
    "cost": 26,
    "file": "audio/ord/x_sidst_2.712820bdce.mp3",
@@ -4330,6 +4760,16 @@
    "provider": "cartesia",
    "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
+  "I nabokommunen er den tilsvarende ventetid kortere.": {
+   "cost": 51,
+   "file": "audio/ord/e_e_tilsvarende_4.e9c5a95a6d.mp3",
+   "hash": "e9c5a95a6d",
+   "id": "e-e-tilsvarende_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "I udgangspunktet er behandlingen gratis for alle.": {
    "cost": 49,
    "file": "audio/ord/e_e_udgangspunkt_4.114b6c9fd2.mp3",
@@ -4390,6 +4830,36 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg antager, at du kommer i morgen.": {
+   "cost": 35,
+   "file": "audio/ord/e_e_antage_1.99b62cab9e.mp3",
+   "hash": "99b62cab9e",
+   "id": "e-e-antage_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg er egentlig ikke sulten endnu.": {
+   "cost": 34,
+   "file": "audio/ord/e_e_egentlig_2.bd8ada4cb2.mp3",
+   "hash": "bd8ada4cb2",
+   "id": "e-e-egentlig_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg er enig i det første udsagn.": {
+   "cost": 33,
+   "file": "audio/ord/e_e_udsagn_2.a475be5fab.mp3",
+   "hash": "a475be5fab",
+   "id": "e-e-udsagn_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg er forkølet og bliver hjemme.": {
    "cost": 34,
    "file": "audio/ord/x_p_lidt_forkoelet_1.49bf41b7ad.mp3",
@@ -4400,11 +4870,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg er ikke vant til kulden i Danmark.": {
+   "cost": 38,
+   "file": "audio/ord/e_e_vant_1.4fa1c45f1f.mp3",
+   "hash": "4fa1c45f1f",
+   "id": "e-e-vant_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg er lidt forkølet.": {
    "cost": 22,
    "file": "audio/ord/p_lidt_forkoelet.6bb7dcdc55.mp3",
    "hash": "6bb7dcdc55",
    "id": "p-lidt_forkoelet",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg er tilfreds med min nye læge.": {
+   "cost": 34,
+   "file": "audio/ord/e_e_tilfreds_med_1.8af8d7f62a.mp3",
+   "hash": "8af8d7f62a",
+   "id": "e-e-tilfreds_med_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg flytter til ovennævnte adresse på mandag.": {
+   "cost": 47,
+   "file": "audio/ord/e_e_ovennaevnte_2.148db00317.mp3",
+   "hash": "148db00317",
+   "id": "e-e-ovennaevnte_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4550,6 +5050,36 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg har netop talt med lægen.": {
+   "cost": 30,
+   "file": "audio/ord/e_e_netop_2.203407492e.mp3",
+   "hash": "203407492e",
+   "id": "e-e-netop_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg har set en tilsvarende jakke på nettet.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_tilsvarende_1.20a1b9ca09.mp3",
+   "hash": "20a1b9ca09",
+   "id": "e-e-tilsvarende_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg kan bidrage med kage til festen.": {
+   "cost": 36,
+   "file": "audio/ord/e_e_bidrage_1.aab445eae4.mp3",
+   "hash": "aab445eae4",
+   "id": "e-e-bidrage_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg mener, at ældre kan have forskellige behov afhængigt af helbred og livsstil": {
    "cost": 81,
    "file": "audio/ord/o_arbejde_og_alder_afhaengig_af_s.ac954d1be5.mp3",
@@ -4570,11 +5100,31 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg prøver at undgå sukker om aftenen.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_undgaa_1.d0685ad023.mp3",
+   "hash": "d0685ad023",
+   "id": "e-e-undgaa_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg prøver at ændre mine motionsvaner.": {
    "cost": 40,
    "file": "audio/ord/e_e_kost_og_motionsvaner_1.2421302e08.mp3",
    "hash": "2421302e08",
    "id": "e-e-kost_og_motionsvaner_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg skal holde et oplæg i morgen.": {
+   "cost": 34,
+   "file": "audio/ord/e_e_oplaeg_1.fa1f999e67.mp3",
+   "hash": "fa1f999e67",
+   "id": "e-e-oplaeg_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4720,6 +5270,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg vil ikke risikere at falde på isen.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_risikere_2.ee6bad837c.mp3",
+   "hash": "ee6bad837c",
+   "id": "e-e-risikere_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg ønsker dig en rigtig god weekend.": {
    "cost": 38,
    "file": "audio/ord/x_p_god_weekend_2.b38e081386.mp3",
@@ -4760,6 +5320,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Kan du komme lidt tættere på mig?": {
+   "cost": 35,
+   "file": "audio/ord/e_e_taet_2.0acbb09036.mp3",
+   "hash": "0acbb09036",
+   "id": "e-e-taet_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Kan du sige det lidt langsommere?": {
    "cost": 33,
    "file": "audio/ord/p_lidt_langsommere.3689c7ae65.mp3",
@@ -4785,6 +5355,16 @@
    "file": "audio/ord/e_e_gul_2.b58b26e246.mp3",
    "hash": "b58b26e246",
    "id": "e-e-gul_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Kan vi få et tilsvarende værelse?": {
+   "cost": 35,
+   "file": "audio/ord/e_e_tilsvarende_2.f71db7e876.mp3",
+   "hash": "f71db7e876",
+   "id": "e-e-tilsvarende_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4970,6 +5550,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Loven sætter nye rammer for hospitalerne.": {
+   "cost": 42,
+   "file": "audio/ord/e_e_rammer_4.111e66a5d1.mp3",
+   "hash": "111e66a5d1",
+   "id": "e-e-rammer_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Lægen har mistanke om en infektion.": {
    "cost": 36,
    "file": "audio/ord/e_e_mistanke_2.cf3f2a989c.mp3",
@@ -4985,6 +5575,26 @@
    "file": "audio/ord/e_e_henvise_1.a58b7304c3.mp3",
    "hash": "a58b7304c3",
    "id": "e-e-henvise_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Lægen holdt et oplæg om børn og søvn.": {
+   "cost": 41,
+   "file": "audio/ord/e_e_oplaeg_3.96bc41408e.mp3",
+   "hash": "96bc41408e",
+   "id": "e-e-oplaeg_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Lægen lavede en omfattende undersøgelse af mit knæ.": {
+   "cost": 54,
+   "file": "audio/ord/e_e_omfattende_2.b9ab5f5d73.mp3",
+   "hash": "b9ab5f5d73",
+   "id": "e-e-omfattende_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -5015,6 +5625,16 @@
    "file": "audio/ord/e_e_videokonsultation_4.7a4fc4ae36.mp3",
    "hash": "7a4fc4ae36",
    "id": "e-e-videokonsultation_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Lægernes anstrengelser reddede barnets liv.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_anstrengelse_4.cda0ceb856.mp3",
+   "hash": "cda0ceb856",
+   "id": "e-e-anstrengelse_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -5077,6 +5697,16 @@
    "id": "o-test-i-skolen-selvom-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Man kan ikke antage, at medicinen er gratis.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_antage_4.cde9bdec1c.mp3",
+   "hash": "cde9bdec1c",
+   "id": "e-e-antage_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5227,6 +5857,26 @@
    "id": "o-jobsoegning-oplaering-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Mange borgere er utilfredse med de lange ventetider.": {
+   "cost": 52,
+   "file": "audio/ord/e_e_utilfreds_med_3.b5de961033.mp3",
+   "hash": "b5de961033",
+   "id": "e-e-utilfreds_med_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Mange borgere ved egentlig ikke, hvad reglerne betyder.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_egentlig_4.13fbd9dbc6.mp3",
+   "hash": "13fbd9dbc6",
+   "id": "e-e-egentlig_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5457,6 +6107,16 @@
    "id": "o-at-soege-laege-blive_behandlet-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Mange patienter vil helst behandles i vante rammer.": {
+   "cost": 51,
+   "file": "audio/ord/e_e_vant_3.c049420ad8.mp3",
+   "hash": "c049420ad8",
+   "id": "e-e-vant_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5750,6 +6410,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Mange ældre bor langt væk fra det nærmeste hospital.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_vaek_3.d0cb2446a1.mp3",
+   "hash": "d0cb2446a1",
+   "id": "e-e-vaek_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Mange ældre går på pension tidligere, end de egentlig havde planlagt.": {
    "cost": 72,
    "file": "audio/ord/o_frivilligt_arbejde_gaa_paa_pension_s.795314d5d8.mp3",
@@ -5777,6 +6447,16 @@
    "id": "o-medier-holde_en_avis-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Mange ældre synes, det digitale system er besværligt.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_besvaerlig_4.596eb0ad02.mp3",
+   "hash": "596eb0ad02",
+   "id": "e-e-besvaerlig_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -5835,6 +6515,26 @@
    "file": "audio/ord/e_e_slippe_4.3caaf9e92d.mp3",
    "hash": "3caaf9e92d",
    "id": "e-e-slippe_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Med en vaccine kan mange undgå alvorlig sygdom.": {
+   "cost": 48,
+   "file": "audio/ord/e_e_undgaa_4.5061a0b16b.mp3",
+   "hash": "5061a0b16b",
+   "id": "e-e-undgaa_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Med motion kan man opnå et bedre liv.": {
+   "cost": 38,
+   "file": "audio/ord/e_e_opnaa_4.c607b8b224.mp3",
+   "hash": "c607b8b224",
+   "id": "e-e-opnaa_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -5940,11 +6640,61 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Mine nøgler er væk igen.": {
+   "cost": 26,
+   "file": "audio/ord/e_e_vaek_1.dd38b1e491.mp3",
+   "hash": "dd38b1e491",
+   "id": "e-e-vaek_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ministeren er ikke tilfreds med den nye aftale.": {
+   "cost": 47,
+   "file": "audio/ord/e_e_tilfreds_med_4.bd8f0a54a4.mp3",
+   "hash": "bd8f0a54a4",
+   "id": "e-e-tilfreds_med_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ministeren har foreløbig ingen forklaring.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_foreloebig_4.ed88aa1d31.mp3",
+   "hash": "ed88aa1d31",
+   "id": "e-e-foreloebig_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Ministeren skal i samråd i morgen.": {
    "cost": 35,
    "file": "audio/ord/e_e_samraad_1.f6389efcd4.mp3",
    "hash": "f6389efcd4",
    "id": "e-e-samraad_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ministerens udsagn har skabt debat i partiet.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_udsagn_3.09705df3f8.mp3",
+   "hash": "09705df3f8",
+   "id": "e-e-udsagn_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Mit oplæg handler om sundhed i Danmark.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_oplaeg_2.e4dc00902f.mp3",
+   "hash": "e4dc00902f",
+   "id": "e-e-oplaeg_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -5980,6 +6730,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Motion kan bidrage til et længere liv.": {
+   "cost": 39,
+   "file": "audio/ord/e_e_bidrage_4.606dca223e.mp3",
+   "hash": "606dca223e",
+   "id": "e-e-bidrage_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Museet har været nødt til at beskytte stenene mod vind og vejr.": {
    "cost": 65,
    "file": "audio/ord/x_vejr_1.1bb56f1593.mp3",
@@ -5995,6 +6755,16 @@
    "file": "audio/ord/x_spoergsmaal_3.a9db8918a7.mp3",
    "hash": "a9db8918a7",
    "id": "x-spoergsmaal-3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Netop ventetiden er et stort problem for patienterne.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_netop_4.ca3e550bdb.mp3",
+   "hash": "ca3e550bdb",
+   "id": "e-e-netop_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6230,6 +7000,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Parterne har opnået en aftale om løn.": {
+   "cost": 39,
+   "file": "audio/ord/e_e_opnaa_3.b88f33d3ca.mp3",
+   "hash": "b88f33d3ca",
+   "id": "e-e-opnaa_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Partiets sundhedsordfører var i fjernsynet i går.": {
    "cost": 51,
    "file": "audio/ord/e_e_sundhedsordfoerer_1.f3029c60ac.mp3",
@@ -6325,6 +7105,46 @@
    "file": "audio/ord/e_e_slippe_3.dc9ce13a33.mp3",
    "hash": "dc9ce13a33",
    "id": "e-e-slippe_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Patienterne kan låne udstyr med hjem.": {
+   "cost": 38,
+   "file": "audio/ord/e_e_udstyr_3.639ec2243a.mp3",
+   "hash": "639ec2243a",
+   "id": "e-e-udstyr_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Patienterne må vente indtil mandag på svar.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_indtil_3.685b5e47f3.mp3",
+   "hash": "685b5e47f3",
+   "id": "e-e-indtil_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Patienterne risikerer at vente i flere måneder.": {
+   "cost": 48,
+   "file": "audio/ord/e_e_risikere_3.000f4207cc.mp3",
+   "hash": "000f4207cc",
+   "id": "e-e-risikere_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Patienterne skal behandles i rolige rammer.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_rammer_3.e208f78453.mp3",
+   "hash": "e208f78453",
+   "id": "e-e-rammer_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6445,6 +7265,16 @@
    "file": "audio/ord/e_e_markant_2.b22aec7f5b.mp3",
    "hash": "b22aec7f5b",
    "id": "e-e-markant_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Priserne stiger, men lønningerne stiger ikke tilsvarende.": {
+   "cost": 58,
+   "file": "audio/ord/e_e_tilsvarende_3.b9755fc8d1.mp3",
+   "hash": "b9755fc8d1",
+   "id": "e-e-tilsvarende_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -7140,6 +7970,16 @@
    "provider": "cartesia",
    "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
+  "Pårørende må kun besøge patienterne om eftermiddagen.": {
+   "cost": 57,
+   "file": "audio/ord/e_e_paaroerende_4.267e5375c3.mp3",
+   "hash": "267e5375c3",
+   "id": "e-e-paaroerende_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Reducere CO2-udledningen": {
    "cost": 24,
    "file": "audio/ord/o_klima_og_livsstil_reducere_s.d87bce342f.mp3",
@@ -7165,6 +8005,16 @@
    "file": "audio/ord/e_e_foreslaa_3.0ce026138a.mp3",
    "hash": "0ce026138a",
    "id": "e-e-foreslaa_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Regeringen har netop fremlagt en ny sundhedsplan.": {
+   "cost": 49,
+   "file": "audio/ord/e_e_netop_3.98b2bdcd62.mp3",
+   "hash": "98b2bdcd62",
+   "id": "e-e-netop_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -7250,11 +8100,61 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Regeringen vil undgå lange ventelister på sygehusene.": {
+   "cost": 55,
+   "file": "audio/ord/e_e_undgaa_3.0296446c09.mp3",
+   "hash": "0296446c09",
+   "id": "e-e-undgaa_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Regionen håber på en stor tidsbesparelse.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_tidsbesparelse_4.03357e13f1.mp3",
+   "hash": "03357e13f1",
+   "id": "e-e-tidsbesparelse_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Regionen vil flytte behandlingen væk fra sygehusene.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_vaek_4.afdd5400ec.mp3",
+   "hash": "afdd5400ec",
+   "id": "e-e-vaek_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Reglen gælder for alle.": {
    "cost": 24,
    "file": "audio/ord/e_e_gaelde_1.40c7f41c66.mp3",
    "hash": "40c7f41c66",
    "id": "e-e-gaelde_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ring til ovennævnte nummer, hvis du har spørgsmål.": {
+   "cost": 53,
+   "file": "audio/ord/e_e_ovennaevnte_1.a2b5b1b6fd.mp3",
+   "hash": "a2b5b1b6fd",
+   "id": "e-e-ovennaevnte_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Rygere risikerer alvorlig sygdom senere i livet.": {
+   "cost": 48,
+   "file": "audio/ord/e_e_risikere_4.e0115283bc.mp3",
+   "hash": "e0115283bc",
+   "id": "e-e-risikere_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -7330,11 +8230,31 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Skolerne tilbyder nu et valgfrit fag om sundhed.": {
+   "cost": 48,
+   "file": "audio/ord/e_e_valgfri_4.13a0696854.mp3",
+   "hash": "13a0696854",
+   "id": "e-e-valgfri_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Skriv din bopæl på formularen.": {
    "cost": 32,
    "file": "audio/ord/e_e_bopael_2.f28e1ae48a.mp3",
    "hash": "f28e1ae48a",
    "id": "e-e-bopael_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Smerten gik væk efter to dage.": {
+   "cost": 31,
+   "file": "audio/ord/e_e_vaek_2.fe20358780.mp3",
+   "hash": "fe20358780",
+   "id": "e-e-vaek_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -7515,6 +8435,26 @@
    "file": "audio/ord/e_e_sundhedsordfoerer_4.6260018a72.mp3",
    "hash": "6260018a72",
    "id": "e-e-sundhedsordfoerer_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Sygehuset mangler moderne udstyr og personale.": {
+   "cost": 46,
+   "file": "audio/ord/e_e_udstyr_4.46a3c20a3c.mp3",
+   "hash": "46a3c20a3c",
+   "id": "e-e-udstyr_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Sygeplejerskerne er utilfredse med deres arbejdstid.": {
+   "cost": 52,
+   "file": "audio/ord/e_e_utilfreds_med_4.0a36e1b76e.mp3",
+   "hash": "0a36e1b76e",
+   "id": "e-e-utilfreds_med_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -8090,6 +9030,36 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Transporten til sygehuset er blevet mere besværlig for patienterne.": {
+   "cost": 68,
+   "file": "audio/ord/e_e_besvaerlig_3.df896e43dc.mp3",
+   "hash": "df896e43dc",
+   "id": "e-e-besvaerlig_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Trods alle anstrengelser steg ventetiden igen.": {
+   "cost": 46,
+   "file": "audio/ord/e_e_anstrengelse_3.64119e7c8c.mp3",
+   "hash": "64119e7c8c",
+   "id": "e-e-anstrengelse_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Turen var lang og besværlig.": {
+   "cost": 29,
+   "file": "audio/ord/e_e_besvaerlig_2.9aea51cef5.mp3",
+   "hash": "9aea51cef5",
+   "id": "e-e-besvaerlig_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Tusind tak for din hjælp! Det var så lidt.": {
    "cost": 44,
    "file": "audio/ord/x_p_det_var_saa_lidt_1.70ec4f02d7.mp3",
@@ -8197,6 +9167,16 @@
    "id": "o-klima-og-livsstil-oekonomisk_pres_paa-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Undersøgelsen er valgfri for alle patienter.": {
+   "cost": 45,
+   "file": "audio/ord/e_e_valgfri_3.ce18836727.mp3",
+   "hash": "ce18836727",
+   "id": "e-e-valgfri_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -8370,11 +9350,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Vi antog, at butikken var lukket.": {
+   "cost": 33,
+   "file": "audio/ord/e_e_antage_2.984eb21a6b.mp3",
+   "hash": "984eb21a6b",
+   "id": "e-e-antage_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Vi bor i et perifert område langt fra byen.": {
    "cost": 44,
    "file": "audio/ord/e_e_perifer_1.a31a96a7f7.mp3",
    "hash": "a31a96a7f7",
    "id": "e-e-perifer_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi bor tæt på stationen.": {
+   "cost": 26,
+   "file": "audio/ord/e_e_taet_1.c340d0a06c.mp3",
+   "hash": "c340d0a06c",
+   "id": "e-e-taet_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi er utilfredse med servicen på hotellet.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_utilfreds_med_1.b20058fdf5.mp3",
+   "hash": "b20058fdf5",
+   "id": "e-e-utilfreds_med_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -8460,6 +9470,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Vi lejer udstyret i butikken.": {
+   "cost": 29,
+   "file": "audio/ord/e_e_udstyr_2.48d9896ea9.mp3",
+   "hash": "48d9896ea9",
+   "id": "e-e-udstyr_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Vi mindes vores afdøde bedstefar.": {
    "cost": 34,
    "file": "audio/ord/e_e_afdoed_2.54ae963462.mp3",
@@ -8500,6 +9520,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Vi spiste i hyggelige rammer ved havet.": {
+   "cost": 39,
+   "file": "audio/ord/e_e_rammer_2.32a446055d.mp3",
+   "hash": "32a446055d",
+   "id": "e-e-rammer_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Vi tager til Odense i weekenden.": {
    "cost": 32,
    "file": "audio/ord/x_weekend_3.edf222fb70.mp3",
@@ -8520,11 +9550,41 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Vi undgik køen ved at cykle.": {
+   "cost": 29,
+   "file": "audio/ord/e_e_undgaa_2.584d52ae0b.mp3",
+   "hash": "584d52ae0b",
+   "id": "e-e-undgaa_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Vi venter, indtil regnen stopper.": {
+   "cost": 33,
+   "file": "audio/ord/e_e_indtil_1.e41187ea33.mp3",
+   "hash": "e41187ea33",
+   "id": "e-e-indtil_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Videokonsultationer bliver mere og mere populære.": {
    "cost": 50,
    "file": "audio/ord/e_e_videokonsultation_3.76b67d5b3e.mp3",
    "hash": "76b67d5b3e",
    "id": "e-e-videokonsultation_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Videokonsultationer er en tidsbesparelse for både læger og patienter.": {
+   "cost": 71,
+   "file": "audio/ord/e_e_tidsbesparelse_3.1f2ca313ac.mp3",
+   "hash": "1f2ca313ac",
+   "id": "e-e-tidsbesparelse_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -9000,6 +10060,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "at antage": {
+   "cost": 9,
+   "file": "audio/ord/e_e_antage.9f54581148.mp3",
+   "hash": "9f54581148",
+   "id": "e-e-antage",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at bidrage": {
+   "cost": 10,
+   "file": "audio/ord/e_e_bidrage.3d6d1737c1.mp3",
+   "hash": "3d6d1737c1",
+   "id": "e-e-bidrage",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "at foreslå": {
    "cost": 11,
    "file": "audio/ord/e_e_foreslaa.7e7a5e1a81.mp3",
@@ -9060,6 +10140,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "at henvende sig": {
+   "cost": 15,
+   "file": "audio/ord/e_e_henvende_sig.6dc73d21ae.mp3",
+   "hash": "6dc73d21ae",
+   "id": "e-e-henvende_sig",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "at henvise": {
    "cost": 10,
    "file": "audio/ord/e_e_henvise.8cd18010f1.mp3",
@@ -9100,6 +10190,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "at opnå": {
+   "cost": 8,
+   "file": "audio/ord/e_e_opnaa.4ed35e3003.mp3",
+   "hash": "4ed35e3003",
+   "id": "e-e-opnaa",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "at passe på": {
    "cost": 12,
    "file": "audio/ord/w_passe_paa.aa8c3516ba.mp3",
@@ -9107,6 +10207,16 @@
    "id": "w-passe_paa",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at risikere": {
+   "cost": 11,
+   "file": "audio/ord/e_e_risikere.0b1df96cc8.mp3",
+   "hash": "0b1df96cc8",
+   "id": "e-e-risikere",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -9127,6 +10237,16 @@
    "id": "w-taenke_over",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "at undgå": {
+   "cost": 9,
+   "file": "audio/ord/e_e_undgaa.d88159563d.mp3",
+   "hash": "d88159563d",
+   "id": "e-e-undgaa",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -9457,6 +10577,16 @@
    "id": "o-studerende-og-oekonomi-bestemme",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "besværlig": {
+   "cost": 10,
+   "file": "audio/ord/e_e_besvaerlig.e311973962.mp3",
+   "hash": "e311973962",
+   "id": "e-e-besvaerlig",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -10420,6 +11550,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "en anstrengelse": {
+   "cost": 15,
+   "file": "audio/ord/e_e_anstrengelse.637d2a7285.mp3",
+   "hash": "637d2a7285",
+   "id": "e-e-anstrengelse",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "en balance mellem": {
    "cost": 17,
    "file": "audio/ord/o_frivilligt_arbejde_en_balance_mellem.2e65052749.mp3",
@@ -10650,6 +11790,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "en pårørende": {
+   "cost": 14,
+   "file": "audio/ord/e_e_paaroerende.ec3f019778.mp3",
+   "hash": "ec3f019778",
+   "id": "e-e-paaroerende",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "en risiko for": {
    "cost": 13,
    "file": "audio/ord/o_boerns_tid_online_en_risiko_for.a1b516f145.mp3",
@@ -10715,6 +11865,16 @@
    "file": "audio/ord/e_e_sygesikring.1b0434322c.mp3",
    "hash": "1b0434322c",
    "id": "e-e-sygesikring",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "en tidsbesparelse": {
+   "cost": 17,
+   "file": "audio/ord/e_e_tidsbesparelse.ec4ccc1216.mp3",
+   "hash": "ec4ccc1216",
+   "id": "e-e-tidsbesparelse",
    "kind": "word",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -11040,6 +12200,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "et oplæg": {
+   "cost": 9,
+   "file": "audio/ord/e_e_oplaeg.79b55b16e4.mp3",
+   "hash": "79b55b16e4",
+   "id": "e-e-oplaeg",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "et personligt valg": {
    "cost": 18,
    "file": "audio/ord/o_arbejdsliv_og_familieliv_et_personligt.1889351a03.mp3",
@@ -11155,6 +12325,16 @@
    "file": "audio/ord/e_e_udgangspunkt.f7d3006af5.mp3",
    "hash": "f7d3006af5",
    "id": "e-e-udgangspunkt",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "et udsagn": {
+   "cost": 9,
+   "file": "audio/ord/e_e_udsagn.e0cbc2e402.mp3",
+   "hash": "e0cbc2e402",
+   "id": "e-e-udsagn",
    "kind": "word",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -11477,6 +12657,16 @@
    "id": "o-arbejde-og-sprog-foregaa_paa",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "foreløbig": {
+   "cost": 10,
+   "file": "audio/ord/e_e_foreloebig.945be06839.mp3",
+   "hash": "945be06839",
+   "id": "e-e-foreloebig",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -14890,6 +16080,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "netop": {
+   "cost": 5,
+   "file": "audio/ord/e_e_netop.3478409e74.mp3",
+   "hash": "3478409e74",
+   "id": "e-e-netop",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "noget meningsfuldt": {
    "cost": 18,
    "file": "audio/ord/o_frivilligt_arbejde_noget_meningsfuldt.54efbb9e83.mp3",
@@ -15090,6 +16290,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "omfattende": {
+   "cost": 10,
+   "file": "audio/ord/e_e_omfattende.af0767edfc.mp3",
+   "hash": "af0767edfc",
+   "id": "e-e-omfattende",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "omfattet af": {
    "cost": 11,
    "file": "audio/ord/e_e_omfattet.d31ae0e04c.mp3",
@@ -15287,6 +16497,16 @@
    "id": "r-t2-original",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "ovennævnte": {
+   "cost": 11,
+   "file": "audio/ord/e_e_ovennaevnte.5ea5a786bd.mp3",
+   "hash": "5ea5a786bd",
+   "id": "e-e-ovennaevnte",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -15787,6 +17007,16 @@
    "id": "o-unge-og-sundhed-ramme",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "rammer": {
+   "cost": 6,
+   "file": "audio/ord/e_e_rammer.3257d9fb0b.mp3",
+   "hash": "3257d9fb0b",
+   "id": "e-e-rammer",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -16980,6 +18210,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "tilfreds med": {
+   "cost": 12,
+   "file": "audio/ord/e_e_tilfreds_med.3528028961.mp3",
+   "hash": "3528028961",
+   "id": "e-e-tilfreds_med",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "tilfælde": {
    "cost": 9,
    "file": "audio/ord/r_t3_tilfaelde.5b9c548f8c.mp3",
@@ -17290,6 +18530,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "tæt": {
+   "cost": 4,
+   "file": "audio/ord/e_e_taet.727b4d665a.mp3",
+   "hash": "727b4d665a",
+   "id": "e-e-taet",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "tæt på": {
    "cost": 8,
    "file": "audio/ord/o_studieboliger_taet_paa.b3bd91b586.mp3",
@@ -17497,6 +18747,16 @@
    "id": "r-t2-udstilling",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "udstyr": {
+   "cost": 6,
+   "file": "audio/ord/e_e_udstyr.e6af69afad.mp3",
+   "hash": "e6af69afad",
+   "id": "e-e-udstyr",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -17720,6 +18980,36 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "utilfreds med": {
+   "cost": 13,
+   "file": "audio/ord/e_e_utilfreds_med.b02ecbae93.mp3",
+   "hash": "b02ecbae93",
+   "id": "e-e-utilfreds_med",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "valgfri": {
+   "cost": 7,
+   "file": "audio/ord/e_e_valgfri.bcbd87f124.mp3",
+   "hash": "bcbd87f124",
+   "id": "e-e-valgfri",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "vant": {
+   "cost": 4,
+   "file": "audio/ord/e_e_vant.153fcbe101.mp3",
+   "hash": "153fcbe101",
+   "id": "e-e-vant",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "ved siden af": {
    "cost": 12,
    "file": "audio/ord/o_studerende_og_oekonomi_ved_siden_af.a402ce3ab5.mp3",
@@ -17867,6 +19157,16 @@
    "id": "o-unge-under-18-og-kriminalitet-vise_sig_over_for",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "væk": {
+   "cost": 4,
+   "file": "audio/ord/e_e_vaek.99cc6b2132.mp3",
+   "hash": "99cc6b2132",
+   "id": "e-e-vaek",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -18227,6 +19527,16 @@
    "id": "r-t1-ydermere",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ældre er ikke altid vant til digitale løsninger.": {
+   "cost": 50,
+   "file": "audio/ord/e_e_vant_4.4ba3cbca14.mp3",
+   "hash": "4ba3cbca14",
+   "id": "e-e-vant_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },

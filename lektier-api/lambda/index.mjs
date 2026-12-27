@@ -11,6 +11,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { awsChecker, locate, countByType, countChanged, DAY_LIMIT, MIN_CHECK_WORDS, MAX_CHECK_WORDS, MAX_CHECK_CHARS } from "./check.mjs";
 
 const MAX_BODY = 200000;
+const MAX_HISTORY = 20;                  // sent versions kept per text
 const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{16}$/;
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const KINDS = ["read", "watch", "words", "write", "prepare", "other"];
@@ -224,13 +225,41 @@ function setsView(rec, as) {
 }
 const emptyMarks = () => ({ rev: 0, openedAt: null, sentBackAt: null, overall: "", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } });
 
+/** A learner may take a text back at any time, and only writes work.json. So what the teacher had on it is fitted here:
+ *  his review of a version 2 that was taken back since counts for nothing, and unsent marks on version 1 follow their
+ *  words into the new text (a mark whose words are gone is dropped; it lies in the history). */
+function fit(rec) {
+  for (const [tid, m] of Object.entries(rec.marks)) {
+    const t = rec.work.texts[tid];
+    if ((t?.v2?.takes || 0) > (m.v2.takes || 0)) m.v2 = emptyMarks().v2;
+    if (!m.sentBackAt && t?.v1?.sentAt && t.v1.takes) m.items = m.items.flatMap(x => follow(x, t.v1.text));
+  }
+  return rec;
+}
+function follow(x, text) {
+  let best = -1;
+  for (let i = text.indexOf(x.quote); i >= 0; i = text.indexOf(x.quote, i + 1))
+    if (best < 0 || Math.abs(i - x.start) < Math.abs(best - x.start)) best = i;
+  return best < 0 ? [] : [{ ...x, start: best, end: best + x.quote.length }];
+}
+/** what a new draft keeps of the record before it */
+const past = x => (x?.history ? { history: x.history, takes: x.takes } : {});
+/** the text is the learner's again; what was sent (and what the teacher had on it, never shown) is kept */
+function takenBack(x, review, at) {
+  const entry = { text: x.text, words: x.words, sentAt: x.sentAt, takenBackAt: at, review };
+  return { ...x, sentAt: null, takes: (x.takes || 0) + 1, history: [...(x.history || []), entry].slice(-MAX_HISTORY) };
+}
+
 /** the Lesson as one side may see it */
 export function view(rec, as) {
   const work = { ticks: rec.work.ticks, texts: {}, drills: {}, ...(rec.work.words ? { words: rec.work.words } : {}),
     ...(rec.work.cards && as === "elev" ? { cards: rec.work.cards } : {}) };
   for (const key of Object.keys(rec.drills?.sets || {})) if (started(rec, key)) work.drills[key] = progressOf(rec, key);
   for (const [tid, t] of Object.entries(rec.work.texts)) {
-    const show = x => (x && (as === "elev" || x.sentAt) ? x : null);
+    const show = x => {
+      if (!x || !(as === "elev" || x.sentAt)) return null;
+      return x.history ? { ...x, history: x.history.map(({ review, ...h }) => h) } : x;
+    };
     work.texts[tid] = { v1: show(t.v1), v2: show(t.v2) };
   }
   const marks = {};
@@ -267,7 +296,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   async function load(lid) {
     const [h, w, m, c, d] = await Promise.all(["homework", "work", "marks", "checks", "drills"].map(p => read(key(lid, p))));
     if (!h) return null;
-    return { rec: { homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {}, checks: c?.data || { tasks: {} }, drills: d?.data || { sets: {} } },
+    return { rec: fit({ homework: h.data, work: w?.data || emptyWork(), marks: m?.data || {}, checks: c?.data || { tasks: {} }, drills: d?.data || { sets: {} } }),
       etags: { homework: h.etag, work: w?.etag, marks: m?.etag, checks: c?.etag, drills: d?.etag } };
   }
 
@@ -315,7 +344,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         if (v === "v2" && m.v2.closedAt) throw tooLate();
         if (v === "v2" && !m.sentBackAt) throw new Fail(400, "not-sent");
         if (rev !== (old?.rev || 0)) throw conflict(rec, as);
-        t[v] = { rev: rev + 1, text, words: countWords(text), updatedAt: now(), sentAt: null };
+        t[v] = { rev: rev + 1, text, words: countWords(text), updatedAt: now(), sentAt: null, ...past(old) };
       }];
     },
     send(a) {
@@ -369,11 +398,11 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         task(rec, tid);
         const m = marksOf(rec, tid), t = textsOf(rec, tid);
         if (t.v2?.sentAt) {
-          if (m.v2.openedAt || m.v2.closedAt) throw tooLate();
-          t.v2 = { ...t.v2, sentAt: null };
+          const { decisions, comment, closedAt } = m.v2;
+          t.v2 = takenBack(t.v2, { decisions, comment, closedAt }, now());
         } else if (t.v1?.sentAt) {
-          if (m.openedAt || m.sentBackAt) throw tooLate();
-          t.v1 = { ...t.v1, sentAt: null };
+          if (m.sentBackAt) throw tooLate();                 // marked: the edit is version 2, the marks stay on version 1
+          t.v1 = takenBack(t.v1, { items: m.items, overall: m.overall }, now());
         } else return false;
       }];
     },
@@ -432,7 +461,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         const v2Sent = !!rec.work.texts[tid].v2?.sentAt;
         if (m.openedAt && (!v2Sent || m.v2.openedAt)) return false;
         m.openedAt ||= now();
-        if (v2Sent) m.v2.openedAt ||= now();
+        if (v2Sent) Object.assign(m.v2, { openedAt: m.v2.openedAt || now(), takes: rec.work.texts[tid].v2.takes });
       });
     },
     "marks.save"(a) {
@@ -482,8 +511,8 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
           decisions[mid] = d;
         }
         if (close && rec.work.texts[tid].v2?.sentAt && m.items.some(x => x.type !== null && !Object.hasOwn(decisions, x.id))) throw new Fail(400, "open-marks");
-        if (rec.work.texts[tid].v2?.sentAt) m.v2.openedAt ||= now();      // he has decided on it: no takeback
-        m.v2 = { ...m.v2, decisions, comment, closedAt: close ? now() : null };
+        if (rec.work.texts[tid].v2?.sentAt) m.v2.openedAt ||= now();
+        m.v2 = { ...m.v2, decisions, comment, closedAt: close ? now() : null, takes: rec.work.texts[tid].v2?.takes };
         m.rev++;
       });
     },
