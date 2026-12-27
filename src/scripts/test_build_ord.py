@@ -286,7 +286,21 @@ eq(B.load_slow(tf.name, AUD), {}, "a manifest without slow gives {}")
 os.unlink(tf.name)
 CUR = open(glob.glob(os.path.join(REPO, "ord", "data.*.js"))[0], encoding="utf-8").read()
 CUR = json.loads(CUR[CUR.index("{"):CUR.rindex("}") + 1])
-eq(CUR.get("slow"), SL, "the committed data file carries the slow map")
+ITEM_KEYS = ("words", "phrases", "oral", "reading", "own")
+PACKS = {}
+for key, src in CUR["packs"].items():       # one file per topic: join them back onto the index
+    text = open(os.path.join(REPO, src), encoding="utf-8").read()
+    eq(os.path.basename(src), f"pack.{key}." + hashlib.sha1(text.encode("utf-8")).hexdigest()[:10] + ".js", f"topic file {key}: name is its sha1")
+    eq(len(text.encode("utf-8")) < B.PACK_MAX, True, f"topic file {key} is under {B.PACK_MAX // 1024} KB")
+    PACKS[key] = json.loads(text[text.index("] = ") + 4:text.rindex(";")])
+eq(sorted(os.path.basename(x) for x in CUR["packs"].values()), sorted(os.path.basename(x) for x in glob.glob(os.path.join(REPO, "ord", "pack.*.js"))), "no other topic files")
+ids_index = [w["id"] for k in ITEM_KEYS for w in CUR.get(k, [])]
+ids_packs = [i for p in PACKS.values() for i in p["items"]]
+eq(sorted(ids_index), sorted(ids_packs), "every item is in exactly one topic file")
+eq(all(w["id"] in PACKS[w["p"]]["items"] for k in ITEM_KEYS for w in CUR.get(k, [])), True, "each item names its own topic file")
+eq(any(f in w for k in ITEM_KEYS for w in CUR.get(k, []) for f in B.DETAIL), False, "the index has no sentences, building, meanings or tips")
+CUR_SLOW = {t: f for p in PACKS.values() for t, f in p["slow"].items()}
+eq(CUR_SLOW, SL, "the topic files carry the slow map")
 
 # determinism and size
 d2, _ = B.build(PHRASES, WORDS)
@@ -295,6 +309,7 @@ eq(js(d2), js(data), "two builds give an equal data object")
 full, ALT = B.split_alt(data)       # PD3-24: the data file carries no alt; the choices have their own file
 full["audio"] = AUD
 full["slow"] = SL
+full = B.split_packs(full)[0]
 size = len(("window.ORD = " + js(full) + ";\n").encode("utf-8"))
 eq(size < 900 * 1024, True, f"data file under 900 KB (is {size // 1024} KB)")
 files = glob.glob(os.path.join(REPO, "ord", "data.*.js"))

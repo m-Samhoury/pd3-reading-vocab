@@ -604,6 +604,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.chose.da": ["Du valgte «{0}», men du hørte «{1}».", "You chose “{0}”, but you heard “{1}”."],
     "of.chose.en": ["Du valgte «{0}», men det betyder «{1}».", "You chose “{0}”, but it means “{1}”."],
     "of.ex": ["Fx", "E.g."],
+    "of.pack.err": ["Ordene kunne ikke hentes. Tjek forbindelsen og prøv igen.", "The words could not be loaded. Check the connection and try again."],
     "of.match.all": ["Alle par passer.", "All pairs match."],
     "of.cont": ["Fortsæt", "Continue"],
     "of.novoice": ["Ingen dansk stemme på denne enhed – læs ordet i stedet.", "No Danish voice on this device – read the word instead."],
@@ -669,6 +670,48 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const loadLater = () => setTimeout(() => { loadAlt(); loadPics(); }, 0);
   if (document.readyState === "complete") loadLater();
   else window.addEventListener("load", loadLater, { once: true });
+  // The sentences, sentence building, meanings and voices of the items are in one file per topic (ord/pack.*.js,
+  // window.ORD_PACKS). A round loads the files of its own words first; the start screen asks for them ahead, so a tap
+  // normally finds them there. ensure(ids): null when all are here, else a promise.
+  const PACKS = ORD.packs && typeof ORD.packs === "object" ? ORD.packs : {};
+  const packDone = Object.create(null), packWait = Object.create(null);
+  function applyPack(key) {
+    const pk = window.ORD_PACKS && window.ORD_PACKS[key];
+    if (!pk || !pk.items) return false;
+    for (const id of Object.keys(pk.items)) {
+      const w = byId[id], d = pk.items[id];
+      if (!w) continue;
+      for (const k of Object.keys(d)) {
+        if (k === "ex") w.ex = { ...d.ex, ...w.ex };
+        else if (!w[k] || (Array.isArray(w[k]) && !w[k].length)) w[k] = d[k];
+      }
+      w.got = true;
+    }
+    if (ORD.audio) Speech.addFiles(pk.audio, pk.slow);
+    return (packDone[key] = true);
+  }
+  function loadPack(key) {
+    if (packDone[key] || applyPack(key)) return Promise.resolve();
+    return packWait[key] || (packWait[key] = new Promise((resolve, reject) => {
+      const src = String(PACKS[key] || ""), s = document.createElement("script");
+      const fail = () => { delete packWait[key]; s.remove(); reject(new Error("no word file " + key)); };
+      if (!/^ord\/pack\.[a-z0-9_-]+\.[0-9a-f]+\.js$/.test(src)) return fail();
+      s.src = src; s.async = true;
+      s.addEventListener("load", () => (applyPack(key) ? resolve() : fail()));
+      s.addEventListener("error", fail);
+      document.head.append(s);
+    }));
+  }
+  function ensure(ids) {
+    const keys = [...new Set(ids.map(id => byId[id] && byId[id].p).filter(k => k && PACKS[k] && !packDone[k]))];
+    return keys.length ? Promise.all(keys.map(loadPack)) : null;
+  }
+  function prefetch() {
+    const o = roundOpts(), P = load().p, T = today(), pl = plan(P, T, null, o);
+    const ids = [...pl.reviews, ...pl.fresh, ...planMore(P, T, o).fresh, ...planRepeat(P, T, null, lastRepeat(), o).reviews];
+    const w = ensure(ids);
+    if (w) w.catch(() => {});      // a tap tries again and says so
+  }
   const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
   const isFP = w => (w.src === "f" || w.src === "p") && !w.own;      // Fraser items; an own item is isOwn
   const isOwn = w => !!w.own;
@@ -902,9 +945,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const saveRepeat = (last, cycle) => { try { localStorage.setItem(RKEY, JSON.stringify({ v: 1, last, cycle })); } catch (e) { /* ignore */ } };
 
   window.__ordFx = [];
+  // test hook: every topic file at once, state in window.__ordPackState
+  if (window.__ordPackAll) {
+    window.__ordPackState = "loading";
+    setTimeout(() => Promise.all(Object.keys(PACKS).map(loadPack)).then(() => { window.__ordPackState = "done"; }, () => { window.__ordPackState = "failed"; }), 0);
+  }
 
   // ── the ladder (spec "Ladder"): step 0–2 the PD3-13 trio, 3 sense, 4 build, 5 fill, 6 dict, 7 recall ──
-  const has = (w, s) => (s === 3 ? !!(w.senses && w.senses.length) : s === 4 ? !!(w.build && w.build.length) : s === 5 ? Array.isArray(w.ex && w.ex.hl) : true);
+  const later = (w, bit) => !w.got && !!(w.h & bit);      // the topic's file is not here yet: the index says what it holds
+  const has = (w, s) => (s === 3 ? !!(w.senses && w.senses.length) || later(w, 1) : s === 4 ? !!(w.build && w.build.length) || later(w, 2) : s === 5 ? Array.isArray(w.ex && w.ex.hl) || later(w, 4) : true);
   const effStep = (s, w) => { for (let x = Math.min(7, Math.max(0, s | 0)); x <= 7; x++) if (has(w, x)) return x; return 7; };
   const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
   const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
@@ -1337,6 +1386,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           known(it) ? el("span", { class: "k-tag right ord-li-known" }, ico("check"), t("of.known")) : null)));
     }));
     setIoMsg(...(ioKey || [null]));
+    prefetch();
     if (window.scrollY !== y) window.scrollTo(0, y);
   }
 
@@ -1454,6 +1504,19 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const repeat = !!opts && opts.repeat === true, more = opts === true;
     const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
+    const wait = ensure([...pl.reviews, ...pl.fresh]);
+    if (wait) {
+      if (starting) return;
+      starting = true;
+      Sound.init(); Speech.prime();       // inside the tap
+      wait.then(() => { starting = false; beginSession(P, pl, repeat); },
+        () => { starting = false; showStart(); const gl = $("#ordGoLine"); gl.hidden = false; gl.textContent = t("of.pack.err"); });
+      return;
+    }
+    beginSession(P, pl, repeat);
+  }
+  let starting = false;
+  function beginSession(P, pl, repeat) {
     if (window.__ordAltState === "failed") loadAlt();      // e.g. a phone that was offline at open: later cards get the stored choices
     if (window.__ordPicState === "failed") loadPics();
     Sound.init();
@@ -1632,6 +1695,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   let xOpener = null, xSel = "";
   function openExplain(w, opener, sel) {
     if (explainEl.open) return;
+    const wait = ensure([w.id]);
+    if (wait) { wait.then(() => openExplain(w, opener, sel), () => {}); return; }
     xOpener = opener; xSel = sel || "";
     const h = $("#ordExplainH"), mean = $("#ordExplainEn");
     h.textContent = w.da;
@@ -2411,6 +2476,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const rpt = $("#ordRepeatEnd"); if (rpt) rpt.addEventListener("click", () => startSession({ repeat: true }));
     const ae = $("#ordAllEnd"); if (ae) ae.addEventListener("click", () => { setChoice("all"); showStart(); });
     card.hidden = true; endEl.hidden = false;
+    prefetch();
     Sound.play("done");
     window.scrollTo(0, 0);
     endEl.querySelector(".ord-done").focus({ preventScroll: true });

@@ -890,11 +890,60 @@ def split_alt(data):
     return out, alt
 
 
+DETAIL = ("ex", "build", "senses", "tips", "ask")     # what only a card needs: these go to the topic's file
+READING_PACK = 150
+
+
+def pack_keys(data):
+    """{item id: pack key}: one file per oral topic (its oral and own words together), one per Fraser unit, the own words
+    without a topic in "egne", and the reading words in groups of READING_PACK in the order the page meets them."""
+    keys = {}
+    for w in data["words"] + data["phrases"]:
+        keys[w["id"]] = f"fraser_{w.get('unit') or 1}"
+    for w in data["oral"]:
+        keys[w["id"]] = f"t_{w['topic']}"
+    for w in data.get("own", []):
+        keys[w["id"]] = f"t_{w['topics'][0]}" if w.get("topics") else "egne"
+    for i, w in enumerate(sorted(data["reading"], key=lambda w: str(w.get("pri", "")))):
+        keys[w["id"]] = f"laes_{i // READING_PACK + 1}"
+    return keys
+
+
+def split_packs(data):
+    """(index, {key: {"items": {id: detail}, "audio": {text: file}, "slow": {text: file}}}). The index keeps what the page needs
+    to plan a round and to list the words; each item gets p (its pack) and h (1 senses, 2 build, 4 fill: what the ladder asks
+    before the pack is there). data itself is left as it is."""
+    keys, out, packs = pack_keys(data), dict(data), {}
+    audio, slow = data.get("audio", {}), data.get("slow", {})
+    for key in ("words", "phrases", "oral", "reading", "own"):
+        if key not in data:
+            continue
+        out[key] = []
+        for w in data[key]:
+            p = keys[w["id"]]
+            pk = packs.setdefault(p, {"items": {}, "audio": {}, "slow": {}})
+            pk["items"][w["id"]] = {k: w[k] for k in DETAIL if k in w}
+            for t, _ in spoken_texts([w]):
+                if t in audio:
+                    pk["audio"][t] = audio[t]
+                if t in slow:
+                    pk["slow"][t] = slow[t]
+            h = (1 if w.get("senses") else 0) | (2 if w.get("build") else 0) | (4 if isinstance(w["ex"].get("hl"), list) else 0)
+            out[key].append({**{k: v for k, v in w.items() if k not in DETAIL and not (k == "accept" and not v)}, "p": p, "h": h})
+    out["audio"], out["slow"] = {}, {}
+    return out, packs
+
+
+def pack_js(key, pack):
+    return ("window.ORD_PACKS = window.ORD_PACKS || {};\nwindow.ORD_PACKS[" + json.dumps(key) + "] = "
+            + json.dumps(pack, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n")
+
+
 def js_of(var, obj):
     return f"window.{var} = " + json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
 
 
-MAIN_MAX, MORE_MAX = 900 * 1024, 1536 * 1024
+MAIN_MAX, MORE_MAX, PACK_MAX = 900 * 1024, 1536 * 1024, 300 * 1024
 
 
 def more_audio(manifest_path, more):
@@ -1015,6 +1064,16 @@ def main():
         pics, pnote = build_pics(pics_path, all_items(data))
         print("note: " + pnote)
     data, alt = split_alt(data)
+    data, packs = split_packs(data)
+    pack_files = {}
+    data["packs"] = {}
+    for key in sorted(packs):
+        pjs_ = pack_js(key, packs[key])
+        if len(pjs_.encode("utf-8")) >= PACK_MAX:
+            raise SystemExit(f"topic file {key} too large ({len(pjs_.encode('utf-8')) // 1024} KB, max {PACK_MAX // 1024})")
+        fname = f"pack.{key}.{hashlib.sha1(pjs_.encode('utf-8')).hexdigest()[:10]}.js"
+        pack_files[fname] = pjs_
+        data["packs"][key] = "ord/" + fname
     js, ajs = js_of("ORD", data), js_of("ORD_ALT", alt)
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
     aname = f"choices.{hashlib.sha1(ajs.encode('utf-8')).hexdigest()[:10]}.js"
@@ -1024,12 +1083,17 @@ def main():
         raise SystemExit("data file too large")
     out_dir = os.path.join(ROOT, "ord")
     os.makedirs(out_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")) + glob.glob(os.path.join(out_dir, "pics.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")):    # only now, after every check has passed
+    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")) + glob.glob(os.path.join(out_dir, "pics.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")) + glob.glob(os.path.join(out_dir, "pack.*.js")):    # only now, after every check has passed
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
     with open(os.path.join(out_dir, aname), "w", encoding="utf-8") as f:
         f.write(ajs)
+    for fname, text in pack_files.items():
+        with open(os.path.join(out_dir, fname), "w", encoding="utf-8") as f:
+            f.write(text)
+    biggest = max(len(t.encode("utf-8")) for t in pack_files.values())
+    print(f"ord/pack.*.js: {len(pack_files)} topic files, largest {biggest / 1024:.0f} KB (max {PACK_MAX // 1024}; loaded when a round needs them)")
     if more_js:
         with open(os.path.join(out_dir, more_name), "w", encoding="utf-8") as f:
             f.write(more_js)
