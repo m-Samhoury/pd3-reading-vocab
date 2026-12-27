@@ -1,11 +1,11 @@
 {
  "order": [
-  "fish",
-  "cartesia"
+  "fish"
  ],
  "kinds": {
   "word": null,
-  "sentence": null
+  "sentence": null,
+  "question": "cartesia"
  },
  "providers": {
   "fish": {
@@ -23,7 +23,10 @@
   },
   "cartesia": {
    "model": "sonic-3.6",
-   "voice": "",
+   "voices": [
+    "a466f9e2-28eb-4bb7-925c-8e8984950700",
+    "58405400-47bd-4003-8b56-77006537ce63"
+   ],
    "speed": 1,
    "bitrate": 64,
    "budget": 20000,

@@ -15,7 +15,8 @@ Each text is voiced once, even when several words share it.
 Settings: src/tts.json
   providers.<name>: model, voice, speed, bitrate, monthly free budget (and its unit: bytes or chars), key env var and key file
   order:            providers to try, first to last; a provider whose month budget would be overdrawn is skipped
-  kinds.<kind>:     optional provider for all texts of that kind (one voice for words, one for sentences)
+  providers.<name>.voices: instead of voice, a list: each text is read by one of them, chosen by the text itself
+  kinds.<kind>:     optional provider for all texts of that kind (word, sentence, question)
 
 Writes audio/ord/<id>.<hash>.mp3 and audio/ord/manifest.json:
   {"v": 2, "items": {"<text>": {"id", "kind", "provider", "model", "voice", "file", "hash", "cost"}},
@@ -198,6 +199,12 @@ def read_ord(path):
     return ord_
 
 
+def voiced(p, t):
+    """p with the voice of text t: a provider with a "voices" list reads each text in one of them, always the same one."""
+    v = p.get("voices")
+    return {**p, "voice": v[int(hashlib.sha1(t.encode("utf-8")).hexdigest(), 16) % len(v)]} if v else p
+
+
 def texts(phrases_path, oral_path=None, reading=False):
     """[(id, kind, text)] in priority order, each text once."""
     f = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
@@ -211,6 +218,10 @@ def texts(phrases_path, oral_path=None, reading=False):
         if t and t not in seen:
             seen.add(t)
             out.append((i, kind, t))
+    for key in ("words", "phrases", "oral", "reading", "own"):     # the exam questions of Mød ordet (kind "question")
+        for w in ord_.get(key) or []:
+            if (w.get("ask") or {}).get("da"):
+                add("q-" + slug(w["id"]), "question", w["ask"]["da"])
     for w in ord_.get("own", []):            # the owner's own words (PD3-22) come first: a word, then its phrases follow in the data
         add("e-" + w["id"].replace(":", "-"), "word" if w["src"] == "f" else "sentence", w["da"])
     for w in ord_["words"]:
@@ -352,7 +363,7 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
         """Make the recording; with check.takes > 1 (and speech-to-text for the provider) listen to each take and make another
         while words are missing, keeping the take with the fewest missing words."""
         i, kind, t, v, speed, n = job
-        p = conf(n, speed)
+        p = voiced(conf(n, speed), t)
         c = cost(p, t)
         best, spent = None, 0
         for _ in range(takes if n in asr else 1):
@@ -423,7 +434,7 @@ def pick(cfg, kind, text, budget):
     names = [cfg["kinds"][kind]] if cfg.get("kinds", {}).get(kind) else cfg["order"]
     for n in names:
         p = cfg["providers"][n]
-        if p.get("voice") and cost(p, text) <= budget[n]:
+        if (p.get("voice") or p.get("voices")) and cost(p, text) <= budget[n]:
             return n
     return None
 
@@ -496,7 +507,7 @@ def main():
         if not p or e.get("model") not in [p["model"]] + p.get("keep_models", []):
             return False
         wanted = cfg.get("kinds", {}).get(kind)
-        return (e["hash"] == digest(e["provider"], {**conf(e["provider"], speed), "model": e["model"]}, t)
+        return (e["hash"] == digest(e["provider"], voiced({**conf(e["provider"], speed), "model": e["model"]}, t), t)
                 and (not wanted or wanted == e["provider"]) and os.path.exists(os.path.join(REPO, e["file"])))
 
     keep, todo, stuck, total = {"": {}, "slow": {}}, [], [], 0
@@ -551,7 +562,7 @@ def main():
 
     def on_result(res):
         (i, kind, t, v, speed, n), data, miss, spent = res
-        p = conf(n, speed)
+        p = voiced(conf(n, speed), t)
         h = digest(n, p, t)
         if len(data) < 1000:
             sys.exit(f"suspiciously small audio for {t!r}: {len(data)} bytes")
