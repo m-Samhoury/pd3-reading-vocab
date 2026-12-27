@@ -50,6 +50,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Alle forældre får børne- og ungeydelse af staten uafhængigt af deres økonomiske situation. Det kaldes populært 'en børnecheck', og forældrene får den, indtil børnene er 18 år. Hvorfor tror du, det er sådan?": {
+   "cost": 206,
+   "file": "audio/ord/q_e_indtil.903b47d01e.mp3",
+   "hash": "903b47d01e",
+   "id": "q-e_indtil",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
+  },
+  "Alle har ret til gratis behandling på et hospital, men man har ofte mulighed for at blive behandlet hurtigere på et privathospital, hvis man selv kan og vil betale for det. Hvilke fordele og ulemper mener du, der kan være ved det for samfundet?": {
+   "cost": 244,
+   "file": "audio/ord/q_o_ret_til.9db7eafb2a.mp3",
+   "hash": "9db7eafb2a",
+   "id": "q-o_ret_til",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
+  },
   "Alle, der bor i Danmark, er omfattet af sygesikringen.": {
    "cost": 54,
    "file": "audio/ord/e_e_omfattet_3.986937eaf1.mp3",
@@ -89,6 +109,16 @@
    "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Antallet af vegetarer og veganere er steget de senere år. Hvorfor tror du, det er sådan?": {
+   "cost": 88,
+   "file": "audio/ord/q_e_senere.1f1e349088.mp3",
+   "hash": "1f1e349088",
+   "id": "q-e_senere",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
   },
   "Arbejdet giver dem en struktur i hverdagen, og det har en positiv påvirkning på sundheden.": {
    "cost": 92,
@@ -199,6 +229,16 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ca. hver femte ung i Danmark mellem 16 og 20 år ryger regelmæssigt, selvom der er stor opmærksomhed på de skadelige virkninger ved rygning. Hvorfor tror du, det er sådan?": {
+   "cost": 170,
+   "file": "audio/ord/q_e_regelmaessig.91588dadc5.mp3",
+   "hash": "91588dadc5",
+   "id": "q-e_regelmaessig",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "Chefen eller kunderne forventer måske et hurtigt svar.": {
    "cost": 55,
@@ -460,6 +500,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Der er en tendens til, at mænd venter længere end kvinder med at gå til læge, selvom de ikke føler sig helt raske. Hvorfor tror du, det er sådan?": {
+   "cost": 145,
+   "file": "audio/ord/q_o_gaa_til_laege.2f8229ae0b.mp3",
+   "hash": "2f8229ae0b",
+   "id": "q-o_gaa_til_laege",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
+  },
   "Der er et højt sygefravær på mange danske arbejdspladser.": {
    "cost": 60,
    "file": "audio/ord/o_sygefravaer_paa_arbejdspladsen_sygefra.611a8c4363.mp3",
@@ -519,6 +569,26 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Der er nogle, der mener, at det ikke skal være helt gratis at gå til læge. De mener, at det er en god idé at indføre et gebyr ved lægebesøg. Hvorfor tror du, de mener det?": {
+   "cost": 171,
+   "file": "audio/ord/q_o_indfoere_et_gebyr.9a3b36b591.mp3",
+   "hash": "9a3b36b591",
+   "id": "q-o_indfoere_et_gebyr",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
+  },
+  "Der er nogle, der vælger at betale for behandling på et privathospital. Hvorfor tror du, de vælger det?": {
+   "cost": 103,
+   "file": "audio/ord/q_o_betale_for.95b5c259cb.mp3",
+   "hash": "95b5c259cb",
+   "id": "q-o_betale_for",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
   },
   "Der er normalt ingen gebyrer for at gå til lægen.": {
    "cost": 51,
@@ -2550,6 +2620,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Flere og flere bruger videokonsultation i stedet for at møde fysisk op hos lægen. Hvorfor tror du, det er sådan?": {
+   "cost": 112,
+   "file": "audio/ord/q_o_moede_fysisk_op.22c9bc23f0.mp3",
+   "hash": "22c9bc23f0",
+   "id": "q-o_moede_fysisk_op",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
+  },
   "Flere patienter bliver henvist til sygehuset.": {
    "cost": 45,
    "file": "audio/ord/e_e_henvise_4.b72c3e3afc.mp3",
@@ -2619,6 +2699,16 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "For at få folk til at leve sundere, kan politikerne lægge flere afgifter på usunde varer som f.eks. cigaretter og spiritus. Hvilke fordele og ulemper mener du, der kan være ved det?": {
+   "cost": 181,
+   "file": "audio/ord/q_e_laegge.c7be3d0ad5.mp3",
+   "hash": "c7be3d0ad5",
+   "id": "q-e_laegge",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "For voksne er tandlægebehandling en sundhedsydelse, som koster penge.": {
    "cost": 70,
@@ -4229,6 +4319,16 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "I medierne er det typisk sådan, at folk med succes er smukke og slanke og har sunde kost- og motionsvaner. Hvilke fordele og ulemper mener du, der kan være ved, at de bliver fremstillet sådan?": {
+   "cost": 192,
+   "file": "audio/ord/q_e_ulempe.757514674b.mp3",
+   "hash": "757514674b",
+   "id": "q-e_ulempe",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "I udgangspunktet er behandlingen gratis for alle.": {
    "cost": 49,
@@ -5930,6 +6030,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Nogle gymnasieelever er kun tilfredse med sig selv, hvis de får topkarakterer i alle fag. Hvorfor tror du, det er sådan?": {
+   "cost": 120,
+   "file": "audio/ord/q_e_tilfreds_med.a3dde40d7a.mp3",
+   "hash": "a3dde40d7a",
+   "id": "q-e_tilfreds_med",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
+  },
   "Nogle medarbejdere er forkølet, men de møder alligevel op på arbejde.": {
    "cost": 72,
    "file": "audio/ord/o_sygefravaer_paa_arbejdspladsen_vaere_f.8e904375f6.mp3",
@@ -5939,6 +6049,36 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Nogle mener, at samfundet bør prøve at påvirke unges usunde livsstil, fx ved at sætte prisen på cigaretter og alkohol markant op. Hvilke fordele og ulemper mener du, der kan være ved det for samfundet?": {
+   "cost": 201,
+   "file": "audio/ord/q_o_paavirke.21b5c0304c.mp3",
+   "hash": "21b5c0304c",
+   "id": "q-o_paavirke",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
+  },
+  "Nogle mennesker går til lægen for at få penicillin mod forkølelse, selvom forkølelse normalt ikke er en alvorlig sygdom. Hvorfor tror du alligevel, de gør det?": {
+   "cost": 159,
+   "file": "audio/ord/q_e_alvorlig.2c8562e6d5.mp3",
+   "hash": "2c8562e6d5",
+   "id": "q-e_alvorlig",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
+  },
+  "Nogle mennesker spiser ikke mad, der indeholder kød, æg eller mælkeprodukter. Hvorfor tror du ikke, de gør det?": {
+   "cost": 111,
+   "file": "audio/ord/q_o_indeholde.9efe4574c8.mp3",
+   "hash": "9efe4574c8",
+   "id": "q-o_indeholde",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "Nogle patienter foretrækker at møde fysisk op hos lægen i stedet for at have en videokonsultation.": {
    "cost": 101,
@@ -5960,6 +6100,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Nogle søger kun job tæt på, hvor de bor, selvom de har svært ved at finde et job. Hvorfor tror du, det er sådan?": {
+   "cost": 112,
+   "file": "audio/ord/q_e_taet.6c158c08b8.mp3",
+   "hash": "6c158c08b8",
+   "id": "q-e_taet",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
+  },
   "Nogle unge begår tyveri, fordi vennerne synes, at det er sjovt.": {
    "cost": 64,
    "file": "audio/ord/o_unge_under_18_og_kriminalitet_begaa_ty.085f8eadf3.mp3",
@@ -5970,6 +6120,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Nogle unge får ikke en uddannelse efter folkeskolen, men kommer direkte ud på arbejdsmarkedet. Hvorfor tror du, det er sådan?": {
+   "cost": 125,
+   "file": "audio/ord/q_e_direkte.5cb0757df3.mp3",
+   "hash": "5cb0757df3",
+   "id": "q-e_direkte",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
+  },
   "Nogle unge vælger at holde et års pause efter gymnasiet.": {
    "cost": 58,
    "file": "audio/ord/o_uddannelsesvalg_holde_pause_s.e482c38df8.mp3",
@@ -5979,6 +6139,16 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Nogle ældre vælger at blive længere på arbejdsmarkedet, selvom de egentlig har mulighed for at gå på pension. Hvorfor tror du, det er sådan?": {
+   "cost": 140,
+   "file": "audio/ord/q_e_egentlig.d7d0157fc2.mp3",
+   "hash": "d7d0157fc2",
+   "id": "q-e_egentlig",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "58405400-47bd-4003-8b56-77006537ce63"
   },
   "Når cyklister og fodgængere har deres egen plads, sker der færre ulykker med biler.": {
    "cost": 86,
@@ -6129,6 +6299,16 @@
    "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Patienter ligger i dag kortere tid på hospitalet end tidligere, når de er blevet opereret eller behandlet for en alvorlig sygdom. Hvilke fordele og ulemper mener du, der kan være ved det?": {
+   "cost": 187,
+   "file": "audio/ord/q_e_ligge.91e25cf139.mp3",
+   "hash": "91e25cf139",
+   "id": "q-e_ligge",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "Patienter skal som regel have en henvisning, før de kommer til en speciallæge.": {
    "cost": 80,
@@ -6949,6 +7129,16 @@
    "model": "s3-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "På mange uddannelser er der en begrænsning på, hvor mange studerende der bliver optaget. Hvorfor tror du, der er det?": {
+   "cost": 117,
+   "file": "audio/ord/q_e_begraensning.a96fa9e81d.mp3",
+   "hash": "a96fa9e81d",
+   "id": "q-e_begraensning",
+   "kind": "question",
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "Reducere CO2-udledningen": {
    "cost": 24,

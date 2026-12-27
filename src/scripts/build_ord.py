@@ -270,6 +270,7 @@ def spoken_texts(words):
             seen.add(t); out.append((t, alt))
     for w in words:
         add(w["da"]); add(w["bare"], w["da"]); add(w["ex"]["da"])
+        add((w.get("ask") or {}).get("da"))
         for b in w["build"]:
             add(b["da"])
         for s in w["senses"]:

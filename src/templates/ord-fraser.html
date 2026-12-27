@@ -454,7 +454,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   <div class="ord-xd" id="ordExplainBody"></div>
   <button type="button" id="ordExplainClose" class="btn ord-btn solid" data-i18n="of.x.close">Luk</button>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), eksamensspørgsmål af Cartesia, ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="{{DATA_SRC}}"></script>
 <script src="{{ORD_SRC}}"></script>
 <script src="{{JS_SRC}}"></script>
@@ -593,6 +593,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.say": ["Hør ordet", "Hear the word"],
     "of.slow": ["Langsomt", "Slowly"],
     "of.saysent": ["Hør sætningen", "Hear the sentence"],
+    "of.sayask": ["Hør spørgsmålet", "Hear the question"],
     "of.next": ["Videre", "Next"],
     "of.hear.q": ["Hvad betyder ordet?", "What does the word mean?"],
     "of.hear.qda": ["Hvad hørte du?", "What did you hear?"],
@@ -618,8 +619,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio), otherwise the browser's Danish voice. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), eksamensspørgsmål af Cartesia, ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio), exam questions by Cartesia, otherwise the browser's Danish voice. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
@@ -1725,10 +1726,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // a phrase's form line is its first tip: keep the label before the colon (the construction), never the phrase repeated
   const formsLine = w => { if (w.src !== "p") return w.forms; const m = String(w.forms || "").split(": ")[0]; return /[ ,]/.test(m) ? m : ""; };
   // PD3-68: the exam question that uses the word, under the example sentence
+  const askBtn = (id, icon, key, a, slow) => speakBtn(id, icon, key, "", () => { Speech.say(a.da, { slow }); Sound.play("tap"); }, a.da);
   const askCard = a => el("div", { class: "k-card ord-sent ord-askq" },
     el("span", { class: "ord-use" }, t("of.askq." + a.exam.slice(4), a.exam.slice(0, 4))),
     el("p", { class: "ord-ex", lang: "da" }, ...hlNodes({ da: a.da, hl: a.hl })),
-    exEn(a));
+    exEn(a),
+    el("div", { class: "ord-sentrow" }, askBtn("ordSayAsk", "play", "of.sayask", a, false), askBtn("ordSlowAsk", "slow", "of.slow", a, true)));
   function meetCard(c) {
     const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), nReal = w.senses.filter(x => x.real).length, real = w.senses.filter(x => x.real && norm(x.en) !== norm(w.en)), fl = formsLine(w);
     const say = speakBtn("ordSay", "play", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
