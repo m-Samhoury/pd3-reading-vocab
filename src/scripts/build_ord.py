@@ -758,6 +758,27 @@ def build_pics(path, items):
                  + (f", {skipped} pictures of items not in this build skipped" if skipped else ""))
 
 
+def attach_questions(path, items):
+    """PD3-68: put the exam question that uses an item's word (src/ord-questions.json) on it as ask; returns the number attached."""
+    d = _read_json(path, "questions", "--questions", dict)
+    entries = d.get("items")
+    if d.get("v") != 1 or not isinstance(entries, dict):
+        raise SystemExit(f"questions file needs v 1 and an items object: {path}")
+    by = {w["id"]: w for w in items}
+    n = 0
+    for iid, e in entries.items():
+        if not (isinstance(e, dict) and all(isinstance(e.get(k), str) and e[k].strip() for k in ("exam", "da", "en"))
+                and re.fullmatch(r"20\d\d[sv]", e["exam"])):
+            raise SystemExit(f"question of {iid}: needs exam (like 2020s), da and en")
+        hl = e.get("hl")
+        if not (isinstance(hl, list) and len(hl) == 2 and all(isinstance(x, int) for x in hl) and 0 <= hl[0] < hl[1] <= len(e["da"])):
+            raise SystemExit(f"question of {iid}: hl must be [start, end] inside da")
+        if iid in by:
+            by[iid]["ask"] = {k: e[k] for k in ("exam", "da", "en", "hl")}
+            n += 1
+    return n
+
+
 def check_ids(items):
     seen = {}
     for it in items:
@@ -766,7 +787,7 @@ def check_ids(items):
         seen[it["id"]] = it["src"]
 
 
-def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, own_path=None, choices_path=None, forklar_dir=None):
+def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=None, info_path=None, own_path=None, choices_path=None, forklar_dir=None, questions_path=None):
     words_path = words_path or os.path.join(ROOT, "data", "words.json")
     oral_path = oral_path or os.path.join(EXAMS, "pd3-data", "oral-vocab.json")
     answers_path = answers_path or os.path.join(EXAMS, "pd3-data", "oral-answers.json")
@@ -842,6 +863,9 @@ def build(path, words_path=None, oral_path=None, answers_path=None, vocab_path=N
         notes.append(f"choices: {sum(1 for x in out + ph + oral + reading + own if 'alt' in x)} items have their own, "
                      f"{len(bare_ids)} Fraser/own items have none" + (f" ({', '.join(bare_ids[:8])}{' …' if len(bare_ids) > 8 else ''})" if bare_ids else "")
                      + (f", {skipped} entries for items not in this build skipped" if skipped else ""))
+    questions_path = questions_path if questions_path is not None else os.path.join(ROOT, "src", "ord-questions.json")
+    if questions_path:
+        notes.append(f"questions: {attach_questions(questions_path, out + ph + oral + reading + own)} items show their exam question")
     data = ({"v": 4, "unit": {"n": unit["n"], "title": unit["title"], "title_en": unit["title_en"]},
              "units": [{"n": u["n"], "title": u["title"], "title_en": u["title_en"]} for u in units],
              "words": out, "phrases": ph, "oral": oral, "reading": reading, "topics": topics, "pool": pool,
@@ -911,6 +935,7 @@ def main():
     ap.add_argument("--wordinfo", default=os.path.join(EXAMS, "pd3-data", "wordinfo.json"))
     ap.add_argument("--own", default=None, help="egne-ord.json (the owner's own words); default pd3-data/egne-ord.json when it exists, '' for none")
     ap.add_argument("--choices", default=None, help="ord-choices.json (PD3-23 close choices); default src/ord-choices.json, '' for none")
+    ap.add_argument("--questions", default=None, help="ord-questions.json (PD3-68 exam questions); default src/ord-questions.json, '' for none")
     ap.add_argument("--pics", default=None, help="ord-pics.json (PD3-32 pictures); default src/ord-pics.json, '' for none")
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     ap.add_argument("--forklar", default=forklar.FORKLAR_DIR, help="the Forklar mere content files (src/lexicon/forklar)")
@@ -926,7 +951,7 @@ def main():
             raise SystemExit(f"{what} file missing: {p_} (set PD3_EXAMS or pass {flag})")
     if not os.path.isdir(a.forklar):
         raise SystemExit(f"content folder missing: {a.forklar} (pass --forklar)")
-    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own, a.choices, forklar_dir=a.forklar)
+    data, notes = build(a.phrases, a.words, a.oral, a.answers, a.vocab, a.wordinfo, a.own, a.choices, forklar_dir=a.forklar, questions_path=a.questions)
     data["audio"], missing, total = load_audio(a.manifest, all_items(data))
     data["slow"] = load_slow(a.manifest, data["audio"])
     cov, miss_src = [], {}

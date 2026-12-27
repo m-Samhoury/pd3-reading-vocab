@@ -588,6 +588,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.th.mean": ["Betydning", "Meaning"],
     "of.th.box": ["Kasse", "Box"],
     "of.use": ["Brug", "Use"],
+    "of.askq.s": ["Eksamensspørgsmål, maj–juni {0}", "Exam question, May–June {0}"],
+    "of.askq.v": ["Eksamensspørgsmål, nov–dec {0}", "Exam question, Nov–Dec {0}"],
     "of.say": ["Hør ordet", "Hear the word"],
     "of.slow": ["Langsomt", "Slowly"],
     "of.saysent": ["Hør sætningen", "Hear the sentence"],
@@ -1657,6 +1659,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // ── Mød ordet ────────────────────────────────────────────────────────────────────────
   // a phrase's form line is its first tip: keep the label before the colon (the construction), never the phrase repeated
   const formsLine = w => { if (w.src !== "p") return w.forms; const m = String(w.forms || "").split(": ")[0]; return /[ ,]/.test(m) ? m : ""; };
+  // PD3-68: the exam question that uses the word, under the example sentence
+  const askCard = a => el("div", { class: "k-card ord-sent ord-askq" },
+    el("span", { class: "ord-use" }, t("of.askq." + a.exam.slice(4), a.exam.slice(0, 4))),
+    el("p", { class: "ord-ex", lang: "da" }, ...hlNodes({ da: a.da, hl: a.hl })),
+    exEn(a));
   function meetCard(c) {
     const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), nReal = w.senses.filter(x => x.real).length, real = w.senses.filter(x => x.real && norm(x.en) !== norm(w.en)), fl = formsLine(w);
     const say = speakBtn("ordSay", "play", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
@@ -1688,6 +1695,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
           exEn(w.ex),
           el("div", { class: "ord-sentrow" }, sent, sentSlow)) : null,
+        w.ask ? askCard(w.ask) : null,
         !w.xm && nReal >= 2 && real.length ? el("details", { class: "k-card ord-more" }, el("summary", null, t("of.more.senses")),
           el("ul", null, ...real.map(x => el("li", null, el("span", { lang: "da" }, x.da), el("span", { class: "en", lang: "en" }, x.en))))) : null,
         xd),
