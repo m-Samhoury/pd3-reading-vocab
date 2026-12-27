@@ -423,6 +423,14 @@ check("44 AC-7 late: the list and the text", /3 days late/.test(await ev(`docume
 check("44 opening it is saved on the server", await waitFor(`true`) && await (async () => { for (let i = 0; i < 40; i++) { if ((await server()).find(l => l.id === "s").marks.sw?.openedAt) return true; await sleep(100); } return false; })());
 noErrors("44");
 
+const edited = mk("s", inDays(1), { ticks: {}, texts: { sw: { v1: { ...textAt(SENT, at(0)), takes: 1, history: [{ text: "Den gamle udgave af teksten.", words: 5, sentAt: at(-1), takenBackAt: at(0) }] }, v2: null } } });
+await seed([edited]); await open({ code: OWNER, hash: "#t=s/sw" });
+await waitFor(`!!document.querySelector(".t-hist")`, 5000);
+check("70 he sees the version your student took back", /Earlier versions \(1\)/.test(await ev(`document.querySelector(".t-hist").textContent`)) && await ev(`document.querySelector(".t-histtext").textContent`) === "Den gamle udgave af teksten.");
+await ev(`document.querySelector(".t-hist").open = true; document.querySelector(".t-hist").scrollIntoView()`); await sleep(200);
+await shot("70-history");
+noErrors("70");
+
 const onTime = mk("o", inDays(2), { ticks: { or: true }, texts: { ow: { v1: textAt(SENT, at(0)), v2: null } } });
 await seed([onTime]); await open({ code: OWNER });
 check("44 AC-7 a text sent in time is never shown as late", !/days? late/.test(await text()), await text());
