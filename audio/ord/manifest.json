@@ -70,6 +70,26 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Antallet af lægebesøg er steget i år.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_laegebesoeg_4.fbacbbc4a1.mp3",
+   "hash": "fbacbbc4a1",
+   "id": "e-e-laegebesoeg_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Antallet af syge er faldet markant.": {
+   "cost": 35,
+   "file": "audio/ord/e_e_markant_4.d991b8690a.mp3",
+   "hash": "d991b8690a",
+   "id": "e-e-markant_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Arbejdet giver dem en struktur i hverdagen, og det har en positiv påvirkning på sundheden.": {
    "cost": 92,
    "file": "audio/ord/o_arbejde_og_alder_en_struktur_i_hverdag.f657ba2e1c.mp3",
@@ -430,6 +450,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Der er en markant forskel.": {
+   "cost": 26,
+   "file": "audio/ord/e_e_markant_1.531830bb43.mp3",
+   "hash": "531830bb43",
+   "id": "e-e-markant_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Der er et højt sygefravær på mange danske arbejdspladser.": {
    "cost": 60,
    "file": "audio/ord/o_sygefravaer_paa_arbejdspladsen_sygefra.611a8c4363.mp3",
@@ -697,6 +727,16 @@
    "id": "o-studieboliger-studiebolig-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Det er usundt at sidde stille hele dagen.": {
+   "cost": 41,
+   "file": "audio/ord/e_e_usund_1.741f15956e.mp3",
+   "hash": "741f15956e",
+   "id": "e-e-usund_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -1095,6 +1135,16 @@
    "file": "audio/ord/x_passe_paa_2.fddb990a5c.mp3",
    "hash": "fddb990a5c",
    "id": "x-passe_paa-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Dækker din forsikring behandling på et privathospital?": {
+   "cost": 56,
+   "file": "audio/ord/e_e_privathospital_2.bb53f9259b.mp3",
+   "hash": "bb53f9259b",
+   "id": "e-e-privathospital_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -2460,6 +2510,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Et forslag om gebyr ved lægebesøg skaber debat.": {
+   "cost": 49,
+   "file": "audio/ord/e_e_laegebesoeg_3.d8d4f6914a.mp3",
+   "hash": "d8d4f6914a",
+   "id": "e-e-laegebesoeg_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Et godt kulturtilbud kan tiltrække flere unge til byen.": {
    "cost": 56,
    "file": "audio/ord/o_kultur_kulturtilbud_s.fa2f62447a.mp3",
@@ -2475,6 +2535,16 @@
    "file": "audio/ord/e_e_kiste_3.b314ee8894.mp3",
    "hash": "b314ee8894",
    "id": "e-e-kiste_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Flere danskere vælger behandling på et privathospital.": {
+   "cost": 56,
+   "file": "audio/ord/e_e_privathospital_3.cca8799f06.mp3",
+   "hash": "cca8799f06",
+   "id": "e-e-privathospital_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -3190,6 +3260,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Gode kost- og motionsvaner kan forebygge sygdom.": {
+   "cost": 48,
+   "file": "audio/ord/e_e_kost_og_motionsvaner_4.5b34005e60.mp3",
+   "hash": "5b34005e60",
+   "id": "e-e-kost_og_motionsvaner_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Gravide får tilbudt to scanninger af det ufødte barn.": {
    "cost": 55,
    "file": "audio/ord/e_e_ufoedt_4.c8355f648b.mp3",
@@ -3245,6 +3325,16 @@
    "file": "audio/ord/x_langsom_2.6423adfae8.mp3",
    "hash": "6423adfae8",
    "id": "x-langsom-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Har du gode kost- og motionsvaner?": {
+   "cost": 34,
+   "file": "audio/ord/e_e_kost_og_motionsvaner_2.718f92ddab.mp3",
+   "hash": "718f92ddab",
+   "id": "e-e-kost_og_motionsvaner_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4330,6 +4420,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg har en videokonsultation med min læge.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_videokonsultation_1.d1c97665b5.mp3",
+   "hash": "d1c97665b5",
+   "id": "e-e-videokonsultation_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg har glemt mit gule sundhedskort derhjemme.": {
    "cost": 46,
    "file": "audio/ord/e_e_gul_1.7507bca83e.mp3",
@@ -4370,6 +4470,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Jeg prøver at ændre mine motionsvaner.": {
+   "cost": 40,
+   "file": "audio/ord/e_e_kost_og_motionsvaner_1.2421302e08.mp3",
+   "hash": "2421302e08",
+   "id": "e-e-kost_og_motionsvaner_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Jeg skal ud at spise med nogle venner.": {
    "cost": 38,
    "file": "audio/ord/x_p_hvad_skal_du_3.3c1c7b21e4.mp3",
@@ -4395,6 +4505,16 @@
    "file": "audio/ord/e_e_slippe_1.b13b679b44.mp3",
    "hash": "b13b679b44",
    "id": "e-e-slippe_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Jeg spiser for meget usund mad.": {
+   "cost": 31,
+   "file": "audio/ord/e_e_usund_2.59478984b7.mp3",
+   "hash": "59478984b7",
+   "id": "e-e-usund_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4570,6 +4690,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Kan vi tage det som en videokonsultation?": {
+   "cost": 41,
+   "file": "audio/ord/e_e_videokonsultation_2.f7a5f87189.mp3",
+   "hash": "f7a5f87189",
+   "id": "e-e-videokonsultation_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Karakterer kan ikke stå alene, når man skal vælge uddannelse.": {
    "cost": 64,
    "file": "audio/ord/o_test_i_skolen_kunne_ikke_staa_alene_s.00da35f8ed.mp3",
@@ -4645,6 +4775,16 @@
    "file": "audio/ord/e_e_sundhedsydelse_3.cdf66b5781.mp3",
    "hash": "cdf66b5781",
    "id": "e-e-sundhedsydelse_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Kommunen vil forbyde usund mad i skolerne.": {
+   "cost": 42,
+   "file": "audio/ord/e_e_usund_4.87226e412c.mp3",
+   "hash": "87226e412c",
+   "id": "e-e-usund_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -4765,6 +4905,16 @@
    "file": "audio/ord/e_e_undersoegelse_1.150fee7d90.mp3",
    "hash": "150fee7d90",
    "id": "e-e-undersoegelse_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Lægerne kan spare tid med videokonsultationer.": {
+   "cost": 47,
+   "file": "audio/ord/e_e_videokonsultation_4.7a4fc4ae36.mp3",
+   "hash": "7a4fc4ae36",
+   "id": "e-e-videokonsultation_4",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -5630,6 +5780,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Min far blev opereret på et privathospital.": {
+   "cost": 44,
+   "file": "audio/ord/e_e_privathospital_1.a7e1c27524.mp3",
+   "hash": "a7e1c27524",
+   "id": "e-e-privathospital_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Min leder er meget venlig.": {
    "cost": 26,
    "file": "audio/ord/e_e_leder_1.0d49f872fe.mp3",
@@ -5685,6 +5845,16 @@
    "file": "audio/ord/e_e_samraad_1.f6389efcd4.mp3",
    "hash": "f6389efcd4",
    "id": "e-e-samraad_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Mit sidste lægebesøg tog kun ti minutter.": {
+   "cost": 43,
+   "file": "audio/ord/e_e_laegebesoeg_1.d4b2169dc9.mp3",
+   "hash": "d4b2169dc9",
+   "id": "e-e-laegebesoeg_1",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6085,6 +6255,16 @@
    "file": "audio/ord/x_komme_an_paa_2.9aec548b62.mp3",
    "hash": "9aec548b62",
    "id": "x-komme_an_paa-2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Priserne er steget markant på det sidste.": {
+   "cost": 42,
+   "file": "audio/ord/e_e_markant_2.b22aec7f5b.mp3",
+   "hash": "b22aec7f5b",
+   "id": "e-e-markant_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -6820,6 +7000,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Regeringen vil hæve prisen på cigaretter markant.": {
+   "cost": 51,
+   "file": "audio/ord/e_e_markant_3.4f301733c4.mp3",
+   "hash": "4f301733c4",
+   "id": "e-e-markant_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Regeringen vil indføre en afgift på flyrejser.": {
    "cost": 48,
    "file": "audio/ord/o_klima_og_forbrug_en_afgift_paa_s.6666fa8e96.mp3",
@@ -6935,6 +7125,16 @@
    "file": "audio/ord/e_e_vederlagsfri_2.ae80517b35.mp3",
    "hash": "ae80517b35",
    "id": "e-e-vederlagsfri_2",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Skal man betale for et lægebesøg?": {
+   "cost": 35,
+   "file": "audio/ord/e_e_laegebesoeg_2.cce659de91.mp3",
+   "hash": "cce659de91",
+   "id": "e-e-laegebesoeg_2",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -7890,6 +8090,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "Unges motionsvaner har ændret sig meget.": {
+   "cost": 41,
+   "file": "audio/ord/e_e_kost_og_motionsvaner_3.063f690ede.mp3",
+   "hash": "063f690ede",
+   "id": "e-e-kost_og_motionsvaner_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "Universiteterne vil tiltrække internationale studerende, og forskningen foregår ofte på engelsk.": {
    "cost": 99,
    "file": "audio/ord/o_arbejde_og_sprog_tiltraekke_s.137307588e.mp3",
@@ -7897,6 +8107,16 @@
    "id": "o-arbejde-og-sprog-tiltraekke-s",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Usunde vaner kan føre til alvorlige sygdomme.": {
+   "cost": 46,
+   "file": "audio/ord/e_e_usund_3.f6e69e156a.mp3",
+   "hash": "f6e69e156a",
+   "id": "e-e-usund_3",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -7947,6 +8167,16 @@
    "id": "p-velbekomme",
    "kind": "sentence",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Ventetiden er kortere på mange privathospitaler.": {
+   "cost": 49,
+   "file": "audio/ord/e_e_privathospital_4.b089da2a37.mp3",
+   "hash": "b089da2a37",
+   "id": "e-e-privathospital_4",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -8095,6 +8325,16 @@
    "file": "audio/ord/e_e_udgangspunkt_1.23b52f1c10.mp3",
    "hash": "23b52f1c10",
    "id": "e-e-udgangspunkt_1",
+   "kind": "sentence",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "Videokonsultationer bliver mere og mere populære.": {
+   "cost": 50,
+   "file": "audio/ord/e_e_videokonsultation_3.76b67d5b3e.mp3",
+   "hash": "76b67d5b3e",
+   "id": "e-e-videokonsultation_3",
    "kind": "sentence",
    "model": "s2.1-pro-free",
    "provider": "fish",
@@ -10340,6 +10580,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "en videokonsultation": {
+   "cost": 20,
+   "file": "audio/ord/e_e_videokonsultation.8ac94b296e.mp3",
+   "hash": "8ac94b296e",
+   "id": "e-e-videokonsultation",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "en weekend": {
    "cost": 10,
    "file": "audio/ord/w_weekend.20701117cf.mp3",
@@ -10570,6 +10820,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "et lægebesøg": {
+   "cost": 14,
+   "file": "audio/ord/e_e_laegebesoeg.8f9d77662e.mp3",
+   "hash": "8f9d77662e",
+   "id": "e-e-laegebesoeg",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "et netværk": {
    "cost": 11,
    "file": "audio/ord/o_jobsoegning_et_netvaerk.df51adf446.mp3",
@@ -10597,6 +10857,16 @@
    "id": "o-arbejdsliv-og-familieliv-et_personligt_valg",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "et privathospital": {
+   "cost": 17,
+   "file": "audio/ord/e_e_privathospital.088bbbbef9.mp3",
+   "hash": "088bbbbef9",
+   "id": "e-e-privathospital",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -13340,6 +13610,16 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
+  "kost- og motionsvaner": {
+   "cost": 21,
+   "file": "audio/ord/e_e_kost_og_motionsvaner.881151f473.mp3",
+   "hash": "881151f473",
+   "id": "e-e-kost_og_motionsvaner",
+   "kind": "word",
+   "model": "s2.1-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
   "koste i løn": {
    "cost": 12,
    "file": "audio/ord/o_jobsoegning_koste_i_loen.6a060d4b4c.mp3",
@@ -14027,6 +14307,16 @@
    "id": "o-paedagogik-i-folkeskolen-mangle_ressourcer",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "markant": {
+   "cost": 7,
+   "file": "audio/ord/e_e_markant.5d2b2bd099.mp3",
+   "hash": "5d2b2bd099",
+   "id": "e-e-markant",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
@@ -17227,6 +17517,16 @@
    "id": "o-paedagogik-i-folkeskolen-uro_i_klassen",
    "kind": "word",
    "model": "s3-pro-free",
+   "provider": "fish",
+   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+  },
+  "usund": {
+   "cost": 5,
+   "file": "audio/ord/e_e_usund.bed6c47c52.mp3",
+   "hash": "bed6c47c52",
+   "id": "e-e-usund",
+   "kind": "word",
+   "model": "s2.1-pro-free",
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
