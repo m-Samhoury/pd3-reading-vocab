@@ -82,6 +82,8 @@
 .t-byhand:empty { display: none; }
 .t-byhand label { display: grid; gap: 4px; font-weight: 700; font-size: .875rem; }
 .t-byhand .k-input.k-input { width: 100%; min-width: 0; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line-strong); }
+.t-hist summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.t-histtext { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; margin: 4px 0 12px; }
 .t-prev { display: grid; gap: 10px; padding: 16px; border-radius: 20px; border: 2px dashed var(--line-strong); min-width: 0; }
 .t-prev h3 { font-size: 1rem; margin: 0; }
 .lk-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -925,6 +927,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
   }
   const keep = lesson => { writes++; lessons = lessons.map(l => l.id === lesson.id ? lesson : l); };
   const follow = (m, lesson) => { const s = lesson.marks?.[m.taskId]; m.sentBackAt = s?.sentBackAt || null; m.closed = !!s?.v2?.closedAt; };
+  const TAKEN = "Not saved: your student took the text back to edit it. It comes again when they send it.";
   // true when everything he has done is on the server
   async function save(m) {
     clearTimeout(m.timer);
@@ -943,6 +946,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     if (res.ok && res.data.lesson || own) { const l = own ? res.data.current : res.data.lesson; keep(l); follow(m, l); m.rev = l.marks[m.taskId].rev; m.savedN = n; m.failed = false; }
     else if (res.status === 409 && res.data?.current) { m.clash = res.data.current; if (view?.m === m) view.draw(); }
     else if (res.status === 409) { m.closed = true; if (view?.m === m) view.draw(); }
+    else if (res.error === "not-sent") { m.said = TAKEN; await refresh(); }
     else if (res.status === 400 || res.status === 413) { m.refused = true; }
     else { m.failed = true; m.timer = setTimeout(() => save(m), 5000); }
     status(m);
@@ -988,6 +992,7 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       return true;
     }
     if (res?.status === 409 && res.data?.current) m.clash = res.data.current;
+    else if (res?.error === "not-sent") { m.said = TAKEN; await refresh(); }
     else m.said = "Not sent: the server does not answer. Your marks are kept. Try again.";
     return false;
   }
@@ -1650,11 +1655,10 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("header", { class: "lk-dh" },
         el("p", { class: "lk-meta" }, tag("pen", "Version 2"), tag(null, `Sent ${sentAt(v2.sentAt)}`), count),
         el("h2", { id: "deskH", tabindex: "-1" }, `${x.lesson.topic || "Lesson"}: version 2 came back`)),
-      el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
       d.note && el("p", { class: "k-help err", id: "tNew", role: "status" }, icon("info"), d.note),
       texts, head, list,
       el("div", { class: "k-field" }, el("label", { for: "tComment" }, "Comment on version 2 (optional)"), comment),
-      need, el("div", { class: "lk-row-btns" }, send, later), msg);
+      need, el("div", { class: "lk-row-btns" }, send, later), msg, earlierVersions(x));
   }
 
   /** how the learner used Tjek selv on this text: how often, how many, how many changed; never where or what */
@@ -1695,6 +1699,14 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     return el("div", { class: "lk-row-btns" }, b, said, byHand);
   }
 
+  /** what your student sent and then took back to edit, the newest first */
+  function earlierVersions(x) {
+    const all = ["v1", "v2"].flatMap((v, i) => (x.lesson.work?.texts?.[x.task.id]?.[v]?.history || []).map(h => ({ ...h, n: i + 1 })))
+      .sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+    if (!all.length) return null;
+    return el("details", { class: "t-hist" }, el("summary", null, `Earlier versions (${all.length})`),
+      all.flatMap(h => [el("p", { class: "lk-sub" }, `Version ${h.n}, sent ${sentAt(h.sentAt)}`), el("p", { class: "t-histtext", lang: "da", translate: "no" }, String(h.text))]));
+  }
   function reading(x) {
     if (toDecide(x)) return comparing(x);
     const step = marking.get(x.key);
@@ -1709,10 +1721,9 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
       el("div", { class: "t-subhead" }, el("div", null, el("p", { class: "lk-task-line" }, ...taskLinks(x.task.text).parts), rawLinks(taskLinks(x.task.text).urls), selfCheckLine(x)), view.mode),
       back && copyLink(x),
       ...drillsOfText(x),
-      el("p", { class: "k-help err", id: "tOpenNote", role: "status", hidden: true }, icon("info"), "Not saved as opened yet, so your student can still take the text back. Trying again."),
-      view.node);
+      view.node, earlierVersions(x));
   }
-  // "opened" means the text was shown to him: from then on the learner cannot take it back
+  // "opened" means the text was shown to him
   const opening = new Set(), refused = new Set();
   let retry = 0;                                    // one timer, however often the tab comes back
   let writes = 0;                                   // saves of his own: an older answer must not undo them
@@ -1722,19 +1733,16 @@ html, body { overscroll-behavior-y: auto; }          /* recogito.css turns pull-
     opening.add(once);
     const res = await api.call("open", { as: "laerer", lessonId: x.lesson.id, taskId: x.task.id });
     opening.delete(once);
-    const note = cur === x.key && document.querySelector("#tOpenNote");
     if (res.ok && res.data.lesson) {
       writes++;
       lessons = lessons.map(l => l.id === res.data.lesson.id ? res.data.lesson : l);
-      if (note) note.hidden = true;
       const now = textOf(res.data.lesson, x.task.id);
       const now2 = res.data.lesson.work?.texts?.[x.task.id]?.v2;
       if (now?.text !== x.text.text || now?.sentAt !== x.text.sentAt || two && now2?.sentAt !== second(x).sentAt) render();    // taken back and sent again meanwhile
       else relist();                                // another text may have come with the answer
     } else if (res.status === 400) {                // taken back before he saw it
       refused.add(once); refresh();
-    } else {                                        // not saved: the learner could still take back what he has read
-      if (note) note.hidden = false;
+    } else {                                        // not saved: try again
       if (cur !== x.key) return;
       clearTimeout(retry);
       retry = setTimeout(() => { const now = cur === x.key && sentTexts().find(i => i.key === x.key); if (now) markOpened(now); }, 4000);

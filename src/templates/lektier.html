@@ -157,6 +157,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
 .lk-said { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lk-vers { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); justify-self: stretch; align-items: start; }
 .lk-ver { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.lk-hist summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.lk-hist .lk-paper { margin: 4px 0 12px; }
 .lk-vers .lk-paper, .lk-unsent { justify-self: stretch; margin: 0; }
 .lk-m.is-changed { background: var(--kobolt-tint); text-decoration-color: var(--ink); }
 .lk-m.is-same { background: var(--sunk); text-decoration-style: dotted; text-decoration-color: var(--ink); }
@@ -304,8 +306,8 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     notSent: ["Ikke sendt. Serveren svarer ikke. Din tekst er her endnu. Prøv igen.", "Not sent. The server does not answer. Your text is still here. Try again."],
     changedSend: ["Ikke sendt: teksten er ændret på en anden enhed. Læs den, og send igen.", "Not sent: the text was changed on another device. Read it and send again."],
     sentOn: ["Sendt {0} kl. {1}", "Sent {0} at {1}"], punch: ["Sendt til din lærer. Et klip!", "Sent to your teacher. One punch!"],
-    takeBack: ["Træk tilbage", "Take it back"], until: ["Du kan trække teksten tilbage, indtil han åbner den.", "You can take the text back until he opens it."],
-    opened: ["Din lærer har åbnet teksten, så den kan ikke trækkes tilbage.", "Your teacher has opened the text, so it cannot be taken back."],
+    takeBack: ["Ret teksten", "Edit the text"], until: ["Du kan altid rette teksten. Sendte udgaver gemmes.", "You can always edit the text. Sent versions are kept."],
+    history: ["Tidligere udgaver ({0})", "Earlier versions ({0})"],
     notBack: ["Ikke trukket tilbage. Serveren svarer ikke. Prøv igen.", "Not taken back. The server does not answer. Try again."],
     sentElsewhere: ["Teksten var allerede sendt fra en anden enhed. Det er denne tekst, han ser.", "The text was already sent from another device. This is the text he sees."],
     unsent: ["Det her er ikke sendt:", "This has not been sent:"],
@@ -322,7 +324,6 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     emptyNew: ["Skriv noget, før du sender.", "Write something before you send."],
     sameAsV1: ["Du har ikke ændret noget. Vil du sende den alligevel?", "You have not changed anything. Send it anyway?"],
     punch2: ["Version 2 er sendt til din lærer.", "Version 2 is sent to your teacher."],
-    opened2: ["Din lærer har åbnet version 2, så den kan ikke trækkes tilbage.", "Your teacher has opened version 2, so it cannot be taken back."],
     closed: ["Din lærer har lukket opgaven.", "Your teacher has closed the task."], v2Comment: ["Din lærers kommentar til version 2", "Your teacher's comment on version 2"],
     kept: ["Din tekst er gemt på denne enhed.", "Your text is saved on this device."],
     nWords: ["I gang · {0} ord", "In progress · {0} words"],
@@ -561,7 +562,6 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const countWords = s => String(s || "").split(/\s+/).filter(Boolean).length;
   const serverText = (l, tid, v = "v1") => { const x = l.work && l.work.texts && l.work.texts[tid]; return (x && x[v]) || null; };
   const MIN_WORDS = 20;                                    // the server refuses less
-  const tooLate = new Set();                               // "lessonId/taskId": he has opened it
   let justSent = "", sentElsewhere = "", backFailed = "";
   const editors = new Map();                              // "lessonId/taskId" -> editor
   const currentText = (l, t) => {
@@ -1201,15 +1201,9 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     if (sent2) {                                           // both versions side by side
       const decided = closed ? items.filter(x => v2m.decisions && v2m.decisions[x.id]) : [], fixed = decided.filter(x => v2m.decisions[x.id] === "fixed").length;
       const when = new Date(two2.sentAt), two0 = n => String(n).padStart(2, "0");
-      let back = null;
-      if (!closed) {
-        if (v2m.openedAt || tooLate.has(k + "/v2")) back = bi("opened2", "p");
-        else {
-          const b = el("button", { type: "button", class: "btn", id: "takeBack", "data-focus": "back" }, icon("again"), bi("takeBack"));
-          b.addEventListener("click", () => takeBack(l.id, t.id, b, 2));
-          back = [el("div", { class: "lk-acts" }, b), backFailed === k ? el("p", { class: "lk-why", id: "backWhy", role: "alert" }, bi("notBack")) : null, bi("until", "p")];
-        }
-      }
+      const b = el("button", { type: "button", class: "btn", id: "takeBack", "data-focus": "back" }, icon("pen"), bi("takeBack"));
+      b.addEventListener("click", () => takeBack(l.id, t.id, b, 2));
+      const back = [el("div", { class: "lk-acts" }, b), backFailed === k ? el("p", { class: "lk-why", id: "backWhy", role: "alert" }, bi("notBack")) : null, bi("until", "p")];
       return el("div", { class: "lk-write lk-marked" },
         decided.length ? el("p", { class: "lk-meta" }, el("span", { class: "k-tag right" }, icon("check"), bi("nFixed", "span", fixed, decided.length)),
           decided.length > fixed ? el("span", { class: "k-tag wrong" }, icon("x"), bi("nMissing", "span", decided.length - fixed)) : null) : null,
@@ -1264,12 +1258,9 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const late = rec && rec.sentAt ? PD3Lektier.daysLate(l, rec.sentAt) : 0;
     let back = null;
     if (PD3Lektier.taskStatus(l, t) === "sent") {
-      if (tooLate.has(k)) back = bi("opened", "p");
-      else {
-        const b = el("button", { type: "button", class: "btn", id: "takeBack", "data-focus": "back" }, icon("again"), bi("takeBack"));
-        b.addEventListener("click", () => takeBack(l.id, t.id, b));
-        back = [el("div", { class: "lk-acts" }, b), backFailed === k ? el("p", { class: "lk-why", id: "backWhy", role: "alert" }, bi("notBack")) : null, bi("until", "p")];
-      }
+      const b = el("button", { type: "button", class: "btn", id: "takeBack", "data-focus": "back" }, icon("pen"), bi("takeBack"));
+      b.addEventListener("click", () => takeBack(l.id, t.id, b));
+      back = [el("div", { class: "lk-acts" }, b), backFailed === k ? el("p", { class: "lk-why", id: "backWhy", role: "alert" }, bi("notBack")) : null, bi("until", "p")];
     }
     const mine = draftOf(k), unsent = mine && rec && mine.text.trim() && mine.text !== rec.text ? mine.text : "";   // typed here, never sent
     return el("div", { class: "lk-write" }, sentElsewhere === k ? bi("sentElsewhere", "p") : null, el("p", { class: "lk-paper", lang: "da", translate: "no" }, currentText(l, t)),
@@ -1289,7 +1280,6 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     const i = lessons.findIndex(x => x.id === lid);
     if (i < 0) return;
     if (r.ok && r.data && r.data.lesson) { lessons[i] = r.data.lesson; applyPending(); justSent = sentElsewhere = ""; editors.delete(key); if (v === 2) rewrite.set(lid + "/" + tid, true); }
-    else if (r.error === "too-late" && v === 1) tooLate.add(key);
     else {                                             // the answer may only be lost: show what is true
       await load();
       button.removeAttribute("aria-disabled");
@@ -1511,6 +1501,22 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return card(el("div", { class: "lk-dr" }, progress, ...body.flat(Infinity)));
   }
 
+  const historyOpen = new Set();                           // "lessonId/taskId": stays open over a redraw
+  /** every version that was sent and then taken back, the newest first */
+  function earlierVersions(l, t) {
+    const all = ["v1", "v2"].flatMap((v, i) => (serverText(l, t.id, v)?.history || []).map(h => ({ ...h, n: i + 1 })))
+      .sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+    if (!all.length) return null;
+    const k = l.id + "/" + t.id, two0 = n => String(n).padStart(2, "0");
+    const box = el("details", { class: "lk-hist" }, el("summary", null, bi("history", "span", all.length)), all.flatMap(h => {
+      const at = new Date(h.sentAt);
+      return [el("p", { class: "lk-meta" }, `Version ${h.n} · `, bi("sentOn", "span", `${at.getDate()}/${at.getMonth() + 1}`, `${two0(at.getHours())}.${two0(at.getMinutes())}`)),
+        el("p", { class: "lk-paper", lang: "da", translate: "no" }, String(h.text))];
+    }));
+    box.open = historyOpen.has(k);
+    box.addEventListener("toggle", () => { if (box.open) historyOpen.add(k); else historyOpen.delete(k); });
+    return box;
+  }
   function desk(l) {
     const t = openTask(l);
     if (!t) return el("section", { class: "k-card lk-desk" }, bi("noTasks", "p"));
@@ -1525,6 +1531,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
       el("h2", { id: "deskH", lang: "da", translate: "no", tabindex: "-1", "data-focus": "head" }, ...taskLinks(t.text).parts),
       (urls => urls.length > 0 && el("details", { class: "lk-raw" }, el("summary", null, bi(urls.length > 1 ? "showLinks" : "showLink")), urls.map(u => el("code", { translate: "no" }, u))))(taskLinks(t.text).urls),
       t.kind !== "write" ? null : ["marked", "v2sent"].includes(PD3Lektier.taskStatus(l, t)) ? markedView(l, t) : isSent(l, t) ? sentView(l, t) : editor(l, t),
+      t.kind === "write" ? earlierVersions(l, t) : null,
       el("div", { class: "lk-acts" }, byHand(l, t) ? mark : null, url ? el("a", { class: "btn", href: url, target: "_blank", rel: "noopener", "data-focus": "open" }, icon("ext"), bi("openDoc")) : null));
     addWords(card, l, t);
     return card;
@@ -1766,7 +1773,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
   const code = () => (window.PD3Lektier && PD3Lektier.enabled() ? PD3Lektier.code() : null);
   async function load() {
     const c = code(), mine = ++turn;
-    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); wordState.clear(); wordsOn = false; drillState.clear(); tooLate.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
+    if (c !== asked) { lessons = []; checkInfo = null; seen = ""; shown = ""; editors.clear(); wordState.clear(); wordsOn = false; drillState.clear(); noteAt.clear(); answers.clear(); rewrite.clear(); justSent = sentElsewhere = backFailed = ""; }
     asked = c;
     if (c === null) return show("off");
     if (!c) return show("nocode");

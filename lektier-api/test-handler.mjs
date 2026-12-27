@@ -58,7 +58,9 @@ ok((await elev("takeback", at)).data.lesson.work.texts.t2.v1.sentAt === null, "t
 await elev("send", { ...at, version: 1, rev: 2 });
 r = await laerer("open", at);
 ok(r.data.lesson.marks.t2.openedAt && r.data.lesson.marks.t2.rev === 0 && r.data.lesson.work.texts.t2.v1.text === text, "open sets openedAt, keeps rev");
-ok((await elev("takeback", at)).data.error === "too-late", "takeback after it is opened: too-late");
+r = await elev("takeback", at);
+ok(r.data.lesson.work.texts.t2.v1.sentAt === null && r.data.lesson.work.texts.t2.v1.history.length === 2, "takeback after it is opened, and both sent versions are kept");
+await elev("send", { ...at, version: 1, rev: 2 });
 
 // ── marking ──
 const item = { id: "m1", start: 0, end: 3, quote: "Jeg", type: 1, mode: "answer", answer: "", comment: "" };
@@ -88,7 +90,8 @@ await elev("takeback", at);
 ok((await laerer("get")).data.lessons[0].work.texts.t2.v2 === null, "version 2 taken back before it is opened");
 await elev("send", { ...at, version: 2, rev: 1 });
 await laerer("open", at);
-ok((await elev("takeback", at)).data.error === "too-late", "version 2 takeback after it is opened: too-late");
+ok((await elev("takeback", at)).data.lesson.work.texts.t2.v2.sentAt === null, "version 2 takeback after it is opened");
+await elev("send", { ...at, version: 2, rev: 1 });
 const sent2 = (await laerer("get")).data.lessons[0].work.texts.t2.v2.sentAt;
 ok((await laerer("v2.save", { ...at, rev: 5, decisions: {}, comment: "", close: false })).status === 400, "v2.save must say which version 2");
 r = await laerer("v2.save", { ...at, v2SentAt: "2020-01-01T00:00:00.000Z", rev: 5, decisions: { m1: "fixed" }, comment: "gammel", close: false });
@@ -110,7 +113,21 @@ await seed(storage, { lessons: [{ id: "v", date: "2027-01-11", tasks: lesson.tas
   marks: { t2: { rev: 1, openedAt: "x", sentBackAt: "x", overall: "Fint", items: [], v2: { openedAt: null, decisions: {}, comment: "", closedAt: null } } } }] });
 const v = { lessonId: "v", taskId: "t2" };
 await laerer("v2.save", { ...v, v2SentAt: "x", rev: 1, decisions: {}, comment: "", close: false });
-ok((await elev("takeback", v)).data.error === "too-late", "no takeback after v2 decisions");
+r = await elev("takeback", v);
+ok(r.data.lesson.work.texts.t2.v2.sentAt === null && r.data.lesson.marks.t2.v2.comment === "", "takeback after v2 decisions: the review of that text is gone");
+ok(!("review" in r.data.lesson.work.texts.t2.v2.history[0]), "what the teacher had is never shown from the history");
+
+// marks not yet sent back follow their words into the edited text
+await seed(storage, { lessons: [{ id: "f", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: null } } } }] });
+const fa = { lessonId: "f", taskId: "t2" };
+const word = text.split(" ")[1], from = text.indexOf(word);
+await laerer("marks.save", { ...fa, rev: 0, overall: "", items: [{ ...item, mode: "type", id: "keep", start: from, end: from + word.length, quote: word }, { ...item, mode: "type", id: "gone" }] });
+await elev("takeback", fa);
+const edited = "Nu " + text.slice(3);
+await elev("draft", { ...fa, version: 1, text: edited, rev: 1 });
+await elev("send", { ...fa, version: 1, rev: 2 });
+const moved = (await laerer("get")).data.lessons[0].marks.t2.items;
+ok(moved.length === 1 && moved[0].id === "keep" && edited.slice(moved[0].start, moved[0].end) === word, "an unsent mark follows its word, one whose word is gone is dropped");
 
 // ── a comment on a sentence ──
 await seed(storage, { lessons: [{ id: "c", date: "2027-01-11", tasks: lesson.tasks, work: { texts: { t2: { v1: { rev: 1, text, words: 22, sentAt: "x" }, v2: null } } } }] });
