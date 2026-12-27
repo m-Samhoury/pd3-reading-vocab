@@ -801,6 +801,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function normChoice(c) {
     if (c === "hverdag" || c === "fejl") return c;
     if (c === "egne") return OW.length ? c : "all";
+    if (c === "generelt") return OW.some(w => !w.topics.length) ? c : "all";
     if (typeof c === "string" && c.startsWith("egne:fam:")) return ownFamIn(c.slice(9)) ? c : "all";
     if (typeof c === "string" && c.startsWith("egne:topic:")) return OW.some(w => w.topics.includes(c.slice(11))) ? c : "all";
     if (typeof c === "string" && ((c.startsWith("fam:") && famIn(c.slice(4))) || (c.startsWith("topic:") && topicOf[c.slice(6)]))) return c;
@@ -810,6 +811,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function memberOf(choice, P, T) {
     if (choice === "hverdag") return w => isFP(w) || (isOwn(w) && !w.topics.length);       // an own word with no topic is also everyday
     if (choice === "egne") return isOwn;
+    if (choice === "generelt") return w => isOwn(w) && !w.topics.length;
     if (choice.startsWith("egne:fam:")) return w => isOwn(w) && w.topics.some(k => famOfTopic(k) === choice.slice(9));
     if (choice.startsWith("egne:topic:")) return w => isOwn(w) && w.topics.includes(choice.slice(11));
     if (choice === "fejl") { const lo = addDays(T, -7); return w => { const it = P.items[w.id]; return !!it && it.fejl !== null && it.fejl >= lo && it.fejl <= T; }; }
@@ -1232,6 +1234,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (c === "hverdag") return ["Hverdag & fraser", "Everyday words & phrases"];
     if (c === "fejl") return ["Mine fejl", "My mistakes"];
     if (c === "egne") return ["Alle egne ord", "All my own words"];
+    if (c === "generelt") return ["Generelle ord", "General words"];
     if (c.startsWith("egne:fam:")) { const f = FAM[c.slice(9)]; return ["Egne ord i " + f[0], "Own words in " + f[1]]; }
     if (c.startsWith("egne:topic:")) { const x = topicOf[c.slice(11)]; return ["Egne ord: " + x.title, "Own words: " + (x.title_en || x.title)]; }
     if (c.startsWith("fam:")) { const f = FAM[c.slice(4)]; return ["Alle emner i " + f[0], "All topics in " + f[1]]; }
@@ -1280,7 +1283,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     });
     const count = c => t("of.pick.words", act.filter(memberOf(c, P, T)).length);
     pickBody.replaceChildren(...[row("all", count("all"), null, true), OW.length ? row("egne", t("of.pick.words", OW.filter(w => w.src === "f").length), null, true) : null,
-      row("hverdag", count("hverdag"), null, true), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")"), true), ...fams].filter(Boolean));
+      OW.some(w => !w.topics.length) ? row("generelt", t("of.pick.words", OW.filter(w => w.src === "f" && !w.topics.length).length), null, true) : null, row("hverdag", count("hverdag"), null, true), row("fejl", null, choiceName("fejl").map(x => x + " (" + nFejl + ")"), true), ...fams].filter(Boolean));
     pickEl.showModal();
     const on = pickBody.querySelector('[aria-current="true"]');
     if (on) on.focus();

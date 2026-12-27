@@ -3371,6 +3371,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     const ownTopics = [...new Set(OWN.flatMap(w => w.topics))], ownFams = [...new Set(ownTopics.map(k => famOfT[k]))];
     check("E-3 the picker lists Alle egne ord right after Alt blandet", rows[0] === "all" && rows[1] === "egne", rows.slice(0, 3));
     check("E-3 an Egne ord row for each family that has own words, and none for the others", ownFams.every(f => rows.includes("egne:fam:" + f)) && rows.filter(r => r.startsWith("egne:fam:")).length === ownFams.length, rows.filter(r => r.startsWith("egne:")));
+    check("E-3 Generelle ord: the own words with no topic have their own row", rows.includes("generelt") && /Generelle ord/.test(await txt('#ordPick [data-choice="generelt"]')), rows.slice(0, 6));
     check("E-3 an Egne ord row for each topic that has own words, and none for the others", ownTopics.every(k => rows.includes("egne:topic:" + k)) && rows.filter(r => r.startsWith("egne:topic:")).length === ownTopics.length, rows.filter(r => r.startsWith("egne:topic:")));
     check("E-3 the Egne ord row of a topic sits right under that topic's row", await ev(`(() => { const r = [...document.querySelectorAll("#ordPick [data-choice]")].map(b => b.dataset.choice); return ${J(ownTopics)}.every(k => r.indexOf("egne:topic:" + k) === r.indexOf("topic:" + k) + 1); })()`));
     await tap('#ordPick [data-choice="egne"]', 300);
@@ -3879,7 +3880,7 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
   await lp();
   const PICS = await ev(`window.ORD_PICS`), ids = Object.keys(PICS);
   ORD.own = await ev(`window.ORD.own`);      // wd and enOf must know the own items here; removed at the end
-  check("V-0 221 pictures arrived after the page had opened, each with its four parts", ids.length === 221 && await ev(`window.__ordPicState`) === "done" && !await exists('script[src^="ord/pics."]:not([async])')
+  check("V-0 252 pictures arrived after the page had opened, each with its four parts", ids.length === 252 && await ev(`window.__ordPicState`) === "done" && !await exists('script[src^="ord/pics."]:not([async])')
     && ids.every(i => PICS[i].svg && PICS[i].desc.da && PICS[i].phrase.en && PICS[i].why.da && Array.isArray(PICS[i].no)), [ids.length, await ev(`window.__ordPicState`)]);
   // V-1 which card at which step
   for (const id of ["ferie", "o:genbrugsbutik"]) {
@@ -3918,7 +3919,7 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
         if (!ok || said) bad.push([id, d, said]);
       }
       return { n, bad: bad.slice(0, 5) }; })()`);
-    check("V-3 every word drawn 20 times: 4 different pictures, all allowed together, no alt text holds the word", bad.n === 221 * 20 && bad.bad.length === 0, bad);
+    check("V-3 every word drawn 20 times: 4 different pictures, all allowed together, no alt text holds the word", bad.n === 252 * 20 && bad.bad.length === 0, bad);
   }
   // V-3b the wrong pictures vary: no word is stuck with one set, and no other picture is nearly always beside it
   {
@@ -4037,7 +4038,7 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
           for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; txt.scrollTop = 0;
             const over = why.getBoundingClientRect().top + 18 - txt.getBoundingClientRect().bottom; if (over > 0) bad.push([k, Math.round(over)]); }
           [ph.innerHTML, why.innerHTML] = keep; txt.style.maxHeight = h; return { n: Object.keys(window.ORD_PICS).length, bad: bad.slice(0, 8), count: bad.length }; })()`);
-        check(`V-8 ${tag}: for every one of the 221 words the reason's first line shows`, hidden.n === 221 && hidden.count === 0, hidden);
+        check(`V-8 ${tag}: for every one of the 252 words the reason's first line shows`, hidden.n === 252 && hidden.count === 0, hidden);
       }
       check(`V-8 ${tag}: after the answer contrast, 44 px targets, no sideways scroll, a check and an x with their words`, a.bad.length === 0 && (await small()).length === 0 && await noScroll()
         && await exists('#ordCard .ord-pic.is-right .k-i[data-i="check"]') && await exists('#ordCard .ord-pic.is-wrong .k-i[data-i="x"]'), { bad: a.bad.slice(0, 3), small: await small() });

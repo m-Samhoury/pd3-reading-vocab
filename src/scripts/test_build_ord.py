@@ -497,6 +497,7 @@ ord_full["more"] = "ord/more.xxxxxxxxxx.js"
 ord_full["audio"], _m, _t = B.load_audio(os.path.join(REPO, "audio", "ord", "manifest.json"), B.all_items(ord1))
 ord_full["slow"] = B.load_slow(os.path.join(REPO, "audio", "ord", "manifest.json"), ord_full["audio"])
 ord_full = B.split_alt(ord_full)[0]                    # PD3-24: the close choices have their own file
+ord_full = B.split_packs(ord_full)[0]                  # the topic files are split off too
 eq(len(("window.ORD = " + j(ord_full) + ";\n").encode("utf-8")) < B.MAIN_MAX, True, "main data file under 900 KB")
 eq(len(more_js.encode("utf-8")) < B.MORE_MAX, True, "more file under 1.5 MB")
 committed_more = glob.glob(os.path.join(REPO, "ord", "more.*.js"))
@@ -788,7 +789,7 @@ PJ = os.path.join(REPO, "src", "ord-pics.json")
 PD = json.load(open(PJ, encoding="utf-8"))
 items = B.all_items(data)
 PICS, pnote = B.build_pics(PJ, items)
-eq((len(PD["items"]), len(PICS)), (221, 221), "221 pictures, all of them items of the build")
+eq((len(PD["items"]), len(PICS)), (252, 252), "252 pictures, all of them items of the build")
 eq(sorted(os.listdir(os.path.join(REPO, "src", "ord-pics"))), sorted(B.pic_file(i) for i in PD["items"]), "one SVG per picture and no other file")
 eq(all(f.isascii() for f in os.listdir(os.path.join(REPO, "src", "ord-pics"))), True, "file names without Danish letters")
 eq(all(a in PICS[b]["no"] for b in PICS for a in PICS[b]["no"] if a != b and b in PICS and b not in PICS[a]["no"]), True, "`no` works both ways")
@@ -808,13 +809,13 @@ eq(len(pf), 1, "one committed pictures file")
 pjs = open(pf[0], encoding="utf-8").read()
 eq(os.path.basename(pf[0]), "pics." + hashlib.sha1(pjs.encode("utf-8")).hexdigest()[:10] + ".js", "pictures file name is its sha1")
 eq(pjs, B.js_of("ORD_PICS", PICS), "the committed pictures file is what the build writes")
-eq(len(pjs.encode("utf-8")) < 1200 * 1024, True, f"pictures file under 1200 KB (is {len(pjs.encode('utf-8')) // 1024} KB)")
+eq(len(pjs.encode("utf-8")) < 1500 * 1024, True, f"pictures file under 1500 KB (is {len(pjs.encode('utf-8')) // 1024} KB)")
 eq(f'const PICS_SRC = "ord/{os.path.basename(pf[0])}";' in page, True, "the page names the committed pictures file")
 eq(f'src="ord/{os.path.basename(pf[0])}"' in page, False, "the page has no script tag for it (it loads after the page has opened)")
 
 mine, _n = B.build(PHRASES, WORDS, own_path="")
 P2, note2 = B.build_pics(PJ, B.all_items(mine))
-eq(len(P2) < 221 and "not in this build skipped" in note2, True, "--own '' builds: the pictures of own words are skipped and counted")
+eq(len(P2) < 252 and "not in this build skipped" in note2, True, "--own '' builds: the pictures of own words are skipped and counted")
 
 def pics_with(name, change, svg=None):
     d = copy.deepcopy(PD)
