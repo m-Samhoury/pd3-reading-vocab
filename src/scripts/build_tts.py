@@ -178,13 +178,32 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.encode("ascii", "ignore").decode()).strip("_")[:40] or "x"
 
 
+def read_ord(path):
+    """The built data file with each item's details put back from its topic file (ord/pack.<p>.*.js)."""
+    def parse(p, start):
+        s = open(p, encoding="utf-8").read()
+        return json.loads(s[s.index(start) + len(start):s.rindex("}") + 1])
+    ord_, packs = parse(path, "window.ORD = "), {}
+    for key in ("words", "phrases", "oral", "reading", "own"):
+        for w in ord_.get(key) or []:
+            p = w.get("p")
+            if not p:
+                continue
+            if p not in packs:
+                f = glob.glob(os.path.join(os.path.dirname(path), f"pack.{glob.escape(p)}.*.js"))
+                if len(f) != 1:
+                    sys.exit(f"expected one ord/pack.{p}.*.js, found {len(f)}")
+                packs[p] = parse(f[0], f"window.ORD_PACKS[{json.dumps(p)}] = ")
+            w.update(packs[p]["items"][w["id"]])
+    return ord_
+
+
 def texts(phrases_path, oral_path=None, reading=False):
     """[(id, kind, text)] in priority order, each text once."""
     f = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
     if len(f) != 1:
         sys.exit(f"expected one ord/data.*.js, found {len(f)}")
-    s = open(f[0], encoding="utf-8").read()
-    ord_ = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    ord_ = read_ord(f[0])
     out, seen = [], set()
 
     def add(i, kind, t):
@@ -253,8 +272,7 @@ def own_phrases():
     f = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
     if len(f) != 1:
         return []
-    s = open(f[0], encoding="utf-8").read()
-    return [w for w in json.loads(s[s.index("{"):s.rindex("}") + 1]).get("own", []) if w.get("src") == "p"]
+    return [w for w in read_ord(f[0]).get("own", []) if w.get("src") == "p"]
 
 
 def digest(name, p, text):
