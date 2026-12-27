@@ -179,11 +179,11 @@ const T = "2027-01-04";
 const KEY = "pd3-ord:progress:v1";
 let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
-const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch) => `(() => { ${xm ? `window.__ordXm = ${J(xm)};` : ""} ${patch ? `window.__ordPatch = ${J(patch)};` : ""} ${ordMore ? `window.ORD_MORE = ${J(ordMore)};` : ""} ${pics ? "" : "window.__ordPics = false;"} ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
+const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch, lazy) => `(() => { ${lazy ? "" : "window.__ordPackAll = true;"} ${xm ? `window.__ordXm = ${J(xm)};` : ""} ${patch ? `window.__ordPatch = ${J(patch)};` : ""} ${ordMore ? `window.ORD_MORE = ${J(ordMore)};` : ""} ${pics ? "" : "window.__ordPics = false;"} ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false, xm = null, ordMore = null, patch = null } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false, xm = null, ordMore = null, patch = null, lazy = false } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch, lazy);
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -193,7 +193,7 @@ async function load(seed = {}, { width = 1280, height = null, dark = false, lang
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url: "file://" + path.join(siteRoot, pageFile) });
-  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done") && /^(done|failed)$/.test(window.__ordPicState || "done")`, 15000)) check("harness: the page did not load " + pageFile, false);
+  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done") && /^(done|failed)$/.test(window.__ordPicState || "done") && /^(done|failed)$/.test(window.__ordPackState || "done")`, 15000)) check("harness: the page did not load " + pageFile, false);
   // the seed script runs for this load only; reloads and later loads keep just the stub
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source: hookStr + STUB + (fakeVVOn ? FAKEVV : "") })).result.identifier;
@@ -204,7 +204,7 @@ async function reload() {
   await ev(`window.__marker = 1; 1`);
   await send("Page.reload");
   await waitFor(`window.__marker === undefined`, 15000);
-  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done") && /^(done|failed)$/.test(window.__ordPicState || "done")`, 15000)) check("harness: the page did not reload", false);
+  if (!await waitFor(`document.querySelector("#ordStart") && window.ORD && /^(done|failed)$/.test(window.__ordAltState || "done") && /^(done|failed)$/.test(window.__ordPicState || "done") && /^(done|failed)$/.test(window.__ordPackState || "done")`, 15000)) check("harness: the page did not reload", false);
   await sleep(200);
 }
 const card = () => ev(`(() => { const c = document.querySelector("#ordCard"); if (!c || c.hidden) return null; const h = c.querySelector("h2.ord-kind"); return { kind: c.dataset.kind || "", word: c.dataset.word || "", step: c.dataset.step ?? null, retry: c.dataset.retry === "1", h: h ? h.textContent.trim() : null }; })()`);
@@ -571,6 +571,27 @@ if (recordTo || replayFrom) {
     && allItems().every(w => w.id && w.src && w.da && w.en && w.ex && w.ex.da) && new Set(allItems().map(w => w.id)).size === allItems().length, [ORD.v, ORD.phrases && ORD.phrases.length, ORD.oral && ORD.oral.length, ORD.reading && ORD.reading.length]);
 }
 
+
+// ══ Topic files (P): without the load-everything hook the page fetches only what a round needs. ONLY=P runs just this. ═══
+{
+  const state = () => ev(`({ all: Object.keys(window.ORD.packs).length, scripts: [...document.scripts].filter(s => /ord\\/pack\\./.test(s.getAttribute("src") || "")).length })`);
+  await load({}, { lazy: true, src: ["f", "p", "o", "r"], audio: true });
+  await sleep(600);
+  const a = await state();
+  check("P-1 the start screen asks only for the topic files of the next rounds", a.all > 30 && a.scripts >= 1 && a.scripts <= 6, a);
+  await tap("#ordStart #ordGo", 600);
+  const c = await card();
+  check("P-2 a round starts and its first card shows its sentence", !!c && !!(await ev(`(() => { const w = [...window.ORD.words, ...window.ORD.phrases, ...window.ORD.oral, ...window.ORD.reading].find(x => x.id === ${J(c && c.word || "")}); return w && w.ex && window.ORD.audio[w.da]; })()`)), c);
+  await send("Network.enable"); await send("Network.setBlockedURLs", { urls: ["*ord/pack.*"] });
+  await load({}, { lazy: true, src: ["f", "p", "o", "r"] });
+  await sleep(600);
+  await tap("#ordStart #ordGo", 600);
+  check("P-3 when a topic file cannot be loaded, no card opens and the start screen says so", !(await card()) && /kunne ikke hentes/.test(await txt("#ordGoLine") || ""), await txt("#ordGoLine"));
+  await send("Network.setBlockedURLs", { urls: [] });
+  await tap("#ordStart #ordGo", 900);
+  check("P-4 the next tap tries again and the round starts", !!(await card()), await txt("#ordGoLine"));
+  if (process.env.ONLY === "P") { console.log(failures ? `\n${failures} check(s) FAILED (ONLY=P).` : "\nall P checks passed (ONLY=P)."); process.exit(failures ? 1 : 0); }
+}
 
 // ══ PD3-18: Forklar mere (X-1 … X-9) ═══════════════════════════════════════════════════════════════════════════════
 // A small hand-made ORD_MORE with real ids is injected by load(…, { ordMore }); `xm` marks the items; the real more file is loaded in one check
