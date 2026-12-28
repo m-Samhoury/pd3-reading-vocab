@@ -1,0 +1,314 @@
+{
+ "v": 1,
+ "id": "e:stige",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at stige"
+  },
+  {
+   "label": "Nutid",
+   "form": "stiger"
+  },
+  {
+   "label": "Datid",
+   "form": "steg"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er steget"
+  }
+ ],
+ "words": [
+  "stige",
+  "stiger",
+  "steg",
+  "steget"
+ ],
+ "partner": "stige med + tal",
+ "family": "at stige → en stigning",
+ "home": {
+  "id": "h",
+  "da": "Huslejen stiger igen til sommer.",
+  "en": "The rent will rise again in the summer.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:stige_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et brød kostede 20 kroner sidste år. Nu koster det 25 kroner.",
+   "o": [
+    "Et brød kostede 20 kroner sidste år. Nu koster det 25 kroner.",
+    "Et brød kostede 25 kroner sidste år. Nu koster det 20 kroner.",
+    "Et brød koster det samme som sidste år."
+   ],
+   "why": {
+    "da": "stige = blive højere.",
+    "en": "go up."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Priserne er steget meget siden sidste år.",
+   "en": "Prices have risen a lot since last year.",
+   "a": "steget",
+   "o": [
+    "steget",
+    "stige",
+    "stege"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er steget = er blevet højere.",
+    "en": "has risen."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:stige_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vandet ___ hver gang, det regner.",
+   "en": "The water rises every time it rains.",
+   "a": "stiger",
+   "o": [
+    "stiger",
+    "stige",
+    "steget"
+   ],
+   "clue": "hver gang",
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Prisen på benzin ___ i går.",
+   "en": "The price of petrol rose yesterday.",
+   "a": "steg",
+   "o": [
+    "steg",
+    "stiger",
+    "steget"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "i går: datid, steg.",
+    "en": "yesterday: steg."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Lønnen er ___ to gange i år.",
+   "en": "Pay has gone up twice this year.",
+   "a": "steget",
+   "o": [
+    "steget",
+    "steg",
+    "stige"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + steget.",
+    "en": "er + steget."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Skatten stiger ___ to procent.",
+   "en": "The tax is rising by two percent.",
+   "a": "med",
+   "o": [
+    "med",
+    "af",
+    "om"
+   ],
+   "why": {
+    "da": "stige med + tal.",
+    "en": "rise by."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Antallet af syge steg kraftigt i december.",
+   "en": "The number of sick people rose sharply in December.",
+   "a": "Many more people were suddenly ill in December.",
+   "o": [
+    "Many more people were suddenly ill in December.",
+    "Fewer people were ill in December.",
+    "The ill people got up in December."
+   ],
+   "clue": "kraftigt",
+   "why": {
+    "da": "steg kraftigt = blev meget højere.",
+    "en": "rose a lot."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:stige_3"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Temperaturen ventes at stige med to grader i weekenden.",
+   "en": "The temperature is expected to rise by two degrees at the weekend.",
+   "a": "It will probably get two degrees warmer.",
+   "o": [
+    "It will probably get two degrees warmer.",
+    "It will probably get two degrees colder.",
+    "It was two degrees warmer last weekend."
+   ],
+   "clue": "ventes",
+   "why": {
+    "da": "ventes at stige = det bliver nok varmere.",
+    "en": "it will likely get warmer."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:stige_4"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi tror, at elpriserne vil ___ til vinter.",
+   "en": "We think electricity prices will rise this winter.",
+   "a": "stige",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navneform.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Priserne stiger.",
+   "en": "Prices are rising.",
+   "ok": [
+    "Priserne stiger"
+   ],
+   "why": {
+    "da": "stige",
+    "en": "rise"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Arbejdsløsheden er steget.",
+   "en": "Unemployment has risen.",
+   "ok": [
+    "(Arbejdsløsheden|Ledigheden) er steget"
+   ],
+   "why": {
+    "da": "er steget",
+    "en": "has gone up"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Antallet af turister steg sidste sommer.",
+   "en": "The number of tourists rose last summer.",
+   "a": "steg",
+   "o": [
+    "steg",
+    "stiger",
+    "stege"
+   ],
+   "clue": "sidste sommer",
+   "why": {
+    "da": "datid: steg.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Siden januar er prisen på kaffe ___ meget.",
+   "en": "Since January the price of coffee has risen a lot.",
+   "a": "steget",
+   "clue": "er",
+   "why": {
+    "da": "er + steget.",
+    "en": "er + steget."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Renten kan ___ igen næste år.",
+   "en": "The interest rate may rise again next year.",
+   "a": "stige",
+   "o": [
+    "stige",
+    "stiger",
+    "steg"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navneform.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

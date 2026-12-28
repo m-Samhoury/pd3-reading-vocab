@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "e:boerne_og_ungeydelse",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en børne- og ungeydelse"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "børne- og ungeydelsen"
+  },
+  {
+   "label": "Flertal",
+   "form": "bruges sjældent"
+  }
+ ],
+ "words": [
+  "ungeydelse",
+  "ungeydelsen"
+ ],
+ "partner": "få børne- og ungeydelse",
+ "family": "børneydelse + ungeydelse",
+ "home": {
+  "id": "h",
+  "da": "Vi får børne- og ungeydelse hvert kvartal for begge børn.",
+  "en": "We get child and youth benefit every quarter for both the children.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:boerne_og_ungeydelse_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Staten sætter penge ind på mors konto, fordi hun har to børn under 18 år.",
+   "o": [
+    "Staten sætter penge ind på mors konto, fordi hun har to børn under 18 år.",
+    "Mor får løn fra sin chef hver måned.",
+    "Staten sender en regning for børnehaven."
+   ],
+   "why": {
+    "da": "ydelsen = penge fra staten til forældre med børn.",
+    "en": "money from the state for children."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hvornår kommer børne- og ungeydelsen for vores datter?",
+   "en": "When does the child and youth benefit arrive for our daughter?",
+   "a": "ungeydelsen",
+   "o": [
+    "ungeydelsen",
+    "ungeydelse",
+    "udgiften"
+   ],
+   "why": {
+    "da": "ydelsen = pengene fra staten.",
+    "en": "the benefit."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:boerne_og_ungeydelse_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Partiet ønsker en højere børne- og ___.",
+   "en": "The party wants a higher child and youth benefit.",
+   "a": "ungeydelse",
+   "o": [
+    "ungeydelse",
+    "ungeydelsen",
+    "ungeydelser"
+   ],
+   "clue": "en højere",
+   "why": {
+    "da": "en + adjektiv + ubestemt form.",
+    "en": "en + adjective + indefinite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Børne- og ___ kommer i januar.",
+   "en": "The child and youth benefit arrives in January.",
+   "a": "ungeydelsen",
+   "o": [
+    "ungeydelsen",
+    "ungeydelset",
+    "ungeydelsene"
+   ],
+   "why": {
+    "da": "Den bestemte ydelse: -n.",
+    "en": "The particular benefit: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvor stor er ___ børne- og ungeydelse, I får?",
+   "en": "How big is the child and youth benefit that you get?",
+   "a": "den",
+   "o": [
+    "den",
+    "det"
+   ],
+   "why": {
+    "da": "ydelse er et en-ord.",
+    "en": "it is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Regeringen vil sænke børne- og ungeydelsen til rige familier.",
+   "en": "The government wants to lower the child and youth benefit for rich families.",
+   "a": "The government wants wealthy families to get less money.",
+   "o": [
+    "The government wants wealthy families to get less money.",
+    "The government wants rich families to get more money.",
+    "The government wants rich families to have fewer children."
+   ],
+   "clue": "sænke",
+   "why": {
+    "da": "sænke = gøre mindre.",
+    "en": "reduce."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:boerne_og_ungeydelse_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Børne- og ungeydelsen udbetales automatisk til de fleste forældre.",
+   "en": "The child and youth benefit is paid automatically to most parents.",
+   "a": "Most parents get the money without applying.",
+   "o": [
+    "Most parents get the money without applying.",
+    "Most parents have to apply for the money every time.",
+    "Only a few parents ever get the money."
+   ],
+   "clue": "automatisk",
+   "why": {
+    "da": "udbetales automatisk = kommer af sig selv.",
+    "en": "paid by itself."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:boerne_og_ungeydelse_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi sparer børne- og ___ op til børnene.",
+   "en": "We save the child and youth benefit for the children.",
+   "a": "ungeydelsen",
+   "why": {
+    "da": "den bestemte ydelse: -n.",
+    "en": "definite: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børne- og ungeydelsen er vigtig for os.",
+   "en": "The child and youth benefit is important to us.",
+   "ok": [
+    "(Børne- og ungeydelsen|Børne og ungeydelsen) er vigtig for os"
+   ],
+   "why": {
+    "da": "bestemt form: -n",
+    "en": "definite: -n"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Får I børne- og ungeydelse?",
+   "en": "Do you get child and youth benefit?",
+   "ok": [
+    "Får (du|I) (børne- og ungeydelse|børne- og ungeydelsen|børne og ungeydelse)"
+   ],
+   "why": {
+    "da": "få børne- og ungeydelse",
+    "en": "get the benefit"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Børne- og ungeydelsen er blevet højere.",
+   "en": "The child and youth benefit has gone up.",
+   "a": "ungeydelsen",
+   "o": [
+    "ungeydelsen",
+    "ungeydelse",
+    "udgiften"
+   ],
+   "why": {
+    "da": "-n: bestemt form.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Da vores søn fyldte 18, stoppede børne- og ___.",
+   "en": "When our son turned 18, the child and youth benefit stopped.",
+   "a": "ungeydelsen",
+   "why": {
+    "da": "den bestemte ydelse: -n.",
+    "en": "definite: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Man skal ikke søge om børne- og ___.",
+   "en": "You do not have to apply for child and youth benefit.",
+   "a": "ungeydelse",
+   "o": [
+    "ungeydelse",
+    "ungeydelset",
+    "ungeydelses"
+   ],
+   "clue": "søge om",
+   "why": {
+    "da": "uden artikel: ubestemt.",
+    "en": "indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

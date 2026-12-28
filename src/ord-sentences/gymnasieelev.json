@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "e:gymnasieelev",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en gymnasieelev"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "gymnasieeleven"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "gymnasieelever"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "gymnasieeleverne"
+  }
+ ],
+ "words": [
+  "gymnasieelev",
+  "gymnasieeleven",
+  "gymnasieelever",
+  "gymnasieeleverne"
+ ],
+ "partner": "en elev på gymnasiet",
+ "family": "gymnasium + elev",
+ "home": {
+  "id": "h",
+  "da": "Min søster er gymnasieelev i Aarhus.",
+  "en": "My sister is an upper secondary pupil in Aarhus.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:gymnasieelev_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En pige på 17 år går på gymnasiet hver dag.",
+   "o": [
+    "En pige på 17 år går på gymnasiet hver dag.",
+    "En mand på 40 år underviser på gymnasiet.",
+    "Et barn på 6 år starter i børnehaveklasse."
+   ],
+   "why": {
+    "da": "gymnasieelev = en elev på gymnasiet.",
+    "en": "a pupil at gymnasiet."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Mange gymnasieelever har et job om aftenen.",
+   "en": "Many upper secondary pupils have a job in the evenings.",
+   "a": "gymnasieelever",
+   "o": [
+    "gymnasieelever",
+    "gymnasieelev",
+    "gymnasiet"
+   ],
+   "why": {
+    "da": "flertal: -er.",
+    "en": "plural: -er."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gymnasieelev_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Skolen har fået 200 nye ___.",
+   "en": "The school has got 200 new pupils.",
+   "a": "gymnasieelever",
+   "o": [
+    "gymnasieelever",
+    "gymnasieelev",
+    "gymnasieeleven"
+   ],
+   "clue": "200",
+   "why": {
+    "da": "mange: flertal.",
+    "en": "many: plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Læreren taler med ___ efter timen.",
+   "en": "The teacher talks to the pupil after the lesson.",
+   "a": "gymnasieeleven",
+   "o": [
+    "gymnasieeleven",
+    "en gymnasieeleven",
+    "gymnasieelevet"
+   ],
+   "why": {
+    "da": "Den bestemte elev: -en.",
+    "en": "The particular pupil: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle ___ på holdet bestod.",
+   "en": "All the pupils in the class passed.",
+   "a": "gymnasieeleverne",
+   "o": [
+    "gymnasieeleverne",
+    "gymnasieelevene",
+    "gymnasieelevernes"
+   ],
+   "clue": "på holdet",
+   "why": {
+    "da": "De bestemte elever: -ne.",
+    "en": "The particular pupils: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flere gymnasieelever føler sig stressede før eksamen.",
+   "en": "More upper secondary pupils feel stressed before the exams.",
+   "a": "More pupils are under pressure before their tests.",
+   "o": [
+    "More pupils are under pressure before their tests.",
+    "Fewer pupils are worried about their exams.",
+    "The teachers are stressed by the exams."
+   ],
+   "clue": "stressede",
+   "why": {
+    "da": "føler sig stressede = har det presset.",
+    "en": "feel under pressure."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gymnasieelev_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hver anden gymnasieelev sover for lidt.",
+   "en": "Every second upper secondary pupil sleeps too little.",
+   "a": "Half of the pupils do not get enough sleep.",
+   "o": [
+    "Half of the pupils do not get enough sleep.",
+    "All the pupils sleep too long.",
+    "Two pupils never sleep."
+   ],
+   "clue": "anden",
+   "why": {
+    "da": "hver anden = halvdelen.",
+    "en": "half."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gymnasieelev_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "En gymnasiast er det samme som en ___.",
+   "en": "A 'gymnasiast' is the same as an upper secondary pupil.",
+   "a": "gymnasieelev",
+   "why": {
+    "da": "gymnasieelev = elev på gymnasiet.",
+    "en": "a pupil at gymnasiet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Gymnasieeleverne er trætte.",
+   "en": "The upper secondary pupils are tired.",
+   "ok": [
+    "Gymnasieeleverne er trætte"
+   ],
+   "why": {
+    "da": "bestemt flertal: -ne",
+    "en": "definite plural: -ne"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi kender en gymnasieelev.",
+   "en": "We know an upper secondary pupil.",
+   "ok": [
+    "Vi kender en gymnasieelev"
+   ],
+   "why": {
+    "da": "en gymnasieelev",
+    "en": "a pupil"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Gymnasieeleverne holder fest efter eksamen.",
+   "en": "The pupils have a party after the exams.",
+   "a": "gymnasieeleverne",
+   "o": [
+    "gymnasieeleverne",
+    "gymnasieelever",
+    "gymnasiets"
+   ],
+   "why": {
+    "da": "-ne: de bestemte elever.",
+    "en": "-ne: the particular pupils."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Mange ___ bruger telefonen i timerne.",
+   "en": "Many upper secondary pupils use their phones in lessons. (Not: gymnasiaster)",
+   "a": "gymnasieelever",
+   "clue": "Mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "many + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "En ___ skal møde kl. otte.",
+   "en": "An upper secondary pupil has to be there at eight.",
+   "a": "gymnasieelev",
+   "o": [
+    "gymnasieelev",
+    "gymnasieelever",
+    "gymnasieeleven"
+   ],
+   "clue": "En",
+   "why": {
+    "da": "en + ubestemt ental.",
+    "en": "en + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
