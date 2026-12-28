@@ -202,8 +202,8 @@
    ],
    "clue": "Hunde",
    "why": {
-    "da": "Hovedsætning: verbet først, så nemlig, så brug for.",
-    "en": "Main clause: verb first, then nemlig, then brug for."
+    "da": "Hovedsætning: verbet er nummer to, og nemlig kommer lige efter verbet.",
+    "en": "Main clause: the verb is number two, and nemlig comes right after the verb."
    },
    "src": {
     "kind": "exam",
@@ -215,13 +215,13 @@
    "id": "t09",
    "step": "brug",
    "type": "type",
-   "da": "Planter har ___ lys og vand.",
-   "en": "Plants need light and water.",
-   "a": "brug for",
-   "clue": "har",
+   "da": "Haven var tør, og blomsterne ___ brug for vand.",
+   "en": "The garden was dry, and the flowers needed water.",
+   "a": "havde",
+   "clue": "var",
    "why": {
-    "da": "har + brug for. To ord, altid sammen.",
-    "en": "har + brug for. Two words, always together."
+    "da": "var = datid, så havde brug for.",
+    "en": "var = past tense, so havde brug for."
    },
    "src": {
     "kind": "written"
@@ -250,10 +250,10 @@
    "id": "t11",
    "step": "sig",
    "type": "tr",
-   "da": "Har du brug for at tale?",
-   "en": "Do you need to talk?",
+   "da": "Har du brug for at låne min telefon?",
+   "en": "Do you need to borrow my phone?",
    "ok": [
-    "Har (du|I) brug for at (tale|snakke)"
+    "Har (du|I|De) brug for at låne min (telefon|mobil|mobiltelefon)"
    ],
    "clue": "at",
    "why": {
@@ -268,8 +268,8 @@
    "id": "t12",
    "step": "igen",
    "type": "pick",
-   "da": "Sidste vinter ___ mange familier brug for hjælp til varmeregningen.",
-   "en": "Last winter many families needed help with the heating bill.",
+   "da": "Sidste vinter ___ børnene brug for nye støvler.",
+   "en": "Last winter the children needed new boots.",
    "a": "havde",
    "o": [
     "har",
@@ -289,18 +289,18 @@
    "id": "t13",
    "step": "igen",
    "type": "mean",
-   "da": "En årsag er, at mange har brug for en høj indkomst.",
-   "en": "One reason is that many people need a high income.",
-   "a": "Many people need to earn a lot.",
+   "da": "Mange familier har brug for to indkomster for at betale huslejen.",
+   "en": "Many families need two incomes to pay the rent.",
+   "a": "One income is not enough for many families.",
    "o": [
-    "Many people earn too much.",
-    "Many people need to earn a lot.",
-    "Many people want fewer hours."
+    "One income is not enough for many families.",
+    "Many families have low rent.",
+    "Many families do not want to work."
    ],
-   "clue": "høj indkomst",
+   "clue": "brug for",
    "why": {
-    "da": "indkomst = de penge, man tjener.",
-    "en": "indkomst = the money you earn."
+    "da": "brug for to: én indkomst er ikke nok.",
+    "en": "brug for to: one income is not enough."
    },
    "src": {
     "kind": "written"

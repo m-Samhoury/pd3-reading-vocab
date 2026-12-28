@@ -9,7 +9,7 @@
   },
   {
    "label": "et-ord",
-   "form": "et besværligt spørgsmål"
+   "form": "et besværligt arbejde"
   },
   {
    "label": "Flertal",
@@ -51,8 +51,8 @@
    ],
    "clue": "Det",
    "why": {
-    "da": "Det er + -t.",
-    "en": "Det er + -t."
+    "da": "Det er + adjektiv + at: adjektivet får -t.",
+    "en": "Det er + adjective + at: the adjective gets -t."
    },
    "src": {
     "kind": "phrase",
@@ -63,8 +63,8 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "Det er et ___ spørgsmål.",
-   "en": "It is a difficult question.",
+   "da": "Det er et ___ arbejde at male loftet.",
+   "en": "It is a difficult job to paint the ceiling.",
    "a": "besværligt",
    "o": [
     "besværlig",
@@ -73,8 +73,8 @@
    ],
    "clue": "et",
    "why": {
-    "da": "et spørgsmål, så -t.",
-    "en": "et spørgsmål, so -t."
+    "da": "et arbejde, så -t.",
+    "en": "et arbejde, so -t."
    },
    "src": {
     "kind": "written"
@@ -115,8 +115,8 @@
    ],
    "clue": "Den",
    "why": {
-    "da": "Efter den, det og de får adjektivet altid -e.",
-    "en": "After den, det and de the adjective always gets -e."
+    "da": "den + adjektiv + navneord: adjektivet får -e.",
+    "en": "den + adjective + noun: the adjective gets -e."
    },
    "src": {
     "kind": "written"
@@ -190,13 +190,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Det var en lang og ___ rejse med tre skift.",
-   "en": "It was a long and difficult journey with three changes.",
+   "da": "Det er en ___ løsning, for vi skal køre to gange.",
+   "en": "It is an inconvenient solution, because we have to drive twice.",
    "a": "besværlig",
    "clue": "en",
    "why": {
-    "da": "en rejse, så uden ending.",
-    "en": "en rejse, so no ending."
+    "da": "en løsning, så uden ending.",
+    "en": "en løsning, so no ending."
    },
    "src": {
     "kind": "written"
@@ -229,10 +229,10 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Det er besværligt at finde en parkeringsplads.",
-   "en": "It is difficult to find a parking space.",
+   "da": "Det er besværligt at rejse med meget bagage.",
+   "en": "It is inconvenient to travel with a lot of luggage.",
    "ok": [
-    "Det er besværligt at finde en (parkeringsplads|p-plads)"
+    "Det er besværligt at rejse med (meget|en masse|masser af) bagage"
    ],
    "clue": "at",
    "why": {
@@ -247,15 +247,15 @@
    "id": "t11",
    "step": "sig",
    "type": "tr",
-   "da": "Blanketterne er besværlige for mange patienter.",
-   "en": "The forms are difficult for many patients.",
+   "da": "Nogle kunder er besværlige.",
+   "en": "Some customers are difficult.",
    "ok": [
-    "(Blanketterne|Formularerne|Skemaerne) er besværlige for mange patienter"
+    "(Nogle|Visse) kunder er besværlige"
    ],
    "clue": "besværlige",
    "why": {
-    "da": "Flertal, så -e, også efter er. Forms er her blanketter.",
-    "en": "Plural, so -e, also after er. Forms here means papers to fill in."
+    "da": "Flertal, så -e, også efter er.",
+    "en": "Plural, so -e, also after er."
    },
    "src": {
     "kind": "written"

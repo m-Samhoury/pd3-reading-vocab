@@ -68,7 +68,7 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "Sidste uge ___ min læge mig til en hudlæge.",
+   "da": "I sidste uge ___ min læge mig til en hudlæge.",
    "en": "Last week my doctor referred me to a skin doctor.",
    "a": "henviste",
    "o": [
@@ -76,10 +76,10 @@
     "henviste",
     "henvist"
    ],
-   "clue": "Sidste uge",
+   "clue": "I sidste uge",
    "why": {
-    "da": "Sidste uge = datid.",
-    "en": "Sidste uge = past tense."
+    "da": "I sidste uge = datid.",
+    "en": "I sidste uge = past tense."
    },
    "src": {
     "kind": "written"
@@ -178,10 +178,10 @@
    "da": "Når jeg har ondt i ryggen, ___ min læge mig altid til en fysioterapeut.",
    "en": "When my back hurts, my doctor always refers me to a physiotherapist.",
    "a": "henviser",
-   "clue": "altid",
+   "clue": "har",
    "why": {
-    "da": "har + altid = nutid. Verbet kommer lige efter kommaet.",
-    "en": "har + altid = present tense. The verb comes right after the comma."
+    "da": "Når jeg har = nutid, så også nutid her. Verbet kommer lige efter kommaet.",
+    "en": "Når jeg har = present tense, so present tense here too. The verb comes right after the comma."
    },
    "src": {
     "kind": "written"
@@ -216,16 +216,16 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "I går henviste min læge mig til en diætist.",
-   "en": "Yesterday my doctor referred me to a dietitian.",
+   "da": "I går henviste kommunen mig til en sprogskole.",
+   "en": "Yesterday the municipality referred me to a language school.",
    "ok": [
-    "I går henviste min læge mig til en diætist",
-    "Min læge henviste mig til en diætist i går"
+    "I går henviste kommunen mig til (en sprogskole|et sprogcenter)",
+    "Kommunen henviste mig til (en sprogskole|et sprogcenter) i går"
    ],
    "clue": "henviste",
    "why": {
-    "da": "yesterday = datid: henviste. Efter I går kommer verbet først, så min læge.",
-    "en": "yesterday = past: henviste. After I går the verb comes first, then min læge."
+    "da": "yesterday = datid: henviste. Efter I går kommer verbet først, så kommunen.",
+    "en": "yesterday = past: henviste. After I går the verb comes first, then kommunen."
    },
    "src": {
     "kind": "written"

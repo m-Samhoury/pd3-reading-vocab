@@ -141,7 +141,7 @@
    "step": "makker",
    "type": "pick",
    "da": "Mit højskoleophold var helt afgørende ___ jeg efterfølgende valgte at læse teologi …",
-   "en": "My stay at the folk high school was decisive in my later choosing to study theology …",
+   "en": "My stay at the folk high school was decisive for my later choice to study theology …",
    "a": "for, at",
    "o": [
     "at",
@@ -201,15 +201,15 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Dit svar er afgørende for os.",
-   "en": "Your answer is crucial for us.",
+   "da": "Gode lærere er afgørende for skolen.",
+   "en": "Good teachers are crucial for the school.",
    "ok": [
-    "(Dit|Jeres|Deres) svar er afgørende for os"
+    "(Gode|Dygtige) lærere er afgørende for skolen"
    ],
    "clue": "for",
    "why": {
-    "da": "afgørende for + person",
-    "en": "crucial for + person"
+    "da": "afgørende for + navneord. Også uden ændring i flertal.",
+    "en": "crucial for + noun. No change in the plural either."
    },
    "src": {
     "kind": "written"
@@ -237,8 +237,8 @@
    "id": "t11",
    "step": "igen",
    "type": "type",
-   "da": "Prisen er ofte afgørende ___ valget.",
-   "en": "The price is often decisive for the choice.",
+   "da": "Prisen er ofte afgørende ___ kunderne.",
+   "en": "The price is often decisive for the customers.",
    "a": "for",
    "clue": "afgørende",
    "why": {

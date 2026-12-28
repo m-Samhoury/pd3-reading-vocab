@@ -125,8 +125,8 @@
    "id": "t05",
    "step": "makker",
    "type": "pick",
-   "da": "Lægen lavede en grundig undersøgelse ___ mit knæ.",
-   "en": "The doctor did a thorough examination of my knee.",
+   "da": "Dyrlægen lavede en undersøgelse ___ hundens ører.",
+   "en": "The vet did an examination of the dog's ears.",
    "a": "af",
    "o": [
     "på",
@@ -169,13 +169,13 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Alle gravide får tilbudt to gratis ___.",
-   "en": "All pregnant women are offered two free examinations.",
+   "da": "Gravide får tilbudt flere ___ hos lægen og jordemoderen.",
+   "en": "Pregnant women are offered several examinations with the doctor and the midwife.",
    "a": "undersøgelser",
-   "clue": "to",
+   "clue": "flere",
    "why": {
-    "da": "to = flertal, så -r til sidst.",
-    "en": "to = plural, so -r at the end."
+    "da": "flere = flertal, så -r til sidst.",
+    "en": "flere = plural, so -r at the end."
    },
    "src": {
     "kind": "written"
