@@ -454,7 +454,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   <div class="ord-xd" id="ordExplainBody"></div>
   <button type="button" id="ordExplainClose" class="btn ord-btn solid" data-i18n="of.x.close">Luk</button>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), eksamensspørgsmål af Cartesia, ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio) og af Cartesia. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="{{DATA_SRC}}"></script>
 <script src="{{ORD_SRC}}"></script>
 <script src="{{JS_SRC}}"></script>
@@ -608,7 +608,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.pack.err": ["Ordene kunne ikke hentes. Tjek forbindelsen og prøv igen.", "The words could not be loaded. Check the connection and try again."],
     "of.match.all": ["Alle par passer.", "All pairs match."],
     "of.cont": ["Fortsæt", "Continue"],
-    "of.novoice": ["Ingen dansk stemme på denne enhed – læs ordet i stedet.", "No Danish voice on this device – read the word instead."],
+    "of.novoice": ["Lyden kan ikke afspilles – læs ordet i stedet.", "The sound could not be played – read the word instead."],
+    "of.nofile": ["Lyden kan ikke afspilles – skriv ordet ud fra det engelske.", "The sound could not be played – write the word from the English."],
     "of.keys": ["Taster: 1–4 vælger · Enter går videre", "Keys: 1–4 choose · Enter continues"],
     "of.done": ["Færdig!", "Done!"],
     "of.doneline": ["{0} ord · {1} uden fejl · bedste stime 🔥 {2}", "{0} words · {1} without a mistake · best run 🔥 {2}"],
@@ -619,8 +620,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), eksamensspørgsmål af Cartesia, ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio), exam questions by Cartesia, otherwise the browser's Danish voice. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio) og af Cartesia. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio) and by Cartesia. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
@@ -1001,9 +1002,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   };
   window.__ordJudge = (id, kind, typed) => (byId[id] ? judgeFor(byId[id], kind, typed) : null);
 
-  // ── speech: natural voice files (ORD.audio) first, else the browser's Danish voice; only after a tap ──────────
+  // ── speech: recorded voice files (ORD.audio) only, never the device's own voice; only after a tap ─────────────
   const Speech = (() => {
-    let utt = null, active = false, gen = 0, timer = 0, au = null, cur = null, lost = null;
+    let active = false, gen = 0, au = null, cur = null, lost = null;
     const AUDIO = ORD.audio && typeof ORD.audio === "object" && !Array.isArray(ORD.audio) ? ORD.audio : {};
     // ORD.slow: a slower recording of some texts (the Fraser phrases); 🐢 plays it at rate 1, else the normal file at 0.7
     const SLOW = ORD.slow && typeof ORD.slow === "object" && !Array.isArray(ORD.slow) ? ORD.slow : {};
@@ -1012,24 +1013,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       return typeof f === "string" && f ? f : null;
     };
     const fileOf = (text, alt) => pickOf(AUDIO, text, alt);
-    const synth = () => { try { return window.speechSynthesis || null; } catch (e) { return null; } };
-    const voices = () => { try { const s = synth(); return s ? (s.getVoices() || []) : []; } catch (e) { return []; } };
-    const isDa = v => /^da([-_]|$)/i.test(v.lang || "");
-    // "unknown" while the list is empty (iOS can fill it late), "ok" with a Danish voice, "none" when the list has voices but no Danish one
-    const state = () => { const l = voices(); return l.length ? (l.some(isDa) ? "ok" : "none") : "unknown"; };
-    const clear = () => { active = false; clearTimeout(timer); timer = 0; };
+    const clear = () => { active = false; };
     const pauseFile = () => { cur = null; try { if (au && !au.paused) au.pause(); } catch (e) { /* ignore */ } };
-    function stop() {
-      gen++; utt = null; clear(); pauseFile();
-      try { const s = synth(); if (s) s.cancel(); } catch (e) { /* no speech support */ }
-    }
-    // card change: cancel only when something may be playing (Safari can drop a speak() that follows a needless cancel())
-    function halt() {
-      const s = synth(), busy = (active && !cur) || !!(s && (s.speaking || s.pending));   // a playing file is no speech: pauseFile() stops it
-      gen++; utt = null; clear(); pauseFile();
-      if (busy) { try { s.cancel(); } catch (e) { /* no speech support */ } }
-    }
-    function reset() { gen++; utt = null; clear(); pauseFile(); }   // new session: nothing is playing, so no cancel() (Safari can drop the speak() after it)
+    function stop() { gen++; clear(); pauseFile(); }     // card change, leaving and a new session all end the same way
     // the voice file of a text: one shared <audio>, src and play() in the same call stack as the tap
     function audioEl() {
       if (au) return au;
@@ -1049,54 +1035,35 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       });
       return au;
     }
-    function fail(c) {          // a file that will not play: the browser voice takes over, once, for this call
+    function fail(c) {          // a file that will not play: say so instead of staying silent
       if (!c || cur !== c || c.my !== gen) return;
       cur = null; clear();
-      if (c.o.slowFile) {       // the slow recording will not play: the normal file at 0.7, then the browser voice
+      if (c.o.slowFile) {       // the slow recording will not play: the normal file at 0.7
         const f = fileOf(c.text, c.o.alt), o = { ...c.o, slowFile: false };
         if (f && playFile(f, c.text, o)) return;
       }
-      if (!speak(c.text, c.o) && lost) lost();   // no file and no Danish voice either: say so instead of staying silent
+      if (lost) lost();
     }
     function playFile(file, text, o) {
-      const s = synth();
       try {
-        if (!o.chain && s && (active || s.speaking || s.pending)) s.cancel();
         const a = audioEl(), c = { my: gen, text, o };
-        cur = c; clear(); active = true;
+        cur = c; active = true;
         a.src = file;
         const rate = o.slow && !o.slowFile ? 0.7 : 1;      // a slow recording is already slow
         a.defaultPlaybackRate = rate; a.playbackRate = rate;
         a.preservesPitch = true; a.webkitPreservesPitch = true;
         const p = a.play();
-        if (p && p.catch) p.catch(() => fail(c));
+        // a browser that refuses to play outside a tap is no broken file: stay quiet, the 🔊 button plays it
+        if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") { if (cur === c) { cur = null; clear(); } return; } fail(c); });
         return true;
       } catch (e) { cur = null; clear(); return false; }
-    }
-    function speak(text, o) {
-      const s = synth();
-      if (!s || state() === "none") return false;
-      try {
-        if (!o.chain && (active || s.speaking || s.pending)) s.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "da-DK"; u.rate = o.slow ? 0.55 : 0.9;
-        const v = voices().find(isDa); if (v) u.voice = v;
-        const my = gen;
-        utt = u; clear(); active = true;
-        u.onend = () => { if (utt !== u || gen !== my) return; clear(); if (o.then) o.then(); };
-        u.onerror = () => { if (utt !== u || gen !== my) return; clear(); };
-        timer = setTimeout(() => { if (utt === u && gen === my) active = false; }, (400 + 90 * text.length) * (o.slow ? 1.6 : 1));
-        s.speak(u);
-        return true;
-      } catch (e) { clear(); return false; }
     }
     // o.alt: a second text whose file may stand in (the dictation says the bare word, the file may only exist for "at forstå")
     function say(text, o = {}) {
       const sf = o.slow && fileOf(text, o.alt) ? pickOf(SLOW, text, o.alt) : null;
       if (sf && playFile(sf, text, { ...o, slowFile: true })) return true;
       const f = fileOf(text, o.alt);
-      if (f && playFile(f, text, o)) return true;
-      return speak(text, o);
+      return !!f && playFile(f, text, o);
     }
     // the more file's voice files (Forklar mere): copied into the same two maps, after a successful load
     const addFiles = (audio, slow) => {
@@ -1105,10 +1072,23 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         for (const k of Object.keys(src)) if (typeof src[k] === "string" && src[k]) map[k] = src[k];
       }
     };
-    return { say, stop, halt, reset, state, addFiles, onLost: f => { lost = f; }, has: (text, alt) => !!fileOf(text, alt), isActive: () => active, prime: voices };
+    return { say, stop, addFiles, onLost: f => { lost = f; }, has: (text, alt) => !!fileOf(text, alt), isActive: () => active };
   })();
 
-  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice, #ordCard .ord-picrow .ord-word").forEach(p => { p.hidden = false; }); });
+  // a recording that will not play: an unanswered listening card becomes writing the word (showing the word would give the answer away)
+  Speech.onLost(() => {
+    const c = S && S.cur;
+    if (c && (c.kind === "hear" || c.kind === "dict") && !c.answered) {
+      c.kind = "recall"; card.dataset.kind = "recall";
+      card.replaceChildren(...[recallCard(c)].flat());
+      const note = novoice(); note.textContent = t("of.nofile"); note.hidden = false;
+      card.querySelector(".ord-head").after(note);
+      const inp = card.querySelector("#ordType");
+      if (inp) inp.focus({ preventScroll: true });
+      return;
+    }
+    document.querySelectorAll("#ordCard p.ord-novoice, #ordCard .ord-picrow .ord-word").forEach(p => { p.hidden = false; });
+  });
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
   let muted = false;
@@ -1185,12 +1165,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // the word as the sentence is: its fixed phrase or preposition underlined
   const wordNodes = w => (w.ex && w.ex.da === w.da ? hlNodes(w.ex) : [w.da]);
   const exEn = ex => (ex && ex.en ? el("span", { class: "ord-ex-en", lang: "en" }, ex.en, ai()) : null);   // no English: no node, no lone AI tag
-  // text (and alt): what the button speaks, so the voice UI can keep it when a voice file exists but no Danish system voice does
+  // text (and alt): what the button plays; a text without a recording gets no button
   const speakBtn = (id, icon, key, cls, fn, text, alt) => {
     const b = el("button", { type: "button", id, class: cls || "btn ord-btn", "data-voice": "1" }, ico(icon), key ? t(key) : null,
       cls === "k-play" ? el("span", { class: "k-bars", "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("i")) : null);
     if (text) b.dataset.say = text;
     if (alt) b.dataset.alt = alt;
+    b.hidden = !Speech.has(text || "", alt || "");
     b.addEventListener("click", fn);
     return b;
   };
@@ -1512,7 +1493,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (wait) {
       if (starting) return;
       starting = true;
-      Sound.init(); Speech.prime();       // inside the tap
+      Sound.init();                       // inside the tap
       wait.then(() => { starting = false; beginSession(P, pl, repeat); },
         () => { starting = false; showStart(); const gl = $("#ordGoLine"); gl.hidden = false; gl.textContent = t("of.pack.err"); });
       return;
@@ -1524,8 +1505,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (window.__ordAltState === "failed") loadAlt();      // e.g. a phone that was offline at open: later cards get the stored choices
     if (window.__ordPicState === "failed") loadPics();
     Sound.init();
-    Speech.prime();
-    if (Speech.isActive()) Speech.stop(); else Speech.reset();
+    Speech.stop();
     S = newSession(pl, P); shown = 0;
     S.klip = [];
     openRound(S.q);
@@ -1540,17 +1520,22 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   function showCard(first) {
     if (!S.q.length) return showEnd();
-    if (!first) Speech.halt();
+    if (!first) Speech.stop();
     closeSheet();
     const c = S.cur = S.q.shift();
     c.answered = false;
     S.lift = null;
-    if (c.kind === "dict" && Speech.state() === "none" && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) c.kind = "recall";   // no Danish voice: nothing to hear, so write it from the English
     // Vælg billedet instead of Hør og vælg at steps 0 and 2, when the word has a picture and the pictures are here
     if (c.kind === "hear" && (c.step === 0 || c.step === 2)) {
       const pics = picChoices(c.word);
       if (pics) { c.kind = "pic"; c.choices = pics; }
     }
+    // a listening task needs a recording: without one a hearing card becomes picking the picture or writing the word, and so does a dictation
+    if (c.kind === "hear" && !Speech.has(spokenOf(byId[c.word]))) {
+      const pics = picChoices(c.word);
+      if (pics) { c.kind = "pic"; c.choices = pics; } else c.kind = "recall";
+    }
+    if (c.kind === "dict" && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) c.kind = "recall";
     if (c.kind !== "match") S.shown.add(c.word);
     c.t0 = performance.now();
     endEl.hidden = true; card.hidden = false;
@@ -1570,7 +1555,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (inp) inp.focus({ preventScroll: true }); else if (h) h.focus({ preventScroll: true });
     // autoplay inside the tap that brought the card (iOS needs it)
     const w = c.word ? byId[c.word] : null;
-    if (c.kind === "meet") Speech.say(w.da, norm(w.ex.da) !== norm(w.da) ? { then: () => Speech.say(w.ex.da, { chain: true }) } : {});   // a phrase is its own sentence: said once
+    if (c.kind === "meet") {
+      const two = norm(w.ex.da) !== norm(w.da);   // a phrase is its own sentence: said once
+      if (!Speech.say(w.da, two ? { then: () => Speech.say(w.ex.da) } : {}) && two) Speech.say(w.ex.da);
+    }
     else if (c.kind === "hear" || c.kind === "pic") Speech.say(spokenOf(w));
     else if (c.kind === "sense") Speech.say(c.sense.ex.da);
     else if (c.kind === "dict") Speech.say(spokenOf(w), { alt: w.da });
@@ -1712,7 +1700,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   $("#ordExplainClose").addEventListener("click", () => explainEl.close());
   explainEl.addEventListener("close", () => {
-    Speech.halt();
+    Speech.stop();
     explainBody.replaceChildren();
     let o = xOpener;
     if ((!o || !o.isConnected) && xSel) o = document.querySelector(xSel);
@@ -2488,34 +2476,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     endEl.querySelector(".ord-done").focus({ preventScroll: true });
   }
 
-  // ── voices: show or hide the speaker buttons and the note ────────────────────────────
+  // ── voices: a speaker button only where the text has a recording ─────────────────────
   function applyVoiceUI() {
-    const none = Speech.state() === "none";
-    // no Danish system voice: only the buttons whose text has no voice file go (a file plays without a system voice)
     let lost = false;
-    card.querySelectorAll("[data-voice]").forEach(b => {
-      const gone = none && !Speech.has(b.dataset.say || "", b.dataset.alt || "");
-      b.hidden = gone; if (gone) lost = true;
-    });
-    card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = !lost; });
-    explainEl.querySelectorAll("[data-voice]").forEach(b => { b.hidden = none && !Speech.has(b.dataset.say || "", b.dataset.alt || ""); });   // the dialog's examples: no note, only the buttons go
+    const show = b => { const gone = !Speech.has(b.dataset.say || "", b.dataset.alt || ""); b.hidden = gone; return gone; };
+    card.querySelectorAll("[data-voice]").forEach(b => { if (show(b)) lost = true; });
+    card.querySelectorAll("p.ord-novoice").forEach(p => { p.hidden = true; });   // only a file that will not play shows the note (Speech.onLost)
+    explainEl.querySelectorAll("[data-voice]").forEach(show);
+    // a picture card that lost its sound shows the word instead
     const w = card.querySelector(".ord-hearrow .ord-word, .ord-picrow .ord-word");
     if (w && S && S.cur && (S.cur.kind === "hear" || S.cur.kind === "pic")) w.hidden = !(lost || S.cur.answered || (S.cur.kind === "pic" && S.cur.step !== 2));
-    // the voice list arrived late and holds no Danish voice: an unanswered Hør og skriv becomes Sig det / skriv det
-    const c = S && S.cur;
-    if (none && c && c.kind === "dict" && !c.answered && !Speech.has(spokenOf(byId[c.word]), byId[c.word].da)) {
-      const old = card.querySelector("#ordType"), v = old ? old.value : "";
-      c.kind = "recall"; card.dataset.kind = "recall";
-      card.replaceChildren(...[recallCard(c)].flat());
-      const inp = card.querySelector("#ordType");
-      if (inp) { inp.value = v; card.querySelector("#ordCheck").disabled = !typ(v); inp.focus({ preventScroll: true }); }
-      applyVoiceUI();
-    }
   }
-  try {
-    const s = window.speechSynthesis;
-    if (s) { if (typeof s.addEventListener === "function") s.addEventListener("voiceschanged", applyVoiceUI); else s.onvoiceschanged = applyVoiceUI; }
-  } catch (e) { /* no speech support */ }
 
   // ── wiring: start, exit, keys ────────────────────────────────────────────────────────
   $("#ordGo").addEventListener("click", () => startSession());

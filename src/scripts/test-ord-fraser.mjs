@@ -11,11 +11,11 @@
 // with real mouse and key events through the DevTools protocol so that taps count as user gestures.
 // Covers: O-1 start screen and "nothing before the first tap", O-2 focus mode and the one-row bar, O-3 Mød ordet and the speech
 // order, O-4 Hør og vælg, O-5 the sheet, O-6 Match par, O-7 the retries, O-8 the 11 cards and the end screen, O-9 every word is
-// spoken, O-10 the sound effects, ducking and mute, O-11 the streak, O-12 no Danish voice, O-13 language and theme in place,
+// spoken, O-10 the sound effects, ducking and mute, O-11 the streak, O-12 no recording, O-13 language and theme in place,
 // O-14 layout at 375 and 1280, light and dark, reduced motion, O-15 console errors and requests.
-// Before the page loads a stub replaces speechSynthesis (it records {text, lang, rate} and ends an utterance only when the test calls
-// window.__endSpeech(); speaking/pending are always false; with window.__cancelFires = true cancel() fires onerror "interrupted"
-// asynchronously, as Chrome does) and the AudioContext constructors count how many were made (window.__ac).
+// Before the page loads a stub replaces the voice recordings by faked ones (it records {text, lang, rate} when one is played and ends
+// it only when the test calls window.__endSpeech()); any use of speechSynthesis is a console error (the owner's rule: recordings
+// only), and the AudioContext constructors count how many were made (window.__ac).
 // PD3-13 adds the Leitner scheduler checks L-1 .. L-18 (progress key, plan, export/import, confirm, DST). They use the test hooks
 // window.__ordToday (load(seed, { today }), default 2027-01-04), window.__ordSlowMs (load(seed, { slowMs })), window.__ordPlan, a
 // Blob recorder (window.__blobs) and Browser.setDownloadBehavior for the export file.
@@ -115,29 +115,42 @@ await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dlD
 
 // ── the stub installed before any page script ─────────────────────────────────────────────
 const STUB = `(() => {
-  window.__spoken = []; window.__cancel = 0; window.__cancelFires = false; let kept = null;
-  const mode = () => window.__voices || (() => { try { return localStorage.getItem("test.voices") || "da"; } catch (e) { return "da"; } })();
-  const listeners = [];
-  const stub = {
-    getVoices() { const m = mode(); return m === "empty" ? [] : [{ lang: m === "none" ? "en-US" : "da-DK", name: "Test", voiceURI: "t" }]; },
-    speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate, voice: u.voice ? u.voice.lang : null }); kept = u; },
-    cancel() {
-      window.__cancel++; const u = kept; kept = null;
-      if (window.__cancelFires && u) setTimeout(() => { if (typeof u.onerror === "function") u.onerror({ error: "interrupted" }); }, 0);
-    },
-    pause() {}, resume() {}, addEventListener(t, f) { if (t === "voiceschanged") listeners.push(f); }, removeEventListener() {}, speaking: false, pending: false, paused: false, onvoiceschanged: null };
-  window.__setVoices = m => { window.__voices = m; listeners.forEach(f => f({ type: "voiceschanged" })); if (typeof stub.onvoiceschanged === "function") stub.onvoiceschanged({}); };
-  window.__endSpeech = () => { const u = kept; kept = null; if (u && typeof u.onend === "function") u.onend({}); };
-  Object.defineProperty(window, "speechSynthesis", { value: stub, configurable: true });
-  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; this.lang = ""; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } };
+  // the page must never use the device's voice (owner's rule): anything that reaches speechSynthesis is counted and fails the end check
+  window.__spoken = [];
+  { const note = () => { console.error("the page used speechSynthesis"); }, stub = { getVoices() { note(); return []; }, speak: note, cancel: note, pause: note, resume: note, addEventListener: note, removeEventListener: note, speaking: false, pending: false, paused: false };
+    Object.defineProperty(window, "speechSynthesis", { get() { return stub; }, configurable: true });
+    window.SpeechSynthesisUtterance = class { constructor() { note(); } }; }
+  // unless the load asks for the real files, every text has a faked recording "fake:<text>"; playing it only notes the text
+  const nofile = () => { try { const v = localStorage.getItem("test.nofile"); return !v ? () => false : v === "all" ? () => true : (l => k => l.includes(k))(JSON.parse(v)); } catch (e) { return () => false; } };
+  // (files the page adds later, e.g. from Forklar mere, are real and win over the faked ones)
+  const fakeAudio = () => { const none = k => typeof k !== "string" || nofile()(k), own = (t, k) => Object.prototype.hasOwnProperty.call(t, k), url = (t, k) => (none(k) ? undefined : own(t, k) ? t[k] : "fake:" + encodeURIComponent(k)); return new Proxy({}, {
+    get: (t, k) => url(t, k),
+    set: (t, k, v) => { const more = window.ORD_MORE && window.ORD_MORE.audio; if (more && more[k] === v) Object.defineProperty(t, k, { value: v, writable: true, enumerable: true, configurable: true }); return true; },   // not the packs' files
+    getOwnPropertyDescriptor: (t, k) => { const v = url(t, k); return v ? { value: v, writable: true, enumerable: true, configurable: true } : undefined; } }); };
+  let fake = null;
+  window.__endSpeech = () => { const a = fake; if (a) a.dispatchEvent(new Event("ended")); };
   window.__blobs = [];
-  // PD3-15a: the voice files. Existing checks run on the browser voice, so the data's ORD.audio is dropped unless the load asks for it.
-  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) { delete v.audio; delete v.slow; } if (!window.__keepOwn) delete v.own;
+  // PD3-15a: the voice files. Unless the load asks for the real ones, they are replaced by faked ones.
+  { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) { delete v.audio; Object.defineProperty(v, "audio", { value: fakeAudio(), writable: true, configurable: true, enumerable: false }); delete v.slow; Object.defineProperty(v, "slow", { value: new Proxy({}, { set: () => true }), writable: true, configurable: true, enumerable: false }); } if (!window.__keepOwn) delete v.own;
         const all = [...(v.words || []), ...(v.phrases || []), ...(v.oral || []), ...(v.reading || [])];
         if (window.__ordPatch) for (const w of all) { const pt = window.__ordPatch[w.id]; if (pt) { if (pt.ex) w.ex = { ...w.ex, ...pt.ex }; for (const k of Object.keys(pt)) if (k !== "ex") w[k] = pt[k]; } }
         if (Array.isArray(window.__ordXm)) for (const w of all) if (window.__ordXm.includes(w.id)) w.xm = 1; } o = v; } }); }
   window.__audios = [];
-  { const RA = window.Audio; window.Audio = class extends RA { constructor(...a) { super(...a); window.__audios.push(this); window.__aev = window.__aev || []; for (const n of ["play", "pause", "ended", "error"]) this.addEventListener(n, () => window.__aev.push(n)); } }; }
+  { const RA = window.Audio, real = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+    window.Audio = class extends RA {
+      constructor(...a) { super(...a); this.__fake = null; this.__listed = false; window.__aev = window.__aev || []; for (const n of ["play", "pause", "ended", "error"]) this.addEventListener(n, () => window.__aev.push(n)); }
+      set src(v) {
+        if (String(v).startsWith("fake:")) { this.__fake = decodeURIComponent(String(v).slice(5)); fake = this; return; }
+        this.__fake = null; if (!this.__listed) { this.__listed = true; window.__audios.push(this); }
+        real.set.call(this, v);
+      }
+      get src() { return real.get.call(this); }
+      play() {
+        if (this.__fake === null) return super.play();
+        window.__spoken.push({ text: this.__fake, lang: "da-DK", rate: this.playbackRate < 1 ? 0.55 : 0.9 });
+        return Promise.resolve();
+      }
+    }; }
   { const real = URL.createObjectURL.bind(URL); URL.createObjectURL = b => { window.__blobs.push(b); return real(b); }; }
   window.__ac = 0;
   for (const n of ["AudioContext", "webkitAudioContext"]) { const R = window[n]; if (R) window[n] = class extends R { constructor(...a) { super(...a); window.__ac++; } }; }
@@ -708,13 +721,10 @@ const MORE = {
         check("X-5 Grammatik: Ordklasse, Bøjning, Forbindelse, Brug, Tips in this order, with the AI tag on the tip", await ev(`[...document.querySelectorAll("#ordCard .ord-x-gram dt")].map(d => d.textContent).join("|")`) === "Ordklasse|Bøjning|Forbindelse|Brug|Tips" && await exists("#ordCard .ord-x-gram dd .ai"), await txt("#ordCard .ord-x-gram"));
         check("X-5 every example has 🔊 and 🐢 with the ids ordX1Say … ordX3Slow, and nothing played or spoke by itself", await count("#ordCard .ord-x-row .ord-sentrow button") === 6 && await ev(`["ordX1Say", "ordX1Slow", "ordX2Say", "ordX2Slow", "ordX3Say", "ordX3Slow"].every(i => !!document.getElementById(i))`), null);
         // X-6 the voice buttons
-        const sp0 = (await spokenAll()).length;
         await tapC("#ordX1Say", 200);
         check("X-6 🔊 on an example plays ORD_MORE.audio[text] on the one shared <audio> at rate 1", await ev(`window.__audios.length`) === 1 && await ev(`window.__audios[0].src.endsWith(${J(AUDIO_FILE)}) && window.__audios[0].playbackRate === 1`) === true, await ev(`window.__audios.map(a => [a.src, a.playbackRate])`));
         await tapC("#ordX1Slow", 200);
         check("X-6 🐢 plays it at 0.7", await ev(`window.__audios[0].src.endsWith(${J(AUDIO_FILE)}) && window.__audios[0].playbackRate === 0.7`) === true, await ev(`window.__audios[0].playbackRate`));
-        await tapC("#ordX2Say", 200);
-        check("X-6 an example without a file is spoken with the browser voice", (await spokenAll()).length > sp0 && (await spokenAll()).slice(-1)[0].text === HJ[1].da, (await spokenAll()).slice(-1));
         await ev(`window.__audios[0].pause(); 1`);
       }
       if (id === "r:ellers") {
@@ -820,12 +830,12 @@ const MORE = {
     consoleErrors.splice(n0).filter(x => !NET(x)).forEach(x => consoleErrors.push(x));
   }
 
-  // ── X-6 no Danish voice: the button without a file is hidden, the one with a file stays ──────────────
+  // ── X-6 no recording: the button of a text without a file is hidden, the one with a file stays ──────────────
   {
-    await xLoad({ ...rev(["o:hjaelpe_andre"]), "test.voices": "none" }, {});
+    await xLoad({ ...rev(["o:hjaelpe_andre"]), "test.nofile": J(MORE.items["o:hjaelpe_andre"].ex.slice(1).map(x => x.da)) }, {});
     await goTap();
     await openX();
-    check("X-6 with no Danish voice the example with a voice file keeps its buttons and the one without is hidden", await vis("#ordX1Say") && await vis("#ordX1Slow") && !await vis("#ordX2Say") && !await vis("#ordX2Slow") && !await vis("#ordX3Say"), [await vis("#ordX1Say"), await vis("#ordX2Say")]);
+    check("X-6 the example with a voice file keeps its buttons and the ones without are hidden", await vis("#ordX1Say") && await vis("#ordX1Slow") && !await vis("#ordX2Say") && !await vis("#ordX2Slow") && !await vis("#ordX3Say"), [await vis("#ordX1Say"), await vis("#ordX2Say")]);
   }
 
   // ── X-7 the answer sheet: the link, the dialog, Escape, focus, keys; Match par "all right" has no link ───────
@@ -992,9 +1002,8 @@ if (ONLY_X) {
   check("O-2 the four sit left to right on one row (centres within 4 px)", rs.every((r, i) => i === 0 || r.x >= rs[i - 1].x + rs[i - 1].w - 1) && Math.max(...rs.map(r => r.y)) - Math.min(...rs.map(r => r.y)) <= 4, rs);
   check("O-2 #ordMute's parent is #ordTop; ✕ is the x icon with aria-label Afslut øvelsen", await attr("#ordMute", "id") === "ordMute" && await ev(`document.querySelector("#ordMute").parentElement.id`) === "ordTop" && await exists('#ordExit .k-i[data-i="x"]') && await attr("#ordExit", "aria-label") === "Afslut øvelsen");
   check("O-2 #ordProg is a progressbar 0–100", await attr("#ordProg", "role") === "progressbar" && await attr("#ordProg", "aria-valuemin") === "0" && await attr("#ordProg", "aria-valuemax") === "100" && Number.isInteger(Number(await attr("#ordProg", "aria-valuenow"))), await attr("#ordProg", "aria-valuenow"));
-  const c0 = await ev(`window.__cancel`);
   await tap("#ordExit", 250); await tap("#ordConfirmStop", 250);
-  check("O-2 ✕ goes through the confirm (Stop) back to the start screen and stops speech", await vis("#ordStart") && !await vis("#ordCard") && !await vis("#ordTop") && await ev(`window.__cancel`) > c0, [c0, await ev(`window.__cancel`)]);
+  check("O-2 ✕ goes through the confirm (Stop) back to the start screen", await vis("#ordStart") && !await vis("#ordCard") && !await vis("#ordTop"), null);
   check("O-2 header.topbar is back with the language and theme buttons", await vis("header.topbar") && await vis(".langbtn") && await vis(".themebtn") && !await ev(`document.body.classList.contains("ord-focus")`));
   check("O-2 #ordMute is back in .ord-soundrow", await ev(`document.querySelector("#ordMute").parentElement.matches(".ord-soundrow")`));
 }
@@ -1171,10 +1180,9 @@ let cleanLog;
   check("O-7 a normal card has no Igen chip and no data-retry", normalChip === 0, normalChip);
 }
 
-// ── cancel() fires onerror(interrupted) as Chrome does: no stale sentence from the old card (O-3) ──
+// ── a card left while its word still plays: no stale sentence from the old card (O-3) ──
 {
   await load();
-  await ev(`window.__cancelFires = true; 1`);
   await goTap();
   await sleep(150);
   const first = await spokenAll();
@@ -1225,34 +1233,38 @@ let cleanLog;
 // ── no Danish voice: O-12 ────────────────────────────────────────────────────────────────────
 {
   const e0 = consoleErrors.length;
-  await load({ "test.voices": "none" });
+  await load({ "test.nofile": "all" });
   await goTap();
-  check("O-12 no Danish voice: the speaker buttons are hidden and the note is shown", !await vis("#ordSay") && !await vis("#ordSlow") && await vis("p.ord-novoice") && /Ingen dansk stemme på denne enhed – læs ordet i stedet\./.test(await txt("p.ord-novoice")), [await vis("#ordSay"), await vis("p.ord-novoice")]);
-  let checked = false;
-  const log = await playSession({
-    onCard: async c => { if (c.kind === "hear" && !checked) { checked = true; check("O-12 a hear card shows the word's text and the note instead of the speaker", await vis(".ord-word") && await vis("p.ord-novoice") && !await vis("#ordSay"), [await vis(".ord-word"), await vis("p.ord-novoice")]); } },
-  });
-  check("O-12 the session can still be completed", log.cards.length === 11 && await vis("#ordEnd"), kindSeq(log));
-  check("O-12 no console errors without a Danish voice", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
-}
-
-// ── voice list states: empty list, late list with and without a Danish voice (O-12 a, b, c) ──
-{
-  const e0 = consoleErrors.length;
-  await load({ "test.voices": "empty" });
+  check("O-12 no recording: no 🔊 or 🐢, no note, nothing plays by itself", !await vis("#ordSay") && !await vis("#ordSlow") && !await vis("#ordSaySent") && !await vis("p.ord-novoice") && (await spokenAll()).length === 0, [await vis("#ordSay"), await vis("p.ord-novoice"), await spokenAll()]);
+  const log = await playSession({});
+  check("O-12 no recording: no hearing or dictation card is offered, and the session can be completed", !log.bad && log.cards.every(c => c.kind !== "hear" && c.kind !== "dict") && log.cards.some(c => c.kind === "recall") && await vis("#ordEnd"), kindSeq(log));
+  check("O-12 no recording: nothing was played in the whole session", (await spokenAll()).length === 0, await spokenAll());
+  for (const step of [0, 1, 2, 6]) {
+    await load({ ...seedP({ weekend: mk({ box: 2, due: T, step }) }), "test.nofile": "all" });
+    await goTap();
+    const c = await card();
+    check(`O-12 a step ${step} word without a recording is written from the English instead, same step`, c.kind === "recall" && c.step === String(step) && c.word === "weekend" && !await vis("#ordSay"), c);
+  }
+  await load({ "test.nofile": J([ORD.words[0].da]) });
   await goTap();
-  const sp = await ev(`window.__spoken.map(s => ({ text: s.text, lang: s.lang, voice: s.voice }))`);
-  check("O-12a an empty voice list means unknown: speaker buttons shown, no no-voice note", await vis("#ordSay") && await vis("#ordSlow") && !await vis("p.ord-novoice"), [await vis("#ordSay"), await vis("p.ord-novoice")]);
-  check("O-12a say() still speaks with lang da-DK and no voice object", sp.length >= 1 && sp[0].text === "længe" && sp[0].lang === "da-DK" && sp[0].voice === null, sp[0]);
-  await ev(`window.__setVoices("da"); 1`); await sleep(150);
-  await tap("#ordSay", 120);
-  const sp2 = await ev(`window.__spoken.map(s => s.voice)`);
-  check("O-12b a Danish voice that arrives late (voiceschanged) is used", sp2[sp2.length - 1] === "da-DK" && await vis("#ordSay") && !await vis("p.ord-novoice"), sp2);
-  await load({ "test.voices": "empty" });
-  await goTap();
-  await ev(`window.__setVoices("none"); 1`); await sleep(150);
-  check("O-12c a late list without a Danish voice shows the note and hides the speaker buttons", await vis("p.ord-novoice") && !await vis("#ordSay") && !await vis("#ordSlow"), [await vis("p.ord-novoice"), await vis("#ordSay")]);
-  check("O-12 no console errors with the late voice lists", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  check("O-12 a word without a recording whose sentence has one: only the sentence has buttons, and it is what plays", !await vis("#ordSay") && await vis("#ordSaySent") && (await spokenAll()).map(x => x.text).join("|") === ORD.words[0].ex.da, await spokenAll());
+  await load({ ...seedP({ "o:genbrugsbutik": mk({ box: 2, due: T, step: 1 }) }), "test.nofile": "all" }, { src: null, pics: true }); await goTap();
+  check("O-12 a step 1 word with a picture and no recording is Vælg billedet, with the word shown", (await card()).kind === "pic" && await vis("#ordCard .ord-picrow .ord-word") && !await vis("#ordSay"), await card());
+  for (const step of [1, 6]) {
+    await load({ ...seedP({ weekend: mk({ box: 2, due: T, step }) }) }, { audio: true });
+    await ev(`Object.keys(window.ORD.audio).forEach(k => { window.ORD.audio[k] = "audio/ord/does-not-exist.mp3"; }); Object.keys(window.ORD.slow || {}).forEach(k => delete window.ORD.slow[k]); 1`);
+    const n0 = consoleErrors.length;
+    await goTap();
+    const turned = await waitFor(`document.querySelector("#ordCard").dataset.kind === "recall"`, 5000);
+    await sleep(200);
+    consoleErrors.splice(n0).filter(x => !/does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x)).forEach(x => consoleErrors.push(x));
+    check(`O-12 a step ${step} listening card whose file does not load becomes writing from the English, with the note`, turned && await vis("p.ord-novoice") && await exists("#ordType") && !await exists("#ordCard .ord-choice"), await card());
+  }
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 1 }) }) }, { audio: true });
+  await ev(`HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError")); 1`);
+  await goTap(); await sleep(400);
+  check("O-12 a play the browser refuses leaves the hearing card as it is: no note, the word stays hidden", (await card()).kind === "hear" && !await vis("p.ord-novoice") && !await vis("#ordCard .ord-word") && await vis("#ordSay"), await card());
+  check("O-12 no console errors without recordings", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
 // ── language and theme in place: O-13 ────────────────────────────────────────────────────────
@@ -1786,9 +1798,8 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-16 ✕ with the sheet showing opens the confirm; Fortsæt øvelsen leaves the sheet and puts the focus on Fortsæt", await confirmOpen(), null);
   await tap("#ordConfirmStay", 250);
   check("L-16 the sheet is still there, focus on #ordCont", await sheetOpen() && !await confirmOpen() && await ev(`document.activeElement.id`) === "ordCont", await ev(`document.activeElement.id`));
-  const cancel0 = await ev(`window.__cancel`);
   await tap("#ordExit", 250); await tap("#ordConfirmStop", 250);
-  check("L-16 Stop: the start screen, speech stopped, the answer so far is on the list (Kasse 1)", await vis("#ordStart") && !await vis("#ordCard") && !await confirmOpen() && await ev(`window.__cancel`) > cancel0
+  check("L-16 Stop: the start screen, the answer so far is on the list (Kasse 1)", await vis("#ordStart") && !await vis("#ordCard") && !await confirmOpen()
     && await ev(`document.querySelector('#ordList tr[data-word="${c.word}"] .ord-li-box').textContent.trim()`) === "Kasse 1" && /^0 at gentage · 5 nye/.test(await goLine()), [await goLine()]);
   await load({}, { width: 320, height: 640 }); await goTap();
   await tap("#ordExit", 250);
@@ -2266,23 +2277,17 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("K-11 the shortest answers on the page are 4 letters, so 'one edit' always applies from 4 letters up (the under-4 rule has no Unit 1 case)", ORD.words.every(w => w.bare.length >= 4), ORD.words.filter(w => w.bare.length < 4).map(w => w.bare));
 }
 
-// ── K-13 no Danish voice: dict becomes recall (AC-1, AC-12) ─────────────────────────────────────────────
+// ── K-13 no recording: dict becomes recall (AC-1, AC-12) ─────────────────────────────────────────────
 {
   const e0 = consoleErrors.length;
-  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "none" });
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.nofile": "all" });
   await goTap();
   const c = await card();
-  check("K-13 with no Danish voice a step 6 card is recall (data-kind recall, data-step 6), with no speaker buttons", c.kind === "recall" && c.step === "6" && c.word === "weekend" && !await vis("#ordSay"), c);
+  check("K-13 with no recording a step 6 card is recall (data-kind recall, data-step 6), with no speaker buttons", c.kind === "recall" && c.step === "6" && c.word === "weekend" && !await vis("#ordSay"), c);
   await typeIn("weekend");
   await tap("#ordCheck", 120); await waitSheet();
   const st = await stored();
   check("K-13 'weekend' is graded right: stored step 7, rs 6, box 3", await attr("#ordSheet", "data-result") === "right" && st.items.weekend.step === 7 && st.items.weekend.rs === 6 && st.items.weekend.box === 3, st.items.weekend);
-  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "empty" });
-  await goTap();
-  const c1 = await card();
-  await ev(`window.__setVoices("none"); 1`); await sleep(250);
-  const c2 = await card();
-  check("K-13 a late voice list without a Danish voice turns the unanswered dict card into recall, same word, same step", c1.kind === "dict" && c2.kind === "recall" && c2.word === "weekend" && c2.step === "6" && c2.retry === false && await exists("#ordType") && !await vis("#ordSay"), [c1, c2]);
   check("K-13 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -2410,48 +2415,37 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("A-5 after the card change the element carries the next word's file (or is paused)", await au(`a.src !== ${J(srcA)} || a.paused`) === true, [srcA, await au(`a.src`)]);
   check("A-1 a stop with a file playing leaves one element only", await ev(`window.__audios.length`) === 1, await ev(`window.__audios.length`));
 
-  // a text without a file: speechSynthesis, once
+  // a text without a file: no button, no sound for it; its sentence has a file and plays
   await load({}, { audio: true });
   await ev(`delete window.ORD.audio[${J(lenge.da)}]; 1`);
   await goTap(); await sleep(300);
-  check("A-3 a text without a file is spoken by speechSynthesis da-DK, once, and no <audio> is used for it", (await spoken()).filter(x => x === lenge.da).length === 1 && await ev(`window.__audios.length`) === 0, [await spoken(), await ev(`window.__audios.length`)]);
+  check("A-3 a text without a file has no 🔊 and is not played; its sentence's file is", !await vis("#ordSay") && await vis("#ordSaySent") && await au(`a.src.endsWith(${J(fileEx)})`) === true && !await vis("p.ord-novoice"), [await vis("#ordSay"), await au(`a.src`)]);
 
-  // a file that fails (404): fall back once
+  // a file that fails (404): the note, no other voice
   await load({}, { audio: true });
   await ev(`window.ORD.audio[${J(lenge.da)}] = "audio/ord/does-not-exist.mp3"; 1`);
   const n0 = consoleErrors.length;
   await goTap();
-  const fb = await waitFor(`window.__spoken.length >= 1`, 5000);
+  const fb = await waitFor(`(() => { const p = document.querySelector("p.ord-novoice"); return !!p && !p.hidden; })()`, 5000);
   await sleep(400);
   const nets = consoleErrors.splice(n0).filter(x => /does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x));
-  check("A-3 a file that 404s falls back to speechSynthesis exactly once for that call", fb && (await spoken()).filter(x => x === lenge.da).length === 1, await spoken());
+  check("A-3 a file that 404s shows the note that the sound could not be played", fb && (await spoken()).length === 0, await txt("p.ord-novoice"));
   check("A-3 the page keeps working after the failed file: the card is still Mød ordet, 🔊 still plays a good file after the entry is fixed", (await card()).kind === "meet", await card());
   await ev(`window.ORD.audio[${J(lenge.da)}] = ${J(file0)}; 1`);
-  const before = (await spoken()).length;
   await tap("#ordSay", 200);
-  check("A-3 and then the real file plays (no more speech)", await au(`a.src.endsWith(${J(file0)})`) === true && (await spoken()).length === before, [await au(`a.src`), before, (await spoken()).length]);
+  check("A-3 and then the real file plays", await au(`a.src.endsWith(${J(file0)})`) === true, await au(`a.src`));
 
-  // no Danish voice on the device, a word with a file
-  await load({ "test.voices": "none" }, { audio: true });
-  check("A-4 start screen: the sound note does not claim there is no voice", !/ingen|no danish/i.test(await txt(".ord-soundnote") || ""), await txt(".ord-soundnote"));
-  await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
-  check("A-4 no Danish system voice, word with a file: the speaker buttons stay, no no-voice note, the file plays, speech untouched", await vis("#ordSay") && await vis("#ordSlow") && await vis("#ordSaySent") && !await vis("p.ord-novoice") && await ev(`window.__audios.length`) === 1 && (await spoken()).length === 0, [await vis("#ordSay"), await vis("p.ord-novoice")]);
-  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "none" }, { audio: true });
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }) }, { audio: true });
   await goTap();
   const dc = await card();
-  check("A-4 Hør og skriv stays a dictation card when the word has a file, even with no Danish voice: speaker shown, no note", dc.kind === "dict" && dc.step === "6" && await vis("#ordSay") && !await vis("p.ord-novoice"), dc);
+  check("A-4 Hør og skriv stays a dictation card when the word has a file: speaker shown, no note", dc.kind === "dict" && dc.step === "6" && await vis("#ordSay") && !await vis("p.ord-novoice"), dc);
   await waitFor(`window.__audios.length === 1`, 3000);
   check("A-4 the dictation plays the file of the word (the bare form has none, so the file with the article)", await au(`a.src.endsWith(window.ORD.audio[${J(wd("weekend").da)}])`) === true && (await spoken()).length === 0, [await au(`a.src`), await spoken()]);
-  // a word without a file and no voice: still the old fallback
-  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }), "test.voices": "none" }, { audio: true });
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 6 }) }) }, { audio: true });
   await ev(`delete window.ORD.audio[${J(wd("weekend").da)}]; 1`);
   await goTap();
   const rc = await card();
-  check("A-4 with no file and no Danish voice the card is Sig det / skriv det (recall) as before", rc.kind === "recall" && !await vis("#ordSay"), rc);
-  await load({ "test.voices": "none" }, { audio: true });
-  await ev(`delete window.ORD.audio[${J(lenge.da)}]; 1`);
-  await goTap();
-  check("A-4 a word without a file and no Danish voice: speaker hidden and the note shown, the example (has a file) keeps its buttons", !await vis("#ordSay") && await vis("p.ord-novoice") && await vis("#ordSaySent"), [await vis("#ordSay"), await vis("p.ord-novoice"), await vis("#ordSaySent")]);
+  check("A-4 with no file the card is Sig det / skriv det (recall), not a dictation", rc.kind === "recall" && !await vis("#ordSay"), rc);
   // layout of the sentence row at 375
   await load({}, { audio: true, width: 375 });
   await goTap(); await sleep(300);
@@ -2474,13 +2468,12 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await load({}, { audio: true });
   const file0 = await ev(`window.ORD.audio[${J(lenge.da)}]`), fileEx = await ev(`window.ORD.audio[${J(lenge.ex.da)}]`);
   // a halt (Næste) in the same turn as the start: the chained sentence must never start, and the file is paused
-  await ev(`document.querySelector("#ordGo").click(); Object.keys(window.ORD.audio).forEach(k => delete window.ORD.audio[k]); window.__c0 = window.__cancel; document.querySelector("#ordNext").click(); 1`);
+  await ev(`document.querySelector("#ordGo").click(); Object.keys(window.ORD.audio).forEach(k => delete window.ORD.audio[k]); document.querySelector("#ordNext").click(); 1`);
   await sleep(400);
   await ev(`window.__audios[0].dispatchEvent(new Event("ended")); 1`);
   await sleep(400);
   check("A-7 a halt while the word file plays pauses the element (guard: pauseFile in halt)", await au(`a.paused`) === true, await au(`[a.paused, a.src]`));
   check("A-7 a halt while the word file plays: the chained sentence never starts (not as file, not as speech), even when ended arrives late", await au(`a.src.endsWith(${J(file0)})`) === true && !(await spoken()).includes(lenge.ex.da), [await au(`a.src`), await spoken()]);
-  check("A-7 a halt while a file plays does not call speechSynthesis.cancel() (a file is no speech)", await ev(`window.__cancel === window.__c0`), await ev(`[window.__cancel, window.__c0]`));
   // ducking ends after stop
   await load({}, { audio: true });
   await goTap(); await waitFor(`window.__audios.length === 1`, 3000);
@@ -2498,13 +2491,13 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await ev(`window.__audios[0].pause(); 1`); await sleep(100);
   await tap("#ordNext", 150);
   check("A-7 a file paused from outside (OS) ends the ducking", (await lastTap())?.ducked === false, await lastTap());
-  // 404 and no Danish voice: the existing note appears, nothing is silent
-  await load({ "test.voices": "none" }, { audio: true });
+  // 404: the note appears, nothing is silent
+  await load({}, { audio: true });
   await ev(`window.ORD.audio[${J(lenge.da)}] = "audio/ord/does-not-exist.mp3"; 1`);
   const n0 = consoleErrors.length;
   await goTap(); await sleep(800);
   consoleErrors.splice(n0).filter(x => /does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x));
-  check("A-7 a file that 404s on a device with no Danish voice shows the no-voice note (and the word stays readable)", await vis("p.ord-novoice") && await vis(".ord-word") && (await spoken()).length === 0, [await vis("p.ord-novoice"), await spoken()]);
+  check("A-7 a file that 404s shows the note (and the word stays readable)", await vis("p.ord-novoice") && await vis(".ord-word") && (await spoken()).length === 0, [await vis("p.ord-novoice"), await spoken()]);
   void fileEx;
   check("A-7 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
   await toStart();
@@ -2792,7 +2785,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("M-6 an oral word's Mød ordet plays its file", await au0(`a.src.endsWith(${J(aud[wd("o:hjaelpe_andre").da])})`) === true, await au0(`a.src`));
   const rd = ORD.reading.find(w => !aud[w.da]);
   await meetA(rd.id);
-  check("M-6 a reading item whose text has no file is spoken by speechSynthesis", (await spokenAll()).some(s => s.text === rd.da) && await ev(`window.__audios.length`) === 0, await spokenAll());
+  check("M-6 a reading item whose text has no file has no 🔊 and its text is not played", !await vis("#ordSay") && await au0(`a.src.endsWith(${J(aud[rd.da] || "no-such-file")})`) !== true, await spokenAll());
   // Hør og skriv: the bare text has no file, the da text has one (the data's bare equals da for some items, so the bare text is made different here)
   const ow = wd("o:hjaelpe_andre");
   const full = await ev(`window.ORD`);
@@ -2837,7 +2830,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("M-6 a slow file that does not load falls back to the normal file at 0.7, not speechSynthesis", fbN && await au0(`a.playbackRate === 0.7`) === true && (await spokenAll()).filter(s => s.text === LS).length === 0, [await au0(`[a.src, a.playbackRate]`), await spokenAll()]);
   // the existing (browser-voice) checks load without ORD.audio, and then without ORD.slow too
   await loadM({});
-  check("M-6 a load without the voice files has no ORD.slow either (🐢 uses the browser voice)", await ev(`window.ORD.slow === undefined && window.ORD.audio === undefined`) === true, null);
+  check("M-6 a load without the voice files has no ORD.slow either (🐢 plays the normal file at 0.7)", await ev(`Object.keys(window.ORD.slow || {}).length === 0`) === true, null);
   check("M-6 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -3905,8 +3898,8 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
     check("V-2 step 2: the word is hidden, and no alt text, label, title or visible text holds it", !await wordShown() && await attr("#ordCard .ord-picrow .ord-word", "hidden") !== null && !seen.includes(w.bare.toLowerCase()) && !seen.includes(w.en.toLowerCase()), seen.slice(0, 250));
     await tap('#ordCard button.ord-pic[data-id="o:genbrugsbutik"]', 100); await waitSheet();
     check("V-2 step 2: the word appears after the answer and the small title line goes", await wordShown() && !await vis("#ordCard h2.ord-kind .en"));
-    await lp({ ...seedP({ "o:genbrugsbutik": mk({ box: 2, due: T, step: 2 }) }), "test.voices": "none" }); await goTap();
-    check("V-2 step 2 with no Danish voice and no voice file: the word shows", (await card()).kind === "pic" && await wordShown(), await card());
+    await lp({ ...seedP({ "o:genbrugsbutik": mk({ box: 2, due: T, step: 2 }) }), "test.nofile": "all" }); await goTap();
+    check("V-2 step 2 with no voice file: the word shows", (await card()).kind === "pic" && await wordShown(), await card());
   }
   // V-3 every word drawn 20 times, seeded
   {
@@ -4054,6 +4047,8 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
   delete ORD.own;
   check("V no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
+
+check("O-16 the page's source never names the device voice", !/speechSynthesis|SpeechSynthesisUtterance/.test(readFileSync(path.join(siteRoot, pageFile), "utf8")));
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {
