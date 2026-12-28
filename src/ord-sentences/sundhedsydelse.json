@@ -1,0 +1,302 @@
+{
+ "v": 1,
+ "id": "e:sundhedsydelse",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en sundhedsydelse"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "sundhedsydelsen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "sundhedsydelser"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "sundhedsydelserne"
+  }
+ ],
+ "words": [
+  "sundhedsydelse",
+  "sundhedsydelsen",
+  "sundhedsydelser",
+  "sundhedsydelserne"
+ ],
+ "partner": "ret til sundhedsydelser",
+ "family": "en ydelse → en sundhedsydelse",
+ "home": {
+  "id": "h",
+  "da": "Alle borgere har ret til de samme sundhedsydelser.",
+  "en": "All citizens have the right to the same healthcare services.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:sundhedsydelse_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hvilke sundhedsydelser kan jeg få gratis?",
+   "en": "Which healthcare services can I get for free?",
+   "a": "sundhedsydelser",
+   "o": [
+    "sundhedsydelser",
+    "sundhedsydelse",
+    "sundhedsydelserne"
+   ],
+   "clue": "Hvilke",
+   "why": {
+    "da": "Hvilke + flertal: -er.",
+    "en": "Hvilke + plural: -er."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsydelse_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Vaccination er ___ sundhedsydelse, som mange bruger.",
+   "en": "Vaccination is a healthcare service that many people use.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "sundhedsydelse",
+   "why": {
+    "da": "Ord på -else er oftest en-ord.",
+    "en": "Words in -else are usually en-words."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Kommunen tilbyder flere ___ til ældre.",
+   "en": "The municipality offers more healthcare services to the elderly.",
+   "a": "sundhedsydelser",
+   "o": [
+    "sundhedsydelser",
+    "sundhedsydelse",
+    "sundhedsydelsen"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal: -r.",
+    "en": "flere + plural: -r."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsydelse_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ på sygehuset koster ikke noget for borgerne.",
+   "en": "The healthcare services at the hospital cost citizens nothing.",
+   "a": "Sundhedsydelserne",
+   "o": [
+    "Sundhedsydelserne",
+    "Sundhedsydelse",
+    "En sundhedsydelsen"
+   ],
+   "clue": "på sygehuset",
+   "why": {
+    "da": "De bestemte ydelser på sygehuset: -rne.",
+    "en": "The particular services at the hospital: -rne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man har ret ___ de fleste sundhedsydelser, når man bor her.",
+   "en": "You have a right to most healthcare services when you live here.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "på"
+   ],
+   "clue": "ret",
+   "why": {
+    "da": "ret til + noget",
+    "en": "right to + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "For voksne er tandlægebehandling en sundhedsydelse, som koster penge.",
+   "en": "For adults, dental treatment is a healthcare service that costs money.",
+   "a": "Adults pay for the dentist.",
+   "o": [
+    "Adults pay for the dentist.",
+    "The dentist is free for adults.",
+    "Adults cannot see a dentist."
+   ],
+   "clue": "koster",
+   "why": {
+    "da": "koster penge = man skal betale.",
+    "en": "koster penge = you must pay."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsydelse_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Et lægebesøg er en ___, som man ikke betaler for.",
+   "en": "A visit to the doctor is a healthcare service you do not pay for.",
+   "a": "sundhedsydelse",
+   "clue": "en",
+   "why": {
+    "da": "en + navneord uden -n.",
+    "en": "en + noun without -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Nogle sundhedsydelser kræver en henvisning fra lægen.",
+   "en": "Some healthcare services require a referral from the doctor.",
+   "a": "You sometimes need your doctor first.",
+   "o": [
+    "You sometimes need your doctor first.",
+    "You never need your doctor.",
+    "Doctors cannot refer anyone."
+   ],
+   "clue": "kræver",
+   "why": {
+    "da": "kræver = man skal have den.",
+    "en": "kræver = you must have it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er det en gratis sundhedsydelse?",
+   "en": "Is it a free healthcare service?",
+   "ok": [
+    "Er det en (gratis|vederlagsfri) sundhedsydelse"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en sundhedsydelse",
+    "en": "en sundhedsydelse"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi betaler skat for at få sundhedsydelser.",
+   "en": "We pay tax to get healthcare services.",
+   "ok": [
+    "Vi betaler skat (for at|for at kunne) få sundhedsydelser",
+    "(For at få|For at kunne få) sundhedsydelser betaler vi skat"
+   ],
+   "clue": "for at",
+   "why": {
+    "da": "Flertal uden artikel: sundhedsydelser.",
+    "en": "Plural without an article: sundhedsydelser."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sundhedsydelsen kan bestilles på nettet.",
+   "en": "The healthcare service can be booked online.",
+   "a": "sundhedsydelsen",
+   "o": [
+    "sundhedsydelsen",
+    "sundhedsydelse",
+    "sundhedsydelser"
+   ],
+   "clue": "bestilles",
+   "why": {
+    "da": "-n til sidst: en bestemt ydelse.",
+    "en": "-n at the end: one particular service."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen bruger mange penge på gratis ___.",
+   "en": "The municipality spends a lot of money on free healthcare services.",
+   "a": "sundhedsydelser",
+   "clue": "gratis",
+   "why": {
+    "da": "gratis + flertal uden artikel: -r.",
+    "en": "gratis + plural without an article: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hver ___ har sin egen pris.",
+   "en": "Each healthcare service has its own price.",
+   "a": "sundhedsydelse",
+   "o": [
+    "sundhedsydelse",
+    "sundhedsydelser",
+    "sundhedsydelsen"
+   ],
+   "clue": "Hver",
+   "why": {
+    "da": "hver + ental uden -n.",
+    "en": "hver + singular without -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

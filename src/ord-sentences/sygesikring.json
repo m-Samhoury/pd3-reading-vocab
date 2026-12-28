@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "e:sygesikring",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en sygesikring"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "sygesikringen"
+  }
+ ],
+ "words": [
+  "sygesikring",
+  "sygesikringen"
+ ],
+ "partner": "være omfattet af sygesikringen",
+ "family": "syg + sikring",
+ "home": {
+  "id": "h",
+  "da": "Sygesikringen betaler for lægen.",
+  "en": "The health insurance pays for the doctor.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:sygesikring_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Har du sygesikring i dit land?",
+   "en": "Do you have health insurance in your country?",
+   "a": "sygesikring",
+   "o": [
+    "sygesikring",
+    "sygesikringen",
+    "sygeforsikring"
+   ],
+   "clue": "du",
+   "why": {
+    "da": "have sygesikring = være dækket.",
+    "en": "have sygesikring = be covered."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sygesikring_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "___ giver tilskud til fysioterapi.",
+   "en": "The health insurance gives a subsidy for physiotherapy.",
+   "a": "Sygesikringen",
+   "o": [
+    "Sygesikringen",
+    "Sygesikring",
+    "En sygesikringen"
+   ],
+   "clue": "giver",
+   "why": {
+    "da": "Den danske ordning, kun én: -en.",
+    "en": "The one Danish scheme: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Har alle lande ___ offentlig sygesikring?",
+   "en": "Do all countries have a public health insurance?",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "offentlig",
+   "why": {
+    "da": "sygesikring er et en-ord.",
+    "en": "sygesikring is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den offentlige ___ dækker alle borgere i Danmark.",
+   "en": "The public health insurance covers all citizens in Denmark.",
+   "a": "sygesikring",
+   "o": [
+    "sygesikring",
+    "sygesikringen",
+    "sygesikringer"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "den + adjektiv + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sygesikring_3"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Udlændinge, der bosætter sig i Danmark, bliver omfattet ___ sygesikringen.",
+   "en": "Foreigners who settle in Denmark are covered by the public health insurance.",
+   "a": "af",
+   "o": [
+    "af",
+    "for",
+    "med"
+   ],
+   "clue": "omfattet",
+   "why": {
+    "da": "omfattet af + noget",
+    "en": "covered by + something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sygesikring_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Sygesikringen dækker ikke medicin fuldt ud.",
+   "en": "The health insurance does not fully cover medicine.",
+   "a": "You pay part of the price of medicine.",
+   "o": [
+    "You pay part of the price of medicine.",
+    "All medicine is free.",
+    "You cannot buy medicine."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke fuldt ud = kun en del.",
+    "en": "ikke fuldt ud = only part."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg ringede til kommunen med et spørgsmål om min ___.",
+   "en": "I called the municipality with a question about my health insurance.",
+   "a": "sygesikring",
+   "clue": "min",
+   "why": {
+    "da": "min + ental uden -en.",
+    "en": "min + singular without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Når man rejser uden for Europa, hjælper sygesikringen sjældent.",
+   "en": "When you travel outside Europe, the public health insurance rarely helps.",
+   "a": "the public scheme for doctors and hospitals",
+   "o": [
+    "the public scheme for doctors and hospitals",
+    "private travel insurance",
+    "a card that shows your address"
+   ],
+   "clue": "sygesikringen",
+   "why": {
+    "da": "sygesikringen = den offentlige ordning.",
+    "en": "sygesikringen = the public scheme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Betaler sygesikringen for tandlægen?",
+   "en": "Does the health insurance pay for the dentist?",
+   "ok": [
+    "Betaler sygesikringen (for tandlægen|tandlægen)"
+   ],
+   "clue": "sygesikringen",
+   "why": {
+    "da": "Spørgsmål: verbet først.",
+    "en": "A question: the verb first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun har ikke nogen sygesikring.",
+   "en": "She does not have any health insurance.",
+   "ok": [
+    "Hun har (ikke nogen|ingen) sygesikring",
+    "Hun har ikke sygesikring"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke nogen + ental.",
+    "en": "ikke nogen + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Udgifterne til sygesikringen bliver betalt over skatten.",
+   "en": "The costs of the health insurance are paid through taxes.",
+   "a": "sygesikringen",
+   "o": [
+    "sygesikringen",
+    "sygesikring",
+    "sygeforsikringen"
+   ],
+   "clue": "skatten",
+   "why": {
+    "da": "-en til sidst: bestemt form.",
+    "en": "-en at the end: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Alle, der har bopæl her, er med i den offentlige ___.",
+   "en": "Everyone who lives here is part of the public health insurance.",
+   "a": "sygesikring",
+   "clue": "offentlige",
+   "why": {
+    "da": "den + adjektiv + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sygesikringen har eksisteret i mange år.",
+   "en": "The health insurance has existed for many years.",
+   "a": "sygesikringen",
+   "o": [
+    "sygesikringen",
+    "sygesikring",
+    "sygeforsikringen"
+   ],
+   "clue": "mange år",
+   "why": {
+    "da": "-en til sidst: den kendte ordning.",
+    "en": "-en at the end: the known scheme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

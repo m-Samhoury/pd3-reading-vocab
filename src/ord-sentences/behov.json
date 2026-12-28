@@ -1,0 +1,303 @@
+{
+ "v": 1,
+ "id": "e:behov",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et behov"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "behovet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "behov"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "behovene"
+  }
+ ],
+ "words": [
+  "behov",
+  "behovet",
+  "behovene"
+ ],
+ "partner": "et behov for + noget · efter behov",
+ "family": "at behøve → et behov",
+ "home": {
+  "id": "h",
+  "da": "Der er et stort behov for flere læger.",
+  "en": "There is a great need for more doctors.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:behov_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Kommunen hjælper borgere med særlige behov.",
+   "en": "The municipality helps citizens with special needs.",
+   "a": "behov",
+   "o": [
+    "behov",
+    "behovet",
+    "behovene"
+   ],
+   "clue": "særlige",
+   "why": {
+    "da": "særlige behov = flertal uden ending.",
+    "en": "særlige behov = plural with no ending."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:behov_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "At føle sig tryg er ___ naturligt behov.",
+   "en": "Feeling safe is a natural need.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "naturligt",
+   "why": {
+    "da": "behov er et et-ord. naturligt har -t.",
+    "en": "behov is an et-word; naturligt has -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Kommunen undersøger ___ for flere daginstitutioner.",
+   "en": "The municipality is examining the need for more day care centres.",
+   "a": "behovet",
+   "o": [
+    "behovet",
+    "et behovet",
+    "behoven"
+   ],
+   "clue": "undersøger",
+   "why": {
+    "da": "Et bestemt behov, kun ét: behovet.",
+    "en": "One particular need: behovet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Forskellige aktører på nettet har forskellige ___.",
+   "en": "Different players online have different needs.",
+   "a": "behov",
+   "o": [
+    "behov",
+    "behovet",
+    "behover"
+   ],
+   "clue": "forskellige",
+   "why": {
+    "da": "Flertal af behov har ingen ending.",
+    "en": "The plural of behov has no ending."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2023v",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg har behov ___ en pause.",
+   "en": "I need a break.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "behov",
+   "why": {
+    "da": "behov for + noget",
+    "en": "need for + something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:behov_1"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Tag medicinen efter behov.",
+   "en": "Take the medicine as needed.",
+   "a": "Take it only when you need it.",
+   "o": [
+    "Take it only when you need it.",
+    "Take it every single hour.",
+    "Never take it."
+   ],
+   "clue": "efter behov",
+   "why": {
+    "da": "efter behov = når man har brug for det.",
+    "en": "efter behov = when you need it."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:behov_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hver patient har sine egne ___, så ingen får den samme plan.",
+   "en": "Each patient has their own needs, so no one gets the same plan.",
+   "a": "behov",
+   "clue": "egne",
+   "why": {
+    "da": "sine egne + flertal: behov uden ending.",
+    "en": "sine egne + plural: behov with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Om sommeren klipper vi kun græsset efter behov.",
+   "en": "In summer we only cut the grass as needed.",
+   "a": "only when it is necessary",
+   "o": [
+    "only when it is necessary",
+    "all the time",
+    "never at all"
+   ],
+   "clue": "kun",
+   "why": {
+    "da": "efter behov = når det er nødvendigt.",
+    "en": "efter behov = when necessary."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børn har et stort behov for søvn.",
+   "en": "Children have a great need for sleep.",
+   "ok": [
+    "Børn har et stort behov for søvn",
+    "Børn har stort behov for søvn"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "et stort behov for + navneord.",
+    "en": "a great need for + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvilke behov har de ældre?",
+   "en": "What needs do the elderly have?",
+   "ok": [
+    "Hvilke behov har (de ældre|ældre)"
+   ],
+   "clue": "Hvilke",
+   "why": {
+    "da": "Hvilke + flertal: behov.",
+    "en": "Hvilke + plural: behov."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Behovet for læger er størst på landet.",
+   "en": "The need for doctors is greatest in the countryside.",
+   "a": "behovet",
+   "o": [
+    "behovet",
+    "behov",
+    "behovene"
+   ],
+   "clue": "størst",
+   "why": {
+    "da": "-et til sidst: det bestemte behov.",
+    "en": "-et at the end: the need."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen har ikke penge nok til at dække alle borgernes ___.",
+   "en": "The municipality does not have enough money to meet all the citizens' needs.",
+   "a": "behov",
+   "clue": "borgernes",
+   "why": {
+    "da": "Efter borgernes: aldrig bestemt form. Flertal: behov.",
+    "en": "After borgernes: never the definite form. Plural: behov."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "___ er forskellige fra barn til barn.",
+   "en": "The needs differ from child to child.",
+   "a": "Behovene",
+   "o": [
+    "Behovene",
+    "Behovet",
+    "Behoverne"
+   ],
+   "clue": "forskellige",
+   "why": {
+    "da": "forskellige viser flertal: behovene.",
+    "en": "forskellige shows the plural: behovene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
