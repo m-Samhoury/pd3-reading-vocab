@@ -89,7 +89,6 @@
    "a": "vederlagsfrie",
    "o": [
     "vederlagsfrie",
-    "vederlagsfri",
     "vederlagsfrit"
    ],
    "clue": "undersøgelser",
@@ -110,7 +109,6 @@
    "a": "vederlagsfrie",
    "o": [
     "vederlagsfrie",
-    "vederlagsfri",
     "vederlagsfrit"
    ],
    "clue": "Den",
@@ -261,16 +259,16 @@
    }
   },
   {
-   "id": "t12",
+   "id": "t14",
    "step": "igen",
    "type": "type",
-   "da": "De ___ scanninger bliver tilbudt alle gravide.",
-   "en": "The free scans are offered to all pregnant women.",
-   "a": "vederlagsfrie",
-   "clue": "De",
+   "da": "Børn har ret til et ___ besøg hos tandlægen.",
+   "en": "Children have the right to a dentist's visit free of charge.",
+   "a": "vederlagsfrit",
+   "clue": "et",
    "why": {
-    "da": "Efter de får adjektivet -e.",
-    "en": "After de the adjective gets -e."
+    "da": "et besøg, så -t.",
+    "en": "et besøg, so -t."
    },
    "src": {
     "kind": "written"
