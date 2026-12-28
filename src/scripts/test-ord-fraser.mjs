@@ -626,9 +626,10 @@ if (recordTo || replayFrom) {
   const go = async () => { await markCard(); await tap("#ordCont"); await nextCard(); };
   const OWN_IDS = data.own.filter(w => w.src === "f").map(w => w.id);
   // only these words are due; every other own word is stored as learnt and far away, and the day's new cap is used up
+  const CAP = await ev(`window.ORD.oral.slice(0, 15).map(w => w.id)`);   // real ids: only those count toward the day's new items
   const seedOnly = (items, today = T) => {
     const all = {};
-    for (let i = 0; i < 15; i++) all["x-cap-" + i] = mk({ box: 3, due: addDays(today, 30), seen: today, last: today });
+    for (const x of CAP) all[x] = mk({ box: 3, due: addDays(today, 30), seen: today, last: today });
     return seedP({ ...all, ...items });
   };
   const at = (id, o, ld = {}) => lb(seedOnly({ [id]: mk({ box: 2, due: T, ...o }) }), ld).then(goTap).then(card);
@@ -670,7 +671,7 @@ if (recordTo || replayFrom) {
         const t = await dt();
         if (c.word === id && c.kind !== "meet" && c.kind !== "match") kinds.push(t ? taskOf(id, t).type : c.kind);
         if (c.word && c.word.startsWith(id + "_")) bad = "phrase card " + c.word;
-        if (t) {
+        if (t && c.word === id) {
           if (shown.includes(t)) { again.push(t); const left = usable.filter(q => !shown.includes(q.id) && (q.step === "igen")); if (left.length) bad = { repeated: t, while: left.map(q => q.id) }; }
           shown.push(t);
         }
@@ -679,7 +680,7 @@ if (recordTo || replayFrom) {
       }
       const all = await stored(); day = addDays(day, 1);
       all.items[id].due = day;
-      for (let i = 0; i < 15; i++) Object.assign(all.items["x-cap-" + i], { seen: day, last: day, due: addDays(day, 30) });
+      for (const x of CAP) Object.assign(all.items[x], { seen: day, last: day, due: addDays(day, 30) });
       prog = { [KEY]: all };
     }
     const it = prog[KEY].items[id], distinct = new Set(shown).size;
@@ -708,6 +709,25 @@ if (recordTo || replayFrom) {
     await answer(c, true);
     const slow = await item(id);
     check("B-4 a slow right answer keeps box and step", slow.box === 3 && slow.step === 3, slow);
+  }
+
+  // B-4b a mistake in Igen comes back with a sentence, and so does the next day; no sheet shows the word's old fixed sentence
+  {
+    const id = "e:undersoegelse", every = BANK[id].tasks.map(t => t.id);
+    await at(id, { step: 7, rs: 7, ig: 1, sx: every });
+    const first = await dt();
+    await answer(await card(), false); await go();
+    const r = await card(), rt = await dt();
+    check("B-4b a wrong answer in Igen, with every sentence used, comes back with another sentence", r.retry && !!rt && rt !== first && r.kind !== "recall", { first, r, rt });
+    const after = await item(id);
+    await lb(seedOnly({ [id]: { ...after, due: T1 } }, T1), { today: T1 }).then(goTap);
+    if ((await card()).kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); }
+    check("B-4b the next day it is a sentence again, not writing from the English", !!(await dt()) && (await card()).kind !== "recall", { card: await card(), t: await dt() });
+    const ex = await ev(`window.ORD.own.find(w => w.id === ${J(id)}).ex?.da || null`);
+    await at(id, { step: 7 });
+    await answer(await card(), false);
+    const sheet = await txt("#ordSheet");
+    check("B-4b the writing card's sheet shows the partner word, not the old fixed sentence", sheet.includes(BANK[id].partner) && (!ex || !sheet.includes(ex)), { ex, sheet: sheet.slice(0, 200) });
   }
 
   // B-5 (AC-4) Lægernes ___ takes only «undersøgelser» and gives the plural reason
@@ -772,7 +792,7 @@ if (recordTo || replayFrom) {
     const ring = await txt("#ordRing .k-ringtxt span");
     check("B-9 the ring counts no phrase of a banked word", ring?.endsWith("/ " + (data.all - bk.length)), { ring, all: data.all, bk: bk.length });
     await ev(`document.querySelector("#ordList").open = true`);
-    check("B-9 the word list has no such phrase", !(await exists(`#ordList tr[data-word="${ph}"]`)) && await exists(`#ordList tr[data-word="e:henvise"]`) === false);
+    check("B-9 the word list has no such phrase", !(await exists(`#ordList tr[data-word="${ph}"]`)) && await exists(`#ordList tr[data-word="e:henvise"]`));
   }
 
   // B-10 (AC-9) the new cards at 375 and 1280, light and dark

@@ -627,6 +627,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.novoice": ["Lyden kan ikke afspilles – læs ordet i stedet.", "The sound could not be played – read the word instead."],
     "of.nofile": ["Lyden kan ikke afspilles – skriv ordet ud fra det engelske.", "The sound could not be played – write the word from the English."],
     "of.keys": ["Taster: 1–4 vælger · Enter går videre", "Keys: 1–4 choose · Enter continues"],
+    "of.keys2": ["Taster: 1–2 vælger · Enter går videre", "Keys: 1–2 choose · Enter continues"],
     "of.keys3": ["Taster: 1–3 vælger · Enter går videre", "Keys: 1–3 choose · Enter continues"],
     "of.done": ["Færdig!", "Done!"],
     "of.doneline": ["{0} ord · {1} uden fejl · bedste stime 🔥 {2}", "{0} words · {1} without a mistake · best run 🔥 {2}"],
@@ -1035,7 +1036,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       if (task) return { task, step: x };
     }
     // step 7: written from the English until it has been answered right there once, then Igen
-    if (!item || item.rs !== 7) return { recall: true, step: 7 };
+    if (!item || (item.rs !== 7 && !item.ig)) return { recall: true, step: 7 };      // ig: the word has been in Igen
     const task = fresh.find(t => t.step === "igen") || fresh[0];
     if (task) return { task, step: 7 };
     // all used: the one used longest ago, one of this round only when there is nothing else
@@ -1045,13 +1046,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   window.__ordNextTask = (id, step, item, o) => (byId[id] && byId[id].bank ? nextTask(byId[id].bank, step, item, o) : null);
   // the answered task goes to the end of the list; sxr counts the times a sentence had to come again (more are needed then)
-  function useTask(id, taskId) {
+  function useTask(id, taskId, igen) {
     mutate(P => {
       const it = P.items[id];
       if (!it) return;
       const sx = it.sx || [];
       if (sx.includes(taskId)) it.sxr = nat(it.sxr) + 1;
       it.sx = sx.filter(x => x !== taskId).concat(taskId);
+      if (igen) it.ig = 1;
     });
   }
 
@@ -1173,8 +1175,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       S.lost.add(c.task.id);
       S.q.unshift({ kind: "bank", word: c.word, step: c.step, retry: c.retry });
       showCard(false);
-      const note = novoice(); note.textContent = t("of.nofile"); note.hidden = false;
-      card.querySelector(".ord-head").after(note);
+      if (S.cur.kind === "recall") {
+        const note = novoice(); note.textContent = t("of.nofile"); note.hidden = false;
+        card.querySelector(".ord-head").after(note);
+      }
       return;
     }
     if (c && (c.kind === "hear" || c.kind === "dict") && !c.answered) {
@@ -2153,7 +2157,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const slow = res === "right" && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
     grade(res);
     gradeItem(w.id, res === "right" ? (slow ? "slow" : "right") : res, c.at, !!c.choices && !!c.task && c.at === 7);
-    if (c.task) useTask(w.id, c.task.id);
+    if (c.task) useTask(w.id, c.task.id, c.at === 7);
     if (res === "wrong") {
       markMissed(w.id);
       if (!c.retry) {          // a retry of a different kind comes as the third card after this one
@@ -2389,7 +2393,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       b.addEventListener("click", () => pickBank(i + 1));
       return b;
     }));
-    return el("div", { class: "ord-body" }, head(c), ...top, choices, el("p", { class: "ord-keys" }, t(c.choices.length === 3 ? "of.keys3" : "of.keys")));
+    return el("div", { class: "ord-body" }, head(c), ...top, choices, el("p", { class: "ord-keys" }, t(c.choices.length === 2 ? "of.keys2" : c.choices.length === 3 ? "of.keys3" : "of.keys")));
   }
   function pickBank(n) {
     const c = S && S.cur;
@@ -2411,7 +2415,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       answerBlock(c));
   }
   // Udfyld's typo rule, but another form of the word is always wrong
-  const bankForms = b => new Set([...b.words, ...b.forms.map(f => String(f.form).replace(/^(at|en|et|har|er|bliver) /i, ""))].map(typ));
+  const bankForms = b => new Set([...b.words, ...b.forms.map(f => String(f.form).replace(/^(at|en|et|har|er|bliver) /i, "")),
+    ...b.tasks.filter(x => x.type === "pick" || x.type === "hear").flatMap(x => x.o || [])].map(typ));
   function judgeBank(c, typed) {
     const tk = c.task, g = gapParts(tk), whole = g.pre + tk.a + g.post, answers = whole === tk.a ? [tk.a] : [tk.a, whole];
     const res = judge(typed, answers, typ), x = typ(typed);
@@ -2511,6 +2516,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── the sheet ────────────────────────────────────────────────────────────────────────
   function exRow(w) {
+    if (w.bank) return partnerLine(w.bank);      // its fixed sentence may be one of the bank's tasks: show the partner word instead
     return el("div", { class: "ord-exrow" }, el("span", { class: "ord-ex-lbl" }, t("of.ex")), el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)), exEn(w.ex));
   }
   function dotsFor(id) {
