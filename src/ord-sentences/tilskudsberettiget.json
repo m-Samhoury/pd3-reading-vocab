@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "e:tilskudsberettiget",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en tilskudsberettiget behandling"
+  },
+  {
+   "label": "Flertal",
+   "form": "tilskudsberettigede briller"
+  },
+  {
+   "label": "Efter den, det, de",
+   "form": "den tilskudsberettigede medicin"
+  }
+ ],
+ "words": [
+  "tilskudsberettiget",
+  "tilskudsberettigede"
+ ],
+ "partner": "berettiget til tilskud",
+ "family": "tilskud + berettiget",
+ "home": {
+  "id": "h",
+  "da": "Er den her behandling tilskudsberettiget?",
+  "en": "Does this treatment get a subsidy?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:tilskudsberettiget_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Nogle behandlinger hos tandlægen er tilskudsberettigede.",
+   "en": "Some dental treatments qualify for a subsidy.",
+   "a": "tilskudsberettigede",
+   "o": [
+    "tilskudsberettigede",
+    "tilskudsberettiget",
+    "tilskud"
+   ],
+   "clue": "behandlinger",
+   "why": {
+    "da": "behandlinger er flertal, så -e.",
+    "en": "behandlinger is plural, so -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tilskudsberettiget_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Er den medicin ___?",
+   "en": "Is that medicine eligible for a subsidy?",
+   "a": "tilskudsberettiget",
+   "o": [
+    "tilskudsberettiget",
+    "tilskudsberettigede",
+    "tilskudsberettige"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den medicin er ental.",
+    "en": "den medicin is singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Kun de ___ udgifter bliver betalt.",
+   "en": "Only the eligible expenses are paid.",
+   "a": "tilskudsberettigede",
+   "o": [
+    "tilskudsberettigede",
+    "tilskudsberettiget",
+    "tilskudsberettige"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de + flertal: -ede.",
+    "en": "de + plural: -ede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Apoteket har en liste over ___ lægemidler.",
+   "en": "The pharmacy has a list of subsidised medicines.",
+   "a": "tilskudsberettigede",
+   "o": [
+    "tilskudsberettigede",
+    "tilskudsberettiget",
+    "tilskudsberettige"
+   ],
+   "clue": "lægemidler",
+   "why": {
+    "da": "lægemidler er flertal: -ede.",
+    "en": "lægemidler is plural: -ede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Som studerende kan du være berettiget ___ tilskud.",
+   "en": "As a student you may be entitled to a subsidy.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "for"
+   ],
+   "clue": "berettiget",
+   "why": {
+    "da": "berettiget til + noget",
+    "en": "entitled to + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Patienter bør tjekke, om deres behandling er tilskudsberettiget.",
+   "en": "Patients should check whether their treatment qualifies for a subsidy.",
+   "a": "Check whether you can get money back for it.",
+   "o": [
+    "Check whether you can get money back for it.",
+    "Check whether the treatment is painful.",
+    "Check whether the clinic is open."
+   ],
+   "clue": "tjekke",
+   "why": {
+    "da": "tilskudsberettiget = man kan få tilskud.",
+    "en": "tilskudsberettiget = you can get a subsidy."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tilskudsberettiget_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg tror ikke, mine briller er ___.",
+   "en": "I don't think my glasses get a subsidy.",
+   "a": "tilskudsberettigede",
+   "clue": "briller",
+   "why": {
+    "da": "briller er flertal: -ede.",
+    "en": "briller is plural: -ede."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tilskudsberettiget_2"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Turen er tilskudsberettiget, hvis man har svært ved at gå.",
+   "en": "The ride is eligible for a subsidy if you have difficulty walking.",
+   "a": "You can get help to pay for the ride.",
+   "o": [
+    "You can get help to pay for the ride.",
+    "The ride is always free for everyone.",
+    "You are not allowed to take the ride."
+   ],
+   "clue": "hvis",
+   "why": {
+    "da": "tilskudsberettiget = man kan få penge til den.",
+    "en": "tilskudsberettiget = you can get money for it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Behandlingen er ikke tilskudsberettiget.",
+   "en": "The treatment is not eligible for a subsidy.",
+   "ok": [
+    "Behandlingen er ikke tilskudsberettiget"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "behandlingen er ental: ingen -e.",
+    "en": "behandlingen is singular: no -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvilke briller er tilskudsberettigede?",
+   "en": "Which glasses are eligible for a subsidy?",
+   "ok": [
+    "Hvilke briller er tilskudsberettigede"
+   ],
+   "clue": "Hvilke",
+   "why": {
+    "da": "Hvilke briller er flertal: -ede.",
+    "en": "Hvilke briller is plural: -ede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Den tilskudsberettigede medicin er billigere for patienten.",
+   "en": "The subsidised medicine is cheaper for the patient.",
+   "a": "tilskudsberettigede",
+   "o": [
+    "tilskudsberettigede",
+    "tilskudsberettiget",
+    "tilskud"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "Efter den: -e.",
+    "en": "After den: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Fysioterapi kan være ___, når lægen henviser dig.",
+   "en": "Physiotherapy can be eligible for a subsidy when the doctor refers you.",
+   "a": "tilskudsberettiget",
+   "clue": "kan være",
+   "why": {
+    "da": "fysioterapi er ental: ingen -e.",
+    "en": "fysioterapi is singular: no -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Alle ___ udgifter skal stå på kvitteringen.",
+   "en": "All eligible expenses must be shown on the receipt.",
+   "a": "tilskudsberettigede",
+   "o": [
+    "tilskudsberettigede",
+    "tilskudsberettiget",
+    "tilskudsberettige"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "alle + flertal: -ede.",
+    "en": "alle + plural: -ede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

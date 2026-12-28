@@ -1,0 +1,303 @@
+{
+ "v": 1,
+ "id": "e:behandling",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en behandling"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "behandlingen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "behandlinger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "behandlingerne"
+  }
+ ],
+ "words": [
+  "behandling",
+  "behandlingen",
+  "behandlinger",
+  "behandlingerne"
+ ],
+ "partner": "behandling for + sygdom · behandling af + patient",
+ "family": "at behandle → en behandling",
+ "home": {
+  "id": "h",
+  "da": "Min behandling starter i næste uge.",
+  "en": "My treatment starts next week.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:behandling_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hvor lang tid tager behandlingen?",
+   "en": "How long does the treatment take?",
+   "a": "behandlingen",
+   "o": [
+    "behandlingen",
+    "behandling",
+    "behandlinger"
+   ],
+   "clue": "Hvor",
+   "why": {
+    "da": "-en: den bestemte behandling.",
+    "en": "-en: the particular treatment."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:behandling_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har fået tre ___ hos fysioterapeuten.",
+   "en": "She has had three treatments at the physiotherapist.",
+   "a": "behandlinger",
+   "o": [
+    "behandlinger",
+    "behandling",
+    "behandlingen"
+   ],
+   "clue": "tre",
+   "why": {
+    "da": "tre = flertal: -er.",
+    "en": "tre = plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Lægen foreslog ___ behandling med piller.",
+   "en": "The doctor suggested a treatment with pills.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "behandling",
+   "why": {
+    "da": "behandling er et en-ord.",
+    "en": "behandling is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den nye ___ virker bedre end den gamle.",
+   "en": "The new treatment works better than the old one.",
+   "a": "behandling",
+   "o": [
+    "behandling",
+    "behandlingen",
+    "behandlinger"
+   ],
+   "clue": "Den nye",
+   "why": {
+    "da": "den + adjektiv + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Behandling ___ kræft er gratis i Danmark.",
+   "en": "Treatment for cancer is free in Denmark.",
+   "a": "for",
+   "o": [
+    "for",
+    "om",
+    "på"
+   ],
+   "clue": "kræft",
+   "why": {
+    "da": "behandling for + sygdom",
+    "en": "treatment for + illness"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:behandling_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flere patienter venter på behandling på sygehusene.",
+   "en": "More patients wait for treatment at the hospitals.",
+   "a": "There is a longer queue for treatment.",
+   "o": [
+    "There is a longer queue for treatment.",
+    "Hospitals have no patients.",
+    "Patients refuse treatment."
+   ],
+   "clue": "venter",
+   "why": {
+    "da": "flere venter = køen vokser.",
+    "en": "flere venter = the queue grows."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:behandling_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Han er stadig i ___ efter operationen.",
+   "en": "He is still being treated after the operation.",
+   "a": "behandling",
+   "clue": "i",
+   "why": {
+    "da": "i behandling = under behandling, uden artikel.",
+    "en": "i behandling = under treatment, no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Behandling i hjemmet er altså samlet set både nemmere for borgerne og billigere for samfundet.",
+   "en": "So overall, treatment at home is both easier for citizens and cheaper for society.",
+   "a": "Home treatment helps people and saves money.",
+   "o": [
+    "Home treatment helps people and saves money.",
+    "Home treatment is hard and expensive.",
+    "Hospitals are cheaper than homes."
+   ],
+   "clue": "billigere",
+   "why": {
+    "da": "nemmere og billigere = to fordele.",
+    "en": "easier and cheaper = two advantages."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2016s",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Behandlingen har hjulpet mig meget.",
+   "en": "The treatment has helped me a lot.",
+   "ok": [
+    "Behandlingen har hjulpet mig (meget|rigtig meget)"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "the treatment = behandlingen.",
+    "en": "the treatment = behandlingen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har brug for en ny behandling.",
+   "en": "I need a new treatment.",
+   "ok": [
+    "Jeg (har brug for|har behov for) en ny behandling"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en ny behandling",
+    "en": "a new treatment"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Behandlingerne foregår to gange om ugen.",
+   "en": "The treatments take place twice a week.",
+   "a": "behandlingerne",
+   "o": [
+    "behandlingerne",
+    "behandlinger",
+    "behandlingen"
+   ],
+   "clue": "to gange",
+   "why": {
+    "da": "-erne: flertal, bestemt.",
+    "en": "-erne: plural, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Der er lang ventetid på ___ af børn med angst.",
+   "en": "There is a long wait for the treatment of children with anxiety.",
+   "a": "behandling",
+   "clue": "af",
+   "why": {
+    "da": "behandling af + patient, uden artikel.",
+    "en": "treatment of + patient, no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Tandlægen siger, at ___ tager en halv time.",
+   "en": "The dentist says that the treatment takes half an hour.",
+   "a": "behandlingen",
+   "o": [
+    "behandlingen",
+    "behandling",
+    "behandlinger"
+   ],
+   "clue": "siger",
+   "why": {
+    "da": "En bestemt behandling: -en.",
+    "en": "A particular treatment: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

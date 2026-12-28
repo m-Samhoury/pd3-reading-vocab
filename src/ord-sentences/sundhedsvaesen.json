@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "e:sundhedsvaesen",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et sundhedsvæsen"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "sundhedsvæsenet"
+  },
+  {
+   "label": "Med adjektiv",
+   "form": "det offentlige sundhedsvæsen"
+  }
+ ],
+ "words": [
+  "sundhedsvæsen",
+  "sundhedsvæsenet",
+  "sundhedsvæsener",
+  "sundhedsvæsenerne"
+ ],
+ "partner": "i sundhedsvæsenet",
+ "family": "sundhed + væsen",
+ "home": {
+  "id": "h",
+  "da": "Vi har et godt sundhedsvæsen i Danmark.",
+  "en": "We have a good healthcare system in Denmark.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:sundhedsvaesen_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Det danske sundhedsvæsen mangler flere sygeplejersker.",
+   "en": "The Danish healthcare system needs more nurses.",
+   "a": "sundhedsvæsen",
+   "o": [
+    "sundhedsvæsen",
+    "sundhedsvæsenet",
+    "sundhedsvæsener"
+   ],
+   "clue": "danske",
+   "why": {
+    "da": "det danske + navneord uden -et.",
+    "en": "det danske + noun without -et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsvaesen_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange synes, at ___ er for langsomt.",
+   "en": "Many think the healthcare system is too slow.",
+   "a": "sundhedsvæsenet",
+   "o": [
+    "sundhedsvæsenet",
+    "sundhedsvæsen",
+    "et sundhedsvæsenet"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "Vi taler om det kendte system: -et.",
+    "en": "We mean the known system: -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Danmark har ___ offentligt sundhedsvæsen.",
+   "en": "Denmark has a public healthcare system.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "offentligt",
+   "why": {
+    "da": "sundhedsvæsen er et et-ord. offentligt har -t.",
+    "en": "sundhedsvæsen is an et-word; offentligt has -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Politikerne vil styrke det offentlige ___.",
+   "en": "The politicians want to strengthen the public healthcare system.",
+   "a": "sundhedsvæsen",
+   "o": [
+    "sundhedsvæsen",
+    "sundhedsvæsenet",
+    "sundhedsvæsener"
+   ],
+   "clue": "det offentlige",
+   "why": {
+    "da": "det + adjektiv + navneord uden -et.",
+    "en": "det + adjective + noun without -et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsvaesen_4"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Min søster arbejder ___ sundhedsvæsenet.",
+   "en": "My sister works in the healthcare system.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "til"
+   ],
+   "clue": "arbejder",
+   "why": {
+    "da": "arbejde i sundhedsvæsenet",
+    "en": "work in the healthcare system"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsvaesen_1"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Sundhedsvæsenet har svært ved at finde personale.",
+   "en": "The healthcare system has difficulty finding staff.",
+   "a": "It is hard to get enough staff.",
+   "o": [
+    "It is hard to get enough staff.",
+    "There are too many staff.",
+    "The staff are very happy."
+   ],
+   "clue": "svært ved",
+   "why": {
+    "da": "svært ved at finde = man mangler folk.",
+    "en": "svært ved at finde = they lack people."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hun har mødt mange søde mennesker i ___.",
+   "en": "She has met many kind people in the healthcare system.",
+   "a": "sundhedsvæsenet",
+   "clue": "i",
+   "why": {
+    "da": "i sundhedsvæsenet: det bestemte system.",
+    "en": "i sundhedsvæsenet: the system, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Et godt sundhedsvæsen koster mange skattekroner.",
+   "en": "A good healthcare system costs a lot of tax money.",
+   "a": "Taxes pay for a lot of the healthcare.",
+   "o": [
+    "Taxes pay for a lot of the healthcare.",
+    "Good healthcare is cheap.",
+    "Patients pay everything themselves."
+   ],
+   "clue": "skattekroner",
+   "why": {
+    "da": "skattekroner = penge fra skat.",
+    "en": "skattekroner = money from tax."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne arbejde i sundhedsvæsenet.",
+   "en": "I would like to work in the healthcare system.",
+   "ok": [
+    "Jeg (vil gerne|kunne godt tænke mig at) arbejde i sundhedsvæsenet"
+   ],
+   "clue": "i",
+   "why": {
+    "da": "arbejde i sundhedsvæsenet",
+    "en": "work in the healthcare system"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er sundhedsvæsenet gratis i dit land?",
+   "en": "Is the healthcare system free in your country?",
+   "ok": [
+    "Er sundhedsvæsenet gratis i (dit|jeres|Deres) land"
+   ],
+   "clue": "land",
+   "why": {
+    "da": "the healthcare system = sundhedsvæsenet.",
+    "en": "the healthcare system = sundhedsvæsenet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sundhedsvæsenet skal behandle alle borgere lige.",
+   "en": "The healthcare system must treat all citizens equally.",
+   "a": "sundhedsvæsenet",
+   "o": [
+    "sundhedsvæsenet",
+    "sundhedsvæsen",
+    "sundhedsvæsener"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "-et til sidst: bestemt form.",
+    "en": "-et at the end: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Alle lande har ikke et ___ som det danske.",
+   "en": "Not all countries have a healthcare system like the Danish one.",
+   "a": "sundhedsvæsen",
+   "clue": "et",
+   "why": {
+    "da": "et + navneord uden -et.",
+    "en": "et + noun without -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "De sammenligner flere landes ___ i rapporten.",
+   "en": "They compare the healthcare systems of several countries in the report.",
+   "a": "sundhedsvæsener",
+   "o": [
+    "sundhedsvæsener",
+    "sundhedsvæsenet",
+    "sundhedsvæsen"
+   ],
+   "clue": "flere landes",
+   "why": {
+    "da": "Flere lande har flere systemer: flertal.",
+    "en": "Several countries have several systems: plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

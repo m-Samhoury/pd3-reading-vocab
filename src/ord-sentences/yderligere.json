@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "e:yderligere",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Foran navneord",
+   "form": "yderligere oplysninger"
+  },
+  {
+   "label": "Alene",
+   "form": "intet yderligere"
+  },
+  {
+   "label": "Regel",
+   "form": "ændrer sig aldrig"
+  }
+ ],
+ "words": [
+  "yderligere"
+ ],
+ "partner": "yderligere + navneord",
+ "family": "yder → yderligere",
+ "home": {
+  "id": "h",
+  "da": "Har du yderligere spørgsmål?",
+  "en": "Do you have further questions?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:yderligere_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Der kommer yderligere oplysninger i løbet af dagen.",
+   "en": "More information will follow during the day.",
+   "a": "yderligere",
+   "o": [
+    "yderligere",
+    "yderlige",
+    "yderst"
+   ],
+   "clue": "oplysninger",
+   "why": {
+    "da": "yderligere = flere, mere.",
+    "en": "yderligere = more, further."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:yderligere_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Regeringen vil give yderligere en milliard kroner til sygehusene.",
+   "en": "The government wants to give a further billion kroner to the hospitals.",
+   "a": "The hospitals may get one more billion.",
+   "o": [
+    "The hospitals may get one more billion.",
+    "The hospitals lose one billion.",
+    "The hospitals get the same as before."
+   ],
+   "clue": "yderligere",
+   "why": {
+    "da": "yderligere = ud over det, de får nu.",
+    "en": "yderligere = on top of what they get now."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:yderligere_3"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Du kan få yderligere oplysninger ___ kurset på skolen.",
+   "en": "You can get further information about the course at the school.",
+   "a": "om",
+   "o": [
+    "om",
+    "af",
+    "på"
+   ],
+   "clue": "oplysninger",
+   "why": {
+    "da": "oplysninger om + noget",
+    "en": "information about + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg har ikke yderligere at tilføje.",
+   "en": "I have nothing further to add.",
+   "a": "I am finished; that was all.",
+   "o": [
+    "I am finished; that was all.",
+    "I have a lot more to say.",
+    "I did not hear the question."
+   ],
+   "clue": "ikke yderligere",
+   "why": {
+    "da": "ikke yderligere = ikke mere.",
+    "en": "ikke yderligere = nothing more."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:yderligere_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi venter en uge ___, før vi beslutter noget.",
+   "en": "We will wait one more week before we decide anything.",
+   "a": "yderligere",
+   "clue": "uge",
+   "why": {
+    "da": "en uge yderligere = en uge mere.",
+    "en": "en uge yderligere = one more week."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hold øje med skolens hjemmeside for yderligere arrangementer.",
+   "en": "Keep an eye on the school's website for further events.",
+   "a": "More events may appear on the website.",
+   "o": [
+    "More events may appear on the website.",
+    "There are no more events.",
+    "The website is closed for events."
+   ],
+   "clue": "Hold øje",
+   "why": {
+    "da": "Hold øje = kig efter nyt; yderligere = flere.",
+    "en": "Hold øje = look out for news; yderligere = more."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2013s",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Har I brug for yderligere hjælp?",
+   "en": "Do you need further help?",
+   "ok": [
+    "Har (I|du|De) (brug|behov) for yderligere hjælp"
+   ],
+   "clue": "hjælp",
+   "why": {
+    "da": "yderligere ændrer sig ikke.",
+    "en": "yderligere does not change."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har yderligere to spørgsmål.",
+   "en": "I have two further questions.",
+   "ok": [
+    "Jeg har yderligere (to|2) spørgsmål",
+    "Jeg har (to|2) yderligere spørgsmål"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "yderligere + tal + navneord.",
+    "en": "yderligere + number + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Lægen vil ikke give yderligere medicin.",
+   "en": "The doctor will not give any more medicine.",
+   "a": "yderligere",
+   "o": [
+    "yderligere",
+    "yderlige",
+    "yderst"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke yderligere = ikke mere.",
+    "en": "ikke yderligere = no more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Skriv til os, hvis du har ___ kommentarer.",
+   "en": "Write to us if you have further comments.",
+   "a": "yderligere",
+   "clue": "kommentarer",
+   "why": {
+    "da": "yderligere + flertal.",
+    "en": "yderligere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "sense",
+   "da": "Priserne kan stige yderligere næste år.",
+   "en": "Prices may rise further next year.",
+   "a": "even more than now",
+   "o": [
+    "even more than now",
+    "for the first time",
+    "much less than now"
+   ],
+   "clue": "stige",
+   "why": {
+    "da": "stige yderligere = stige endnu mere.",
+    "en": "stige yderligere = rise even more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kontakt os, hvis du ønsker ___ information.",
+   "en": "Contact us if you would like further information.",
+   "a": "yderligere",
+   "o": [
+    "yderligere",
+    "yderlig",
+    "yderligt"
+   ],
+   "clue": "information",
+   "why": {
+    "da": "Ordet hedder yderligere, også foran et ental.",
+    "en": "The word is yderligere, also before a singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Skolen kan ikke tage imod ___ elever i år.",
+   "en": "The school cannot take any further pupils this year.",
+   "a": "yderligere",
+   "clue": "ikke",
+   "why": {
+    "da": "yderligere = flere.",
+    "en": "yderligere = more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
