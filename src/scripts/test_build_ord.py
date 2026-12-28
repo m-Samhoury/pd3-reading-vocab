@@ -847,4 +847,79 @@ stops(lambda: B.build_pics(pics_with("p-all", lambda d: d["groups"].__setitem__(
 rest = [x for x in PD["items"] if x != iid]
 stops(lambda: B.build_pics(pics_with("p-few", lambda d: d["pairs"].extend([iid, x] for x in rest[5:])), items), "few partners", "partners")
 
+# ── PD3-87 the sentence banks ──────────────────────────────────────────────────────────────────
+FIX = os.path.join(REPO, "src", "fixtures", "ord-sentences")
+MAN = os.path.join(REPO, "audio", "ord", "manifest.json")
+five = sorted("e:" + os.path.basename(p)[:-5] for p in glob.glob(os.path.join(FIX, "*.json")))
+eq(len(five), 5, "five fixture banks")
+banks = B.load_bank(FIX, items)
+eq(sorted(banks), five, "all five are read")
+eq((B.load_bank("", items), B.load_bank(os.path.join(FIX, "none"), items)), ({}, {}), "no folder: no bank")
+with open(MAN, encoding="utf-8") as f:
+    voiced = json.load(f)["items"]
+bfiles, bnames = B.bank_files(banks, MAN)
+eq(sorted(bnames), five, "one file per word")
+for iid, src in bnames.items():
+    text = bfiles[os.path.basename(src)]
+    eq(os.path.basename(src), f"bank.{iid[2:]}." + hashlib.sha1(text.encode("utf-8")).hexdigest()[:10] + ".js", f"{iid}: name is its sha1")
+    body = json.loads(text[text.index("] = ") + 4:text.rindex(";")])
+    eq((body["tasks"], body["home"]), (banks[iid]["tasks"], banks[iid]["home"]), f"{iid}: the file holds the bank")
+    eq(body["audio"], {t: voiced[t]["file"] for t in B.bank_sentences(banks[iid]) if t in voiced}, f"{iid}: the voice files that exist")
+    eq(any("___" in t for t in B.bank_sentences(banks[iid])), False, f"{iid}: whole sentences only")
+    eq(len(text.encode("utf-8")) < B.BANK_MAX, True, f"{iid}: under 30 KB")
+eq(any(json.loads(t[t.index("] = ") + 4:t.rindex(";")])["audio"] for t in bfiles.values()), True, "some sentences already have a recording (the phrases)")
+marked = {"own": copy.deepcopy(data["own"])}
+B.mark_banked(marked, banks)
+eq(len(marked["own"]), len(data["own"]), "no item is removed")
+eq(sorted(w["id"] for w in marked["own"] if w.get("bk")), sorted(f"{i}_{k}" for i in five for k in range(1, 5)), "bk on the 4 phrases of each banked word only")
+
+def bank_dir(name, fname, content):
+    d = os.path.join(tmp, name)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, fname), "w", encoding="utf-8") as f:
+        f.write(content if isinstance(content, str) else json.dumps(content, ensure_ascii=False))
+    return d
+with open(os.path.join(FIX, "henvise.json"), encoding="utf-8") as f:
+    one = json.load(f)
+stops(lambda: B.load_bank(bank_dir("b-json", "henvise.json", "{"), items), "bank not JSON", "not readable")
+stops(lambda: B.load_bank(bank_dir("b-shape", "henvise.json", {"v": 1, "id": "e:henvise"}), items), "bank without home and tasks", "not readable")
+stops(lambda: B.load_bank(bank_dir("b-v", "henvise.json", dict(one, v=2)), items), "bank version", "needs v 1")
+stops(lambda: B.load_bank(bank_dir("b-nov", "henvise.json", {k: v for k, v in one.items() if k != "v"}), items), "bank without v", "needs v 1")
+stops(lambda: B.load_bank(bank_dir("b-id", "nope.json", dict(one, id="e:nope")), items), "unknown id", "unknown id")
+stops(lambda: B.load_bank(bank_dir("b-name", "other.json", one), items), "file name and id differ", "unknown id")
+stops(lambda: B.load_bank(bank_dir("b-phrase", "henvise_1.json", dict(one, id="e:henvise_1")), items), "a phrase is not a word", "unknown id")
+stops(lambda: B.bank_files({"e:henvise": dict(one, family="x" * B.BANK_MAX)}, MAN), "bank too large", "too large")
+
+# whole builds, in a throwaway root: the same names twice, old bank files go, and without a folder the data is as before
+def full_build(root, sentences):
+    old_root, old_argv, old_out = B.ROOT, sys.argv, sys.stdout
+    B.ROOT, sys.argv = root, ["build_ord.py", "--sentences", sentences]
+    try:
+        with open(os.devnull, "w") as sys.stdout:
+            B.main()
+    finally:
+        B.ROOT, sys.argv, sys.stdout = old_root, old_argv, old_out
+    names = sorted(os.listdir(os.path.join(root, "ord")))
+    with open(os.path.join(root, "ord", next(x for x in names if x.startswith("data."))), encoding="utf-8") as f:
+        t = f.read()
+    return names, json.loads(t[t.index("{"):t.rindex("}") + 1])
+root = os.path.join(tmp, "root")
+os.makedirs(os.path.join(root, "ord"))
+for d in ("audio", "data", "src"):
+    os.symlink(os.path.join(REPO, d), os.path.join(root, d))
+open(os.path.join(root, "ord", "bank.gone.0000000000.js"), "w").close()
+names1, d1 = full_build(root, FIX)
+names2, d2 = full_build(root, FIX)
+eq(names1, names2, "two builds give the same file names")
+eq(sorted(x for x in names1 if x.startswith("bank.")), sorted(os.path.basename(x) for x in d1["banks"].values()), "the data names exactly the bank files; the old one is removed")
+eq(sorted(d1["banks"]), five, "ORD.banks has the five words")
+eq(sum(1 for w in d1["own"] if w.get("bk")), 20, "20 phrase items are marked")
+names0, d0 = full_build(root, "")
+eq([x for x in names0 if x.startswith("bank.")], [], "a build without a bank removes the bank files")
+eq(("banks" in d0, any("bk" in w for w in d0["own"])), (False, False), "no bank: no banks key, no marks")
+eq({k: v for k, v in d1.items() if k not in ("banks", "own")}, {k: v for k, v in d0.items() if k != "own"}, "the bank changes nothing else in the data")
+eq([{k: v for k, v in w.items() if k != "bk"} for w in d1["own"]], d0["own"], "own items differ only in the mark")
+
+eq(sorted("ord/" + os.path.basename(x) for x in glob.glob(os.path.join(REPO, "ord", "bank.*.js"))), sorted(CUR.get("banks", {}).values()), "the committed bank files are the ones the data names")
+
 print(f"test_build_ord: {n} checks ok")
