@@ -120,8 +120,8 @@
    "id": "t05",
    "step": "makker",
    "type": "pick",
-   "da": "Han fik en topkarakter ___ engelsk.",
-   "en": "He got a top grade in English.",
+   "da": "Man skal have topkarakter ___ kemi for at komme ind.",
+   "en": "You need a top grade in chemistry to get in.",
    "a": "i",
    "o": [
     "i",
@@ -184,13 +184,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Kun tre elever i klassen fik ___.",
-   "en": "Only three pupils in the class got a top grade.",
+   "da": "Hver ___ kræver hårdt arbejde.",
+   "en": "Every top grade takes hard work.",
    "a": "topkarakter",
-   "clue": "fik",
+   "clue": "Hver",
    "why": {
-    "da": "få topkarakter: uden artikel her.",
-    "en": "no article here."
+    "da": "hver + ental.",
+    "en": "every + singular."
    },
    "src": {
     "kind": "written"
@@ -200,14 +200,14 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg har fået en topkarakter.",
-   "en": "I have got a top grade.",
+   "da": "Topkarakteren var en overraskelse.",
+   "en": "The top grade was a surprise.",
    "ok": [
-    "Jeg har fået (en topkarakter|topkarakter)"
+    "Topkarakteren var en overraskelse"
    ],
    "why": {
-    "da": "få en topkarakter",
-    "en": "get a top grade"
+    "da": "bestemt form: -en",
+    "en": "definite: -en"
    },
    "src": {
     "kind": "written"
@@ -220,7 +220,7 @@
    "da": "Han får altid topkarakterer.",
    "en": "He always gets top grades.",
    "ok": [
-    "Han får altid topkarakterer"
+    "Han får altid (topkarakterer|topkarakter)"
    ],
    "why": {
     "da": "flertal",
@@ -242,7 +242,6 @@
     "topkarakter",
     "topkaraktererne"
    ],
-   "clue": "adgang",
    "why": {
     "da": "-en: den bestemte karakter.",
     "en": "-en: the particular grade."
@@ -271,15 +270,15 @@
    "id": "t13",
    "step": "igen",
    "type": "pick",
-   "da": "___ fra sidste år hænger på væggen.",
-   "en": "The top grades from last year are up on the wall.",
-   "a": "Topkaraktererne",
+   "da": "Hun er stolt af alle ___, hun fik sidste år.",
+   "en": "She is proud of all the top grades she got last year.",
+   "a": "topkaraktererne",
    "o": [
-    "Topkaraktererne",
-    "Topkarakterer",
-    "Topkarakteren"
+    "topkaraktererne",
+    "topkarakteren",
+    "topkarakterne"
    ],
-   "clue": "hænger",
+   "clue": "alle",
    "why": {
     "da": "De bestemte karakterer: -rne.",
     "en": "The particular grades: -rne."

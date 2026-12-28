@@ -25,7 +25,8 @@
   "sundt",
   "sunde",
   "sundere",
-  "sundest"
+  "sundest",
+  "sundeste"
  ],
  "partner": "leve sundt",
  "family": "sund → sundhed",
@@ -51,7 +52,7 @@
     "sund",
     "synd"
    ],
-   "clue": "cykle",
+   "clue": "Det er",
    "why": {
     "da": "det er sundt: -t.",
     "en": "it is healthy: -t."
@@ -210,7 +211,7 @@
    "da": "Vi vil gerne leve sundt.",
    "en": "We would like to live healthily.",
    "ok": [
-    "Vi (vil gerne|ønsker at) leve sundt"
+    "Vi (vil gerne|ville gerne|ønsker at) leve (sundt|et sundt liv)"
    ],
    "why": {
     "da": "leve sundt",

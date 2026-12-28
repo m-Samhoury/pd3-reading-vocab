@@ -107,7 +107,6 @@
     "en gymnasieeleven",
     "gymnasieelevet"
    ],
-   "clue": "efter timen",
    "why": {
     "da": "Den bestemte elev: -en.",
     "en": "The particular pupil: -en."
@@ -185,13 +184,12 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Som ___ får man mange lektier for.",
-   "en": "As an upper secondary pupil you get a lot of homework.",
+   "da": "En gymnasiast er det samme som en ___.",
+   "en": "A 'gymnasiast' is the same as an upper secondary pupil.",
    "a": "gymnasieelev",
-   "clue": "Som",
    "why": {
-    "da": "som + navneord uden artikel.",
-    "en": "as + noun with no article."
+    "da": "gymnasieelev = elev på gymnasiet.",
+    "en": "a pupil at gymnasiet."
    },
    "src": {
     "kind": "written"
@@ -201,14 +199,14 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Han er gymnasieelev.",
-   "en": "He is an upper secondary pupil.",
+   "da": "Gymnasieeleverne er trætte.",
+   "en": "The upper secondary pupils are tired.",
    "ok": [
-    "Han er gymnasieelev"
+    "Gymnasieeleverne er trætte"
    ],
    "why": {
-    "da": "uden artikel",
-    "en": "no article"
+    "da": "bestemt flertal: -ne",
+    "en": "definite plural: -ne"
    },
    "src": {
     "kind": "written"
@@ -243,7 +241,6 @@
     "gymnasieelever",
     "gymnasiets"
    ],
-   "clue": "fest",
    "why": {
     "da": "-ne: de bestemte elever.",
     "en": "-ne: the particular pupils."
@@ -257,7 +254,7 @@
    "step": "igen",
    "type": "type",
    "da": "Mange ___ bruger telefonen i timerne.",
-   "en": "Many upper secondary pupils use their phones in lessons.",
+   "en": "Many upper secondary pupils use their phones in lessons. (Not: gymnasiaster)",
    "a": "gymnasieelever",
    "clue": "Mange",
    "why": {

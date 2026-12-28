@@ -51,8 +51,8 @@
     "tidlige"
    ],
    "why": {
-    "da": "end tidligere = end før.",
-    "en": "than before."
+    "da": "tidligere på sommeren = først på sommeren.",
+    "en": "earlier in the summer."
    },
    "src": {
     "kind": "phrase",
@@ -107,13 +107,13 @@
    "id": "t05",
    "step": "brug",
    "type": "type",
-   "da": "Bussen kører oftere nu end ___.",
-   "en": "The bus runs more often now than before.",
+   "da": "Det er varmere nu end ___ på ugen.",
+   "en": "It is warmer now than earlier in the week.",
    "a": "tidligere",
-   "clue": "oftere",
+   "clue": "på ugen",
    "why": {
-    "da": "end tidligere = end før.",
-    "en": "than before."
+    "da": "tidligere på ugen = for nogle dage siden.",
+    "en": "some days ago."
    },
    "src": {
     "kind": "written"
@@ -199,13 +199,13 @@
    "id": "t10",
    "step": "igen",
    "type": "type",
-   "da": "Jeg cykler sjældnere nu end ___.",
-   "en": "I cycle less often now than before.",
+   "da": "Jeg har mere travlt nu end ___ på året.",
+   "en": "I am busier now than earlier in the year.",
    "a": "tidligere",
-   "clue": "sjældnere",
+   "clue": "på året",
    "why": {
-    "da": "sjældnere end tidligere.",
-    "en": "less often than before."
+    "da": "tidligere på året = for nogle måneder siden.",
+    "en": "some months ago."
    },
    "src": {
     "kind": "written"

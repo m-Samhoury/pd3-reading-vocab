@@ -65,7 +65,7 @@
     "stige",
     "stege"
    ],
-   "clue": "meget",
+   "clue": "er",
    "why": {
     "da": "er steget = er blevet højere.",
     "en": "has risen."
@@ -239,10 +239,10 @@
    "id": "t11",
    "step": "sig",
    "type": "tr",
-   "da": "Huslejen er steget.",
-   "en": "The rent has gone up.",
+   "da": "Arbejdsløsheden er steget.",
+   "en": "Unemployment has risen.",
    "ok": [
-    "Huslejen er steget"
+    "(Arbejdsløsheden|Ledigheden) er steget"
    ],
    "why": {
     "da": "er steget",
@@ -264,7 +264,7 @@
     "stiger",
     "stege"
    ],
-   "clue": "sommer",
+   "clue": "sidste sommer",
    "why": {
     "da": "datid: steg.",
     "en": "past."

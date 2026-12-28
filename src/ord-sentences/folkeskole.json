@@ -107,7 +107,6 @@
     "et folkeskole",
     "en folkeskolen"
    ],
-   "clue": "Der er",
    "why": {
     "da": "folkeskole er et en-ord.",
     "en": "it is an en-word."
@@ -221,14 +220,14 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Hun går i folkeskole.",
-   "en": "She goes to the Folkeskole.",
+   "da": "Min søn starter i folkeskolen i august.",
+   "en": "My son starts at the Folkeskole in August.",
    "ok": [
-    "Hun går i (folkeskole|folkeskolen)"
+    "Min søn (starter|begynder) i (folkeskolen|folkeskole) (i|til) august"
    ],
    "why": {
-    "da": "gå i folkeskole",
-    "en": "attend the Folkeskole"
+    "da": "starte i folkeskolen",
+    "en": "start at the Folkeskole"
    },
    "src": {
     "kind": "written"
@@ -263,7 +262,6 @@
     "folkeskoler",
     "folkeskolens"
    ],
-   "clue": "juli",
    "why": {
     "da": "-ne: de bestemte skoler.",
     "en": "-ne: the particular schools."
@@ -279,7 +277,6 @@
    "da": "Efter ___ startede han på en erhvervsuddannelse.",
    "en": "After the Folkeskole he started vocational training.",
    "a": "folkeskolen",
-   "clue": "Efter",
    "why": {
     "da": "bestemt form: -n.",
     "en": "definite: -n."

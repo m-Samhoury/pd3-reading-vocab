@@ -59,7 +59,7 @@
     "femten",
     "fem"
    ],
-   "clue": "kunde",
+   "clue": "Hver",
    "why": {
     "da": "femte = nummer 5.",
     "en": "fifth."
@@ -116,12 +116,12 @@
    "step": "form",
    "type": "pick",
    "da": "Hver femte ___ har problemer med søvnen.",
-   "en": "One young person in five has trouble sleeping.",
-   "a": "ung",
+   "en": "One woman in five has trouble sleeping.",
+   "a": "kvinde",
    "o": [
-    "ung",
-    "unge",
-    "unges"
+    "kvinde",
+    "kvinder",
+    "kvinden"
    ],
    "clue": "Hver femte",
    "why": {
@@ -180,12 +180,12 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Toget kører ___ femte minut.",
-   "en": "The train runs every five minutes.",
-   "a": "hvert",
-   "clue": "minut",
+   "da": "___ femte æg i kassen var gået i stykker.",
+   "en": "One egg in five in the box was broken.",
+   "a": "Hvert",
+   "clue": "æg",
    "why": {
-    "da": "minut er et et-ord: hvert.",
+    "da": "æg er et et-ord: hvert.",
     "en": "et-word: hvert."
    },
    "src": {
@@ -238,7 +238,6 @@
     "femten",
     "fælles"
    ],
-   "clue": "tom",
    "why": {
     "da": "hver femte = 1 ud af 5.",
     "en": "one in five."

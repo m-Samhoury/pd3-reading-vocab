@@ -24,7 +24,7 @@
   "bruge"
  ],
  "partner": "skulle bruge + noget + til + noget",
- "family": "at bruge → en brug",
+ "family": "at bruge → brugen (af noget)",
  "home": {
   "id": "h",
   "da": "Jeg skal bruge en nøgle til døren.",
@@ -76,7 +76,7 @@
    "step": "form",
    "type": "pick",
    "da": "I går ___ jeg bruge en stige til loftet.",
-   "en": "Yesterday I needed a ladder for the ceiling.",
+   "en": "Yesterday I needed a ladder to get up to the attic.",
    "a": "skulle",
    "o": [
     "skulle",
@@ -104,7 +104,6 @@
     "skulle at",
     "skullet"
    ],
-   "clue": "i aften",
    "why": {
     "da": "Nutid: skal bruge.",
     "en": "Present: skal bruge."
@@ -117,18 +116,17 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "Vil du ___ bilen hele weekenden?",
-   "en": "Will you need the car all weekend?",
-   "a": "skulle bruge",
+   "da": "Spørg Per, om han ___ sin cykel i dag.",
+   "en": "Ask Per if he needs his bike today.",
+   "a": "skal bruge",
    "o": [
-    "skulle bruge",
     "skal bruge",
-    "skullet bruge"
+    "skal bruger",
+    "skal brugt"
    ],
-   "clue": "Vil",
    "why": {
-    "da": "vil + navneform: skulle.",
-    "en": "vil + infinitive: skulle."
+    "da": "skal + navneform: bruge.",
+    "en": "skal + infinitive: bruge."
    },
    "src": {
     "kind": "written"
@@ -217,7 +215,7 @@
    "da": "Hvad skal du bruge pengene til?",
    "en": "What do you need the money for?",
    "ok": [
-    "Hvad skal du bruge pengene til"
+    "Hvad skal (du|I) bruge pengene til"
    ],
    "why": {
     "da": "bruge noget til",
@@ -239,7 +237,6 @@
     "skal",
     "skole"
    ],
-   "clue": "flytte",
    "why": {
     "da": "skulle: datid.",
     "en": "past."
@@ -252,10 +249,10 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Til kagen skal vi ___ tre æg.",
-   "en": "For the cake we need three eggs.",
+   "da": "Må jeg låne din saks? Jeg skal ___ den til et billede.",
+   "en": "May I borrow your scissors? I need them for a picture.",
    "a": "bruge",
-   "clue": "skal vi",
+   "clue": "skal",
    "why": {
     "da": "skal + navneform.",
     "en": "skal + infinitive."

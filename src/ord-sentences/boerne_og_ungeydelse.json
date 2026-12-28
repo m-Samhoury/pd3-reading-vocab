@@ -13,7 +13,7 @@
   },
   {
    "label": "Flertal",
-   "form": "ydelser"
+   "form": "bruges sjældent"
   }
  ],
  "words": [
@@ -59,7 +59,6 @@
     "ungeydelse",
     "udgiften"
    ],
-   "clue": "datter",
    "why": {
     "da": "ydelsen = pengene fra staten.",
     "en": "the benefit."
@@ -73,18 +72,18 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Forældre kan få børne- og ___, til barnet fylder 18.",
-   "en": "Parents can get child and youth benefit until the child turns 18.",
+   "da": "Partiet ønsker en højere børne- og ___.",
+   "en": "The party wants a higher child and youth benefit.",
    "a": "ungeydelse",
    "o": [
     "ungeydelse",
     "ungeydelsen",
     "ungeydelser"
    ],
-   "clue": "få",
+   "clue": "en højere",
    "why": {
-    "da": "få børne- og ungeydelse: ubestemt.",
-    "en": "indefinite."
+    "da": "en + adjektiv + ubestemt form.",
+    "en": "en + adjective + indefinite form."
    },
    "src": {
     "kind": "written"
@@ -99,10 +98,9 @@
    "a": "ungeydelsen",
    "o": [
     "ungeydelsen",
-    "ungeydelse",
-    "ungeydelset"
+    "ungeydelset",
+    "ungeydelsene"
    ],
-   "clue": "i januar",
    "why": {
     "da": "Den bestemte ydelse: -n.",
     "en": "The particular benefit: -n."
@@ -181,7 +179,6 @@
    "da": "Vi sparer børne- og ___ op til børnene.",
    "en": "We save the child and youth benefit for the children.",
    "a": "ungeydelsen",
-   "clue": "sparer",
    "why": {
     "da": "den bestemte ydelse: -n.",
     "en": "definite: -n."
@@ -194,14 +191,14 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Vi får børne- og ungeydelse.",
-   "en": "We get child and youth benefit.",
+   "da": "Børne- og ungeydelsen er vigtig for os.",
+   "en": "The child and youth benefit is important to us.",
    "ok": [
-    "Vi får (børne- og ungeydelse|børne og ungeydelse|børne- og ungeydelsen)"
+    "(Børne- og ungeydelsen|Børne og ungeydelsen) er vigtig for os"
    ],
    "why": {
-    "da": "få børne- og ungeydelse",
-    "en": "get the benefit"
+    "da": "bestemt form: -n",
+    "en": "definite: -n"
    },
    "src": {
     "kind": "written"
@@ -211,14 +208,14 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Hvornår kommer børne- og ungeydelsen?",
-   "en": "When does the child and youth benefit arrive?",
+   "da": "Får I børne- og ungeydelse?",
+   "en": "Do you get child and youth benefit?",
    "ok": [
-    "Hvornår kommer (børne- og ungeydelsen|børne og ungeydelsen)"
+    "Får (du|I) (børne- og ungeydelse|børne- og ungeydelsen|børne og ungeydelse)"
    ],
    "why": {
-    "da": "ydelsen",
-    "en": "the benefit"
+    "da": "få børne- og ungeydelse",
+    "en": "get the benefit"
    },
    "src": {
     "kind": "written"
@@ -236,7 +233,6 @@
     "ungeydelse",
     "udgiften"
    ],
-   "clue": "højere",
    "why": {
     "da": "-n: bestemt form.",
     "en": "definite."
@@ -249,10 +245,9 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Fra næste år bliver børne- og ___ lidt højere.",
-   "en": "From next year the child and youth benefit will be a bit higher.",
-   "a": "ungeydelse",
-   "clue": "bliver",
+   "da": "Da vores søn fyldte 18, stoppede børne- og ___.",
+   "en": "When our son turned 18, the child and youth benefit stopped.",
+   "a": "ungeydelsen",
    "why": {
     "da": "den bestemte ydelse: -n.",
     "en": "definite: -n."
@@ -270,7 +265,7 @@
    "a": "ungeydelse",
    "o": [
     "ungeydelse",
-    "ungeydelser",
+    "ungeydelset",
     "ungeydelses"
    ],
    "clue": "søge om",

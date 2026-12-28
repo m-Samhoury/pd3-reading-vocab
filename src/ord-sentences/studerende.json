@@ -104,7 +104,6 @@
     "den studerenden",
     "det studerende"
    ],
-   "clue": "opgaven",
    "why": {
     "da": "den + studerende.",
     "en": "the student."
@@ -125,7 +124,6 @@
     "et studerende",
     "en studerenden"
    ],
-   "clue": "bor",
    "why": {
     "da": "studerende er et en-ord.",
     "en": "it is an en-word."
@@ -205,7 +203,7 @@
    "da": "Som ___ kan man få rabat på bussen.",
    "en": "As a student you can get a discount on the bus.",
    "a": "studerende",
-   "clue": "rabat",
+   "clue": "Som",
    "why": {
     "da": "som + navneord uden artikel.",
     "en": "as + noun with no article."
@@ -238,7 +236,7 @@
    "da": "De studerende har ferie.",
    "en": "The students are on holiday.",
    "ok": [
-    "De studerende (har ferie|holder ferie)"
+    "De studerende (har ferie|holder ferie|er på ferie)"
    ],
    "why": {
     "da": "de studerende",
@@ -260,7 +258,7 @@
     "studeret",
     "stående"
    ],
-   "clue": "siden",
+   "clue": "Flere",
    "why": {
     "da": "flertal: studerende.",
     "en": "plural."

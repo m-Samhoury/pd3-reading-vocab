@@ -93,15 +93,15 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "___ af ulykker er faldet.",
-   "en": "The number of accidents has fallen.",
-   "a": "Antallet",
+   "da": "Politiet oplyser ikke ___ af sårede.",
+   "en": "The police are not giving the number of injured.",
+   "a": "antallet",
    "o": [
-    "Antallet",
-    "Antal",
-    "Et antallet"
+    "antallet",
+    "antal",
+    "et antallet"
    ],
-   "clue": "af ulykker",
+   "clue": "af sårede",
    "why": {
     "da": "det bestemte antal: -let.",
     "en": "the particular number: -let."
@@ -211,14 +211,14 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Vi kender ikke antallet.",
-   "en": "We do not know the number.",
+   "da": "Antallet er for højt.",
+   "en": "The number is too high.",
    "ok": [
-    "Vi kender ikke antallet"
+    "Antallet er for (højt|stort)"
    ],
    "why": {
-    "da": "antallet",
-    "en": "the number"
+    "da": "antallet: bestemt form",
+    "en": "definite form"
    },
    "src": {
     "kind": "written"

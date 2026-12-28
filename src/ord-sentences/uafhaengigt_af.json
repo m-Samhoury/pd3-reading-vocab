@@ -144,10 +144,10 @@
    "id": "t07",
    "step": "sig",
    "type": "tr",
-   "da": "Alle kan søge uafhængigt af alder.",
-   "en": "Everyone can apply regardless of age.",
+   "da": "Lægen hjælper uafhængigt af religion.",
+   "en": "The doctor helps regardless of religion.",
    "ok": [
-    "Alle kan søge uafhængigt af (alder|deres alder)"
+    "Lægen hjælper uafhængigt af religion"
    ],
    "why": {
     "da": "uafhængigt af + noget",
@@ -161,10 +161,10 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Reglen gælder uafhængigt af vejret.",
-   "en": "The rule applies regardless of the weather.",
+   "da": "Reglen gælder uafhængigt af størrelsen.",
+   "en": "The rule applies regardless of the size.",
    "ok": [
-    "Reglen gælder uafhængigt af vejret"
+    "Reglen gælder uafhængigt af (størrelsen|størrelse)"
    ],
    "why": {
     "da": "uafhængigt af",
@@ -186,7 +186,6 @@
     "afhængigt",
     "uvenligt"
    ],
-   "clue": "siger",
    "why": {
     "da": "uafhængigt af, hvad ...",
     "en": "regardless of what."
@@ -199,10 +198,10 @@
    "id": "t10",
    "step": "igen",
    "type": "type",
-   "da": "Vi hjælper alle, ___ af hvor de kommer fra.",
+   "da": "Vi hjælper alle, ___ af, hvor de kommer fra.",
    "en": "We help everyone, regardless of where they come from.",
    "a": "uafhængigt",
-   "clue": "af hvor",
+   "clue": "af",
    "why": {
     "da": "uafhængigt af = uanset.",
     "en": "regardless of."
@@ -240,8 +239,8 @@
    "a": "uafhængigt",
    "o": [
     "uafhængigt",
-    "uafhængigtet",
-    "uafhængiger"
+    "uafhængige",
+    "uafhængighed"
    ],
    "clue": "af",
    "why": {

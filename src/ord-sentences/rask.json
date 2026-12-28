@@ -9,7 +9,7 @@
   },
   {
    "label": "Et-form",
-   "form": "raskt"
+   "form": "rask eller raskt"
   },
   {
    "label": "Flertal",
@@ -22,7 +22,7 @@
   "raske"
  ],
  "partner": "blive rask (igen)",
- "family": "rask → syg",
+ "family": "rask ↔ syg",
  "home": {
   "id": "h",
   "da": "Er du rask igen nu?",
@@ -58,18 +58,18 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "Barnet er ___ igen og kan komme i skole.",
-   "en": "The child is well again and can go to school.",
+   "da": "Min søn er ___ igen og kan komme i skole.",
+   "en": "My son is well again and can go to school.",
    "a": "rask",
    "o": [
     "rask",
     "raske",
     "raskt"
    ],
-   "clue": "Barnet",
+   "clue": "Min søn",
    "why": {
-    "da": "rask: uden -t her.",
-    "en": "no -t here."
+    "da": "en søn: rask.",
+    "en": "en: rask."
    },
    "src": {
     "kind": "written"
@@ -126,7 +126,7 @@
    "a": "efter",
    "o": [
     "efter",
-    "af",
+    "på",
     "om"
    ],
    "why": {
@@ -185,13 +185,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Bliv snart ___ igen!",
-   "en": "Get well soon!",
-   "a": "rask",
-   "clue": "igen",
+   "da": "Både syge og ___ kan blive vaccineret.",
+   "en": "Both ill and healthy people can be vaccinated.",
+   "a": "raske",
+   "clue": "syge",
    "why": {
-    "da": "blive rask = blive frisk.",
-    "en": "get well."
+    "da": "flertal: -e.",
+    "en": "plural: -e."
    },
    "src": {
     "kind": "written"
@@ -201,10 +201,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg er rask nu.",
-   "en": "I am well now.",
+   "da": "Min mormor er rask igen.",
+   "en": "My grandmother is well again.",
    "ok": [
-    "(Jeg er rask nu|Nu er jeg rask)"
+    "Min (mormor|farmor|bedstemor) er rask igen"
    ],
    "why": {
     "da": "være rask",
@@ -243,7 +243,6 @@
     "raske",
     "risk"
    ],
-   "clue": "måned",
    "why": {
     "da": "blive rask.",
     "en": "get well."
@@ -256,13 +255,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Efter en uge i sengen var han ___ igen.",
-   "en": "After a week in bed he was well again.",
+   "da": "Lægen har erklæret hende ___.",
+   "en": "The doctor has declared her well.",
    "a": "rask",
-   "clue": "igen",
+   "clue": "hende",
    "why": {
-    "da": "Ental: rask.",
-    "en": "Singular: rask."
+    "da": "erklære nogen rask = sige, at personen ikke er syg mere.",
+    "en": "declare someone well."
    },
    "src": {
     "kind": "written"
