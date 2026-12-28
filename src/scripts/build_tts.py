@@ -10,13 +10,17 @@ Texts (in this order, the priority order, which follows the Ord & Fraser plan's 
   5. the Danish of every example of Forklar mere (PD3-18): the more file named by the "more" key of the one ord/data.*.js
      (window.ORD_MORE, items[*].ex[].da, kind "sentence", id x-<item>-<n>), in ORD order, after everything above. A "more" key
      that names a missing file stops the run; without the key there are no such texts. The newest ord/more.*.js is never guessed.
+  6. the sentence bank (PD3-85): every src/ord-sentences/*.json (--bank; a missing folder is no bank), kind "bank", id
+     b-<name>-<task id>, after everything above: the whole sentences of the listening tasks (hear, mean) of all words, then
+     every home sentence, then the gap (___ filled with "a") and sense sentences, then the translation model answers
 Each text is voiced once, even when several words share it.
 
 Settings: src/tts.json
   providers.<name>: model, voice, speed, bitrate, monthly free budget (and its unit: bytes or chars), key env var and key file
   order:            providers to try, first to last; a provider whose month budget would be overdrawn is skipped
   providers.<name>.voices: instead of voice, a list: each text is read by one of them, chosen by the text itself
-  kinds.<kind>:     optional provider for all texts of that kind (word, sentence, question)
+  kinds.<kind>:     optional provider for all texts of that kind (word, sentence, question, bank), or a list of providers:
+                    the first of them with budget reads the text, and a recording by any of them stays
 
 Writes audio/ord/<id>.<hash>.mp3 and audio/ord/manifest.json:
   {"v": 2, "items": {"<text>": {"id", "kind", "provider", "model", "voice", "file", "hash", "cost"}},
@@ -37,6 +41,8 @@ Budget (PD3-18): before every request, TTS take and speech-to-text call alike, t
 lock and sends the request only when its cost (cost(p, text)) still fits the provider's month budget; the cost is written at once.
 A request that would overdraw the budget is not sent: the run stops, keeps what it made and says what is left. On any other error
 (HTTP 402 or any credit or billing error included) no queued request is sent: the pool is shut down with cancel_futures=True.
+--reserve cartesia:1000 keeps that much of the month's budget free for the exam questions (every other kind stops before it).
+--bank-only sends only bank texts and keeps every old recording and manifest entry.
 --only fish limits the run to one provider (the free fish.audio model, s2.1-pro-free; a model without -free is refused).
 
 API keys come from the env var or key file named in src/tts.json (FISH_API_KEY / ~/.config/fish-audio/key,
@@ -44,6 +50,7 @@ CARTESIA_API_KEY / ~/.config/cartesia/key) and are never printed.
 
   python3 src/scripts/build_tts.py --dry-run                     # what would be sent, by which provider, and the cost
   python3 src/scripts/build_tts.py                               # generate what is missing
+  python3 src/scripts/build_tts.py --bank-only --keep --reserve cartesia:1000 --dry-run      # the sentence bank only
   python3 src/scripts/build_tts.py --list-voices fish            # Danish voices of a provider
   python3 src/scripts/build_tts.py --samples fish:ID1,cartesia:ID2 [--text T]   # work/tts-samples/ (not committed)
 """
@@ -205,7 +212,36 @@ def voiced(p, t):
     return {**p, "voice": v[int(hashlib.sha1(t.encode("utf-8")).hexdigest(), 16) % len(v)]} if v else p
 
 
-def texts(phrases_path, oral_path=None, reading=False):
+BANK = os.path.join(REPO, "src", "ord-sentences")
+BANK_GROUP = {"hear": 0, "mean": 0, "pick": 2, "type": 2, "sense": 2, "tr": 3}       # home sentences are group 1; sit has none
+
+
+def bank_texts(folder):
+    """[(id, text)] of the sentence bank in folder, in recording order. A missing folder: []. A file that cannot be read stops."""
+    groups = [[], [], [], []]
+    for path in sorted(glob.glob(os.path.join(glob.escape(folder), "*.json"))):
+        name = os.path.splitext(os.path.basename(path))[0]
+        try:
+            with open(path, encoding="utf-8") as f:
+                word = json.load(f)
+            if word.get("v") != 1:
+                raise ValueError('"v" is not 1')
+            home = word.get("home")
+            if home:
+                groups[1].append((f"b-{name}-{home['id']}", home["da"]))
+            for t in word["tasks"]:
+                if t["type"] == "sit":
+                    continue
+                da = t["da"]
+                if "___" in da:                 # a gap is never read out: the whole sentence has the answer in it
+                    da = da.replace("___", t["a"])
+                groups[BANK_GROUP[t["type"]]].append((f"b-{name}-{t['id']}", da))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            sys.exit(f"bank file {path}: not readable: {type(e).__name__}: {e}")
+    return [x for g in groups for x in g]
+
+
+def texts(phrases_path, oral_path=None, reading=False, bank=None):
     """[(id, kind, text)] in priority order, each text once."""
     f = sorted(glob.glob(os.path.join(REPO, "ord", "data.*.js")))
     if len(f) != 1:
@@ -253,6 +289,8 @@ def texts(phrases_path, oral_path=None, reading=False):
             add("r-" + w["id"], "word", w["display"])
     for i, t in more_texts(ord_):       # Forklar mere: after every text above
         add(i, "sentence", t)
+    for i, t in bank_texts(bank) if bank else []:      # the sentence bank: after every other text
+        add(i, "bank", t)
     return out
 
 
@@ -328,24 +366,25 @@ class Ledger:
         usage = load(self.path, {})
         return self.cfg["providers"][name]["budget"] - usage.get(name, {}).get(self.month, 0)
 
-    def charge(self, name, amount, stop=None):
+    def charge(self, name, amount, stop=None, reserve=0):
         with self.lock:
             if stop is not None and stop.is_set():
                 raise BudgetStop("stopped")
-            if amount > self.left(name):
+            if amount > self.left(name) - reserve:
                 raise BudgetStop(f"{name}: {amount} {self.cfg['providers'][name]['unit']} would overdraw the budget "
-                                 f"({self.left(name)} left this month)")
+                                 f"({self.left(name)} left this month" + (f", {reserve} reserved)" if reserve else ")"))
             usage = load(self.path, {})
             usage.setdefault(name, {})[self.month] = usage.get(name, {}).get(self.month, 0) + amount
             save(self.path, usage)
             self.requests += 1
 
 
-def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, workers=2):
+def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, workers=2, reserve=None):
     """Make the recordings of plan ((id, kind, text, variant, speed, provider) jobs). Each request is charged first
     (Ledger.charge). On BudgetStop or any other error (BaseException, a SystemExit from a worker included) the pool is shut
     down with cancel_futures=True, so no queued request is sent; the results already made are still handed to on_result.
-    Returns (done, stopped) where stopped is the BudgetStop message or None; any other error is raised after that."""
+    Returns (done, stopped) where stopped is the BudgetStop message or None; any other error is raised after that.
+    reserve: {(id, variant): units} a job must leave unspent in its provider's budget."""
     tts, asr = tts or TTS, asr or ASR
     for job in plan:                    # before any charge or request: a fish.audio job needs a free model
         if job[5] == "fish":
@@ -365,10 +404,11 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
         i, kind, t, v, speed, n = job
         p = voiced(conf(n, speed), t)
         c = cost(p, t)
+        keep = (reserve or {}).get((i, v), 0)
         best, spent = None, 0
         for _ in range(takes if n in asr else 1):
             try:
-                ledger.charge(n, c, stop)
+                ledger.charge(n, c, stop, keep)
             except BudgetStop:
                 if best is not None:                    # a take already paid for is kept, not thrown away
                     break
@@ -378,7 +418,7 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
             miss = []
             if n in asr and takes > 1:
                 try:
-                    ledger.charge(n, c, stop)           # a speech-to-text call is charged like a take
+                    ledger.charge(n, c, stop, keep)     # a speech-to-text call is charged like a take
                 except BudgetStop:
                     if best is not None:                # keep the take that was checked; this one is not
                         break
@@ -429,12 +469,22 @@ def generate(plan, conf, takes, ledger, tts=None, asr=None, on_result=None, work
     return done, stopped
 
 
-def pick(cfg, kind, text, budget):
-    """The provider for a text: its kind's provider if set, else the first in order with budget for it."""
-    names = [cfg["kinds"][kind]] if cfg.get("kinds", {}).get(kind) else cfg["order"]
-    for n in names:
+def kind_providers(cfg, kind):
+    """The providers kinds.<kind> names, as a list; [] when the kind has none."""
+    v = (cfg.get("kinds") or {}).get(kind)
+    return [v] if isinstance(v, str) else list(v or [])
+
+
+def reserved(reserve, name, kind):
+    """What a text of this kind must leave unspent: the reserve is for the exam questions."""
+    return 0 if kind == "question" else (reserve or {}).get(name, 0)
+
+
+def pick(cfg, kind, text, budget, reserve=None):
+    """The provider for a text: the first of its kind's providers, else of order, with budget for it."""
+    for n in kind_providers(cfg, kind) or cfg["order"]:
         p = cfg["providers"][n]
-        if (p.get("voice") or p.get("voices")) and cost(p, text) <= budget[n]:
+        if (p.get("voice") or p.get("voices")) and cost(p, text) <= budget[n] - reserved(reserve, n, kind):
             return n
     return None
 
@@ -446,6 +496,10 @@ def main():
     ap.add_argument("--oral", default=os.path.join(EXAMS, "pd3-data", "oral-vocab.json"),
                     help="oral-vocab.json (Mundtlig-ord); '' to leave them out")
     ap.add_argument("--no-reading", action="store_true", help="leave out the reading words (data/words.json)")
+    ap.add_argument("--bank", default=BANK, metavar="DIR", help="folder of the sentence bank; missing = no bank")
+    ap.add_argument("--bank-only", action="store_true", help="send only bank texts; keep every old recording and entry")
+    ap.add_argument("--reserve", action="append", default=[], metavar="PROVIDER:N",
+                    help="keep N of the provider's month budget for the exam questions (e.g. cartesia:1000)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="generate at most this many texts (in priority order)")
     ap.add_argument("--keep", action="store_true", help="do not remove files whose text is gone")
@@ -455,6 +509,14 @@ def main():
     ap.add_argument("--text", default=SAMPLE_TEXT)
     a = ap.parse_args()
     cfg = json.load(open(CONFIG, encoding="utf-8"))
+    reserve = {}
+    for r in a.reserve:
+        n, _, amount = r.partition(":")
+        if n not in cfg["providers"] or not amount.isdigit():
+            sys.exit(f"--reserve {r}: expected PROVIDER:N with a provider of src/tts.json")
+        reserve[n] = int(amount)
+    listed = {k: v for k, v in (cfg.get("kinds") or {}).items() if isinstance(v, list)}    # as in tts.json, before --only
+    every = dict(cfg["providers"])
     if a.only:
         if a.only not in cfg["providers"]:
             sys.exit(f"--only {a.only}: not a provider of src/tts.json")
@@ -488,7 +550,7 @@ def main():
             print("  " + os.path.relpath(out, REPO))
         return
 
-    items = texts(a.phrases, a.oral, not a.no_reading)
+    items = texts(a.phrases, a.oral, not a.no_reading, a.bank)
     man = load(MANIFEST, {"items": {}})
     old = {"": man.get("items", {}), "slow": man.get("slow", {})}
     slow = cfg.get("slow") or {}
@@ -503,12 +565,14 @@ def main():
         return {**p, "speed": speed} if speed else p
 
     def fresh(e, t, kind, speed):
-        p = e and cfg["providers"].get(e.get("provider"))
+        # a kind with a list of providers keeps a recording of any of them, also in an --only run of another one
+        wanted = listed.get(kind) or kind_providers(cfg, kind)
+        p = e and (every if kind in listed else cfg["providers"]).get(e.get("provider"))
         if not p or e.get("model") not in [p["model"]] + p.get("keep_models", []):
             return False
-        wanted = cfg.get("kinds", {}).get(kind)
-        return (e["hash"] == digest(e["provider"], voiced({**conf(e["provider"], speed), "model": e["model"]}, t), t)
-                and (not wanted or wanted == e["provider"]) and os.path.exists(os.path.join(REPO, e["file"])))
+        now = {**p, "speed": speed} if speed else p
+        return (e["hash"] == digest(e["provider"], voiced({**now, "model": e["model"]}, t), t)
+                and (not wanted or e["provider"] in wanted) and os.path.exists(os.path.join(REPO, e["file"])))
 
     keep, todo, stuck, total = {"": {}, "slow": {}}, [], [], 0
     for v, speed in variants:
@@ -520,15 +584,18 @@ def main():
                 keep[v][t] = old[v][t]
             else:
                 todo.append((i, kind, t, v, speed))
+    if a.bank_only:             # filter what is sent, never items: the manifest and the clean-up are made from items
+        todo = [x for x in todo if x[1] == "bank"]
     if a.limit:
         todo = todo[:a.limit]
-    plan, b = [], dict(budget)
+    plan, b, hold = [], dict(budget), {}
     for i, kind, t, v, speed in todo:
-        n = pick(cfg, kind, t, b)
+        n = pick(cfg, kind, t, b, reserve)
         if n is None:
             stuck.append((i, kind, t, v))
             continue
         b[n] -= cost(cfg["providers"][n], t)
+        hold[(i, v)] = reserved(reserve, n, kind)
         plan.append((i, kind, t, v, speed, n))
 
     print(f"{total} recordings ({len(items)} texts, {total - len(items)} slow): {sum(map(len, keep.values()))} up to date, "
@@ -536,7 +603,8 @@ def main():
     for n, p in cfg["providers"].items():
         use = sum(cost(p, t) for *_, t, _v, _s, m in [(x[0], x[1], x[2], x[3], x[4], x[5]) for x in plan] if m == n)
         print(f"  {n:9} {p['model']:13} voice {p.get('voice') or '(none)':34} "
-              f"budget left {budget[n]:>6} {p['unit']}, this run {use:>5}, after {budget[n] - use:>6}")
+              f"budget left {budget[n]:>6} {p['unit']}, this run {use:>5}, after {budget[n] - use:>6}"
+              + (f", of it {reserve[n]} reserved for questions" if reserve.get(n) else ""))
     tk = (cfg.get("check") or {}).get("takes", 1)
     for n, p in cfg["providers"].items():
         mine = [x for x in plan if x[5] == n]
@@ -579,7 +647,8 @@ def main():
         save(MANIFEST, snapshot())      # a stopped run keeps what it paid for
 
     try:
-        _, stopped = generate(plan, conf, takes, ledger, on_result=on_result, workers=cfg.get("concurrency", 2))
+        _, stopped = generate(plan, conf, takes, ledger, on_result=on_result, workers=cfg.get("concurrency", 2),
+                              reserve=hold)
     finally:
         save(MANIFEST, snapshot())
     if stopped:
@@ -595,8 +664,12 @@ def main():
     out = {"v": 2, "items": new[""]}
     if new["slow"]:
         out["slow"] = new["slow"]
+    if a.bank_only:             # entries of texts this checkout does not list stay too
+        out["items"] = {**old[""], **out["items"]}
+        if old["slow"]:
+            out["slow"] = {**old["slow"], **out.get("slow", {})}
     save(MANIFEST, out)
-    if not a.keep:
+    if not a.keep and not a.bank_only:
         live = {os.path.basename(e["file"]) for m in new.values() for e in m.values()}
         for f in glob.glob(os.path.join(OUT, "*.mp3")):
             if os.path.basename(f) not in live:
