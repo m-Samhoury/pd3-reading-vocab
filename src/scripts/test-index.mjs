@@ -583,7 +583,8 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
 
   // the language switch: the panel shows both languages, the button, heading and text alternative switch in place
   const switched = `[document.querySelector("#ringh").textContent, document.querySelector("#ringGo").textContent, document.querySelector("#ringPic").getAttribute("aria-label")].join("|")`;
-  const DA = `Ord & Fraser|Øv nu|1 % – du kan 13 af ${N} ord og fraser udenad`, EN = `Words & phrases|Practise now|1 % – you know 13 of ${N} words and phrases by heart`;
+  const P13 = Math.floor(1300 / N);
+  const DA = `Ord & Fraser|Øv nu|${P13} % – du kan 13 af ${N} ord og fraser udenad`, EN = `Words & phrases|Practise now|${P13} % – you know 13 of ${N} words and phrases by heart`;
   const body = () => ev(`document.querySelector(".ringrow").innerText + document.querySelector("#ringLine").innerText`), b0 = await body();
   await ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(250);
   check("T-19 switch to English in place", await ev(switched) === EN && await body() === b0 && await ev(`window.__m`) === 1, await ev(switched));

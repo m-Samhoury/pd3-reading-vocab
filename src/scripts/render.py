@@ -27,7 +27,7 @@ def ord_ids(out):
         return '""'
     text = open(hits[0], encoding="utf-8").read()
     data = json.loads(text[text.index("{"):text.rindex("}") + 1])
-    ids = [x["id"] for key in ("own", "words", "phrases", "oral", "reading") for x in data.get(key, [])]
+    ids = [x["id"] for key in ("own", "words", "phrases", "oral", "reading") for x in data.get(key, []) if not x.get("bk")]
     bad = [i for i in ids if not i or re.search(r"[\s<\\]", i)]
     if bad or len(set(ids)) != len(ids):
         raise SystemExit(f"ord/data.*.js: ids with a space, < or \\, or used twice: {bad[:5]}")
