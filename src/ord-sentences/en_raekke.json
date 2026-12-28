@@ -1,0 +1,324 @@
+{
+ "v": 1,
+ "id": "e:en_raekke",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "en række + flertal"
+  },
+  {
+   "label": "Meget",
+   "form": "en lang række"
+  },
+  {
+   "label": "Bestemt",
+   "form": "rækken"
+  },
+  {
+   "label": "Flertal",
+   "form": "rækker"
+  }
+ ],
+ "words": [
+  "række",
+  "rækken",
+  "rækker"
+ ],
+ "partner": "en (lang) række + flertal",
+ "family": "en række → rækkefølge",
+ "home": {
+  "id": "h",
+  "da": "En række patienter har klaget til ministeren.",
+  "en": "A number of patients have complained to the minister.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:en_raekke_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Sundhedsvæsenet tilbyder en række gratis undersøgelser.",
+   "en": "The healthcare system offers a number of free examinations.",
+   "a": "række",
+   "o": [
+    "række",
+    "rækken",
+    "rækker"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en række + flertal = flere.",
+    "en": "a number of."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:en_raekke_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Vi sad på første række.",
+   "en": "We sat in the first row.",
+   "a": "We sat at the very front.",
+   "o": [
+    "We sat at the very front.",
+    "We sat at the back.",
+    "We stood outside."
+   ],
+   "clue": "første",
+   "why": {
+    "da": "række = en linje af stole.",
+    "en": "a row of seats."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:en_raekke_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Butikken har ___ række tilbud i denne uge.",
+   "en": "The shop has a number of offers this week.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "række",
+   "why": {
+    "da": "række er et en-ord.",
+    "en": "række is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi sidder på den bagerste ___ i biografen.",
+   "en": "We are sitting in the back row at the cinema.",
+   "a": "række",
+   "o": [
+    "række",
+    "rækken",
+    "rækker"
+   ],
+   "clue": "den bagerste",
+   "why": {
+    "da": "Efter den + adjektiv: uden -n.",
+    "en": "After den + adjective: no -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Stolene står i tre lange ___.",
+   "en": "The chairs stand in three long rows.",
+   "a": "rækker",
+   "o": [
+    "rækker",
+    "række",
+    "rækken"
+   ],
+   "clue": "tre",
+   "why": {
+    "da": "tre + flertal: -r.",
+    "en": "three + plural: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er en lang række grunde ___ at cykle.",
+   "en": "There are a great number of reasons to cycle.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "over"
+   ],
+   "clue": "grunde",
+   "why": {
+    "da": "en grund til at + verbum.",
+    "en": "a reason to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg har en lang række spørgsmål til dig.",
+   "en": "I have a large number of questions for you.",
+   "a": "I have many questions for you.",
+   "o": [
+    "I have many questions for you.",
+    "I have one long question.",
+    "I have no questions."
+   ],
+   "clue": "lang",
+   "why": {
+    "da": "en lang række = rigtig mange.",
+    "en": "a great many."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:en_raekke_2"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Det giver en ___ fordele at være medlem af Biffens Venner.",
+   "en": "There are a number of advantages in being a member of Biffens Venner.",
+   "a": "række",
+   "clue": "en",
+   "why": {
+    "da": "en række + flertal = flere.",
+    "en": "a number of."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2019v",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi har haft en række møder i år.",
+   "en": "We have had a series of meetings this year.",
+   "a": "several, one after another",
+   "o": [
+    "several, one after another",
+    "one very long one",
+    "a row of chairs"
+   ],
+   "clue": "møder",
+   "why": {
+    "da": "en række = flere efter hinanden.",
+    "en": "several in a series."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har en række spørgsmål.",
+   "en": "I have a number of questions.",
+   "ok": [
+    "Jeg har en række spørgsmål"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en række + flertal",
+    "en": "a number of + plural"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun sad på anden række.",
+   "en": "She sat in the second row.",
+   "ok": [
+    "Hun sad (på|i) anden række"
+   ],
+   "clue": "anden",
+   "why": {
+    "da": "på anden række",
+    "en": "in the second row"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Rækken af biler blev længere og længere.",
+   "en": "The line of cars got longer and longer.",
+   "a": "rækken",
+   "o": [
+    "rækken",
+    "række",
+    "rækker"
+   ],
+   "why": {
+    "da": "-n: den bestemte række.",
+    "en": "the particular line."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen har en lang ___ tilbud til ældre.",
+   "en": "The municipality has a great number of services for the elderly.",
+   "a": "række",
+   "clue": "lang",
+   "why": {
+    "da": "en lang række = mange.",
+    "en": "a great number."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Der er også en ___ valgfag at vælge imellem.",
+   "en": "There are also a number of optional subjects to choose from.",
+   "a": "række",
+   "o": [
+    "række",
+    "rækker",
+    "rækken"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + række.",
+    "en": "en + række."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2013s",
+    "part": "læsning 1"
+   }
+  }
+ ]
+}

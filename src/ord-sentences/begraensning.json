@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "e:begraensning",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en begrænsning"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "begrænsningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "begrænsninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "begrænsningerne"
+  }
+ ],
+ "words": [
+  "begrænsning",
+  "begrænsningen",
+  "begrænsninger",
+  "begrænsningerne"
+ ],
+ "partner": "en begrænsning på + noget · begrænsninger for + noget",
+ "family": "at begrænse → en begrænsning",
+ "home": {
+  "id": "h",
+  "da": "Min alder er ikke en begrænsning.",
+  "en": "My age is not a limitation.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:begraensning_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Man må kun købe to billetter hver.",
+   "o": [
+    "Man må kun købe to billetter hver.",
+    "Man må købe så mange billetter, man vil.",
+    "Billetterne er gratis for alle."
+   ],
+   "why": {
+    "da": "Der er en grænse: en begrænsning.",
+    "en": "There is a limit."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Der kommer nye begrænsninger på salget af alkohol til unge.",
+   "en": "There will be new restrictions on the sale of alcohol to young people.",
+   "a": "begrænsninger",
+   "o": [
+    "begrænsninger",
+    "begrænsning",
+    "begrænsningen"
+   ],
+   "clue": "nye",
+   "why": {
+    "da": "nye + flertal: -er.",
+    "en": "plural: -er."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:begraensning_3"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er ___ begrænsning for, hvor længe man må parkere.",
+   "en": "There is a limit to how long you may park.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "begrænsning",
+   "why": {
+    "da": "begrænsning er et en-ord.",
+    "en": "an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Biblioteket har ingen ___ for, hvor mange bøger man må låne.",
+   "en": "The library has no limits on how many books you may borrow.",
+   "a": "begrænsninger",
+   "o": [
+    "begrænsninger",
+    "begrænsningen",
+    "en begrænsning"
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen + flertal uden artikel.",
+    "en": "no + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Den nye ___ betyder, at man ikke må fiske om natten.",
+   "en": "The new restriction means that you may not fish at night.",
+   "a": "begrænsning",
+   "o": [
+    "begrænsning",
+    "begrænsningen",
+    "begrænsninger"
+   ],
+   "clue": "Den nye",
+   "why": {
+    "da": "Efter den + adjektiv: uden -en.",
+    "en": "After den + adjective: no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Kortet har en begrænsning ___ hundrede kroner om dagen.",
+   "en": "The card has a limit of a hundred kroner a day.",
+   "a": "på",
+   "o": [
+    "på",
+    "om",
+    "at"
+   ],
+   "clue": "begrænsning",
+   "why": {
+    "da": "en begrænsning på + beløb",
+    "en": "a limit of"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:begraensning_1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Regeringen sætter ingen begrænsninger for brugerbetaling.",
+   "en": "The government sets no limits on user payment.",
+   "a": "The government allows any amount of user payment.",
+   "o": [
+    "The government allows any amount of user payment.",
+    "The government stops all payment.",
+    "The government limits payment strictly."
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "sætte ingen begrænsninger = tillade alt.",
+    "en": "allow any amount."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:begraensning_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "De begrænsede salget af øl, men ___ varede kun et år.",
+   "en": "They restricted the sale of beer, but the restriction lasted only one year.",
+   "a": "begrænsningen",
+   "clue": "begrænsede",
+   "why": {
+    "da": "at begrænse → begrænsningen.",
+    "en": "to limit → the limitation."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Manglen på penge er en stor begrænsning for klubben.",
+   "en": "Lack of money is a big limitation for the club.",
+   "a": "something that stops you from doing more",
+   "o": [
+    "something that stops you from doing more",
+    "a new rule about clothes",
+    "a large gift"
+   ],
+   "clue": "Manglen",
+   "why": {
+    "da": "begrænsning = noget, der holder en tilbage.",
+    "en": "something holding you back."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er ingen begrænsninger.",
+   "en": "There are no limits.",
+   "ok": [
+    "Der er ingen (begrænsninger|begrænsning)",
+    "Der er ikke nogen begrænsninger"
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen + flertal",
+    "en": "no + plural"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er der en begrænsning på antallet?",
+   "en": "Is there a limit on the number?",
+   "ok": [
+    "Er der (en|nogen) begrænsning (på|for|af) antallet"
+   ],
+   "clue": "på",
+   "why": {
+    "da": "begrænsning på + noget",
+    "en": "a limit on"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Begrænsningerne blev fjernet i maj.",
+   "en": "The restrictions were removed in May.",
+   "a": "begrænsningerne",
+   "o": [
+    "begrænsningerne",
+    "begrænsninger",
+    "begrænsningen"
+   ],
+   "why": {
+    "da": "-erne: de bestemte.",
+    "en": "the particular ones."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Mit kørekort har en ___: Jeg skal køre med briller.",
+   "en": "My driving licence has a restriction: I must drive with glasses.",
+   "a": "begrænsning",
+   "clue": "en",
+   "why": {
+    "da": "en + ental.",
+    "en": "a + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der kommer en begrænsning på, hvor meget vand man må bruge.",
+   "en": "There will be a limit on how much water you may use.",
+   "a": "People may not use as much water as they like.",
+   "o": [
+    "People may not use as much water as they like.",
+    "Water becomes free.",
+    "People must use more water."
+   ],
+   "clue": "må",
+   "why": {
+    "da": "begrænsning = en grænse.",
+    "en": "a limit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

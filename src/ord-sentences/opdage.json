@@ -1,0 +1,323 @@
+{
+ "v": 1,
+ "id": "e:opdage",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "opdager"
+  },
+  {
+   "label": "Datid",
+   "form": "opdagede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har opdaget"
+  },
+  {
+   "label": "Passiv",
+   "form": "opdages"
+  }
+ ],
+ "words": [
+  "opdage",
+  "opdager",
+  "opdagede",
+  "opdaget",
+  "opdages"
+ ],
+ "partner": "opdage + noget · opdage, at …",
+ "family": "at opdage → en opdagelse",
+ "home": {
+  "id": "h",
+  "da": "Jeg opdagede fejlen for sent.",
+  "en": "I discovered the mistake too late.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:opdage_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Lægerne opdagede sygdommen tidligt.",
+   "en": "The doctors discovered the disease early.",
+   "a": "opdagede",
+   "o": [
+    "opdagede",
+    "opdager",
+    "opdaget"
+   ],
+   "why": {
+    "da": "Datid: -ede.",
+    "en": "Past tense: -ede."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opdage_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Har du opdaget, at døren er åben?",
+   "en": "Have you noticed that the door is open?",
+   "a": "Did you notice the door is open?",
+   "o": [
+    "Did you notice the door is open?",
+    "Did you open the door?",
+    "Can you close the window?"
+   ],
+   "clue": "opdaget",
+   "why": {
+    "da": "opdage = lægge mærke til.",
+    "en": "to notice."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opdage_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg ___ i går, at min cykel var væk.",
+   "en": "Yesterday I discovered that my bike was gone.",
+   "a": "opdagede",
+   "o": [
+    "opdagede",
+    "opdaget",
+    "opdage"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "i går → datid.",
+    "en": "i går → past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Forskere har ___ en ny virus.",
+   "en": "Researchers have discovered a new virus.",
+   "a": "opdaget",
+   "o": [
+    "opdaget",
+    "opdage",
+    "opdagede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + opdaget.",
+    "en": "har + opdaget."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opdage_4"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Det er vigtigt at ___ kræft tidligt.",
+   "en": "It is important to discover cancer early.",
+   "a": "opdage",
+   "o": [
+    "opdage",
+    "opdaget",
+    "opdagede"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun opdagede, ___ pungen ikke lå i tasken.",
+   "en": "She noticed that the purse was not in the bag.",
+   "a": "at",
+   "o": [
+    "at",
+    "til",
+    "om"
+   ],
+   "clue": "opdagede",
+   "why": {
+    "da": "opdage, at + sætning.",
+    "en": "discover that + sentence."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Ingen opdagede, at han gik tidligt hjem.",
+   "en": "Nobody noticed that he went home early.",
+   "a": "No one saw that he left.",
+   "o": [
+    "No one saw that he left.",
+    "Everyone saw him leave.",
+    "He did not leave."
+   ],
+   "clue": "Ingen",
+   "why": {
+    "da": "Ingen opdagede = ingen lagde mærke til det.",
+    "en": "nobody noticed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Først hjemme ___ jeg, at jeg havde glemt nøglen.",
+   "en": "Not until I got home did I discover that I had forgotten the key.",
+   "a": "opdagede",
+   "clue": "havde",
+   "why": {
+    "da": "Datid sammen med havde glemt.",
+    "en": "Past tense with havde glemt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Sygdommen blev opdaget ved et tilfælde.",
+   "en": "The disease was discovered by chance.",
+   "a": "found out",
+   "o": [
+    "found out",
+    "cured",
+    "spread"
+   ],
+   "clue": "tilfælde",
+   "why": {
+    "da": "opdaget = fundet ud af.",
+    "en": "found out."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har opdaget et problem.",
+   "en": "I have discovered a problem.",
+   "ok": [
+    "Jeg har opdaget et problem"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + opdaget",
+    "en": "har + opdaget"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvornår opdagede du det?",
+   "en": "When did you discover it?",
+   "ok": [
+    "Hvornår opdagede (du|I) det"
+   ],
+   "clue": "Hvornår",
+   "why": {
+    "da": "datid: opdagede",
+    "en": "past: opdagede"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Man opdager hurtigt, hvis noget mangler.",
+   "en": "You quickly notice if something is missing.",
+   "a": "opdager",
+   "o": [
+    "opdager",
+    "opdagede",
+    "opdage"
+   ],
+   "clue": "mangler",
+   "why": {
+    "da": "Nutid ligesom mangler: -r.",
+    "en": "Present like mangler: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Skaden blev først ___ flere dage senere.",
+   "en": "The damage was not discovered until several days later.",
+   "a": "opdaget",
+   "clue": "blev",
+   "why": {
+    "da": "blev + opdaget.",
+    "en": "was + discovered."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vil du sige til, hvis du ___ flere fejl?",
+   "en": "Will you tell me if you discover more mistakes?",
+   "a": "opdager",
+   "o": [
+    "opdager",
+    "opdage",
+    "opdaget"
+   ],
+   "clue": "hvis du",
+   "why": {
+    "da": "hvis du + nutid.",
+    "en": "if you + present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

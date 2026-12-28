@@ -1,0 +1,321 @@
+{
+ "v": 1,
+ "id": "e:tegnebog",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en tegnebog"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "tegnebogen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "tegnebøger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "tegnebøgerne"
+  }
+ ],
+ "words": [
+  "tegnebog",
+  "tegnebogen",
+  "tegnebøger",
+  "tegnebøgerne"
+ ],
+ "partner": "finde tegnebogen frem",
+ "family": "tegne + bog → en tegnebog",
+ "home": {
+  "id": "h",
+  "da": "Hos tandlægen skal voksne finde tegnebogen frem.",
+  "en": "At the dentist's adults have to get their wallets out.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:tegnebog_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Politiet fandt en tegnebog med mange penge.",
+   "en": "The police found a wallet with a lot of money.",
+   "a": "tegnebog",
+   "o": [
+    "tegnebog",
+    "tegnebogen",
+    "tegnebøger"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + tegnebog.",
+    "en": "en + wallet."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tegnebog_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg har glemt min tegnebog i bilen.",
+   "en": "I have left my wallet in the car.",
+   "a": "The wallet is still in the car.",
+   "o": [
+    "The wallet is still in the car.",
+    "I left the car at home.",
+    "I have bought a new wallet."
+   ],
+   "clue": "glemt",
+   "why": {
+    "da": "tegnebog = det, man har penge i.",
+    "en": "the thing you keep money in."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tegnebog_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har fået ___ ny tegnebog i gave.",
+   "en": "I have been given a new wallet as a present.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "tegnebog",
+   "why": {
+    "da": "tegnebog er et en-ord.",
+    "en": "tegnebog is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Butikken sælger mange flotte ___.",
+   "en": "The shop sells many nice wallets.",
+   "a": "tegnebøger",
+   "o": [
+    "tegnebøger",
+    "tegnebog",
+    "tegnebogen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: tegnebøger.",
+    "en": "many + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Den gamle ___ er næsten gået i stykker.",
+   "en": "The old wallet is almost falling apart.",
+   "a": "tegnebog",
+   "o": [
+    "tegnebog",
+    "tegnebogen",
+    "tegnebøger"
+   ],
+   "clue": "Den gamle",
+   "why": {
+    "da": "Efter den + adjektiv: uden -en.",
+    "en": "no -en after den + adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Har du set ___ tegnebog?",
+   "en": "Have you seen my wallet?",
+   "a": "min",
+   "o": [
+    "min",
+    "mit",
+    "mine"
+   ],
+   "clue": "tegnebog",
+   "why": {
+    "da": "en tegnebog: min.",
+    "en": "en tegnebog: min."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tegnebog_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Når vi går ud at spise, må jeg altid have tegnebogen frem.",
+   "en": "When we go out to eat, I always have to get my wallet out.",
+   "a": "I always pay.",
+   "o": [
+    "I always pay.",
+    "I never pay.",
+    "I forget to eat."
+   ],
+   "clue": "altid",
+   "why": {
+    "da": "have tegnebogen frem = betale.",
+    "en": "to pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Min mor har en pung til mønter, og min far har en ___ til kort.",
+   "en": "My mother has a purse for coins, and my father has a wallet for cards.",
+   "a": "tegnebog",
+   "clue": "kort",
+   "why": {
+    "da": "en + tegnebog: ental.",
+    "en": "a + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "mean",
+   "da": "Min tegnebog er altid tom, før jeg får løn.",
+   "en": "My wallet is always empty before I get paid.",
+   "a": "I have no money left just before payday.",
+   "o": [
+    "I have no money left just before payday.",
+    "I buy a new wallet every month.",
+    "I have most money just before payday."
+   ],
+   "clue": "tom",
+   "why": {
+    "da": "en tom tegnebog = ingen penge.",
+    "en": "an empty wallet = no money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvor er min tegnebog?",
+   "en": "Where is my wallet?",
+   "ok": [
+    "Hvor er min tegnebog"
+   ],
+   "clue": "min",
+   "why": {
+    "da": "en tegnebog: min.",
+    "en": "en tegnebog: min."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han tog tegnebogen op af lommen.",
+   "en": "He took the wallet out of his pocket.",
+   "ok": [
+    "Han tog tegnebogen (op af|ud af) (lommen|sin lomme)"
+   ],
+   "clue": "tog",
+   "why": {
+    "da": "tage op af lommen",
+    "en": "take out of the pocket"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Tegnebogen lå under sofaen.",
+   "en": "The wallet was under the sofa.",
+   "a": "tegnebogen",
+   "o": [
+    "tegnebogen",
+    "tegnebog",
+    "tegnebøger"
+   ],
+   "why": {
+    "da": "-en: den bestemte tegnebog.",
+    "en": "the particular wallet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "I skabet ligger der to punge og tre ___.",
+   "en": "In the cupboard there are two purses and three wallets.",
+   "a": "tegnebøger",
+   "clue": "tre",
+   "why": {
+    "da": "tre + flertal: tegnebøger.",
+    "en": "three + plural: tegnebøger."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vi fandt to ___ på gulvet.",
+   "en": "We found two wallets on the floor.",
+   "a": "tegnebøger",
+   "o": [
+    "tegnebøger",
+    "tegnebog",
+    "tegnebogen"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "to + flertal.",
+    "en": "two + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
