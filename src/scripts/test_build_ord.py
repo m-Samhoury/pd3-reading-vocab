@@ -332,7 +332,7 @@ eq(f'src="ord/{os.path.basename(afiles[0])}"' in page, False, "PD3-24: the page 
 
 idag = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
 idag = json.loads(re.search(r'const ORD_IDS = ("(?:[^"\\\\]|\\\\.)*")', idag).group(1)).split(" ")
-eq(idag, [x["id"] for k in ("own", "words", "phrases", "oral", "reading") for x in CUR.get(k, [])], "PD3-25: I dag's ring has the ids of the committed data file (else: run render.py)")
+eq(idag, [x["id"] for k in ("own", "words", "phrases", "oral", "reading") for x in CUR.get(k, []) if not x.get("bk")], "PD3-25: I dag's ring has the ids of the committed data file (else: run render.py)")
 
 # bad input: message, exit 1, nothing removed
 def stops(fn, what, frag):
