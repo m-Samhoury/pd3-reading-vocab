@@ -3,8 +3,9 @@
 
 Runs without the data project: it writes its own word list, exam texts and picture list to a temporary folder.
 """
-import copy
+import contextlib
 import datetime
+import io
 import json
 import os
 import sys
@@ -97,15 +98,37 @@ def broken(root, name, change, where, what):
     ok(name, hit, "; ".join(c.errors) or "no error")
 
 
+def cli(root):
+    """main(): the exit code and what it prints."""
+    d = tempfile.mkdtemp(dir=root)
+    path = os.path.join(d, "hund.json")
+    old = C.Checker.__init__.__defaults__
+    C.Checker.__init__.__defaults__ = (root, os.path.join(root, "pics.json"), TODAY)
+    try:
+        for bank, code, last in ((good(), 0, "0 errors"), ({**good(), "v": 2}, 1, "1 errors")):
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(bank, f, ensure_ascii=False)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                got = C.main(["check", d])
+            lines = out.getvalue().splitlines()
+            ok(f"main() exits {code}", got == code and lines[-1] == last and (not code or "v must be 1" in lines[0]), lines)
+    finally:
+        C.Checker.__init__.__defaults__ = old
+
+
 def setup(root):
     data = os.path.join(root, "pd3-data")
     os.makedirs(os.path.join(data, "cache"))
     words = {"hund": W, "kat": W}
     for path, obj in ((os.path.join(data, "egne-ord.json"), {"words": words, "phrases": PHRASES}),
-                      (os.path.join(data, "exam-sentences.json"), {"sentences": {}}),
+                      (os.path.join(data, "exam-sentences.json"),
+                      {"sentences": {"fugl": [{"s": "Fuglen synger kun om natten.", "src": "2018s L2"}]}}),
                       (os.path.join(root, "pics.json"), {"items": {"e:hund": {}}})):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False)
+    with open(os.path.join(data, "cache", "2018s_L1_txt.txt"), "w", encoding="utf-8") as f:
+        f.write("Katten ligger i vinduet.")
     with open(os.path.join(data, "cache", "2018s_L2_txt.txt"), "w", encoding="utf-8") as f:
         # a line break and a hyphen inside the sentence, as in the real text files
         f.write("Noget andet. Vores gamle hund so-\nver altid under\nbordet. " + L3 + ".")
@@ -204,6 +227,28 @@ def main():
             ("one form task", drop(3), "hund.json", "step form: 1"),
             ("no typed brug task", put(6, step="igen"), "hund.json", "step brug needs a type"),
             ("no typed igen task", lambda b: [drop(10)(b), drop(13)(b)], "hund.json", "step igen needs a type"),
+            # values of the wrong kind must be an error line, not a crash
+            ("type is a list", put(3, type=["pick"]), "hund.json t03", "unknown type"),
+            ("step is an object", put(3, step={}), "hund.json t03", "unknown step"),
+            ("source kind is a list", put(3, src={"kind": ["written"]}), "hund.json t03", "src needs a kind"),
+            ("home source kind is an object", lambda b: b["home"].update(src={"kind": {}}), "hund.json h", "src needs a kind"),
+            ("v is true", lambda b: b.update(v=True), "hund.json", "v must be 1"),
+            ("stray space", put(6, a="hunden "), "hund.json t06", "a must be a text"),
+            ("clue only inside another word", put(3, clue="umm"), "hund.json t03", "clue is not"),
+            ("clue is the hidden answer", put(3, clue="hunden"), "hund.json t03", "clue is not"),
+            ("stray underscore in home", lambda b: b["home"].update(da="Min_hund."), "hund.json h", "home has no gap"),
+            ("empty English in home", lambda b: b["home"].update(en=""), "hund.json h", "en must be a text"),
+            ("unknown exam part", put_src(9, part="læsning 4"), "hund.json t09", "a part like"),
+            ("Læsning 2 needs the whole sentence", put(9, da="Mange mennesker synes at en hund er godt opdigtet."),
+             "hund.json t09", "not found"),
+            ("news without a label", put_src(12, label=""), "hund.json t12", "label"),
+            ("mean with two choices", put(5, o=["hunden", "hund"]), "hund.json t05", "needs 3"),
+            ("sense with two choices", put(9, o=["x", "y"]), "hund.json t09", "needs 3"),
+            ("pick with five choices", put(4, o=["hunden", "a", "b", "c", "d"]), "hund.json t04", "needs 2 to 4"),
+            ("sit with two situations", lambda b: b["tasks"].append(task(14, "kend", "sit", o=["hunden", "hund"])),
+             "hund.json t14", "needs 3"),
+            ("the word only inside another word", put(7, ok=["Jeg har en hund nummer 7", "Jeg har en hundehvalp"]),
+             "hund.json t07", "without the word"),
             # pictures
             ("sit for a word with a drawing", lambda b: b["tasks"].append(task(14, "kend", "sit")),
              "hund.json", "has a drawing"),
@@ -217,6 +262,17 @@ def main():
         bank["tasks"] += [task(30, "igen", "hear", da=PHRASES["hund_3"]["da"], a="hund", src=phrase(3))]
         c = run(root, {"hund.json": bank})
         ok("no form and no makker tasks is allowed", not c.errors, "; ".join(c.errors))
+
+        c = run(root, {"hund.json": '{"v": 1, "v": 1}'})
+        ok("a field written twice", any("written twice" in e for e in c.errors), str(c.errors))
+        bank = good()
+        t(bank, 9).update(da="Katten ligger i vinduet.", src=src("exam", term="2018s", part="læsning 1"))
+        c = run(root, {"hund.json": bank})
+        ok("a sentence from the Læsning 1 text", not c.errors, "; ".join(c.errors))
+        t(bank, 9).update(da="Fuglen synger kun om natten.", src=src("exam", term="2018s", part="læsning 2"))
+        c = run(root, {"hund.json": bank})
+        ok("a sentence that is only in exam-sentences.json", not c.errors, "; ".join(c.errors))
+        cli(root)
 
         cat = good()
         cat["id"] = "e:kat"

@@ -28,7 +28,7 @@ POS = ("noun", "verb", "adjective", "adverb", "preposition", "conjunction", "exp
 STEPS = {"kend": ("sit", "hear", "mean"), "form": ("pick",), "makker": ("pick",),
          "brug": ("mean", "sense", "pick", "type"), "sig": ("tr",), "igen": ("hear", "mean", "sense", "pick", "type")}
 MIN_STEP = {"kend": 1, "brug": 2, "sig": 2, "igen": 3}
-MIN_OR_NONE = {"form": 2, "makker": 1}   # none at all for a word that never changes or has no partner
+MIN_OR_NONE = {"form": 2}   # none for a word that never changes; makker may be 1, or none without a partner
 MIN_TYPED = ("brug", "igen")             # each needs at least one `type` task
 MIN_TASKS = 13
 CHOICES = {"sit": (3, 3), "hear": (3, 3), "mean": (3, 3), "sense": (3, 3), "pick": (2, 4)}
@@ -65,7 +65,8 @@ def has_word(sentence, word):
 
 
 def is_text(v):
-    return isinstance(v, str) and bool(v.strip())
+    """Not empty, and no leading, trailing or double spaces: the audio is matched letter for letter."""
+    return isinstance(v, str) and bool(v) and v == " ".join(v.split())
 
 
 def texts(v, least=1):
@@ -85,6 +86,13 @@ def expand(pattern):
     if len(choices) < 2 or not all(c.strip() for c in choices):
         raise ValueError("an empty or single choice in brackets")
     return [x for c in choices for x in expand(pattern[:m.start()] + c + pattern[m.end():])]
+
+
+def no_repeats(pairs):
+    keys = [k for k, _ in pairs]
+    if len(set(keys)) != len(keys):
+        raise ValueError("a field is written twice: " + ", ".join(sorted({k for k in keys if keys.count(k) > 1})))
+    return dict(pairs)
 
 
 class Exams:
@@ -158,7 +166,7 @@ class Checker:
             name = os.path.basename(path)
             try:
                 with open(path, encoding="utf-8") as f:
-                    bank = json.load(f)
+                    bank = json.load(f, object_pairs_hook=no_repeats)
             except (OSError, ValueError) as e:
                 self.error(name, f"cannot be read: {e}")
                 continue
@@ -171,7 +179,7 @@ class Checker:
     def check_file(self, name, bank):
         stem = name[:-len(".json")]
         self.keys(name, bank, TOP)
-        if bank.get("v") != 1:
+        if type(bank.get("v")) is not int or bank["v"] != 1:
             self.error(name, "v must be 1")
         if bank.get("id") != "e:" + stem:
             self.error(name, f"id must be e:{stem}, as the file name says")
@@ -201,7 +209,7 @@ class Checker:
                 if not is_text(home.get(k)):
                     self.error(f"{name} h", f"{k} must be a text")
             if is_text(home.get("da")):
-                if GAP in home["da"]:
+                if "_" in home["da"]:
                     self.error(f"{name} h", "home has no gap")
                 self.sentence(f"{name} h", stem, home["da"], home.get("src"), phrases)
         else:
@@ -225,10 +233,10 @@ class Checker:
             else:
                 ids.add(tid)
             step, typ = t.get("step"), t.get("type")
-            if typ not in NEEDS:
+            if not isinstance(typ, str) or typ not in NEEDS:
                 self.error(where, f"unknown type {typ!r}")
                 continue
-            if step not in STEPS:
+            if not isinstance(step, str) or step not in STEPS:
                 self.error(where, f"unknown step {step!r}")
             else:
                 steps[step] = steps.get(step, 0) + 1
@@ -300,7 +308,7 @@ class Checker:
             whole = da
             if typ == "hear" and is_text(a) and not has_word(da, a):
                 self.error(where, "the form to hear (a) is not in the sentence")
-        if is_text(t.get("clue")) and nfc(t["clue"]).lower() not in nfc(whole).lower():
+        if is_text(t.get("clue")) and not has_word(da.replace(GAP, " "), t["clue"]):
             self.error(where, "clue is not in the sentence")
         if typ == "tr":
             self.check_ok(where, t.get("ok"), da, words)
@@ -331,7 +339,7 @@ class Checker:
             self.error(where, f"the same sentence as {self.seen[key]}")
         else:
             self.seen[key] = where
-        if not isinstance(src, dict) or src.get("kind") not in SRC:
+        if not isinstance(src, dict) or not isinstance(src.get("kind"), str) or src["kind"] not in SRC:
             self.error(where, f"src needs a kind: {', '.join(SRC)}")
             return
         kind = src["kind"]
