@@ -74,7 +74,7 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "På torsdage har vi en ___ time.",
+   "da": "Om torsdagen har vi en ___ time.",
    "en": "On Thursdays we have an optional lesson.",
    "a": "valgfri",
    "o": [
@@ -196,15 +196,15 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Sproget er valgfrit på skolen.",
-   "en": "The language is optional at the school.",
+   "da": "Medlemskab er valgfrit.",
+   "en": "Membership is optional.",
    "ok": [
-    "Sproget er valgfrit på skolen"
+    "(Medlemskab|Medlemskabet) er valgfrit"
    ],
-   "clue": "Sproget",
+   "clue": "Medlemskab",
    "why": {
-    "da": "sproget er et et-ord: -t.",
-    "en": "sproget is an et-word: -t."
+    "da": "et medlemskab: -t.",
+    "en": "et medlemskab: -t."
    },
    "src": {
     "kind": "written"
@@ -217,8 +217,8 @@
    "da": "Er det valgfrit at deltage?",
    "en": "Is it optional to take part?",
    "ok": [
-    "Er det (valgfrit|frivilligt og valgfrit) at (deltage|være med)",
-    "Er det valgfrit, om man vil (deltage|være med)"
+    "Er det valgfrit at (deltage|være med)",
+    "Er det valgfrit, om man (vil deltage|vil være med|deltager|er med)"
    ],
    "clue": "det",
    "why": {
@@ -271,13 +271,13 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Vaccinen mod influenza er ___ for personalet.",
-   "en": "The flu vaccine is optional for the staff.",
+   "da": "Er den skriftlige opgave ___, eller skal alle aflevere den?",
+   "en": "Is the written assignment optional, or does everyone have to hand it in?",
    "a": "valgfri",
-   "clue": "Vaccinen",
+   "clue": "opgave",
    "why": {
-    "da": "vaccinen er et en-ord: ingen ending.",
-    "en": "vaccinen is an en-word."
+    "da": "en opgave: ingen ending.",
+    "en": "en opgave: no ending."
    },
    "src": {
     "kind": "written"

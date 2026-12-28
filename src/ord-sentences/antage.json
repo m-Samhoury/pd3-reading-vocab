@@ -46,7 +46,7 @@
    "o": [
     "Lyset er tændt, så jeg tror nok, at hun er hjemme.",
     "Jeg så hende derhjemme og talte med hende.",
-    "Jeg ved ikke noget og gætter ikke."
+    "Jeg aner ikke, om hun er hjemme."
    ],
    "why": {
     "da": "Man tror noget uden at vide det sikkert.",
@@ -65,7 +65,7 @@
     "antog",
     "antage"
    ],
-   "clue": "flere",
+   "clue": "vil",
    "why": {
     "da": "antager = nutid.",
     "en": "present tense."
@@ -164,10 +164,10 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Jeg ___, at I allerede har spist.",
-   "en": "I assume that you have already eaten.",
+   "da": "Politiet ___, at tyven stadig er i byen.",
+   "en": "The police assume that the thief is still in the city.",
    "a": "antager",
-   "clue": "allerede har",
+   "clue": "stadig er",
    "why": {
     "da": "Nu: antager.",
     "en": "Now: antager."
@@ -190,8 +190,8 @@
    ],
    "clue": "Lad os",
    "why": {
-    "da": "lad os antage = forestil dig.",
-    "en": "imagine."
+    "da": "lad os antage = lad os tænke os.",
+    "en": "lad os antage = let us suppose."
    },
    "src": {
     "kind": "written"

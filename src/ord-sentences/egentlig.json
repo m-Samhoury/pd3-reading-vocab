@@ -37,15 +37,15 @@
    "id": "t01",
    "step": "kend",
    "type": "sit",
-   "a": "Alle tror, at Per er lærer. Men han er pedel.",
+   "a": "Alle tror, at Per er lærer. Men han er kok.",
    "o": [
-    "Alle tror, at Per er lærer. Men han er pedel.",
+    "Alle tror, at Per er lærer. Men han er kok.",
     "Alle ved, at Per er lærer, og det er han.",
     "Per har ikke noget arbejde og søger ikke."
    ],
    "why": {
-    "da": "Han er egentlig pedel, ikke lærer.",
-    "en": "He is actually the caretaker."
+    "da": "Han er egentlig kok, ikke lærer.",
+    "en": "He is actually a cook, not a teacher."
    }
   },
   {
@@ -60,10 +60,10 @@
     "endelig",
     "egentlige"
    ],
-   "clue": "ringede",
+   "clue": "Hvorfor",
    "why": {
-    "da": "Biordet har ikke -t.",
-    "en": "The adverb has no -t."
+    "da": "egentlig = i virkeligheden. endelig = til sidst.",
+    "en": "egentlig = actually. endelig = finally."
    },
    "src": {
     "kind": "written"
@@ -181,7 +181,7 @@
    "step": "brug",
    "type": "type",
    "da": "Men hvem har ___ det primære ansvar for at opretholde en høj datasikkerhed?",
-   "en": "But who actually has the main responsibility for keeping data security high?",
+   "en": "But who actually has the main responsibility for keeping data security high? (Not: faktisk)",
    "a": "egentlig",
    "clue": "hvem har",
    "why": {
@@ -219,7 +219,7 @@
    "da": "Det er egentlig en god idé.",
    "en": "It is actually a good idea.",
    "ok": [
-    "Det er egentlig en god idé"
+    "Det er egentlig en god (idé|ide)"
    ],
    "clue": "egentlig",
    "why": {
@@ -256,7 +256,7 @@
    "step": "igen",
    "type": "type",
    "da": "Mange borgere ved ___ ikke, hvad reglerne betyder.",
-   "en": "Many citizens do not actually know what the rules mean.",
+   "en": "Many citizens do not actually know what the rules mean. (Not: faktisk)",
    "a": "egentlig",
    "clue": "ved",
    "why": {

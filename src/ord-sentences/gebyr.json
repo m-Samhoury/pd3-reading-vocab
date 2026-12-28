@@ -50,7 +50,7 @@
     "gebyr",
     "gebyrer"
    ],
-   "clue": "sænke",
+   "clue": "for et nyt pas",
    "why": {
     "da": "-et: det bestemte gebyr.",
     "en": "-et: the particular fee."
@@ -113,7 +113,7 @@
     "et gebyret",
     "gebyren"
    ],
-   "clue": "fordi",
+   "clue": "tilbage",
    "why": {
     "da": "Et bestemt gebyr, et et-ord: -et.",
     "en": "A particular et-word fee: -et."
@@ -126,18 +126,18 @@
    "id": "t05",
    "step": "makker",
    "type": "pick",
-   "da": "Banken kræver et gebyr ___ at sende et nyt kort.",
-   "en": "The bank requires a fee for sending a new card.",
+   "da": "Flyselskabet kræver et gebyr ___ ekstra bagage.",
+   "en": "The airline charges a fee for extra baggage.",
    "a": "for",
    "o": [
     "for",
     "om",
-    "af"
+    "til"
    ],
    "clue": "gebyr",
    "why": {
-    "da": "gebyr for at + verbum",
-    "en": "fee for + -ing"
+    "da": "gebyr for + noget",
+    "en": "a fee for + something"
    },
    "src": {
     "kind": "written"
@@ -211,7 +211,7 @@
    "da": "Der er et gebyr for at ændre billetten.",
    "en": "There is a fee for changing the ticket.",
    "ok": [
-    "Der er (et gebyr|gebyr) for at ændre (billetten|sin billet)"
+    "Der er (et gebyr|gebyr) for at (ændre|skifte|bytte|ombytte) (billetten|sin billet)"
    ],
    "clue": "for at",
    "why": {
@@ -229,7 +229,8 @@
    "da": "Skal jeg betale et gebyr?",
    "en": "Do I have to pay a fee?",
    "ok": [
-    "Skal jeg betale (et gebyr|gebyr)"
+    "Skal jeg betale (et gebyr|gebyr)",
+    "Er jeg nødt til at betale (et gebyr|gebyr)"
    ],
    "clue": "et",
    "why": {

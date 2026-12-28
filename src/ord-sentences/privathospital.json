@@ -42,9 +42,9 @@
    "id": "t01",
    "step": "kend",
    "type": "sit",
-   "a": "Lars betaler selv for en operation på en privat klinik med senge.",
+   "a": "Lars betaler selv for en operation på et privat sygehus.",
    "o": [
-    "Lars betaler selv for en operation på en privat klinik med senge.",
+    "Lars betaler selv for en operation på et privat sygehus.",
     "Lars får sin operation på det offentlige sygehus.",
     "Lars køber medicin på apoteket."
    ],
@@ -201,7 +201,7 @@
    "id": "t09",
    "step": "brug",
    "type": "mean",
-   "da": "På et privathospital kan man ofte komme til hurtigere.",
+   "da": "På et privathospital kan man ofte komme hurtigere til.",
    "en": "At a private hospital you can often be seen sooner.",
    "a": "The wait is often shorter there.",
    "o": [
@@ -211,8 +211,8 @@
    ],
    "clue": "hurtigere",
    "why": {
-    "da": "komme til hurtigere = vente kortere.",
-    "en": "be seen sooner."
+    "da": "komme hurtigere til = vente kortere.",
+    "en": "komme hurtigere til = be seen sooner."
    },
    "src": {
     "kind": "written"
@@ -225,7 +225,7 @@
    "da": "Vil du opereres på et privathospital?",
    "en": "Do you want to have surgery at a private hospital?",
    "ok": [
-    "Vil du (opereres|blive opereret) på et privathospital"
+    "Vil du (opereres|blive opereret|gerne opereres|gerne blive opereret) på et privathospital"
    ],
    "clue": "på",
    "why": {
@@ -279,13 +279,13 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Kommunen har ikke sit eget ___.",
-   "en": "The municipality does not have a private hospital of its own.",
+   "da": "Dette ___ har kun tyve senge.",
+   "en": "This private hospital has only twenty beds.",
    "a": "privathospital",
-   "clue": "sit eget",
+   "clue": "Dette",
    "why": {
-    "da": "sit eget + et-ord uden -et.",
-    "en": "sit eget + et-word without -et."
+    "da": "dette + et-ord uden -et.",
+    "en": "dette + et-word without -et."
    },
    "src": {
     "kind": "written"

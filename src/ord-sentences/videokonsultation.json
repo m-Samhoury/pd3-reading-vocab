@@ -80,7 +80,7 @@
    "step": "form",
    "type": "pick",
    "da": "Vi har aftalt ___ videokonsultation på fredag.",
-   "en": "We have arranged a video consultation on Friday.",
+   "en": "We have arranged a video consultation for Friday.",
    "a": "en",
    "o": [
     "en",
@@ -107,7 +107,6 @@
     "en videokonsultationen",
     "videokonsultationet"
    ],
-   "clue": "kunne",
    "why": {
     "da": "Den bestemte samtale: -en.",
     "en": "The particular talk: -en."
@@ -225,7 +224,7 @@
    "da": "Jeg foretrækker en videokonsultation.",
    "en": "I prefer a video consultation.",
    "ok": [
-    "Jeg (foretrækker|vil helst have) en videokonsultation"
+    "Jeg (foretrækker|vil helst have|vil hellere have) en videokonsultation"
    ],
    "clue": "en",
    "why": {

@@ -75,8 +75,8 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Forældrene er ___ med den nye skoleplan.",
-   "en": "The parents are unhappy with the new school plan.",
+   "da": "Forældrene er ___ med den nye skoleleder.",
+   "en": "The parents are unhappy with the new head teacher.",
    "a": "utilfredse",
    "o": [
     "utilfredse",
@@ -216,15 +216,15 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Hvem er utilfreds med maden?",
-   "en": "Who is unhappy with the food?",
+   "da": "Turisterne er utilfredse med værelset.",
+   "en": "The tourists are unhappy with the room.",
    "ok": [
-    "Hvem er (utilfreds|utilfreds og ikke tilfreds) med maden"
+    "Turisterne er utilfredse med værelset"
    ],
-   "clue": "Hvem",
+   "clue": "Turisterne",
    "why": {
-    "da": "Hvem er + utilfreds",
-    "en": "who is unhappy"
+    "da": "flertal: utilfredse.",
+    "en": "plural: utilfredse."
    },
    "src": {
     "kind": "written"
@@ -271,8 +271,8 @@
    "id": "t13",
    "step": "igen",
    "type": "pick",
-   "da": "Jeg er utilfreds ___ den lange ventetid.",
-   "en": "I am unhappy with the long wait.",
+   "da": "Jeg er utilfreds ___ min nye telefon.",
+   "en": "I am unhappy with my new phone.",
    "a": "med",
    "o": [
     "med",

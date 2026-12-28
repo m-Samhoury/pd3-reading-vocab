@@ -94,18 +94,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Har du fortalt lægen om ___ dine?",
-   "en": "Have you told the doctor about your habits?",
-   "a": "vanerne",
+   "da": "Hvor kommer de dårlige ___ fra?",
+   "en": "Where do the bad habits come from?",
+   "a": "vaner",
    "o": [
-    "vanerne",
     "vaner",
-    "vanen"
+    "vanerne",
+    "vane"
    ],
-   "clue": "dine",
+   "clue": "de dårlige",
    "why": {
-    "da": "Bestemt form + dine efter: vanerne dine.",
-    "en": "Definite form before dine."
+    "da": "de + adjektiv + navneord uden -ne.",
+    "en": "de + adjective + noun without -ne."
    },
    "src": {
     "kind": "written"
@@ -115,18 +115,17 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "___ i familien har ændret sig.",
-   "en": "The exercise habits in the family have changed.",
-   "a": "Motionsvanerne",
+   "da": "Rapporten viser, at ___ er blevet bedre.",
+   "en": "The report shows that the exercise habits have got better.",
+   "a": "motionsvanerne",
    "o": [
-    "Motionsvanerne",
-    "Motionsvaner",
-    "Motionsvane"
+    "motionsvanerne",
+    "de motionsvanerne",
+    "motionsvanene"
    ],
-   "clue": "i familien",
    "why": {
-    "da": "De bestemte vaner i familien: -rne.",
-    "en": "The family's habits: -rne."
+    "da": "De bestemte vaner: -rne, uden de foran.",
+    "en": "The particular habits: -rne, with no de in front."
    },
    "src": {
     "kind": "written"
@@ -138,9 +137,9 @@
    "type": "mean",
    "da": "Gode kost- og motionsvaner kan forebygge sygdom.",
    "en": "Good diet and exercise habits can prevent illness.",
-   "a": "Eating well and moving can stop you getting ill.",
+   "a": "Eating well and exercising can stop you getting ill.",
    "o": [
-    "Eating well and moving can stop you getting ill.",
+    "Eating well and exercising can stop you getting ill.",
     "Good habits can make you ill.",
     "Illness cannot be prevented."
    ],
@@ -197,7 +196,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Jeg har dårlige kostvaner.",
-   "en": "I have bad eating habits.",
+   "en": "I have bad diet habits.",
    "ok": [
     "Jeg har (dårlige|usunde) kostvaner"
    ],
@@ -217,7 +216,7 @@
    "da": "Vi vil ændre vores vaner.",
    "en": "We want to change our habits.",
    "ok": [
-    "Vi (vil|ønsker at) (ændre|lave om på) vores vaner"
+    "Vi (vil|vil gerne|ønsker at) (ændre|lave om på) vores vaner"
    ],
    "clue": "vores",
    "why": {

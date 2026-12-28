@@ -86,13 +86,13 @@
    "a": "tættest",
    "o": [
     "tættest",
-    "tæt",
+    "tætteste",
     "tætte"
    ],
-   "clue": "Hvem i klassen",
+   "clue": "bor",
    "why": {
-    "da": "Den ene af alle: tættest.",
-    "en": "One of all: the closest."
+    "da": "Efter verbet bor: tættest uden -e.",
+    "en": "After the verb bor: tættest, with no -e."
    },
    "src": {
     "kind": "written"
@@ -108,7 +108,7 @@
    "o": [
     "tæt",
     "tætte",
-    "tættere"
+    "tættest"
    ],
    "clue": "et",
    "why": {
@@ -150,7 +150,7 @@
    "o": [
     "People want a doctor nearer to home.",
     "People want to move away from doctors.",
-    "People want doctors in their homes to live."
+    "People want doctors to live in their homes."
    ],
    "clue": "tættere på",
    "why": {
@@ -204,15 +204,15 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Hotellet ligger tæt på stranden.",
-   "en": "The hotel is close to the beach.",
+   "da": "Børnene sad tæt på hinanden.",
+   "en": "The children sat close to each other.",
    "ok": [
-    "Hotellet ligger tæt (på|ved) stranden"
+    "Børnene sad tæt (på|ved) hinanden"
    ],
    "clue": "på",
    "why": {
-    "da": "tæt på + sted",
-    "en": "close to"
+    "da": "tæt på + sted eller person",
+    "en": "close to + place or person"
    },
    "src": {
     "kind": "written"
@@ -240,15 +240,14 @@
    "id": "t11",
    "step": "igen",
    "type": "hear",
-   "da": "Kom ikke tættere på hunden.",
-   "en": "Do not come any closer to the dog.",
+   "da": "Gå ikke tættere på hunden.",
+   "en": "Do not go any closer to the dog.",
    "a": "tættere",
    "o": [
     "tættere",
     "tæt",
     "tættest"
    ],
-   "clue": "ikke",
    "why": {
     "da": "tættere = mere tæt.",
     "en": "closer."
@@ -261,13 +260,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Det ___ hospital fra vores by ligger i Roskilde.",
-   "en": "The hospital closest to our town is in Roskilde.",
-   "a": "tætteste",
-   "clue": "Det",
+   "da": "De har ___ bånd til familien i Tyrkiet.",
+   "en": "They have close ties to their family in Turkey.",
+   "a": "tætte",
+   "clue": "bånd",
    "why": {
-    "da": "Det + tætteste: den ene af alle.",
-    "en": "the closest one."
+    "da": "bånd er flertal her: tætte.",
+    "en": "bånd is plural here: tætte."
    },
    "src": {
     "kind": "written"

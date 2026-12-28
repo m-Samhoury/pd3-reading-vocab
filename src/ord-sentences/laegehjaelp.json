@@ -151,15 +151,15 @@
    "id": "t07",
    "step": "sig",
    "type": "tr",
-   "da": "Han har brug for lægehjælp.",
-   "en": "He needs medical help.",
+   "da": "De rejste til udlandet for at få lægehjælp.",
+   "en": "They went abroad to get medical help.",
    "ok": [
-    "Han (har brug for|har behov for|behøver) lægehjælp"
+    "De (rejste|tog) til udlandet for at få lægehjælp"
    ],
-   "clue": "for",
+   "clue": "få",
    "why": {
-    "da": "have brug for + noget",
-    "en": "need something"
+    "da": "få lægehjælp, uden artikel.",
+    "en": "få lægehjælp, no article."
    },
    "src": {
     "kind": "written"

@@ -124,9 +124,9 @@
    "type": "mean",
    "da": "Det er kun et perifert problem.",
    "en": "It is only a peripheral problem.",
-   "a": "It is a minor, side issue.",
+   "a": "It is only a side issue.",
    "o": [
-    "It is a minor, side issue.",
+    "It is only a side issue.",
     "It is the main problem.",
     "It is a problem for everyone."
    ],
@@ -185,7 +185,7 @@
    "da": "Vores sommerhus ligger i et perifert område.",
    "en": "Our summer house is in a peripheral area.",
    "ok": [
-    "Vores sommerhus ligger i et perifert område"
+    "Vores sommerhus (ligger|er) i et perifert område"
    ],
    "clue": "et",
    "why": {
@@ -201,7 +201,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Spørgsmålet er ikke perifert.",
-   "en": "The question is not a side issue.",
+   "en": "The question is not peripheral.",
    "ok": [
     "Spørgsmålet er ikke perifert"
    ],
@@ -240,7 +240,7 @@
    "step": "igen",
    "type": "type",
    "da": "Han spillede kun en ___ rolle i sagen.",
-   "en": "He only played a minor, side role in the case.",
+   "en": "He only played a peripheral role in the case.",
    "a": "perifer",
    "clue": "en",
    "why": {
@@ -255,13 +255,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Han bor i et ___ hjørne af Jylland.",
-   "en": "He lives in an outlying corner of Jutland.",
+   "da": "Kærligheden er kun et ___ tema i bogen.",
+   "en": "Love is only a peripheral theme in the book.",
    "a": "perifert",
    "clue": "et",
    "why": {
-    "da": "et hjørne, så -t.",
-    "en": "et hjørne, so -t."
+    "da": "et tema, så -t.",
+    "en": "et tema, so -t."
    },
    "src": {
     "kind": "written"

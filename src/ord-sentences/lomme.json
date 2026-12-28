@@ -210,7 +210,7 @@
    "da": "Jeg har ingen lommer i kjolen.",
    "en": "I have no pockets in my dress.",
    "ok": [
-    "Jeg har (ingen|ikke nogen) lommer i (min kjole|kjolen)"
+    "Jeg har (ingen|ikke nogen|ikke) lommer i (min kjole|kjolen)"
    ],
    "clue": "ingen",
    "why": {
@@ -228,12 +228,12 @@
    "da": "Han gik med hænderne i lommerne.",
    "en": "He walked with his hands in his pockets.",
    "ok": [
-    "Han gik med hænderne i lommerne"
+    "Han gik med hænderne i (sine lommer|lommerne|lommen)"
    ],
    "clue": "i",
    "why": {
-    "da": "begge hænder: lommerne.",
-    "en": "both hands: lommerne."
+    "da": "Man kan sige i lommerne eller i lommen.",
+    "en": "Danes say both i lommerne and i lommen."
    },
    "src": {
     "kind": "written"

@@ -78,8 +78,8 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Jeg har ___ lægebesøg i næste uge.",
-   "en": "I have a doctor's visit next week.",
+   "da": "Min datter var med til ___ lægebesøg i mandags.",
+   "en": "My daughter came along to a doctor's visit on Monday.",
    "a": "et",
    "o": [
     "et",
@@ -106,7 +106,6 @@
     "et lægebesøget",
     "lægebesøgen"
    ],
-   "clue": "hun",
    "why": {
     "da": "Et bestemt besøg, et et-ord: -et.",
     "en": "A particular et-word visit: -et."
@@ -179,13 +178,13 @@
    "id": "t08",
    "step": "brug",
    "type": "mean",
-   "da": "Ved et lægebesøg bør man have en liste med spørgsmål.",
-   "en": "At a doctor's visit it is a good idea to have a list of questions.",
-   "a": "Write down your questions before you see the doctor.",
+   "da": "Før et lægebesøg bør man skrive sine spørgsmål ned.",
+   "en": "Before a doctor's visit you should write down your questions.",
+   "a": "It is a good idea to note your questions first.",
    "o": [
-    "Write down your questions before you see the doctor.",
-    "The doctor gives you a list to pay.",
-    "You may not ask questions."
+    "It is a good idea to note your questions first.",
+    "The doctor writes the questions for you.",
+    "You may not ask the doctor questions."
    ],
    "clue": "bør",
    "why": {
@@ -275,14 +274,14 @@
    "step": "makker",
    "type": "pick",
    "da": "Husk dit sundhedskort ___ lægebesøget.",
-   "en": "Remember your health card at the doctor's visit.",
+   "en": "Remember your health card for the doctor's visit.",
    "a": "til",
    "o": [
     "til",
     "af",
     "om"
    ],
-   "clue": "Husk",
+   "clue": "lægebesøget",
    "why": {
     "da": "til lægebesøget = til besøget.",
     "en": "til = for the visit."
