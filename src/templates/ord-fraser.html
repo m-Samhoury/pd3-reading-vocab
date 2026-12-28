@@ -270,6 +270,11 @@ p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-si
 .ord-bforms dt { color: var(--soft); font-size: .9rem; }
 .ord-bforms dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .ord-src { margin: 0; font-size: .85rem; }
+.ord-answer textarea.k-input.k-input { resize: vertical; width: 100%; min-height: 56px; }
+.ord-truse { margin: 8px 0 0; font-size: .95rem; }
+.ord-closest { margin: 0; font-size: .85rem; }
+.ord-off { color: var(--bad); text-decoration: underline wavy 2px; text-underline-offset: 4px; }
+.ord-missing { color: var(--ok); text-decoration: underline 3px; text-underline-offset: 4px; }
 .ord-src a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; }
 .ord-field { position: relative; display: flex; align-items: center; }
 .ord-field .ord-mark { position: absolute; right: 14px; }
@@ -566,6 +571,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.bsense": ["Hvad betyder sætningen?", "What does the sentence mean?"],
     "of.k.bpick": ["Hvad mangler?", "What is missing?"],
     "of.k.btype": ["Skriv det, der mangler", "Type what is missing"],
+    "of.k.btr": ["Sig det på dansk", "Say it in Danish"],
+    "of.tr.use": ["Brug «{0}» i den rigtige form.", "Use «{0}» in the right form."],
+    "of.tr.spelling": ["Næsten, tjek stavningen", "Almost, check the spelling"],
+    "of.tr.order": ["Rigtige ord, forkert rækkefølge", "Right words, wrong order"],
+    "of.tr.yours": ["Dit svar:", "Your answer:"],
+    "of.tr.closest": ["Det rigtige svar, tættest på dit:", "The right answer closest to yours:"],
+    "of.tr.right": ["Det rigtige svar:", "The right answer:"],
+    "of.tr.mine": ["Mit svar er også rigtigt", "Mine is right too"],
     "of.partner": ["Makker", "Partner word"],
     "of.src.exam": ["Prøven {0}, {1}", "The exam {0}, {1}"],
     "of.src.from": ["Kilde:", "Source:"],
@@ -1014,17 +1027,18 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
   const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
   const known = it => !!it && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5;   // run 3 and the last right answer typed (step 5 or higher)
-  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "pic" || kind === "match" ? 10000 : 25000));
+  const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "pic" || kind === "match" ? 10000 : kind === "btr" ? 60000 : 25000));   // btr: a whole sentence to type
 
   // ── the sentence bank (PD3-82): which task a banked word gets at a step ────────────────────
   // it.sx: the ids of the tasks already answered, the last used at the end. A task is new until it is in there.
   const wholeOf = t => (t.da ? t.da.replace("___", t.a) : "");
   const isListen = t => t.type === "hear" || t.type === "mean";
-  // tr tasks are PD3-83; a listening task is offered only when its sentence has a recording
+  // a tr task is a sentence to translate (step Sig); a listening task is offered only when its sentence has a recording
   const taskKey = (bank, t) => bank.id + "/" + t.id;      // task ids (t01 …) are only unique inside one word's bank
-  const playable = (t, lost) => !!t && typeof t.id === "string" && typeof t.a === "string" && !!t.why
-    && (t.type === "type" ? String(t.da).includes("___") : ["sit", "hear", "mean", "sense", "pick"].includes(t.type) && Array.isArray(t.o))
-    && (t.type === "sit" || !!t.da) && (!isListen(t) || Speech.has(wholeOf(t)));
+  const playable = (t, lost) => !!t && typeof t.id === "string" && !!t.why
+    && (t.type === "tr" ? Array.isArray(t.ok) && !!t.ok.length && !!t.en
+      : typeof t.a === "string" && (t.type === "type" ? String(t.da).includes("___") : ["sit", "hear", "mean", "sense", "pick"].includes(t.type) && Array.isArray(t.o))
+        && (t.type === "sit" || !!t.da) && (!isListen(t) || Speech.has(wholeOf(t))));
   const POOL_OF = [t => t.step === "kend" && t.type === "sit", t => t.step === "kend" && isListen(t), t => t.step === "form",
     t => t.step === "makker", t => t.step === "brug" && (t.type === "mean" || t.type === "sense" || t.type === "pick"),
     t => t.step === "brug" && t.type === "type", t => t.type === "type" && (t.step === "brug" || t.step === "igen")];
@@ -1038,15 +1052,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       const task = fresh.find(POOL_OF[x]) || (x === 0 ? fresh.find(t => t.step === "kend") : null);
       if (task) return { task, step: x };
     }
-    // step 7: written from the English until it has been answered right there once, then Igen
-    if (!item || (item.rs !== 7 && !item.ig)) return { recall: true, step: 7 };      // ig: the word has been in Igen
+    // step 7: Sig (translate a sentence) until it has been answered right there once, then Igen (ig: the word has been in Igen)
+    const typed = !!item && item.rs === 7, sig = t => t.type === "tr", been = !!item && (typed || !!item.ig);
+    const at = t => used.indexOf(t.id), longestAgo = list => { const old = list.slice().sort((a, b) => at(a) - at(b)); return old.find(t => !here(t)) || old[0]; };
     // not yet typed right there (a mistake in Igen): a typed card first, so that Kan udenad can come back
-    const task = (item.rs !== 7 && fresh.find(t => t.type === "type")) || fresh.find(t => t.step === "igen") || fresh[0];
+    const task = !been ? fresh.find(sig)
+      : (!typed && fresh.find(t => sig(t) || t.type === "type")) || fresh.find(sig) || fresh.find(t => t.step === "igen") || fresh[0];
     if (task) return { task, step: 7 };
     // all used: the one used longest ago, one of this round only when there is nothing else
-    const at = t => used.indexOf(t.id), old = all.slice().sort((a, b) => at(a) - at(b));
-    const back = old.find(t => !here(t)) || old[0];
-    return back ? { task: back, step: 7, reused: true } : { recall: true, step: 7 };
+    const back = longestAgo(been ? all : all.filter(sig));
+    return back ? { task: back, step: 7, reused: true } : { recall: true, step: 7 };      // recall: a bank without sentences to translate
   }
   window.__ordNextTask = (id, step, item, o) => (byId[id] && byId[id].bank ? nextTask(byId[id].bank, step, item, o) : null);
   // the answered task goes to the end of the list; sxr counts the times a sentence had to come again (more are needed then)
@@ -1074,6 +1089,43 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     return d[A.length][B.length];
   }
+  // ── marking a translation (PD3-83), from the design's translate.js. ok: patterns of accepted answers, (a|b) = either one ──
+  const Translate = (() => {
+    const norm = s => String(s).normalize("NFC").toLocaleLowerCase("da").replace(/[.,!?;:"”“«»…\-–—]/g, " ").replace(/\s+/g, " ").trim();
+    const expand = p => { const m = /\(([^()]*)\)/.exec(p); return m ? m[1].split("|").flatMap(x => expand(p.slice(0, m.index) + x + p.slice(m.index + m[0].length))) : [p]; };
+    const LETTERS = 2;        // this many wrong letters in the whole answer still count as right
+    // never just spelling: another form of the word being learnt, and words of up to 3 letters (en/et, af/på, at/og)
+    const cost = (w, y, forms) => (w === y || fold(w) === fold(y) ? 0 : forms.has(fold(w)) || y.length < 4 ? 99 : osa(fold(w), fold(y)));
+    function align(a, b) {    // longest common run of words: which words of each side have no match
+      const L = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+      for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = fold(a[i]) === fold(b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      const A = a.map(w => [w, false]), B = b.map(w => [w, false]);
+      for (let i = 0, j = 0; i < a.length && j < b.length;) if (fold(a[i]) === fold(b[j])) { A[i++][1] = true; B[j++][1] = true; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+      return { yours: A, right: B, same: L[0][0] };
+    }
+    // kind: right | spelling | order | wrong
+    function check(text, ok, words) {
+      const forms = new Set(words.map(x => fold(norm(x)))), t = norm(text), x = t.split(" "), all = ok.flatMap(expand);
+      if (all.some(a => fold(norm(a)) === fold(t))) return { kind: "right" };
+      // the words as written, for the sheet: capitals kept, punctuation dropped
+      const shown = s => String(s).replace(/[.,!?;:"”“«»…\-–—]/g, " ").trim().split(/\s+/);
+      const back = (pairs, s) => { const w = shown(s); return pairs.map((q, i) => [w[i] || q[0], q[1]]); };
+      // the sheet compares with the closest accepted answer: fewest wrong letters, else the same words in another order, else the most words in common
+      const bag = list => list.map(fold).sort().join(" "), mine = bag(x);
+      let near = null, order = null, best = null;
+      for (const a of all) {
+        const y = norm(a).split(" "), d = align(x, y), score = d.same / Math.max(x.length, y.length);
+        const res = { answer: a, yours: back(d.yours, text), right: back(d.right, a) };
+        const off = x.length === y.length ? x.reduce((n, w, i) => n + cost(w, y[i], forms), 0) : 99;
+        if (off <= LETTERS && (!near || off < near.off)) near = { off, res };
+        if (bag(y) === mine && (!order || score > order.score)) order = { score, res };
+        if (!best || score > best.score) best = { score, res };
+      }
+      return near ? { kind: "spelling", ...near.res } : order ? { kind: "order", ...order.res } : { kind: "wrong", ...best.res };
+    }
+    return { check, expand };
+  })();
+  window.__ordTranslate = Translate.check;
   // phrases and reading words: commas and other marks are not graded
   const typP = s => typ(s).replace(/[,.;:!?…\/]/g, "").replace(/\s+/g, " ").trim();
   function judge(typed, answers, nf = typ) {
@@ -1687,7 +1739,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
   }
   function cardNodes(c) {
-    if (c.task) return c.task.type === "type" ? typeCard(c) : bankCard(c);
+    if (c.task) return c.task.type === "type" ? typeCard(c) : c.task.type === "tr" ? translateCard(c) : bankCard(c);
     return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "pic" ? picCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
       : c.kind === "fill" ? fillCard(c) : c.kind === "dict" ? dictCard(c) : c.kind === "recall" ? recallCard(c) : matchCard(c);
   }
@@ -2158,21 +2210,45 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // grade a step 3–7 card: res "right" | "almost" | "wrong"; returns true when the right answer was slow
   function gradeNew(c, res) {
     const w = byId[c.word];
-    const slow = res === "right" && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
+    const slow = res === "right" && !S.graded.has(w.id) && (c.took != null ? c.took : performance.now() - c.t0) > slowMs(c.kind);
+    const was = storedItem(w.id), inIgen = !!was && (was.rs === 7 || !!was.ig);      // before the answer: a first Sig is not Igen yet
     grade(res);
     gradeItem(w.id, res === "right" ? (slow ? "slow" : "right") : res, c.at, !!c.choices && !!c.task && c.at === 7);
-    if (c.task) useTask(w.id, c.task.id, c.at === 7);
+    if (c.task) useTask(w.id, c.task.id, c.at === 7 && inIgen);
     if (res === "wrong") {
       markMissed(w.id);
       if (!c.retry) {          // a retry of a different kind comes as the third card after this one
         const st = Math.max(0, S.start[w.id] - 2), e = effStep(st, w), k = cardOf(e);
-        S.q.splice(Math.min(2, S.q.length), 0, w.bank ? { kind: "bank", word: w.id, retry: true, step: st } : k === "hear" ? { kind: "hear", word: w.id, retry: true, noRetry: true, step: e } : { kind: k, word: w.id, retry: true, step: e });
+        c.again = w.bank ? { kind: "bank", word: w.id, retry: true, step: st } : k === "hear" ? { kind: "hear", word: w.id, retry: true, noRetry: true, step: e } : { kind: k, word: w.id, retry: true, step: e };
+        S.q.splice(Math.min(2, S.q.length), 0, c.again);
       }
     }
     finishCard(res);
     return slow;
   }
   const sheetItem = (c, extra) => Object.assign({ k: c.kind, w: byId[c.word], dots: c.word, c }, extra);
+
+  // the stored item and the session's counts before an answer, and putting them back: the learner says the answer was right
+  function snapshot(id) {
+    const it = storedItem(id);
+    return { item: it && JSON.parse(JSON.stringify(it)), streak: S.streak, best: S.best, graded: S.graded.has(id), start: S.start[id],
+      missed: S.missed.slice(), rep: S.rep && S.rep.slice(), rcycle: S.rcycle && S.rcycle.slice(), done: S.done, klip: S.klip.length };
+  }
+  function mineIsRight(c, b, inp) {
+    if (!S || S.cur !== c) return;
+    const id = c.word;
+    // Gentag changes nothing on a right answer, but sync keeps the copy with the later day: the put-back item is dated today
+    mutate(P => { if (b.item) P.items[id] = S.practice ? { ...b.item, last: today() } : b.item; else delete P.items[id]; });
+    S.streak = b.streak; S.best = b.best; S.missed = b.missed; S.done = b.done; S.klip.length = b.klip;
+    S.rep = b.rep; S.rcycle = b.rcycle;
+    if (b.graded) S.graded.add(id); else S.graded.delete(id);
+    if (b.start === undefined) delete S.start[id]; else S.start[id] = b.start;
+    S.q = S.q.filter(q => q !== c.again);
+    const slow = gradeNew(c, "right");
+    inp.dataset.state = inp.parentNode.dataset.state = "right";
+    const mark = inp.parentNode.querySelector(".ord-mark"); if (mark) mark.dataset.i = "check";
+    openSheet("right", [sheetItem(c, { slow, typed: inp.value.trim(), tr: { kind: "right" } })], [inp]);
+  }
 
   // Hvilken betydning?
   function senseCard(c) {
@@ -2289,8 +2365,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
 
   // the typed cards: Udfyld, Hør og skriv, Sig det / skriv det
-  function answerBlock(c) {
-    const inp = el("input", { id: "ordType", type: "text", lang: "da", autocapitalize: "off", autocorrect: "off", autocomplete: "off", spellcheck: "false",
+  function answerBlock(c, long) {      // long: a whole sentence, in a box of several lines (Enter still sends it)
+    const inp = el(long ? "textarea" : "input", { id: "ordType", type: long ? null : "text", rows: long ? "2" : null, lang: "da", autocapitalize: "off", autocorrect: "off", autocomplete: "off", spellcheck: "false",
       enterkeyhint: "done", inputmode: "text", "aria-label": t("of.input") });
     const chk = el("button", { type: "button", id: "ordCheck", class: "btn ord-btn solid big", disabled: true }, t("of.check"));
     const dk = el("button", { type: "button", id: "ordDunno", class: "btn ord-btn text" }, t("of.dunno"));
@@ -2298,6 +2374,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     inp.addEventListener("input", () => { chk.disabled = !typ(inp.value); });
     inp.addEventListener("keydown", e => {
       if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+      if (long) e.preventDefault();      // never a line break in the box
       if (!typ(inp.value)) return;
       e.preventDefault(); checkTyped(c, false);
     });
@@ -2314,17 +2391,24 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!dunno && !typ(v)) return;
     c.answered = true;
     inp.readOnly = true; inp.disabled = true; inp.blur();
-    const w = byId[c.word], res = dunno ? "wrong" : c.task ? judgeBank(c, v) : judgeFor(w, c.kind, v);
+    const w = byId[c.word], tr = c.task && c.task.type === "tr" && !dunno ? Translate.check(v, c.task.ok, w.bank.words) : null;
+    // a translation with up to 2 wrong letters counts as right (the card says to check the spelling)
+    const res = dunno ? "wrong" : tr ? (tr.kind === "right" || tr.kind === "spelling" ? "right" : "wrong") : c.task ? judgeBank(c, v) : judgeFor(w, c.kind, v);
+    const look = tr && tr.kind === "spelling" ? "almost" : res;
     if (res !== "almost") Sound.play("tap");      // grade("almost") plays the tap itself
     if (c.kind === "recall") Speech.say(w.da);     // fill says nothing, dict has already said the word
+    // for Mit svar er også rigtigt: what the answer changes, as it was before it
+    const before = tr && tr.kind === "wrong" ? snapshot(c.word) : null;
+    c.took = performance.now() - c.t0;
     const slow = gradeNew(c, res);
-    inp.dataset.state = res;
-    inp.parentNode.dataset.state = res;
-    inp.after(el("i", { class: "k-i ord-mark", "data-i": res === "right" ? "check" : res === "almost" ? "almost" : "x", "aria-hidden": "true" }));
+    inp.dataset.state = look;
+    inp.parentNode.dataset.state = look;
+    inp.after(el("i", { class: "k-i ord-mark", "data-i": look === "right" ? "check" : look === "almost" ? "almost" : "x", "aria-hidden": "true" }));
     chk.hidden = true; dk.hidden = true;
     card.classList.add("answered");
-    const formNote = res === "wrong" && !dunno && (c.kind === "fill" ? formsOf(w).includes(typ(v)) : !!c.task && bankForms(w.bank).has(typ(v)));
-    openSheet(res, [sheetItem(c, { slow, typed: dunno ? null : v.trim(), formNote })], [inp]);
+    const formNote = res === "wrong" && !dunno && (c.kind === "fill" ? formsOf(w).includes(typ(v)) : !!c.task && !tr && bankForms(w.bank).has(typ(v)));
+    const title = tr && tr.kind !== "right" && tr.kind !== "wrong" ? t("of.tr." + tr.kind) : null;
+    openSheet(look, [sheetItem(c, { slow, typed: dunno ? null : v.trim(), formNote, tr, mine: before && (() => mineIsRight(c, before, inp)) })], [inp], title);
   }
   function fillCard(c) {
     const w = byId[c.word], ex = w.ex, [a, b] = ex.hl;
@@ -2418,6 +2502,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       el("div", { class: "k-card ord-sent" }, gapSentence(c.task), exEn(c.task)),
       answerBlock(c));
   }
+  function translateCard(c) {
+    const tk = c.task, w = byId[c.word];
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("div", { class: "k-card ord-sent" }, el("p", { class: "ord-ex", lang: "en" }, tk.en, "\u00a0", ai()), el("p", { class: "ord-truse" }, t("of.tr.use", w.da))),
+      answerBlock(c, true));
+  }
   // Udfyld's typo rule, but another form of the word is always wrong
   const bankForms = b => new Set([...b.words, ...b.forms.map(f => String(f.form).replace(/^(at|en|et|har|er|bliver) /i, ""))].map(typ));
   // another choice of the word's cards is never "almost right"; it is not always a real form, so only bankForms gets that note
@@ -2431,7 +2522,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function bankSheet(it) {
     const w = it.w, c = it.c, tk = c.task, b = w.bank, kids = [];
     let answer;
-    if (tk.type === "sit") {
+    if (tk.type === "tr") {
+      const good = !!it.tr && it.tr.kind === "right", marked = (list, cls) => list.flatMap(([x, ok], i) => [i ? " " : "", ok ? x : el("b", { class: cls }, x)]);
+      if (good) answer = el("p", { class: "ord-sheet-answer", lang: "da" }, it.typed);
+      else if (it.tr) {
+        answer = el("div", null,
+          el("p", { class: "ord-typed" }, t("of.tr.yours"), " ", el("span", { lang: "da" }, ...marked(it.tr.yours, "ord-off"))),
+          el("p", { class: "ord-closest" }, t(tk.ok.flatMap(Translate.expand).length > 1 ? "of.tr.closest" : "of.tr.right")),
+          el("p", { class: "ord-sheet-answer", lang: "da" }, ...marked(it.tr.right, "ord-missing")));
+      } else answer = el("p", { class: "ord-sheet-answer", lang: "da" }, tk.da || Translate.expand(tk.ok[0])[0]);
+    } else if (tk.type === "sit") {
       answer = ruleLine(w);
       kids.push(el("p", { class: "ord-ex", lang: "da" }, tk.a));
     } else {
@@ -2443,6 +2543,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     kids.push(el("p", { class: "ord-trapwhy", lang: "da" }, tk.why.da, el("span", { class: "en", lang: "en" }, tk.why.en), ai()), partnerLine(b), srcLine(tk.src));
     if (it.more) kids.push(moreBtn(w));
+    if (it.mine) {
+      const b = el("button", { type: "button", id: "ordMine", class: "btn ord-btn" }, t("of.tr.mine"));
+      b.addEventListener("click", () => { Sound.play("tap"); it.mine(); });
+      kids.push(b);
+    }
     return [answer, el("div", { class: "ord-sheet-why" }, ...kids.filter(Boolean))];
   }
   function srcLine(src) {
@@ -2574,10 +2679,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     kids.push(answer, el("div", { class: "ord-sheet-why" }, ...why.filter(Boolean)));
     return kids;
   }
-  function openSheet(result, items, lift) {
+  function openSheet(result, items, lift, title) {
     if (result === true) result = "right"; else if (result === false) result = "wrong";
     const h = el("h3", { id: "ordSheetH" }, el("span", { class: "k-fb-ico", "aria-hidden": "true" }, ico(result === "right" ? "check" : result === "almost" ? "almost" : "x")),
-      t(result === "right" ? "of.right" : result === "almost" ? "of.almost" : "of.wrong"));
+      title || t(result === "right" ? "of.right" : result === "almost" ? "of.almost" : "of.wrong"));
     const kids = [h];
     let moreOn = false;      // the Forklar mere button goes on the first entry that has an explanation, so its id is unique
     for (const it of items) {
@@ -2590,7 +2695,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         else kids.push(
           ruleLine(it.w),
           el("div", { class: "ord-sheet-why" }, it.chose ? el("p", { class: "ord-chose" }, it.chose) : null, exRow(it.w), it.more ? moreBtn(it.w) : null));
-        kids.push(result === "almost" ? el("p", { class: "ord-almost" }, t("of.almostnote")) : null,
+        kids.push(result === "almost" && !(it.tr) ? el("p", { class: "ord-almost" }, t("of.almostnote")) : null,
           it.slow ? el("p", { class: "ord-slow" }, t("of.slownote")) : null,
           it.dots ? dotsFor(it.dots) : null,
           it.pic && it.more ? moreBtn(it.w) : null,
@@ -2647,6 +2752,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!sheet.hidden) { fitSheet(); document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
   }
   if (vv && vv.addEventListener) { vv.addEventListener("resize", syncKb); vv.addEventListener("scroll", syncKb); }
+  // a sentence to translate is taller than a word: when the keyboard shrinks the screen, scroll Tjek into view, never the English under the top bar
+  function keepCheck() {
+    const inp = card.querySelector("textarea#ordType"), chk = card.querySelector("#ordCheck"), top = card.querySelector(".ord-sent");
+    if (!inp || inp.disabled || !chk || !top || !sheet.hidden) return;
+    const over = chk.getBoundingClientRect().bottom + 8 - (vv ? vv.height + vv.offsetTop : innerHeight);
+    const room = top.getBoundingClientRect().top - ordTop.getBoundingClientRect().bottom - 4;
+    if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room));
+  }
+  window.addEventListener("resize", keepCheck);
+  if (vv && vv.addEventListener) vv.addEventListener("resize", keepCheck);
   function closeSheet() {
     sheet.hidden = true; document.body.classList.remove("ord-sheet-open");
     if (S) S.lift = null;

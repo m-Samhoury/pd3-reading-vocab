@@ -606,6 +606,7 @@ if (recordTo || replayFrom) {
   const taskOf = (w, t) => BANK[w].tasks.find(x => x.id === t);
   const whole = t => (t.da || "").replace("___", t.a);
   const dt = () => attr("#ordCard", "data-task");
+  const sayOf = t => t.ok[0].replace(/\(([^()|]*)[^()]*\)/g, "$1");      // the first accepted answer of the first pattern
   const item = async id => (await stored())?.items?.[id];
   const tapChoice = async text => { const n = (await choices()).find(c => c.t === text)?.n; await tap(`#ordCard button.ord-choice[data-n="${n}"]`); return n; };
   /** answer the card on screen, right or not; returns after the sheet (or, for Mød, on the next card) */
@@ -616,6 +617,7 @@ if (recordTo || replayFrom) {
       BANK[c.word] ||= await bankOf(c.word);
       const task = taskOf(c.word, t);
       if (task.type === "type") { await typeIn(right ? task.a : "xxxx"); await key("Enter"); }
+      else if (task.type === "tr") { await typeIn(right ? sayOf(task) : "xxxx"); await key("Enter"); }
       else await tapChoice(right ? task.a : task.o.find(o => o !== task.a));
     } else if (c.kind === "recall") { await typeIn(right ? own[c.word].bare || own[c.word].da : "xxxx"); await key("Enter"); }
     else if (c.kind === "match") {
@@ -642,7 +644,7 @@ if (recordTo || replayFrom) {
     for (let step = 0; step <= 7; step++) {
       let c = await at(id, { step });
       const t = await dt();
-      if (step === 7) { got.push(c.kind === "recall" ? "ok" : c.kind); continue; }
+      if (step === 7) { got.push(c.kind === "btr" && taskOf(id, t).step === "sig" ? "ok" : c.kind); continue; }
       const task = t && taskOf(id, t);
       // a word with no task at a step moves to the next one
       const x = c.step != null ? Number(c.step) : -1;
@@ -655,7 +657,7 @@ if (recordTo || replayFrom) {
         if ((task.type === "pick" || task.type === "type") && task.da.includes("___") && seen.includes(whole(task))) leak = { t, seen: seen.slice(0, 200) };
       }
     }
-    check(`B-2 ${id}: steps 0 to 7 give the table's card (step 7: Sig det / skriv det)`, got.every(x => x === "ok"), got);
+    check(`B-2 ${id}: steps 0 to 7 give the table's card (step 7: a sentence to translate)`, got.every(x => x === "ok"), got);
     check(`B-2 ${id}: before the answer the card and its labels do not give the answer`, !leak, leak);
   }
 
@@ -681,7 +683,7 @@ if (recordTo || replayFrom) {
   // B-3 the whole ladder of one new word, a day at a time, with the stored progress carried over: never a sentence twice
   for (const id of B_IDS) {
     let prog = seedOnly({ [id]: mk({ box: 0, due: T, step: 0, n: 1 }) }), day = T, shown = [], kinds = [], again = [], bad = null;
-    const usable = BANK[id].tasks.filter(t => t.type !== "tr");
+    const usable = BANK[id].tasks;
     for (let d = 0; d < 26; d++) {
       await lb(prog, { today: day });
       await goTap();
@@ -703,7 +705,7 @@ if (recordTo || replayFrom) {
       prog = { [KEY]: all };
     }
     const it = prog[KEY].items[id], distinct = new Set(shown).size;
-    check(`B-3 ${id}: the ladder runs to Igen, each sentence once until all are used, also over reloads`, !bad && distinct >= 8 && (!again.length || shown.indexOf(again[0]) >= 0) && kinds.includes("recall") && it.step === 7, { bad, kinds: kinds.join(","), distinct, of: usable.length, again: again.length });
+    check(`B-3 ${id}: the ladder runs to Igen, each sentence once until all are used, also over reloads`, !bad && distinct >= 8 && (!again.length || shown.indexOf(again[0]) >= 0) && kinds.includes("tr") && !kinds.includes("recall") && it.step === 7, { bad, kinds: kinds.join(","), distinct, of: usable.length, again: again.length });
     check(`B-3 ${id}: sx holds the used tasks, the last used at the end, and a choice card at step 7 leaves rs alone`, it.sx.at(-1) === shown.at(-1) && new Set(it.sx).size === it.sx.length && it.sx.length === distinct && it.rs === 7 && (again.length ? it.sxr === again.length : !it.sxr), { sx: it.sx, rs: it.rs, sxr: it.sxr, again: again.length });
   }
 
@@ -823,6 +825,67 @@ if (recordTo || replayFrom) {
     check("B-9 the word list has no such phrase", !(await exists(`#ordList tr[data-word="${ph}"]`)) && await exists(`#ordList tr[data-word="e:henvise"]`));
   }
 
+  // C (PD3-83) Sig: translate a sentence
+  {
+    const all = B_IDS.flatMap(id => BANK[id].tasks.filter(t => t.type === "tr").map(t => ({ id, t })));
+    const marks = await ev(`(${J(all.map(x => ({ ok: x.t.ok, words: BANK[x.id].words })))}).flatMap(q => q.ok.flatMap(p => { const ex = s => { const m = /\\(([^()]*)\\)/.exec(s); return m ? m[1].split("|").flatMap(x => ex(s.slice(0, m.index) + x + s.slice(m.index + m[0].length))) : [s]; }; return ex(p); }).map(a => [a, window.__ordTranslate(a, q.ok, q.words).kind]))`);
+    check("C-1 every accepted answer of every sentence of the five words is right", all.length >= 10 && marks.length >= all.length && marks.every(m => m[1] === "right"), { sentences: all.length, bad: marks.filter(m => m[1] !== "right").slice(0, 3) });
+    const id = "e:henvise", ok = ["I går henviste kommunen mig til (en sprogskole|et sprogcenter)"], words = BANK[id].words;
+    const kind = async s => (await ev(`window.__ordTranslate(${J(s)}, ${J(ok)}, ${J(words)})`));
+    const cases = [["i gaar henviste kommunen mig til en sprogskole.", "right"], ["I går henviste komunen mig til en sprogskole", "spelling"], ["I går henviste komunen mig til en sprogskol", "spelling"],
+      ["I går henviste komune mig til en sprogskol", "wrong"], ["I går henvise kommunen mig til en sprogskole", "wrong"], ["I går henviste kommunen mig til et sprogskole", "wrong"],
+      ["I går henviste kommunen mig på en sprogskole", "wrong"], ["I går kommunen henviste mig til en sprogskole", "order"]];
+    const got = []; for (const [s, want] of cases) got.push([s, want, (await kind(s)).kind]);
+    check("C-2 1 or 2 wrong letters are spelling, 3 are wrong; word form, en/et, preposition wrong; word order", got.every(g => g[1] === g[2]), got.filter(g => g[1] !== g[2]));
+    const off = (await kind("I går henviste kommunen mig på en sprogskole")).yours.filter(w => !w[1]).map(w => w[0]);
+    check("C-2 the wrong word is marked", deq(off, ["på"]), off);
+
+    const more = [["I gaar henviste komunen mig til en sprogskole", "spelling"], ["I gaar kommunen henviste mig til en sprogskole", "order"]];
+    const got2 = []; for (const [s, want] of more) got2.push([s, want, (await kind(s)).kind]);
+    check("C-2b ae/oe/aa never count, also next to a slip or a wrong order", got2.every(g => g[1] === g[2]), got2);
+    const task = () => dt().then(t => taskOf(id, t));
+    const start = async () => { const c = await at(id, { step: 7, box: 3, run: 2, rs: 6 }); return c; };
+    let c = await start();
+    let t = await task();
+    check("C-3 step 7 is a sentence to translate: English, the word to use, a text box", c.kind === "btr" && t.step === "sig" && (await txt("#ordCard .ord-ex")).includes(t.en) && await exists("#ordCard textarea#ordType") && !(await txt("#ordCard")).includes(t.da), { c, da: t.da });
+    await typeIn(sayOf(t)); await key("Enter"); await waitSheet();
+    const right = await item(id);
+    check("C-3 Enter sends it; right: box and step as always, and it counts as typed", (await attr("#ordSheet", "data-result")) === "right" && right.box === 4 && right.rs === 7 && right.run === 3 && right.sx.at(-1) === t.id && !right.ig, right);
+    await start(); t = await task();
+    const long = sayOf(t).split(" ").sort((a, b) => b.length - a.length)[0];
+    await typeIn(sayOf(t).replace(long, long.slice(0, -2) + long.at(-1) + long.at(-2))); await key("Enter"); await waitSheet();
+    const near = await item(id);
+    check("C-3 a spelling slip counts as right and says to check the spelling", (await txt("#ordSheetH")).includes("Næsten, tjek stavningen") && near.box === 4 && near.rs === 7 && !(await exists("#ordSheet .ord-almost")), { near, h: await txt("#ordSheetH") });
+    await start(); t = await task();
+    await typeIn("noget helt andet"); await key("Enter"); await waitSheet();
+    const wrong = await item(id);
+    check("C-4 wrong: today's rules, the right answer, the reason and the button", wrong.box === 0 && wrong.step === 5 && (await exists("#ordMine")) && (await txt("#ordSheet")).includes(t.why.da) && (await exists("#ordSheet .ord-comes")), { wrong, sheet: (await txt("#ordSheet")).slice(0, 200) });
+    await tap("#ordMine", 300);
+    const mine = await item(id);
+    check("C-4 «Mit svar er også rigtigt» gives the same box, step and due date as a right answer", deq(sub(mine, ["box", "step", "due", "run", "rs", "fejl", "w", "n", "sx", "sxr", "ig"]), sub(right, ["box", "step", "due", "run", "rs", "fejl", "w", "n", "sx", "sxr", "ig"])) && (await attr("#ordSheet", "data-result")) === "right" && !(await exists("#ordMine")) && !(await exists("#ordSheet .ord-comes")), { mine, right });
+    await go();
+    check("C-4 the retry is gone: the round ends", await vis("#ordEnd"), await card());
+    await start(); t = await task();
+    const w = sayOf(t).replace(/[.]$/, "").split(" ");
+    await typeIn([w[1], w[0], ...w.slice(2)].join(" ")); await key("Enter"); await waitSheet();
+    check("C-5 right words in the wrong order: its own line, wrong, and no button", (await txt("#ordSheetH")).includes("Rigtige ord, forkert rækkefølge") && !(await exists("#ordMine")) && (await item(id)).box === 0, await txt("#ordSheetH"));
+  }
+
+  // C-6 the English page names the word to use
+  {
+    const c = await at("e:henvise", { step: 7 }, { lang: "en" });
+    check("C-6 the English card says which word to use", c.kind === "btr" && (await txt("#ordCard .ord-truse")).includes(data.own.find(w => w.id === "e:henvise").da), await txt("#ordCard .ord-truse"));
+  }
+
+  // C-7 (AC-8) with the keyboard up (half the height) the English, the box and Tjek are all visible
+  for (const id of B_IDS) {
+    await at(id, { step: 7 }, { width: 375, height: 812 });
+    await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 406, deviceScaleFactor: 1, mobile: true });
+    await sleep(300);
+    const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { h: innerHeight, bar: b("#ordTop").bottom, en: b("#ordCard .ord-sent .ord-ex").top, field: b("#ordType").bottom, chk: b("#ordCheck").bottom }; })()`);
+    check(`C-7 ${id}: English, box and Tjek visible with the keyboard up`, m.h === 406 && m.en >= m.bar - 1 && m.chk <= m.h + 1 && m.field <= m.h, m);
+  }
+
   // B-10 (AC-9) the new cards at 375 and 1280, light and dark
   for (const width of [375, 1280]) for (const dark of [false, true]) {
     const tag = `${width} ${dark ? "dark" : "light"}`, bad = [];
@@ -833,7 +896,7 @@ if (recordTo || replayFrom) {
     };
     await lb(seedOnly({ "e:undersoegelse": mk({ box: 0, due: T, step: 0 }) }), { width, dark });
     await goTap(); await look("meet");
-    for (const [name, step, sx] of [["sit", 0, []], ["hear", 1, []], ["form", 2, []], ["mean", 4, []], ["type", 5, []]]) {
+    for (const [name, step, sx] of [["sit", 0, []], ["hear", 1, []], ["form", 2, []], ["mean", 4, []], ["type", 5, []], ["tr", 7, []]]) {
       const c = await at("e:undersoegelse", { step, sx }, { width, dark });
       await look(name);
       await answer(c, false); await look(name + "-sheet");
