@@ -180,10 +180,10 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Varen er udsolgt.",
-   "en": "The item is sold out.",
+   "da": "Jeg har ikke betalt for varen.",
+   "en": "I have not paid for the item. (Not: produktet)",
    "ok": [
-    "(Varen|Den vare) er udsolgt"
+    "Jeg har ikke betalt (for varen|varen)"
    ],
    "why": {
     "da": "varen",
@@ -198,9 +198,9 @@
    "step": "sig",
    "type": "tr",
    "da": "Hvor meget koster de varer?",
-   "en": "How much do those items cost?",
+   "en": "How much do those items cost? (Not: produkter)",
    "ok": [
-    "Hvor meget koster (de varer|varerne)"
+    "(Hvor meget|Hvad) koster (de|de der) varer"
    ],
    "clue": "de",
    "why": {
@@ -223,7 +223,6 @@
     "varer",
     "varme"
    ],
-   "clue": "posten",
    "why": {
     "da": "-rne: flertal, bestemt.",
     "en": "-rne: plural, definite."

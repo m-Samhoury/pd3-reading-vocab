@@ -92,7 +92,6 @@
     "en lederen",
     "lederet"
    ],
-   "clue": "min ferie",
    "why": {
     "da": "Den bestemte leder: -en.",
     "en": "The particular boss: -en."
@@ -105,18 +104,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Alle ___ i kommunen var til mødet.",
-   "en": "All the managers in the council were at the meeting.",
+   "da": "De fleste af ___ i kommunen var til mødet.",
+   "en": "Most of the managers in the council were at the meeting.",
    "a": "lederne",
    "o": [
     "lederne",
     "ledere",
     "lederen"
    ],
-   "clue": "i kommunen",
+   "clue": "De fleste af",
    "why": {
-    "da": "De bestemte ledere i kommunen: -ne.",
-    "en": "The particular managers: -ne."
+    "da": "de fleste af + bestemt flertal: -ne.",
+    "en": "most of the + definite plural: -ne."
    },
    "src": {
     "kind": "written"
@@ -186,14 +185,14 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Min leder er meget sød.",
-   "en": "My boss is very nice.",
+   "da": "Hvem er din leder?",
+   "en": "Who is your boss? (Not: chef)",
    "ok": [
-    "Min leder er (meget|virkelig|rigtig) (sød|rar|flink)"
+    "Hvem er din leder"
    ],
    "why": {
-    "da": "min leder",
-    "en": "my boss"
+    "da": "din leder",
+    "en": "your boss"
    },
    "src": {
     "kind": "written"
@@ -204,7 +203,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Vi har fået en ny leder.",
-   "en": "We have got a new boss.",
+   "en": "We have got a new boss. (Not: chef)",
    "ok": [
     "Vi har fået en ny leder"
    ],
@@ -228,7 +227,6 @@
     "leder",
     "læderet"
    ],
-   "clue": "travlt",
    "why": {
     "da": "-en: den bestemte leder.",
     "en": "-en: the particular boss."

@@ -148,10 +148,10 @@
    "id": "t07",
    "step": "sig",
    "type": "tr",
-   "da": "Toget kører direkte til Odense.",
-   "en": "The train goes directly to Odense.",
+   "da": "Vi kører direkte til hotellet.",
+   "en": "We are driving directly to the hotel.",
    "ok": [
-    "Toget (kører|går) direkte til Odense"
+    "Vi kører direkte til hotellet"
    ],
    "why": {
     "da": "direkte til + sted",
@@ -165,14 +165,14 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Du skal gå direkte hjem.",
-   "en": "You must go straight home.",
+   "da": "Jeg vil gerne tale direkte med lægen.",
+   "en": "I would like to speak directly with the doctor.",
    "ok": [
-    "Du (skal|må) gå direkte hjem"
+    "Jeg vil gerne (tale|snakke) direkte med lægen"
    ],
    "why": {
-    "da": "gå direkte hjem = uden stop.",
-    "en": "without stops."
+    "da": "tale direkte med + person",
+    "en": "speak directly with + person"
    },
    "src": {
     "kind": "written"
@@ -229,7 +229,7 @@
    ],
    "clue": "besked",
    "why": {
-    "da": "en direkte besked: ingen ending.",
+    "da": "en direkte besked: ingen endelse.",
     "en": "no ending."
    },
    "src": {

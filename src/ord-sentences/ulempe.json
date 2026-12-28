@@ -121,18 +121,18 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "Har du tænkt over ___ ved at flytte?",
-   "en": "Have you thought about the disadvantages of moving?",
-   "a": "ulemperne",
+   "da": "___ ved at flytte er ikke så store.",
+   "en": "The disadvantages of moving are not so big.",
+   "a": "Ulemperne",
    "o": [
-    "ulemperne",
-    "ulemper",
-    "ulempen"
+    "Ulemperne",
+    "Ulempen",
+    "Ulempe"
    ],
-   "clue": "at flytte",
+   "clue": "store",
    "why": {
-    "da": "Ulemperne ved noget bestemt: -rne.",
-    "en": "Particular drawbacks: -rne."
+    "da": "store: flertal, så -rne.",
+    "en": "store: plural, so -rne."
    },
    "src": {
     "kind": "written"
@@ -185,10 +185,10 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Det eneste gode er lønnen, men ___ er de lange dage.",
-   "en": "The only good thing is the pay, but the drawback is the long days.",
+   "da": "Lønnen er god, men ___ er den lange arbejdstid.",
+   "en": "The pay is good, but the drawback is the long working hours.",
    "a": "ulempen",
-   "clue": "er de lange dage",
+   "clue": "den lange arbejdstid",
    "why": {
     "da": "Den bestemte ulempe: -n.",
     "en": "The particular drawback: -n."
@@ -218,14 +218,15 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Hvad er fordele og ulemper?",
+   "da": "Hvad er fordelene og ulemperne?",
    "en": "What are the advantages and disadvantages?",
    "ok": [
-    "Hvad er (fordelene og ulemperne|fordele og ulemper)"
+    "Hvad er fordelene og ulemperne",
+    "Hvilke fordele og ulemper er der"
    ],
    "why": {
-    "da": "fordele og ulemper",
-    "en": "pros and cons"
+    "da": "fordelene og ulemperne",
+    "en": "the pros and cons"
    },
    "src": {
     "kind": "written"
@@ -243,7 +244,6 @@
     "ulempe",
     "ulykken"
    ],
-   "clue": "langsom",
    "why": {
     "da": "-n: den bestemte ulempe.",
     "en": "-n: the particular drawback."
@@ -272,8 +272,8 @@
    "id": "t13",
    "step": "igen",
    "type": "pick",
-   "da": "Det er ___ ulempe, at der ingen elevator er.",
-   "en": "It is a disadvantage that there is no lift.",
+   "da": "Larmen er ___ ulempe for naboerne.",
+   "en": "The noise is a disadvantage for the neighbours.",
    "a": "en",
    "o": [
     "en",

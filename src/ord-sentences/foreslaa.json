@@ -180,10 +180,10 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Hvad foreslår du?",
-   "en": "What do you suggest?",
+   "da": "Jeg foreslår et møde på fredag.",
+   "en": "I suggest a meeting on Friday.",
    "ok": [
-    "Hvad foreslår du"
+    "Jeg foreslår et møde (på fredag|fredag)"
    ],
    "why": {
     "da": "foreslå",

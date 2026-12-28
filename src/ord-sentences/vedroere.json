@@ -208,11 +208,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Det vedrører ikke mig.",
-   "en": "That does not concern me. (Not: angår)",
+   "da": "Loven vedrører kun virksomheder.",
+   "en": "The law only concerns companies. (Not: angår)",
    "ok": [
-    "Det vedrører ikke mig",
-    "Det vedrører mig ikke"
+    "Loven vedrører kun (virksomheder|firmaer)"
    ],
    "why": {
     "da": "vedrøre = angå",
@@ -280,8 +279,8 @@
    "id": "t13",
    "step": "igen",
    "type": "pick",
-   "da": "Forslaget har ikke ___ de unge.",
-   "en": "The proposal has not concerned the young.",
+   "da": "Ændringerne har kun ___ få ansatte.",
+   "en": "The changes have only concerned a few employees.",
    "a": "vedrørt",
    "o": [
     "vedrørt",

@@ -185,14 +185,14 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Nøglen ligger på bordet.",
-   "en": "The key is on the table.",
+   "da": "Der ligger et brev til dig.",
+   "en": "There is a letter for you. (Not: er)",
    "ok": [
-    "Nøglen ligger på bordet"
+    "Der ligger et brev til dig"
    ],
    "why": {
-    "da": "ligger på",
-    "en": "is on"
+    "da": "der ligger = der er",
+    "en": "there is"
    },
    "src": {
     "kind": "written"
@@ -203,7 +203,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Hvor ligger apoteket?",
-   "en": "Where is the pharmacy?",
+   "en": "Where is the pharmacy? (Not: er)",
    "ok": [
     "Hvor ligger apoteket"
    ],
@@ -282,7 +282,7 @@
    "a": "we are the ones who made the mistake",
    "o": [
     "we are the ones who made the mistake",
-    "we found a mistake in a bed",
+    "we are the ones who found the mistake",
     "the mistake has been moved to us"
    ],
    "clue": "hos os",

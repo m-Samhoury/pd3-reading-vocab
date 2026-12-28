@@ -186,7 +186,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Jeg har behov for frisk luft.",
-   "en": "I need fresh air.",
+   "en": "I need fresh air. (Not: har brug for)",
    "ok": [
     "Jeg har behov for (frisk luft|lidt frisk luft|noget frisk luft)"
    ],
@@ -202,10 +202,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Vi har behov for hjælp.",
-   "en": "We need help.",
+   "da": "Byen har behov for flere boliger.",
+   "en": "The town needs more homes. (Not: har brug for)",
    "ok": [
-    "Vi har behov for hjælp"
+    "Byen har behov for flere boliger"
    ],
    "why": {
     "da": "have behov for",
@@ -227,7 +227,6 @@
     "behag",
     "behold"
    ],
-   "clue": "faste",
    "why": {
     "da": "have behov for + noget.",
     "en": "need something."
@@ -240,8 +239,8 @@
    "id": "t11",
    "step": "igen",
    "type": "type",
-   "da": "Mange unge har ___ for at tale med nogen.",
-   "en": "Many young people need to talk to someone.",
+   "da": "Nye medarbejdere har ___ for at stille spørgsmål.",
+   "en": "New employees need to ask questions.",
    "a": "behov",
    "clue": "for at",
    "why": {

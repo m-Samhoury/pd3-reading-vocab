@@ -201,15 +201,15 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg kan ikke få døren til at lukke.",
-   "en": "I cannot get the door to close.",
+   "da": "Chefen får os til at arbejde hurtigere.",
+   "en": "The boss makes us work faster.",
    "ok": [
-    "Jeg kan ikke få døren til at (lukke|lukke sig)"
+    "(Chefen|Lederen) får os til at arbejde hurtigere"
    ],
    "clue": "til at",
    "why": {
-    "da": "få + ting + til at",
-    "en": "get + thing + to"
+    "da": "få + person + til at",
+    "en": "get + person + to"
    },
    "src": {
     "kind": "written"
@@ -236,15 +236,14 @@
    "id": "t11",
    "step": "igen",
    "type": "hear",
-   "da": "Vi fik bilen til at starte igen.",
-   "en": "We got the car to start again.",
+   "da": "Filmen fik hele familien til at græde.",
+   "en": "The film made the whole family cry.",
    "a": "fik",
    "o": [
     "fik",
     "få",
     "fået"
    ],
-   "clue": "igen",
    "why": {
     "da": "fik: datid.",
     "en": "past."

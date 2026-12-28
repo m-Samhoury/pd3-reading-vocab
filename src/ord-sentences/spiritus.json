@@ -115,8 +115,8 @@
    "a": "på",
    "o": [
     "på",
-    "af",
-    "til"
+    "til",
+    "med"
    ],
    "why": {
     "da": "afgift på + vare.",
@@ -169,10 +169,10 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Vi sælger ikke spiritus.",
-   "en": "We do not sell spirits.",
+   "da": "Han drikker kun spiritus til fester.",
+   "en": "He only drinks spirits at parties.",
    "ok": [
-    "Vi sælger ikke spiritus"
+    "Han drikker kun spiritus til (fester|fest)"
    ],
    "why": {
     "da": "spiritus",
@@ -203,18 +203,17 @@
    "id": "t10",
    "step": "igen",
    "type": "hear",
-   "da": "Afgiften på spiritus er meget høj.",
-   "en": "The tax on spirits is very high.",
+   "da": "Der blev drukket meget spiritus til brylluppet.",
+   "en": "A lot of spirits were drunk at the wedding.",
    "a": "spiritus",
    "o": [
     "spiritus",
     "spirituel",
     "spinat"
    ],
-   "clue": "høj",
    "why": {
-    "da": "afgift på spiritus.",
-    "en": "tax on spirits."
+    "da": "spiritus = stærk alkohol.",
+    "en": "strong alcohol."
    },
    "src": {
     "kind": "written"
@@ -241,7 +240,7 @@
    "step": "igen",
    "type": "pick",
    "da": "Der er ingen ___ i den drink.",
-   "en": "There is no spirit in that drink.",
+   "en": "There are no spirits in that drink.",
    "a": "spiritus",
    "o": [
     "spiritus",

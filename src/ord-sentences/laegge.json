@@ -169,8 +169,8 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Vil du ___ avisen på bordet?",
-   "en": "Will you put the newspaper on the table?",
+   "da": "Vil du ___ papirerne i mappen?",
+   "en": "Will you put the papers in the folder?",
    "a": "lægge",
    "clue": "Vil du",
    "why": {
@@ -185,10 +185,10 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg lagde bogen på bordet.",
-   "en": "I put the book on the table.",
+   "da": "Vi lagde tæppet på gulvet.",
+   "en": "We put the carpet on the floor.",
    "ok": [
-    "Jeg (lagde|har lagt) bogen på bordet"
+    "Vi (lagde|har lagt) tæppet på gulvet"
    ],
    "why": {
     "da": "lægge: med genstand",
@@ -202,10 +202,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Hvor skal jeg lægge tasken?",
-   "en": "Where should I put the bag?",
+   "da": "Hvor skal jeg lægge brevet?",
+   "en": "Where should I put the letter?",
    "ok": [
-    "Hvor skal jeg lægge (tasken|min taske)"
+    "Hvor skal jeg lægge brevet"
    ],
    "why": {
     "da": "lægge + genstand",
@@ -277,18 +277,18 @@
    "id": "t13",
    "step": "igen",
    "type": "sense",
-   "da": "Kommunen vil lægge en ny plan.",
-   "en": "The council wants to make a new plan.",
-   "a": "make a new plan",
+   "da": "Han blev vred og lagde på.",
+   "en": "He got angry and hung up.",
+   "a": "he ended the phone call",
    "o": [
-    "make a new plan",
-    "hide an old plan",
-    "put a paper on a table"
+    "he ended the phone call",
+    "he put something on the table",
+    "he went to bed"
    ],
-   "clue": "plan",
+   "clue": "på",
    "why": {
-    "da": "lægge en plan = lave en plan.",
-    "en": "make a plan."
+    "da": "lægge på = slutte en samtale i telefonen.",
+    "en": "to hang up."
    },
    "src": {
     "kind": "written"

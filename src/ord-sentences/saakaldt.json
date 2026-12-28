@@ -36,7 +36,7 @@
    "o": [
     "Din ven lovede at hjælpe, men gik bare. Du tvivler på, at det er en rigtig ven.",
     "Din ven hjalp dig hele dagen, og du er meget glad.",
-    "Din ven hedder Peter, og I går i samme skole."
+    "Din ven hedder Peter, og I går på samme skole."
    ],
    "why": {
     "da": "såkaldt viser, at man tvivler på ordet.",
@@ -68,8 +68,8 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Min ___ nabo hilser aldrig.",
-   "en": "My so-called neighbour never says hello.",
+   "da": "Min ___ hjælper gjorde ingenting.",
+   "en": "My so-called helper did nothing.",
    "a": "såkaldte",
    "o": [
     "såkaldte",
@@ -89,8 +89,8 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Butikken holder et ___ supertilbud.",
-   "en": "The shop is running a so-called super offer.",
+   "da": "Butikken har et ___ supertilbud.",
+   "en": "The shop has a so-called super offer.",
    "a": "såkaldt",
    "o": [
     "såkaldt",
@@ -99,7 +99,7 @@
    ],
    "clue": "et",
    "why": {
-    "da": "et + adjektiv på -t: ingen ekstra ending.",
+    "da": "et + adjektiv på -t: ingen ekstra endelse.",
     "en": "no extra ending."
    },
    "src": {
@@ -193,12 +193,12 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Det er min såkaldte ven.",
-   "en": "That is my so-called friend.",
+   "da": "Min såkaldte ferie var kedelig.",
+   "en": "My so-called holiday was boring.",
    "ok": [
-    "Det er min såkaldte ven"
+    "Min såkaldte ferie var kedelig"
    ],
-   "clue": "min",
+   "clue": "Min",
    "why": {
     "da": "min såkaldte",
     "en": "my so-called"
@@ -229,8 +229,8 @@
    "id": "t11",
    "step": "igen",
    "type": "hear",
-   "da": "Det er et såkaldt smart ur.",
-   "en": "It is a so-called smart watch.",
+   "da": "Det er et såkaldt smartur.",
+   "en": "It is a so-called smartwatch.",
    "a": "såkaldt",
    "o": [
     "såkaldt",

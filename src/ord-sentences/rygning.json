@@ -69,15 +69,14 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Kan ___ på arbejdet blive forbudt helt?",
-   "en": "Can smoking at work be banned completely?",
+   "da": "Skal ___ være helt forbudt på arbejdspladser?",
+   "en": "Should smoking be completely banned in workplaces?",
    "a": "rygning",
    "o": [
     "rygning",
-    "en rygningen",
-    "rygninget"
+    "ryger",
+    "en rygning"
    ],
-   "clue": "forbudt",
    "why": {
     "da": "Rygning i almindelighed: ingen artikel.",
     "en": "Smoking in general: no article."
@@ -174,7 +173,7 @@
    "da": "Rygning er farligt.",
    "en": "Smoking is dangerous.",
    "ok": [
-    "(Rygning|Rygningen) er (farligt|farlig|skadeligt|skadelig)"
+    "Rygning er (farligt|farlig)"
    ],
    "why": {
     "da": "rygning uden artikel",
@@ -188,14 +187,14 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg er holdt op med rygning.",
-   "en": "I have quit smoking.",
+   "da": "Kampagnen handler om rygning.",
+   "en": "The campaign is about smoking.",
    "ok": [
-    "Jeg (er holdt|har holdt) op med rygning"
+    "Kampagnen (handler om|drejer sig om) rygning"
    ],
    "why": {
-    "da": "holde op med rygning",
-    "en": "quit smoking"
+    "da": "Efter om: rygning uden artikel.",
+    "en": "No article after om."
    },
    "src": {
     "kind": "written"
@@ -247,7 +246,7 @@
    "a": "rygning",
    "o": [
     "rygning",
-    "rygninger",
+    "ryger",
     "en rygning"
    ],
    "clue": "om",

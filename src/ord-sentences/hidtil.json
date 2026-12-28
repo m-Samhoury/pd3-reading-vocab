@@ -50,7 +50,6 @@
     "Hertil",
     "Indtil"
    ],
-   "clue": "kun",
    "why": {
     "da": "hidtil = indtil nu.",
     "en": "so far."
@@ -145,11 +144,11 @@
    "id": "t07",
    "step": "sig",
    "type": "tr",
-   "da": "Hidtil har alt været fint.",
-   "en": "So far everything has been fine. (Not: indtil nu)",
+   "da": "Hidtil har jeg læst tre bøger.",
+   "en": "So far I have read three books. (Not: indtil nu)",
    "ok": [
-    "Hidtil har alt været (fint|godt)",
-    "Alt har hidtil været (fint|godt)"
+    "Hidtil har jeg læst tre bøger",
+    "Jeg har hidtil læst tre bøger"
    ],
    "clue": "Hidtil",
    "why": {
@@ -191,7 +190,7 @@
     "hertil",
     "indtil"
    ],
-   "clue": "klaret",
+   "clue": "har",
    "why": {
     "da": "hidtil står efter har.",
     "en": "after har."
@@ -230,7 +229,7 @@
    ],
    "clue": "Ingen har",
    "why": {
-    "da": "hidtil får aldrig en ending.",
+    "da": "hidtil får aldrig en endelse.",
     "en": "never changes."
    },
    "src": {
@@ -241,18 +240,18 @@
    "id": "t12",
    "step": "igen",
    "type": "sense",
-   "da": "Det er den længste tur, jeg hidtil har taget.",
-   "en": "It is the longest trip I have taken so far.",
-   "a": "up to now",
+   "da": "Prisen er højere end hidtil.",
+   "en": "The price is higher than it has been so far.",
+   "a": "than it has been up to now",
    "o": [
-    "up to now",
-    "in the future",
-    "by mistake"
+    "than it has been up to now",
+    "than it will be next year",
+    "than in other countries"
    ],
-   "clue": "længste",
+   "clue": "end",
    "why": {
-    "da": "hidtil = indtil nu.",
-    "en": "until now."
+    "da": "end hidtil = end indtil nu.",
+    "en": "than up to now."
    },
    "src": {
     "kind": "written"

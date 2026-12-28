@@ -66,7 +66,7 @@
     "operere",
     "opererer"
    ],
-   "clue": "mandags",
+   "clue": "blev",
    "why": {
     "da": "blev opereret = passiv i datid.",
     "en": "past passive."
@@ -101,18 +101,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "I går ___ kirurgen i fire timer.",
-   "en": "Yesterday the surgeon operated for four hours.",
+   "da": "Sidste måned ___ hun sin første patient.",
+   "en": "Last month she operated on her first patient.",
    "a": "opererede",
    "o": [
     "opererede",
     "opererer",
     "opereret"
    ],
-   "clue": "I går",
+   "clue": "Sidste måned",
    "why": {
-    "da": "I går: datid, -ede.",
-    "en": "Yesterday: past, -ede."
+    "da": "Sidste måned: datid, -ede.",
+    "en": "Last month: past, -ede."
    },
    "src": {
     "kind": "written"
@@ -202,15 +202,15 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg skal opereres i næste uge.",
-   "en": "I am having surgery next week.",
+   "da": "Kan I operere ham i dag?",
+   "en": "Can you operate on him today?",
    "ok": [
-    "Jeg skal (opereres|blive opereret) i næste uge"
+    "Kan (I|du) operere ham i dag"
    ],
-   "clue": "skal",
+   "clue": "Kan",
    "why": {
-    "da": "skal opereres",
-    "en": "will have surgery"
+    "da": "kan + navneform",
+    "en": "kan + infinitive"
    },
    "src": {
     "kind": "written"
@@ -221,9 +221,9 @@
    "step": "sig",
    "type": "tr",
    "da": "Hun er blevet opereret for kræft.",
-   "en": "She has had surgery for cancer.",
+   "en": "She has been operated on for cancer.",
    "ok": [
-    "Hun er blevet opereret for kræft"
+    "Hun er (blevet opereret|opereret) for kræft"
    ],
    "clue": "for",
    "why": {
@@ -244,7 +244,7 @@
    "o": [
     "operere",
     "opereret",
-    "opererer"
+    "operation"
    ],
    "clue": "skal",
    "why": {
@@ -283,7 +283,7 @@
     "opereret",
     "at operere"
    ],
-   "clue": "her",
+   "clue": "Vi",
    "why": {
     "da": "Nutid: opererer.",
     "en": "Present: opererer."

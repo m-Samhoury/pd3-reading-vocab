@@ -45,7 +45,7 @@
    "o": [
     "Familien taler om en onkel, som døde sidste år.",
     "Familien taler om en onkel, som flytter til udlandet.",
-    "Familien taler om en onkel, som lige er født."
+    "Familien taler om en onkel, som lige er blevet gift."
    ],
    "why": {
     "da": "afdød = en, der er død.",
@@ -83,7 +83,7 @@
    "o": [
     "afdøde",
     "afdød",
-    "afdødes"
+    "afdødt"
    ],
    "clue": "den",
    "why": {
@@ -200,10 +200,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Den afdøde var min lærer.",
-   "en": "The deceased was my teacher.",
+   "da": "Den afdøde boede alene.",
+   "en": "The deceased lived alone. (Not: døde)",
    "ok": [
-    "Den afdøde var min lærer"
+    "Den afdøde boede alene"
    ],
    "clue": "Den",
    "why": {
@@ -219,7 +219,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Vi mindes de afdøde.",
-   "en": "We remember the deceased.",
+   "en": "We remember the deceased. (Not: døde)",
    "ok": [
     "Vi (mindes|husker) de afdøde"
    ],

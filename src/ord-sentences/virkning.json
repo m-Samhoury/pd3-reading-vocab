@@ -122,7 +122,7 @@
    "step": "makker",
    "type": "pick",
    "da": "Motion har en positiv virkning ___ hjertet, viser forskning.",
-   "en": "Exercise has a positive effect on the heart, research show.",
+   "en": "Exercise has a positive effect on the heart, research shows.",
    "a": "på",
    "o": [
     "på",
@@ -164,7 +164,7 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Kaffen har ingen ___ på mig om morgenen.",
+   "da": "Kaffe har ingen ___ på mig om morgenen.",
    "en": "Coffee has no effect on me in the morning.",
    "a": "virkning",
    "clue": "ingen",
@@ -180,15 +180,15 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Medicinen har en god virkning.",
-   "en": "The medicine has a good effect.",
+   "da": "Støj har en dårlig virkning på søvnen.",
+   "en": "Noise has a bad effect on sleep. (Not: effekt)",
    "ok": [
-    "Medicinen har (en god virkning|god virkning)"
+    "(Støj|Larm) har en (dårlig|negativ) virkning på (søvnen|søvn)"
    ],
    "clue": "en",
    "why": {
-    "da": "en virkning",
-    "en": "an effect"
+    "da": "en virkning på + noget",
+    "en": "an effect on"
    },
    "src": {
     "kind": "written"
@@ -199,9 +199,10 @@
    "step": "sig",
    "type": "tr",
    "da": "Hvad er virkningen af motion?",
-   "en": "What is the effect of exercise?",
+   "en": "What is the effect of exercise? (Not: effekt)",
    "ok": [
-    "Hvad er virkningen af (motion|at motionere)"
+    "Hvad er virkningen af (motion|at motionere)",
+    "Hvilken virkning har motion"
    ],
    "clue": "af",
    "why": {
@@ -224,7 +225,6 @@
     "virkning",
     "virkelig"
    ],
-   "clue": "samme",
    "why": {
     "da": "-en: den bestemte virkning.",
     "en": "-en: the particular effect."

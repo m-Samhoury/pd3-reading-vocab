@@ -84,18 +84,18 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Butikken sælger ___ af træ.",
-   "en": "The shop sells wooden coffins.",
+   "da": "Firmaet laver mange ___ af træ hvert år.",
+   "en": "The company makes many wooden coffins every year.",
    "a": "kister",
    "o": [
     "kister",
     "kiste",
     "kisten"
    ],
-   "clue": "sælger",
+   "clue": "mange",
    "why": {
-    "da": "Flere kister: -r.",
-    "en": "Several coffins: -r."
+    "da": "mange + flertal: -r.",
+    "en": "mange + plural: -r."
    },
    "src": {
     "kind": "written"
@@ -105,15 +105,14 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Seks mænd bar ___ ud af kirken.",
-   "en": "Six men carried the coffin out of the church.",
+   "da": "Præsten stod ved siden af ___.",
+   "en": "The vicar stood next to the coffin.",
    "a": "kisten",
    "o": [
     "kisten",
     "en kisten",
     "kistet"
    ],
-   "clue": "ud af kirken",
    "why": {
     "da": "Den bestemte kiste: -n.",
     "en": "The particular coffin: -n."
@@ -204,12 +203,12 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "De bar en kiste.",
-   "en": "They carried a coffin.",
+   "da": "En kiste koster mange penge.",
+   "en": "A coffin costs a lot of money.",
    "ok": [
-    "De bar en kiste"
+    "En kiste koster (mange penge|meget)"
    ],
-   "clue": "en",
+   "clue": "En",
    "why": {
     "da": "en kiste",
     "en": "a coffin"

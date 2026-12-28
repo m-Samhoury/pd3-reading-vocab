@@ -107,7 +107,6 @@
     "En forkølelsen",
     "Forkølelset"
    ],
-   "clue": "nu",
    "why": {
     "da": "Den bestemte forkølelse: -n.",
     "en": "The particular cold: -n."
@@ -120,8 +119,8 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "Jeg har haft ___ forkølelse hele ugen.",
-   "en": "I have had a cold all week.",
+   "da": "Det er bare ___ forkølelse, ikke influenza.",
+   "en": "It is just a cold, not the flu.",
    "a": "en",
    "o": [
     "en",
@@ -188,7 +187,7 @@
    "a": "forkølelse",
    "clue": "sin",
    "why": {
-    "da": "sin + en-ord uden ending.",
+    "da": "sin + en-ord uden endelse.",
     "en": "sin + en-word with no ending."
    },
    "src": {
@@ -199,12 +198,12 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg har en forkølelse.",
-   "en": "I have a cold.",
+   "da": "En forkølelse er ikke farlig.",
+   "en": "A cold is not dangerous.",
    "ok": [
-    "Jeg har (en forkølelse|fået en forkølelse)"
+    "En forkølelse er ikke farlig"
    ],
-   "clue": "en",
+   "clue": "En",
    "why": {
     "da": "en forkølelse",
     "en": "a cold"
@@ -243,7 +242,6 @@
     "forkølelse",
     "forkølet"
    ],
-   "clue": "væk",
    "why": {
     "da": "-n: den bestemte forkølelse.",
     "en": "-n: the particular cold."
