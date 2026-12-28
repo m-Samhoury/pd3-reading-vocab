@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "e:samraad",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et samråd"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "samrådet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "samråd"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "samrådene"
+  }
+ ],
+ "words": [
+  "samråd",
+  "samrådet",
+  "samrådene"
+ ],
+ "partner": "kalde i samråd · i samråd med + person",
+ "family": "et råd → et samråd",
+ "home": {
+  "id": "h",
+  "da": "Sundhedsministeren bliver kaldt i samråd om ventetiderne.",
+  "en": "The health minister is called to a hearing about the waiting times.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:samraad_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Samrådet i Folketinget handlede om sundhedsvæsenet.",
+   "en": "The hearing in the Folketing was about the healthcare system.",
+   "a": "samrådet",
+   "o": [
+    "samrådet",
+    "samråd",
+    "samrådene"
+   ],
+   "clue": "handlede",
+   "why": {
+    "da": "-et: det bestemte møde.",
+    "en": "-et: the particular meeting."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:samraad_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Udvalget holder ___ samråd om sagen på torsdag.",
+   "en": "The committee holds a hearing about the case on Thursday.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "samråd",
+   "why": {
+    "da": "samråd er et et-ord.",
+    "en": "samråd is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Ministeren har været i to ___ i denne måned.",
+   "en": "The minister has been to two hearings this month.",
+   "a": "samråd",
+   "o": [
+    "samråd",
+    "samrådet",
+    "samråder"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "Flertal er uden ending: to samråd.",
+    "en": "The plural has no ending: to samråd."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg så ___ i fjernsynet i går.",
+   "en": "I saw the hearing on TV yesterday.",
+   "a": "samrådet",
+   "o": [
+    "samrådet",
+    "et samrådet",
+    "samråden"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "Ét bestemt møde i går: -et.",
+    "en": "One particular meeting: -et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:samraad_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Du bør kun ændre din medicin i samråd ___ din læge.",
+   "en": "You should only change your medicine in consultation with your doctor.",
+   "a": "med",
+   "o": [
+    "med",
+    "til",
+    "for"
+   ],
+   "clue": "i samråd",
+   "why": {
+    "da": "i samråd med + person",
+    "en": "in consultation with + person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Ministeren skal i samråd i morgen.",
+   "en": "The minister has to appear at a committee hearing tomorrow.",
+   "a": "The minister must answer politicians' questions.",
+   "o": [
+    "The minister must answer politicians' questions.",
+    "The minister has a holiday tomorrow.",
+    "The minister visits a hospital tomorrow."
+   ],
+   "clue": "skal i",
+   "why": {
+    "da": "i samråd = svare på udvalgets spørgsmål.",
+    "en": "i samråd = answer the committee's questions."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:samraad_1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi besluttede det i samråd med familien.",
+   "en": "We decided it together with the family, after talking it over.",
+   "a": "after talking with them",
+   "o": [
+    "after talking with them",
+    "without asking them",
+    "at a hearing in parliament"
+   ],
+   "clue": "med familien",
+   "why": {
+    "da": "i samråd med = efter at have talt sammen.",
+    "en": "i samråd med = after consulting."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Partierne har krævet et ___ med ministeren om sagen.",
+   "en": "The parties have demanded a hearing with the minister about the case.",
+   "a": "samråd",
+   "clue": "et",
+   "why": {
+    "da": "et + navneord uden -et.",
+    "en": "et + noun without -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Samrådet varede en time.",
+   "en": "The hearing lasted an hour.",
+   "ok": [
+    "Samrådet (varede|tog) en time"
+   ],
+   "clue": "varede",
+   "why": {
+    "da": "the hearing = samrådet.",
+    "en": "the hearing = samrådet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Partiet vil kalde ministeren i samråd.",
+   "en": "The party wants to call the minister to a hearing.",
+   "ok": [
+    "Partiet (vil|ønsker at) kalde ministeren i samråd",
+    "Partiet (vil|ønsker at) (kalde|indkalde) ministeren til (samråd|et samråd)"
+   ],
+   "clue": "kalde",
+   "why": {
+    "da": "kalde nogen i samråd",
+    "en": "call someone to a hearing"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Samrådene i Folketinget kan følges på nettet.",
+   "en": "The hearings in the Folketing can be followed online.",
+   "a": "samrådene",
+   "o": [
+    "samrådene",
+    "samrådet",
+    "samråd"
+   ],
+   "clue": "kan følges",
+   "why": {
+    "da": "-ene: flertal, bestemt.",
+    "en": "-ene: plural, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Planen er lavet i samråd ___ beboerne.",
+   "en": "The plan was made in consultation with the residents.",
+   "a": "med",
+   "clue": "samråd",
+   "why": {
+    "da": "i samråd med + person eller gruppe",
+    "en": "in consultation with"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Et ___ er et møde, hvor en minister svarer på spørgsmål.",
+   "en": "A hearing is a meeting where a minister answers questions.",
+   "a": "samråd",
+   "o": [
+    "samråd",
+    "samrådet",
+    "samråder"
+   ],
+   "clue": "Et",
+   "why": {
+    "da": "Et + navneord uden -et.",
+    "en": "Et + noun without -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

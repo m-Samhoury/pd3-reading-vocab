@@ -1,0 +1,299 @@
+{
+ "v": 1,
+ "id": "e:slippe",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Infinitiv",
+   "form": "at slippe"
+  },
+  {
+   "label": "Nutid",
+   "form": "slipper"
+  },
+  {
+   "label": "Datid",
+   "form": "slap"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er sluppet"
+  }
+ ],
+ "words": [
+  "slippe",
+  "slipper",
+  "slap",
+  "sluppet",
+  "slip"
+ ],
+ "partner": "slippe for + noget · slippe for at + verbum",
+ "family": "at slippe → et slip",
+ "home": {
+  "id": "h",
+  "da": "Jeg slipper for at betale i dag.",
+  "en": "I don't have to pay today.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:slippe_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Patienter slipper for at betale for behandlingen.",
+   "en": "Patients don't have to pay for the treatment.",
+   "a": "slipper",
+   "o": [
+    "slipper",
+    "slippe",
+    "slap"
+   ],
+   "clue": "betale",
+   "why": {
+    "da": "slipper = nutid.",
+    "en": "slipper = present tense."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:slippe_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Heldigvis ___ vi for at stå i kø.",
+   "en": "Luckily we didn't have to queue.",
+   "a": "slap",
+   "o": [
+    "slap",
+    "slippe",
+    "sluppet"
+   ],
+   "clue": "Heldigvis",
+   "why": {
+    "da": "slap er datid af slippe; de andre kan ikke stå her.",
+    "en": "slap is the past of slippe; the others cannot stand here."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:slippe_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg er ___ for at tage med til mødet.",
+   "en": "I have got out of going to the meeting.",
+   "a": "sluppet",
+   "o": [
+    "sluppet",
+    "slap",
+    "slipper"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + sluppet = førnutid.",
+    "en": "er + sluppet = present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Du kan ikke ___ for at betale regningen.",
+   "en": "You cannot get out of paying the bill.",
+   "a": "slippe",
+   "o": [
+    "slippe",
+    "slipper",
+    "sluppet"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: infinitiv.",
+    "en": "After kan: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Med den nye ordning slipper flere patienter ___ lang ventetid hos lægen.",
+   "en": "With the new scheme more patients avoid a long wait at the doctor's.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "fra"
+   ],
+   "clue": "slipper",
+   "why": {
+    "da": "slippe for + noget",
+    "en": "avoid something: slippe for"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:slippe_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Ved at handle på nettet ___ man for at stå i kø.",
+   "en": "By shopping online you avoid queuing.",
+   "a": "slipper",
+   "clue": "man",
+   "why": {
+    "da": "En generel regel: nutid slipper.",
+    "en": "A general rule: present slipper."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Slip hunden løs, så den kan løbe på stranden.",
+   "en": "Let the dog loose so it can run on the beach.",
+   "a": "let go, set free",
+   "o": [
+    "let go, set free",
+    "get out of doing",
+    "run away from"
+   ],
+   "clue": "løbe",
+   "why": {
+    "da": "slippe = give fri, holde op med at holde.",
+    "en": "slippe = let go."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Barnet vil ikke ___ sin mors hånd.",
+   "en": "The child will not let go of their mother's hand.",
+   "a": "slippe",
+   "clue": "vil",
+   "why": {
+    "da": "Efter vil: infinitiv.",
+    "en": "After vil: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne slippe for at lave mad i aften.",
+   "en": "I would like to get out of cooking tonight.",
+   "ok": [
+    "Jeg (vil gerne|vil godt|ville gerne|kunne godt tænke mig at) slippe for at lave mad i aften",
+    "I aften (vil jeg gerne|vil jeg godt|ville jeg gerne|kunne jeg godt tænke mig at) slippe for at lave mad"
+   ],
+   "clue": "for at",
+   "why": {
+    "da": "slippe for at + verbum",
+    "en": "get out of + -ing"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi slap for regnen.",
+   "en": "We avoided the rain.",
+   "ok": [
+    "Vi slap for regnen"
+   ],
+   "clue": "regnen",
+   "why": {
+    "da": "datid af slippe: slap.",
+    "en": "past of slippe: slap."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun slap for en bøde, fordi hun var ny i byen.",
+   "en": "She got away without a fine because she was new in town.",
+   "a": "slap",
+   "o": [
+    "slap",
+    "slipper",
+    "slippe"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "var viser datid: slap.",
+    "en": "var shows the past: slap."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "I går ___ jeg for at vaske op, fordi vi spiste ude.",
+   "en": "Yesterday I did not have to wash up because we ate out.",
+   "a": "slap",
+   "clue": "I går",
+   "why": {
+    "da": "I går = datid: slap.",
+    "en": "I går = past: slap."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Er I nogensinde ___ for at betale skat?",
+   "en": "Have you ever got out of paying tax?",
+   "a": "sluppet",
+   "o": [
+    "sluppet",
+    "slippe",
+    "slap"
+   ],
+   "clue": "Er",
+   "why": {
+    "da": "Er + sluppet.",
+    "en": "Er + sluppet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

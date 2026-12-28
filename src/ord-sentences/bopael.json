@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "e:bopael",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en bopæl"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "bopælen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "bopæle"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "bopælene"
+  }
+ ],
+ "words": [
+  "bopæl",
+  "bopælen",
+  "bopæle",
+  "bopælene"
+ ],
+ "partner": "have bopæl i + sted",
+ "family": "at bo → en bopæl",
+ "home": {
+  "id": "h",
+  "da": "Man skal have bopæl i Danmark for at få sundhedskort.",
+  "en": "You must live in Denmark to get a health card.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:bopael_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min bopæl er i Aarhus.",
+   "en": "My residence is in Aarhus.",
+   "a": "bopæl",
+   "o": [
+    "bopæl",
+    "bopælen",
+    "bopæle"
+   ],
+   "clue": "Min",
+   "why": {
+    "da": "Min + ental uden -en.",
+    "en": "Min + singular without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bopael_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ fast bopæl i Danmark?",
+   "en": "Do you have a permanent address in Denmark?",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "bopæl",
+   "why": {
+    "da": "bopæl er et en-ord.",
+    "en": "bopæl is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Nogle mennesker har to ___, en i byen og en på landet.",
+   "en": "Some people have two homes, one in town and one in the country.",
+   "a": "bopæle",
+   "o": [
+    "bopæle",
+    "bopæl",
+    "bopælen"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "to = flertal: -e.",
+    "en": "to = plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi kender ikke ___, så vi kan ikke sende brevet.",
+   "en": "We do not know your residence, so we cannot send the letter.",
+   "a": "din bopæl",
+   "o": [
+    "din bopæl",
+    "din bopælen",
+    "dine bopæl"
+   ],
+   "why": {
+    "da": "din + ental uden -en.",
+    "en": "din + singular without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Familien har bopæl ___ Odense.",
+   "en": "The family lives in Odense.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "til"
+   ],
+   "clue": "bopæl",
+   "why": {
+    "da": "bopæl i + by",
+    "en": "residence in + town"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kommunen kan se, hvor borgerne har bopæl.",
+   "en": "The municipality can see where citizens live.",
+   "a": "The municipality knows where people live.",
+   "o": [
+    "The municipality knows where people live.",
+    "People can hide where they live.",
+    "The municipality finds jobs for citizens."
+   ],
+   "clue": "se",
+   "why": {
+    "da": "hvor borgerne har bopæl = hvor de bor.",
+    "en": "hvor borgerne har bopæl = where they live."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bopael_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Skriv din ___ på formularen.",
+   "en": "Write your residence on the form.",
+   "a": "bopæl",
+   "clue": "din",
+   "why": {
+    "da": "din + ental uden -en.",
+    "en": "din + singular without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bopael_2"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hvis du skifter bopæl, skal du melde det til kommunen.",
+   "en": "If you move, you must report it to the municipality.",
+   "a": "You must report it when you move.",
+   "o": [
+    "You must report it when you move.",
+    "You must report it when you change jobs.",
+    "You never have to report anything."
+   ],
+   "clue": "skifter",
+   "why": {
+    "da": "skifte bopæl = flytte.",
+    "en": "skifte bopæl = move house."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun har bopæl i Sverige.",
+   "en": "She has her residence in Sweden.",
+   "ok": [
+    "Hun har (bopæl|sin bopæl) i Sverige",
+    "Hendes bopæl er i Sverige"
+   ],
+   "clue": "i",
+   "why": {
+    "da": "have bopæl i + land",
+    "en": "have bopæl i + country"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er din bopæl stadig den samme?",
+   "en": "Is your residence still the same?",
+   "ok": [
+    "Er (din|jeres|Deres) bopæl (stadig|stadigvæk) den samme"
+   ],
+   "clue": "din",
+   "why": {
+    "da": "din bopæl",
+    "en": "din bopæl"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Bopælen afgør, hvilken skole barnet kan gå i.",
+   "en": "Where you live decides which school the child can attend.",
+   "a": "bopælen",
+   "o": [
+    "bopælen",
+    "bopæl",
+    "bopæle"
+   ],
+   "clue": "afgør",
+   "why": {
+    "da": "-en til sidst: den bestemte bopæl.",
+    "en": "-en at the end: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Han har haft ___ i Danmark siden 2015.",
+   "en": "He has been resident in Denmark since 2015.",
+   "a": "bopæl",
+   "clue": "haft",
+   "why": {
+    "da": "have bopæl i + land, uden artikel.",
+    "en": "have bopæl i + country, no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kommunen har registreret begge ___.",
+   "en": "The municipality has registered both residences.",
+   "a": "bopæle",
+   "o": [
+    "bopæle",
+    "bopæl",
+    "bopælen"
+   ],
+   "clue": "begge",
+   "why": {
+    "da": "begge + flertal.",
+    "en": "begge + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

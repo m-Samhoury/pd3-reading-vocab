@@ -1,0 +1,303 @@
+{
+ "v": 1,
+ "id": "e:indlaeggelse",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en indlæggelse"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "indlæggelsen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "indlæggelser"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "indlæggelserne"
+  }
+ ],
+ "words": [
+  "indlæggelse",
+  "indlæggelsen",
+  "indlæggelser",
+  "indlæggelserne"
+ ],
+ "partner": "indlæggelse på sygehuset · blive indlagt på + sted",
+ "family": "at indlægge → en indlæggelse",
+ "home": {
+  "id": "h",
+  "da": "Indlæggelsen varede kun to dage.",
+  "en": "The hospital stay lasted only two days.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:indlaeggelse_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Efter ulykken fik han en kort indlæggelse.",
+   "en": "After the accident he had a short hospital stay.",
+   "a": "indlæggelse",
+   "o": [
+    "indlæggelse",
+    "indlæggelsen",
+    "indlæggelser"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en kort + ental uden -en.",
+    "en": "en kort + singular without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:indlaeggelse_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Min far har haft to ___ i år.",
+   "en": "My father has had two hospital stays this year.",
+   "a": "indlæggelser",
+   "o": [
+    "indlæggelser",
+    "indlæggelse",
+    "indlæggelsen"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "to = flertal, så -r.",
+    "en": "to = plural, so -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Lægen sagde, at en ___ ikke var nødvendig.",
+   "en": "The doctor said that admission was not necessary.",
+   "a": "indlæggelse",
+   "o": [
+    "indlæggelse",
+    "indlæggelsen",
+    "indlæggelser"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + navneord uden -en.",
+    "en": "en + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Efter ___ skulle hun hvile sig derhjemme.",
+   "en": "After the hospital stay she had to rest at home.",
+   "a": "indlæggelsen",
+   "o": [
+    "indlæggelsen",
+    "en indlæggelsen",
+    "den indlæggelsen"
+   ],
+   "why": {
+    "da": "Vi taler om hendes bestemte indlæggelse: -en.",
+    "en": "We mean her particular stay: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Min nabo blev indlagt ___ sygehuset i går.",
+   "en": "My neighbour was admitted to hospital yesterday.",
+   "a": "på",
+   "o": [
+    "på",
+    "til",
+    "af"
+   ],
+   "clue": "indlagt",
+   "why": {
+    "da": "indlagt på sygehuset",
+    "en": "admitted to the hospital is indlagt på"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Antallet af indlæggelser på sygehusene stiger i vinter.",
+   "en": "The number of admissions to hospitals is rising this winter.",
+   "a": "More and more people are admitted this winter.",
+   "o": [
+    "More and more people are admitted this winter.",
+    "Fewer people are admitted this winter.",
+    "The hospitals close this winter."
+   ],
+   "clue": "stiger",
+   "why": {
+    "da": "antallet stiger = der bliver flere.",
+    "en": "antallet stiger = the number goes up."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:indlaeggelse_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "___ på sygehuset er gratis for alle borgere.",
+   "en": "Admission to hospital is free for all citizens.",
+   "a": "Indlæggelse",
+   "clue": "alle borgere",
+   "why": {
+    "da": "Generelt om indlæggelse: uden artikel.",
+    "en": "Admission in general: no article."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:indlaeggelse_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Med den rigtige medicin kan man ofte undgå indlæggelse.",
+   "en": "With the right medicine you can often avoid being admitted.",
+   "a": "The medicine can keep you out of hospital.",
+   "o": [
+    "The medicine can keep you out of hospital.",
+    "The medicine is only given in hospital.",
+    "You must go to hospital to get medicine."
+   ],
+   "clue": "undgå",
+   "why": {
+    "da": "undgå indlæggelse = ikke komme på sygehuset.",
+    "en": "undgå indlæggelse = not end up in hospital."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg var bange for indlæggelsen.",
+   "en": "I was afraid of the hospital stay.",
+   "ok": [
+    "Jeg var (bange|nervøs) for indlæggelsen",
+    "Jeg frygtede indlæggelsen"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "the stay = bestemt form: indlæggelsen.",
+    "en": "the stay = definite: indlæggelsen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvor længe varer en indlæggelse?",
+   "en": "How long does a hospital stay last?",
+   "ok": [
+    "Hvor (længe|lang tid) varer en indlæggelse",
+    "Hvor lang tid tager en indlæggelse"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en indlæggelse. Verbet kommer lige efter Hvor længe.",
+    "en": "en indlæggelse; the verb comes right after Hvor længe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Alle ___ på afdelingen bliver skrevet ind i systemet.",
+   "en": "All admissions to the ward are entered into the system.",
+   "a": "indlæggelser",
+   "o": [
+    "indlæggelser",
+    "indlæggelse",
+    "indlæggelsen"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "alle + flertal.",
+    "en": "alle + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Indlæggelserne er blevet kortere end før.",
+   "en": "Hospital stays have become shorter than before.",
+   "a": "indlæggelserne",
+   "o": [
+    "indlæggelserne",
+    "indlæggelser",
+    "indlæggelsen"
+   ],
+   "clue": "kortere",
+   "why": {
+    "da": "-erne til sidst: flertal, bestemt.",
+    "en": "-erne at the end: plural, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun fik et brev om sin ___ på sygehuset i Vejle.",
+   "en": "She got a letter about her admission to the hospital in Vejle.",
+   "a": "indlæggelse",
+   "clue": "sin",
+   "why": {
+    "da": "sin + navneord uden -en.",
+    "en": "sin + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

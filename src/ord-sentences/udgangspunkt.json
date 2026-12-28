@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "e:udgangspunkt",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et udgangspunkt"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "udgangspunktet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "udgangspunkter"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "udgangspunkterne"
+  }
+ ],
+ "words": [
+  "udgangspunkt",
+  "udgangspunktet",
+  "udgangspunkter",
+  "udgangspunkterne"
+ ],
+ "partner": "tage udgangspunkt i + noget · som udgangspunkt",
+ "family": "gå ud fra → et udgangspunkt",
+ "home": {
+  "id": "h",
+  "da": "Vi tager udgangspunkt i dine ønsker.",
+  "en": "We take your wishes as our starting point.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:udgangspunkt_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Som udgangspunkt har jeg tid på fredag.",
+   "en": "In principle, I have time on Friday.",
+   "a": "udgangspunkt",
+   "o": [
+    "udgangspunkt",
+    "udgangspunktet",
+    "udgangspunkter"
+   ],
+   "clue": "Som",
+   "why": {
+    "da": "som udgangspunkt = i princippet, uden -et.",
+    "en": "som udgangspunkt = in principle, no -et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udgangspunkt_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Bogen er ___ godt udgangspunkt for en samtale.",
+   "en": "The book is a good starting point for a conversation.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "udgangspunkt er et et-ord. godt har -t.",
+    "en": "udgangspunkt is an et-word; godt has -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I ___ er behandlingen gratis for alle.",
+   "en": "In principle, the treatment is free for everyone.",
+   "a": "udgangspunktet",
+   "o": [
+    "udgangspunktet",
+    "udgangspunkt",
+    "udgangspunkter"
+   ],
+   "clue": "I",
+   "why": {
+    "da": "Fast udtryk: i udgangspunktet, med -et.",
+    "en": "Fixed phrase: i udgangspunktet, with -et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udgangspunkt_4"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De to partier har forskellige ___ i forhandlingen.",
+   "en": "The two parties have different starting points in the negotiation.",
+   "a": "udgangspunkter",
+   "o": [
+    "udgangspunkter",
+    "udgangspunkt",
+    "udgangspunktet"
+   ],
+   "clue": "forskellige",
+   "why": {
+    "da": "De to har hver sit: flertal -er.",
+    "en": "Each has its own: plural -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Kurset tager udgangspunkt ___ deltagernes egne erfaringer.",
+   "en": "The course takes the participants' own experiences as its starting point.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "om"
+   ],
+   "clue": "tager udgangspunkt",
+   "why": {
+    "da": "tage udgangspunkt i + noget",
+    "en": "take as a starting point: i"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Politikerne tager udgangspunkt i nye tal fra sundhedsvæsenet.",
+   "en": "The politicians are taking new figures from the healthcare system as their starting point.",
+   "a": "The politicians build on new figures.",
+   "o": [
+    "The politicians build on new figures.",
+    "The politicians ignore the figures.",
+    "The politicians make up the figures."
+   ],
+   "clue": "tager udgangspunkt i",
+   "why": {
+    "da": "tage udgangspunkt i = bygge på.",
+    "en": "tage udgangspunkt i = base it on."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udgangspunkt_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Som udgangspunkt må man ikke have hunde i lejligheden.",
+   "en": "In principle you may not keep dogs in the flat.",
+   "a": "as a general rule, with possible exceptions",
+   "o": [
+    "as a general rule, with possible exceptions",
+    "from the start of the lease only",
+    "never, with no exceptions at all"
+   ],
+   "clue": "Som",
+   "why": {
+    "da": "som udgangspunkt = normalt, men der kan være undtagelser.",
+    "en": "som udgangspunkt = normally, with exceptions."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Lad os tage ___ i det, vi allerede ved.",
+   "en": "Let us start from what we already know.",
+   "a": "udgangspunkt",
+   "clue": "tage",
+   "why": {
+    "da": "tage udgangspunkt i, uden artikel.",
+    "en": "tage udgangspunkt i, no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Filmen tager udgangspunkt i en bog.",
+   "en": "The film takes a book as its starting point.",
+   "ok": [
+    "Filmen tager udgangspunkt i en bog"
+   ],
+   "clue": "i",
+   "why": {
+    "da": "tage udgangspunkt i",
+    "en": "take as a starting point"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er et godt udgangspunkt.",
+   "en": "That is a good starting point.",
+   "ok": [
+    "Det er et godt udgangspunkt"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et godt udgangspunkt",
+    "en": "a good starting point"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Udgangspunktet for turen er banegården.",
+   "en": "The starting point of the trip is the station.",
+   "a": "udgangspunktet",
+   "o": [
+    "udgangspunktet",
+    "udgangspunkt",
+    "udgangspunkter"
+   ],
+   "clue": "turen",
+   "why": {
+    "da": "-et til sidst: det bestemte sted.",
+    "en": "-et at the end: the particular place."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun tog ___ i sit eget liv, da hun skrev bogen.",
+   "en": "When she wrote the book, she used her own life as the starting point.",
+   "a": "udgangspunkt",
+   "clue": "tog",
+   "why": {
+    "da": "tage udgangspunkt i, uden artikel.",
+    "en": "tage udgangspunkt i, no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Alle har ikke det samme ___, når de begynder i skole.",
+   "en": "Not everyone has the same starting point when they start school.",
+   "a": "udgangspunkt",
+   "o": [
+    "udgangspunkt",
+    "udgangspunktet",
+    "udgangspunkter"
+   ],
+   "clue": "samme",
+   "why": {
+    "da": "det samme + navneord uden -et.",
+    "en": "det samme + noun without -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

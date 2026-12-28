@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "e:gul",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en gul trøje"
+  },
+  {
+   "label": "et-ord",
+   "form": "et gult kort"
+  },
+  {
+   "label": "Flertal",
+   "form": "gule støvler"
+  },
+  {
+   "label": "Efter den, det, de",
+   "form": "den gule bil"
+  }
+ ],
+ "words": [
+  "gul",
+  "gult",
+  "gule"
+ ],
+ "partner": "",
+ "family": "gul → gullig",
+ "home": {
+  "id": "h",
+  "da": "Jeg har glemt mit gule sundhedskort derhjemme.",
+  "en": "I forgot my yellow health card at home.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:gul_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Alle borgere får et gult sundhedskort fra kommunen.",
+   "en": "All citizens get a yellow health card from the municipality.",
+   "a": "gult",
+   "o": [
+    "gult",
+    "gul",
+    "gule"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et sundhedskort, så -t.",
+    "en": "et sundhedskort, so -t."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gul_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har købt en ___ regnjakke.",
+   "en": "She has bought a yellow raincoat.",
+   "a": "gul",
+   "o": [
+    "gul",
+    "gult",
+    "gule"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en regnjakke, så ingen ending.",
+    "en": "en regnjakke, so no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi bor i et ___ hus ved stationen.",
+   "en": "We live in a yellow house by the station.",
+   "a": "gult",
+   "o": [
+    "gult",
+    "gul",
+    "gule"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et hus, så -t.",
+    "en": "et hus, so -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Børnene har ___ veste på i trafikken.",
+   "en": "The children wear yellow vests in traffic.",
+   "a": "gule",
+   "o": [
+    "gule",
+    "gul",
+    "gult"
+   ],
+   "clue": "veste",
+   "why": {
+    "da": "veste er flertal, så -e.",
+    "en": "veste is plural, so -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kan jeg få den gule trøje i stedet?",
+   "en": "Can I have the yellow sweater instead?",
+   "a": "You want to change to the yellow sweater.",
+   "o": [
+    "You want to change to the yellow sweater.",
+    "You want to return the yellow sweater.",
+    "You want two yellow sweaters."
+   ],
+   "clue": "i stedet",
+   "why": {
+    "da": "i stedet = i stedet for den anden.",
+    "en": "i stedet = instead of the other one."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gul_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Lyset er gult, så vi stopper nu.",
+   "en": "The light is yellow, so we stop now.",
+   "a": "the colour of the traffic light",
+   "o": [
+    "the colour of the traffic light",
+    "the colour of a lamp",
+    "the colour of the sunshine"
+   ],
+   "clue": "stopper",
+   "why": {
+    "da": "Man stopper for et lys i trafikken.",
+    "en": "You stop for a light in traffic."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Det ___ kort skal vises hos lægen.",
+   "en": "The yellow card must be shown at the doctor's.",
+   "a": "gule",
+   "clue": "Det",
+   "why": {
+    "da": "Efter det: adjektivet får -e.",
+    "en": "After det the adjective gets -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gul_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hans cykel er gul.",
+   "en": "His bike is yellow.",
+   "ok": [
+    "Hans cykel er gul"
+   ],
+   "clue": "cykel",
+   "why": {
+    "da": "en cykel, så gul uden ending.",
+    "en": "en cykel, so gul with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg kan godt lide de gule blomster.",
+   "en": "I like the yellow flowers.",
+   "ok": [
+    "Jeg kan (godt lide|lide) de gule blomster",
+    "Jeg holder af de gule blomster"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de + adjektiv med -e.",
+    "en": "de + adjective with -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Bladene bliver gule om efteråret.",
+   "en": "The leaves turn yellow in autumn.",
+   "a": "gule",
+   "o": [
+    "gule",
+    "gul",
+    "gult"
+   ],
+   "clue": "Bladene",
+   "why": {
+    "da": "Bladene er flertal, så -e.",
+    "en": "Bladene is plural, so -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Æblet var ikke rødt, det var ___.",
+   "en": "The apple was not red, it was yellow.",
+   "a": "gult",
+   "o": [
+    "gult",
+    "gul",
+    "gule"
+   ],
+   "clue": "rødt",
+   "why": {
+    "da": "et æble: gult, ligesom rødt.",
+    "en": "et æble: gult, just like rødt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Min nye taske er ___ som en citron.",
+   "en": "My new bag is as yellow as a lemon.",
+   "a": "gul",
+   "clue": "taske",
+   "why": {
+    "da": "en taske, så gul uden ending.",
+    "en": "en taske, so gul with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Den ___ bus kører til hospitalet.",
+   "en": "The yellow bus goes to the hospital.",
+   "a": "gule",
+   "clue": "Den",
+   "why": {
+    "da": "Efter den får adjektivet -e.",
+    "en": "After den the adjective gets -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
