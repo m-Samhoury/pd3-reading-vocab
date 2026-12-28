@@ -1,0 +1,323 @@
+{
+ "v": 1,
+ "id": "e:bekymre_sig",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Infinitiv",
+   "form": "at bekymre sig"
+  },
+  {
+   "label": "Nutid",
+   "form": "bekymrer sig"
+  },
+  {
+   "label": "Datid",
+   "form": "bekymrede sig"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har bekymret sig"
+  }
+ ],
+ "words": [
+  "bekymre",
+  "bekymrer",
+  "bekymrede",
+  "bekymret"
+ ],
+ "partner": "bekymre sig om + noget",
+ "family": "at bekymre sig → en bekymring → bekymret",
+ "home": {
+  "id": "h",
+  "da": "Du skal ikke bekymre dig om prisen.",
+  "en": "You should not worry about the price.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:bekymre_sig_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg bekymrer mig tit om fremtiden.",
+   "en": "I often worry about the future.",
+   "a": "bekymrer",
+   "o": [
+    "bekymrer",
+    "bekymrede",
+    "bekymret"
+   ],
+   "clue": "tit",
+   "why": {
+    "da": "tit = en vane: nutid.",
+    "en": "A habit: present."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bekymre_sig_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min far bekymrer sig om sit arbejde.",
+   "en": "My father worries about his job.",
+   "a": "He is uneasy about his work.",
+   "o": [
+    "He is uneasy about his work.",
+    "He is very happy with his work.",
+    "He has stopped working."
+   ],
+   "clue": "bekymrer",
+   "why": {
+    "da": "bekymre sig = være urolig.",
+    "en": "be uneasy."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går aftes ___ hun sig meget.",
+   "en": "Last night she worried a lot.",
+   "a": "bekymrede",
+   "o": [
+    "bekymrede",
+    "bekymrer",
+    "bekymret"
+   ],
+   "clue": "I går aftes",
+   "why": {
+    "da": "Datid: bekymrede.",
+    "en": "Past: bekymrede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi skal ikke bekymre ___ om det nu.",
+   "en": "We should not worry about that now.",
+   "a": "os",
+   "o": [
+    "os",
+    "sig",
+    "dig"
+   ],
+   "clue": "Vi",
+   "why": {
+    "da": "Med vi: os.",
+    "en": "With vi: os."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ___ mig hele ugen.",
+   "en": "I have been worried all week.",
+   "a": "bekymret",
+   "o": [
+    "bekymret",
+    "bekymrede",
+    "bekymrer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + bekymret",
+    "en": "present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forældrene bekymrer sig ___ deres søns skole.",
+   "en": "The parents worry about their son's school.",
+   "a": "om",
+   "o": [
+    "om",
+    "af",
+    "på"
+   ],
+   "clue": "bekymrer",
+   "why": {
+    "da": "bekymre sig om + noget",
+    "en": "worry about something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange forældre bekymrer sig om børnenes søvn.",
+   "en": "Many parents worry about the children's sleep.",
+   "a": "Lots of parents are uneasy about how their children sleep.",
+   "o": [
+    "Lots of parents are uneasy about how their children sleep.",
+    "Lots of parents think their children sleep well.",
+    "Lots of children worry about their parents."
+   ],
+   "clue": "børnenes søvn",
+   "why": {
+    "da": "bekymre sig om = være urolig for.",
+    "en": "be uneasy about."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bekymre_sig_3"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Syge skal ikke ___ sig om regningen.",
+   "en": "Sick people should not worry about the bill.",
+   "a": "bekymre",
+   "clue": "skal",
+   "why": {
+    "da": "Efter skal: infinitiv.",
+    "en": "After skal: infinitive."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bekymre_sig_4"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Du behøver ikke bekymre dig, toget venter.",
+   "en": "You need not worry, the train is waiting.",
+   "a": "be afraid that something will go wrong",
+   "o": [
+    "be afraid that something will go wrong",
+    "hurry up",
+    "ask someone else"
+   ],
+   "clue": "venter",
+   "why": {
+    "da": "bekymre sig = være urolig.",
+    "en": "be uneasy."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg bekymrer mig om min mor.",
+   "en": "I worry about my mother.",
+   "ok": [
+    "Jeg bekymrer mig (om|for) min mor",
+    "Jeg er bekymret (for|over) min mor"
+   ],
+   "clue": "mor",
+   "why": {
+    "da": "bekymre sig om + person",
+    "en": "worry about a person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun bekymrer sig for meget.",
+   "en": "She worries too much.",
+   "ok": [
+    "Hun bekymrer sig for meget"
+   ],
+   "why": {
+    "da": "hun ... sig",
+    "en": "hun takes sig"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvorfor ___ du dig så meget om, hvad andre tænker?",
+   "en": "Why do you worry so much about what others think?",
+   "a": "bekymrer",
+   "clue": "du",
+   "why": {
+    "da": "Nutid efter du: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Ingen har grund til at bekymre sig.",
+   "en": "Nobody has any reason to worry.",
+   "a": "There is nothing to be afraid of.",
+   "o": [
+    "There is nothing to be afraid of.",
+    "Everybody should be afraid.",
+    "Nobody cares about anyone."
+   ],
+   "clue": "Ingen",
+   "why": {
+    "da": "ingen grund til = ikke nødvendigt.",
+    "en": "no need."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi bekymrede os i flere dage, før svaret kom.",
+   "en": "We worried for several days before the answer came.",
+   "a": "bekymrede",
+   "o": [
+    "bekymrede",
+    "bekymrer",
+    "bekymret"
+   ],
+   "clue": "før",
+   "why": {
+    "da": "bekymrede = datid.",
+    "en": "past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

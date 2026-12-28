@@ -1,0 +1,323 @@
+{
+ "v": 1,
+ "id": "e:opnaa",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Infinitiv",
+   "form": "at opnå"
+  },
+  {
+   "label": "Nutid",
+   "form": "opnår"
+  },
+  {
+   "label": "Datid",
+   "form": "opnåede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har opnået"
+  }
+ ],
+ "words": [
+  "opnå",
+  "opnår",
+  "opnåede",
+  "opnået"
+ ],
+ "partner": "opnå + et mål / et resultat / en aftale",
+ "family": "at nå → at opnå",
+ "home": {
+  "id": "h",
+  "da": "Parterne har opnået en aftale om løn.",
+  "en": "The parties have reached an agreement on pay.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:opnaa_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hvad vil du gerne opnå med kurset?",
+   "en": "What do you want to achieve with the course?",
+   "a": "opnå",
+   "o": [
+    "opnå",
+    "opnår",
+    "opnåede"
+   ],
+   "clue": "gerne",
+   "why": {
+    "da": "Efter vil gerne: opnå.",
+    "en": "After vil gerne: opnå."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opnaa_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Du kan opnå meget på et år.",
+   "en": "You can achieve a lot in a year.",
+   "a": "In twelve months you can get far.",
+   "o": [
+    "In twelve months you can get far.",
+    "You will lose a lot in a year.",
+    "A year is too short for anything."
+   ],
+   "clue": "meget",
+   "why": {
+    "da": "opnå meget = nå langt.",
+    "en": "get far."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opnaa_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ holdet et flot resultat.",
+   "en": "Last year the team achieved a fine result.",
+   "a": "opnåede",
+   "o": [
+    "opnåede",
+    "opnår",
+    "opnået"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Datid: opnåede.",
+    "en": "Past: opnåede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Forskerne har ___ ny viden om sygdommen.",
+   "en": "The researchers have gained new knowledge about the disease.",
+   "a": "opnået",
+   "o": [
+    "opnået",
+    "opnåede",
+    "opnår"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + opnået",
+    "en": "present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi håber at ___ enighed inden fredag.",
+   "en": "We hope to reach agreement before Friday.",
+   "a": "opnå",
+   "o": [
+    "opnå",
+    "opnår",
+    "opnåede"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "Efter at: infinitiv.",
+    "en": "After at: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "De har opnået enighed ___ prisen.",
+   "en": "They have reached agreement on the price.",
+   "a": "om",
+   "o": [
+    "om",
+    "af",
+    "til"
+   ],
+   "clue": "enighed",
+   "why": {
+    "da": "opnå enighed om + noget",
+    "en": "agree on something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Med motion kan man opnå et bedre liv.",
+   "en": "With exercise you can achieve a better life.",
+   "a": "Exercise can give you a better life.",
+   "o": [
+    "Exercise can give you a better life.",
+    "Exercise makes life worse.",
+    "Exercise is only for people with a bad life."
+   ],
+   "clue": "Med motion",
+   "why": {
+    "da": "opnå = få, ved at gøre noget.",
+    "en": "get through effort."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opnaa_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Efter mange år har hun endelig ___ stor succes med sine bøger.",
+   "en": "After many years she has finally achieved great success with her books.",
+   "a": "opnået",
+   "clue": "har",
+   "why": {
+    "da": "har + datids tillægsform: opnået.",
+    "en": "har + opnået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Man kan opnå dansk statsborgerskab efter en prøve og flere år i landet.",
+   "en": "You can obtain Danish citizenship after a test and several years in the country.",
+   "a": "get it because you meet the conditions",
+   "o": [
+    "get it because you meet the conditions",
+    "lose it because of the test",
+    "pay to skip the test"
+   ],
+   "clue": "efter",
+   "why": {
+    "da": "opnå = få noget, man har gjort sig fortjent til.",
+    "en": "obtain by meeting conditions."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne opnå et godt resultat.",
+   "en": "I would like to achieve a good result.",
+   "ok": [
+    "Jeg (vil gerne|ville gerne|vil godt|ønsker at) opnå et godt resultat"
+   ],
+   "clue": "opnå",
+   "why": {
+    "da": "opnå + et resultat",
+    "en": "achieve a result"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har opnået vores mål.",
+   "en": "We have achieved our goal.",
+   "ok": [
+    "Vi har opnået (vores|vort) mål"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "opnå et mål",
+    "en": "reach a goal"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis du vil ___ noget, må du øve dig.",
+   "en": "If you want to achieve something, you have to practise.",
+   "a": "opnå",
+   "clue": "vil",
+   "why": {
+    "da": "Efter vil: infinitiv.",
+    "en": "After vil: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Kurset gjorde, at hun opnåede bedre karakterer.",
+   "en": "The course meant that she got better marks.",
+   "a": "Her marks went up because of the course.",
+   "o": [
+    "Her marks went up because of the course.",
+    "Her marks went down because of the course.",
+    "She never finished the course."
+   ],
+   "clue": "opnåede",
+   "why": {
+    "da": "opnå = få det, man arbejder for.",
+    "en": "get what you work for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Man opnår sjældent noget uden at prøve.",
+   "en": "You rarely achieve anything without trying.",
+   "a": "opnår",
+   "o": [
+    "opnår",
+    "opnå",
+    "opnåede"
+   ],
+   "clue": "sjældent",
+   "why": {
+    "da": "opnår = nutid: det gælder altid.",
+    "en": "present: a general truth."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
