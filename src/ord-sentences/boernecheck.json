@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "e:boernecheck",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en børnecheck"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "børnechecken"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "børnechecks (eller børnecheck)"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "børnecheckene"
+  }
+ ],
+ "words": [
+  "børnecheck",
+  "børnechecken",
+  "børnechecks",
+  "børnecheckene"
+ ],
+ "partner": "få børnechecken",
+ "family": "børn + check",
+ "home": {
+  "id": "h",
+  "da": "Har du fået børnechecken i denne måned?",
+  "en": "Have you received the child cheque this month?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:boernecheck_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Penge fra staten til dine børn står pludselig på din konto.",
+   "o": [
+    "Penge fra staten til dine børn står pludselig på din konto.",
+    "Din søn får lommepenge af sin bedstemor.",
+    "Du betaler for børnenes tøj i en butik."
+   ],
+   "why": {
+    "da": "børnechecken = penge fra staten til børnefamilier.",
+    "en": "the state's money for children."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi bruger børnechecken på vintertøj til børnene.",
+   "en": "We spend the child cheque on winter clothes for the children.",
+   "a": "børnechecken",
+   "o": [
+    "børnechecken",
+    "børnecheck",
+    "børnehaven"
+   ],
+   "why": {
+    "da": "børnechecken = ydelsen.",
+    "en": "the child benefit."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:boernecheck_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Uden ___ ville vi mangle penge i januar.",
+   "en": "Without the child cheque we would be short of money in January.",
+   "a": "børnechecken",
+   "o": [
+    "børnechecken",
+    "en børnechecken",
+    "børnechecket"
+   ],
+   "why": {
+    "da": "den bestemte check: -en.",
+    "en": "definite: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Familien får ___ børnecheck fire gange om året.",
+   "en": "The family gets a child cheque four times a year.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "børnecheck",
+   "why": {
+    "da": "check er et en-ord.",
+    "en": "it is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Begge ___ kom på samme dag.",
+   "en": "Both child cheques came on the same day.",
+   "a": "børnechecks",
+   "o": [
+    "børnechecks",
+    "børnechecken",
+    "børnecheckerne"
+   ],
+   "clue": "Begge",
+   "why": {
+    "da": "begge + flertal.",
+    "en": "both + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Partiet vil fjerne børnechecken til de rigeste.",
+   "en": "The party wants to remove the child cheque for the richest.",
+   "a": "The party wants the wealthiest to stop getting the money.",
+   "o": [
+    "The party wants the wealthiest to stop getting the money.",
+    "The party wants to give the richest more money.",
+    "The party wants the richest to pay for all children."
+   ],
+   "clue": "fjerne",
+   "why": {
+    "da": "fjerne = tage væk.",
+    "en": "take away."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:boernecheck_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Børnechecken lander på kontoen den tyvende januar.",
+   "en": "The child cheque arrives in the account on the twentieth of January.",
+   "a": "The money is in the account on the 20th of January.",
+   "o": [
+    "The money is in the account on the 20th of January.",
+    "The money is taken from the account on the 20th of January.",
+    "The cheque comes in the post in January."
+   ],
+   "clue": "kontoen",
+   "why": {
+    "da": "lande på kontoen = blive sat ind.",
+    "en": "arrive in the account."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:boernecheck_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange forældre sparer ___ op til barnet.",
+   "en": "Many parents save the child cheque for the child.",
+   "a": "børnechecken",
+   "why": {
+    "da": "den bestemte check: -en.",
+    "en": "definite: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi får børnechecken i dag.",
+   "en": "We get the child cheque today.",
+   "ok": [
+    "(Vi får børnechecken i dag|I dag får vi børnechecken)"
+   ],
+   "why": {
+    "da": "få børnechecken",
+    "en": "get the child cheque"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børnechecken er ikke stor.",
+   "en": "The child cheque is not big.",
+   "ok": [
+    "Børnechecken er ikke (stor|så stor)"
+   ],
+   "why": {
+    "da": "børnechecken",
+    "en": "the child cheque"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Børnecheckene bliver udbetalt i dag.",
+   "en": "The child cheques are being paid today.",
+   "a": "børnecheckene",
+   "o": [
+    "børnecheckene",
+    "børnechecks",
+    "børnehaverne"
+   ],
+   "why": {
+    "da": "-ene: bestemt flertal.",
+    "en": "definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvornår får vi ___ næste gang?",
+   "en": "When do we get the child cheque next time?",
+   "a": "børnechecken",
+   "why": {
+    "da": "den bestemte check: -en.",
+    "en": "definite: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Der kommer ingen ___, når barnet er fyldt 18.",
+   "en": "No more child cheques come once the child has turned 18.",
+   "a": "børnecheck",
+   "o": [
+    "børnecheck",
+    "børnecheckene",
+    "børnechecken"
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen + ubestemt.",
+    "en": "ingen + indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

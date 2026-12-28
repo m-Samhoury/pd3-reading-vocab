@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "e:antallet_af",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et antal"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "antallet"
+  },
+  {
+   "label": "Flertal",
+   "form": "antal"
+  }
+ ],
+ "words": [
+  "antal",
+  "antallet"
+ ],
+ "partner": "antallet af + flertal",
+ "family": "et tal → et antal",
+ "home": {
+  "id": "h",
+  "da": "Antallet af gæster er stort i år.",
+  "en": "The number of guests is large this year.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:antallet_af_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du tæller, hvor mange børn der er i klassen, og skriver tallet ned.",
+   "o": [
+    "Du tæller, hvor mange børn der er i klassen, og skriver tallet ned.",
+    "Du spørger en pige, hvad hun hedder.",
+    "Du ringer til skolen og taster telefonnummeret."
+   ],
+   "why": {
+    "da": "antallet af = hvor mange der er.",
+    "en": "how many there are."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi kender ikke antallet af ledige pladser.",
+   "en": "We do not know the number of free places.",
+   "a": "antallet",
+   "o": [
+    "antallet",
+    "antal",
+    "andelen"
+   ],
+   "why": {
+    "da": "antallet = hvor mange.",
+    "en": "how many."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:antallet_af_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Et stort ___ borgere klagede over støjen.",
+   "en": "A large number of citizens complained about the noise.",
+   "a": "antal",
+   "o": [
+    "antal",
+    "antallet",
+    "antallene"
+   ],
+   "clue": "Et stort",
+   "why": {
+    "da": "et stort + ubestemt: antal.",
+    "en": "et stort + indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Politiet oplyser ikke ___ af sårede.",
+   "en": "The police are not giving the number of injured.",
+   "a": "antallet",
+   "o": [
+    "antallet",
+    "antal",
+    "et antallet"
+   ],
+   "clue": "af sårede",
+   "why": {
+    "da": "det bestemte antal: -let.",
+    "en": "the particular number: -let."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Antallet ___ biler i byen vokser.",
+   "en": "The number of cars in the town is growing.",
+   "a": "af",
+   "o": [
+    "af",
+    "på",
+    "med"
+   ],
+   "why": {
+    "da": "antallet af + flertal.",
+    "en": "the number of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Antallet af læger er faldet de seneste år.",
+   "en": "The number of doctors has fallen in recent years.",
+   "a": "There are fewer doctors than a few years ago.",
+   "o": [
+    "There are fewer doctors than a few years ago.",
+    "There are more doctors than before.",
+    "The doctors are getting older."
+   ],
+   "clue": "faldet",
+   "why": {
+    "da": "antallet er faldet = der er færre.",
+    "en": "there are fewer."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:antallet_af_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kommunen vil øge antallet af cykelstier i byen.",
+   "en": "The municipality wants to increase the number of cycle paths in the town.",
+   "a": "The council wants more bike paths.",
+   "o": [
+    "The council wants more bike paths.",
+    "The council wants longer bike paths only.",
+    "The council wants to close the bike paths."
+   ],
+   "clue": "øge",
+   "why": {
+    "da": "øge antallet = få flere.",
+    "en": "get more."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:antallet_af_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Lægen spørger om ___ af timer, du sover.",
+   "en": "The doctor asks about the number of hours you sleep.",
+   "a": "antallet",
+   "clue": "af timer",
+   "why": {
+    "da": "antallet af + flertal.",
+    "en": "the number of + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Antallet af elever er steget.",
+   "en": "The number of pupils has risen.",
+   "ok": [
+    "Antallet af elever er (steget|vokset)"
+   ],
+   "why": {
+    "da": "antallet er (ental)",
+    "en": "singular verb"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Antallet er for højt.",
+   "en": "The number is too high.",
+   "ok": [
+    "Antallet er for (højt|stort)"
+   ],
+   "why": {
+    "da": "antallet: bestemt form",
+    "en": "definite form"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Et lille antal huse har ingen varme.",
+   "en": "A small number of houses have no heating.",
+   "a": "antal",
+   "o": [
+    "antal",
+    "antallet",
+    "andel"
+   ],
+   "clue": "lille",
+   "why": {
+    "da": "et lille antal.",
+    "en": "a small number."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "___ af syge ventes at falde til foråret.",
+   "en": "The number of sick people is expected to fall in the spring.",
+   "a": "Antallet",
+   "clue": "af syge",
+   "why": {
+    "da": "det bestemte antal: -let.",
+    "en": "the particular number."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kurset har et begrænset ___ pladser.",
+   "en": "The course has a limited number of places.",
+   "a": "antal",
+   "o": [
+    "antal",
+    "antallet",
+    "antals"
+   ],
+   "clue": "et begrænset",
+   "why": {
+    "da": "et + adjektiv + antal.",
+    "en": "a limited number."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+{
+ "v": 1,
+ "id": "e:uafhaengigt_af",
+ "pos": "preposition",
+ "forms": [
+  {
+   "label": "Altid",
+   "form": "uafhængigt af"
+  }
+ ],
+ "words": [
+  "uafhængigt"
+ ],
+ "partner": "uafhængigt af + noget",
+ "family": "afhængig → uafhængig",
+ "home": {
+  "id": "h",
+  "da": "Alle må være med uafhængigt af alder.",
+  "en": "Everyone may join regardless of age.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:uafhaengigt_af_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Unge og gamle betaler den samme pris. Alderen betyder ikke noget.",
+   "o": [
+    "Unge og gamle betaler den samme pris. Alderen betyder ikke noget.",
+    "Unge betaler halv pris, og gamle betaler fuld pris.",
+    "Kun unge må købe en billet."
+   ],
+   "why": {
+    "da": "uafhængigt af = det betyder ikke noget.",
+    "en": "it makes no difference."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Prisen er den samme uafhængigt af, hvornår du rejser.",
+   "en": "The price is the same regardless of when you travel.",
+   "a": "uafhængigt",
+   "o": [
+    "uafhængigt",
+    "afhængigt",
+    "uafbrudt"
+   ],
+   "why": {
+    "da": "uafhængigt af = uanset.",
+    "en": "regardless of."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:uafhaengigt_af_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "mean",
+   "da": "Alle borgere har ret til hjælp uafhængigt af indkomst.",
+   "en": "All citizens have a right to help regardless of income.",
+   "a": "Rich and poor citizens can both get help.",
+   "o": [
+    "Rich and poor citizens can both get help.",
+    "Only poor citizens can get help.",
+    "Help costs more for people with high pay."
+   ],
+   "clue": "indkomst",
+   "why": {
+    "da": "uafhængigt af indkomst = lønnen betyder ikke noget.",
+    "en": "income does not matter."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:uafhaengigt_af_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Støtten udbetales uafhængigt af familiens økonomi og størrelse.",
+   "en": "The support is paid regardless of the family's finances and size.",
+   "a": "Every family gets the support, whatever its money and size.",
+   "o": [
+    "Every family gets the support, whatever its money and size.",
+    "Big families get more support than small ones.",
+    "The family's finances decide the support."
+   ],
+   "clue": "udbetales",
+   "why": {
+    "da": "uafhængigt af = det ændrer ikke noget.",
+    "en": "it changes nothing."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:uafhaengigt_af_4"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi mødes i morgen, ___ af vejret.",
+   "en": "We will meet tomorrow, regardless of the weather.",
+   "a": "uafhængigt",
+   "clue": "af vejret",
+   "why": {
+    "da": "uafhængigt af: -t.",
+    "en": "-t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Alle får samme løn uafhængigt af køn.",
+   "en": "Everyone gets the same pay regardless of gender.",
+   "a": "it makes no difference whether you are a man or a woman",
+   "o": [
+    "it makes no difference whether you are a man or a woman",
+    "men and women get different pay",
+    "only one gender gets pay"
+   ],
+   "clue": "samme",
+   "why": {
+    "da": "uafhængigt af køn = køn betyder ikke noget.",
+    "en": "gender does not matter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Lægen hjælper uafhængigt af religion.",
+   "en": "The doctor helps regardless of religion.",
+   "ok": [
+    "Lægen hjælper uafhængigt af religion"
+   ],
+   "why": {
+    "da": "uafhængigt af + noget",
+    "en": "regardless of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Reglen gælder uafhængigt af størrelsen.",
+   "en": "The rule applies regardless of the size.",
+   "ok": [
+    "Reglen gælder uafhængigt af (størrelsen|størrelse)"
+   ],
+   "why": {
+    "da": "uafhængigt af",
+    "en": "regardless of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han kommer uafhængigt af, hvad du siger.",
+   "en": "He is coming regardless of what you say.",
+   "a": "uafhængigt",
+   "o": [
+    "uafhængigt",
+    "afhængigt",
+    "uvenligt"
+   ],
+   "why": {
+    "da": "uafhængigt af, hvad ...",
+    "en": "regardless of what."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi hjælper alle, ___ af, hvor de kommer fra.",
+   "en": "We help everyone, regardless of where they come from.",
+   "a": "uafhængigt",
+   "clue": "af",
+   "why": {
+    "da": "uafhængigt af = uanset.",
+    "en": "regardless of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Billetten koster det samme uafhængigt ___ afstanden.",
+   "en": "The ticket costs the same regardless of the distance.",
+   "a": "af",
+   "o": [
+    "af",
+    "om",
+    "til"
+   ],
+   "why": {
+    "da": "altid: uafhængigt af.",
+    "en": "always with af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Skatten er ens ___ af, hvor man bor.",
+   "en": "The tax is the same regardless of where you live.",
+   "a": "uafhængigt",
+   "o": [
+    "uafhængigt",
+    "uafhængige",
+    "uafhængighed"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "uafhængigt af.",
+    "en": "regardless of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Kurset starter uafhængigt af antallet af deltagere.",
+   "en": "The course starts regardless of the number of participants.",
+   "a": "It starts whether many or few sign up.",
+   "o": [
+    "It starts whether many or few sign up.",
+    "It only starts if many sign up.",
+    "It is cancelled if few sign up."
+   ],
+   "clue": "uafhængigt",
+   "why": {
+    "da": "antallet betyder ikke noget.",
+    "en": "the number does not matter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
