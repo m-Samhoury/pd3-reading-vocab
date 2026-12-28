@@ -1,0 +1,278 @@
+{
+ "v": 1,
+ "id": "e:end_tidligere",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Altid",
+   "form": "end tidligere"
+  }
+ ],
+ "words": [
+  "tidligere"
+ ],
+ "partner": "flere + navneord + end tidligere",
+ "family": "tidlig → tidligere",
+ "home": {
+  "id": "h",
+  "da": "Vi ses sjældnere nu end tidligere i vores familie.",
+  "en": "We see each other less often now than before in our family.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:end_tidligere_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Før spiste Ida kød hver dag. Nu spiser hun kun kød to gange om ugen. Hun spiser mindre kød.",
+   "o": [
+    "Før spiste Ida kød hver dag. Nu spiser hun kun kød to gange om ugen. Hun spiser mindre kød.",
+    "Ida spiser præcis lige så meget kød som før.",
+    "Ida skal spise tidligt i aften."
+   ],
+   "why": {
+    "da": "end tidligere = sammenlignet med før.",
+    "en": "compared with before."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg står senere op nu end tidligere på sommeren.",
+   "en": "I get up later now than earlier in the summer.",
+   "a": "tidligere",
+   "o": [
+    "tidligere",
+    "tidligste",
+    "tidlige"
+   ],
+   "why": {
+    "da": "end tidligere = end før.",
+    "en": "than before."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:end_tidligere_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flere unge drikker mindre alkohol end tidligere, viser undersøgelsen.",
+   "en": "More young people drink less alcohol than before, the study shows.",
+   "a": "Young people now drink less than young people did before.",
+   "o": [
+    "Young people now drink less than young people did before.",
+    "Young people now drink more than before.",
+    "Young people start drinking at an earlier age."
+   ],
+   "clue": "mindre",
+   "why": {
+    "da": "mindre end tidligere = mindre end før.",
+    "en": "less than before."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:end_tidligere_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Danskerne lever i dag længere end tidligere, siger forskere.",
+   "en": "Danes live longer today than before, researchers say.",
+   "a": "People in Denmark get older now than they used to.",
+   "o": [
+    "People in Denmark get older now than they used to.",
+    "People in Denmark die younger than before.",
+    "Danes get up earlier than before."
+   ],
+   "clue": "længere",
+   "why": {
+    "da": "længere end tidligere = i flere år end før.",
+    "en": "for more years."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:end_tidligere_4"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Bussen kører oftere nu end ___.",
+   "en": "The bus runs more often now than before.",
+   "a": "tidligere",
+   "clue": "oftere",
+   "why": {
+    "da": "end tidligere = end før.",
+    "en": "than before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Der er flere cykler i byen end tidligere.",
+   "en": "There are more bikes in town than before.",
+   "a": "than there were before",
+   "o": [
+    "than there were before",
+    "than early in the morning",
+    "than in other towns"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "end tidligere sammenligner med før.",
+    "en": "compares with the past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg sover mere end tidligere.",
+   "en": "I sleep more than before.",
+   "ok": [
+    "Jeg sover mere end tidligere"
+   ],
+   "why": {
+    "da": "mere end tidligere",
+    "en": "more than before"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er dyrere end tidligere.",
+   "en": "It is more expensive than before.",
+   "ok": [
+    "Det er dyrere end tidligere"
+   ],
+   "why": {
+    "da": "-ere + end tidligere",
+    "en": "more ... than before"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han er gladere nu end tidligere.",
+   "en": "He is happier now than before.",
+   "a": "tidligere",
+   "o": [
+    "tidligere",
+    "tidligste",
+    "tydelig"
+   ],
+   "clue": "gladere",
+   "why": {
+    "da": "end tidligere.",
+    "en": "than before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg cykler sjældnere nu end ___.",
+   "en": "I cycle less often now than before.",
+   "a": "tidligere",
+   "clue": "sjældnere",
+   "why": {
+    "da": "sjældnere end tidligere.",
+    "en": "less often than before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Flere arbejder hjemme end ___.",
+   "en": "More people work from home than before.",
+   "a": "tidligere",
+   "o": [
+    "tidligere",
+    "tidligt",
+    "tidlig"
+   ],
+   "clue": "Flere",
+   "why": {
+    "da": "end tidligere.",
+    "en": "than before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Vinteren er mildere end tidligere.",
+   "en": "The winter is milder than before.",
+   "a": "than winters used to be",
+   "o": [
+    "than winters used to be",
+    "than earlier in the day",
+    "than the summer"
+   ],
+   "clue": "mildere",
+   "why": {
+    "da": "end tidligere = end før.",
+    "en": "than before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Færre ryger end tidligere.",
+   "en": "Fewer people smoke than before.",
+   "a": "There are not as many smokers as before.",
+   "o": [
+    "There are not as many smokers as before.",
+    "More people smoke than before.",
+    "Nobody smoked before."
+   ],
+   "clue": "Færre",
+   "why": {
+    "da": "færre end tidligere = ikke så mange som før.",
+    "en": "not as many."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
