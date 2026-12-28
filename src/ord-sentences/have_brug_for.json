@@ -40,26 +40,6 @@
  },
  "tasks": [
   {
-   "id": "t01",
-   "step": "kend",
-   "type": "hear",
-   "da": "Børn har brug for trygge rammer.",
-   "en": "Children need safe surroundings.",
-   "a": "har brug for",
-   "o": [
-    "har behov for",
-    "har brug for",
-    "skal bruge"
-   ],
-   "why": {
-    "da": "Alle tre betyder need. Du hørte brug for.",
-    "en": "All three mean need. You heard brug for."
-   },
-   "src": {
-    "kind": "written"
-   }
-  },
-  {
    "id": "t02",
    "step": "form",
    "type": "pick",
@@ -341,6 +321,26 @@
    "src": {
     "kind": "phrase",
     "id": "e:have_brug_for_4"
+   }
+  },
+  {
+   "id": "t16",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min nabo har brug for en lang stige.",
+   "en": "My neighbour needs a long ladder.",
+   "a": "har brug for",
+   "o": [
+    "har behov for",
+    "har brug for",
+    "skal bruge"
+   ],
+   "why": {
+    "da": "Alle tre betyder næsten det samme. Du hørte har brug for.",
+    "en": "All three mean need. You heard har brug for."
+   },
+   "src": {
+    "kind": "written"
    }
   }
  ]

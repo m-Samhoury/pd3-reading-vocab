@@ -1,0 +1,322 @@
+{
+ "v": 1,
+ "id": "e:anstrengelse",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en anstrengelse"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "anstrengelsen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "anstrengelser"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "anstrengelserne"
+  }
+ ],
+ "words": [
+  "anstrengelse",
+  "anstrengelsen",
+  "anstrengelser",
+  "anstrengelserne"
+ ],
+ "partner": "trods alle anstrengelser",
+ "family": "at anstrenge sig → en anstrengelse",
+ "home": {
+  "id": "h",
+  "da": "Den lange tur var en anstrengelse.",
+  "en": "The long walk was an effort.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:anstrengelse_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Det er en anstrengelse at løbe op ad trappen.",
+   "en": "It is an effort to run up the stairs.",
+   "a": "anstrengelse",
+   "o": [
+    "anstrengelse",
+    "anstændighed",
+    "anstrengende"
+   ],
+   "clue": "trappen",
+   "why": {
+    "da": "en anstrengelse = noget, der kræver kræfter.",
+    "en": "something that takes strength."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:anstrengelse_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Lægernes anstrengelser reddede barnets liv.",
+   "en": "The efforts of the doctors saved the child's life.",
+   "a": "The doctors' hard work saved the child.",
+   "o": [
+    "The doctors' hard work saved the child.",
+    "The doctors could not save the child.",
+    "The child saved the doctors."
+   ],
+   "clue": "reddede",
+   "why": {
+    "da": "anstrengelser = hårdt arbejde.",
+    "en": "hard work."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:anstrengelse_4"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det var en stor ___ at flytte sofaen.",
+   "en": "It was a great effort to move the sofa.",
+   "a": "anstrengelse",
+   "o": [
+    "anstrengelse",
+    "anstrengelsen",
+    "anstrengelser"
+   ],
+   "clue": "en stor",
+   "why": {
+    "da": "Efter en + tillægsord: ubestemt ental.",
+    "en": "After en + adjective: indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det kostede store ___ at få huset færdigt.",
+   "en": "It took great efforts to finish the house.",
+   "a": "anstrengelser",
+   "o": [
+    "anstrengelser",
+    "anstrengelse",
+    "anstrengelsen"
+   ],
+   "clue": "store",
+   "why": {
+    "da": "store + flertal.",
+    "en": "Plural after store."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Den store ___ gjorde ham meget træt.",
+   "en": "The great effort made him very tired.",
+   "a": "anstrengelse",
+   "o": [
+    "anstrengelse",
+    "anstrengelsen",
+    "anstrengelser"
+   ],
+   "clue": "Den store",
+   "why": {
+    "da": "den + tillægsord + navneord uden -n.",
+    "en": "After den + adjective: no -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "___ alle vores anstrengelser nåede vi ikke toget.",
+   "en": "Despite all our efforts we did not catch the train.",
+   "a": "Trods",
+   "o": [
+    "Trods",
+    "Fordi",
+    "Mens"
+   ],
+   "clue": "nåede vi ikke",
+   "why": {
+    "da": "trods alle anstrengelser",
+    "en": "despite all efforts"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Trods alle anstrengelser steg ventetiden igen.",
+   "en": "Despite all efforts the waiting time rose again.",
+   "a": "Although people tried hard, the wait got longer.",
+   "o": [
+    "Although people tried hard, the wait got longer.",
+    "Because people tried hard, the wait got shorter.",
+    "Nobody tried to shorten the wait."
+   ],
+   "clue": "Trods",
+   "why": {
+    "da": "trods = selv om man prøvede.",
+    "en": "even though people tried."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:anstrengelse_3"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Efter en lang uge føles selv en kort gåtur som en ___.",
+   "en": "After a long week even a short walk feels like an effort.",
+   "a": "anstrengelse",
+   "clue": "som en",
+   "why": {
+    "da": "en + navneord i ental.",
+    "en": "en + singular noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Efter operationen er det en anstrengelse for ham at rejse sig.",
+   "en": "After the operation it is an effort for him to stand up.",
+   "a": "it takes a lot of his strength",
+   "o": [
+    "it takes a lot of his strength",
+    "it is very easy for him",
+    "he is not allowed to do it"
+   ],
+   "clue": "operationen",
+   "why": {
+    "da": "en anstrengelse = det er svært for kroppen.",
+    "en": "hard for the body."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en stor anstrengelse for mig.",
+   "en": "It is a great effort for me.",
+   "ok": [
+    "Det er en stor anstrengelse for mig"
+   ],
+   "clue": "for mig",
+   "why": {
+    "da": "en anstrengelse for + person",
+    "en": "an effort for + person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Alle vores anstrengelser var forgæves.",
+   "en": "All our efforts were in vain.",
+   "ok": [
+    "Alle vores anstrengelser var (forgæves|spildt|spildte)"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "Flertal: anstrengelser.",
+    "en": "Plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Uden store ___ fandt vi en god lejlighed.",
+   "en": "Without great effort we found a good flat.",
+   "a": "anstrengelser",
+   "clue": "store",
+   "why": {
+    "da": "store + flertal.",
+    "en": "plural after store."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han gik op ad bakken uden den mindste anstrengelse.",
+   "en": "He walked up the hill without the slightest effort.",
+   "a": "It was very easy for him.",
+   "o": [
+    "It was very easy for him.",
+    "It was very hard for him.",
+    "He did not walk up the hill."
+   ],
+   "clue": "mindste",
+   "why": {
+    "da": "uden den mindste anstrengelse = meget let.",
+    "en": "very easily."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det var anstrengelsen værd.",
+   "en": "It was worth the effort.",
+   "a": "anstrengelsen",
+   "o": [
+    "anstrengelsen",
+    "anstrengelse",
+    "anstrengelser"
+   ],
+   "why": {
+    "da": "Bestemt form: anstrengelsen.",
+    "en": "Definite form: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
