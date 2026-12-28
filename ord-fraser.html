@@ -572,7 +572,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.bpick": ["Hvad mangler?", "What is missing?"],
     "of.k.btype": ["Skriv det, der mangler", "Type what is missing"],
     "of.k.btr": ["Sig det på dansk", "Say it in Danish"],
-    "of.tr.use": ["Brug «{0}» i den rigtige form.", "Use the word in the right form."],
+    "of.tr.use": ["Brug «{0}» i den rigtige form.", "Use «{0}» in the right form."],
     "of.tr.spelling": ["Næsten, tjek stavningen", "Almost, check the spelling"],
     "of.tr.order": ["Rigtige ord, forkert rækkefølge", "Right words, wrong order"],
     "of.tr.yours": ["Dit svar:", "Your answer:"],
@@ -1090,11 +1090,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   // ── marking a translation (PD3-83), from the design's translate.js. ok: patterns of accepted answers, (a|b) = either one ──
   const Translate = (() => {
-    const norm = s => String(s).normalize("NFC").toLocaleLowerCase("da").replace(/[.,!?;:"”“«»…]/g, " ").replace(/\s+/g, " ").trim();
+    const norm = s => String(s).normalize("NFC").toLocaleLowerCase("da").replace(/[.,!?;:"”“«»…\-–—]/g, " ").replace(/\s+/g, " ").trim();
     const expand = p => { const m = /\(([^()]*)\)/.exec(p); return m ? m[1].split("|").flatMap(x => expand(p.slice(0, m.index) + x + p.slice(m.index + m[0].length))) : [p]; };
     const LETTERS = 2;        // this many wrong letters in the whole answer still count as right
     // never just spelling: another form of the word being learnt, and words of up to 3 letters (en/et, af/på, at/og)
-    const cost = (w, y, forms) => (w === y || fold(w) === fold(y) ? 0 : forms.has(w) || y.length < 4 ? 99 : osa(w, y));
+    const cost = (w, y, forms) => (w === y || fold(w) === fold(y) ? 0 : forms.has(fold(w)) || y.length < 4 ? 99 : osa(fold(w), fold(y)));
     function align(a, b) {    // longest common run of words: which words of each side have no match
       const L = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
       for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = fold(a[i]) === fold(b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
@@ -1104,20 +1104,23 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     // kind: right | spelling | order | wrong
     function check(text, ok, words) {
-      const forms = new Set(words.map(norm)), t = norm(text), x = t.split(" "), all = ok.flatMap(expand);
+      const forms = new Set(words.map(x => fold(norm(x)))), t = norm(text), x = t.split(" "), all = ok.flatMap(expand);
       if (all.some(a => fold(norm(a)) === fold(t))) return { kind: "right" };
       // the words as written, for the sheet: capitals kept, punctuation dropped
-      const shown = s => String(s).replace(/[.,!?;:"”“«»…]/g, " ").trim().split(/\s+/);
+      const shown = s => String(s).replace(/[.,!?;:"”“«»…\-–—]/g, " ").trim().split(/\s+/);
       const back = (pairs, s) => { const w = shown(s); return pairs.map((q, i) => [w[i] || q[0], q[1]]); };
-      let best = null;
+      // the sheet compares with the closest accepted answer: fewest wrong letters, else the same words in another order, else the most words in common
+      const bag = list => list.map(fold).sort().join(" "), mine = bag(x);
+      let near = null, order = null, best = null;
       for (const a of all) {
         const y = norm(a).split(" "), d = align(x, y), score = d.same / Math.max(x.length, y.length);
         const res = { answer: a, yours: back(d.yours, text), right: back(d.right, a) };
-        if (x.length === y.length && x.reduce((n, w, i) => n + cost(w, y[i], forms), 0) <= LETTERS) return { kind: "spelling", ...res };
-        if (!best || score > best.score) best = { score, y, ...res };
+        const off = x.length === y.length ? x.reduce((n, w, i) => n + cost(w, y[i], forms), 0) : 99;
+        if (off <= LETTERS && (!near || off < near.off)) near = { off, res };
+        if (bag(y) === mine && (!order || score > order.score)) order = { score, res };
+        if (!best || score > best.score) best = { score, res };
       }
-      const same = fold([...x].sort().join(" ")) === fold([...best.y].sort().join(" "));
-      return { kind: same ? "order" : "wrong", answer: best.answer, yours: best.yours, right: best.right };
+      return near ? { kind: "spelling", ...near.res } : order ? { kind: "order", ...order.res } : { kind: "wrong", ...best.res };
     }
     return { check, expand };
   })();
@@ -2233,9 +2236,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function mineIsRight(c, b, inp) {
     if (!S || S.cur !== c) return;
     const id = c.word;
-    mutate(P => { if (b.item) P.items[id] = b.item; else delete P.items[id]; });
+    // Gentag changes nothing on a right answer, but sync keeps the copy with the later day: the put-back item is dated today
+    mutate(P => { if (b.item) P.items[id] = S.practice ? { ...b.item, last: today() } : b.item; else delete P.items[id]; });
     S.streak = b.streak; S.best = b.best; S.missed = b.missed; S.done = b.done; S.klip.length = b.klip;
-    if (b.rep) S.rep = b.rep; if (b.rcycle) S.rcycle = b.rcycle;
+    S.rep = b.rep; S.rcycle = b.rcycle;
     if (b.graded) S.graded.add(id); else S.graded.delete(id);
     if (b.start === undefined) delete S.start[id]; else S.start[id] = b.start;
     S.q = S.q.filter(q => q !== c.again);

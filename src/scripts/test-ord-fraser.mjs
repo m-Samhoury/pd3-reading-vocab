@@ -840,6 +840,9 @@ if (recordTo || replayFrom) {
     const off = (await kind("I går henviste kommunen mig på en sprogskole")).yours.filter(w => !w[1]).map(w => w[0]);
     check("C-2 the wrong word is marked", deq(off, ["på"]), off);
 
+    const more = [["I gaar henviste komunen mig til en sprogskole", "spelling"], ["I gaar kommunen henviste mig til en sprogskole", "order"]];
+    const got2 = []; for (const [s, want] of more) got2.push([s, want, (await kind(s)).kind]);
+    check("C-2b ae/oe/aa never count, also next to a slip or a wrong order", got2.every(g => g[1] === g[2]), got2);
     const task = () => dt().then(t => taskOf(id, t));
     const start = async () => { const c = await at(id, { step: 7, box: 3, run: 2, rs: 6 }); return c; };
     let c = await start();
@@ -866,6 +869,12 @@ if (recordTo || replayFrom) {
     const w = sayOf(t).replace(/[.]$/, "").split(" ");
     await typeIn([w[1], w[0], ...w.slice(2)].join(" ")); await key("Enter"); await waitSheet();
     check("C-5 right words in the wrong order: its own line, wrong, and no button", (await txt("#ordSheetH")).includes("Rigtige ord, forkert rækkefølge") && !(await exists("#ordMine")) && (await item(id)).box === 0, await txt("#ordSheetH"));
+  }
+
+  // C-6 the English page names the word to use
+  {
+    const c = await at("e:henvise", { step: 7 }, { lang: "en" });
+    check("C-6 the English card says which word to use", c.kind === "btr" && (await txt("#ordCard .ord-truse")).includes(data.own.find(w => w.id === "e:henvise").da), await txt("#ordCard .ord-truse"));
   }
 
   // B-10 (AC-9) the new cards at 375 and 1280, light and dark
