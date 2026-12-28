@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "e:perifer",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en perifer by"
+  },
+  {
+   "label": "et-ord",
+   "form": "et perifert område"
+  },
+  {
+   "label": "Flertal",
+   "form": "perifere øer"
+  }
+ ],
+ "words": [
+  "perifer",
+  "perifert",
+  "perifere"
+ ],
+ "partner": "",
+ "family": "periferi → perifer",
+ "home": {
+  "id": "h",
+  "da": "Vi bor i et perifert område langt fra byen.",
+  "en": "We live in a peripheral area far from the city.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:perifer_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Mange læger vil ikke arbejde i perifere områder.",
+   "en": "Many doctors do not want to work in peripheral areas.",
+   "a": "perifere",
+   "o": [
+    "perifere",
+    "perifer",
+    "perifert"
+   ],
+   "clue": "områder",
+   "why": {
+    "da": "områder er flertal: -e.",
+    "en": "områder is plural: -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:perifer_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Skolen ligger i et ___ kvarter.",
+   "en": "The school is in an outlying neighbourhood.",
+   "a": "perifert",
+   "o": [
+    "perifert",
+    "perifer",
+    "perifere"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et kvarter, så -t.",
+    "en": "et kvarter, so -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Han bor i en ___ del af landet.",
+   "en": "He lives in a remote part of the country.",
+   "a": "perifer",
+   "o": [
+    "perifer",
+    "perifert",
+    "perifere"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en del, så ingen ending.",
+    "en": "en del, so no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Bussen kører sjældent til de ___ byer.",
+   "en": "The bus rarely goes to the outlying towns.",
+   "a": "perifere",
+   "o": [
+    "perifere",
+    "perifer",
+    "perifert"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de + flertal: -e.",
+    "en": "de + plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det er kun et perifert problem.",
+   "en": "It is only a peripheral problem.",
+   "a": "It is only a side issue.",
+   "o": [
+    "It is only a side issue.",
+    "It is the main problem.",
+    "It is a problem for everyone."
+   ],
+   "clue": "kun",
+   "why": {
+    "da": "kun perifert = ikke det vigtigste.",
+    "en": "kun perifert = not the main thing."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:perifer_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "I periferien af byen er husene billigere.",
+   "en": "On the edge of town the houses are cheaper.",
+   "a": "Houses far from the centre cost less.",
+   "o": [
+    "Houses far from the centre cost less.",
+    "Houses in the centre cost less.",
+    "All houses cost the same."
+   ],
+   "clue": "I periferien",
+   "why": {
+    "da": "i periferien = i udkanten.",
+    "en": "i periferien = on the edge."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Borgere i ___ områder har langt til sygehuset.",
+   "en": "Citizens in peripheral areas have a long way to the hospital.",
+   "a": "perifere",
+   "clue": "områder",
+   "why": {
+    "da": "områder er flertal: -e.",
+    "en": "områder is plural: -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:perifer_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vores sommerhus ligger i et perifert område.",
+   "en": "Our summer house is in a peripheral area.",
+   "ok": [
+    "Vores sommerhus (ligger|er) i et perifert område"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et område: perifert.",
+    "en": "et område: perifert."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Spørgsmålet er ikke perifert.",
+   "en": "The question is not peripheral.",
+   "ok": [
+    "Spørgsmålet er ikke perifert"
+   ],
+   "clue": "Spørgsmålet",
+   "why": {
+    "da": "spørgsmålet er et et-ord: -t.",
+    "en": "spørgsmålet is an et-word: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det er svært at få læger til de perifere kommuner.",
+   "en": "It is hard to get doctors to the outlying municipalities.",
+   "a": "perifere",
+   "o": [
+    "perifere",
+    "perifer",
+    "perifert"
+   ],
+   "clue": "kommuner",
+   "why": {
+    "da": "kommuner er flertal.",
+    "en": "kommuner is plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Han spillede kun en ___ rolle i sagen.",
+   "en": "He only played a peripheral role in the case.",
+   "a": "perifer",
+   "clue": "en",
+   "why": {
+    "da": "en rolle: ingen ending.",
+    "en": "en rolle: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Kærligheden er kun et ___ tema i bogen.",
+   "en": "Love is only a peripheral theme in the book.",
+   "a": "perifert",
+   "clue": "et",
+   "why": {
+    "da": "et tema, så -t.",
+    "en": "et tema, so -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Emnet blev kun nævnt perifert på mødet.",
+   "en": "The topic was only mentioned in passing at the meeting.",
+   "a": "briefly, not as a main point",
+   "o": [
+    "briefly, not as a main point",
+    "very loudly and often",
+    "at the very beginning"
+   ],
+   "clue": "kun",
+   "why": {
+    "da": "nævne perifert = nævne kort.",
+    "en": "nævne perifert = mention in passing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

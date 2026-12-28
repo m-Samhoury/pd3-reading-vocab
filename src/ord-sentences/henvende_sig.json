@@ -1,0 +1,321 @@
+{
+ "v": 1,
+ "id": "e:henvende_sig",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Infinitiv",
+   "form": "at henvende sig"
+  },
+  {
+   "label": "Nutid",
+   "form": "henvender sig"
+  },
+  {
+   "label": "Datid",
+   "form": "henvendte sig"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har henvendt sig"
+  }
+ ],
+ "words": [
+  "henvende",
+  "henvender",
+  "henvendte",
+  "henvendt"
+ ],
+ "partner": "henvende sig til + person / sted",
+ "family": "at henvende sig → en henvendelse",
+ "home": {
+  "id": "h",
+  "da": "Hvem skal jeg henvende mig til om lejligheden?",
+  "en": "Who should I contact about the flat?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:henvende_sig_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Flere borgere henvender sig til lægen med stress.",
+   "en": "More citizens contact the doctor about stress.",
+   "a": "henvender",
+   "o": [
+    "henvender",
+    "henvendte",
+    "henviser"
+   ],
+   "clue": "sig",
+   "why": {
+    "da": "henvender sig = nutid.",
+    "en": "present tense."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:henvende_sig_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Du kan henvende dig til mig i receptionen.",
+   "en": "You can turn to me in the reception.",
+   "a": "You can come to me at the front desk.",
+   "o": [
+    "You can come to me at the front desk.",
+    "You must send me a letter.",
+    "You should not talk to me there."
+   ],
+   "clue": "receptionen",
+   "why": {
+    "da": "henvende sig til mig = komme og spørge mig.",
+    "en": "come and ask me."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:henvende_sig_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ jeg mig til kommunen.",
+   "en": "Yesterday I contacted the municipality.",
+   "a": "henvendte",
+   "o": [
+    "henvendte",
+    "henvender",
+    "henvendt"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "Datid: henvendte.",
+    "en": "Past: henvendte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Du kan henvende ___ i kassen.",
+   "en": "You can ask at the till.",
+   "a": "dig",
+   "o": [
+    "dig",
+    "sig",
+    "mig"
+   ],
+   "clue": "Du",
+   "why": {
+    "da": "Med du: dig.",
+    "en": "With du: dig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange har allerede ___ sig til skolen.",
+   "en": "Many have already contacted the school.",
+   "a": "henvendt",
+   "o": [
+    "henvendt",
+    "henvendte",
+    "henvender"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + henvendt",
+    "en": "present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Du skal henvende dig ___ din læge.",
+   "en": "You must contact your doctor.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "på"
+   ],
+   "clue": "henvende",
+   "why": {
+    "da": "henvende sig til + person",
+    "en": "contact a person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vidner skal henvende sig til politiet.",
+   "en": "Witnesses must contact the police.",
+   "a": "People who saw it must contact the police.",
+   "o": [
+    "People who saw it must contact the police.",
+    "The police must contact everyone.",
+    "Witnesses may not talk to the police."
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "henvende sig til politiet = kontakte politiet.",
+    "en": "contact the police."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:henvende_sig_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Kunder med klager skal ___ sig til butikken.",
+   "en": "Customers with complaints must contact the shop.",
+   "a": "henvende",
+   "clue": "skal",
+   "why": {
+    "da": "Efter skal: infinitiv.",
+    "en": "After skal: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Bogen henvender sig til unge læsere.",
+   "en": "The book is aimed at young readers.",
+   "a": "it is meant for them",
+   "o": [
+    "it is meant for them",
+    "it is written by them",
+    "it asks them for help"
+   ],
+   "clue": "Bogen",
+   "why": {
+    "da": "Om en bog: henvende sig til = være skrevet til.",
+    "en": "of a book: be meant for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Har du henvendt dig til din chef?",
+   "en": "Have you contacted your boss?",
+   "ok": [
+    "Har du henvendt dig til din (chef|leder)"
+   ],
+   "clue": "dig",
+   "why": {
+    "da": "har + henvendt; du ... dig",
+    "en": "har + henvendt; du takes dig"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi henvendte os til hotellet to gange.",
+   "en": "We contacted the hotel twice.",
+   "ok": [
+    "Vi henvendte os (til hotellet to gange|to gange til hotellet)"
+   ],
+   "why": {
+    "da": "Datid: henvendte. Med vi: os.",
+    "en": "Past: henvendte. With vi: os."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis du har spørgsmål, kan du ___ dig til os.",
+   "en": "If you have questions, you can contact us.",
+   "a": "henvende",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: infinitiv.",
+    "en": "After kan: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han henvendte sig til en fremmed for at spørge om vej.",
+   "en": "He approached a stranger to ask the way.",
+   "a": "He spoke to someone he did not know.",
+   "o": [
+    "He spoke to someone he did not know.",
+    "He phoned a friend for directions.",
+    "A stranger asked him the way."
+   ],
+   "clue": "spørge",
+   "why": {
+    "da": "henvende sig til = tale til.",
+    "en": "speak to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi henvendte os til udlejeren om varmen.",
+   "en": "We contacted the landlord about the heating.",
+   "a": "henvendte",
+   "o": [
+    "henvendte",
+    "henvender",
+    "henviste"
+   ],
+   "why": {
+    "da": "henvendte = datid.",
+    "en": "past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

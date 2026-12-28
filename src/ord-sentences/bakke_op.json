@@ -1,0 +1,325 @@
+{
+ "v": 1,
+ "id": "e:bakke_op",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "bakker op"
+  },
+  {
+   "label": "Datid",
+   "form": "bakkede op"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har bakket op"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "bakke op"
+  }
+ ],
+ "words": [
+  "bakke",
+  "bakker",
+  "bakkede",
+  "bakket"
+ ],
+ "partner": "bakke op om + noget · bakke nogen op",
+ "family": "at bakke op → opbakning",
+ "home": {
+  "id": "h",
+  "da": "Partierne bakker op om regeringens plan.",
+  "en": "The parties support the government's plan.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:bakke_op_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Mine venner bakker mig altid op.",
+   "en": "My friends always back me up.",
+   "a": "bakker",
+   "o": [
+    "bakker",
+    "bakke",
+    "bakkede"
+   ],
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bakke_op_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Tak, fordi du bakkede mig op til mødet.",
+   "en": "Thanks for backing me up at the meeting.",
+   "a": "You supported me at the meeting; thank you.",
+   "o": [
+    "You supported me at the meeting; thank you.",
+    "You were against me at the meeting.",
+    "You were not at the meeting."
+   ],
+   "clue": "Tak",
+   "why": {
+    "da": "bakke nogen op = støtte.",
+    "en": "to support."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bakke_op_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle lærerne ___ op om forslaget i går.",
+   "en": "All the teachers backed the proposal yesterday.",
+   "a": "bakkede",
+   "o": [
+    "bakkede",
+    "bakket",
+    "bakke"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "i går → datid.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hele familien har ___ op om mine planer.",
+   "en": "The whole family has supported my plans.",
+   "a": "bakket",
+   "o": [
+    "bakket",
+    "bakke",
+    "bakkede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + bakket.",
+    "en": "har + bakket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Kan du ___ mig op, hvis chefen bliver sur?",
+   "en": "Can you back me up if the boss gets angry?",
+   "a": "bakke",
+   "o": [
+    "bakke",
+    "bakkede",
+    "bakket"
+   ],
+   "clue": "Kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flere partier bakker op ___ den nye lov.",
+   "en": "Several parties support the new law.",
+   "a": "om",
+   "o": [
+    "om",
+    "af",
+    "til"
+   ],
+   "clue": "lov",
+   "why": {
+    "da": "bakke op om + noget",
+    "en": "support something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:bakke_op_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg synes, vi har pligt til at bakke op om vores lille lokale biograf.",
+   "en": "I think we have a duty to support our little local cinema.",
+   "a": "We should help the cinema.",
+   "o": [
+    "We should help the cinema.",
+    "We should close the cinema.",
+    "We may not go to the cinema."
+   ],
+   "clue": "pligt",
+   "why": {
+    "da": "bakke op om = støtte.",
+    "en": "to support."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2019v",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Når jeg tvivler, ___ min mand mig altid op.",
+   "en": "When I doubt, my husband always supports me.",
+   "a": "bakker",
+   "clue": "tvivler",
+   "why": {
+    "da": "Nutid ligesom tvivler: bakker.",
+    "en": "Present like tvivler."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Kun få borgere bakker op om den nye vej.",
+   "en": "Only a few citizens support the new road.",
+   "a": "to be in favour of",
+   "o": [
+    "to be in favour of",
+    "to drive backwards on",
+    "to climb"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "bakke op om = være for.",
+    "en": "to be for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Alle bakker op om den nye lærer.",
+   "en": "Everyone supports the new teacher.",
+   "ok": [
+    "Alle bakker op om den nye lærer",
+    "Alle bakker den nye lærer op"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "bakke op om + noget",
+    "en": "support"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mine forældre bakkede mig op.",
+   "en": "My parents backed me up.",
+   "ok": [
+    "Mine forældre bakkede mig op"
+   ],
+   "clue": "mig",
+   "why": {
+    "da": "bakke + person + op",
+    "en": "person between verb and op"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han har aldrig bakket op om reglen.",
+   "en": "He has never supported the rule.",
+   "a": "bakket",
+   "o": [
+    "bakket",
+    "bakke",
+    "bakkede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + bakket.",
+    "en": "har + bakket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Min bror har ___ mig op under hele skilsmissen.",
+   "en": "My brother has backed me up all through the divorce.",
+   "a": "bakket",
+   "clue": "har",
+   "why": {
+    "da": "har + bakket.",
+    "en": "har + bakket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Forældrene bør ___ op om skolens regler.",
+   "en": "The parents should support the school's rules.",
+   "a": "bakke",
+   "o": [
+    "bakke",
+    "bakker",
+    "bakket"
+   ],
+   "clue": "bør",
+   "why": {
+    "da": "bør + navnemåde.",
+    "en": "infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
