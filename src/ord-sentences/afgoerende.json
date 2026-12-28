@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "e:afgoerende",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en afgørende dag"
+  },
+  {
+   "label": "et-ord",
+   "form": "et afgørende øjeblik"
+  },
+  {
+   "label": "Flertal",
+   "form": "afgørende valg"
+  },
+  {
+   "label": "Regel",
+   "form": "ændrer sig aldrig"
+  }
+ ],
+ "words": [
+  "afgørende"
+ ],
+ "partner": "afgørende for + noget · afgørende for, at/om + sætning",
+ "family": "at afgøre → en afgørelse → afgørende",
+ "home": {
+  "id": "h",
+  "da": "Din hjælp er afgørende for mig.",
+  "en": "Your help is crucial for me.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:afgoerende_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Hun får kun jobbet, hvis samtalen går godt.",
+   "o": [
+    "Hun vælger mellem en blå og en sort kuglepen.",
+    "Hun får kun jobbet, hvis samtalen går godt.",
+    "Hun glemmer sin paraply i bussen."
+   ],
+   "why": {
+    "da": "Alt afhænger af samtalen. Den er afgørende.",
+    "en": "Everything depends on the interview. It is decisive."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "En hurtig behandling er afgørende for patienten.",
+   "en": "Quick treatment is crucial for the patient.",
+   "a": "The patient needs treatment fast.",
+   "o": [
+    "The treatment can wait.",
+    "The patient needs treatment fast.",
+    "The patient says no to treatment."
+   ],
+   "clue": "hurtig",
+   "why": {
+    "da": "Uden hurtig behandling kan det gå galt.",
+    "en": "Without quick treatment it can go wrong."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:afgoerende_3"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det var et ___ øjeblik i mit liv.",
+   "en": "It was a decisive moment in my life.",
+   "a": "afgørende",
+   "o": [
+    "afgørendet",
+    "afgørende",
+    "afgørendt"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "Adjektiver på -ende ændrer sig aldrig, heller ikke efter et.",
+    "en": "Adjectives in -ende never change, not even after et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Kommunens ___ kommer i næste uge.",
+   "en": "The municipality's decision comes next week.",
+   "a": "afgørelse",
+   "o": [
+    "afgørende",
+    "afgør",
+    "afgørelse"
+   ],
+   "clue": "Kommunens",
+   "why": {
+    "da": "Efter kommunens kommer et navneord: en afgørelse.",
+    "en": "After kommunens comes a noun: a decision."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Søvn er afgørende ___ børns udvikling.",
+   "en": "Sleep is crucial for children's development.",
+   "a": "for",
+   "o": [
+    "på",
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "afgørende",
+   "why": {
+    "da": "afgørende for + navneord",
+    "en": "crucial for + noun"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mit højskoleophold var helt afgørende ___ jeg efterfølgende valgte at læse teologi …",
+   "en": "My stay at the folk high school was decisive for my later choice to study theology …",
+   "a": "for, at",
+   "o": [
+    "at",
+    "for, at",
+    "til, at"
+   ],
+   "clue": "jeg efterfølgende valgte",
+   "why": {
+    "da": "Før en hel sætning: afgørende for, at …",
+    "en": "Before a whole clause: afgørende for, at …"
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2018v",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det afgørende er, at vi kommer i tide.",
+   "en": "The important thing is that we arrive on time.",
+   "a": "Being on time matters most.",
+   "o": [
+    "We have plenty of time.",
+    "We are already late.",
+    "Being on time matters most."
+   ],
+   "clue": "Det afgørende",
+   "why": {
+    "da": "det afgørende = det, der betyder mest.",
+    "en": "det afgørende = the thing that matters most."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:afgoerende_2"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Samtalen var ___ for, om jeg fik jobbet.",
+   "en": "The interview was decisive for whether I got the job.",
+   "a": "afgørende",
+   "clue": "for, om",
+   "why": {
+    "da": "afgørende for, om + sætning",
+    "en": "decisive for whether + clause"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Gode lærere er afgørende for skolen.",
+   "en": "Good teachers are crucial for the school.",
+   "ok": [
+    "(Gode|Dygtige) lærere er afgørende for skolen"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "afgørende for + navneord. Også uden ændring i flertal.",
+    "en": "crucial for + noun. No change in the plural either."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det var en afgørende dag for landet.",
+   "en": "It was a decisive day for the country.",
+   "ok": [
+    "Det var en afgørende dag for landet"
+   ],
+   "clue": "afgørende",
+   "why": {
+    "da": "afgørende ændrer sig aldrig.",
+    "en": "afgørende never changes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Prisen er ofte afgørende ___ kunderne.",
+   "en": "The price is often decisive for the customers.",
+   "a": "for",
+   "clue": "afgørende",
+   "why": {
+    "da": "afgørende for + navneord",
+    "en": "decisive for + noun"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Valget bliver afgørende for sundhedsvæsenets fremtid.",
+   "en": "The election will be decisive for the future of the healthcare system.",
+   "a": "The election will shape healthcare.",
+   "o": [
+    "The election will shape healthcare.",
+    "The election is not about healthcare.",
+    "Healthcare has a new building."
+   ],
+   "clue": "afgørende for",
+   "why": {
+    "da": "Valget bestemmer, hvad der sker med sundhedsvæsenet.",
+    "en": "The election decides what happens to healthcare."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:afgoerende_4"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Holdet vandt begge de ___ kampe.",
+   "en": "The team won both the decisive matches.",
+   "a": "afgørende",
+   "o": [
+    "afgørender",
+    "afgørende",
+    "afgørelser"
+   ],
+   "clue": "kampe",
+   "why": {
+    "da": "Samme form i flertal.",
+    "en": "Same form in the plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

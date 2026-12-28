@@ -1,0 +1,312 @@
+{
+ "v": 1,
+ "id": "e:henvise",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Infinitiv",
+   "form": "at henvise"
+  },
+  {
+   "label": "Nutid",
+   "form": "henviser"
+  },
+  {
+   "label": "Datid",
+   "form": "henviste"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har henvist"
+  },
+  {
+   "label": "Passiv",
+   "form": "bliver henvist"
+  }
+ ],
+ "words": [
+  "henvise",
+  "henviser",
+  "henviste",
+  "henvist"
+ ],
+ "partner": "henvise nogen til + sted eller person",
+ "family": "at henvise → en henvisning",
+ "home": {
+  "id": "h",
+  "da": "Lægen henviste mig til en speciallæge.",
+  "en": "The doctor referred me to a specialist.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:henvise_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Flere patienter bliver henvist til sygehuset.",
+   "en": "More patients are referred to the hospital.",
+   "a": "henvist",
+   "o": [
+    "henviser",
+    "henviste",
+    "henvist"
+   ],
+   "clue": "bliver",
+   "why": {
+    "da": "bliver + henvist = passiv: nogen henviser patienterne.",
+    "en": "bliver + henvist = passive: someone refers the patients."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:henvise_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "I sidste uge ___ min læge mig til en hudlæge.",
+   "en": "Last week my doctor referred me to a skin doctor.",
+   "a": "henviste",
+   "o": [
+    "henviser",
+    "henviste",
+    "henvist"
+   ],
+   "clue": "I sidste uge",
+   "why": {
+    "da": "I sidste uge = datid.",
+    "en": "I sidste uge = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Lægen kan ___ dig til en fysioterapeut.",
+   "en": "The doctor can refer you to a physiotherapist.",
+   "a": "henvise",
+   "o": [
+    "henviser",
+    "at henvise",
+    "henvise"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan, vil, skal og må: infinitiv uden at.",
+    "en": "After kan, vil, skal and må: infinitive without at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Min læge har allerede ___ mig to gange.",
+   "en": "My doctor has already referred me twice.",
+   "a": "henvist",
+   "o": [
+    "henvist",
+    "henviste",
+    "henvise"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + henvist = førnutid.",
+    "en": "har + henvist = present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun blev henvist ___ en psykolog i foråret.",
+   "en": "She was referred to a psychologist in the spring.",
+   "a": "til",
+   "o": [
+    "på",
+    "for",
+    "til",
+    "med"
+   ],
+   "clue": "henvist",
+   "why": {
+    "da": "henvise til + sted eller person",
+    "en": "refer to + place or person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Patienter skal som regel have en henvisning, før de kommer til en speciallæge.",
+   "en": "Patients usually need a referral before they see a specialist.",
+   "a": "First a referral, then the specialist.",
+   "o": [
+    "First the specialist, then a referral.",
+    "You never need a referral.",
+    "First a referral, then the specialist."
+   ],
+   "clue": "før",
+   "why": {
+    "da": "før viser rækkefølgen: henvisningen kommer først.",
+    "en": "før shows the order: the referral comes first."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:henvise_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Når jeg har ondt i ryggen, ___ min læge mig altid til en fysioterapeut.",
+   "en": "When my back hurts, my doctor always refers me to a physiotherapist.",
+   "a": "henviser",
+   "clue": "har",
+   "why": {
+    "da": "Når jeg har = nutid, så også nutid her. Verbet kommer lige efter kommaet.",
+    "en": "Når jeg har = present tense, so present tense here too. The verb comes right after the comma."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Psykiatrien afviser hver fjerde ___",
+   "en": "Psychiatry turns down one in four referrals.",
+   "a": "henvisning",
+   "o": [
+    "henvise",
+    "henvisning",
+    "henvist"
+   ],
+   "clue": "hver fjerde",
+   "why": {
+    "da": "Efter hver fjerde kommer et navneord: en henvisning.",
+    "en": "After hver fjerde comes a noun: a referral."
+   },
+   "src": {
+    "kind": "news",
+    "outlet": "DR",
+    "date": "2022-07-10",
+    "url": "https://www.dr.dk/nyheder/indland/psykiatrien-afviser-hver-fjerde-henvisning",
+    "label": "Overskrift, DR"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "I går henviste kommunen mig til en sprogskole.",
+   "en": "Yesterday the municipality referred me to a language school.",
+   "ok": [
+    "I går henviste kommunen mig til (en sprogskole|et sprogcenter)",
+    "Kommunen henviste mig til (en sprogskole|et sprogcenter) i går"
+   ],
+   "clue": "henviste",
+   "why": {
+    "da": "yesterday = datid: henviste. Efter I går kommer verbet først, så kommunen.",
+    "en": "yesterday = past: henviste. After I går the verb comes first, then kommunen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kan du henvise mig til en specialist?",
+   "en": "Can you refer me to a specialist?",
+   "ok": [
+    "(Kan|Kunne) (du|I|De) henvise mig til en (specialist|speciallæge)"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "kan + henvise (uden at) · henvise til + person",
+    "en": "kan + henvise (without at) · refer to + person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "I 2023 ___ lægerne flere unge til psykiatrien end året før.",
+   "en": "In 2023 the doctors referred more young people to psychiatry than the year before.",
+   "a": "henviste",
+   "o": [
+    "henviser",
+    "henvist",
+    "henviste"
+   ],
+   "clue": "I 2023",
+   "why": {
+    "da": "I 2023 = datid.",
+    "en": "I 2023 = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Tandlægen henviste drengen ___ en specialist.",
+   "en": "The dentist referred the boy to a specialist.",
+   "a": "til",
+   "clue": "henviste",
+   "why": {
+    "da": "henvise nogen til + person",
+    "en": "refer someone to + person"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Jeg har brug for en henvisning fra min læge.",
+   "en": "I need a referral from my doctor.",
+   "a": "henvisning",
+   "o": [
+    "henvise",
+    "henviser",
+    "henvisning"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "Efter en kommer navneordet: henvisning.",
+    "en": "After en comes the noun: henvisning."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:henvise_2"
+   }
+  }
+ ]
+}
