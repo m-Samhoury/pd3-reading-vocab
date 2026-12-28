@@ -1,0 +1,319 @@
+{
+ "v": 1,
+ "id": "e:udstyr",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "udstyr"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "udstyret"
+  },
+  {
+   "label": "Regel",
+   "form": "intet flertal: meget udstyr"
+  }
+ ],
+ "words": [
+  "udstyr",
+  "udstyret",
+  "udstyrs"
+ ],
+ "partner": "medicinsk udstyr · udstyr til + noget",
+ "family": "at udstyre → udstyr",
+ "home": {
+  "id": "h",
+  "da": "Har du det rigtige udstyr til turen?",
+  "en": "Do you have the right equipment for the trip?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:udstyr_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi lejer udstyret i butikken.",
+   "en": "We rent the equipment in the shop.",
+   "a": "udstyret",
+   "o": [
+    "udstyret",
+    "udstyr",
+    "udsigten"
+   ],
+   "clue": "lejer",
+   "why": {
+    "da": "udstyret = det bestemte udstyr.",
+    "en": "the known equipment."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udstyr_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Patienterne kan låne udstyr med hjem.",
+   "en": "The patients can borrow equipment to take home.",
+   "a": "Patients may take things home on loan.",
+   "o": [
+    "Patients may take things home on loan.",
+    "Patients must buy the things.",
+    "Patients cannot use anything at home."
+   ],
+   "clue": "låne",
+   "why": {
+    "da": "låne med hjem = få det med og aflevere det igen.",
+    "en": "borrow and bring back."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udstyr_3"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har købt meget nyt ___ til køkkenet.",
+   "en": "We have bought a lot of new equipment for the kitchen.",
+   "a": "udstyr",
+   "o": [
+    "udstyr",
+    "udstyrer",
+    "udstyret"
+   ],
+   "clue": "meget nyt",
+   "why": {
+    "da": "udstyr har intet flertal: meget udstyr.",
+    "en": "No plural: meget udstyr."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Husk at aflevere hele ___ igen.",
+   "en": "Remember to hand all the equipment back.",
+   "a": "udstyret",
+   "o": [
+    "udstyret",
+    "udstyr",
+    "udstyrer"
+   ],
+   "clue": "hele",
+   "why": {
+    "da": "hele + bestemt form: hele udstyret.",
+    "en": "hele + definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Det gamle ___ virker ikke mere.",
+   "en": "The old equipment does not work any more.",
+   "a": "udstyr",
+   "o": [
+    "udstyr",
+    "udstyret",
+    "udstyrer"
+   ],
+   "clue": "Det gamle",
+   "why": {
+    "da": "det + tillægsord + navneord uden -et.",
+    "en": "After det + adjective: no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Har I udstyr ___ at bage pizza?",
+   "en": "Do you have equipment for baking pizza?",
+   "a": "til",
+   "o": [
+    "til",
+    "om",
+    "af"
+   ],
+   "clue": "udstyr",
+   "why": {
+    "da": "udstyr til + noget",
+    "en": "equipment for something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Sygehuset mangler moderne udstyr og personale.",
+   "en": "The hospital lacks modern equipment and staff.",
+   "a": "The hospital needs new equipment and more staff.",
+   "o": [
+    "The hospital needs new equipment and more staff.",
+    "The hospital has too much equipment and staff.",
+    "The hospital is selling its equipment."
+   ],
+   "clue": "mangler",
+   "why": {
+    "da": "mangle = ikke have nok.",
+    "en": "not have enough."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udstyr_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Lægen bruger medicinsk ___ til at måle blodtrykket.",
+   "en": "The doctor uses medical equipment to measure blood pressure.",
+   "a": "udstyr",
+   "clue": "medicinsk",
+   "why": {
+    "da": "medicinsk udstyr",
+    "en": "medical equipment"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Fiskeren mistede sit udstyr i stormen.",
+   "en": "The fisher lost their equipment in the storm.",
+   "a": "the things used for the work",
+   "o": [
+    "the things used for the work",
+    "the clothes of a child",
+    "the money in the bank"
+   ],
+   "clue": "Fiskeren",
+   "why": {
+    "da": "udstyr = de ting, man skal bruge til en opgave.",
+    "en": "the things needed for a task."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har ikke det rigtige udstyr.",
+   "en": "We do not have the right equipment.",
+   "ok": [
+    "Vi har ikke det (rigtige|korrekte) udstyr",
+    "Vi mangler det (rigtige|korrekte) udstyr"
+   ],
+   "clue": "det",
+   "why": {
+    "da": "det rigtige udstyr: ingen -et efter det + tillægsord.",
+    "en": "No -et after det + adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kan man leje udstyret her?",
+   "en": "Can you rent the equipment here?",
+   "ok": [
+    "Kan (man|jeg|vi) leje udstyret her"
+   ],
+   "clue": "her",
+   "why": {
+    "da": "leje udstyret = leje de ting, der hører til.",
+    "en": "rent the gear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Til campingturen skal vi have telt og andet ___.",
+   "en": "For the camping trip we need a tent and other equipment.",
+   "a": "udstyr",
+   "clue": "andet",
+   "why": {
+    "da": "andet udstyr = flere ting til turen.",
+    "en": "other gear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Skolen har fået nyt udstyr til gymnastiksalen.",
+   "en": "The school has got new equipment for the gym.",
+   "a": "There are new things in the gym.",
+   "o": [
+    "There are new things in the gym.",
+    "The gym has been closed.",
+    "The school has got a new teacher."
+   ],
+   "clue": "udstyr",
+   "why": {
+    "da": "udstyr = ting til et formål.",
+    "en": "things for a purpose."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Udlejeren siger, at ___ koster 100 kroner om dagen.",
+   "en": "The rental firm says the equipment costs 100 kroner a day.",
+   "a": "udstyret",
+   "o": [
+    "udstyret",
+    "udstyrer",
+    "udstyrs"
+   ],
+   "clue": "koster",
+   "why": {
+    "da": "Bestemt form: udstyret.",
+    "en": "Definite: udstyret."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

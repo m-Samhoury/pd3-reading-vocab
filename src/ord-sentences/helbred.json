@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "e:helbred",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et helbred"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "helbredet"
+  },
+  {
+   "label": "Regel",
+   "form": "intet flertal"
+  }
+ ],
+ "words": [
+  "helbred",
+  "helbredet",
+  "helbreds"
+ ],
+ "partner": "have et godt / dårligt helbred",
+ "family": "at helbrede = to cure",
+ "home": {
+  "id": "h",
+  "da": "Min mor har et godt helbred.",
+  "en": "My mother is in good health.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:helbred_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Morfar er 90 år, går lange ture og er næsten aldrig syg.",
+   "o": [
+    "Morfar er 90 år, går lange ture og er næsten aldrig syg.",
+    "Morfar har fået en ny bil og kører langt.",
+    "Morfar har solgt sit hus og bor i en lejlighed."
+   ],
+   "why": {
+    "da": "Helbred handler om, hvordan kroppen har det.",
+    "en": "It is about how the body is."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Husk at passe på dit helbred.",
+   "en": "Remember to look after your health.",
+   "a": "helbred",
+   "o": [
+    "helbred",
+    "heldet",
+    "helbrede"
+   ],
+   "clue": "passe på",
+   "why": {
+    "da": "passe på dit helbred = passe på din krop.",
+    "en": "look after your body."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:helbred_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Han har et dårligt ___.",
+   "en": "He is in poor health.",
+   "a": "helbred",
+   "o": [
+    "helbred",
+    "helbredet",
+    "helbrede"
+   ],
+   "clue": "et dårligt",
+   "why": {
+    "da": "Efter et + tillægsord: ubestemt form.",
+    "en": "After et + adjective: indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Rygning er farlig for ___.",
+   "en": "Smoking is dangerous for your health.",
+   "a": "helbredet",
+   "o": [
+    "helbredet",
+    "helbrede",
+    "helbreder"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "helbredet = det, man har: bestemt form.",
+    "en": "Definite form for one's health."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun ___ et godt helbred, selv om hun er gammel.",
+   "en": "She is in good health even though she is old.",
+   "a": "har",
+   "o": [
+    "har",
+    "er",
+    "gør"
+   ],
+   "clue": "et godt helbred",
+   "why": {
+    "da": "have et godt helbred",
+    "en": "be in good health"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Stress kan skade både helbredet og humøret.",
+   "en": "Stress can harm both your health and your mood.",
+   "a": "Too much stress can be bad for body and mood.",
+   "o": [
+    "Too much stress can be bad for body and mood.",
+    "Stress always makes people happier.",
+    "Stress only affects sleep."
+   ],
+   "clue": "skade",
+   "why": {
+    "da": "skade = gøre noget dårligt ved.",
+    "en": "do harm to."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:helbred_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Dårlige boliger går ud over børns ___.",
+   "en": "Bad homes harm children's health.",
+   "a": "helbred",
+   "clue": "børns",
+   "why": {
+    "da": "Efter en ejer (børns) har navneordet ingen ending.",
+    "en": "After a genitive: no ending."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:helbred_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Er stråling fra mobiltelefoner skadelig for helbredet?",
+   "en": "Is radiation from mobile phones harmful to health?",
+   "a": "for the body and how well you are",
+   "o": [
+    "for the body and how well you are",
+    "for the price of the phone",
+    "for the signal of the phone"
+   ],
+   "clue": "skadelig",
+   "why": {
+    "da": "skadelig for helbredet = dårlig for kroppen.",
+    "en": "bad for the body."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2020s",
+    "part": "læsning 3"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har et godt helbred.",
+   "en": "I am in good health.",
+   "ok": [
+    "Jeg har et godt helbred",
+    "Jeg har et fint helbred"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "have et godt helbred",
+    "en": "be in good health"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Motion er godt for helbredet.",
+   "en": "Exercise is good for your health.",
+   "ok": [
+    "(Motion|At motionere) er (godt|sundt) for helbredet"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "helbredet: bestemt form.",
+    "en": "Definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han stoppede på arbejdet på grund af sit helbred.",
+   "en": "He left his job because of his health.",
+   "a": "He stopped working because he was not well.",
+   "o": [
+    "He stopped working because he was not well.",
+    "He stopped because of low pay.",
+    "He stopped to travel around."
+   ],
+   "clue": "på grund af",
+   "why": {
+    "da": "på grund af sit helbred = fordi han ikke var rask.",
+    "en": "because he was not well."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Lægen spurgte til mit ___ og min søvn.",
+   "en": "The doctor asked about my health and my sleep.",
+   "a": "helbred",
+   "clue": "mit",
+   "why": {
+    "da": "Efter mit: ubestemt form.",
+    "en": "After mit: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Helbredet er vigtigere end penge.",
+   "en": "Health is more important than money.",
+   "a": "helbredet",
+   "o": [
+    "helbredet",
+    "helbred",
+    "helbrede"
+   ],
+   "clue": "vigtigere",
+   "why": {
+    "da": "helbredet = sundheden generelt for én selv.",
+    "en": "your own health."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

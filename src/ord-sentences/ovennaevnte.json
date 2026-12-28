@@ -1,0 +1,284 @@
+{
+ "v": 1,
+ "id": "e:ovennaevnte",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Foran navneord",
+   "form": "de ovennævnte regler"
+  },
+  {
+   "label": "Foran et-ord",
+   "form": "det ovennævnte beløb"
+  },
+  {
+   "label": "Modsat",
+   "form": "nedennævnte"
+  }
+ ],
+ "words": [
+  "ovennævnt",
+  "ovennævnte"
+ ],
+ "partner": "(de) ovennævnte + navneord",
+ "family": "oven + nævne → ovennævnte",
+ "home": {
+  "id": "h",
+  "da": "De ovennævnte regler gælder fra januar.",
+  "en": "The above-mentioned rules apply from January.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:ovennaevnte_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et brev skriver en adresse øverst og siger senere: »Send svaret til den adresse.«",
+   "o": [
+    "Et brev skriver en adresse øverst og siger senere: »Send svaret til den adresse.«",
+    "Et brev lover at skrive adressen på bagsiden.",
+    "Et brev har slet ingen adresse."
+   ],
+   "why": {
+    "da": "ovennævnte = det, der er skrevet længere oppe.",
+    "en": "the one written higher up."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Ring til ovennævnte nummer, hvis du har spørgsmål.",
+   "en": "Call the above-mentioned number if you have questions.",
+   "a": "ovennævnte",
+   "o": [
+    "ovennævnte",
+    "overnattende",
+    "omtalte"
+   ],
+   "clue": "nummer",
+   "why": {
+    "da": "ovennævnte nummer = nummeret, der står ovenfor.",
+    "en": "the number given above."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ovennaevnte_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flere af de ovennævnte sygehuse skal lukke.",
+   "en": "Several of the above-mentioned hospitals have to close.",
+   "a": "Some hospitals in the list above are going to close.",
+   "o": [
+    "Some hospitals in the list above are going to close.",
+    "All hospitals in the list below will close.",
+    "No hospitals in the text will close."
+   ],
+   "clue": "de ovennævnte",
+   "why": {
+    "da": "de ovennævnte = dem, der er nævnt før.",
+    "en": "those named earlier."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ovennaevnte_4"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg flytter til ___ adresse på mandag.",
+   "en": "I am moving to the above-mentioned address on Monday.",
+   "a": "ovennævnte",
+   "why": {
+    "da": "ovennævnte adresse = adressen, der står ovenfor.",
+    "en": "the address written above."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ovennaevnte_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "sense",
+   "da": "Send de ovennævnte papirer til kommunen inden fredag.",
+   "en": "Send the above-mentioned documents to the municipality before Friday.",
+   "a": "the documents listed earlier in the text",
+   "o": [
+    "the documents listed earlier in the text",
+    "the documents listed later in the text",
+    "any documents you like"
+   ],
+   "clue": "ovennævnte",
+   "why": {
+    "da": "ovennævnte = nævnt ovenfor.",
+    "en": "mentioned above."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Ovennævnte beløb skal betales inden den første.",
+   "en": "The above-mentioned amount must be paid by the first.",
+   "a": "You have to pay the sum named higher up.",
+   "o": [
+    "You have to pay the sum named higher up.",
+    "You will receive the sum named higher up.",
+    "You may pay whatever sum you like."
+   ],
+   "clue": "betales",
+   "why": {
+    "da": "ovennævnte beløb = beløbet fra før.",
+    "en": "the amount from earlier."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Se de ovennævnte regler.",
+   "en": "See the above-mentioned rules.",
+   "ok": [
+    "Se (de ovennævnte|ovennævnte) regler"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de ovennævnte regler: flertal med -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ring til ovennævnte nummer.",
+   "en": "Call the above-mentioned number.",
+   "ok": [
+    "Ring til (det ovennævnte|ovennævnte) nummer"
+   ],
+   "clue": "Ring",
+   "why": {
+    "da": "Ring til + nummeret.",
+    "en": "call the number."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi kan ikke hjælpe i de ovennævnte sager.",
+   "en": "We cannot help in the above-mentioned cases.",
+   "a": "ovennævnte",
+   "o": [
+    "ovennævnte",
+    "overnattende",
+    "omtalte"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de ovennævnte sager = sagerne fra før.",
+    "en": "the cases from earlier."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Alle ___ punkter skal være opfyldt, før du kan søge.",
+   "en": "All the points listed above must be met before you can apply.",
+   "a": "ovennævnte",
+   "clue": "Alle",
+   "why": {
+    "da": "ovennævnte bruges mest i breve og skemaer.",
+    "en": "used mostly in letters and forms."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "På grund af ___ regler må vi sige nej.",
+   "en": "Because of the above-mentioned rules we have to say no.",
+   "a": "de ovennævnte",
+   "o": [
+    "de ovennævnte",
+    "den ovennævnte",
+    "det ovennævnte"
+   ],
+   "clue": "regler",
+   "why": {
+    "da": "regler er flertal: de ovennævnte.",
+    "en": "regler is plural: de ovennævnte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Skriv til os på ovennævnte mailadresse.",
+   "en": "Write to us at the above-mentioned email address.",
+   "a": "the address written earlier on the page",
+   "o": [
+    "the address written earlier on the page",
+    "the address written at the very bottom",
+    "a new address you must invent"
+   ],
+   "clue": "ovennævnte",
+   "why": {
+    "da": "ovennævnte = nævnt ovenfor.",
+    "en": "mentioned above."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Kontakt den ___ læge, hvis du får det værre.",
+   "en": "Contact the above-mentioned doctor if you get worse.",
+   "a": "ovennævnte",
+   "clue": "den",
+   "why": {
+    "da": "den ovennævnte læge = lægen, der er nævnt før.",
+    "en": "the doctor named earlier."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

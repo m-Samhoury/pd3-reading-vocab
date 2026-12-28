@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "e:vaek",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Er borte",
+   "form": "være væk"
+  },
+  {
+   "label": "Bevægelse",
+   "form": "gå væk"
+  },
+  {
+   "label": "Med sted",
+   "form": "langt væk fra byen"
+  },
+  {
+   "label": "Regel",
+   "form": "ændrer sig aldrig"
+  }
+ ],
+ "words": [
+  "væk"
+ ],
+ "partner": "væk fra + sted",
+ "family": "væk · vække (= wake up) er et andet ord",
+ "home": {
+  "id": "h",
+  "da": "Mine nøgler er væk igen.",
+  "en": "My keys are gone again.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:vaek_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Smerten gik væk efter to dage.",
+   "en": "The pain went away after two days.",
+   "a": "væk",
+   "o": [
+    "væk",
+    "vægt",
+    "vej"
+   ],
+   "clue": "gik",
+   "why": {
+    "da": "gik væk = forsvandt.",
+    "en": "disappeared."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:vaek_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min cykel er væk.",
+   "en": "My bike is gone.",
+   "a": "The bike is not where it was.",
+   "o": [
+    "The bike is not where it was.",
+    "The bike is broken.",
+    "The bike is new."
+   ],
+   "clue": "væk",
+   "why": {
+    "da": "være væk = ikke være der mere.",
+    "en": "not there any more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi vil gerne bo lidt væk ___ den store vej.",
+   "en": "We would like to live a bit away from the big road.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "til",
+    "af"
+   ],
+   "clue": "væk",
+   "why": {
+    "da": "væk fra + sted",
+    "en": "away from + place"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange ældre bor langt væk fra det nærmeste hospital.",
+   "en": "Many older people live far away from the nearest hospital.",
+   "a": "Many old people have a long way to the closest hospital.",
+   "o": [
+    "Many old people have a long way to the closest hospital.",
+    "Many old people live right next to a hospital.",
+    "Many old people work at the hospital."
+   ],
+   "clue": "langt",
+   "why": {
+    "da": "langt væk fra = i stor afstand fra.",
+    "en": "a long way from."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:vaek_3"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Regionen vil flytte behandlingen ___ fra sygehusene.",
+   "en": "The region wants to move the treatment away from the hospitals.",
+   "a": "væk",
+   "clue": "flytte",
+   "why": {
+    "da": "flytte væk fra = flytte til et andet sted.",
+    "en": "move away from."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:vaek_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Gå væk, jeg arbejder!",
+   "en": "Go away, I am working!",
+   "a": "leave this place",
+   "o": [
+    "leave this place",
+    "come closer",
+    "wait for me"
+   ],
+   "clue": "Gå",
+   "why": {
+    "da": "gå væk = forlade stedet.",
+    "en": "leave the place."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvor er min taske? Den er væk.",
+   "en": "Where is my bag? It is gone.",
+   "ok": [
+    "Hvor er min (taske|pung|rygsæk)? (Den|Tasken) er væk"
+   ],
+   "why": {
+    "da": "være væk = være borte.",
+    "en": "to be gone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi bor langt væk fra byen.",
+   "en": "We live far away from the city.",
+   "ok": [
+    "Vi bor langt væk fra (byen|den store by)",
+    "Vi bor langt væk fra storbyen"
+   ],
+   "clue": "langt",
+   "why": {
+    "da": "langt væk fra + sted",
+    "en": "far away from + place"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han har været væk i hele weekenden.",
+   "en": "He has been away all weekend.",
+   "a": "væk",
+   "o": [
+    "væk",
+    "vægt",
+    "vej"
+   ],
+   "clue": "været",
+   "why": {
+    "da": "været væk = ikke været her.",
+    "en": "not been here."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Efter en uge gik hosten endelig ___.",
+   "en": "After a week the cough finally went away.",
+   "a": "væk",
+   "clue": "gik",
+   "why": {
+    "da": "gå væk = forsvinde.",
+    "en": "disappear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "mean",
+   "da": "Smid ikke kvitteringen væk, før du har fået pengene.",
+   "en": "Do not throw the receipt away before you have got the money.",
+   "a": "Keep the receipt until you have the money.",
+   "o": [
+    "Keep the receipt until you have the money.",
+    "Throw the receipt out now.",
+    "Ask for a new receipt later."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "smide væk = kassere.",
+    "en": "get rid of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Han tog cyklen og kørte ___ uden at sige farvel.",
+   "en": "He took the bike and rode away without saying goodbye.",
+   "a": "væk",
+   "clue": "kørte",
+   "why": {
+    "da": "køre væk = forlade stedet.",
+    "en": "drive or ride away."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Jeg har slettet mailen, så nu er den væk for altid.",
+   "en": "I have deleted the email, so now it is gone for ever.",
+   "a": "lost, not there any more",
+   "o": [
+    "lost, not there any more",
+    "sent to someone else",
+    "saved in a safe place"
+   ],
+   "clue": "slettet",
+   "why": {
+    "da": "slettet = den er væk.",
+    "en": "deleted means it is gone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
