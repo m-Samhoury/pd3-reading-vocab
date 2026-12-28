@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "e:have_behov_for",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at have behov for"
+  },
+  {
+   "label": "Nutid",
+   "form": "har behov for"
+  },
+  {
+   "label": "Datid",
+   "form": "havde behov for"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har haft behov for"
+  }
+ ],
+ "words": [
+  "have",
+  "har",
+  "havde",
+  "haft"
+ ],
+ "partner": "have behov for + noget",
+ "family": "et behov → have behov for",
+ "home": {
+  "id": "h",
+  "da": "Alle børn har behov for søvn.",
+  "en": "All children have a need for sleep.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:have_behov_for_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Har du behov for ro efter mødet?",
+   "en": "Do you need quiet after the meeting?",
+   "a": "behov",
+   "o": [
+    "behov",
+    "behag",
+    "behold"
+   ],
+   "why": {
+    "da": "behov = noget, man mangler.",
+    "en": "a need."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:have_behov_for_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Min farfar ___ behov for hjælp hver dag.",
+   "en": "My grandfather needs help every day.",
+   "a": "har",
+   "o": [
+    "har",
+    "have",
+    "haft"
+   ],
+   "clue": "hver dag",
+   "why": {
+    "da": "Nutid: har.",
+    "en": "Present: har."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ vi behov for mere plads.",
+   "en": "Last year we needed more space.",
+   "a": "havde",
+   "o": [
+    "havde",
+    "har",
+    "haft"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "datid: havde.",
+    "en": "past: havde."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har ___ behov for ro i lang tid.",
+   "en": "She has needed quiet for a long time.",
+   "a": "haft",
+   "o": [
+    "haft",
+    "havde",
+    "have"
+   ],
+   "clue": "i lang tid",
+   "why": {
+    "da": "har + haft.",
+    "en": "har + haft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flere ældre har behov ___ hjemmehjælp.",
+   "en": "More older people need home help.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "med"
+   ],
+   "why": {
+    "da": "behov for + noget.",
+    "en": "a need for."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:have_behov_for_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Patienterne har behov for tryghed og tid.",
+   "en": "The patients need security and time.",
+   "a": "The patients need to feel safe and to be given time.",
+   "o": [
+    "The patients need to feel safe and to be given time.",
+    "The patients have plenty of time.",
+    "The patients give the staff security."
+   ],
+   "clue": "tryghed",
+   "why": {
+    "da": "har behov for = mangler og må have.",
+    "en": "need."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:have_behov_for_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Du kan ringe, hvis du får ___ for hjælp.",
+   "en": "You can call if you need help.",
+   "a": "behov",
+   "clue": "for hjælp",
+   "why": {
+    "da": "få behov for = komme til at mangle.",
+    "en": "come to need."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har behov for frisk luft.",
+   "en": "I need fresh air. (Not: har brug for)",
+   "ok": [
+    "Jeg har behov for (frisk luft|lidt frisk luft|noget frisk luft)"
+   ],
+   "why": {
+    "da": "have behov for",
+    "en": "need"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Byen har behov for flere boliger.",
+   "en": "The town needs more homes. (Not: har brug for)",
+   "ok": [
+    "Byen har behov for flere boliger"
+   ],
+   "why": {
+    "da": "have behov for",
+    "en": "need"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Børn har behov for faste regler.",
+   "en": "Children need fixed rules.",
+   "a": "behov",
+   "o": [
+    "behov",
+    "behag",
+    "behold"
+   ],
+   "why": {
+    "da": "have behov for + noget.",
+    "en": "need something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Nye medarbejdere har ___ for at stille spørgsmål.",
+   "en": "New employees need to ask questions.",
+   "a": "behov",
+   "clue": "for at",
+   "why": {
+    "da": "behov for at + navneform.",
+    "en": "need to do."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vil du ___ behov for en seng i nat?",
+   "en": "Will you need a bed tonight?",
+   "a": "have",
+   "o": [
+    "have",
+    "har",
+    "haft"
+   ],
+   "clue": "Vil",
+   "why": {
+    "da": "vil + navneform.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Efter en lang rejse har man behov for hvile.",
+   "en": "After a long journey you need rest.",
+   "a": "you really have to rest",
+   "o": [
+    "you really have to rest",
+    "you do not want to rest",
+    "you have rested too much"
+   ],
+   "clue": "rejse",
+   "why": {
+    "da": "have behov for = ikke kunne undvære.",
+    "en": "cannot do without."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
