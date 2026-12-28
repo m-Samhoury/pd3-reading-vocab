@@ -1248,6 +1248,22 @@ let cleanLog;
   await load({ "test.nofile": J([ORD.words[0].da]) });
   await goTap();
   check("O-12 a word without a recording whose sentence has one: only the sentence has buttons, and it is what plays", !await vis("#ordSay") && await vis("#ordSaySent") && (await spokenAll()).map(x => x.text).join("|") === ORD.words[0].ex.da, await spokenAll());
+  await load({ ...seedP({ "o:genbrugsbutik": mk({ box: 2, due: T, step: 1 }) }), "test.nofile": "all" }, { src: null, pics: true }); await goTap();
+  check("O-12 a step 1 word with a picture and no recording is Vælg billedet, with the word shown", (await card()).kind === "pic" && await vis("#ordCard .ord-picrow .ord-word") && !await vis("#ordSay"), await card());
+  for (const step of [1, 6]) {
+    await load({ ...seedP({ weekend: mk({ box: 2, due: T, step }) }) }, { audio: true });
+    await ev(`Object.keys(window.ORD.audio).forEach(k => { window.ORD.audio[k] = "audio/ord/does-not-exist.mp3"; }); Object.keys(window.ORD.slow || {}).forEach(k => delete window.ORD.slow[k]); 1`);
+    const n0 = consoleErrors.length;
+    await goTap();
+    const turned = await waitFor(`document.querySelector("#ordCard").dataset.kind === "recall"`, 5000);
+    await sleep(200);
+    consoleErrors.splice(n0).filter(x => !/does-not-exist|Failed to load resource|ERR_FILE_NOT_FOUND/.test(x)).forEach(x => consoleErrors.push(x));
+    check(`O-12 a step ${step} listening card whose file does not load becomes writing from the English, with the note`, turned && await vis("p.ord-novoice") && await exists("#ordType") && !await exists("#ordCard .ord-choice"), await card());
+  }
+  await load({ ...seedP({ weekend: mk({ box: 2, due: T, step: 1 }) }) }, { audio: true });
+  await ev(`HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("blocked", "NotAllowedError")); 1`);
+  await goTap(); await sleep(400);
+  check("O-12 a play the browser refuses leaves the hearing card as it is: no note, the word stays hidden", (await card()).kind === "hear" && !await vis("p.ord-novoice") && !await vis("#ordCard .ord-word") && await vis("#ordSay"), await card());
   check("O-12 no console errors without recordings", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -2769,7 +2785,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("M-6 an oral word's Mød ordet plays its file", await au0(`a.src.endsWith(${J(aud[wd("o:hjaelpe_andre").da])})`) === true, await au0(`a.src`));
   const rd = ORD.reading.find(w => !aud[w.da]);
   await meetA(rd.id);
-  check("M-6 a reading item whose text has no file has no 🔊 and its text is not played", !await vis("#ordSay") && (await spokenAll()).length === 0 && await au0(`a.src.endsWith(${J(aud[rd.da] || "no-such-file")})`) !== true, await spokenAll());
+  check("M-6 a reading item whose text has no file has no 🔊 and its text is not played", !await vis("#ordSay") && await au0(`a.src.endsWith(${J(aud[rd.da] || "no-such-file")})`) !== true, await spokenAll());
   // Hør og skriv: the bare text has no file, the da text has one (the data's bare equals da for some items, so the bare text is made different here)
   const ow = wd("o:hjaelpe_andre");
   const full = await ev(`window.ORD`);

@@ -454,7 +454,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   <div class="ord-xd" id="ordExplainBody"></div>
   <button type="button" id="ordExplainClose" class="btn ord-btn solid" data-i18n="of.x.close">Luk</button>
 </dialog>
-<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), eksamensspørgsmål af Cartesia, ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
+<footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio) og af Cartesia. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="{{DATA_SRC}}"></script>
 <script src="{{ORD_SRC}}"></script>
 <script src="{{JS_SRC}}"></script>
@@ -609,6 +609,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.match.all": ["Alle par passer.", "All pairs match."],
     "of.cont": ["Fortsæt", "Continue"],
     "of.novoice": ["Lyden kan ikke afspilles – læs ordet i stedet.", "The sound could not be played – read the word instead."],
+    "of.nofile": ["Lyden kan ikke afspilles – skriv ordet ud fra det engelske.", "The sound could not be played – write the word from the English."],
     "of.keys": ["Taster: 1–4 vælger · Enter går videre", "Keys: 1–4 choose · Enter continues"],
     "of.done": ["Færdig!", "Done!"],
     "of.doneline": ["{0} ord · {1} uden fejl · bedste stime 🔥 {2}", "{0} words · {1} without a mistake · best run 🔥 {2}"],
@@ -619,8 +620,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.allright": ["Alle ord rigtige i første forsøg.", "Every word right the first time."],
     "of.restart": ["Øv igen", "Practise again"],
     "of.home": ["Til I dag", "To Today"],
-    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio), eksamensspørgsmål af Cartesia, ellers browserens danske stemme. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
-                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio), exam questions by Cartesia, otherwise the browser's Danish voice. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
+    "of.footer": ["Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio) og af Cartesia. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.",
+                  "Words and sentences: Fraser Unit 1 (written by AI (Claude) for this tool), oral words from the model answers and reading words from the cards. Explanations: written by AI (Claude) in its own words from the senses in Den Danske Ordbog; examples from the exams, the model answers or written by AI. Pronunciation: spoken by an AI voice (fish.audio) and by Cartesia. The pictures are drawn by AI (Claude). Your progress and the sound setting are stored only in this browser – use Export to move them."],
   });
 
   const ORD = window.ORD;
@@ -1052,7 +1053,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         a.defaultPlaybackRate = rate; a.playbackRate = rate;
         a.preservesPitch = true; a.webkitPreservesPitch = true;
         const p = a.play();
-        if (p && p.catch) p.catch(() => fail(c));
+        // a browser that refuses to play outside a tap is no broken file: stay quiet, the 🔊 button plays it
+        if (p && p.catch) p.catch(e => { if (e && e.name === "NotAllowedError") { if (cur === c) { cur = null; clear(); } return; } fail(c); });
         return true;
       } catch (e) { cur = null; clear(); return false; }
     }
@@ -1073,7 +1075,20 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return { say, stop, addFiles, onLost: f => { lost = f; }, has: (text, alt) => !!fileOf(text, alt), isActive: () => active };
   })();
 
-  Speech.onLost(() => { document.querySelectorAll("#ordCard p.ord-novoice, #ordCard .ord-hearrow .ord-word, #ordCard .ord-picrow .ord-word").forEach(p => { p.hidden = false; }); });
+  // a recording that will not play: an unanswered listening card becomes writing the word (showing the word would give the answer away)
+  Speech.onLost(() => {
+    const c = S && S.cur;
+    if (c && (c.kind === "hear" || c.kind === "dict") && !c.answered) {
+      c.kind = "recall"; card.dataset.kind = "recall";
+      card.replaceChildren(...[recallCard(c)].flat());
+      const note = novoice(); note.textContent = t("of.nofile"); note.hidden = false;
+      card.querySelector(".ord-head").after(note);
+      const inp = card.querySelector("#ordType");
+      if (inp) inp.focus({ preventScroll: true });
+      return;
+    }
+    document.querySelectorAll("#ordCard p.ord-novoice, #ordCard .ord-picrow .ord-word").forEach(p => { p.hidden = false; });
+  });
 
   // ── sound effects: WebAudio, no files ────────────────────────────────────────────────
   let muted = false;
