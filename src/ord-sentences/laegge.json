@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "e:laegge",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at lægge"
+  },
+  {
+   "label": "Nutid",
+   "form": "lægger"
+  },
+  {
+   "label": "Datid",
+   "form": "lagde"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har lagt"
+  }
+ ],
+ "words": [
+  "lægge",
+  "lægger",
+  "lagde",
+  "lagt"
+ ],
+ "partner": "lægge + noget + på / i",
+ "family": "lægge → et oplæg",
+ "home": {
+  "id": "h",
+  "da": "Jeg lægger nøglen på bordet.",
+  "en": "I am putting the key on the table.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:laegge_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hvor lagde du mine briller?",
+   "en": "Where did you put my glasses?",
+   "a": "lagde",
+   "o": [
+    "lagde",
+    "lå",
+    "lagret"
+   ],
+   "why": {
+    "da": "lagde: datid af lægge.",
+    "en": "past of lægge."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:laegge_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun ___ altid sine nøgler i tasken.",
+   "en": "She always puts her keys in her bag.",
+   "a": "lægger",
+   "o": [
+    "lægger",
+    "ligger",
+    "lægge"
+   ],
+   "clue": "altid",
+   "why": {
+    "da": "lægger + genstand.",
+    "en": "takes an object."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ jeg pengene i skuffen.",
+   "en": "Yesterday I put the money in the drawer.",
+   "a": "lagde",
+   "o": [
+    "lagde",
+    "lå",
+    "lægger"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "datid: lagde.",
+    "en": "past: lagde."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ tøjet på plads?",
+   "en": "Have you put the clothes away?",
+   "a": "lagt",
+   "o": [
+    "lagt",
+    "ligget",
+    "lægge"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + lagt.",
+    "en": "har + lagt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Regeringen vil lægge en afgift ___ sukker.",
+   "en": "The government wants to put a tax on sugar.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til"
+   ],
+   "why": {
+    "da": "lægge en afgift på.",
+    "en": "put a tax on."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:laegge_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Forskerne har lagt en plan for fremtiden.",
+   "en": "The researchers have made a plan for the future.",
+   "a": "The researchers have decided what will be done later.",
+   "o": [
+    "The researchers have decided what will be done later.",
+    "The researchers have put a paper on a table.",
+    "The researchers have no plan."
+   ],
+   "clue": "fremtiden",
+   "why": {
+    "da": "lægge en plan = planlægge.",
+    "en": "to plan."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:laegge_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vil du ___ avisen på bordet?",
+   "en": "Will you put the newspaper on the table?",
+   "a": "lægge",
+   "clue": "Vil du",
+   "why": {
+    "da": "vil + navneform.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg lagde bogen på bordet.",
+   "en": "I put the book on the table.",
+   "ok": [
+    "Jeg (lagde|har lagt) bogen på bordet"
+   ],
+   "why": {
+    "da": "lægge: med genstand",
+    "en": "takes an object"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvor skal jeg lægge tasken?",
+   "en": "Where should I put the bag?",
+   "ok": [
+    "Hvor skal jeg lægge (tasken|min taske)"
+   ],
+   "why": {
+    "da": "lægge + genstand",
+    "en": "takes an object"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi lægger vægt på gode kolleger.",
+   "en": "We attach importance to good colleagues.",
+   "a": "lægger",
+   "o": [
+    "lægger",
+    "ligger",
+    "lykkes"
+   ],
+   "clue": "vægt",
+   "why": {
+    "da": "lægge vægt på.",
+    "en": "attach importance to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Nu ___ jeg børnene i seng.",
+   "en": "Now I am putting the children to bed.",
+   "a": "lægger",
+   "clue": "Nu",
+   "why": {
+    "da": "Nutid: lægger.",
+    "en": "Present: lægger."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg går ind og ___ mig lidt.",
+   "en": "I am going in to lie down for a bit.",
+   "a": "lægger",
+   "o": [
+    "lægger",
+    "ligger",
+    "lægge"
+   ],
+   "clue": "mig",
+   "why": {
+    "da": "lægge sig: med mig.",
+    "en": "lie down, with mig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Kommunen vil lægge en ny plan.",
+   "en": "The council wants to make a new plan.",
+   "a": "make a new plan",
+   "o": [
+    "make a new plan",
+    "hide an old plan",
+    "put a paper on a table"
+   ],
+   "clue": "plan",
+   "why": {
+    "da": "lægge en plan = lave en plan.",
+    "en": "make a plan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

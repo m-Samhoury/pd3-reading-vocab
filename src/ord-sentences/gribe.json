@@ -1,0 +1,299 @@
+{
+ "v": 1,
+ "id": "e:gribe",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at gribe"
+  },
+  {
+   "label": "Nutid",
+   "form": "griber"
+  },
+  {
+   "label": "Datid",
+   "form": "greb"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har grebet"
+  }
+ ],
+ "words": [
+  "gribe",
+  "griber",
+  "greb",
+  "grebet"
+ ],
+ "partner": "gribe fat i / gribe ind",
+ "family": "at gribe → et greb",
+ "home": {
+  "id": "h",
+  "da": "Kan du gribe bolden?",
+  "en": "Can you catch the ball?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:gribe_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hun greb fat i min arm.",
+   "en": "She grabbed my arm.",
+   "a": "greb",
+   "o": [
+    "greb",
+    "gribe",
+    "grib"
+   ],
+   "why": {
+    "da": "greb: datid af gribe.",
+    "en": "past of gribe."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gribe_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Målmanden ___ altid bolden.",
+   "en": "The goalkeeper always catches the ball.",
+   "a": "griber",
+   "o": [
+    "griber",
+    "gribe",
+    "grebet"
+   ],
+   "clue": "altid",
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ politiet ind hurtigt.",
+   "en": "Yesterday the police stepped in quickly.",
+   "a": "greb",
+   "o": [
+    "greb",
+    "griber",
+    "grebet"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid, greb.",
+    "en": "Yesterday: past, greb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Staten har ___ ind flere gange.",
+   "en": "The state has stepped in several times.",
+   "a": "grebet",
+   "o": [
+    "grebet",
+    "greb",
+    "gribe"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + grebet.",
+    "en": "har + grebet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Regeringen vil gribe ___ over for de lange ventetider.",
+   "en": "The government wants to step in against the long waiting times.",
+   "a": "ind",
+   "o": [
+    "ind",
+    "fat",
+    "om"
+   ],
+   "why": {
+    "da": "gribe ind over for = gøre noget ved.",
+    "en": "step in against."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gribe_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Politiet greb ind, da slagsmålet startede.",
+   "en": "The police intervened when the fight started.",
+   "a": "The police did something to stop the fight.",
+   "o": [
+    "The police did something to stop the fight.",
+    "The police started the fight.",
+    "The police did not come."
+   ],
+   "clue": "slagsmålet",
+   "why": {
+    "da": "gribe ind = gøre noget for at stoppe.",
+    "en": "step in."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gribe_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Barnet prøvede at ___ fat i hundens hale.",
+   "en": "The child tried to grab the dog's tail.",
+   "a": "gribe",
+   "clue": "at",
+   "why": {
+    "da": "at + navneform.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han greb min taske.",
+   "en": "He grabbed my bag.",
+   "ok": [
+    "Han greb (min taske|fat i min taske)"
+   ],
+   "why": {
+    "da": "greb: datid",
+    "en": "past"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi må gribe ind nu.",
+   "en": "We must step in now.",
+   "ok": [
+    "Vi (må|skal|er nødt til at) gribe ind nu"
+   ],
+   "clue": "ind",
+   "why": {
+    "da": "gribe ind",
+    "en": "step in"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun griber telefonen med det samme.",
+   "en": "She grabs the phone at once.",
+   "a": "griber",
+   "o": [
+    "griber",
+    "gribe",
+    "greb"
+   ],
+   "clue": "samme",
+   "why": {
+    "da": "-r: nutid.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg kastede nøglen, og min bror ___ den i luften.",
+   "en": "I threw the key, and my brother caught it in the air.",
+   "a": "greb",
+   "clue": "kastede",
+   "why": {
+    "da": "Datid: greb.",
+    "en": "Past: greb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Skal kommunen ___ ind over for støjen?",
+   "en": "Should the council step in against the noise?",
+   "a": "gribe",
+   "o": [
+    "gribe",
+    "griber",
+    "greb"
+   ],
+   "clue": "Skal",
+   "why": {
+    "da": "skal + navneform.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Hun greb chancen og søgte jobbet.",
+   "en": "She seized the chance and applied for the job.",
+   "a": "she used the opportunity at once",
+   "o": [
+    "she used the opportunity at once",
+    "she lost the opportunity",
+    "she did not see the opportunity"
+   ],
+   "clue": "søgte",
+   "why": {
+    "da": "gribe chancen = bruge muligheden.",
+    "en": "use the opportunity."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

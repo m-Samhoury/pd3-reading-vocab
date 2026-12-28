@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "e:virkning",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en virkning"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "virkningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "virkninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "virkningerne"
+  }
+ ],
+ "words": [
+  "virkning",
+  "virkningen",
+  "virkninger",
+  "virkningerne"
+ ],
+ "partner": "en virkning på + noget",
+ "family": "at virke → en virkning",
+ "home": {
+  "id": "h",
+  "da": "Pillen har en hurtig virkning på min hovedpine.",
+  "en": "The pill has a quick effect on my headache.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:virkning_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du tager en pille, og en time efter gør hovedet ikke ondt mere.",
+   "o": [
+    "Du tager en pille, og en time efter gør hovedet ikke ondt mere.",
+    "Du køber en pille og lægger den i skabet.",
+    "Du glemmer at tage din pille i dag."
+   ],
+   "why": {
+    "da": "virkning = det, der sker, fordi man gør noget.",
+    "en": "the effect of something."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg kan ikke mærke nogen virkning af medicinen endnu.",
+   "en": "I cannot feel any effect of the medicine yet.",
+   "a": "virkning",
+   "o": [
+    "virkning",
+    "virkningen",
+    "virkelig"
+   ],
+   "clue": "nogen",
+   "why": {
+    "da": "en virkning = en effekt.",
+    "en": "an effect."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:virkning_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Medicinen har mange gode ___.",
+   "en": "The medicine has many good effects.",
+   "a": "virkninger",
+   "o": [
+    "virkninger",
+    "virkning",
+    "virkningen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: -er.",
+    "en": "mange + plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ af pillen kommer efter en halv time.",
+   "en": "The effect of the pill comes after half an hour.",
+   "a": "Virkningen",
+   "o": [
+    "Virkningen",
+    "En virkningen",
+    "Virkninget"
+   ],
+   "clue": "af pillen",
+   "why": {
+    "da": "Den bestemte virkning: -en.",
+    "en": "The particular effect: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Motion har en positiv virkning ___ hjertet, viser forskning.",
+   "en": "Exercise has a positive effect on the heart, research show.",
+   "a": "på",
+   "o": [
+    "på",
+    "til",
+    "om"
+   ],
+   "why": {
+    "da": "en virkning på + noget.",
+    "en": "an effect on."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:virkning_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Forskere undersøger virkningerne af sukker på børns helbred.",
+   "en": "Researchers are studying the effects of sugar on children's health.",
+   "a": "Scientists want to know what sugar does to children.",
+   "o": [
+    "Scientists want to know what sugar does to children.",
+    "Scientists give children more sugar as a reward.",
+    "Scientists know everything about sugar already."
+   ],
+   "clue": "undersøger",
+   "why": {
+    "da": "virkningerne af sukker = det, sukker gør.",
+    "en": "what sugar does."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:virkning_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Kaffen har ingen ___ på mig om morgenen.",
+   "en": "Coffee has no effect on me in the morning.",
+   "a": "virkning",
+   "clue": "ingen",
+   "why": {
+    "da": "ingen virkning.",
+    "en": "no effect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Medicinen har en god virkning.",
+   "en": "The medicine has a good effect.",
+   "ok": [
+    "Medicinen har (en god virkning|god virkning)"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en virkning",
+    "en": "an effect"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvad er virkningen af motion?",
+   "en": "What is the effect of exercise?",
+   "ok": [
+    "Hvad er virkningen af (motion|at motionere)"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "virkningen af + noget",
+    "en": "the effect of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Virkningen kommer ikke med det samme.",
+   "en": "The effect does not come immediately.",
+   "a": "virkningen",
+   "o": [
+    "virkningen",
+    "virkning",
+    "virkelig"
+   ],
+   "clue": "samme",
+   "why": {
+    "da": "-en: den bestemte virkning.",
+    "en": "-en: the particular effect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Forskerne har set flere dårlige ___ af stress.",
+   "en": "Researchers have seen several bad effects of stress.",
+   "a": "virkninger",
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Den nye lov fik en stor ___.",
+   "en": "The new law had a big effect.",
+   "a": "virkning",
+   "o": [
+    "virkning",
+    "virkninger",
+    "virkningen"
+   ],
+   "clue": "en stor",
+   "why": {
+    "da": "en stor + ubestemt ental.",
+    "en": "en stor + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Cremen har ingen virkning.",
+   "en": "The cream has no effect.",
+   "a": "The cream does not help at all.",
+   "o": [
+    "The cream does not help at all.",
+    "The cream helps very quickly.",
+    "The cream is free."
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen virkning = den hjælper ikke.",
+    "en": "it does not help."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

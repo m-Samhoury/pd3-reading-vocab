@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "e:kiste",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en kiste"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "kisten"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "kister"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "kisterne"
+  }
+ ],
+ "words": [
+  "kiste",
+  "kisten",
+  "kister",
+  "kisterne"
+ ],
+ "partner": "",
+ "family": "en kiste",
+ "home": {
+  "id": "h",
+  "da": "De bar kisten ind i kirken.",
+  "en": "They carried the coffin into the church.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:kiste_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Kisten var dækket af hvide blomster.",
+   "en": "The coffin was covered with white flowers.",
+   "a": "kisten",
+   "o": [
+    "kisten",
+    "kiste",
+    "kassen"
+   ],
+   "clue": "blomster",
+   "why": {
+    "da": "kisten: den bestemte kiste.",
+    "en": "the coffin."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:kiste_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Familien valgte ___ hvid kiste.",
+   "en": "The family chose a white coffin.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "kiste",
+   "why": {
+    "da": "kiste er et en-ord.",
+    "en": "kiste is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Butikken sælger ___ af træ.",
+   "en": "The shop sells wooden coffins.",
+   "a": "kister",
+   "o": [
+    "kister",
+    "kiste",
+    "kisten"
+   ],
+   "clue": "sælger",
+   "why": {
+    "da": "Flere kister: -r.",
+    "en": "Several coffins: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Seks mænd bar ___ ud af kirken.",
+   "en": "Six men carried the coffin out of the church.",
+   "a": "kisten",
+   "o": [
+    "kisten",
+    "en kisten",
+    "kistet"
+   ],
+   "clue": "ud af kirken",
+   "why": {
+    "da": "Den bestemte kiste: -n.",
+    "en": "The particular coffin: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Familien fulgte kisten til kirkegården.",
+   "en": "The family followed the coffin to the cemetery.",
+   "a": "The family walked behind the coffin to the cemetery.",
+   "o": [
+    "The family walked behind the coffin to the cemetery.",
+    "The family bought a coffin at the cemetery.",
+    "The family waited at home."
+   ],
+   "clue": "fulgte",
+   "why": {
+    "da": "fulgte kisten = gik bag den.",
+    "en": "walked behind it."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:kiste_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kisten blev kørt til kirkegården i en sort bil.",
+   "en": "The coffin was driven to the cemetery in a black car.",
+   "a": "A car took the coffin to the cemetery.",
+   "o": [
+    "A car took the coffin to the cemetery.",
+    "A car was parked inside the cemetery all day.",
+    "The family carried the coffin home."
+   ],
+   "clue": "kørt",
+   "why": {
+    "da": "blev kørt = passiv.",
+    "en": "was driven."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:kiste_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi lagde en rose på mormors ___, før den blev sænket ned.",
+   "en": "We put a rose on grandma's coffin before it was lowered.",
+   "a": "kiste",
+   "clue": "mormors",
+   "why": {
+    "da": "Efter mormors: uden -n.",
+    "en": "After a possessive: no -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kisten er meget tung.",
+   "en": "The coffin is very heavy.",
+   "ok": [
+    "Kisten er (meget|virkelig) tung"
+   ],
+   "clue": "Kisten",
+   "why": {
+    "da": "kisten",
+    "en": "the coffin"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "De bar en kiste.",
+   "en": "They carried a coffin.",
+   "ok": [
+    "De bar en kiste"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en kiste",
+    "en": "a coffin"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der stod to kister i kapellet.",
+   "en": "There were two coffins in the chapel.",
+   "a": "kister",
+   "o": [
+    "kister",
+    "kiste",
+    "kasser"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "to kister: flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Ved begravelsen stod den hvide ___ foran alteret.",
+   "en": "At the funeral the white coffin stood in front of the altar.",
+   "a": "kiste",
+   "clue": "den hvide",
+   "why": {
+    "da": "den + adjektiv + navneord uden -n.",
+    "en": "den + adjective + noun without -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Alle ___ var pyntet med flag.",
+   "en": "All the coffins were decorated with flags.",
+   "a": "kister",
+   "o": [
+    "kister",
+    "kiste",
+    "kisten"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "alle + flertal.",
+    "en": "alle + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Kisten blev sænket ned i graven.",
+   "en": "The coffin was lowered into the grave.",
+   "a": "the box with the dead person was put in the ground",
+   "o": [
+    "the box with the dead person was put in the ground",
+    "a box of toys was put in the cellar",
+    "a suitcase was put in the car"
+   ],
+   "clue": "graven",
+   "why": {
+    "da": "en kiste = til en død.",
+    "en": "for a dead person."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

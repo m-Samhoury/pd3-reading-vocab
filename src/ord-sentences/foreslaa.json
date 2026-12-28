@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "e:foreslaa",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at foreslå"
+  },
+  {
+   "label": "Nutid",
+   "form": "foreslår"
+  },
+  {
+   "label": "Datid",
+   "form": "foreslog"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har foreslået"
+  }
+ ],
+ "words": [
+  "foreslå",
+  "foreslår",
+  "foreslog",
+  "foreslået"
+ ],
+ "partner": "foreslå, at + sætning",
+ "family": "at foreslå → et forslag",
+ "home": {
+  "id": "h",
+  "da": "Hvad foreslår du til aftensmad?",
+  "en": "What do you suggest for dinner?",
+  "src": {
+   "kind": "phrase",
+   "id": "e:foreslaa_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Din kollega siger: 'Skal vi ikke holde mødet i morgen?'",
+   "o": [
+    "Din kollega siger: 'Skal vi ikke holde mødet i morgen?'",
+    "Din kollega siger: 'Mødet er aflyst.'",
+    "Din kollega siger: 'Jeg var ikke til mødet.'"
+   ],
+   "why": {
+    "da": "foreslå = komme med en idé.",
+    "en": "to suggest."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg foreslår, at vi tager bussen.",
+   "en": "I suggest we take the bus.",
+   "a": "foreslår",
+   "o": [
+    "foreslår",
+    "foreslog",
+    "forstår"
+   ],
+   "why": {
+    "da": "jeg foreslår = min idé er.",
+    "en": "I suggest."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foreslaa_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ min chef et nyt system.",
+   "en": "Yesterday my boss proposed a new system.",
+   "a": "foreslog",
+   "o": [
+    "foreslog",
+    "foreslår",
+    "foreslået"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid, foreslog.",
+    "en": "Yesterday: foreslog."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Lægen har ___ en ny behandling.",
+   "en": "The doctor has suggested a new treatment.",
+   "a": "foreslået",
+   "o": [
+    "foreslået",
+    "foreslog",
+    "foreslå"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + foreslået.",
+    "en": "har + foreslået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Må jeg ___ en anden dag?",
+   "en": "May I suggest another day?",
+   "a": "foreslå",
+   "o": [
+    "foreslå",
+    "foreslår",
+    "foreslået"
+   ],
+   "clue": "Må",
+   "why": {
+    "da": "må + navneform.",
+    "en": "må + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Regeringen foreslår flere penge til sygehusene.",
+   "en": "The government proposes more money for the hospitals.",
+   "a": "The government wants hospitals to get more money.",
+   "o": [
+    "The government wants hospitals to get more money.",
+    "The government has taken money from the hospitals.",
+    "The hospitals pay the government."
+   ],
+   "clue": "flere penge",
+   "why": {
+    "da": "foreslår = siger, at det skal ske.",
+    "en": "says it should happen."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foreslaa_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Sundhedsordføreren ___, at ventetiden bliver kortere.",
+   "en": "The health spokesperson proposes that the waiting time becomes shorter.",
+   "a": "foreslår",
+   "clue": "Sundhedsordføreren",
+   "why": {
+    "da": "Nutid: foreslår.",
+    "en": "Present: foreslår."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foreslaa_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvad foreslår du?",
+   "en": "What do you suggest?",
+   "ok": [
+    "Hvad foreslår du"
+   ],
+   "why": {
+    "da": "foreslå",
+    "en": "suggest"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han foreslog en pause.",
+   "en": "He suggested a break.",
+   "ok": [
+    "Han foreslog (en pause|at holde pause|at holde en pause)"
+   ],
+   "why": {
+    "da": "foreslog: datid",
+    "en": "past"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi foreslog, at han blev hjemme.",
+   "en": "We suggested that he stayed at home.",
+   "a": "foreslog",
+   "o": [
+    "foreslog",
+    "foreslår",
+    "forstod"
+   ],
+   "clue": "blev",
+   "why": {
+    "da": "datid: foreslog.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Flere partier har ___ at sænke skatten.",
+   "en": "Several parties have proposed lowering the tax.",
+   "a": "foreslået",
+   "clue": "har",
+   "why": {
+    "da": "har + foreslået.",
+    "en": "har + foreslået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg vil gerne ___, at vi mødes kl. ti.",
+   "en": "I would like to suggest that we meet at ten.",
+   "a": "foreslå",
+   "o": [
+    "foreslå",
+    "foreslår",
+    "foreslog"
+   ],
+   "clue": "gerne",
+   "why": {
+    "da": "vil gerne + navneform.",
+    "en": "vil gerne + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Han foreslår, at vi går en tur.",
+   "en": "He suggests that we go for a walk.",
+   "a": "he offers it as an idea",
+   "o": [
+    "he offers it as an idea",
+    "he orders everyone to do it",
+    "he says that it is forbidden"
+   ],
+   "clue": "foreslår",
+   "why": {
+    "da": "et forslag er en idé, ikke en ordre.",
+    "en": "an idea, not an order."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

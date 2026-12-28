@@ -1,0 +1,287 @@
+{
+ "v": 1,
+ "id": "e:saakaldt",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Foran en-ord og et-ord",
+   "form": "en såkaldt ven, et såkaldt tilbud"
+  },
+  {
+   "label": "Bestemt og flertal",
+   "form": "den såkaldte ven"
+  }
+ ],
+ "words": [
+  "såkaldt",
+  "såkaldte"
+ ],
+ "partner": "",
+ "family": "så + kaldt → såkaldt",
+ "home": {
+  "id": "h",
+  "da": "Den såkaldte brugerbetaling er et stort emne i debatten.",
+  "en": "The so-called user payment is a big topic in the debate.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:saakaldt_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Din ven lovede at hjælpe, men gik bare. Du tvivler på, at det er en rigtig ven.",
+   "o": [
+    "Din ven lovede at hjælpe, men gik bare. Du tvivler på, at det er en rigtig ven.",
+    "Din ven hjalp dig hele dagen, og du er meget glad.",
+    "Din ven hedder Peter, og I går i samme skole."
+   ],
+   "why": {
+    "da": "såkaldt viser, at man tvivler på ordet.",
+    "en": "it shows you doubt the word."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Det såkaldte gratis tilbud kostede alligevel penge.",
+   "en": "The so-called free offer cost money anyway.",
+   "a": "såkaldte",
+   "o": [
+    "såkaldte",
+    "såkaldt",
+    "solgte"
+   ],
+   "why": {
+    "da": "det såkaldte = det, man kalder sådan.",
+    "en": "so-called."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:saakaldt_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Min ___ nabo hilser aldrig.",
+   "en": "My so-called neighbour never says hello.",
+   "a": "såkaldte",
+   "o": [
+    "såkaldte",
+    "såkaldt",
+    "såkaldtet"
+   ],
+   "clue": "Min",
+   "why": {
+    "da": "Efter min: -e.",
+    "en": "After min: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Butikken holder et ___ supertilbud.",
+   "en": "The shop is running a so-called super offer.",
+   "a": "såkaldt",
+   "o": [
+    "såkaldt",
+    "såkaldte",
+    "såkaldtet"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + adjektiv på -t: ingen ekstra ending.",
+    "en": "no extra ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Partiet lover mange ___ reformer.",
+   "en": "The party promises many so-called reforms.",
+   "a": "såkaldte",
+   "o": [
+    "såkaldte",
+    "såkaldt",
+    "såkaldtet"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "Flertal: -e.",
+    "en": "Plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Min såkaldte ven glemte min fødselsdag.",
+   "en": "My so-called friend forgot my birthday.",
+   "a": "The person doubts that this is a real friend.",
+   "o": [
+    "The person doubts that this is a real friend.",
+    "The person is very happy with this friend.",
+    "The friend has a new name."
+   ],
+   "clue": "glemte",
+   "why": {
+    "da": "min såkaldte ven = måske ikke en rigtig ven.",
+    "en": "maybe not a real friend."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:saakaldt_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Man kan også bruge et ___ digitalt sundhedskort på telefonen.",
+   "en": "You can also use a so-called digital health card on your phone.",
+   "a": "såkaldt",
+   "clue": "et",
+   "why": {
+    "da": "et-ord i ental: såkaldt.",
+    "en": "singular et-word: såkaldt."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:saakaldt_3"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Marskstien er en såkaldt trampesti, hvor man primært vandrer på græs.",
+   "en": "Marskstien is a so-called trampled path, where you mainly walk on grass.",
+   "a": "This kind of path has that name.",
+   "o": [
+    "This kind of path has that name.",
+    "The path is not real and cannot be used.",
+    "The path is made of asphalt."
+   ],
+   "clue": "trampesti",
+   "why": {
+    "da": "Her: det, man kalder en trampesti.",
+    "en": "Here: what people call a trampled path."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2023s",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er min såkaldte ven.",
+   "en": "That is my so-called friend.",
+   "ok": [
+    "Det er min såkaldte ven"
+   ],
+   "clue": "min",
+   "why": {
+    "da": "min såkaldte",
+    "en": "my so-called"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "De taler om den såkaldte reform.",
+   "en": "They are talking about the so-called reform.",
+   "ok": [
+    "De (taler|snakker) om den såkaldte reform"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den såkaldte",
+    "en": "the so-called"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det er et såkaldt smart ur.",
+   "en": "It is a so-called smart watch.",
+   "a": "såkaldt",
+   "o": [
+    "såkaldt",
+    "såkaldte",
+    "solgt"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et såkaldt: ingen -e.",
+    "en": "no -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "De ___ eksperter vidste ingenting.",
+   "en": "The so-called experts knew nothing.",
+   "a": "såkaldte",
+   "clue": "De",
+   "why": {
+    "da": "Flertal: -e.",
+    "en": "Plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Han har en ___ kur mod alt.",
+   "en": "He has a so-called cure for everything.",
+   "a": "såkaldt",
+   "o": [
+    "såkaldt",
+    "såkaldte",
+    "såkaldtet"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + adjektiv uden -e.",
+    "en": "en + adjective without -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

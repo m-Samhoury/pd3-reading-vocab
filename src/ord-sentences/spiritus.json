@@ -1,0 +1,282 @@
+{
+ "v": 1,
+ "id": "e:spiritus",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "spiritus"
+  },
+  {
+   "label": "Bestemt",
+   "form": "spiritussen"
+  }
+ ],
+ "words": [
+  "spiritus",
+  "spiritussen"
+ ],
+ "partner": "afgift på spiritus",
+ "family": "spiritus → spirituskørsel",
+ "home": {
+  "id": "h",
+  "da": "Man må ikke købe spiritus, når man er seksten.",
+  "en": "You may not buy spirits when you are sixteen.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:spiritus_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "I butikken står flasker med vodka, snaps og whisky.",
+   "o": [
+    "I butikken står flasker med vodka, snaps og whisky.",
+    "I butikken står kartoner med mælk og juice.",
+    "I butikken ligger brød og kager."
+   ],
+   "why": {
+    "da": "spiritus = stærke drikke som snaps og vodka.",
+    "en": "strong alcohol."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi serverer ikke spiritus til festen i aften.",
+   "en": "We are not serving spirits at the party tonight.",
+   "a": "spiritus",
+   "o": [
+    "spiritus",
+    "spirituel",
+    "spinat"
+   ],
+   "why": {
+    "da": "spiritus = stærk alkohol.",
+    "en": "spirits."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:spiritus_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Butikken må ikke sælge ___ til børn.",
+   "en": "The shop must not sell spirits to children.",
+   "a": "spiritus",
+   "o": [
+    "spiritus",
+    "en spiritussen",
+    "spirituser"
+   ],
+   "clue": "sælge",
+   "why": {
+    "da": "spiritus i almindelighed: ingen artikel.",
+    "en": "no article in general."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ står i det øverste skab.",
+   "en": "The spirits are in the top cupboard.",
+   "a": "Spiritussen",
+   "o": [
+    "Spiritussen",
+    "En spiritus",
+    "Spirituser"
+   ],
+   "clue": "øverste skab",
+   "why": {
+    "da": "Den bestemte spiritus: -sen.",
+    "en": "The particular spirits: -sen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Afgiften ___ spiritus bliver højere fra januar.",
+   "en": "The tax on spirits will be higher from January.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til"
+   ],
+   "why": {
+    "da": "afgift på + vare.",
+    "en": "tax on."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:spiritus_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Salget af spiritus er faldet i Danmark i år.",
+   "en": "Sales of spirits have fallen in Denmark this year.",
+   "a": "People in Denmark have bought fewer strong drinks this year.",
+   "o": [
+    "People in Denmark have bought fewer strong drinks this year.",
+    "Strong drinks have become much cheaper this year.",
+    "Shops have stopped selling strong drinks."
+   ],
+   "clue": "faldet",
+   "why": {
+    "da": "salget er faldet = man køber mindre.",
+    "en": "people buy less."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:spiritus_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi drikker øl og vin, men aldrig ___.",
+   "en": "We drink beer and wine, but never spirits.",
+   "a": "spiritus",
+   "clue": "øl og vin",
+   "why": {
+    "da": "spiritus er stærkere end øl og vin.",
+    "en": "stronger than beer and wine."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi sælger ikke spiritus.",
+   "en": "We do not sell spirits.",
+   "ok": [
+    "Vi sælger ikke spiritus"
+   ],
+   "why": {
+    "da": "spiritus",
+    "en": "spirits"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Spiritus er dyrt i Norge.",
+   "en": "Spirits are expensive in Norway.",
+   "ok": [
+    "Spiritus er (dyrt|dyr) i Norge"
+   ],
+   "why": {
+    "da": "spiritus uden artikel",
+    "en": "no article"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Afgiften på spiritus er meget høj.",
+   "en": "The tax on spirits is very high.",
+   "a": "spiritus",
+   "o": [
+    "spiritus",
+    "spirituel",
+    "spinat"
+   ],
+   "clue": "høj",
+   "why": {
+    "da": "afgift på spiritus.",
+    "en": "tax on spirits."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Man må ikke køre bil, når man har drukket ___.",
+   "en": "You must not drive when you have drunk spirits.",
+   "a": "spiritus",
+   "clue": "drukket",
+   "why": {
+    "da": "drikke spiritus.",
+    "en": "drink spirits."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Der er ingen ___ i den drink.",
+   "en": "There is no spirit in that drink.",
+   "a": "spiritus",
+   "o": [
+    "spiritus",
+    "spirituser",
+    "en spiritus"
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen spiritus: uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Han holder sig fra spiritus.",
+   "en": "He stays away from spirits.",
+   "a": "he does not drink strong alcohol",
+   "o": [
+    "he does not drink strong alcohol",
+    "he only drinks strong alcohol",
+    "he sells strong alcohol"
+   ],
+   "clue": "holder sig fra",
+   "why": {
+    "da": "holde sig fra = ikke røre.",
+    "en": "avoid."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
