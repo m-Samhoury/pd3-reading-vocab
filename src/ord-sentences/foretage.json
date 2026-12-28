@@ -1,0 +1,318 @@
+{
+ "v": 1,
+ "id": "e:foretage",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "foretager"
+  },
+  {
+   "label": "Datid",
+   "form": "foretog"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har foretaget"
+  },
+  {
+   "label": "Passiv",
+   "form": "foretages"
+  }
+ ],
+ "words": [
+  "foretage",
+  "foretager",
+  "foretog",
+  "foretaget",
+  "foretages"
+ ],
+ "partner": "foretage en undersøgelse · foretage sig noget",
+ "family": "at foretage → et foretagende",
+ "home": {
+  "id": "h",
+  "da": "Lægen foretog operationen i går.",
+  "en": "The doctor performed the operation yesterday.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:foretage_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En læge skal til at operere en patient.",
+   "o": [
+    "En læge skal til at operere en patient.",
+    "En mand sover på sofaen.",
+    "En pige får et brev fra en ven."
+   ],
+   "why": {
+    "da": "Man foretager en operation: man udfører den.",
+    "en": "You perform an operation."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Politiet har foretaget en ny undersøgelse.",
+   "en": "The police have carried out a new investigation.",
+   "a": "foretaget",
+   "o": [
+    "foretaget",
+    "foretage",
+    "foretog"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + foretaget.",
+    "en": "har + foretaget."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foretage_4"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ politiet en kontrol af alle biler.",
+   "en": "Yesterday the police carried out a check of all cars.",
+   "a": "foretog",
+   "o": [
+    "foretog",
+    "foretaget",
+    "foretage"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "i går → datid: foretog.",
+    "en": "i går → past tense: foretog."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Banken vil gerne ___ en kontrol af kortet.",
+   "en": "The bank would like to carry out a check of the card.",
+   "a": "foretage",
+   "o": [
+    "foretage",
+    "foretog",
+    "foretaget"
+   ],
+   "clue": "vil gerne",
+   "why": {
+    "da": "Efter vil: navnemåde.",
+    "en": "After vil: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ betalingen endnu?",
+   "en": "Have you made the payment yet?",
+   "a": "foretaget",
+   "o": [
+    "foretaget",
+    "foretage",
+    "foretog"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "Har + foretaget.",
+    "en": "Har + foretaget."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foretage_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg ved ikke, hvad jeg skal foretage ___ i ferien.",
+   "en": "I do not know what I am going to do in the holiday.",
+   "a": "mig",
+   "o": [
+    "mig",
+    "mit",
+    "jeg"
+   ],
+   "clue": "foretage",
+   "why": {
+    "da": "foretage sig noget: mig.",
+    "en": "foretage sig noget: mig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg skal have foretaget en undersøgelse på tirsdag.",
+   "en": "I am having an examination done on Tuesday.",
+   "a": "Someone will examine me on Tuesday.",
+   "o": [
+    "Someone will examine me on Tuesday.",
+    "I will examine a patient on Tuesday.",
+    "I had an examination last Tuesday."
+   ],
+   "clue": "skal have",
+   "why": {
+    "da": "have/få foretaget noget = en anden gør det for dig.",
+    "en": "have something done = someone does it for you."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foretage_1"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvad skal I ___ jer i weekenden?",
+   "en": "What are you going to do at the weekend?",
+   "a": "foretage",
+   "clue": "jer",
+   "why": {
+    "da": "foretage sig = lave, gøre (formelt).",
+    "en": "a formal word for doing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi må foretage nogle ændringer i planen.",
+   "en": "We have to make some changes to the plan.",
+   "a": "to make or carry out",
+   "o": [
+    "to make or carry out",
+    "to cancel completely",
+    "to forget about"
+   ],
+   "clue": "ændringer",
+   "why": {
+    "da": "foretage ændringer = lave ændringer.",
+    "en": "make changes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Lægen skal foretage en undersøgelse.",
+   "en": "The doctor has to carry out an examination.",
+   "ok": [
+    "Lægen (skal|må|er nødt til at|bliver nødt til at) foretage en undersøgelse"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "skal + foretage",
+    "en": "skal + foretage"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har foretaget en ændring.",
+   "en": "We have made a change.",
+   "ok": [
+    "Vi har foretaget en (ændring|forandring)"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + foretaget",
+    "en": "har + foretaget"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Han sidder bare i sofaen og ___ sig ikke noget.",
+   "en": "He just sits on the sofa and does nothing.",
+   "a": "foretager",
+   "clue": "sig",
+   "why": {
+    "da": "foretage sig noget: nutid -r.",
+    "en": "present tense -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der foretages kontrol af alle tasker i lufthavnen.",
+   "en": "All bags are checked at the airport.",
+   "a": "Every bag is checked.",
+   "o": [
+    "Every bag is checked.",
+    "No bags are checked.",
+    "Some people forget their bags."
+   ],
+   "clue": "alle",
+   "why": {
+    "da": "foretages = bliver udført (passiv).",
+    "en": "is carried out (passive)."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Sygehuset har ___ over tusind operationer i år.",
+   "en": "The hospital has carried out over a thousand operations this year.",
+   "a": "foretaget",
+   "o": [
+    "foretaget",
+    "foretog",
+    "foretage"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + foretaget.",
+    "en": "har + foretaget."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
