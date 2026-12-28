@@ -8,6 +8,10 @@
    "form": "en tilskudsberettiget behandling"
   },
   {
+   "label": "et-ord",
+   "form": "et tilskudsberettiget høreapparat"
+  },
+  {
    "label": "Flertal",
    "form": "tilskudsberettigede briller"
   },
@@ -58,18 +62,18 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "Er den medicin ___?",
-   "en": "Is that medicine eligible for a subsidy?",
+   "da": "Et høreapparat er ofte ___.",
+   "en": "A hearing aid is often eligible for a subsidy.",
    "a": "tilskudsberettiget",
    "o": [
     "tilskudsberettiget",
     "tilskudsberettigede",
     "tilskudsberettige"
    ],
-   "clue": "den",
+   "clue": "Et høreapparat",
    "why": {
-    "da": "den medicin er ental.",
-    "en": "den medicin is singular."
+    "da": "Ental: samme form ved et-ord og en-ord.",
+    "en": "Singular: the same form for et-words and en-words."
    },
    "src": {
     "kind": "written"
@@ -181,17 +185,17 @@
    "id": "t08",
    "step": "brug",
    "type": "mean",
-   "da": "Turen er tilskudsberettiget, hvis man har svært ved at gå.",
-   "en": "The ride is eligible for a subsidy if you have difficulty walking.",
-   "a": "You can get help to pay for the ride.",
+   "da": "Kørsel til lægen er tilskudsberettiget, hvis man har svært ved at gå.",
+   "en": "Transport to the doctor is eligible for a subsidy if you have difficulty walking.",
+   "a": "You can get help to pay for the transport.",
    "o": [
-    "You can get help to pay for the ride.",
-    "The ride is always free for everyone.",
-    "You are not allowed to take the ride."
+    "You can get help to pay for the transport.",
+    "The transport is always free for everyone.",
+    "You are not allowed to use the transport."
    ],
    "clue": "hvis",
    "why": {
-    "da": "tilskudsberettiget = man kan få penge til den.",
+    "da": "tilskudsberettiget = man kan få tilskud til den.",
     "en": "tilskudsberettiget = you can get money for it."
    },
    "src": {
@@ -262,7 +266,7 @@
    "da": "Fysioterapi kan være ___, når lægen henviser dig.",
    "en": "Physiotherapy can be eligible for a subsidy when the doctor refers you.",
    "a": "tilskudsberettiget",
-   "clue": "kan være",
+   "clue": "Fysioterapi",
    "why": {
     "da": "fysioterapi er ental: ingen -e.",
     "en": "fysioterapi is singular: no -e."

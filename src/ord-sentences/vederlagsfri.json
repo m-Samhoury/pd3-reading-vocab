@@ -170,10 +170,10 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Du skal ikke betale, for rådgivningen er ___.",
-   "en": "You do not have to pay, because the advice is free of charge.",
+   "da": "Rådgivningen er ___, altså helt gratis.",
+   "en": "The advice is free of charge, so it costs nothing at all.",
    "a": "vederlagsfri",
-   "clue": "betale",
+   "clue": "Rådgivningen",
    "why": {
     "da": "rådgivningen er et en-ord, så ingen ending.",
     "en": "rådgivningen is an en-word, so no ending."
@@ -189,7 +189,7 @@
    "da": "Er undersøgelsen vederlagsfri?",
    "en": "Is the examination free of charge?",
    "ok": [
-    "Er undersøgelsen (vederlagsfri|gratis og vederlagsfri)"
+    "Er undersøgelsen vederlagsfri"
    ],
    "clue": "undersøgelsen",
    "why": {
@@ -222,15 +222,15 @@
    "id": "t10",
    "step": "igen",
    "type": "mean",
-   "da": "Det er ikke alt hos lægen, der er vederlagsfrit, for eksempel attester.",
-   "en": "Not everything at the doctor's is free, for example certificates.",
+   "da": "Ikke alt hos lægen er vederlagsfrit, for eksempel ikke attester.",
+   "en": "Not everything at the doctor's is free of charge; certificates, for example, are not.",
    "a": "You may have to pay for a certificate.",
    "o": [
     "You may have to pay for a certificate.",
     "Certificates are free.",
     "Everything at the doctor's costs money."
    ],
-   "clue": "ikke alt",
+   "clue": "Ikke alt",
    "why": {
     "da": "ikke alt = noget koster penge.",
     "en": "ikke alt = some things cost money."
@@ -264,7 +264,7 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "De ___ scanninger bliver tilbudt til alle gravide.",
+   "da": "De ___ scanninger bliver tilbudt alle gravide.",
    "en": "The free scans are offered to all pregnant women.",
    "a": "vederlagsfrie",
    "clue": "De",

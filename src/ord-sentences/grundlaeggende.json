@@ -84,7 +84,7 @@
    "a": "set",
    "o": [
     "set",
-    "sagt",
+    "sat",
     "ment"
    ],
    "clue": "grundlæggende",
@@ -123,7 +123,7 @@
    "step": "brug",
    "type": "type",
    "da": "Alle har nogle ___ rettigheder.",
-   "en": "Everyone has some fundamental rights.",
+   "en": "Everyone has some basic rights.",
    "a": "grundlæggende",
    "clue": "rettigheder",
    "why": {
@@ -164,7 +164,8 @@
    "da": "Du skal kende de grundlæggende regler.",
    "en": "You have to know the basic rules.",
    "ok": [
-    "(Du|I|Man) skal kende de grundlæggende regler"
+    "(Du|I|Man) skal (kende|kunne) de grundlæggende regler",
+    "(Du|I|Man) er nødt til at (kende|kunne) de grundlæggende regler"
    ],
    "clue": "de",
    "why": {
@@ -219,12 +220,12 @@
    "step": "igen",
    "type": "type",
    "da": "Der er en ___ forskel på de to uddannelser.",
-   "en": "There is a fundamental difference between the two programmes.",
+   "en": "There is a basic difference between the two programmes.",
    "a": "grundlæggende",
    "clue": "forskel",
    "why": {
-    "da": "grundlæggende = helt afgørende, i grunden.",
-    "en": "grundlæggende = fundamental."
+    "da": "grundlæggende = helt central. Ingen ending.",
+    "en": "grundlæggende = basic, at the core. No ending."
    },
    "src": {
     "kind": "written"

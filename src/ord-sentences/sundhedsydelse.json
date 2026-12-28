@@ -112,7 +112,7 @@
    "o": [
     "Sundhedsydelserne",
     "Sundhedsydelse",
-    "En sundhedsydelse"
+    "En sundhedsydelsen"
    ],
    "clue": "på sygehuset",
    "why": {
@@ -170,7 +170,7 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Lægebesøg er en ___, man ikke betaler for.",
+   "da": "Et lægebesøg er en ___, som man ikke betaler for.",
    "en": "A visit to the doctor is a healthcare service you do not pay for.",
    "a": "sundhedsydelse",
    "clue": "en",
@@ -265,13 +265,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Udgifterne til ___ stiger hvert år.",
-   "en": "The costs of healthcare services rise every year.",
+   "da": "Kommunen bruger mange penge på gratis ___.",
+   "en": "The municipality spends a lot of money on free healthcare services.",
    "a": "sundhedsydelser",
-   "clue": "Udgifterne",
+   "clue": "gratis",
    "why": {
-    "da": "Generelt og i flertal: uden artikel.",
-    "en": "In general and plural: no article."
+    "da": "gratis + flertal uden artikel: -r.",
+    "en": "gratis + plural without an article: -r."
    },
    "src": {
     "kind": "written"

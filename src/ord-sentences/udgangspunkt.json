@@ -207,10 +207,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Vi tager udgangspunkt i din plan.",
-   "en": "We take your plan as our starting point.",
+   "da": "Filmen tager udgangspunkt i en bog.",
+   "en": "The film takes a book as its starting point.",
    "ok": [
-    "Vi tager udgangspunkt i (din|jeres|Deres) plan"
+    "Filmen tager udgangspunkt i en bog"
    ],
    "clue": "i",
    "why": {
@@ -265,7 +265,7 @@
    "step": "igen",
    "type": "type",
    "da": "Hun tog ___ i sit eget liv, da hun skrev bogen.",
-   "en": "She took her own life experience as her starting point when she wrote the book.",
+   "en": "When she wrote the book, she used her own life as the starting point.",
    "a": "udgangspunkt",
    "clue": "tog",
    "why": {

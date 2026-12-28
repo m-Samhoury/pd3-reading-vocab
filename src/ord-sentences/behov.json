@@ -63,17 +63,17 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "Der er ___ stort behov for billige boliger.",
-   "en": "There is a great need for cheap homes.",
+   "da": "At føle sig tryg er ___ naturligt behov.",
+   "en": "Feeling safe is a natural need.",
    "a": "et",
    "o": [
     "et",
     "en"
    ],
-   "clue": "stort",
+   "clue": "naturligt",
    "why": {
-    "da": "behov er et et-ord. stort har -t.",
-    "en": "behov is an et-word; stort has -t."
+    "da": "behov er et et-ord. naturligt har -t.",
+    "en": "behov is an et-word; naturligt has -t."
    },
    "src": {
     "kind": "written"
@@ -89,7 +89,7 @@
    "o": [
     "behovet",
     "et behovet",
-    "behovene"
+    "behoven"
    ],
    "clue": "undersøger",
    "why": {
@@ -171,13 +171,13 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Hver patient har sit eget ___, så planen er forskellig.",
-   "en": "Each patient has their own need, so the plan differs.",
+   "da": "Hver patient har sine egne ___, så ingen får den samme plan.",
+   "en": "Each patient has their own needs, so no one gets the same plan.",
    "a": "behov",
-   "clue": "sit",
+   "clue": "egne",
    "why": {
-    "da": "sit eget + et-ord: behov.",
-    "en": "sit eget + et-word: behov."
+    "da": "sine egne + flertal: behov uden ending.",
+    "en": "sine egne + plural: behov with no ending."
    },
    "src": {
     "kind": "written"
@@ -187,8 +187,8 @@
    "id": "t08",
    "step": "brug",
    "type": "sense",
-   "da": "Vi bruger kun varme efter behov om sommeren.",
-   "en": "In summer we only use heating as needed.",
+   "da": "Om sommeren klipper vi kun græsset efter behov.",
+   "en": "In summer we only cut the grass as needed.",
    "a": "only when it is necessary",
    "o": [
     "only when it is necessary",
@@ -266,13 +266,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Kommunen har ikke penge nok til at dække alle ___.",
-   "en": "The municipality does not have enough money to meet all needs.",
+   "da": "Kommunen har ikke penge nok til at dække alle borgernes ___.",
+   "en": "The municipality does not have enough money to meet all the citizens' needs.",
    "a": "behov",
-   "clue": "alle",
+   "clue": "borgernes",
    "why": {
-    "da": "alle + flertal: behov uden ending.",
-    "en": "alle + plural: behov with no ending."
+    "da": "Efter borgernes: aldrig bestemt form. Flertal: behov.",
+    "en": "After borgernes: never the definite form. Plural: behov."
    },
    "src": {
     "kind": "written"
@@ -282,18 +282,18 @@
    "id": "t13",
    "step": "igen",
    "type": "pick",
-   "da": "Jobbet passer ikke til alle ___ i vores familie.",
-   "en": "The job does not fit all the needs in our family.",
-   "a": "behovene",
+   "da": "___ er forskellige fra barn til barn.",
+   "en": "The needs differ from child to child.",
+   "a": "Behovene",
    "o": [
-    "behovene",
-    "behov",
-    "behovet"
+    "Behovene",
+    "Behovet",
+    "Behoverne"
    ],
-   "clue": "alle",
+   "clue": "forskellige",
    "why": {
-    "da": "alle + de bestemte i familien: behovene.",
-    "en": "all the needs in our family: behovene."
+    "da": "forskellige viser flertal: behovene.",
+    "en": "forskellige shows the plural: behovene."
    },
    "src": {
     "kind": "written"

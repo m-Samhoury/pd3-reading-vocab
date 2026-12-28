@@ -68,7 +68,6 @@
     "sundhedsvæsen",
     "et sundhedsvæsenet"
    ],
-   "clue": "at",
    "why": {
     "da": "Vi taler om det kendte system: -et.",
     "en": "We mean the known system: -et."
@@ -81,17 +80,17 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Danmark har ___ offentligt sundhedsvæsen.",
-   "en": "Denmark has a public healthcare system.",
+   "da": "Et land med mange ældre har brug for ___ stærkt sundhedsvæsen.",
+   "en": "A country with many old people needs a strong healthcare system.",
    "a": "et",
    "o": [
     "et",
     "en"
    ],
-   "clue": "offentligt",
+   "clue": "stærkt",
    "why": {
-    "da": "sundhedsvæsen er et et-ord. offentligt har -t.",
-    "en": "sundhedsvæsen is an et-word; offentligt has -t."
+    "da": "sundhedsvæsen er et et-ord. stærkt har -t.",
+    "en": "sundhedsvæsen is an et-word; here stærkt is the et-form."
    },
    "src": {
     "kind": "written"
@@ -206,7 +205,7 @@
    "da": "Jeg vil gerne arbejde i sundhedsvæsenet.",
    "en": "I would like to work in the healthcare system.",
    "ok": [
-    "Jeg (vil gerne|kunne godt tænke mig at) arbejde i sundhedsvæsenet"
+    "Jeg (vil gerne|ville gerne|kunne godt tænke mig at) arbejde (i|inden for) sundhedsvæsenet"
    ],
    "clue": "i",
    "why": {
@@ -282,12 +281,12 @@
    "o": [
     "sundhedsvæsener",
     "sundhedsvæsenet",
-    "sundhedsvæsen"
+    "sundhedsvæsenerne"
    ],
    "clue": "flere landes",
    "why": {
-    "da": "Flere lande har flere systemer: flertal.",
-    "en": "Several countries have several systems: plural."
+    "da": "Flere systemer: flertal. Efter landes: ikke bestemt form.",
+    "en": "Several systems: plural. After landes: not the definite form."
    },
    "src": {
     "kind": "written"

@@ -20,7 +20,7 @@
   "yderligere"
  ],
  "partner": "yderligere + navneord",
- "family": "yder → yderligere",
+ "family": "yderlig → yderligere",
  "home": {
   "id": "h",
   "da": "Har du yderligere spørgsmål?",
@@ -122,13 +122,13 @@
    "id": "t05",
    "step": "brug",
    "type": "type",
-   "da": "Vi venter en uge ___, før vi beslutter noget.",
-   "en": "We will wait one more week before we decide anything.",
+   "da": "Vi har brug for ___ to uger, før vi beslutter noget.",
+   "en": "We need a further two weeks before we decide anything.",
    "a": "yderligere",
-   "clue": "uge",
+   "clue": "to uger",
    "why": {
-    "da": "en uge yderligere = en uge mere.",
-    "en": "en uge yderligere = one more week."
+    "da": "yderligere to uger = to uger mere.",
+    "en": "yderligere to uger = two more weeks."
    },
    "src": {
     "kind": "written"
@@ -164,7 +164,8 @@
    "da": "Har I brug for yderligere hjælp?",
    "en": "Do you need further help?",
    "ok": [
-    "Har (I|du|De) (brug|behov) for yderligere hjælp"
+    "Har (I|du|De) (brug|behov) for yderligere hjælp",
+    "Behøver (I|du|De) yderligere hjælp"
    ],
    "clue": "hjælp",
    "why": {
@@ -280,7 +281,7 @@
    "da": "Skolen kan ikke tage imod ___ elever i år.",
    "en": "The school cannot take any further pupils this year.",
    "a": "yderligere",
-   "clue": "ikke",
+   "clue": "elever",
    "why": {
     "da": "yderligere = flere.",
     "en": "yderligere = more."

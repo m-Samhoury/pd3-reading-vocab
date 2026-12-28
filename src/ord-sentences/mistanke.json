@@ -26,7 +26,7 @@
   "mistanker",
   "mistankerne"
  ],
- "partner": "mistanke om + noget",
+ "partner": "mistanke om + noget · mistanke til + person",
  "family": "at mistænke → en mistanke",
  "home": {
   "id": "h",
@@ -127,8 +127,8 @@
    "id": "t05",
    "step": "makker",
    "type": "pick",
-   "da": "Lægen har mistanke ___ allergi.",
-   "en": "The doctor suspects an allergy.",
+   "da": "Naboen fik mistanke ___ et indbrud.",
+   "en": "The neighbour suspected a break-in.",
    "a": "om",
    "o": [
     "om",
@@ -225,15 +225,15 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Politiet har en mistanke mod ham.",
-   "en": "The police have a suspicion against him.",
+   "da": "Politiet har mistanke til ham.",
+   "en": "The police are suspicious of him.",
    "ok": [
-    "Politiet har (en mistanke|mistanke) (mod|imod) ham"
+    "Politiet har (en mistanke|mistanke) (til|mod|imod) ham"
    ],
-   "clue": "mod",
+   "clue": "ham",
    "why": {
-    "da": "mistanke mod + person.",
-    "en": "suspicion against + person."
+    "da": "mistanke til + person, mistanke om + noget.",
+    "en": "mistanke til + person, mistanke om + thing."
    },
    "src": {
     "kind": "written"
@@ -264,13 +264,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Forældrene fik en ___ om, at barnet var sygt.",
-   "en": "The parents began to suspect that the child was ill.",
+   "da": "Han er under ___ for tyveri.",
+   "en": "He is under suspicion of theft.",
    "a": "mistanke",
-   "clue": "en",
+   "clue": "under",
    "why": {
-    "da": "en + mistanke + om.",
-    "en": "en + mistanke + om."
+    "da": "under mistanke for + noget ulovligt, uden artikel.",
+    "en": "under mistanke for + a crime, no article."
    },
    "src": {
     "kind": "written"

@@ -18,7 +18,9 @@
  ],
  "words": [
   "omfattet",
-  "omfattede"
+  "omfattede",
+  "omfatter",
+  "omfatte"
  ],
  "partner": "være omfattet af + noget",
  "family": "at omfatte → omfattet",
@@ -80,7 +82,7 @@
    "step": "form",
    "type": "pick",
    "da": "De ___ borgere får et brev fra kommunen.",
-   "en": "The affected citizens get a letter from the municipality.",
+   "en": "The citizens concerned get a letter from the municipality.",
    "a": "omfattede",
    "o": [
     "omfattede",
@@ -165,10 +167,10 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Er min søn også ___ af forsikringen?",
-   "en": "Is my son also covered by the insurance?",
+   "da": "Min søn er ni år, så han er også ___ af ordningen.",
+   "en": "My son is nine, so he is also included in the scheme.",
    "a": "omfattet",
-   "clue": "Er",
+   "clue": "er",
    "why": {
     "da": "er ... omfattet af",
     "en": "er ... omfattet af"
@@ -202,10 +204,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Er jeg omfattet af den nye lov?",
-   "en": "Am I covered by the new law?",
+   "da": "Min kone er omfattet af den nye lov.",
+   "en": "My wife is covered by the new law.",
    "ok": [
-    "Er jeg omfattet af den nye lov"
+    "Min kone er omfattet af den nye lov"
    ],
    "clue": "af",
    "why": {
@@ -260,13 +262,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Er deltidsansatte også ___ af aftalen?",
-   "en": "Are part-time employees also covered by the agreement?",
+   "da": "Huset er ___ af særlige regler, fordi det er meget gammelt.",
+   "en": "The house is covered by special rules because it is very old.",
    "a": "omfattet",
-   "clue": "Er",
+   "clue": "Huset",
    "why": {
-    "da": "er ... omfattet af",
-    "en": "er ... omfattet af"
+    "da": "Huset er ental: omfattet af.",
+    "en": "Huset is singular: omfattet af."
    },
    "src": {
     "kind": "written"

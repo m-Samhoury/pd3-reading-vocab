@@ -24,10 +24,11 @@
   "slippe",
   "slipper",
   "slap",
-  "sluppet"
+  "sluppet",
+  "slip"
  ],
  "partner": "slippe for + noget · slippe for at + verbum",
- "family": "at slippe → at slippe ud",
+ "family": "at slippe → et slip",
  "home": {
   "id": "h",
   "da": "Jeg slipper for at betale i dag.",
@@ -166,11 +167,11 @@
    "id": "t07",
    "step": "brug",
    "type": "sense",
-   "da": "Slip hunden fri, så den kan løbe på stranden.",
-   "en": "Let go of the dog so it can run on the beach.",
-   "a": "let go of",
+   "da": "Slip hunden løs, så den kan løbe på stranden.",
+   "en": "Let the dog loose so it can run on the beach.",
+   "a": "let go, set free",
    "o": [
-    "let go of",
+    "let go, set free",
     "get out of doing",
     "run away from"
    ],
@@ -187,13 +188,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Med en cykel ___ man for at lede efter parkering.",
-   "en": "With a bike you avoid looking for parking.",
-   "a": "slipper",
-   "clue": "man",
+   "da": "Barnet vil ikke ___ sin mors hånd.",
+   "en": "The child will not let go of their mother's hand.",
+   "a": "slippe",
+   "clue": "vil",
    "why": {
-    "da": "Generel regel: nutid slipper.",
-    "en": "A general rule: present slipper."
+    "da": "Efter vil: infinitiv.",
+    "en": "After vil: infinitive."
    },
    "src": {
     "kind": "written"
@@ -206,8 +207,8 @@
    "da": "Jeg vil gerne slippe for at lave mad i aften.",
    "en": "I would like to get out of cooking tonight.",
    "ok": [
-    "Jeg (vil gerne|vil godt) slippe for at lave mad i aften",
-    "I aften (vil jeg gerne|vil jeg godt) slippe for at lave mad"
+    "Jeg (vil gerne|vil godt|ville gerne|kunne godt tænke mig at) slippe for at lave mad i aften",
+    "I aften (vil jeg gerne|vil jeg godt|ville jeg gerne|kunne jeg godt tænke mig at) slippe for at lave mad"
    ],
    "clue": "for at",
    "why": {

@@ -111,10 +111,9 @@
    "a": "indlæggelsen",
    "o": [
     "indlæggelsen",
-    "indlæggelse",
-    "en indlæggelsen"
+    "en indlæggelsen",
+    "den indlæggelsen"
    ],
-   "clue": "hun",
    "why": {
     "da": "Vi taler om hendes bestemte indlæggelse: -en.",
     "en": "We mean her particular stay: -en."
@@ -171,9 +170,9 @@
    "step": "brug",
    "type": "type",
    "da": "___ på sygehuset er gratis for alle borgere.",
-   "en": "Hospital admission is free for all citizens.",
+   "en": "Admission to hospital is free for all citizens.",
    "a": "Indlæggelse",
-   "clue": "gratis",
+   "clue": "alle borgere",
    "why": {
     "da": "Generelt om indlæggelse: uden artikel.",
     "en": "Admission in general: no article."
@@ -230,12 +229,13 @@
    "da": "Hvor længe varer en indlæggelse?",
    "en": "How long does a hospital stay last?",
    "ok": [
-    "Hvor (længe|lang tid) (varer|tager) en indlæggelse"
+    "Hvor (længe|lang tid) varer en indlæggelse",
+    "Hvor lang tid tager en indlæggelse"
    ],
    "clue": "en",
    "why": {
-    "da": "en indlæggelse · ordet verbum kommer efter Hvor længe.",
-    "en": "en indlæggelse; the verb comes after Hvor længe."
+    "da": "en indlæggelse. Verbet kommer lige efter Hvor længe.",
+    "en": "en indlæggelse; the verb comes right after Hvor længe."
    },
    "src": {
     "kind": "written"

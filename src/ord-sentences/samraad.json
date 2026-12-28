@@ -110,7 +110,7 @@
    "o": [
     "samrådet",
     "et samrådet",
-    "samrådene"
+    "samråden"
    ],
    "clue": "i går",
    "why": {
@@ -126,8 +126,8 @@
    "id": "t05",
    "step": "makker",
    "type": "pick",
-   "da": "Du bør ændre din medicin i samråd ___ din læge.",
-   "en": "You should change your medicine in consultation with your doctor.",
+   "da": "Du bør kun ændre din medicin i samråd ___ din læge.",
+   "en": "You should only change your medicine in consultation with your doctor.",
    "a": "med",
    "o": [
     "med",
@@ -227,7 +227,8 @@
    "da": "Partiet vil kalde ministeren i samråd.",
    "en": "The party wants to call the minister to a hearing.",
    "ok": [
-    "Partiet (vil|ønsker at) kalde ministeren i samråd"
+    "Partiet (vil|ønsker at) kalde ministeren i samråd",
+    "Partiet (vil|ønsker at) (kalde|indkalde) ministeren til (samråd|et samråd)"
    ],
    "clue": "kalde",
    "why": {
@@ -263,8 +264,8 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Medarbejderne er ansat i samråd ___ ledelsen.",
-   "en": "The staff were hired in consultation with the management.",
+   "da": "Planen er lavet i samråd ___ beboerne.",
+   "en": "The plan was made in consultation with the residents.",
    "a": "med",
    "clue": "samråd",
    "why": {

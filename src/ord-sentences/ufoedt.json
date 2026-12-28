@@ -145,13 +145,13 @@
    "id": "t06",
    "step": "brug",
    "type": "type",
-   "da": "Lægen lytter efter det ___ barns hjertelyd.",
-   "en": "The doctor listens for the unborn child's heartbeat.",
+   "da": "Parret glæder sig til at møde deres ___ barn.",
+   "en": "The couple look forward to meeting their unborn child.",
    "a": "ufødte",
-   "clue": "det",
+   "clue": "deres",
    "why": {
-    "da": "Efter det: -e.",
-    "en": "After det: -e."
+    "da": "Efter deres: -e.",
+    "en": "After deres: -e."
    },
    "src": {
     "kind": "written"
@@ -239,8 +239,8 @@
    "id": "t11",
    "step": "igen",
    "type": "pick",
-   "da": "Jordemoderen lyttede til det ___ barns hjerte.",
-   "en": "The midwife listened to the unborn child's heart.",
+   "da": "Faren synger hver aften for det ___ barn.",
+   "en": "The father sings to the unborn child every evening.",
    "a": "ufødte",
    "o": [
     "ufødte",

@@ -64,8 +64,8 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "Har du ___ bopæl i kommunen?",
-   "en": "Do you have a residence in the municipality?",
+   "da": "Har du ___ fast bopæl i Danmark?",
+   "en": "Do you have a permanent address in Denmark?",
    "a": "en",
    "o": [
     "en",
@@ -207,7 +207,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Hun har bopæl i Sverige.",
-   "en": "Her residence is in Sweden.",
+   "en": "She has her residence in Sweden.",
    "ok": [
     "Hun har (bopæl|sin bopæl) i Sverige",
     "Hendes bopæl er i Sverige"
@@ -228,7 +228,7 @@
    "da": "Er din bopæl stadig den samme?",
    "en": "Is your residence still the same?",
    "ok": [
-    "Er (din|jeres|Deres) bopæl stadig den samme"
+    "Er (din|jeres|Deres) bopæl (stadig|stadigvæk) den samme"
    ],
    "clue": "din",
    "why": {
@@ -264,10 +264,10 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Man får sundhedskort, når man har ___ i Danmark.",
-   "en": "You get a health card when you live in Denmark.",
+   "da": "Han har haft ___ i Danmark siden 2015.",
+   "en": "He has been resident in Denmark since 2015.",
    "a": "bopæl",
-   "clue": "har",
+   "clue": "haft",
    "why": {
     "da": "have bopæl i + land, uden artikel.",
     "en": "have bopæl i + country, no article."

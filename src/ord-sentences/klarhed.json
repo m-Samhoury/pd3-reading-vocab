@@ -75,18 +75,18 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "___ kom først, da brevet ankom.",
-   "en": "The clarity only came when the letter arrived.",
+   "da": "___ i teksten er blevet bedre.",
+   "en": "The clarity of the text has improved.",
    "a": "Klarheden",
    "o": [
     "Klarheden",
     "Klar",
     "En klarheden"
    ],
-   "clue": "kom",
+   "clue": "i teksten",
    "why": {
-    "da": "Den bestemte klarhed: -en.",
-    "en": "The clarity we waited for: -en."
+    "da": "Klarheden i en bestemt tekst: -en.",
+    "en": "The clarity of one particular text: -en."
    },
    "src": {
     "kind": "written"
@@ -161,13 +161,13 @@
    "id": "t07",
    "step": "brug",
    "type": "type",
-   "da": "Ministeren kunne ikke give ___ i sagen.",
-   "en": "The minister could not give clarity in the case.",
+   "da": "Ministeren kunne ikke skabe ___ i sagen.",
+   "en": "The minister could not create clarity in the case.",
    "a": "klarhed",
-   "clue": "ikke",
+   "clue": "skabe",
    "why": {
-    "da": "give klarhed, uden artikel.",
-    "en": "give klarhed, no article."
+    "da": "skabe klarhed, uden artikel.",
+    "en": "skabe klarhed, no article."
    },
    "src": {
     "kind": "written"
@@ -201,7 +201,7 @@
    "da": "Vi har brug for klarhed.",
    "en": "We need clarity.",
    "ok": [
-    "Vi (har brug for|har behov for) klarhed"
+    "Vi (har brug for|har behov for|behøver) klarhed"
    ],
    "clue": "brug",
    "why": {
@@ -219,7 +219,7 @@
    "da": "Han søger klarhed over sine muligheder.",
    "en": "He is seeking clarity about his options.",
    "ok": [
-    "Han (søger|leder efter) klarhed (over|om) (sine|hans egne) muligheder"
+    "Han (søger|leder efter) klarhed (over|om) (sine|sine egne) muligheder"
    ],
    "clue": "sine",
    "why": {

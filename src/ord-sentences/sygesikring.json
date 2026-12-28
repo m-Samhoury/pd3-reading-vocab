@@ -54,15 +54,15 @@
    "id": "t02",
    "step": "form",
    "type": "pick",
-   "da": "___ betaler ikke for dine briller.",
-   "en": "The health insurance does not pay for your glasses.",
+   "da": "___ giver tilskud til fysioterapi.",
+   "en": "The health insurance gives a subsidy for physiotherapy.",
    "a": "Sygesikringen",
    "o": [
     "Sygesikringen",
     "Sygesikring",
     "En sygesikringen"
    ],
-   "clue": "betaler",
+   "clue": "giver",
    "why": {
     "da": "Den danske ordning, kun én: -en.",
     "en": "The one Danish scheme: -en."
@@ -181,10 +181,10 @@
    "a": "the public scheme for doctors and hospitals",
    "o": [
     "the public scheme for doctors and hospitals",
-    "a private travel company",
-    "a card for the bus"
+    "a private travel insurance",
+    "a card that shows your address"
    ],
-   "clue": "rejser",
+   "clue": "sygesikringen",
    "why": {
     "da": "sygesikringen = den offentlige ordning.",
     "en": "sygesikringen = the public scheme."
