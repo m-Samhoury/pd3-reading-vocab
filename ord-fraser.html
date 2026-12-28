@@ -568,6 +568,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.btype": ["Skriv det, der mangler", "Type what is missing"],
     "of.partner": ["Makker", "Partner word"],
     "of.src.exam": ["Prøven {0}, {1}", "The exam {0}, {1}"],
+    "of.src.from": ["Kilde:", "Source:"],
     "of.src.written": ["Skrevet til øvelsen", "Written for this exercise"],
     "of.src.own": ["Fra din ordliste", "From your word list"],
     "of.sense.q": ["Hvad betyder «{0}» her?", "What does “{0}” mean here?"],
@@ -1020,7 +1021,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const wholeOf = t => (t.da ? t.da.replace("___", t.a) : "");
   const isListen = t => t.type === "hear" || t.type === "mean";
   // tr tasks are PD3-83; a listening task is offered only when its sentence has a recording
-  const playable = (t, lost) => !!t && typeof t.id === "string" && !lost.has(t.id) && typeof t.a === "string" && !!t.why
+  const taskKey = (bank, t) => bank.id + "/" + t.id;      // task ids (t01 …) are only unique inside one word's bank
+  const playable = (t, lost) => !!t && typeof t.id === "string" && typeof t.a === "string" && !!t.why
     && (t.type === "type" ? String(t.da).includes("___") : ["sit", "hear", "mean", "sense", "pick"].includes(t.type) && Array.isArray(t.o))
     && (t.type === "sit" || !!t.da) && (!isListen(t) || Speech.has(wholeOf(t)));
   const POOL_OF = [t => t.step === "kend" && t.type === "sit", t => t.step === "kend" && isListen(t), t => t.step === "form",
@@ -1029,7 +1031,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // → { pic, step } | { task, step, reused } | { recall, step: 7 }. step is the one asked for, or higher when its tasks are used up.
   function nextTask(bank, step, item, o = {}) {
     const used = (item && item.sx) || [], seen = o.seen || new Set(), lost = o.lost || new Set();
-    const all = bank.tasks.filter(t => playable(t, lost)), fresh = all.filter(t => !used.includes(t.id) && !seen.has(t.id));
+    const here = t => seen.has(taskKey(bank, t));
+    const all = bank.tasks.filter(t => playable(t) && !lost.has(taskKey(bank, t))), fresh = all.filter(t => !used.includes(t.id) && !here(t));
     for (let x = Math.min(7, Math.max(0, step | 0)); x < 7; x++) {
       if (x === 0 && o.pic) return { pic: true, step: 0 };
       const task = fresh.find(POOL_OF[x]) || (x === 0 ? fresh.find(t => t.step === "kend") : null);
@@ -1037,11 +1040,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     // step 7: written from the English until it has been answered right there once, then Igen
     if (!item || (item.rs !== 7 && !item.ig)) return { recall: true, step: 7 };      // ig: the word has been in Igen
-    const task = fresh.find(t => t.step === "igen") || fresh[0];
+    // not yet typed right there (a mistake in Igen): a typed card first, so that Kan udenad can come back
+    const task = (item.rs !== 7 && fresh.find(t => t.type === "type")) || fresh.find(t => t.step === "igen") || fresh[0];
     if (task) return { task, step: 7 };
     // all used: the one used longest ago, one of this round only when there is nothing else
     const at = t => used.indexOf(t.id), old = all.slice().sort((a, b) => at(a) - at(b));
-    const back = old.find(t => !seen.has(t.id)) || old[0];
+    const back = old.find(t => !here(t)) || old[0];
     return back ? { task: back, step: 7, reused: true } : { recall: true, step: 7 };
   }
   window.__ordNextTask = (id, step, item, o) => (byId[id] && byId[id].bank ? nextTask(byId[id].bank, step, item, o) : null);
@@ -1172,7 +1176,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   Speech.onLost(() => {
     const c = S && S.cur;
     if (c && c.task && isListen(c.task) && !c.answered) {      // another task instead of the one that cannot be heard
-      S.lost.add(c.task.id);
+      S.lost.add(taskKey(byId[c.word].bank, c.task));
       S.q.unshift({ kind: "bank", word: c.word, step: c.step, retry: c.retry });
       showCard(false);
       if (S.cur.kind === "recall") {
@@ -1678,7 +1682,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (r.pic) { c.kind = "pic"; c.choices = pics; }
     else if (r.recall) c.kind = "recall";
     else {
-      c.task = r.task; c.kind = "b" + r.task.type; S.tasks.add(r.task.id);
+      c.task = r.task; c.kind = "b" + r.task.type; S.tasks.add(taskKey(w.bank, r.task));
       if (r.task.o) c.choices = shuffle(r.task.o.slice());
     }
   }
@@ -2415,12 +2419,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       answerBlock(c));
   }
   // Udfyld's typo rule, but another form of the word is always wrong
-  const bankForms = b => new Set([...b.words, ...b.forms.map(f => String(f.form).replace(/^(at|en|et|har|er|bliver) /i, "")),
-    ...b.tasks.filter(x => x.type === "pick" || x.type === "hear").flatMap(x => x.o || [])].map(typ));
+  const bankForms = b => new Set([...b.words, ...b.forms.map(f => String(f.form).replace(/^(at|en|et|har|er|bliver) /i, ""))].map(typ));
+  // another choice of the word's cards is never "almost right"; it is not always a real form, so only bankForms gets that note
+  const bankOthers = b => new Set([...bankForms(b), ...b.tasks.filter(x => x.type === "pick" || x.type === "hear").flatMap(x => x.o || []).map(typ)]);
   function judgeBank(c, typed) {
     const tk = c.task, g = gapParts(tk), whole = g.pre + tk.a + g.post, answers = whole === tk.a ? [tk.a] : [tk.a, whole];
     const res = judge(typed, answers, typ), x = typ(typed);
-    return res !== "right" && bankForms(byId[c.word].bank).has(x) ? "wrong" : res;
+    return res !== "right" && bankOthers(byId[c.word].bank).has(x) ? "wrong" : res;
   }
   // the sheet of a bank task: the whole sentence with the clue marked, why, the partner word and where the sentence is from
   function bankSheet(it) {
@@ -2443,12 +2448,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function srcLine(src) {
     if (!src) return null;
     const p = (...kids) => el("p", { class: "ord-src" }, ...kids);
-    if (src.kind === "exam") return p(t("of.src.exam", src.term, src.part));
+    if (src.kind === "exam") return p(t("of.src.from") + " " + t("of.src.exam", src.term, src.part));
     if (src.kind === "written") return p(t("of.src.written"), ai());
     if (src.kind === "phrase" || src.kind === "owner") return p(t("of.src.own"));
     if (src.kind !== "news") return null;
-    const text = [src.outlet, src.date].filter(Boolean).join(", ");
-    return p(/^https:\/\//.test(src.url || "") ? el("a", { href: src.url, target: "_blank", rel: "noopener noreferrer" }, text + " ↗") : text);
+    const d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(src.date || ""), text = [src.outlet, d ? +d[3] + "." + +d[2] + "." + d[1] : src.date].filter(Boolean).join(", ");
+    return p(t("of.src.from") + " ", /^https:\/\//.test(src.url || "") ? el("a", { href: src.url, target: "_blank", rel: "noopener noreferrer" }, text + " ↗") : text);
   }
 
   // ── Match par ────────────────────────────────────────────────────────────────────────

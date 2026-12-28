@@ -659,6 +659,25 @@ if (recordTo || replayFrom) {
     check(`B-2 ${id}: before the answer the card and its labels do not give the answer`, !leak, leak);
   }
 
+  // B-2b five words in one round: each gets its own step's card, whatever ids the other words used
+  for (const [step, types] of [[1, ["hear", "mean"]], [3, ["pick"]]]) {
+    const items = Object.fromEntries(B_IDS.map(id => [id, mk({ box: 2, due: T, step })]));
+    await lb(seedOnly(items));
+    await goTap();
+    const got = {};
+    for (let i = 0; i < 20 && !(await vis("#ordEnd")); i++) {
+      const c = await card(); if (!c) break;
+      const t = await dt();
+      if (t && !got[c.word]) got[c.word] = { step: c.step, type: taskOf(c.word, t).type, taskStep: taskOf(c.word, t).step };
+      await answer(c, true);
+      if (c.kind !== "meet") await go();
+    }
+    // a word without a task (or a recording) for the step takes the next one, as it does alone
+    const alone = {};
+    for (const id of B_IDS) { await at(id, { step }); alone[id] = { step: (await card()).step, type: taskOf(id, await dt()).type, taskStep: taskOf(id, await dt()).step }; }
+    check(`B-2b step ${step}: five words together get the same cards as one at a time`, B_IDS.every(id => got[id] && got[id].step === alone[id].step && types.concat(alone[id].type).includes(got[id].type) && got[id].taskStep === alone[id].taskStep), { got, alone });
+  }
+
   // B-3 the whole ladder of one new word, a day at a time, with the stored progress carried over: never a sentence twice
   for (const id of B_IDS) {
     let prog = seedOnly({ [id]: mk({ box: 0, due: T, step: 0, n: 1 }) }), day = T, shown = [], kinds = [], again = [], bad = null;
@@ -709,6 +728,15 @@ if (recordTo || replayFrom) {
     await answer(c, true);
     const slow = await item(id);
     check("B-4 a slow right answer keeps box and step", slow.box === 3 && slow.step === 3, slow);
+  }
+
+  // B-6b a choice of another card that is no form of the word: wrong, and no "it is a form" note
+  {
+    const id = "e:undersoegelse", t = BANK[id].tasks.find(q => q.step === "brug" && q.type === "type");
+    const forms = [...BANK[id].words, ...BANK[id].forms.map(f => f.form)].join(" ").toLowerCase();
+    const other = BANK[id].tasks.filter(q => q.type === "pick" || q.type === "hear").flatMap(q => q.o || []).find(o => !forms.includes(o.toLowerCase()));
+    await at(id, { step: 5 }); await typeIn(other); await key("Enter"); await waitSheet();
+    check("B-6b another card's choice is wrong and is not called a form of the word", (await attr("#ordSheet", "data-result")) === "wrong" && !(await exists("#ordSheet .ord-formnote")), { other, a: t.a });
   }
 
   // B-4b a mistake in Igen comes back with a sentence, and so does the next day; no sheet shows the word's old fixed sentence
