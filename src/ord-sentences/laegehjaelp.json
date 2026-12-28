@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "e:laegehjaelp",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "lægehjælp"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "lægehjælpen"
+  }
+ ],
+ "words": [
+  "lægehjælp",
+  "lægehjælpen"
+ ],
+ "partner": "have brug for · søge lægehjælp",
+ "family": "læge + hjælp",
+ "home": {
+  "id": "h",
+  "da": "Jeg har brug for lægehjælp med det samme.",
+  "en": "I need medical help right away.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:laegehjaelp_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Alle borgere har ret til gratis lægehjælp.",
+   "en": "All citizens have the right to free medical care.",
+   "a": "lægehjælp",
+   "o": [
+    "lægehjælp",
+    "lægehjælpen",
+    "lægevagt"
+   ],
+   "clue": "gratis",
+   "why": {
+    "da": "gratis lægehjælp, uden artikel.",
+    "en": "free medical care, no article."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:laegehjaelp_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Du bør søge lægehjælp, hvis feberen ikke går væk.",
+   "en": "You should seek medical help if the fever does not go away.",
+   "a": "Go to a doctor if the fever stays.",
+   "o": [
+    "Go to a doctor if the fever stays.",
+    "Stay at home whatever happens.",
+    "Buy a new thermometer."
+   ],
+   "clue": "hvis",
+   "why": {
+    "da": "søge lægehjælp = gå til en læge.",
+    "en": "søge lægehjælp = go to a doctor."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "mean",
+   "da": "Uden for lægens åbningstid kan man få lægehjælp fra lægevagten, hvis man ringer først.",
+   "en": "Outside the doctor's opening hours you can get medical help from the out-of-hours service if you call first.",
+   "a": "Call first to get help after closing time.",
+   "o": [
+    "Call first to get help after closing time.",
+    "Just turn up at the clinic at night.",
+    "There is no help after closing time."
+   ],
+   "clue": "ringer først",
+   "why": {
+    "da": "hvis man ringer først = ring før du kommer.",
+    "en": "call before you come."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:laegehjaelp_4"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvor kan man få ___ i weekenden?",
+   "en": "Where can you get medical help at the weekend?",
+   "a": "lægehjælp",
+   "clue": "få",
+   "why": {
+    "da": "få lægehjælp, uden artikel.",
+    "en": "få lægehjælp, no article."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:laegehjaelp_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Manden faldt og fik hurtigt ___ på stedet.",
+   "en": "The man fell and quickly got medical help on the spot.",
+   "a": "lægehjælp",
+   "clue": "fik",
+   "why": {
+    "da": "få lægehjælp, uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Turister har også ret til akut lægehjælp i Danmark.",
+   "en": "Tourists also have the right to emergency medical care in Denmark.",
+   "a": "help from a doctor when it is urgent",
+   "o": [
+    "help from a doctor when it is urgent",
+    "help to become a doctor",
+    "a free health insurance card"
+   ],
+   "clue": "akut",
+   "why": {
+    "da": "akut lægehjælp = hjælp med det samme.",
+    "en": "help right away."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han har brug for lægehjælp.",
+   "en": "He needs medical help.",
+   "ok": [
+    "Han (har brug for|har behov for|behøver) lægehjælp"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "have brug for + noget",
+    "en": "need something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi søgte lægehjælp i går.",
+   "en": "We sought medical help yesterday.",
+   "ok": [
+    "Vi søgte lægehjælp i går",
+    "I går søgte vi lægehjælp"
+   ],
+   "clue": "søgte",
+   "why": {
+    "da": "datid af søge: søgte.",
+    "en": "past of søge: søgte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Lægehjælpen kom for sent.",
+   "en": "The medical help came too late.",
+   "a": "lægehjælpen",
+   "o": [
+    "lægehjælpen",
+    "lægehjælp",
+    "lægevagten"
+   ],
+   "clue": "kom",
+   "why": {
+    "da": "-en: den bestemte hjælp.",
+    "en": "-en: the particular help."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun ventede tre timer på ___ i nat.",
+   "en": "She waited three hours for medical help last night.",
+   "a": "lægehjælp",
+   "clue": "på",
+   "why": {
+    "da": "lægehjælp, uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vil du ringe ___ lægehjælp?",
+   "en": "Will you call for medical help?",
+   "a": "efter",
+   "o": [
+    "efter",
+    "af",
+    "på"
+   ],
+   "clue": "ringe",
+   "why": {
+    "da": "ringe efter hjælp",
+    "en": "call for help"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "makker",
+   "type": "pick",
+   "da": "Alle har adgang ___ lægehjælp.",
+   "en": "Everyone has access to medical care.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "på"
+   ],
+   "clue": "adgang",
+   "why": {
+    "da": "adgang til + noget",
+    "en": "access to"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun nægtede at tage imod ___.",
+   "en": "She refused to accept medical help.",
+   "a": "lægehjælp",
+   "o": [
+    "lægehjælp",
+    "en lægehjælp",
+    "lægehjælper"
+   ],
+   "clue": "tage imod",
+   "why": {
+    "da": "lægehjælp har ikke en eller et her.",
+    "en": "no en or et here."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

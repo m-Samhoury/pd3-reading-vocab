@@ -1,0 +1,302 @@
+{
+ "v": 1,
+ "id": "e:sundhedsordfoerer",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en sundhedsordfører"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "sundhedsordføreren"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "sundhedsordførere"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "sundhedsordførerne"
+  }
+ ],
+ "words": [
+  "sundhedsordfører",
+  "sundhedsordføreren",
+  "sundhedsordførere",
+  "sundhedsordførerne"
+ ],
+ "partner": "ordfører for + område",
+ "family": "sundhed + ordfører",
+ "home": {
+  "id": "h",
+  "da": "Jeg vil gerne tale med sundhedsordføreren.",
+  "en": "I would like to speak with the health spokesperson.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:sundhedsordfoerer_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Sundhedsordføreren kritiserer de lange ventetider.",
+   "en": "The health spokesperson criticises the long waiting times.",
+   "a": "sundhedsordføreren",
+   "o": [
+    "sundhedsordføreren",
+    "sundhedsordfører",
+    "sundhedsordførere"
+   ],
+   "clue": "kritiserer",
+   "why": {
+    "da": "-en: en bestemt person.",
+    "en": "-en: a particular person."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsordfoerer_4"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Partiet har fået ___ ny sundhedsordfører.",
+   "en": "The party has a new health spokesperson.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "sundhedsordfører",
+   "why": {
+    "da": "ordfører er et en-ord.",
+    "en": "ordfører is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle partiernes ___ var inviteret.",
+   "en": "All the parties' health spokespersons were invited.",
+   "a": "sundhedsordførere",
+   "o": [
+    "sundhedsordførere",
+    "sundhedsordfører",
+    "sundhedsordføreren"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "alle partiernes: flere personer, -e.",
+    "en": "all the parties': several people, -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Journalisten ringede til ___ fra Venstre.",
+   "en": "The journalist called the health spokesperson from Venstre.",
+   "a": "sundhedsordføreren",
+   "o": [
+    "sundhedsordføreren",
+    "en sundhedsordføreren",
+    "sundhedsordføreret"
+   ],
+   "clue": "fra Venstre",
+   "why": {
+    "da": "Den bestemte person: -en.",
+    "en": "The particular person: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun er ordfører ___ sundhed i sit parti.",
+   "en": "She is her party's spokesperson for health.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "ordfører",
+   "why": {
+    "da": "ordfører for + område",
+    "en": "spokesperson for + area"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Partiets sundhedsordfører vil have flere læger.",
+   "en": "The party's health spokesperson wants more doctors.",
+   "a": "The party wants to have more doctors.",
+   "o": [
+    "The party wants to have more doctors.",
+    "The party wants fewer doctors.",
+    "The spokesperson wants to see a doctor."
+   ],
+   "clue": "vil have",
+   "why": {
+    "da": "vil have flere = ønsker flere.",
+    "en": "vil have flere = wants more."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsordfoerer_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "En ___ taler for sit parti om sygehuse og læger.",
+   "en": "A health spokesperson speaks for their party about hospitals and doctors.",
+   "a": "sundhedsordfører",
+   "clue": "En",
+   "why": {
+    "da": "en + ental uden -en.",
+    "en": "en + singular without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Sundhedsordføreren lovede at tage sagen op i Folketinget.",
+   "en": "The health spokesperson promised to raise the case in parliament.",
+   "a": "The spokesperson will bring it up in parliament.",
+   "o": [
+    "The spokesperson will bring it up in parliament.",
+    "The spokesperson refused to talk about it.",
+    "The case is already decided."
+   ],
+   "clue": "lovede",
+   "why": {
+    "da": "tage sagen op = tale om den.",
+    "en": "tage sagen op = bring it up."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvem er partiets sundhedsordfører?",
+   "en": "Who is the party's health spokesperson?",
+   "ok": [
+    "Hvem er partiets sundhedsordfører",
+    "Hvem er sundhedsordfører for partiet"
+   ],
+   "clue": "partiets",
+   "why": {
+    "da": "partiets + navneord uden -en.",
+    "en": "partiets + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun var sundhedsordfører i fire år.",
+   "en": "She was health spokesperson for four years.",
+   "ok": [
+    "Hun var (sundhedsordfører|partiets sundhedsordfører) i (fire|4) år"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "jobtitel uden artikel.",
+    "en": "a job title has no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sundhedsordførerne mødes med ministeren på torsdag.",
+   "en": "The health spokespersons meet the minister on Thursday.",
+   "a": "sundhedsordførerne",
+   "o": [
+    "sundhedsordførerne",
+    "sundhedsordførere",
+    "sundhedsordføreren"
+   ],
+   "clue": "mødes",
+   "why": {
+    "da": "-erne: flere bestemte personer.",
+    "en": "-erne: several particular people."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Partiets ___ var i fjernsynet i går.",
+   "en": "The party's health spokesperson was on TV yesterday.",
+   "a": "sundhedsordfører",
+   "clue": "Partiets",
+   "why": {
+    "da": "Efter partiets: uden -en.",
+    "en": "After partiets: no -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:sundhedsordfoerer_1"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Ingen af de to ___ ville svare.",
+   "en": "Neither of the two health spokespersons would answer.",
+   "a": "sundhedsordførere",
+   "o": [
+    "sundhedsordførere",
+    "sundhedsordfører",
+    "sundhedsordføreren"
+   ],
+   "clue": "to",
+   "why": {
+    "da": "to = flertal: -e.",
+    "en": "to = plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

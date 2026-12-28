@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "e:markant",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Foran en-ord",
+   "form": "en markant stigning"
+  },
+  {
+   "label": "Foran et-ord",
+   "form": "et markant fald"
+  },
+  {
+   "label": "Flertal",
+   "form": "markante forskelle"
+  },
+  {
+   "label": "Med verbum",
+   "form": "stige markant"
+  }
+ ],
+ "words": [
+  "markant",
+  "markante"
+ ],
+ "partner": "stige / falde markant",
+ "family": "at markere → markant",
+ "home": {
+  "id": "h",
+  "da": "Der er en markant forskel.",
+  "en": "There is a significant difference.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:markant_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Prisen var 100 kroner i går. I dag er den 300 kroner.",
+   "o": [
+    "Prisen var 100 kroner i går. I dag er den 300 kroner.",
+    "Prisen var 100 kroner i går. I dag er den 101 kroner.",
+    "Prisen er den samme i dag som i går."
+   ],
+   "why": {
+    "da": "Fra 100 til 300 er en stor, tydelig ændring.",
+    "en": "From 100 to 300 is a big, clear change."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Priserne er steget markant på det sidste.",
+   "en": "Prices have gone up significantly lately.",
+   "a": "markant",
+   "o": [
+    "markant",
+    "markante",
+    "marked"
+   ],
+   "clue": "steget",
+   "why": {
+    "da": "stige markant = stige meget.",
+    "en": "rise a lot."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:markant_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi ser ___ forskelle mellem by og land.",
+   "en": "We see significant differences between town and country.",
+   "a": "markante",
+   "o": [
+    "markante",
+    "markant",
+    "markantt"
+   ],
+   "clue": "forskelle",
+   "why": {
+    "da": "forskelle er flertal: -e.",
+    "en": "forskelle is plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der har været et ___ fald i antallet af rygere.",
+   "en": "There has been a significant fall in the number of smokers.",
+   "a": "markant",
+   "o": [
+    "markant",
+    "markante",
+    "markantt"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "markant får ikke ekstra -t.",
+    "en": "markant gets no extra -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Den mest ___ ændring er de nye priser.",
+   "en": "The most significant change is the new prices.",
+   "a": "markante",
+   "o": [
+    "markante",
+    "markant",
+    "markantt"
+   ],
+   "clue": "Den mest",
+   "why": {
+    "da": "Efter den: -e.",
+    "en": "After den: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Antallet af syge er faldet markant.",
+   "en": "The number of sick people has fallen significantly.",
+   "a": "Far fewer people are ill now.",
+   "o": [
+    "Far fewer people are ill now.",
+    "A few more people are ill now.",
+    "Nobody has ever been ill."
+   ],
+   "clue": "faldet",
+   "why": {
+    "da": "faldet markant = meget færre.",
+    "en": "many fewer."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:markant_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Regeringen vil hæve prisen på cigaretter ___.",
+   "en": "The government wants to raise cigarette prices significantly.",
+   "a": "markant",
+   "clue": "hæve",
+   "why": {
+    "da": "Om et verbum: markant uden -e.",
+    "en": "With a verb: markant, no -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:markant_3"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "For at lykkes med omstillingen er det nødvendigt at øge produktionen af grøn energi markant.",
+   "en": "To succeed with the transition, green energy production must be increased significantly.",
+   "a": "Much more green energy is needed.",
+   "o": [
+    "Much more green energy is needed.",
+    "A little less green energy is needed.",
+    "Green energy is not needed."
+   ],
+   "clue": "øge",
+   "why": {
+    "da": "øge markant = lave meget mere.",
+    "en": "produce a lot more."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2023s",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er sket en markant ændring.",
+   "en": "A significant change has happened.",
+   "ok": [
+    "Der er sket en markant (ændring|forandring)"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en ændring: markant.",
+    "en": "en ændring: markant."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ventetiden er faldet markant.",
+   "en": "The waiting time has fallen significantly.",
+   "ok": [
+    "Ventetiden er faldet markant",
+    "Ventetiden er blevet markant kortere"
+   ],
+   "clue": "faldet",
+   "why": {
+    "da": "falde markant",
+    "en": "fall significantly"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han har en markant stemme.",
+   "en": "He has a distinctive voice.",
+   "a": "markant",
+   "o": [
+    "markant",
+    "markante",
+    "marked"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en stemme: markant.",
+    "en": "en stemme: markant."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Unge drikker ___ mindre alkohol end før.",
+   "en": "Young people drink significantly less alcohol than before.",
+   "a": "markant",
+   "clue": "mindre",
+   "why": {
+    "da": "markant mindre = meget mindre.",
+    "en": "much less."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Priserne steg ___ sidste år.",
+   "en": "Prices rose significantly last year.",
+   "a": "markant",
+   "o": [
+    "markant",
+    "markante",
+    "marked"
+   ],
+   "clue": "steg",
+   "why": {
+    "da": "Om verbet steg: markant.",
+    "en": "With steg: markant."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

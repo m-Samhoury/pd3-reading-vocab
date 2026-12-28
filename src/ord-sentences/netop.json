@@ -1,0 +1,280 @@
+{
+ "v": 1,
+ "id": "e:netop",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Altid",
+   "form": "netop"
+  },
+  {
+   "label": "Har lige gjort det",
+   "form": "jeg har netop spist"
+  }
+ ],
+ "words": [
+  "netop"
+ ],
+ "partner": "netop + har gjort",
+ "family": "net + op",
+ "home": {
+  "id": "h",
+  "da": "Regeringen har netop fremlagt en ny sundhedsplan.",
+  "en": "The government has just presented a new health plan.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:netop_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Toget kørte for et øjeblik siden.",
+   "o": [
+    "Toget kørte for et øjeblik siden.",
+    "Toget kører i morgen tidlig.",
+    "Toget har ikke kørt i mange år."
+   ],
+   "why": {
+    "da": "netop = for lidt siden.",
+    "en": "netop = a moment ago."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg har netop talt med lægen.",
+   "en": "I have just spoken with the doctor.",
+   "a": "netop",
+   "o": [
+    "netop",
+    "neppe",
+    "nok"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har netop talt = lige nu talt.",
+    "en": "just spoken."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:netop_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det er netop det, jeg mener.",
+   "en": "That is exactly what I mean.",
+   "a": "You agree that this is exactly your point.",
+   "o": [
+    "You agree that this is exactly your point.",
+    "You say you did not mean that.",
+    "You do not know what you mean."
+   ],
+   "clue": "netop det",
+   "why": {
+    "da": "netop det = lige præcis det.",
+    "en": "exactly that."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:netop_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Netop ventetiden er et stort problem for patienterne.",
+   "en": "The waiting time in particular is a big problem for the patients.",
+   "a": "Waiting is exactly what causes trouble.",
+   "o": [
+    "Waiting is exactly what causes trouble.",
+    "Waiting is no problem.",
+    "Patients like to wait."
+   ],
+   "clue": "Netop",
+   "why": {
+    "da": "Netop ventetiden = lige præcis den.",
+    "en": "the waiting itself."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:netop_4"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg har ___ sendt dig en mail.",
+   "en": "I have just sent you an email.",
+   "a": "netop",
+   "clue": "har",
+   "why": {
+    "da": "netop står efter har.",
+    "en": "netop comes after har."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi er netop kommet hjem fra ferie.",
+   "en": "We have just come home from holiday.",
+   "a": "a moment ago, very recently",
+   "o": [
+    "a moment ago, very recently",
+    "exactly and only there",
+    "for the last time"
+   ],
+   "clue": "kommet hjem",
+   "why": {
+    "da": "netop + har/er gjort = lige nu.",
+    "en": "just now."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det var netop den bog, jeg ledte efter.",
+   "en": "That was exactly the book I was looking for.",
+   "a": "precisely that one",
+   "o": [
+    "precisely that one",
+    "a moment ago",
+    "almost that one"
+   ],
+   "clue": "den bog",
+   "why": {
+    "da": "netop den = lige den.",
+    "en": "precisely that one."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har netop spist.",
+   "en": "I have just eaten.",
+   "ok": [
+    "Jeg har netop spist"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "netop efter har",
+    "en": "netop after har"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er netop problemet.",
+   "en": "That is exactly the problem.",
+   "ok": [
+    "Det er netop problemet"
+   ],
+   "clue": "netop",
+   "why": {
+    "da": "netop = præcis",
+    "en": "exactly"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun er netop blevet færdig som læge.",
+   "en": "She has just qualified as a doctor.",
+   "a": "netop",
+   "o": [
+    "netop",
+    "neppe",
+    "nok"
+   ],
+   "clue": "blevet",
+   "why": {
+    "da": "er netop blevet = lige blevet.",
+    "en": "has just become."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Filmen er ___ begyndt, så du kan godt nå det.",
+   "en": "The film has only just started, so you can still make it.",
+   "a": "netop",
+   "clue": "begyndt",
+   "why": {
+    "da": "netop begyndt = lige begyndt.",
+    "en": "just started."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vi har ___ fået svaret fra sygehuset.",
+   "en": "We have just received the answer from the hospital.",
+   "a": "netop",
+   "o": [
+    "netop",
+    "neppe",
+    "aldrig"
+   ],
+   "clue": "fået",
+   "why": {
+    "da": "har netop fået = lige fået.",
+    "en": "just received."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Det er ___ derfor, jeg ringer til dig.",
+   "en": "That is exactly why I am calling you.",
+   "a": "netop",
+   "clue": "derfor",
+   "why": {
+    "da": "netop derfor = lige derfor.",
+    "en": "exactly for that reason."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
