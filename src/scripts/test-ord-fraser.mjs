@@ -134,7 +134,10 @@ const STUB = `(() => {
   { let o; Object.defineProperty(window, "ORD", { configurable: true, get() { return o; }, set(v) { if (v && typeof v === "object") { if (window.__ordData) v = JSON.parse(JSON.stringify(window.__ordData)); if (!window.__keepAudio) { delete v.audio; Object.defineProperty(v, "audio", { value: fakeAudio(), writable: true, configurable: true, enumerable: false }); delete v.slow; Object.defineProperty(v, "slow", { value: new Proxy({}, { set: () => true }), writable: true, configurable: true, enumerable: false }); } if (!window.__keepOwn) delete v.own;
         const all = [...(v.words || []), ...(v.phrases || []), ...(v.oral || []), ...(v.reading || [])];
         if (window.__ordPatch) for (const w of all) { const pt = window.__ordPatch[w.id]; if (pt) { if (pt.ex) w.ex = { ...w.ex, ...pt.ex }; for (const k of Object.keys(pt)) if (k !== "ex") w[k] = pt[k]; } }
-        if (Array.isArray(window.__ordXm)) for (const w of all) if (window.__ordXm.includes(w.id)) w.xm = 1; } o = v; } }); }
+        if (Array.isArray(window.__ordXm)) for (const w of all) if (window.__ordXm.includes(w.id)) w.xm = 1;
+        // the sentence banks (PD3-82) only when a check asks for them: the others run on the cards as they were
+        if (!window.__keepBanks) { delete v.banks; for (const w of v.own || []) delete w.bk; }
+        else if (window.__ordBreakBanks) for (const k of Object.keys(v.banks || {})) v.banks[k] = "ord/bank.none.0000000000.js"; } o = v; } }); }
   window.__audios = [];
   { const RA = window.Audio, real = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
     window.Audio = class extends RA {
@@ -194,9 +197,10 @@ let fakeVVOn = false;
 const FAKEVV = `(() => { const t = new EventTarget(); t.width = innerWidth; t.height = innerHeight; t.offsetTop = 0; t.offsetLeft = 0; t.pageTop = 0; t.scale = 1; Object.defineProperty(window, "visualViewport", { value: t, configurable: true }); })();`;
 const hooks = (today, slowMs, audio, src, ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch, lazy) => `(() => { ${lazy ? "" : "window.__ordPackAll = true;"} ${xm ? `window.__ordXm = ${J(xm)};` : ""} ${patch ? `window.__ordPatch = ${J(patch)};` : ""} ${ordMore ? `window.ORD_MORE = ${J(ordMore)};` : ""} ${pics ? "" : "window.__ordPics = false;"} ${rand === undefined ? "" : `{ let a = ${rand >>> 0}; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), a | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }`} ${choiceLang ? `window.__ordChoiceLang = ${J(choiceLang)};` : ""} ${own ? "window.__keepOwn = true;" : ""} ${ordSeed === null ? "" : `window.__ordSeed = ${J(ordSeed)};`} ${today ? `window.__ordToday = ${J(today)};` : ""} window.__ordSlowMs = ${slowMs}; ${audio ? "window.__keepAudio = true;" : ""} ${src ? `window.__ordSrc = ${J(src)};` : ""} ${ordData ? `window.__ordData = ${J(ordData)};` : ""} })();`;
 let keepAudio = false, defaultOrd = null, hookStr = "";
-async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false, xm = null, ordMore = null, patch = null, lazy = false } = {}) {
+async function load(seed = {}, { width = 1280, height = null, dark = false, lang = "da", reduce = false, today = T, slowMs = 600000, tz = null, fakeVV = false, audio = false, src = ["f"], ordData = undefined, ordSeed = false, own = false, choiceLang = "en", rand = undefined, pics = false, xm = null, ordMore = null, patch = null, lazy = false, banks = false, breakBanks = false } = {}) {
   fakeVVOn = fakeVV; keepAudio = audio;
-  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch, lazy);
+  hookStr = hooks(today, slowMs, keepAudio, src, ordData === undefined ? defaultOrd : ordData, ordSeed, own, choiceLang, rand, pics, xm, ordMore, patch, lazy)
+    + (banks ? ";window.__keepBanks = true;" : ";") + (breakBanks ? "window.__ordBreakBanks = true;" : "");
   if (tz) await send("Emulation.setTimezoneOverride", { timezoneId: tz });
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
@@ -584,6 +588,261 @@ if (recordTo || replayFrom) {
     && allItems().every(w => w.id && w.src && w.da && w.en && w.ex && w.ex.da) && new Set(allItems().map(w => w.id)).size === allItems().length, [ORD.v, ORD.phrases && ORD.phrases.length, ORD.oral && ORD.oral.length, ORD.reading && ORD.reading.length]);
 }
 
+
+// ══ PD3-82: the sentence banks (B-1 … ). ONLY=B runs just the bootstrap and this block. ════════════════════════════════════
+// load(…, { banks: true }) keeps ORD.banks and the bk marks (every other check runs without them); breakBanks points them at
+// files that are not there. The checks read the tasks from window.ORD_BANKS, so they hold on the fixture build and on the real one.
+{
+  const B_IDS = ["e:henvise", "e:undersoegelse", "e:have_brug_for", "e:besvaerlig", "e:afgoerende"];
+  const e0 = consoleErrors.length;
+  const lb = (seed = {}, o = {}) => load(seed, { src: null, own: true, banks: true, ...o });
+  await lb();
+  const data = await ev(`({ banks: window.ORD.banks, own: window.ORD.own.map(w => ({ id: w.id, src: w.src, word: w.word, bk: w.bk || 0, da: w.da, bare: w.bare, en: w.en })), all: ["own","words","phrases","oral","reading"].flatMap(k => window.ORD[k] || []).length })`);
+  const own = Object.fromEntries(data.own.map(w => [w.id, w]));
+  const bk = data.own.filter(w => w.bk);
+  check("B-1 the five words have a bank and their phrases are marked bk", B_IDS.every(id => data.banks?.[id]) && B_IDS.every(id => bk.filter(w => w.word === id).length === 4), { bk: bk.length, banks: Object.keys(data.banks || {}).length });
+  const bankOf = id => ev(`new Promise(r => { if (window.ORD_BANKS?.[${J(id)}]) return r(window.ORD_BANKS[${J(id)}]); const s = document.createElement("script"); s.src = window.ORD.banks[${J(id)}]; s.onload = () => r(window.ORD_BANKS[${J(id)}]); s.onerror = () => r(null); document.head.append(s); })`);
+  const BANK = {}; for (const id of B_IDS) BANK[id] = await bankOf(id);
+  const taskOf = (w, t) => BANK[w].tasks.find(x => x.id === t);
+  const whole = t => (t.da || "").replace("___", t.a);
+  const dt = () => attr("#ordCard", "data-task");
+  const item = async id => (await stored())?.items?.[id];
+  const tapChoice = async text => { const n = (await choices()).find(c => c.t === text)?.n; await tap(`#ordCard button.ord-choice[data-n="${n}"]`); return n; };
+  /** answer the card on screen, right or not; returns after the sheet (or, for Mød, on the next card) */
+  async function answer(c, right = true) {
+    if (c.kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); return; }
+    const t = await dt();
+    if (t) {
+      BANK[c.word] ||= await bankOf(c.word);
+      const task = taskOf(c.word, t);
+      if (task.type === "type") { await typeIn(right ? task.a : "xxxx"); await key("Enter"); }
+      else await tapChoice(right ? task.a : task.o.find(o => o !== task.a));
+    } else if (c.kind === "recall") { await typeIn(right ? own[c.word].bare || own[c.word].da : "xxxx"); await key("Enter"); }
+    else if (c.kind === "match") {
+      for (const w of (await tiles("da")).map(x => x.w)) { await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${w}"]`, 60); await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${w}"]`, 60); }
+    } else check("B harness: unknown card", false, c);
+    await waitSheet();
+  }
+  const go = async () => { await markCard(); await tap("#ordCont"); await nextCard(); };
+  const OWN_IDS = data.own.filter(w => w.src === "f").map(w => w.id);
+  // only these words are due; every other own word is stored as learnt and far away, and the day's new cap is used up
+  const CAP = await ev(`window.ORD.oral.slice(0, 15).map(w => w.id)`);   // real ids: only those count toward the day's new items
+  const seedOnly = (items, today = T) => {
+    const all = {};
+    for (const x of CAP) all[x] = mk({ box: 3, due: addDays(today, 30), seen: today, last: today });
+    return seedP({ ...all, ...items });
+  };
+  const at = (id, o, ld = {}) => lb(seedOnly({ [id]: mk({ box: 2, due: T, ...o }) }), ld).then(goTap).then(card);
+
+  // B-2 (AC-6, AC-8) Mød ordet and the card of each step
+  const WANT = [["kend", ["sit"]], ["kend", ["hear", "mean"]], ["form", ["pick"]], ["makker", ["pick"]], ["brug", ["mean", "sense", "pick"]], ["brug", ["type"]], [null, ["type"]]];
+  for (const id of B_IDS) {
+    const got = [];
+    let leak = null;
+    for (let step = 0; step <= 7; step++) {
+      let c = await at(id, { step });
+      const t = await dt();
+      if (step === 7) { got.push(c.kind === "recall" ? "ok" : c.kind); continue; }
+      const task = t && taskOf(id, t);
+      // a word with no task at a step moves to the next one
+      const x = c.step != null ? Number(c.step) : -1;
+      // step 0 without a drawing or a situation takes any recognising task
+      got.push(step === 0 && x === 0 && task?.step === "kend" && !BANK[id].tasks.some(q => q.type === "sit") ? "ok" : task && x >= step && WANT[x][1].includes(task.type) && (!WANT[x][0] || task.step === WANT[x][0]) && (x === step || !BANK[id].tasks.some(q => q.step === WANT[step][0] && WANT[step][1].includes(q.type))) ? "ok" : step + ":" + c.kind + "@" + x);
+      if (task && task.type !== "sit") {
+        const seen = await ev(`(() => { const c = document.querySelector("#ordCard").cloneNode(true); c.querySelectorAll(".ord-choices, .ord-ex-en").forEach(e => e.remove()); return c.textContent + " " + [...c.querySelectorAll("[aria-label], [title]")].map(e => (e.getAttribute("aria-label") || "") + " " + (e.title || "")).join(" "); })()`);
+        const hidden = task.type === "hear" || task.type === "mean" ? whole(task) : task.type === "sense" ? task.a : null;
+        if (hidden && seen.includes(hidden)) leak = { t, seen: seen.slice(0, 200) };
+        if ((task.type === "pick" || task.type === "type") && task.da.includes("___") && seen.includes(whole(task))) leak = { t, seen: seen.slice(0, 200) };
+      }
+    }
+    check(`B-2 ${id}: steps 0 to 7 give the table's card (step 7: Sig det / skriv det)`, got.every(x => x === "ok"), got);
+    check(`B-2 ${id}: before the answer the card and its labels do not give the answer`, !leak, leak);
+  }
+
+  // B-2b five words in one round: each gets its own step's card, whatever ids the other words used
+  for (const [step, types] of [[1, ["hear", "mean"]], [3, ["pick"]]]) {
+    const items = Object.fromEntries(B_IDS.map(id => [id, mk({ box: 2, due: T, step })]));
+    await lb(seedOnly(items));
+    await goTap();
+    const got = {};
+    for (let i = 0; i < 20 && !(await vis("#ordEnd")); i++) {
+      const c = await card(); if (!c) break;
+      const t = await dt();
+      if (t && !got[c.word]) got[c.word] = { step: c.step, type: taskOf(c.word, t).type, taskStep: taskOf(c.word, t).step };
+      await answer(c, true);
+      if (c.kind !== "meet") await go();
+    }
+    // a word without a task (or a recording) for the step takes the next one, as it does alone
+    const alone = {};
+    for (const id of B_IDS) { await at(id, { step }); alone[id] = { step: (await card()).step, type: taskOf(id, await dt()).type, taskStep: taskOf(id, await dt()).step }; }
+    check(`B-2b step ${step}: five words together get the same cards as one at a time`, B_IDS.every(id => got[id] && got[id].step === alone[id].step && types.concat(alone[id].type).includes(got[id].type) && got[id].taskStep === alone[id].taskStep), { got, alone });
+  }
+
+  // B-3 the whole ladder of one new word, a day at a time, with the stored progress carried over: never a sentence twice
+  for (const id of B_IDS) {
+    let prog = seedOnly({ [id]: mk({ box: 0, due: T, step: 0, n: 1 }) }), day = T, shown = [], kinds = [], again = [], bad = null;
+    const usable = BANK[id].tasks.filter(t => t.type !== "tr");
+    for (let d = 0; d < 26; d++) {
+      await lb(prog, { today: day });
+      await goTap();
+      for (let i = 0; i < 12 && !(await vis("#ordEnd")); i++) {
+        const c = await card(); if (!c) { bad = "no card day " + d; break; }
+        const t = await dt();
+        if (c.word === id && c.kind !== "meet" && c.kind !== "match") kinds.push(t ? taskOf(id, t).type : c.kind);
+        if (c.word && c.word.startsWith(id + "_")) bad = "phrase card " + c.word;
+        if (t && c.word === id) {
+          if (shown.includes(t)) { again.push(t); const left = usable.filter(q => !shown.includes(q.id) && (q.step === "igen")); if (left.length) bad = { repeated: t, while: left.map(q => q.id) }; }
+          shown.push(t);
+        }
+        await answer(c, true);
+        if (c.kind !== "meet") await go();
+      }
+      const all = await stored(); day = addDays(day, 1);
+      all.items[id].due = day;
+      for (const x of CAP) Object.assign(all.items[x], { seen: day, last: day, due: addDays(day, 30) });
+      prog = { [KEY]: all };
+    }
+    const it = prog[KEY].items[id], distinct = new Set(shown).size;
+    check(`B-3 ${id}: the ladder runs to Igen, each sentence once until all are used, also over reloads`, !bad && distinct >= 8 && (!again.length || shown.indexOf(again[0]) >= 0) && kinds.includes("recall") && it.step === 7, { bad, kinds: kinds.join(","), distinct, of: usable.length, again: again.length });
+    check(`B-3 ${id}: sx holds the used tasks, the last used at the end, and a choice card at step 7 leaves rs alone`, it.sx.at(-1) === shown.at(-1) && new Set(it.sx).size === it.sx.length && it.sx.length === distinct && it.rs === 7 && (again.length ? it.sxr === again.length : !it.sxr), { sx: it.sx, rs: it.rs, sxr: it.sxr, again: again.length });
+  }
+
+  // B-4 a wrong answer: the sheet, the scheduler as before, and another sentence of a lower step in the same round
+  {
+    const id = "e:henvise";
+    let c = await at(id, { step: 3, box: 3, run: 2, rs: 2 });
+    const first = await dt(), task = taskOf(id, first);
+    check("B-4 step 3 is the partner word", task.step === "makker", { first, step: task.step });
+    await answer(c, false);
+    const sheet = await txt("#ordSheet"), it = await item(id);
+    check("B-4 the sheet shows the whole sentence, its English, the reason, the partner word and where it is from", sheet.includes(whole(task)) && sheet.includes(task.en) && sheet.includes(task.why.da) && sheet.includes(task.why.en) && sheet.includes(BANK[id].partner) && !!(await txt("#ordSheet .ord-src")), sheet.slice(0, 300));
+    check("B-4 a wrong answer follows today's rules and remembers the task", it.box === 0 && it.step === 1 && it.run === 0 && it.rs === null && it.due === T1 && deq(it.sx, [first]), it);
+    await go();
+    const r = await card(), rt = await dt();
+    check("B-4 it comes back in the round with another sentence of the lowered step", r.word === id && r.retry && rt !== first && taskOf(id, rt).step === "kend", { r, rt });
+    c = await at(id, { step: 3, box: 3, run: 2, rs: 2 });
+    await answer(c, true);
+    const ok = await item(id);
+    check("B-4 a right answer moves one box and one step", ok.box === 4 && ok.step === 4 && ok.rs === 3 && ok.run === 3, ok);
+    c = await at(id, { step: 3, box: 3 }, { slowMs: 0 });
+    await answer(c, true);
+    const slow = await item(id);
+    check("B-4 a slow right answer keeps box and step", slow.box === 3 && slow.step === 3, slow);
+  }
+
+  // B-6b a choice of another card that is no form of the word: wrong, and no "it is a form" note
+  {
+    const id = "e:undersoegelse", t = BANK[id].tasks.find(q => q.step === "brug" && q.type === "type");
+    const forms = [...BANK[id].words, ...BANK[id].forms.map(f => f.form)].join(" ").toLowerCase();
+    const other = BANK[id].tasks.filter(q => q.type === "pick" || q.type === "hear").flatMap(q => q.o || []).find(o => !forms.includes(o.toLowerCase()));
+    await at(id, { step: 5 }); await typeIn(other); await key("Enter"); await waitSheet();
+    check("B-6b another card's choice is wrong and is not called a form of the word", (await attr("#ordSheet", "data-result")) === "wrong" && !(await exists("#ordSheet .ord-formnote")), { other, a: t.a });
+  }
+
+  // B-4b a mistake in Igen comes back with a sentence, and so does the next day; no sheet shows the word's old fixed sentence
+  {
+    const id = "e:undersoegelse", every = BANK[id].tasks.map(t => t.id);
+    await at(id, { step: 7, rs: 7, ig: 1, sx: every });
+    const first = await dt();
+    await answer(await card(), false); await go();
+    const r = await card(), rt = await dt();
+    check("B-4b a wrong answer in Igen, with every sentence used, comes back with another sentence", r.retry && !!rt && rt !== first && r.kind !== "recall", { first, r, rt });
+    const after = await item(id);
+    await lb(seedOnly({ [id]: { ...after, due: T1 } }, T1), { today: T1 }).then(goTap);
+    if ((await card()).kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); }
+    check("B-4b the next day it is a sentence again, not writing from the English", !!(await dt()) && (await card()).kind !== "recall", { card: await card(), t: await dt() });
+    const ex = await ev(`window.ORD.own.find(w => w.id === ${J(id)}).ex?.da || null`);
+    await at(id, { step: 7 });
+    await answer(await card(), false);
+    const sheet = await txt("#ordSheet");
+    check("B-4b the writing card's sheet shows the partner word, not the old fixed sentence", sheet.includes(BANK[id].partner) && (!ex || !sheet.includes(ex)), { ex, sheet: sheet.slice(0, 200) });
+  }
+
+  // B-5 (AC-4) Lægernes ___ takes only «undersøgelser» and gives the plural reason
+  {
+    const id = "e:undersoegelse", want = BANK[id].tasks.find(t => (t.da || "").startsWith("Lægernes ___"));
+    const others = BANK[id].tasks.filter(t => t.step === "form" && t.id !== want.id).map(t => t.id);
+    await at(id, { step: 2, sx: others });
+    const shownT = await dt(), cs = await choices();
+    await tapChoice(want.a);
+    await waitSheet();
+    check("B-5 the Lægernes card: only «undersøgelser» is right, with the plural reason", shownT === want.id && want.a === "undersøgelser" && (await attr("#ordSheet", "data-result")) === "right" && (await txt("#ordSheet")).includes(want.why.da), { shownT, cs: cs.map(x => x.t), why: want.why.da });
+  }
+
+  // B-6 the typed card: the word's typo rule, but another form is wrong; a gap inside a word takes the whole word too
+  {
+    const id = "e:undersoegelse", t = BANK[id].tasks.find(q => q.step === "brug" && q.type === "type");
+    const run = async text => { await at(id, { step: 5 }); await typeIn(text); await key("Enter"); await waitSheet(); return attr("#ordSheet", "data-result"); };
+    check("B-6 the right form is right", (await run(t.a)) === "right", t.a);
+    const form = BANK[id].words.find(w => w !== t.a && Math.abs(w.length - t.a.length) <= 2);
+    check("B-6 another form of the word is wrong, one letter off or not", (await run(form)) === "wrong" && !!(await txt("#ordSheet .ord-formnote")), form);
+    check("B-6 a typing slip is almost right", (await run(t.a.slice(0, 2) + t.a[3] + t.a[2] + t.a.slice(4))) === "almost", t.a);
+    const s = await bankOf("e:stadigvaek");
+    const g = s && s.tasks.find(q => q.type === "type" && /\p{L}___/u.test(q.da || ""));
+    if (g) {
+      const stem = g.da.match(/(\p{L}*)___/u)[1];
+      for (const [label, text] of [["the missing part", g.a], ["the whole word", stem + g.a]]) {
+        await at("e:stadigvaek", { step: g.step === "igen" ? 6 : 5, sx: s.tasks.filter(q => q.type === "type" && q.id !== g.id).map(q => q.id) });
+        const shownT = await dt();
+        const tight = await exists("#ordCard .ord-gap.tight");
+        await typeIn(text); await key("Enter"); await waitSheet();
+        check(`B-6 a gap inside a word: ${label} is right and the gap has no space before it`, shownT === g.id && tight && (await attr("#ordSheet", "data-result")) === "right", { shownT, want: g.id, text });
+      }
+    } else console.log("skip B-6: this build has no gap inside a word");
+  }
+
+  // B-7 no recording: no listening task is offered, and nothing asks for a sentence that cannot be heard
+  {
+    for (const id of B_IDS) {
+      const c = await lb({ ...seedOnly({ [id]: mk({ box: 2, due: T, step: 1 }) }), "test.nofile": "all" }).then(goTap).then(card);
+      const t = await dt(), task = t && taskOf(id, t);
+      check(`B-7 ${id}: without recordings step 1 gives a task that needs no sound`, !!c && (!task || (task.type !== "hear" && task.type !== "mean")) && !(await exists("#ordCard [data-voice]:not([hidden])")), { kind: c?.kind, t });
+    }
+  }
+
+  // B-8 (AC-7) a bank file that does not come: the round runs with today's cards
+  {
+    const id = "e:henvise", errs = consoleErrors.length;
+    const c = await at(id, { step: 1 }, { breakBanks: true });
+    check("B-8 a blocked bank file: today's card, no phrase card", c?.word === id && ["hear", "recall", "pic"].includes(c.kind) && !(await dt()), c);
+    consoleErrors.splice(errs, consoleErrors.length - errs, ...consoleErrors.slice(errs).filter(x => !/ERR_FILE_NOT_FOUND|bank\./.test(x)));
+  }
+
+  // B-9 a word without a bank has today's cards, and the phrases of a banked word are no card, not counted and not lost
+  {
+    const free = OWN_IDS.find(id => !data.banks[id]);
+    if (free) check("B-9 an own word without a bank gets today's card", ["hear", "pic", "recall"].includes((await at(free, { step: 0 }))?.kind), free);
+    else console.log("skip B-9: every own word of this build has a bank");
+    const ph = "e:henvise_1", old = mk({ box: 3, due: T, step: 3 });
+    const c = await lb(seedOnly({ [ph]: old })).then(goTap).then(card);
+    check("B-9 a due phrase of a banked word is not asked, and its progress stays", !(c && c.word === ph) && deq(sub((await item(ph)), ["box", "due", "step"]), { box: 3, due: T, step: 3 }), { c, it: await item(ph) });
+    await lb(seedOnly({ [ph]: old }));
+    const ring = await txt("#ordRing .k-ringtxt span");
+    check("B-9 the ring counts no phrase of a banked word", ring?.endsWith("/ " + (data.all - bk.length)), { ring, all: data.all, bk: bk.length });
+    await ev(`document.querySelector("#ordList").open = true`);
+    check("B-9 the word list has no such phrase", !(await exists(`#ordList tr[data-word="${ph}"]`)) && await exists(`#ordList tr[data-word="e:henvise"]`));
+  }
+
+  // B-10 (AC-9) the new cards at 375 and 1280, light and dark
+  for (const width of [375, 1280]) for (const dark of [false, true]) {
+    const tag = `${width} ${dark ? "dark" : "light"}`, bad = [];
+    const look = async name => {
+      const r = await ev(`(() => ({ side: document.documentElement.scrollWidth > innerWidth, small: [...document.querySelectorAll("#ordCard button, #ordSheet:not([hidden]) button, #ordSheet:not([hidden]) a")].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()).filter(b => b.height < 43.5 || b.width < 43.5).length }))()`);
+      if (r.side || r.small) bad.push({ name, ...r });
+      await shot(`${width}-${dark ? "dark" : "light"}-b-${name}`);
+    };
+    await lb(seedOnly({ "e:undersoegelse": mk({ box: 0, due: T, step: 0 }) }), { width, dark });
+    await goTap(); await look("meet");
+    for (const [name, step, sx] of [["sit", 0, []], ["hear", 1, []], ["form", 2, []], ["mean", 4, []], ["type", 5, []]]) {
+      const c = await at("e:undersoegelse", { step, sx }, { width, dark });
+      await look(name);
+      await answer(c, false); await look(name + "-sheet");
+    }
+    check(`B-10 ${tag}: the new cards and sheets have no sideways scroll and no target under 44 px`, !bad.length, bad);
+  }
+  check("B no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  if (process.env.ONLY === "B") { console.log(failures ? `\n${failures} check(s) FAILED (ONLY=B). Screenshots in ${out}` : `\nall B checks passed (ONLY=B). Screenshots in ${out}`); process.exit(failures ? 1 : 0); }
+}
 
 // ══ Topic files (P): without the load-everything hook the page fetches only what a round needs. ONLY=P runs just this. ═══
 {

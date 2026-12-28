@@ -265,6 +265,12 @@ p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-si
 /* typed answers */
 .ord-gap { display: inline-block; min-width: 2.4ch; padding: 0 6px; margin: 0 2px; border-radius: 8px; background: var(--sunk); box-shadow: inset 0 2px 3px rgba(8,10,40,.25); color: var(--ink); }
 .ord-answer { display: grid; gap: 10px; }
+.ord-gap.tight { margin: 0; }
+.ord-bforms { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.ord-bforms dt { color: var(--soft); font-size: .9rem; }
+.ord-bforms dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ord-src { margin: 0; font-size: .85rem; }
+.ord-src a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; }
 .ord-field { position: relative; display: flex; align-items: center; }
 .ord-field .ord-mark { position: absolute; right: 14px; }
 .ord-answer .k-input.k-input { box-sizing: border-box; min-height: 56px; padding: 8px 44px 8px 14px; font: 600 1.1rem/1.3 var(--body); }
@@ -554,6 +560,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.fill": ["Udfyld", "Fill in"],
     "of.k.dict": ["Hør og skriv", "Hear and write"],
     "of.k.recall": ["Sig det / skriv det", "Say it / write it"],
+    "of.k.bsit": ["Hvor passer ordet?", "Which situation fits?"],
+    "of.k.bhear": ["Lyt. Hvad hørte du?", "Listen. What did you hear?"],
+    "of.k.bmean": ["Lyt. Hvad betyder sætningen?", "Listen. What does it mean?"],
+    "of.k.bsense": ["Hvad betyder sætningen?", "What does the sentence mean?"],
+    "of.k.bpick": ["Hvad mangler?", "What is missing?"],
+    "of.k.btype": ["Skriv det, der mangler", "Type what is missing"],
+    "of.partner": ["Makker", "Partner word"],
+    "of.src.exam": ["Prøven {0}, {1}", "The exam {0}, {1}"],
+    "of.src.from": ["Kilde:", "Source:"],
+    "of.src.written": ["Skrevet til øvelsen", "Written for this exercise"],
+    "of.src.own": ["Fra din ordliste", "From your word list"],
     "of.sense.q": ["Hvad betyder «{0}» her?", "What does “{0}” mean here?"],
     "of.build.q": ["Byg den danske sætning:", "Build the Danish sentence:"],
     "of.build.empty": ["Tryk på ordene i den rigtige rækkefølge.", "Tap the words in the right order."],
@@ -611,6 +628,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.novoice": ["Lyden kan ikke afspilles – læs ordet i stedet.", "The sound could not be played – read the word instead."],
     "of.nofile": ["Lyden kan ikke afspilles – skriv ordet ud fra det engelske.", "The sound could not be played – write the word from the English."],
     "of.keys": ["Taster: 1–4 vælger · Enter går videre", "Keys: 1–4 choose · Enter continues"],
+    "of.keys2": ["Taster: 1–2 vælger · Enter går videre", "Keys: 1–2 choose · Enter continues"],
+    "of.keys3": ["Taster: 1–3 vælger · Enter går videre", "Keys: 1–3 choose · Enter continues"],
     "of.done": ["Færdig!", "Done!"],
     "of.doneline": ["{0} ord · {1} uden fejl · bedste stime 🔥 {2}", "{0} words · {1} without a mistake · best run 🔥 {2}"],
     "of.fig.words": ["ord", "words"],
@@ -637,9 +656,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // Fraser order: unit, lesson, the lesson's words before its phrases, then the file order
   const FRASER = [...WF, ...PH].map((w, i) => ({ w, k: [w.unit || 1, w.lesson || 0, w.src === "f" ? 0 : 1, i] }))
     .sort((a, b) => { for (let i = 0; i < 4; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i]; return 0; }).map(x => x.w);
-  const ORDERED = [...OW, ...FRASER, ...OR, ...RD];          // the source order of every item
+  // bk: 1 is a phrase of a word with a sentence bank (PD3-82): the sentence lives in the bank, so the phrase is no card, is not
+  // counted and is not listed; its stored progress is left as it is.
+  const EVERY = [...OW, ...FRASER, ...OR, ...RD], ORDERED = EVERY.filter(w => !w.bk);     // the source order of every item
   const ITEMS = ORDERED;
-  const byId = {}; ITEMS.forEach(w => { byId[w.id] = w; });
+  const byId = {}; EVERY.forEach(w => { byId[w.id] = w; });
   // PD3-24: the close choices of Hør og vælg (alt) come in their own file, loaded after the page has opened so the start screen
   // never waits for it; each entry goes back on its item. A card drawn before it arrives, or when it fails, uses the pool.
   // window.__ordAltState: "wait" → "loading" → "done" | "failed" (the tests wait for it); a session start tries a failed file once more.
@@ -708,10 +729,40 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const keys = [...new Set(ids.map(id => byId[id] && byId[id].p).filter(k => k && PACKS[k] && !packDone[k]))];
     return keys.length ? Promise.all(keys.map(loadPack)) : null;
   }
+  // The sentence bank of a word (ord/bank.*.js, window.ORD_BANKS, PD3-82) comes with the round that needs it. A file that
+  // does not come leaves the word with its ordinary cards for that round; the next round tries again.
+  const BANKS = ORD.banks && typeof ORD.banks === "object" ? ORD.banks : {};
+  const bankWait = Object.create(null);
+  const isText = x => typeof x === "string" && !!x;
+  const bankOk = b => !!b && b.v === 1 && !!b.home && isText(b.home.da) && Array.isArray(b.words) && Array.isArray(b.forms) && Array.isArray(b.tasks);
+  function applyBank(id) {
+    const b = window.ORD_BANKS && window.ORD_BANKS[id], w = byId[id];
+    if (!w || !bankOk(b)) return false;
+    w.bank = b;
+    if (ORD.audio) Speech.addFiles(b.audio, b.slow);
+    return true;
+  }
+  function loadBank(id) {
+    if (byId[id].bank || applyBank(id)) return Promise.resolve();
+    return bankWait[id] || (bankWait[id] = new Promise(resolve => {
+      const src = String(BANKS[id] || ""), s = document.createElement("script");
+      const fail = () => { delete bankWait[id]; s.remove(); resolve(); };
+      if (!/^ord\/bank\.[a-z0-9_-]+\.[0-9a-f]+\.js$/.test(src)) return fail();
+      s.src = src; s.async = true;
+      s.addEventListener("load", () => (applyBank(id) ? resolve() : fail()));
+      s.addEventListener("error", fail);
+      document.head.append(s);
+    }));
+  }
+  // what a round needs before it starts: the topic files and the sentence banks of its words
+  function ensureRound(ids) {
+    const banks = ids.filter(id => BANKS[id] && byId[id] && !byId[id].bank && !applyBank(id)).map(loadBank), packs = ensure(ids);
+    return banks.length || packs ? Promise.all([packs, ...banks]) : null;
+  }
   function prefetch() {
     const o = roundOpts(), P = load().p, T = today(), pl = plan(P, T, null, o);
     const ids = [...pl.reviews, ...pl.fresh, ...planMore(P, T, o).fresh, ...planRepeat(P, T, null, lastRepeat(), o).reviews];
-    const w = ensure(ids);
+    const w = ensureRound(ids);
     if (w) w.catch(() => {});      // a tap tries again and says so
   }
   const POS = new Map(ORDERED.map((w, i) => [w.id, i]));
@@ -761,6 +812,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           if (BADKEY.has(id) || !isObj(it)) continue;
           const c = {};
           for (const k of Object.keys(it)) if (!BADKEY.has(k)) c[k] = it[k];
+          if ("sx" in c && !(Array.isArray(c.sx) && c.sx.every(v => typeof v === "string"))) delete c.sx;
           const b = Math.floor(Number(it.box)), box = Number.isFinite(b) ? Math.min(6, Math.max(0, b)) : 0;
           p.items[id] = { ...c, box, due: isoOrNull(it.due), run: nat(it.run),
             seen: isoOrNull(it.seen), last: isoOrNull(it.last), fejl: isoOrNull(it.fejl), n: nat(it.n), w: nat(it.w),
@@ -957,12 +1009,57 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── the ladder (spec "Ladder"): step 0–2 the PD3-13 trio, 3 sense, 4 build, 5 fill, 6 dict, 7 recall ──
   const later = (w, bit) => !w.got && !!(w.h & bit);      // the topic's file is not here yet: the index says what it holds
-  const has = (w, s) => (s === 3 ? !!(w.senses && w.senses.length) || later(w, 1) : s === 4 ? !!(w.build && w.build.length) || later(w, 2) : s === 5 ? Array.isArray(w.ex && w.ex.hl) || later(w, 4) : true);
+  const has = (w, s) => (w.bank ? true : s === 3 ? !!(w.senses && w.senses.length) || later(w, 1) : s === 4 ? !!(w.build && w.build.length) || later(w, 2) : s === 5 ? Array.isArray(w.ex && w.ex.hl) || later(w, 4) : true);
   const effStep = (s, w) => { for (let x = Math.min(7, Math.max(0, s | 0)); x <= 7; x++) if (has(w, x)) return x; return 7; };
   const KIND_OF = ["hear", "hear", "hear", "sense", "build", "fill", "dict", "recall"];
   const cardOf = e => KIND_OF[Math.min(7, Math.max(0, e))];
   const known = it => !!it && it.run >= 3 && Number.isInteger(it.rs) && it.rs >= 5;   // run 3 and the last right answer typed (step 5 or higher)
   const slowMs = kind => (Number.isFinite(window.__ordSlowMs) ? window.__ordSlowMs : (kind === "meet" || kind === "hear" || kind === "pic" || kind === "match" ? 10000 : 25000));
+
+  // ── the sentence bank (PD3-82): which task a banked word gets at a step ────────────────────
+  // it.sx: the ids of the tasks already answered, the last used at the end. A task is new until it is in there.
+  const wholeOf = t => (t.da ? t.da.replace("___", t.a) : "");
+  const isListen = t => t.type === "hear" || t.type === "mean";
+  // tr tasks are PD3-83; a listening task is offered only when its sentence has a recording
+  const taskKey = (bank, t) => bank.id + "/" + t.id;      // task ids (t01 …) are only unique inside one word's bank
+  const playable = (t, lost) => !!t && typeof t.id === "string" && typeof t.a === "string" && !!t.why
+    && (t.type === "type" ? String(t.da).includes("___") : ["sit", "hear", "mean", "sense", "pick"].includes(t.type) && Array.isArray(t.o))
+    && (t.type === "sit" || !!t.da) && (!isListen(t) || Speech.has(wholeOf(t)));
+  const POOL_OF = [t => t.step === "kend" && t.type === "sit", t => t.step === "kend" && isListen(t), t => t.step === "form",
+    t => t.step === "makker", t => t.step === "brug" && (t.type === "mean" || t.type === "sense" || t.type === "pick"),
+    t => t.step === "brug" && t.type === "type", t => t.type === "type" && (t.step === "brug" || t.step === "igen")];
+  // → { pic, step } | { task, step, reused } | { recall, step: 7 }. step is the one asked for, or higher when its tasks are used up.
+  function nextTask(bank, step, item, o = {}) {
+    const used = (item && item.sx) || [], seen = o.seen || new Set(), lost = o.lost || new Set();
+    const here = t => seen.has(taskKey(bank, t));
+    const all = bank.tasks.filter(t => playable(t) && !lost.has(taskKey(bank, t))), fresh = all.filter(t => !used.includes(t.id) && !here(t));
+    for (let x = Math.min(7, Math.max(0, step | 0)); x < 7; x++) {
+      if (x === 0 && o.pic) return { pic: true, step: 0 };
+      const task = fresh.find(POOL_OF[x]) || (x === 0 ? fresh.find(t => t.step === "kend") : null);
+      if (task) return { task, step: x };
+    }
+    // step 7: written from the English until it has been answered right there once, then Igen
+    if (!item || (item.rs !== 7 && !item.ig)) return { recall: true, step: 7 };      // ig: the word has been in Igen
+    // not yet typed right there (a mistake in Igen): a typed card first, so that Kan udenad can come back
+    const task = (item.rs !== 7 && fresh.find(t => t.type === "type")) || fresh.find(t => t.step === "igen") || fresh[0];
+    if (task) return { task, step: 7 };
+    // all used: the one used longest ago, one of this round only when there is nothing else
+    const at = t => used.indexOf(t.id), old = all.slice().sort((a, b) => at(a) - at(b));
+    const back = old.find(t => !here(t)) || old[0];
+    return back ? { task: back, step: 7, reused: true } : { recall: true, step: 7 };
+  }
+  window.__ordNextTask = (id, step, item, o) => (byId[id] && byId[id].bank ? nextTask(byId[id].bank, step, item, o) : null);
+  // the answered task goes to the end of the list; sxr counts the times a sentence had to come again (more are needed then)
+  function useTask(id, taskId, igen) {
+    mutate(P => {
+      const it = P.items[id];
+      if (!it) return;
+      const sx = it.sx || [];
+      if (sx.includes(taskId)) it.sxr = nat(it.sxr) + 1;
+      it.sx = sx.filter(x => x !== taskId).concat(taskId);
+      if (igen) it.ig = 1;
+    });
+  }
 
   // ── typed answers: typ() / fold() / OSA distance / judge() ───────────────────────────────
   const typ = s => String(s == null ? "" : s).normalize("NFC").toLocaleLowerCase("da").trim().replace(/\s+/g, " ").replace(/[.!?]$/, "").trim();
@@ -1078,6 +1175,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // a recording that will not play: an unanswered listening card becomes writing the word (showing the word would give the answer away)
   Speech.onLost(() => {
     const c = S && S.cur;
+    if (c && c.task && isListen(c.task) && !c.answered) {      // another task instead of the one that cannot be heard
+      S.lost.add(taskKey(byId[c.word].bank, c.task));
+      S.q.unshift({ kind: "bank", word: c.word, step: c.step, retry: c.retry });
+      showCard(false);
+      if (S.cur.kind === "recall") {
+        const note = novoice(); note.textContent = t("of.nofile"); note.hidden = false;
+        card.querySelector(".ord-head").after(note);
+      }
+      return;
+    }
     if (c && (c.kind === "hear" || c.kind === "dict") && !c.answered) {
       c.kind = "recall"; card.dataset.kind = "recall";
       card.replaceChildren(...[recallCard(c)].flat());
@@ -1460,12 +1567,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   // the session: review chunks first, then the new round (spec "Session layout")
   function layout(pl, P) {
-    const q = [], meet = id => ({ kind: "meet", word: id, step: 0 }), hear = id => ({ kind: "hear", word: id, step: 0 });
+    const q = [], meet = id => ({ kind: "meet", word: id, step: 0 }), hear = id => ({ kind: byId[id].bank ? "bank" : "hear", word: id, step: 0 });
     const effOf = id => effStep(P.items[id] ? P.items[id].step : 0, byId[id]);
     for (let i = 0; i < pl.reviews.length; i += 5) {
       const ch = pl.reviews.slice(i, i + 5);
       ch.filter(id => (P.items[id] ? P.items[id].box : 0) <= 1).forEach(id => q.push({ kind: "meet", word: id, step: effOf(id) }));
-      shuffle(ch.slice()).forEach(id => { const e = effOf(id); q.push({ kind: cardOf(e), word: id, step: e }); });
+      shuffle(ch.slice()).forEach(id => { const e = effOf(id); q.push({ kind: byId[id].bank ? "bank" : cardOf(e), word: id, step: e }); });
       const low = distinct(ch.filter(id => effOf(id) <= 2));
       if (low.length >= 3) q.push({ kind: "match", word: "", words: low, step: 2 });
     }
@@ -1482,6 +1589,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return {
       q: layout(pl, P), words: new Set([...pl.reviews, ...pl.fresh]),
       done: 0, streak: 0, best: 0, missed: [], shown: new Set(), graded: new Set(), start: Object.create(null), cur: null, lift: null,
+      tasks: new Set(), lost: new Set(),      // bank tasks already on screen, and those whose recording would not play
     };
   }
   // opts === true starts an Øv mere round, opts.repeat === true a Gentag round; anything else (a click Event included) is the normal plan
@@ -1489,7 +1597,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const repeat = !!opts && opts.repeat === true, more = opts === true;
     const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
-    const wait = ensure([...pl.reviews, ...pl.fresh]);
+    const wait = ensureRound([...pl.reviews, ...pl.fresh]);
     if (wait) {
       if (starting) return;
       starting = true;
@@ -1525,6 +1633,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const c = S.cur = S.q.shift();
     c.answered = false;
     S.lift = null;
+    if (c.kind === "bank") bankKind(c);
     // Vælg billedet instead of Hør og vælg at steps 0 and 2, when the word has a picture and the pictures are here
     if (c.kind === "hear" && (c.step === 0 || c.step === 2)) {
       const pics = picChoices(c.word);
@@ -1543,6 +1652,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     card.dataset.kind = c.kind;
     card.dataset.word = c.kind === "match" ? (c.retry ? c.word : "") : c.word;
     card.dataset.step = String(c.step == null ? 2 : c.step);
+    if (c.task) card.dataset.task = c.task.id; else card.removeAttribute("data-task");
     if (c.retry) card.dataset.retry = "1"; else card.removeAttribute("data-retry");
     card.replaceChildren(...[cardNodes(c)].flat());
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
@@ -1556,14 +1666,28 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     // autoplay inside the tap that brought the card (iOS needs it)
     const w = c.word ? byId[c.word] : null;
     if (c.kind === "meet") {
-      const two = norm(w.ex.da) !== norm(w.da);   // a phrase is its own sentence: said once
-      if (!Speech.say(w.da, two ? { then: () => Speech.say(w.ex.da) } : {}) && two) Speech.say(w.ex.da);
+      const x = w.bank ? w.bank.home.da : w.ex.da, two = norm(x) !== norm(w.da);   // a phrase is its own sentence: said once
+      if (!Speech.say(w.da, two ? { then: () => Speech.say(x) } : {}) && two) Speech.say(x);
     }
     else if (c.kind === "hear" || c.kind === "pic") Speech.say(spokenOf(w));
     else if (c.kind === "sense") Speech.say(c.sense.ex.da);
     else if (c.kind === "dict") Speech.say(spokenOf(w), { alt: w.da });
+    else if (c.kind === "bhear" || c.kind === "bmean" || c.kind === "bsense") Speech.say(wholeOf(c.task));    // a gap card never plays its sentence
+  }
+  // a queued bank card becomes a concrete one: the picture, one of the bank's tasks, or (step 7) writing the word
+  function bankKind(c) {
+    const w = byId[c.word], pics = c.step === 0 && !c.noPic ? picChoices(c.word) : null;
+    const r = nextTask(w.bank, c.step, storedItem(c.word), { pic: !!pics, seen: S.tasks, lost: S.lost });
+    c.step = c.at = r.step;
+    if (r.pic) { c.kind = "pic"; c.choices = pics; }
+    else if (r.recall) c.kind = "recall";
+    else {
+      c.task = r.task; c.kind = "b" + r.task.type; S.tasks.add(taskKey(w.bank, r.task));
+      if (r.task.o) c.choices = shuffle(r.task.o.slice());
+    }
   }
   function cardNodes(c) {
+    if (c.task) return c.task.type === "type" ? typeCard(c) : bankCard(c);
     return c.kind === "meet" ? meetCard(c) : c.kind === "hear" ? hearCard(c) : c.kind === "pic" ? picCard(c) : c.kind === "sense" ? senseCard(c) : c.kind === "build" ? buildCard(c)
       : c.kind === "fill" ? fillCard(c) : c.kind === "dict" ? dictCard(c) : c.kind === "recall" ? recallCard(c) : matchCard(c);
   }
@@ -1724,11 +1848,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     exEn(a),
     el("div", { class: "ord-sentrow" }, askBtn("ordSayAsk", "play", "of.sayask", a, false), askBtn("ordSlowAsk", "slow", "of.slow", a, true)));
   function meetCard(c) {
-    const w = byId[c.word], sentOn = norm(w.ex.da) !== norm(w.da), nReal = w.senses.filter(x => x.real).length, real = w.senses.filter(x => x.real && norm(x.en) !== norm(w.en)), fl = formsLine(w);
+    const w = byId[c.word], bank = w.bank, ex = bank ? { da: bank.home.da, en: bank.home.en, hl: wordSpan(bank.home.da, bank.words) } : w.ex;
+    const sentOn = norm(ex.da) !== norm(w.da), nReal = w.senses.filter(x => x.real).length, real = w.senses.filter(x => x.real && norm(x.en) !== norm(w.en)), fl = formsLine(w);
     const say = speakBtn("ordSay", "play", "of.say", "", () => { Speech.say(w.da); Sound.play("tap"); }, w.da);
     const slow = speakBtn("ordSlow", "slow", "of.slow", "", () => { Speech.say(w.da, { slow: true }); Sound.play("tap"); }, w.da);
-    const sent = speakBtn("ordSaySent", "play", "of.saysent", "", () => { Speech.say(w.ex.da); Sound.play("tap"); }, w.ex.da);
-    const sentSlow = speakBtn("ordSlowSent", "slow", "of.slow", "", () => { Speech.say(w.ex.da, { slow: true }); Sound.play("tap"); }, w.ex.da);
+    const sent = speakBtn("ordSaySent", "play", "of.saysent", "", () => { Speech.say(ex.da); Sound.play("tap"); }, ex.da);
+    const sentSlow = speakBtn("ordSlowSent", "slow", "of.slow", "", () => { Speech.say(ex.da, { slow: true }); Sound.play("tap"); }, ex.da);
     const next = el("button", { type: "button", id: "ordNext", class: "btn ord-btn solid big" }, t("of.next"));
     next.addEventListener("click", () => { Sound.play("tap"); finishCard("meet"); advance(); });
     // Forklar mere: closed on every card; the panel is built on the first open (the more file loads then, never before)
@@ -1746,13 +1871,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
           el("h3", { class: "ord-word", lang: "da" }, ...wordNodes(w)),
           el("div", { class: "ord-wordrow" }, say, slow),
           novoice(),
-          fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
-          !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
+          bank ? el("dl", { class: "ord-bforms" }, ...bank.forms.flatMap(f => [el("dt", { lang: "da" }, f.label), el("dd", { lang: "da" }, f.form)]))
+            : fl ? el("p", { class: "ord-forms", lang: "da" }, fl) : null,
+          bank ? partnerLine(bank) : !w.chunk || norm(w.chunk) === norm(w.ex.da) ? null : el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.use")), el("span", { lang: "da" }, w.chunk)),
+          bank && bank.family ? el("p", { class: "ord-forms", lang: "da" }, bank.family) : null,
           el("p", { class: "ord-mean", lang: "en" }, w.en, isFP(w) || isOwn(w) ? ai() : null),
           w.own && w.tips.length ? el("ul", { class: "ord-tips" }, ...w.tips.map(x => el("li", null, x))) : null),
         sentOn ? el("div", { class: "k-card ord-sent" },
-          el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)),
-          exEn(w.ex),
+          el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(ex)),
+          exEn(ex),
           el("div", { class: "ord-sentrow" }, sent, sentSlow)) : null,
         w.ask ? askCard(w.ask) : null,
         !w.xm && nReal >= 2 && real.length ? el("details", { class: "k-card ord-more" }, el("summary", null, t("of.more.senses")),
@@ -1929,7 +2056,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── grading into the Leitner boxes (spec "Grading"): saved at once, before the sheet opens ──
   // kind "right" | "slow" | "wrong"; returns the stored item after this answer
-  function gradeItem(id, kind) {
+  // at: the step the card was drawn for, when its bank skipped a step; keepRs: a choice card at step 7 is no typed answer
+  function gradeItem(id, kind, at, keepRs) {
     const T = today(), first = !S.graded.has(id);
     S.graded.add(id);
     if (first && S.practice) { S.rep = (S.rep || []).concat(id); if (!S.rcycle.includes(id)) S.rcycle.push(id); saveRepeat(S.rep, S.rcycle); }   // Gentag: the rotation counts only words that were answered
@@ -1937,14 +2065,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return mutate(P => {
       let it = P.items[id];
       if (!it) it = P.items[id] = { box: 0, due: null, run: 0, seen: null, last: null, fejl: null, n: 0, w: 0, step: 0, rs: null };
-      if (first) S.start[id] = effStep(it.step, byId[id]);       // the step the word had when the session met it
+      if (first) S.start[id] = at != null ? at : effStep(it.step, byId[id]);       // the step the word had when the session met it
       const e = S.start[id];
       if (S.practice && kind !== "wrong") return { ...it };      // Gentag: right, slow and almost change nothing (box, due, step, run, last, seen)
       if (kind === "wrong") {
         it.box = 0; it.run = 0; it.due = addDays(T, 1); it.fejl = T; it.w = nat(it.w) + 1;
         it.step = Math.max(0, e - 2); it.rs = null;                // lowered from the session-start step, never twice
       } else {
-        if (kind === "right") { it.box = Math.min(6, it.box + 1); it.run = nat(it.run) + 1; it.due = addDays(T, INT[it.box]); it.step = Math.min(7, e + 1); it.rs = e; }
+        if (kind === "right") { it.box = Math.min(6, it.box + 1); it.run = nat(it.run) + 1; it.due = addDays(T, INT[it.box]); it.step = Math.min(7, e + 1); if (!keepRs) it.rs = e; }
         else it.due = addDays(T, Math.max(1, INT[it.box]));        // slow and almost: the step stays
         if (it.fejl !== null && it.fejl < T) it.fejl = null;
       }
@@ -1960,7 +2088,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       for (const k of pickN(ids.filter(x => x !== id && byId[x]), 99)) {
         if (out.length >= 2) return;
         const w = byId[k];
-        if (en.has(w.en) || da.has(w.da)) continue;
+        if (w.bk || en.has(w.en) || da.has(w.da)) continue;
         en.add(w.en); da.add(w.da); out.push(k);
       }
     };
@@ -1996,10 +2124,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     card.querySelector(".ord-keys").hidden = true;
     grade(right);
     const slow = right && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
-    gradeItem(w.id, right ? (slow ? "slow" : "right") : "wrong");
+    gradeItem(w.id, right ? (slow ? "slow" : "right") : "wrong", c.at);
     if (!right) {
       markMissed(w.id);
-      if (!c.noRetry) {
+      if (w.bank) {
+        if (!c.retry) S.q.splice(Math.min(2, S.q.length), 0, { kind: "bank", word: w.id, retry: true, noPic: true, step: Math.max(0, S.start[w.id] - 2) });
+      } else if (!c.noRetry) {
         const ws = distinct([w.id, ...retryPartners(w.id)]);
         if (ws.length >= 3) S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: ws, retry: true, step: 2 });
       }
@@ -2030,12 +2160,13 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const w = byId[c.word];
     const slow = res === "right" && !S.graded.has(w.id) && performance.now() - c.t0 > slowMs(c.kind);
     grade(res);
-    gradeItem(w.id, res === "right" ? (slow ? "slow" : "right") : res);
+    gradeItem(w.id, res === "right" ? (slow ? "slow" : "right") : res, c.at, !!c.choices && !!c.task && c.at === 7);
+    if (c.task) useTask(w.id, c.task.id, c.at === 7);
     if (res === "wrong") {
       markMissed(w.id);
       if (!c.retry) {          // a retry of a different kind comes as the third card after this one
         const st = Math.max(0, S.start[w.id] - 2), e = effStep(st, w), k = cardOf(e);
-        S.q.splice(Math.min(2, S.q.length), 0, k === "hear" ? { kind: "hear", word: w.id, retry: true, noRetry: true, step: e } : { kind: k, word: w.id, retry: true, step: e });
+        S.q.splice(Math.min(2, S.q.length), 0, w.bank ? { kind: "bank", word: w.id, retry: true, step: st } : k === "hear" ? { kind: "hear", word: w.id, retry: true, noRetry: true, step: e } : { kind: k, word: w.id, retry: true, step: e });
       }
     }
     finishCard(res);
@@ -2183,7 +2314,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!dunno && !typ(v)) return;
     c.answered = true;
     inp.readOnly = true; inp.disabled = true; inp.blur();
-    const w = byId[c.word], res = dunno ? "wrong" : judgeFor(w, c.kind, v);
+    const w = byId[c.word], res = dunno ? "wrong" : c.task ? judgeBank(c, v) : judgeFor(w, c.kind, v);
     if (res !== "almost") Sound.play("tap");      // grade("almost") plays the tap itself
     if (c.kind === "recall") Speech.say(w.da);     // fill says nothing, dict has already said the word
     const slow = gradeNew(c, res);
@@ -2192,7 +2323,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     inp.after(el("i", { class: "k-i ord-mark", "data-i": res === "right" ? "check" : res === "almost" ? "almost" : "x", "aria-hidden": "true" }));
     chk.hidden = true; dk.hidden = true;
     card.classList.add("answered");
-    const formNote = c.kind === "fill" && res === "wrong" && !dunno && formsOf(w).includes(typ(v));
+    const formNote = res === "wrong" && !dunno && (c.kind === "fill" ? formsOf(w).includes(typ(v)) : !!c.task && bankForms(w.bank).has(typ(v)));
     openSheet(res, [sheetItem(c, { slow, typed: dunno ? null : v.trim(), formNote })], [inp]);
   }
   function fillCard(c) {
@@ -2226,6 +2357,103 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       el("p", { class: "ord-q" }, t("of.recall.q")),
       el("p", { class: "ord-prompt", lang: "en" }, w.en),
       answerBlock(c));
+  }
+
+  // ── the cards of a banked word (PD3-82) ────────────────────────────────────────────────
+  const partnerLine = b => (b.partner ? el("div", { class: "ord-chunk" }, el("span", { class: "ord-use" }, t("of.partner")), el("span", { lang: "da" }, b.partner)) : null);
+  // [from, to] of the first of these texts that stands as a whole word in the sentence, or null
+  function wordSpan(text, list) {
+    for (const x of [...list].filter(Boolean).sort((a, b) => b.length - a.length)) {
+      const m = new RegExp("(^|[^\\p{L}])(" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![\\p{L}])", "iu").exec(text);
+      if (m) return [m.index + m[1].length, m.index + m[0].length];
+    }
+    return null;
+  }
+  // a gap inside a word ("stadig___") is drawn without a space, and the whole word may be typed
+  const gapParts = tk => { const [a = "", b = ""] = tk.da.split("___"); return { a, b, pre: (a.match(/\p{L}*$/u) || [""])[0], post: (b.match(/^\p{L}*/u) || [""])[0] }; };
+  function gapSentence(tk) {
+    const g = gapParts(tk);
+    return el("p", { class: "ord-ex", lang: "da" }, g.a, el("span", { class: "ord-gap" + (g.pre || g.post ? " tight" : "") }, "…"), g.b);
+  }
+  const sayRow = text => el("div", { class: "ord-sentrow" },
+    speakBtn("ordSaySent", "play", "of.saysent", "", () => { Speech.say(text); Sound.play("tap"); }, text),
+    speakBtn("ordSlowSent", "slow", "of.slow", "", () => { Speech.say(text, { slow: true }); Sound.play("tap"); }, text));
+  function bankCard(c) {
+    const w = byId[c.word], tk = c.task, type = tk.type, long = type === "sit" || type === "mean" || type === "sense";
+    const lang = type === "mean" || type === "sense" ? "en" : "da";
+    let top;
+    if (type === "sit") top = [el("div", { class: "ord-hearrow" }, el("h3", { class: "ord-word", lang: "da" }, w.da))];
+    else if (isListen(tk)) {
+      const whole = wholeOf(tk);
+      const say = speakBtn("ordSay", "play", null, "k-play", () => { Speech.say(whole); Sound.play("tap"); }, whole);
+      say.setAttribute("aria-label", t("of.saysent")); say.title = t("of.saysent");
+      top = [el("div", { class: "ord-hearrow" }, say, speakBtn("ordSlow", "slow", "of.slow", "", () => { Speech.say(whole, { slow: true }); Sound.play("tap"); }, whole)), novoice()];
+    } else if (type === "sense") top = [el("div", { class: "k-card ord-sent" }, el("p", { class: "ord-ex", lang: "da" }, tk.da), sayRow(tk.da)), novoice()];
+    else top = [el("div", { class: "k-card ord-sent" }, gapSentence(tk))];
+    const choices = el("div", { class: "ord-choices" + (long ? " sense" : "") }, ...c.choices.map((ch, i) => {
+      const text = el("span", { class: "ord-choice-t", lang }, ch);
+      const b = el("button", { type: "button", class: "k-choice ord-choice", "data-n": String(i + 1) },
+        el("span", { class: "k-key ord-nb", "aria-hidden": "true" }, String(i + 1)), long ? el("span", { class: "ord-choice-body" }, text) : text, el("span", { class: "k-note" }));
+      b.addEventListener("click", () => pickBank(i + 1));
+      return b;
+    }));
+    return el("div", { class: "ord-body" }, head(c), ...top, choices, el("p", { class: "ord-keys" }, t(c.choices.length === 2 ? "of.keys2" : c.choices.length === 3 ? "of.keys3" : "of.keys")));
+  }
+  function pickBank(n) {
+    const c = S && S.cur;
+    if (!c || !c.task || !c.choices || c.answered) return;
+    const ch = c.choices[n - 1]; if (ch == null) return;
+    c.answered = true;
+    Sound.play("tap");
+    const right = ch === c.task.a, btns = [...card.querySelectorAll(".ord-choice")];
+    btns.forEach((b, i) => { b.disabled = true; markChoice(b, c.choices[i] === c.task.a ? "right" : i === n - 1 ? "wrong" : ""); });
+    card.classList.add("answered");
+    card.querySelector(".ord-keys").hidden = true;
+    const slow = gradeNew(c, right ? "right" : "wrong");
+    openSheet(right ? "right" : "wrong", [sheetItem(c, { slow })], btns);
+  }
+  function typeCard(c) {
+    return el("div", { class: "ord-body" },
+      head(c),
+      el("div", { class: "k-card ord-sent" }, gapSentence(c.task), exEn(c.task)),
+      answerBlock(c));
+  }
+  // Udfyld's typo rule, but another form of the word is always wrong
+  const bankForms = b => new Set([...b.words, ...b.forms.map(f => String(f.form).replace(/^(at|en|et|har|er|bliver) /i, ""))].map(typ));
+  // another choice of the word's cards is never "almost right"; it is not always a real form, so only bankForms gets that note
+  const bankOthers = b => new Set([...bankForms(b), ...b.tasks.filter(x => x.type === "pick" || x.type === "hear").flatMap(x => x.o || []).map(typ)]);
+  function judgeBank(c, typed) {
+    const tk = c.task, g = gapParts(tk), whole = g.pre + tk.a + g.post, answers = whole === tk.a ? [tk.a] : [tk.a, whole];
+    const res = judge(typed, answers, typ), x = typ(typed);
+    return res !== "right" && bankOthers(byId[c.word].bank).has(x) ? "wrong" : res;
+  }
+  // the sheet of a bank task: the whole sentence with the clue marked, why, the partner word and where the sentence is from
+  function bankSheet(it) {
+    const w = it.w, c = it.c, tk = c.task, b = w.bank, kids = [];
+    let answer;
+    if (tk.type === "sit") {
+      answer = ruleLine(w);
+      kids.push(el("p", { class: "ord-ex", lang: "da" }, tk.a));
+    } else {
+      const whole = wholeOf(tk), at = tk.clue ? wordSpan(whole, [tk.clue]) : null;
+      answer = el("p", { class: "ord-sheet-answer", lang: "da" }, ...hlNodes({ da: whole, hl: at }));
+      if (it.typed) kids.push(el("p", { class: "ord-typed" }, t("of.typed", it.typed)));
+      if (it.formNote) kids.push(el("p", { class: "ord-formnote" }, t("of.formnote", it.typed)));
+      kids.push(exEn(tk));
+    }
+    kids.push(el("p", { class: "ord-trapwhy", lang: "da" }, tk.why.da, el("span", { class: "en", lang: "en" }, tk.why.en), ai()), partnerLine(b), srcLine(tk.src));
+    if (it.more) kids.push(moreBtn(w));
+    return [answer, el("div", { class: "ord-sheet-why" }, ...kids.filter(Boolean))];
+  }
+  function srcLine(src) {
+    if (!src) return null;
+    const p = (...kids) => el("p", { class: "ord-src" }, ...kids);
+    if (src.kind === "exam") return p(t("of.src.from") + " " + t("of.src.exam", src.term, src.part));
+    if (src.kind === "written") return p(t("of.src.written"), ai());
+    if (src.kind === "phrase" || src.kind === "owner") return p(t("of.src.own"));
+    if (src.kind !== "news") return null;
+    const d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(src.date || ""), text = [src.outlet, d ? +d[3] + "." + +d[2] + "." + d[1] : src.date].filter(Boolean).join(", ");
+    return p(t("of.src.from") + " ", /^https:\/\//.test(src.url || "") ? el("a", { href: src.url, target: "_blank", rel: "noopener noreferrer" }, text + " ↗") : text);
   }
 
   // ── Match par ────────────────────────────────────────────────────────────────────────
@@ -2286,13 +2514,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function completeMatch(c) {
     c.answered = true;
-    c.miss.forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: "hear", word: id, retry: true, step: Math.min(2, effStep(S.start[id] != null ? S.start[id] : 0, byId[id])) }));
+    c.miss.forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: byId[id].bank ? "bank" : "hear", word: id, retry: true, step: Math.min(2, effStep(S.start[id] != null ? S.start[id] : 0, byId[id])) }));
     finishCard(c.miss.length ? "wrong" : "right");
     openSheet(c.miss.length ? "wrong" : "right", c.miss.length ? c.miss.map(id => ({ w: byId[id], dots: S.graded.has(id) ? id : null })) : [{ all: c.words.map(id => byId[id]) }], null);
   }
 
   // ── the sheet ────────────────────────────────────────────────────────────────────────
   function exRow(w) {
+    if (w.bank) return partnerLine(w.bank);      // its fixed sentence may be one of the bank's tasks: show the partner word instead
     return el("div", { class: "ord-exrow" }, el("span", { class: "ord-ex-lbl" }, t("of.ex")), el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)), exEn(w.ex));
   }
   function dotsFor(id) {
@@ -2312,6 +2541,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // what one sheet entry shows, by card kind (spec "Sheet")
   function sheetEntry(it) {
     const w = it.w, c = it.c, k = it.k, kids = [];
+    if (c && c.task) return bankSheet(it);
     let answer, why = [];
     if (k === "sense") {
       answer = el("p", { class: "ord-sheet-answer" }, el("span", { lang: "da" }, c.sense.da), " — ", el("span", { lang: "en" }, c.sense.en));
@@ -2568,6 +2798,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;      // digits typed into a field stay there
       if (c && (c.kind === "hear" || c.kind === "pic") && !c.answered) { e.preventDefault(); pick(Number(e.key)); }
       else if (c && c.kind === "sense" && !c.answered) { e.preventDefault(); pickSense(Number(e.key)); }
+      else if (c && c.task && c.choices && !c.answered) { e.preventDefault(); pickBank(Number(e.key)); }
       return;
     }
     if (e.key === "Enter") {
