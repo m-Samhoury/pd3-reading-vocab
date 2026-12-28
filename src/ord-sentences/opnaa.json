@@ -107,8 +107,8 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Vi har ___ meget gode resultater.",
-   "en": "We have achieved very good results.",
+   "da": "Forskerne har ___ ny viden om sygdommen.",
+   "en": "The researchers have gained new knowledge about the disease.",
    "a": "opnået",
    "o": [
     "opnået",
@@ -192,8 +192,8 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "De forhandlede hele natten og har endelig ___ en aftale.",
-   "en": "They negotiated all night and have finally reached an agreement.",
+   "da": "Efter mange år har hun endelig ___ stor succes med sine bøger.",
+   "en": "After many years she has finally achieved great success with her books.",
    "a": "opnået",
    "clue": "har",
    "why": {
@@ -248,7 +248,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Vi har opnået vores mål.",
-   "en": "We have reached our goal.",
+   "en": "We have achieved our goal.",
    "ok": [
     "Vi har opnået (vores|vort) mål"
    ],
@@ -281,13 +281,13 @@
    "id": "t13",
    "step": "igen",
    "type": "mean",
-   "da": "Kurset gjorde, at hun opnåede sit drømmejob.",
-   "en": "The course meant that she got her dream job.",
-   "a": "The course helped her get the job she wanted.",
+   "da": "Kurset gjorde, at hun opnåede bedre karakterer.",
+   "en": "The course meant that she got better marks.",
+   "a": "Her marks went up because of the course.",
    "o": [
-    "The course helped her get the job she wanted.",
-    "The course made her lose her job.",
-    "She got the job before the course."
+    "Her marks went up because of the course.",
+    "Her marks went down because of the course.",
+    "She never finished the course."
    ],
    "clue": "opnåede",
    "why": {

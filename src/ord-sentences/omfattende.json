@@ -136,8 +136,8 @@
    "id": "t06",
    "step": "brug",
    "type": "mean",
-   "da": "Der har været omfattende ændringer på skolen siden sommer.",
-   "en": "There have been extensive changes at the school since summer.",
+   "da": "Der har været omfattende ændringer på skolen siden sommerferien.",
+   "en": "There have been extensive changes at the school since the summer holiday.",
    "a": "A lot has changed at the school.",
    "o": [
     "A lot has changed at the school.",
@@ -157,15 +157,14 @@
    "id": "t07",
    "step": "sig",
    "type": "tr",
-   "da": "Det er en omfattende opgave.",
-   "en": "It is an extensive task.",
+   "da": "Reparationen var omfattende.",
+   "en": "The repair was extensive.",
    "ok": [
-    "Det er en (omfattende|meget omfattende) opgave"
+    "Reparationen var omfattende"
    ],
-   "clue": "en",
    "why": {
-    "da": "Ordet får ingen ending.",
-    "en": "No ending on the word."
+    "da": "Også efter var: ingen ending.",
+    "en": "No ending after var either."
    },
    "src": {
     "kind": "written"
@@ -252,8 +251,8 @@
    "id": "t12",
    "step": "igen",
    "type": "pick",
-   "da": "Vi har fået ___ hjælp fra naboerne.",
-   "en": "We have had extensive help from the neighbours.",
+   "da": "Min bedstefar får ___ hjælp fra kommunen.",
+   "en": "My grandfather gets extensive help from the municipality.",
    "a": "omfattende",
    "o": [
     "omfattende",
@@ -262,8 +261,8 @@
    ],
    "clue": "hjælp",
    "why": {
-    "da": "omfattet betyder 'covered', og omfatter er et verbum.",
-    "en": "omfattet means covered; omfatter is a verb."
+    "da": "Foran et navneord: omfattende. omfatter er et verbum.",
+    "en": "Before a noun: omfattende. omfatter is a verb."
    },
    "src": {
     "kind": "written"

@@ -50,7 +50,7 @@
     "henvendte",
     "henviser"
    ],
-   "clue": "stress",
+   "clue": "sig",
    "why": {
     "da": "henvender sig = nutid.",
     "en": "present tense."
@@ -192,8 +192,8 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Jeg ved ikke, hvem jeg skal ___ mig til.",
-   "en": "I don't know who to contact.",
+   "da": "Kunder med klager skal ___ sig til butikken.",
+   "en": "Customers with complaints must contact the shop.",
    "a": "henvende",
    "clue": "skal",
    "why": {
@@ -229,15 +229,15 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Du kan henvende dig til sekretæren.",
-   "en": "You can contact the secretary.",
+   "da": "Har du henvendt dig til din chef?",
+   "en": "Have you contacted your boss?",
    "ok": [
-    "Du kan henvende dig til sekretæren"
+    "Har du henvendt dig til din (chef|leder)"
    ],
    "clue": "dig",
    "why": {
-    "da": "du ... dig: henvende sig til",
-    "en": "du takes dig"
+    "da": "har + henvendt; du ... dig",
+    "en": "har + henvendt; du takes dig"
    },
    "src": {
     "kind": "written"
@@ -247,16 +247,14 @@
    "id": "t11",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg henvendte mig til banken i går.",
-   "en": "I contacted the bank yesterday.",
+   "da": "Vi henvendte os til hotellet to gange.",
+   "en": "We contacted the hotel twice.",
    "ok": [
-    "Jeg henvendte mig til banken i går",
-    "I går henvendte jeg mig til banken"
+    "Vi henvendte os (til hotellet to gange|to gange til hotellet)"
    ],
-   "clue": "i går",
    "why": {
-    "da": "Datid: henvendte mig.",
-    "en": "Past."
+    "da": "Datid: henvendte. Med vi: os.",
+    "en": "Past: henvendte. With vi: os."
    },
    "src": {
     "kind": "written"
@@ -311,7 +309,6 @@
     "henvender",
     "henviste"
    ],
-   "clue": "udlejeren",
    "why": {
     "da": "henvendte = datid.",
     "en": "past tense."

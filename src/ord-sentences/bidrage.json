@@ -168,7 +168,7 @@
    "a": "til",
    "o": [
     "til",
-    "for",
+    "på",
     "af"
    ],
    "clue": "at mindske",
@@ -246,10 +246,10 @@
    "id": "t11",
    "step": "sig",
    "type": "tr",
-   "da": "Vi vil gerne bidrage med mad.",
-   "en": "We would like to contribute food.",
+   "da": "Vi vil gerne bidrage med en idé.",
+   "en": "We would like to contribute an idea.",
    "ok": [
-    "Vi (vil gerne|vil godt|ville gerne) bidrage med (mad|noget mad)"
+    "Vi (vil gerne|vil godt|ville gerne) bidrage med en (idé|ide)"
    ],
    "clue": "med",
    "why": {
@@ -268,7 +268,9 @@
    "en": "She contributed to society all her life.",
    "ok": [
     "Hun (bidrog|har bidraget) til samfundet (hele livet|hele sit liv)",
-    "Hun (bidrog|har bidraget) hele (livet|sit liv) til samfundet"
+    "Hun (bidrog|har bidraget) hele (livet|sit liv) til samfundet",
+    "Hun (bidrog|har bidraget) til samfundet i hele sit liv",
+    "Hele sit liv bidrog hun til samfundet"
    ],
    "clue": "hele livet",
    "why": {
@@ -291,7 +293,6 @@
     "bidrage",
     "bidraget"
    ],
-   "clue": "søn",
    "why": {
     "da": "bidrog = datid.",
     "en": "past tense."

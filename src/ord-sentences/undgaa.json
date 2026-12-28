@@ -50,7 +50,6 @@
     "undgår",
     "undgå"
    ],
-   "clue": "cykle",
    "why": {
     "da": "undgik = datid.",
     "en": "past tense."
@@ -106,8 +105,8 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Hun har ___ sukker i en hel måned.",
-   "en": "She has avoided sugar for a whole month.",
+   "da": "Han har ___ mig hele ugen.",
+   "en": "He has avoided me all week.",
    "a": "undgået",
    "o": [
     "undgået",
@@ -288,8 +287,8 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Tag et andet tog, så du kan ___ køen.",
-   "en": "Take another train so that you can avoid the queue.",
+   "da": "Vask hænder, så du kan ___ at blive syg.",
+   "en": "Wash your hands so that you can avoid getting ill.",
    "a": "undgå",
    "clue": "kan",
    "why": {
@@ -310,7 +309,7 @@
    "o": [
     "He did not give an answer.",
     "He answered at once.",
-    "He asked a new question himself on purpose."
+    "He did not understand the question."
    ],
    "clue": "undgik",
    "why": {

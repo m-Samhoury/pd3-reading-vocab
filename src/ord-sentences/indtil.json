@@ -38,7 +38,7 @@
    "a": "Butikken lukker klokken otte. Før det kan man handle der.",
    "o": [
     "Butikken lukker klokken otte. Før det kan man handle der.",
-    "Butikken åbner klokken otte. Før det er den åben hele dagen.",
+    "Butikken åbner klokken otte. Før det kan man ikke handle der.",
     "Butikken har lukket i dag og i morgen."
    ],
    "why": {
@@ -173,14 +173,15 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Vi har åbent indtil klokken fem.",
-   "en": "We are open until five o'clock.",
+   "da": "Jeg boede i Aarhus indtil sidste år.",
+   "en": "I lived in Aarhus until last year.",
    "ok": [
-    "Vi har åbent indtil (klokken fem|kl 5|klokken 5|kl fem)"
+    "Jeg boede i (Aarhus|Århus) indtil sidste år",
+    "Indtil sidste år boede jeg i (Aarhus|Århus)"
    ],
-   "clue": "klokken",
+   "clue": "sidste år",
    "why": {
-    "da": "indtil + klokkeslæt",
+    "da": "indtil + tidspunkt",
     "en": "until + time"
    },
    "src": {
@@ -265,15 +266,15 @@
    "id": "t13",
    "step": "igen",
    "type": "pick",
-   "da": "Butikken holder åbent ___ midnat om fredagen.",
-   "en": "The shop stays open until midnight on Fridays.",
+   "da": "Festen varede ___ klokken to om natten.",
+   "en": "The party lasted until two in the morning.",
    "a": "indtil",
    "o": [
     "indtil",
     "inden",
     "imellem"
    ],
-   "clue": "midnat",
+   "clue": "varede",
    "why": {
     "da": "indtil + tidspunkt",
     "en": "until + time"

@@ -210,16 +210,16 @@
    "type": "sense",
    "da": "Du behøver ikke bekymre dig, toget venter.",
    "en": "You need not worry, the train is waiting.",
-   "a": "feel no fear about it",
+   "a": "be afraid that something will go wrong",
    "o": [
-    "feel no fear about it",
-    "hurry up at once",
+    "be afraid that something will go wrong",
+    "hurry up",
     "ask someone else"
    ],
    "clue": "venter",
    "why": {
-    "da": "ikke bekymre sig = være rolig.",
-    "en": "stay calm."
+    "da": "bekymre sig = være urolig.",
+    "en": "be uneasy."
    },
    "src": {
     "kind": "written"
@@ -248,15 +248,14 @@
    "id": "t11",
    "step": "sig",
    "type": "tr",
-   "da": "Du skal ikke bekymre dig.",
-   "en": "You should not worry.",
+   "da": "Hun bekymrer sig for meget.",
+   "en": "She worries too much.",
    "ok": [
-    "Du (skal|bør) ikke bekymre dig",
-    "Du behøver ikke (at bekymre|bekymre) dig"
+    "Hun bekymrer sig for meget"
    ],
    "why": {
-    "da": "du ... dig",
-    "en": "du takes dig"
+    "da": "hun ... sig",
+    "en": "hun takes sig"
    },
    "src": {
     "kind": "written"

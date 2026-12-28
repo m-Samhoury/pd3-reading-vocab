@@ -47,8 +47,8 @@
    "a": "risikere",
    "o": [
     "risikere",
-    "risikerer",
-    "risikerede"
+    "risikerede",
+    "risikeret"
    ],
    "clue": "ikke",
    "why": {
@@ -250,7 +250,9 @@
    "da": "Jeg vil ikke risikere noget.",
    "en": "I don't want to risk anything.",
    "ok": [
-    "Jeg (vil|ønsker) ikke (at risikere|risikere) noget"
+    "Jeg vil ikke risikere noget",
+    "Jeg ønsker ikke at risikere noget",
+    "Jeg har ikke lyst til at risikere noget"
    ],
    "clue": "ikke",
    "why": {
@@ -265,15 +267,15 @@
    "id": "t12",
    "step": "igen",
    "type": "hear",
-   "da": "Cyklister uden lys risikerer en bøde.",
-   "en": "Cyclists without lights risk a fine.",
+   "da": "Landmændene risikerer en dårlig høst i år.",
+   "en": "The farmers risk a bad harvest this year.",
    "a": "risikerer",
    "o": [
     "risikerer",
-    "risikere",
+    "risikerede",
     "risikeret"
    ],
-   "clue": "uden lys",
+   "clue": "i år",
    "why": {
     "da": "risikerer = nutid.",
     "en": "present tense."
@@ -286,8 +288,8 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Gem din kode, så du ikke ___ at miste den.",
-   "en": "Save your password so that you do not risk losing it.",
+   "da": "Skriv koden ned, så du ikke ___ at glemme den.",
+   "en": "Write the code down so that you do not risk forgetting it.",
    "a": "risikerer",
    "clue": "du",
    "why": {

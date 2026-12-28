@@ -56,10 +56,10 @@
    "a": "vant",
    "o": [
     "vant",
-    "vandt",
+    "vante",
     "vand"
    ],
-   "clue": "ikke",
+   "clue": "til",
    "why": {
     "da": "vant til = det, man kender.",
     "en": "used to."
@@ -102,10 +102,10 @@
     "vante",
     "vandt"
    ],
-   "clue": "Hunden",
+   "clue": "til",
    "why": {
-    "da": "Om én: vant. vandt er datid af vinde.",
-    "en": "About one: vant. vandt is the past of vinde."
+    "da": "være vant til: her altid vant. vandt er datid af vinde.",
+    "en": "In være vant til it is always vant. vandt is the past of vinde."
    },
    "src": {
     "kind": "written"
@@ -198,10 +198,10 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg er vant til varmen.",
-   "en": "I am used to the heat.",
+   "da": "Er du vant til dansk mad?",
+   "en": "Are you used to Danish food?",
    "ok": [
-    "Jeg er vant til (varmen|den varme)"
+    "Er (du|I) vant til dansk mad"
    ],
    "clue": "vant",
    "why": {
@@ -219,7 +219,7 @@
    "da": "Han er vant til at arbejde om natten.",
    "en": "He is used to working at night.",
    "ok": [
-    "Han er vant til (at arbejde om natten|at arbejde om nætterne|natarbejde og at arbejde om natten)"
+    "Han er vant til at arbejde (om natten|om nætterne)"
    ],
    "clue": "til",
    "why": {
@@ -239,7 +239,7 @@
    "a": "vant",
    "o": [
     "vant",
-    "vandt",
+    "vante",
     "vand"
    ],
    "clue": "til",
@@ -292,13 +292,13 @@
    "id": "t14",
    "step": "igen",
    "type": "type",
-   "da": "Børnene falder hurtigere i søvn i ___ omgivelser.",
-   "en": "The children fall asleep faster in familiar surroundings.",
+   "da": "Hun gik den ___ vej hjem fra arbejde.",
+   "en": "She walked her usual way home from work.",
    "a": "vante",
-   "clue": "omgivelser",
+   "clue": "den",
    "why": {
-    "da": "Foran flertal: vante.",
-    "en": "Before a plural: vante."
+    "da": "Efter den: vante.",
+    "en": "After den: vante."
    },
    "src": {
     "kind": "written"

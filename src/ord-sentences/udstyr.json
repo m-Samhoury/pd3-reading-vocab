@@ -227,8 +227,8 @@
    "da": "Vi har ikke det rigtige udstyr.",
    "en": "We do not have the right equipment.",
    "ok": [
-    "Vi har ikke det (rigtige|korrekte) udstyr",
-    "Vi mangler det (rigtige|korrekte) udstyr"
+    "Vi har ikke det (rigtige|rette|korrekte) udstyr",
+    "Vi mangler det (rigtige|rette|korrekte) udstyr"
    ],
    "clue": "det",
    "why": {
@@ -246,7 +246,7 @@
    "da": "Kan man leje udstyret her?",
    "en": "Can you rent the equipment here?",
    "ok": [
-    "Kan (man|jeg|vi) leje udstyret her"
+    "Kan (man|du|jeg|vi) leje udstyret her"
    ],
    "clue": "her",
    "why": {
@@ -261,7 +261,7 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Til campingturen skal vi have telt og andet ___.",
+   "da": "Til campingturen skal vi bruge et telt og andet ___.",
    "en": "For the camping trip we need a tent and other equipment.",
    "a": "udstyr",
    "clue": "andet",

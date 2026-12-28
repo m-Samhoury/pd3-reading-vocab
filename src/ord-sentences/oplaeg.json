@@ -155,7 +155,7 @@
    "o": [
     "om",
     "af",
-    "i"
+    "på"
    ],
    "clue": "oplæg",
    "why": {
@@ -218,7 +218,7 @@
    "a": "oplæg",
    "clue": "holde",
    "why": {
-    "da": "holde et oplæg = give a talk.",
+    "da": "holde et oplæg = fortælle om et emne for andre.",
     "en": "holde et oplæg = give a talk."
    },
    "src": {
@@ -229,12 +229,14 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg skal holde et oplæg om min familie.",
-   "en": "I have to give a presentation about my family.",
+   "da": "Min kollega holdt et oplæg om stress i går.",
+   "en": "My colleague gave a presentation about stress yesterday.",
    "ok": [
-    "Jeg skal holde et oplæg om min familie"
+    "Min kollega holdt et oplæg om stress i går",
+    "I går holdt min kollega et oplæg om stress",
+    "Min kollega holdt i går et oplæg om stress"
    ],
-   "clue": "holde",
+   "clue": "holdt",
    "why": {
     "da": "holde et oplæg om + emne",
     "en": "give a talk about + topic"
@@ -250,11 +252,11 @@
    "da": "Oplægget var meget spændende.",
    "en": "The presentation was very interesting.",
    "ok": [
-    "Oplægget var (meget|virkelig) (spændende|interessant)"
+    "Oplægget var (meget|virkelig|rigtig) (spændende|interessant)"
    ],
    "clue": "var",
    "why": {
-    "da": "Det bestemte oplæg: oplægget.",
+    "da": "Bestemt form: oplægget.",
     "en": "The presentation: oplægget."
    },
    "src": {

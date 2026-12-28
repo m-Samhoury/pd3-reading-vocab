@@ -199,16 +199,15 @@
    "id": "t09",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg har et godt helbred.",
-   "en": "I am in good health.",
+   "da": "Hvordan er dit helbred?",
+   "en": "How is your health?",
    "ok": [
-    "Jeg har et godt helbred",
-    "Jeg har et fint helbred"
+    "Hvordan er dit helbred",
+    "Hvordan går det med (dit helbred|helbredet)"
    ],
-   "clue": "har",
    "why": {
-    "da": "have et godt helbred",
-    "en": "be in good health"
+    "da": "Efter dit: ingen ending.",
+    "en": "After dit: no ending."
    },
    "src": {
     "kind": "written"
@@ -221,7 +220,7 @@
    "da": "Motion er godt for helbredet.",
    "en": "Exercise is good for your health.",
    "ok": [
-    "(Motion|At motionere) er (godt|sundt) for helbredet"
+    "(Motion|At motionere) er (godt|sundt) for (helbredet|dit helbred)"
    ],
    "clue": "for",
    "why": {
@@ -283,8 +282,8 @@
    ],
    "clue": "vigtigere",
    "why": {
-    "da": "helbredet = sundheden generelt for én selv.",
-    "en": "your own health."
+    "da": "helbredet = hvordan kroppen har det (bestemt form).",
+    "en": "how your body is (definite form)."
    },
    "src": {
     "kind": "written"

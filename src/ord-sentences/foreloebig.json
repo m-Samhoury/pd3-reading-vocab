@@ -165,7 +165,7 @@
     "The minister will never explain it.",
     "The minister has explained everything."
    ],
-   "clue": "Foreløbig",
+   "clue": "foreløbig",
    "why": {
     "da": "foreløbig = indtil nu, men det kan komme.",
     "en": "so far, but it may still come."
@@ -218,10 +218,11 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Det er kun et foreløbigt svar.",
-   "en": "It is only a preliminary answer.",
+   "da": "Vi fik et foreløbigt svar i går.",
+   "en": "We got a preliminary answer yesterday.",
    "ok": [
-    "Det er (kun|bare) et foreløbigt svar"
+    "Vi fik et foreløbigt svar i går",
+    "I går fik vi et foreløbigt svar"
    ],
    "clue": "et",
    "why": {

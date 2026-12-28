@@ -36,11 +36,11 @@
    "id": "t01",
    "step": "kend",
    "type": "sit",
-   "a": "Et brev skriver en adresse øverst og siger senere: »Send svaret til den adresse.«",
+   "a": "I et brev står der en adresse øverst. Længere nede står der: »Send svaret til adressen øverst.«",
    "o": [
-    "Et brev skriver en adresse øverst og siger senere: »Send svaret til den adresse.«",
-    "Et brev lover at skrive adressen på bagsiden.",
-    "Et brev har slet ingen adresse."
+    "I et brev står der en adresse øverst. Længere nede står der: »Send svaret til adressen øverst.«",
+    "I et brev står der: »Du finder adressen på bagsiden.«",
+    "I et brev står der slet ingen adresse."
    ],
    "why": {
     "da": "ovennævnte = det, der er skrevet længere oppe.",
@@ -133,7 +133,7 @@
    "step": "brug",
    "type": "mean",
    "da": "Ovennævnte beløb skal betales inden den første.",
-   "en": "The above-mentioned amount must be paid by the first.",
+   "en": "The above-mentioned amount must be paid before the first.",
    "a": "You have to pay the sum named higher up.",
    "o": [
     "You have to pay the sum named higher up.",
@@ -171,15 +171,15 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Ring til ovennævnte nummer.",
-   "en": "Call the above-mentioned number.",
+   "da": "Send pengene til den ovennævnte konto.",
+   "en": "Send the money to the above-mentioned account.",
    "ok": [
-    "Ring til (det ovennævnte|ovennævnte) nummer"
+    "(Send|Overfør) pengene til (den ovennævnte|ovennævnte) konto"
    ],
-   "clue": "Ring",
+   "clue": "konto",
    "why": {
-    "da": "Ring til + nummeret.",
-    "en": "call the number."
+    "da": "den ovennævnte konto = kontoen, der står ovenfor.",
+    "en": "the account written above."
    },
    "src": {
     "kind": "written"
@@ -210,13 +210,13 @@
    "id": "t10",
    "step": "igen",
    "type": "type",
-   "da": "Alle ___ punkter skal være opfyldt, før du kan søge.",
-   "en": "All the points listed above must be met before you can apply.",
+   "da": "Alle ___ krav skal være opfyldt, før du kan søge.",
+   "en": "All the above-mentioned requirements must be met before you can apply.",
    "a": "ovennævnte",
    "clue": "Alle",
    "why": {
-    "da": "ovennævnte bruges mest i breve og skemaer.",
-    "en": "used mostly in letters and forms."
+    "da": "Alle + flertal: ovennævnte.",
+    "en": "Alle + plural: ovennævnte."
    },
    "src": {
     "kind": "written"

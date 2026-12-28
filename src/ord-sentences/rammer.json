@@ -79,8 +79,8 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Skolen skal give gode ___ for eleverne.",
-   "en": "The school has to give the pupils a good setting.",
+   "da": "Skolen skal skabe gode ___ for eleverne.",
+   "en": "The school has to create a good setting for the pupils.",
    "a": "rammer",
    "o": [
     "rammer",
@@ -142,8 +142,8 @@
    "id": "t06",
    "step": "makker",
    "type": "pick",
-   "da": "Festen blev holdt ___ hyggelige rammer.",
-   "en": "The party was held in a cosy setting.",
+   "da": "Brylluppet blev holdt ___ smukke rammer.",
+   "en": "The wedding was held in beautiful surroundings.",
    "a": "i",
    "o": [
     "i",
@@ -153,7 +153,7 @@
    "clue": "rammer",
    "why": {
     "da": "i + tillægsord + rammer",
-    "en": "in a ... setting"
+    "en": "in ... surroundings"
    },
    "src": {
     "kind": "written"
@@ -299,7 +299,7 @@
    "id": "t14",
    "step": "igen",
    "type": "hear",
-   "da": "Rammen på billedet gik i stykker.",
+   "da": "Rammen om billedet gik i stykker.",
    "en": "The frame of the picture broke.",
    "a": "rammen",
    "o": [

@@ -61,13 +61,13 @@
    "id": "t02",
    "step": "kend",
    "type": "mean",
-   "da": "Min cykel er væk.",
-   "en": "My bike is gone.",
-   "a": "The bike is not where it was.",
+   "da": "Da vi kom tilbage, var bilen væk.",
+   "en": "When we came back, the car was gone.",
+   "a": "The car was not there any more.",
    "o": [
-    "The bike is not where it was.",
-    "The bike is broken.",
-    "The bike is new."
+    "The car was not there any more.",
+    "The car would not start.",
+    "The car had been washed."
    ],
    "clue": "væk",
    "why": {
@@ -166,7 +166,7 @@
    "da": "Hvor er min taske? Den er væk.",
    "en": "Where is my bag? It is gone.",
    "ok": [
-    "Hvor er min (taske|pung|rygsæk)? (Den|Tasken) er væk"
+    "Hvor er min taske? (Den|Tasken) er væk"
    ],
    "why": {
     "da": "være væk = være borte.",
@@ -220,13 +220,13 @@
    "id": "t10",
    "step": "igen",
    "type": "type",
-   "da": "Efter en uge gik hosten endelig ___.",
-   "en": "After a week the cough finally went away.",
+   "da": "Kan du ikke lægge telefonen ___, mens vi spiser?",
+   "en": "Can't you put the phone away while we eat?",
    "a": "væk",
-   "clue": "gik",
+   "clue": "lægge",
    "why": {
-    "da": "gå væk = forsvinde.",
-    "en": "disappear."
+    "da": "lægge væk = lægge et andet sted hen.",
+    "en": "put away."
    },
    "src": {
     "kind": "written"

@@ -24,7 +24,7 @@
   "pårørende"
  ],
  "partner": "pårørende til + person",
- "family": "at høre til → pårørende",
+ "family": "på + at røre → pårørende",
  "home": {
   "id": "h",
   "da": "Er du pårørende til patienten?",
@@ -166,7 +166,7 @@
    "da": "De pårørende er bekymrede.",
    "en": "The relatives are worried.",
    "ok": [
-    "(De pårørende|De nærmeste pårørende) er (bekymrede|urolige)"
+    "De pårørende er (bekymrede|urolige)"
    ],
    "clue": "er",
    "why": {
@@ -181,15 +181,15 @@
    "id": "t08",
    "step": "sig",
    "type": "tr",
-   "da": "Jeg er pårørende til en patient.",
-   "en": "I am a relative of a patient.",
+   "da": "De pårørende har mange spørgsmål.",
+   "en": "The relatives have many questions.",
    "ok": [
-    "Jeg er pårørende til en patient"
+    "De pårørende har (mange|en masse) spørgsmål"
    ],
-   "clue": "en",
+   "clue": "De",
    "why": {
-    "da": "pårørende til + person",
-    "en": "relative of + person"
+    "da": "Flertal: de pårørende.",
+    "en": "Plural: de pårørende."
    },
    "src": {
     "kind": "written"
@@ -207,7 +207,6 @@
     "pågældende",
     "prøvende"
    ],
-   "clue": "i går",
    "why": {
     "da": "en pårørende = en fra familien.",
     "en": "someone in the family."

@@ -100,18 +100,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Hvad bruger du ___ til?",
-   "en": "What do you use the time saving for?",
+   "da": "Hvor stor er ___ med den nye maskine?",
+   "en": "How big is the time saving with the new machine?",
    "a": "tidsbesparelsen",
    "o": [
     "tidsbesparelsen",
     "tidsbesparelse",
-    "tidsbesparelses"
+    "tidsbesparelserne"
    ],
-   "clue": "bruger",
+   "clue": "stor",
    "why": {
-    "da": "Bestemt form: tidsbesparelsen.",
-    "en": "Definite: -n."
+    "da": "stor er ental, og det er en bestemt besparelse: tidsbesparelsen.",
+    "en": "stor is singular, and it is a definite one: -n."
    },
    "src": {
     "kind": "written"

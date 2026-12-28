@@ -107,8 +107,8 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Trods store ___ kunne vi ikke redde træet.",
-   "en": "Despite great efforts we could not save the tree.",
+   "da": "Det kostede store ___ at få huset færdigt.",
+   "en": "It took great efforts to finish the house.",
    "a": "anstrengelser",
    "o": [
     "anstrengelser",
@@ -128,17 +128,18 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "Tak for al hjælpen og ___, I har gjort.",
-   "en": "Thank you for all the help and the efforts you have made.",
-   "a": "de anstrengelser",
+   "da": "Den store ___ gjorde ham meget træt.",
+   "en": "The great effort made him very tired.",
+   "a": "anstrengelse",
    "o": [
-    "de anstrengelser",
-    "den anstrengelser",
-    "det anstrengelser"
+    "anstrengelse",
+    "anstrengelsen",
+    "anstrengelser"
    ],
+   "clue": "Den store",
    "why": {
-    "da": "Flertal: de anstrengelser.",
-    "en": "Plural: de."
+    "da": "den + tillægsord + navneord uden -n.",
+    "en": "After den + adjective: no -n."
    },
    "src": {
     "kind": "written"
@@ -191,10 +192,10 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Efter en lang uge var selv indkøb en ___.",
-   "en": "After a long week even shopping was an effort.",
+   "da": "Efter en lang uge føles selv en kort gåtur som en ___.",
+   "en": "After a long week even a short walk feels like an effort.",
    "a": "anstrengelse",
-   "clue": "en",
+   "clue": "som en",
    "why": {
     "da": "en + navneord i ental.",
     "en": "en + singular noun."
@@ -249,7 +250,7 @@
    "da": "Alle vores anstrengelser var forgæves.",
    "en": "All our efforts were in vain.",
    "ok": [
-    "Alle vores anstrengelser var (forgæves|spildt|forgæves arbejde)"
+    "Alle vores anstrengelser var (forgæves|spildt|spildte)"
    ],
    "clue": "var",
    "why": {
@@ -301,18 +302,17 @@
    "id": "t14",
    "step": "igen",
    "type": "hear",
-   "da": "Anstrengelsen var det hele værd.",
-   "en": "The effort was worth it all.",
+   "da": "Det var anstrengelsen værd.",
+   "en": "It was worth the effort.",
    "a": "anstrengelsen",
    "o": [
     "anstrengelsen",
     "anstrengelse",
     "anstrengelser"
    ],
-   "clue": "var",
    "why": {
-    "da": "anstrengelsen = den bestemte.",
-    "en": "the known one."
+    "da": "Bestemt form: anstrengelsen.",
+    "en": "Definite form: -n."
    },
    "src": {
     "kind": "written"
