@@ -368,9 +368,9 @@ How the page uses them (PD3-15a; `say(text, o)` in the Speech module of `src/tem
    allows it; Mød ordet's auto-speak counts because the card change comes from a tap). *Slow* (🐢) plays the text's slow recording from `ORD.slow = {text: file}`
    at rate 1 when it has one (the 27 Fraser phrases); otherwise the normal file with `playbackRate = 0.7` (`preservesPitch`). A slow file
    that does not load falls back to the normal file at 0.7. 🔊 always plays the normal file. `o.then` chains on `ended`. The example sentence has its own 🐢 next to its 🔊 (Mød ordet and Hvilken betydning?).
-   When there is no file, `play()` rejects or the element fires `error`, the page falls back to `speechSynthesis` da-DK, once for that call.
+   Sound comes only from recordings: the page never uses the device's own voice (`speechSynthesis`). A text without a file gets no 🔊/🐢 button and no auto-play, a Hør og vælg card without one becomes Vælg billedet or Sig det / skriv det (Hør og skriv becomes Sig det / skriv det), and a file that will not play shows a short note.
    Hør og skriv says the bare word: if only "at forstå" has a file, that file is played.
-3. `stop`/`halt`/`reset` pause the element too; the effects duck while a file plays. Mute still mutes only the effects.
+3. `stop` pauses the element too; the effects duck while a file plays. Mute still mutes only the effects.
 4. A text with a file needs no system voice: the "no Danish voice" note and Sig det / skriv det appear only for texts without a file.
    The two sense examples of *gentage* (from `data/words.json`) have files too (PR #17).
 
@@ -405,8 +405,8 @@ Every item has `id, src, da, en, forms, chunk, bare, accept, ex {id, da, en, hl}
 **Build flags:** `--phrases`, `--words`, `--oral` (default `PD3_EXAMS/pd3-data/oral-vocab.json`), `--answers` (`oral-answers.json`), `--vocab` (`vocab.json`), `--wordinfo` (`wordinfo.json`), `--manifest`; all inputs are read only. The build prints the voice coverage per source (`audio: f 46/46 · p 54/54 · o 1109/1110 · r 189/1256`, counting each text and its bare form; most reading words have no file), lists the texts without a file for f, p and o, and one count line per source.
 `test_build_ord.py` checks the counts, the first ids in each order, the per-source fields, the reading answers, the audio coverage of every array, determinism, the size limit and the bad-input cases, besides the Unit 1 build table, `trap_why`, the senses and the rule classifier. `render.py` writes `ord-fraser.html` from
 `src/templates/ord-fraser.html` with the current hashed common files and that data file (it prints a note and skips the page when
-`ord/data.*.js` is missing). The test (Chrome, default port 9368) walks full sessions with real taps and keys, with a stubbed
-`speechSynthesis`; it covers the scheduler (seeded days through `__ordToday`), the plan, bad stored values, export/import, the ✕ confirm and the date edge cases. `assisted-learning.html` is unchanged.
+`ord/data.*.js` is missing). The test (Chrome, default port 9368) walks full sessions with real taps and keys, with faked voice
+recordings; it covers the scheduler (seeded days through `__ordToday`), the plan, bad stored values, export/import, the ✕ confirm and the date edge cases. `assisted-learning.html` is unchanged.
 
 ### Forklar mere (PD3-18)
 
