@@ -1098,6 +1098,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const after = s => (s <= 1 ? 2 : s === 2 ? 3 : s === 3 ? 4 : s <= 6 ? 7 : null);   // the step that follows a right answer
   const stepsAfter = s => { let n = 0; for (let x = after(s); x != null; x = after(x)) n++; return n; };
   const been = it => !!it && (it.rs === 7 || !!it.ig);
+  const waits = (it, s) => !!it && it.w > 0 && it.rs === null && it.step === s;      // its last answer at this step was wrong
   const namedStep = (s, it) => (s <= 1 ? 1 : s === 2 ? 2 : s === 3 ? 3 : s <= 6 ? 4 : been(it) ? 6 : 5);
   // what a card asks about: meaning, sound, forms or the partner word (met: the skills already asked in this round)
   const skillOf = (c, met) => {
@@ -1273,7 +1274,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const c = S && S.cur;
     if (c && c.task && isListen(c.task) && !c.answered) {      // another task instead of the one that cannot be heard
       S.lost.add(taskKey(byId[c.word].bank, c.task));
-      S.q.unshift({ kind: "bank", word: c.word, step: c.step, retry: c.retry, tries: c.tries });
+      S.q.unshift({ kind: "bank", word: c.word, step: c.step, retry: c.retry, tries: c.tries, once: c.once });
       showCard(false);
       if (S.cur.kind === "recall") {
         const note = novoice(); note.textContent = t("of.nofile"); note.hidden = false;
@@ -1605,7 +1606,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   const ahead = () => {
     if (S.practice) return 0;
     const cur = S.cur && !S.cur.fin && S.cur.kind !== "meet" && S.cur.kind !== "match" ? [S.cur] : [];
-    return cur.concat(S.q.filter(q => q.kind === "bank")).reduce((n, q) => n + (byId[q.word].bank ? stepsAfter(q.at != null ? q.at : q.step) : 0), 0);
+    return cur.concat(S.q.filter(q => q.kind === "bank")).filter(q => !q.once).reduce((n, q) => n + (byId[q.word].bank ? stepsAfter(q.at != null ? q.at : q.step) : 0), 0);
   };
   const klipTotal = () => S.klip.length + (S.cur && !S.cur.fin ? 1 : 0) + S.q.length + ahead();
   function renderKlip(punch) {
@@ -1783,7 +1784,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function bankKind(c) {
     const w = byId[c.word], pics = c.step === 0 && !c.noPic ? picChoices(c.word) : null;
     const met = S.met[c.word], from = c.step === 4 && met && met.has("l") && met.has("b") ? 5 : c.step;
-    const r = nextTask(w.bank, from, storedItem(c.word), { pic: !!pics, seen: S.tasks, lost: S.lost, same: c.retry && !S.practice });
+    const r = nextTask(w.bank, from, storedItem(c.word), { pic: !!pics, seen: S.tasks, lost: S.lost, same: !S.practice && (c.retry || waits(storedItem(c.word), c.step)) });
     c.step = c.at = r.step;
     if (r.pic) { c.kind = "pic"; c.choices = pics; }
     else if (r.recall) c.kind = "recall";
@@ -2218,7 +2219,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       const kn = isObj(it.kn) ? it.kn : {};
       it.kn = { ...kn, [k]: ((kn[k] || "") + (res === "wrong" ? "0" : "1")).slice(-KEPT) };
       if (res === "wrong") it.step = at === 7 && been(was) ? 5 : at;
-      else {
+      else if (!c.once) {
         it.step = after(at) == null ? 7 : after(at);
         if (res === "right" && typed) it.rs = at;
       }
@@ -2227,7 +2228,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   // the next card of the sitting, a few cards further on, among the other words
   function follow(c, res) {
     const w = byId[c.word], at = c.at != null ? c.at : c.step;
-    if (!w.bank || res === "wrong" || S.practice || after(at) == null || S.q.some(q => q.kind === "bank" && q.word === w.id)) return;
+    if (!w.bank || c.once || res === "wrong" || S.practice || after(at) == null || S.q.some(q => q.kind === "bank" && q.word === w.id)) return;
     S.q.splice(Math.min(3, S.q.length), 0, { kind: "bank", word: w.id, step: after(at) });
   }
   // a wrong answer brings the step back later in the round, at most twice; then the word stays there until next time
@@ -2235,7 +2236,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const w = byId[c.word], tries = c.tries || 0, at = c.at != null ? c.at : c.step;
     if (tries >= RETRIES || (S.practice && c.retry)) return;
     const step = S.practice ? Math.max(0, S.start[w.id] - 2) : at === 7 && been(c.was) ? 5 : at;
-    c.again = { kind: "bank", word: w.id, retry: true, noPic: true, step, tries: tries + 1 };
+    c.again = { kind: "bank", word: w.id, retry: true, noPic: true, step, tries: tries + 1, once: c.once };
     S.q.splice(Math.min(2, S.q.length), 0, c.again);
   }
   // two partners for a retry Match par, from the same pool, with English and Danish different from each other and from the word
@@ -2292,8 +2293,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         if (ws.length >= 3) S.q.splice(Math.min(2, S.q.length), 0, { kind: "match", word: w.id, words: ws, retry: true, step: 2 });
       }
     }
-    finishCard(right ? "right" : "wrong");
     follow(c, right ? "right" : "wrong");
+    finishCard(right ? "right" : "wrong");
     const item = { w, dots: w.id, slow };
     if (isPic) { if (!right) item.pic = ch; }
     else if (!right && c.lang === "en" && ch.da) item.chose = t("of.chose", ch.t, ch.da);    // a meaning from the pool: name its Danish
@@ -2332,8 +2333,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
         S.q.splice(Math.min(2, S.q.length), 0, c.again);
       }
     }
-    finishCard(res);
     follow(c, res);
+    finishCard(res);
     return slow;
   }
   const sheetItem = (c, extra) => Object.assign({ k: c.kind, w: byId[c.word], dots: c.word, c }, extra);
@@ -2729,7 +2730,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function completeMatch(c) {
     c.answered = true;
-    c.miss.filter(id => !S.q.some(q => q.kind === "bank" && q.word === id)).forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: byId[id].bank ? "bank" : "hear", word: id, retry: true, step: Math.min(2, effStep(S.start[id] != null ? S.start[id] : 0, byId[id])) }));
+    c.miss.filter(id => !S.q.some(q => q.kind === "bank" && q.word === id)).forEach((id, i) => S.q.splice(Math.min(2 + i, S.q.length), 0, { kind: byId[id].bank ? "bank" : "hear", word: id, retry: true, once: true, step: Math.min(2, effStep(S.start[id] != null ? S.start[id] : 0, byId[id])) }));
     finishCard(c.miss.length ? "wrong" : "right");
     openSheet(c.miss.length ? "wrong" : "right", c.miss.length ? c.miss.map(id => ({ w: byId[id], dots: S.graded.has(id) ? id : null })) : [{ all: c.words.map(id => byId[id]) }], null);
   }

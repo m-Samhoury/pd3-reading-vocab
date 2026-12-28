@@ -898,7 +898,7 @@ if (recordTo || replayFrom) {
       const right = !miss(c);
       seen.push({ word: c.word, kind: c.kind, step: Number(c.step), retry: !!c.retry, right, bar: await bar(), of: await count() });
       await answer(c, right);
-      if (c.kind !== "meet") await go();
+      if (c.kind !== "meet") { seen.at(-1).sheetOf = await count(); await go(); }
     }
     return seen;
   }
@@ -909,7 +909,7 @@ if (recordTo || replayFrom) {
     const bars = w => seen.filter(s => s.word === w).map(s => s.bar?.cur).join("");
     check("D-1 a new word goes Mød, Kend, Form, Makker, Brug, Sig in one round", words.length > 0 && words.every(w => bars(w) === "012345"), words.map(w => [w, bars(w)]));
     check("D-1 other words come between the steps", words.length > 1 && seen.some((s, i) => i && s.word !== seen[i - 1].word && s.kind !== "meet"), seen.map(s => s.word).join(" "));
-    check("D-1 the strip's total never grows (it shrinks by one when a word has no task for a step)", seen.every((s, i) => !i || +s.of <= +seen[i - 1].of), [...new Set(seen.map(s => s.of))]);
+    check("D-1 the strip's total never grows (it shrinks by one when a word has no task for a step)", seen.every((s, i) => (!i || +s.of <= +(seen[i - 1].sheetOf || seen[i - 1].of)) && (!s.sheetOf || +s.sheetOf <= +s.of)), seen.map(s => s.of + "/" + s.sheetOf).join(" "));
     const after = [];
     for (const w of words) after.push(await item(w));
     check("D-1 one box and one review for the sitting; step 7, typed", after.every(it => it.box === 1 && it.n === 1 && it.run === 1 && it.step === 7 && it.rs === 7), after);
@@ -931,6 +931,28 @@ if (recordTo || replayFrom) {
     await lb(seedOnly({ [id]: mk({ box: 3, due: T, step: 2 }) })); await goTap();
     const lost = (await play(c => c.word === id)).filter(s => s.word === id && s.kind !== "meet"), stuck = await item(id);
     check("D-3 wrong every time: three tries, then the word stays at that step", lost.length === 3 && lost.every(s => s.bar.cur === 2) && stuck.step === 2 && stuck.box === 0, { n: lost.length, stuck });
+    await lb(seedOnly({ [id]: { ...stuck, due: T1 } }, T1), { today: T1 }).then(goTap);
+    if ((await card()).kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); }
+    check("D-3 the next day it starts at the step it waits at", (await bar())?.cur === 2, { bar: await bar(), c: await card() });
+  }
+  {
+    const ids = ["e:henvise", "e:undersoegelse", "e:afgoerende"];
+    await lb(seedOnly(Object.fromEntries(ids.map(id => [id, mk({ box: 2, due: T, step: 0 })])))); await goTap();
+    const seen = [];
+    let missed = null;
+    for (let i = 0; i < 80 && !(await vis("#ordEnd")); i++) {
+      const c = await card(); if (!c) break;
+      seen.push({ word: c.word, cur: (await bar())?.cur });
+      if (c.kind === "match" && !missed) {
+        const ws = (await tiles("da")).map(x => x.w);
+        missed = ws[0];
+        await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${ws[0]}"]`, 60); await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${ws[1]}"]`, 400);
+      }
+      await answer(c, true);
+      if (c.kind !== "meet") await go();
+    }
+    const curs = seen.filter(s => s.word === missed).map(s => s.cur).join("");
+    check("D-5 a missed Match par pair brings at most one more card, never the ladder again", !!missed && ids.every(id => { const x = seen.filter(s => s.word === id).map(s => s.cur), end = x.indexOf(5); return end >= 0 && x.length - end - 1 <= 1; }), { missed, curs });
   }
   {
     const id = "e:henvise";
