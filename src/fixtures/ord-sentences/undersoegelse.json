@@ -1,0 +1,302 @@
+{
+ "v": 1,
+ "id": "e:undersoegelse",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en undersøgelse"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "undersøgelsen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "undersøgelser"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "undersøgelserne"
+  }
+ ],
+ "words": [
+  "undersøgelse",
+  "undersøgelsen",
+  "undersøgelser",
+  "undersøgelserne"
+ ],
+ "partner": "en undersøgelse af + noget",
+ "family": "at undersøge → en undersøgelse",
+ "home": {
+  "id": "h",
+  "da": "Lægen vil lave en undersøgelse i morgen.",
+  "en": "The doctor will do an examination tomorrow.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:undersoegelse_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Undersøgelsen tog kun ti minutter.",
+   "en": "The examination took only ten minutes.",
+   "a": "undersøgelsen",
+   "o": [
+    "undersøgelse",
+    "undersøgelsen",
+    "undersøgelser"
+   ],
+   "why": {
+    "da": "-en til sidst: én bestemt undersøgelse.",
+    "en": "-en at the end: one known examination."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:undersoegelse_2"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg fik ___ grundig undersøgelse i går.",
+   "en": "I had a thorough examination yesterday.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "grundig",
+   "why": {
+    "da": "Ord på -else er næsten altid en-ord. Med et ville det hedde grundigt.",
+    "en": "Words in -else are almost always en-words. With et it would be grundigt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Lægernes ___ er ikke grundige nok.",
+   "en": "The doctors' examinations are not thorough enough.",
+   "a": "undersøgelser",
+   "o": [
+    "undersøgelse",
+    "undersøgelser",
+    "undersøgelsen"
+   ],
+   "clue": "grundige",
+   "why": {
+    "da": "grundige er flertal, så ordet er flertal. Efter lægernes kan man aldrig bruge -en.",
+    "en": "grundige is plural, so the word is plural. After lægernes you can never use -en."
+   },
+   "src": {
+    "kind": "owner"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den første ___ viste ikke noget.",
+   "en": "The first examination showed nothing.",
+   "a": "undersøgelse",
+   "o": [
+    "undersøgelsen",
+    "undersøgelse",
+    "undersøgelser"
+   ],
+   "clue": "Den første",
+   "why": {
+    "da": "den + adjektiv + navneord uden -en. Dansk siger det bestemte kun én gang.",
+    "en": "den + adjective + noun without -en. Danish marks 'the' only once here."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Lægen lavede en grundig undersøgelse ___ mit knæ.",
+   "en": "The doctor did a thorough examination of my knee.",
+   "a": "af",
+   "o": [
+    "på",
+    "til",
+    "af",
+    "om"
+   ],
+   "clue": "undersøgelse",
+   "why": {
+    "da": "en undersøgelse af + noget",
+    "en": "an examination of + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Patienten skal til undersøgelse på sygehuset i næste uge.",
+   "en": "The patient must go for an examination at the hospital next week.",
+   "a": "The patient has an examination next week.",
+   "o": [
+    "The patient was examined last week.",
+    "The patient has an examination next week.",
+    "The patient goes home next week."
+   ],
+   "clue": "i næste uge",
+   "why": {
+    "da": "skal til undersøgelse + i næste uge: det sker senere.",
+    "en": "skal til undersøgelse + i næste uge: it happens later."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:undersoegelse_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Alle gravide får tilbudt to gratis ___.",
+   "en": "All pregnant women are offered two free examinations.",
+   "a": "undersøgelser",
+   "clue": "to",
+   "why": {
+    "da": "to = flertal, så -r til sidst.",
+    "en": "to = plural, so -r at the end."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Flere undersøgelser giver den forklaring, at kvinder ikke er så motiverede for at få en toppost som mænd.",
+   "en": "Several studies give the explanation that women are not as motivated as men to get a top job.",
+   "a": "studies, surveys",
+   "o": [
+    "medical examinations",
+    "studies, surveys",
+    "visits to the doctor"
+   ],
+   "clue": "giver den forklaring",
+   "why": {
+    "da": "Betydning nummer 2: forskere undersøger et emne. Den møder du tit i læseprøven.",
+    "en": "Second meaning: researchers study a topic. You often meet it in the reading test."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2018s",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Undersøgelserne var gratis.",
+   "en": "The examinations were free.",
+   "ok": [
+    "Undersøgelserne var (gratis|vederlagsfrie|vederlagsfri)"
+   ],
+   "clue": "Undersøgelserne",
+   "why": {
+    "da": "the examinations = flertal, bestemt: -erne",
+    "en": "the examinations = plural, definite: -erne"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har brug for en undersøgelse af min ryg.",
+   "en": "I need an examination of my back.",
+   "ok": [
+    "Jeg (har brug for|har behov for) en undersøgelse af (min ryg|ryggen)"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "en undersøgelse af + noget",
+    "en": "an examination of + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Alle børn får en gratis undersøgelse hos tandlægen.",
+   "en": "All children get a free examination at the dentist.",
+   "a": "undersøgelse",
+   "o": [
+    "undersøgelsen",
+    "undersøgelser",
+    "undersøgelse"
+   ],
+   "clue": "en gratis",
+   "why": {
+    "da": "en gratis + ental uden -en.",
+    "en": "en gratis + singular without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:undersoegelse_3"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg var hos lægen i går, og resultatet af ___ kommer på fredag.",
+   "en": "I was at the doctor's yesterday, and the result of the examination comes on Friday.",
+   "a": "undersøgelsen",
+   "o": [
+    "undersøgelse",
+    "undersøgelsen"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "Vi ved, hvilken undersøgelse det er: den i går.",
+    "en": "We know which examination it is: the one yesterday."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Sygehuset tilbyder en undersøgelse ___ hjertet.",
+   "en": "The hospital offers an examination of the heart.",
+   "a": "af",
+   "clue": "undersøgelse",
+   "why": {
+    "da": "en undersøgelse af + noget",
+    "en": "an examination of + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
