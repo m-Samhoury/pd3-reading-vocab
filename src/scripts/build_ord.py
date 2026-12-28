@@ -43,6 +43,12 @@ pictures. Pictures of items that are not in this build are skipped and counted.
 Everything is checked first; only when all checks pass are the old ord/data.*.js, ord/choices.*.js and ord/pics.*.js files removed and the
 new files written, so a failed run leaves the committed files in place.
 
+Since PD3-87 each word with a sentence bank (src/ord-sentences/<name>.json, --sentences; a missing folder means no bank) has
+its own file, ord/bank.<name>.<hash>.js, one line each: window.ORD_BANKS["<item id>"] = {<the bank>, "audio": {whole
+sentence: file}, "slow": {...}};  ORD.banks maps the item id to that file, and the word's phrase items get bk: 1. The build
+stops on a bank file it cannot read, without v 1, or for an id that is not one of the own words. The sentences themselves
+are checked by check_ord_sentences.py, not here.
+
 Run order (render.py stitches the data file into the page):
   python3 src/scripts/build_ord.py && python3 src/scripts/render.py
 """
@@ -975,6 +981,74 @@ def more_audio(manifest_path, more):
     return audio, slow, len(texts)
 
 
+BANK_MAX = 30 * 1024
+
+
+def bank_sentences(bank):
+    """The whole Danish sentences of a bank, as the page speaks them: home, then each task that has one (a gap is filled in)."""
+    out = [bank["home"]["da"]]
+    for t in bank["tasks"]:
+        if "da" in t:
+            out.append(t["da"].replace("___", t["a"]) if "___" in t["da"] else t["da"])
+    return out
+
+
+def load_bank(folder, items):
+    """{item id: bank} from folder/*.json; {} when the folder is missing or ''. Stops on a file that cannot be read."""
+    if not folder or not os.path.isdir(folder):
+        return {}
+    own = {w["id"] for w in items if w["src"] == "f" and w.get("own")}
+    banks = {}
+    for path in sorted(glob.glob(os.path.join(glob.escape(folder), "*.json"))):
+        stem = os.path.basename(path)[:-5]
+        try:
+            with open(path, encoding="utf-8") as f:
+                bank = json.load(f)
+            v, iid = bank.get("v"), bank.get("id")
+            bank_sentences(bank)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            raise SystemExit(f"bank file not readable ({type(e).__name__}: {e}): {path}")
+        if v != 1:
+            raise SystemExit(f"bank file {path}: needs v 1, not {v!r}")
+        if iid != "e:" + stem or iid not in own or not re.fullmatch(r"[a-z0-9_-]+", stem):
+            raise SystemExit(f"bank file {path}: unknown id {iid!r} (it must be e:<file name> of one of the own words)")
+        banks[iid] = bank
+    return banks
+
+
+def bank_files(banks, manifest_path):
+    """({file name: text}, {item id: "ord/<file name>"}): one lazy file per banked word, with the voice files of its sentences."""
+    files, names = {}, {}
+    for iid, bank in banks.items():
+        audio = {}
+        try:
+            with open(manifest_path, encoding="utf-8") as f:
+                items = json.load(f).get("items") or {}
+            for t in bank_sentences(bank):
+                e = items.get(t)
+                if isinstance(e, dict) and isinstance(e.get("file"), str) and e["file"]:
+                    audio[t] = e["file"]
+        except (OSError, ValueError, AttributeError):
+            pass
+        body = {**bank, "audio": audio, "slow": load_slow(manifest_path, audio)}
+        js = ("window.ORD_BANKS = window.ORD_BANKS || {};\nwindow.ORD_BANKS[" + json.dumps(iid) + "] = "
+              + json.dumps(body, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n")
+        size = len(js.encode("utf-8"))
+        if size >= BANK_MAX:
+            raise SystemExit(f"bank file of {iid} too large ({size // 1024} KB, max {BANK_MAX // 1024})")
+        fname = f"bank.{iid[2:]}.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
+        files[fname] = js
+        names[iid] = "ord/" + fname
+    return files, names
+
+
+def mark_banked(data, banks):
+    """The phrases of a banked word are tasks in its bank: they stay in own (voice files, export) with bk: 1."""
+    for w in data.get("own", []):
+        if w["src"] == "p" and w.get("word") in banks:
+            w["bk"] = 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--phrases", default=os.path.join(EXAMS, "pd3-data", "phrases.json"))
@@ -987,6 +1061,7 @@ def main():
     ap.add_argument("--choices", default=None, help="ord-choices.json (PD3-23 close choices); default src/ord-choices.json, '' for none")
     ap.add_argument("--questions", default=None, help="ord-questions.json (PD3-68 exam questions); default src/ord-questions.json, '' for none")
     ap.add_argument("--pics", default=None, help="ord-pics.json (PD3-32 pictures); default src/ord-pics.json, '' for none")
+    ap.add_argument("--sentences", default=os.path.join(ROOT, "src", "ord-sentences"), help="the sentence banks (PD3-87); a missing folder or '' means none")
     ap.add_argument("--manifest", default=os.path.join(ROOT, "audio", "ord", "manifest.json"))
     ap.add_argument("--forklar", default=forklar.FORKLAR_DIR, help="the Forklar mere content files (src/lexicon/forklar)")
     ap.add_argument("--exam-sentences", default=os.path.join(EXAMS, "pd3-data", "exam-sentences.json"))
@@ -1064,6 +1139,9 @@ def main():
     if pics_path:
         pics, pnote = build_pics(pics_path, all_items(data))
         print("note: " + pnote)
+    banks = load_bank(a.sentences, all_items(data)) if data.get("own") else {}
+    bank_js, bank_names = bank_files(banks, a.manifest)
+    mark_banked(data, banks)
     data, alt = split_alt(data)
     data, packs = split_packs(data)
     pack_files = {}
@@ -1075,6 +1153,8 @@ def main():
         fname = f"pack.{key}.{hashlib.sha1(pjs_.encode('utf-8')).hexdigest()[:10]}.js"
         pack_files[fname] = pjs_
         data["packs"][key] = "ord/" + fname
+    if bank_names:
+        data["banks"] = bank_names
     js, ajs = js_of("ORD", data), js_of("ORD_ALT", alt)
     name = f"data.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
     aname = f"choices.{hashlib.sha1(ajs.encode('utf-8')).hexdigest()[:10]}.js"
@@ -1084,17 +1164,19 @@ def main():
         raise SystemExit("data file too large")
     out_dir = os.path.join(ROOT, "ord")
     os.makedirs(out_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")) + glob.glob(os.path.join(out_dir, "pics.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")) + glob.glob(os.path.join(out_dir, "pack.*.js")):    # only now, after every check has passed
+    for old in glob.glob(os.path.join(out_dir, "data.*.js")) + glob.glob(os.path.join(out_dir, "choices.*.js")) + glob.glob(os.path.join(out_dir, "pics.*.js")) + glob.glob(os.path.join(out_dir, "more.*.js")) + glob.glob(os.path.join(out_dir, "pack.*.js")) + glob.glob(os.path.join(out_dir, "bank.*.js")):    # only now, after every check has passed
         os.remove(old)
     with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
         f.write(js)
     with open(os.path.join(out_dir, aname), "w", encoding="utf-8") as f:
         f.write(ajs)
-    for fname, text in pack_files.items():
+    for fname, text in {**pack_files, **bank_js}.items():
         with open(os.path.join(out_dir, fname), "w", encoding="utf-8") as f:
             f.write(text)
     biggest = max(len(t.encode("utf-8")) for t in pack_files.values())
     print(f"ord/pack.*.js: {len(pack_files)} topic files, largest {biggest / 1024:.0f} KB (max {PACK_MAX // 1024}; loaded when a round needs them)")
+    if bank_js:
+        print(f"ord/bank.*.js: {len(bank_js)} words, largest {max(len(t.encode('utf-8')) for t in bank_js.values()) / 1024:.0f} KB (max {BANK_MAX // 1024}; loaded when a round needs them)")
     if more_js:
         with open(os.path.join(out_dir, more_name), "w", encoding="utf-8") as f:
             f.write(more_js)
