@@ -120,18 +120,18 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "___ på farten gælder kun i byen.",
-   "en": "The speed limit only applies in town.",
-   "a": "Begrænsningen",
+   "da": "Den nye ___ betyder, at man ikke må fiske om natten.",
+   "en": "The new restriction means that you may not fish at night.",
+   "a": "begrænsning",
    "o": [
-    "Begrænsningen",
-    "Begrænsninger",
-    "En begrænsningen"
+    "begrænsning",
+    "begrænsningen",
+    "begrænsninger"
    ],
-   "clue": "gælder",
+   "clue": "Den nye",
    "why": {
-    "da": "Den bestemte grænse: -en.",
-    "en": "the particular limit: -en."
+    "da": "Efter den + adjektiv: uden -en.",
+    "en": "After den + adjective: no -en."
    },
    "src": {
     "kind": "written"
@@ -165,9 +165,9 @@
    "type": "mean",
    "da": "Regeringen sætter ingen begrænsninger for brugerbetaling.",
    "en": "The government sets no limits on user payment.",
-   "a": "The government does not limit what patients may pay.",
+   "a": "The government allows any amount of user payment.",
    "o": [
-    "The government does not limit what patients may pay.",
+    "The government allows any amount of user payment.",
     "The government stops all payment.",
     "The government limits payment strictly."
    ],
@@ -185,10 +185,10 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Vi vil begrænse bilerne i centrum, men ___ må ikke ramme de ældre.",
-   "en": "We want to limit cars in the centre, but the limitation must not hit the elderly.",
+   "da": "De begrænsede salget af øl, men ___ varede kun et år.",
+   "en": "They restricted the sale of beer, but the restriction lasted only one year.",
    "a": "begrænsningen",
-   "clue": "begrænse",
+   "clue": "begrænsede",
    "why": {
     "da": "at begrænse → begrænsningen.",
     "en": "to limit → the limitation."
@@ -244,7 +244,7 @@
    "da": "Er der en begrænsning på antallet?",
    "en": "Is there a limit on the number?",
    "ok": [
-    "Er der en begrænsning på antallet"
+    "Er der (en|nogen) begrænsning (på|for|af) antallet"
    ],
    "clue": "på",
    "why": {
@@ -267,7 +267,6 @@
     "begrænsninger",
     "begrænsningen"
    ],
-   "clue": "fjernet",
    "why": {
     "da": "-erne: de bestemte.",
     "en": "the particular ones."
@@ -280,10 +279,10 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Børn må kun se en time, det er en ___ i hjemmet.",
-   "en": "Children may only watch for an hour, that is a limit at home.",
+   "da": "Mit kørekort har en ___: Jeg skal køre med briller.",
+   "en": "My driving licence has a restriction: I must drive with glasses.",
    "a": "begrænsning",
-   "clue": "kun",
+   "clue": "en",
    "why": {
     "da": "en + ental.",
     "en": "a + singular."

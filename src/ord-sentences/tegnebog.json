@@ -148,18 +148,18 @@
    "id": "t06",
    "step": "makker",
    "type": "pick",
-   "da": "Har du ___ min tegnebog?",
+   "da": "Har du set ___ tegnebog?",
    "en": "Have you seen my wallet?",
-   "a": "set",
+   "a": "min",
    "o": [
-    "set",
-    "seet",
-    "så"
+    "min",
+    "mit",
+    "mine"
    ],
-   "clue": "Har",
+   "clue": "tegnebog",
    "why": {
-    "da": "har + set (at se).",
-    "en": "har + set."
+    "da": "en tegnebog: min.",
+    "en": "en tegnebog: min."
    },
    "src": {
     "kind": "phrase",
@@ -172,9 +172,9 @@
    "type": "mean",
    "da": "Når vi går ud at spise, må jeg altid have tegnebogen frem.",
    "en": "When we go out to eat, I always have to get my wallet out.",
-   "a": "I usually pay.",
+   "a": "I always pay.",
    "o": [
-    "I usually pay.",
+    "I always pay.",
     "I never pay.",
     "I forget to eat."
    ],
@@ -191,13 +191,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Jeg har mine kort og sedler i min ___.",
-   "en": "I keep my cards and notes in my wallet.",
+   "da": "Min mor har en pung til mønter, og min far har en ___ til kort.",
+   "en": "My mother has a purse for coins, and my father has a wallet for cards.",
    "a": "tegnebog",
-   "clue": "min",
+   "clue": "en",
    "why": {
-    "da": "min + ental.",
-    "en": "my + singular."
+    "da": "en + tegnebog: ental.",
+    "en": "a + singular."
    },
    "src": {
     "kind": "written"
@@ -207,18 +207,18 @@
    "id": "t09",
    "step": "brug",
    "type": "mean",
-   "da": "Til koncerten måtte alle finde tegnebogen frem.",
-   "en": "At the concert everyone had to get their wallets out.",
-   "a": "Everyone had to pay.",
+   "da": "Min tegnebog er altid tom, før jeg får løn.",
+   "en": "My wallet is always empty before I get paid.",
+   "a": "I have no money left just before payday.",
    "o": [
-    "Everyone had to pay.",
-    "Everyone got in for free.",
-    "Everyone lost their money."
+    "I have no money left just before payday.",
+    "I buy a new wallet every month.",
+    "I have most money just before payday."
    ],
-   "clue": "måtte",
+   "clue": "tom",
    "why": {
-    "da": "finde tegnebogen frem = betale.",
-    "en": "to pay."
+    "da": "en tom tegnebog = ingen penge.",
+    "en": "an empty wallet = no money."
    },
    "src": {
     "kind": "written"
@@ -249,7 +249,7 @@
    "da": "Han tog tegnebogen op af lommen.",
    "en": "He took the wallet out of his pocket.",
    "ok": [
-    "Han tog tegnebogen (op af|ud af) lommen"
+    "Han tog tegnebogen (op af|ud af) (lommen|sin lomme)"
    ],
    "clue": "tog",
    "why": {
@@ -272,7 +272,6 @@
     "tegnebog",
     "tegnebøger"
    ],
-   "clue": "lå",
    "why": {
     "da": "-en: den bestemte tegnebog.",
     "en": "the particular wallet."
@@ -285,13 +284,13 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Tasken blev stjålet, og min ___ lå indeni.",
-   "en": "The bag was stolen, and my wallet was inside.",
-   "a": "tegnebog",
-   "clue": "min",
+   "da": "I skabet ligger der to punge og tre ___.",
+   "en": "In the cupboard there are two purses and three wallets.",
+   "a": "tegnebøger",
+   "clue": "tre",
    "why": {
-    "da": "min + tegnebog.",
-    "en": "my + wallet."
+    "da": "tre + flertal: tegnebøger.",
+    "en": "three + plural: tegnebøger."
    },
    "src": {
     "kind": "written"

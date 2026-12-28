@@ -29,7 +29,8 @@
   "fattigt",
   "fattige",
   "fattigere",
-  "fattigst"
+  "fattigst",
+  "fattigste"
  ],
  "partner": "de fattige · fattig på + noget",
  "family": "fattig → fattigdom ↔ rig",
@@ -79,7 +80,7 @@
    ],
    "clue": "hjælp",
    "why": {
-    "da": "fattige = få penge.",
+    "da": "fattige = som ikke har mange penge.",
     "en": "with little money."
    },
    "src": {
@@ -184,10 +185,10 @@
     "His family was very rich.",
     "He grew up without a family."
    ],
-   "clue": "voksede",
+   "clue": "fattigt",
    "why": {
-    "da": "et fattigt hjem = få penge.",
-    "en": "little money."
+    "da": "et fattigt hjem = et hjem uden mange penge.",
+    "en": "a home without much money."
    },
    "src": {
     "kind": "written"
@@ -213,15 +214,15 @@
    "id": "t09",
    "step": "brug",
    "type": "sense",
-   "da": "Jorden her er fattig på vand.",
-   "en": "The soil here is poor in water.",
+   "da": "Vores by er fattig på grønne områder.",
+   "en": "Our town has few green areas.",
    "a": "having very little of something",
    "o": [
     "having very little of something",
     "having no money",
-    "being very dry and rich"
+    "having more than enough"
    ],
-   "clue": "på vand",
+   "clue": "på",
    "why": {
     "da": "fattig på = med meget lidt af.",
     "en": "with very little of."
@@ -291,8 +292,8 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Mit land var engang ___, men nu går det godt med pengene.",
-   "en": "My country was once poor, but now money is going well.",
+   "da": "Mit land var engang ___, men nu er det rigt.",
+   "en": "My country was once poor, but now it is rich.",
    "a": "fattigt",
    "clue": "land",
    "why": {
@@ -307,8 +308,8 @@
    "id": "t14",
    "step": "igen",
    "type": "pick",
-   "da": "Hun er den ___ i klassen.",
-   "en": "She is the poorest in the class.",
+   "da": "Kommunen er den ___ i landet.",
+   "en": "The municipality is the poorest in the country.",
    "a": "fattigste",
    "o": [
     "fattigste",

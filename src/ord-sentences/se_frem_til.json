@@ -50,7 +50,6 @@
     "så",
     "set"
    ],
-   "clue": "Jeg",
    "why": {
     "da": "Nutid: ser.",
     "en": "Present: ser."
@@ -194,13 +193,12 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Jeg glæder mig, ja, jeg ___ virkelig frem til ferien.",
-   "en": "I am happy, yes, I really look forward to the holiday.",
+   "da": "Efter en lang vinter ___ alle frem til foråret.",
+   "en": "After a long winter everyone looks forward to spring.",
    "a": "ser",
-   "clue": "glæder",
    "why": {
-    "da": "se frem til = glæde sig til.",
-    "en": "look forward."
+    "da": "Nutid: ser.",
+    "en": "Present: ser."
    },
    "src": {
     "kind": "written"
@@ -288,12 +286,12 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Vi ___ frem til turen i flere uger, og i går kom den endelig.",
-   "en": "We had looked forward to the trip for weeks, and yesterday it finally came.",
+   "da": "Vi ___ frem til turen i flere uger, og i går tog vi endelig af sted.",
+   "en": "We looked forward to the trip for weeks, and yesterday we finally left.",
    "a": "så",
    "clue": "i går",
    "why": {
-    "da": "fortid: så.",
+    "da": "datid: så.",
     "en": "past: så."
    },
    "src": {

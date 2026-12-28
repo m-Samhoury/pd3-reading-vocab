@@ -65,10 +65,9 @@
     "helbredsproblem",
     "helbredsproblemet"
    ],
-   "clue": "haft",
    "why": {
-    "da": "haft + flertal: -er.",
-    "en": "plural: -er."
+    "da": "Flertal uden artikel: -er.",
+    "en": "Plural without an article: -er."
    },
    "src": {
     "kind": "phrase",
@@ -147,8 +146,8 @@
    "a": "for",
    "o": [
     "for",
-    "at",
-    "end"
+    "til",
+    "af"
    ],
    "clue": "mennesker",
    "why": {
@@ -226,6 +225,7 @@
    "en": "I have no health problems.",
    "ok": [
     "Jeg har ingen helbredsproblemer",
+    "Jeg har ikke helbredsproblemer",
     "Jeg har ikke nogen helbredsproblemer"
    ],
    "clue": "ingen",
@@ -244,7 +244,7 @@
    "da": "Rygning giver store helbredsproblemer.",
    "en": "Smoking causes big health problems.",
    "ok": [
-    "Rygning (giver|skaber) store helbredsproblemer"
+    "(Rygning|At ryge) (giver|skaber|forårsager|medfører|fører til) store helbredsproblemer"
    ],
    "clue": "store",
    "why": {
@@ -267,7 +267,6 @@
     "helbredsproblemer",
     "helbredsproblemet"
    ],
-   "clue": "begyndte",
    "why": {
     "da": "-erne: de bestemte problemer.",
     "en": "the particular problems."

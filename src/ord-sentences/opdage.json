@@ -51,7 +51,6 @@
     "opdager",
     "opdaget"
    ],
-   "clue": "Lægerne",
    "why": {
     "da": "Datid: -ede.",
     "en": "Past tense: -ede."
@@ -251,8 +250,7 @@
    "da": "Hvornår opdagede du det?",
    "en": "When did you discover it?",
    "ok": [
-    "Hvornår opdagede du det",
-    "Hvornår har du opdaget det"
+    "Hvornår opdagede (du|I) det"
    ],
    "clue": "Hvornår",
    "why": {
@@ -275,10 +273,10 @@
     "opdagede",
     "opdage"
    ],
-   "clue": "Man",
+   "clue": "mangler",
    "why": {
-    "da": "Man + nutid: -r.",
-    "en": "Man + present: -r."
+    "da": "Nutid ligesom mangler: -r.",
+    "en": "Present like mangler: -r."
    },
    "src": {
     "kind": "written"

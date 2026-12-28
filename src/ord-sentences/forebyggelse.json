@@ -142,8 +142,8 @@
    "a": "af",
    "o": [
     "af",
-    "at",
-    "end"
+    "til",
+    "om"
    ],
    "clue": "forebyggelse",
    "why": {
@@ -180,10 +180,10 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Vi skal forebygge stress, men ___ koster tid.",
-   "en": "We must prevent stress, but prevention takes time.",
+   "da": "Vi skal forebygge stress, men effektiv ___ tager tid.",
+   "en": "We must prevent stress, but effective prevention takes time.",
    "a": "forebyggelse",
-   "clue": "forebygge",
+   "clue": "effektiv",
    "why": {
     "da": "at forebygge → forebyggelse.",
     "en": "to prevent → prevention."
@@ -238,8 +238,7 @@
    "da": "Forebyggelse af ulykker er vigtigt.",
    "en": "Prevention of accidents is important.",
    "ok": [
-    "Forebyggelse af ulykker er (vigtigt|vigtig)",
-    "Det er vigtigt at have forebyggelse af ulykker"
+    "(Forebyggelse|Forebyggelsen) af ulykker er (vigtigt|vigtig)"
    ],
    "clue": "af",
    "why": {
@@ -262,7 +261,6 @@
     "forebyggelse",
     "forebygge"
    ],
-   "clue": "begynder",
    "why": {
     "da": "-n til sidst: bestemt form.",
     "en": "-n at the end: definite form."
@@ -276,7 +274,7 @@
    "step": "igen",
    "type": "type",
    "da": "Tandbørstning er en god ___ af huller i tænderne.",
-   "en": "Brushing your teeth is a good way of preventing holes in your teeth.",
+   "en": "Brushing your teeth is a good prevention of cavities.",
    "a": "forebyggelse",
    "clue": "huller",
    "why": {

@@ -50,7 +50,6 @@
     "bakke",
     "bakkede"
    ],
-   "clue": "altid",
    "why": {
     "da": "Nutid: -r.",
     "en": "Present: -r."
@@ -128,18 +127,18 @@
    "id": "t05",
    "step": "form",
    "type": "pick",
-   "da": "Vil du ___ mig op til mødet?",
-   "en": "Will you back me up at the meeting?",
+   "da": "Kan du ___ mig op, hvis chefen bliver sur?",
+   "en": "Can you back me up if the boss gets angry?",
    "a": "bakke",
    "o": [
     "bakke",
     "bakkede",
     "bakket"
    ],
-   "clue": "Vil du",
+   "clue": "Kan",
    "why": {
-    "da": "vil + navnemåde.",
-    "en": "infinitive."
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
    },
    "src": {
     "kind": "written"
@@ -197,10 +196,10 @@
    "da": "Når jeg tvivler, ___ min mand mig altid op.",
    "en": "When I doubt, my husband always supports me.",
    "a": "bakker",
-   "clue": "altid",
+   "clue": "tvivler",
    "why": {
-    "da": "nutid: bakker.",
-    "en": "present."
+    "da": "Nutid ligesom tvivler: bakker.",
+    "en": "Present like tvivler."
    },
    "src": {
     "kind": "written"
@@ -231,11 +230,11 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Vi bakker op om planen.",
-   "en": "We support the plan.",
+   "da": "Alle bakker op om den nye lærer.",
+   "en": "Everyone supports the new teacher.",
    "ok": [
-    "Vi bakker op om planen",
-    "Vi bakker planen op"
+    "Alle bakker op om den nye lærer",
+    "Alle bakker den nye lærer op"
    ],
    "clue": "om",
    "why": {
@@ -289,8 +288,8 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Tak, fordi I altid har ___ os op.",
-   "en": "Thank you for always having supported us.",
+   "da": "Min bror har ___ mig op under hele skilsmissen.",
+   "en": "My brother has backed me up all through the divorce.",
    "a": "bakket",
    "clue": "har",
    "why": {

@@ -29,7 +29,8 @@
   "rigt",
   "rige",
   "rigere",
-  "rigest"
+  "rigest",
+  "rigeste"
  ],
  "partner": "rig på + noget · de rige",
  "family": "rig ↔ fattig · en rigdom",
@@ -236,15 +237,15 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Sverige er et rigt land.",
-   "en": "Sweden is a rich country.",
+   "da": "Mine naboer er meget rige.",
+   "en": "My neighbours are very rich.",
    "ok": [
-    "Sverige er et rigt land"
+    "Mine naboer er (meget|vældig) rige"
    ],
-   "clue": "et",
+   "clue": "naboer",
    "why": {
-    "da": "et land: -t.",
-    "en": "et land: -t."
+    "da": "naboer er flertal: -e.",
+    "en": "naboer is plural: -e."
    },
    "src": {
     "kind": "written"

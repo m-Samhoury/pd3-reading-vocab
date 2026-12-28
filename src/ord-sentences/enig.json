@@ -12,8 +12,8 @@
    "form": "vi er enige"
   },
   {
-   "label": "Med et-ord",
-   "form": "det er enigt"
+   "label": "et-ord",
+   "form": "et enigt udvalg"
   }
  ],
  "words": [
@@ -245,7 +245,8 @@
    "da": "Vi er enige om det.",
    "en": "We agree on it.",
    "ok": [
-    "Vi er enige om det"
+    "Vi er enige om det",
+    "Det er vi enige om"
    ],
    "clue": "om",
    "why": {
@@ -260,18 +261,18 @@
    "id": "t12",
    "step": "igen",
    "type": "hear",
-   "da": "Er I enig i mit forslag, Peter?",
-   "en": "Do you agree with my proposal, Peter?",
+   "da": "Jeg er enig i, at bussen er for dyr.",
+   "en": "I agree that the bus is too expensive.",
    "a": "enig",
    "o": [
     "enig",
     "enige",
     "enigt"
    ],
-   "clue": "Peter",
+   "clue": "Jeg",
    "why": {
-    "da": "Peter er én: enig.",
-    "en": "one person."
+    "da": "Én person: enig.",
+    "en": "One person: enig."
    },
    "src": {
     "kind": "written"

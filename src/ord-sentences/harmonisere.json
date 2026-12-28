@@ -224,10 +224,10 @@
    "id": "t10",
    "step": "sig",
    "type": "tr",
-   "da": "Vi vil harmonisere reglerne.",
-   "en": "We want to harmonise the rules.",
+   "da": "De vil harmonisere skatterne.",
+   "en": "They want to harmonise the taxes.",
    "ok": [
-    "Vi (vil|ønsker at) harmonisere reglerne"
+    "De (vil|vil gerne|ønsker at) harmonisere skatterne"
    ],
    "clue": "vil",
    "why": {
@@ -246,7 +246,7 @@
    "en": "The prices have been harmonised.",
    "ok": [
     "Priserne er blevet harmoniseret",
-    "Priserne har været harmoniseret"
+    "Priserne er harmoniseret"
    ],
    "clue": "blevet",
    "why": {
@@ -269,7 +269,6 @@
     "harmonisere",
     "harmoniseret"
    ],
-   "clue": "Kommunerne",
    "why": {
     "da": "Nutid: -r.",
     "en": "Present: -r."
@@ -283,7 +282,7 @@
    "step": "igen",
    "type": "type",
    "da": "Forslaget er, at vi skal ___ lønnen i de to byer.",
-   "en": "The proposal is that we harmonise the pay in the two towns.",
+   "en": "The proposal is that we should harmonise the pay in the two towns.",
    "a": "harmonisere",
    "clue": "skal",
    "why": {

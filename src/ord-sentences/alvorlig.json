@@ -66,8 +66,8 @@
    ],
    "clue": "det",
    "why": {
-    "da": "det er + -t.",
-    "en": "det er + -t."
+    "da": "det er + adjektiv uden navneord: -t.",
+    "en": "det er + adjective without a noun: -t."
    },
    "src": {
     "kind": "phrase",
@@ -185,13 +185,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Det er ikke for sjov, det er ___.",
-   "en": "It is not for fun, it is serious.",
+   "da": "Du skal ikke grine, for problemet er ___.",
+   "en": "Do not laugh, because the problem is serious.",
    "a": "alvorligt",
-   "clue": "sjov",
+   "clue": "problemet",
    "why": {
-    "da": "det er + -t.",
-    "en": "det er + -t."
+    "da": "et problem: -t.",
+    "en": "et problem: -t."
    },
    "src": {
     "kind": "written"
@@ -297,9 +297,9 @@
    "type": "mean",
    "da": "Lægen så alvorligt på os.",
    "en": "The doctor looked at us with a serious face.",
-   "a": "The doctor looked worried.",
+   "a": "The doctor looked at us without smiling.",
    "o": [
-    "The doctor looked worried.",
+    "The doctor looked at us without smiling.",
     "The doctor was laughing.",
     "The doctor was asleep."
    ],

@@ -120,7 +120,6 @@
     "it has just started",
     "it will never start"
    ],
-   "clue": "så",
    "why": {
     "da": "stadigvæk = som før.",
     "en": "as before."
@@ -191,7 +190,8 @@
    "da": "Er du stadigvæk syg?",
    "en": "Are you still ill?",
    "ok": [
-    "Er du stadigvæk syg"
+    "Er du stadigvæk syg",
+    "Er I stadigvæk syge"
    ],
    "clue": "du",
    "why": {
@@ -243,15 +243,15 @@
    "id": "t12",
    "step": "igen",
    "type": "pick",
-   "da": "Min nabo bor ___ i det gamle hus.",
-   "en": "My neighbour still lives in the old house.",
+   "da": "Min nabo er 90 år, men han cykler ___ hver dag.",
+   "en": "My neighbour is 90, but he still cycles every day.",
    "a": "stadigvæk",
    "o": [
     "stadigvæk",
     "aldrig",
-    "snart"
+    "allerede"
    ],
-   "clue": "bor",
+   "clue": "men",
    "why": {
     "da": "stadigvæk = som før.",
     "en": "as before."

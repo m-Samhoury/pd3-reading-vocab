@@ -88,7 +88,6 @@
     "Portørhjælper",
     "En portørhjælpen"
    ],
-   "clue": "kom",
    "why": {
     "da": "Den bestemte hjælp: -en.",
     "en": "the particular help: -en."
@@ -175,8 +174,8 @@
    ],
    "clue": "ventede",
    "why": {
-    "da": "vente på = hjælpen kom sent.",
-    "en": "the help came late."
+    "da": "vente på hjælp = hjælpen er ikke kommet endnu.",
+    "en": "the help has not come yet."
    },
    "src": {
     "kind": "written"
@@ -186,13 +185,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "En portør kan give ___, når en patient skal flyttes.",
-   "en": "A porter can give help when a patient has to be moved.",
+   "da": "Ring efter ___, hvis patienten ikke selv kan gå.",
+   "en": "Call for porter help if the patient cannot walk alone.",
    "a": "portørhjælp",
-   "clue": "portør",
+   "clue": "patienten",
    "why": {
-    "da": "portør + hjælp = portørhjælp.",
-    "en": "porter + help."
+    "da": "portørhjælp = hjælp fra en portør.",
+    "en": "help from a porter."
    },
    "src": {
     "kind": "written"
@@ -268,7 +267,6 @@
     "portørhjælp",
     "portør"
    ],
-   "clue": "gratis",
    "why": {
     "da": "-en: bestemt form.",
     "en": "definite."
@@ -281,13 +279,13 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Sengen er tung, så vi bestiller ___ fra en portør.",
-   "en": "The bed is heavy, so we order help from a porter.",
+   "da": "Sengen er for tung til os, så vi har bestilt ___.",
+   "en": "The bed is too heavy for us, so we have ordered porter help.",
    "a": "portørhjælp",
-   "clue": "portør",
+   "clue": "Sengen",
    "why": {
-    "da": "portør + hjælp.",
-    "en": "porter + help."
+    "da": "bestille portørhjælp = bestille hjælp fra en portør.",
+    "en": "order help from a porter."
    },
    "src": {
     "kind": "written"
@@ -297,17 +295,17 @@
    "id": "t14",
    "step": "igen",
    "type": "mean",
-   "da": "Afdelingen får ikke mere portørhjælp om natten.",
-   "en": "The ward gets no more porter help at night.",
+   "da": "Om natten er der ikke længere portørhjælp på afdelingen.",
+   "en": "At night there is no longer porter help on the ward.",
    "a": "No porters will help at night.",
    "o": [
     "No porters will help at night.",
     "More porters will come at night.",
     "The ward is closed at night."
    ],
-   "clue": "ikke",
+   "clue": "længere",
    "why": {
-    "da": "ikke mere = stopper.",
+    "da": "ikke længere = det er stoppet.",
     "en": "no longer."
    },
    "src": {

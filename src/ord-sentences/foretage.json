@@ -28,7 +28,7 @@
   "foretages"
  ],
  "partner": "foretage en undersøgelse · foretage sig noget",
- "family": "at foretage → en foretagelse (sjælden)",
+ "family": "at foretage → et foretagende",
  "home": {
   "id": "h",
   "da": "Lægen foretog operationen i går.",
@@ -175,8 +175,8 @@
    ],
    "clue": "skal have",
    "why": {
-    "da": "få foretaget = en anden gør det for dig.",
-    "en": "someone does it for you."
+    "da": "have/få foretaget noget = en anden gør det for dig.",
+    "en": "have something done = someone does it for you."
    },
    "src": {
     "kind": "phrase",
@@ -227,7 +227,7 @@
    "da": "Lægen skal foretage en undersøgelse.",
    "en": "The doctor has to carry out an examination.",
    "ok": [
-    "Lægen (skal|må) foretage en undersøgelse"
+    "Lægen (skal|må|er nødt til at|bliver nødt til at) foretage en undersøgelse"
    ],
    "clue": "skal",
    "why": {

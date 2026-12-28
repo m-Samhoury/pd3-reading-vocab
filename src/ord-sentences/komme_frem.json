@@ -50,7 +50,6 @@
     "kom",
     "kommet"
    ],
-   "clue": "Hvornår",
    "why": {
     "da": "Nutid om fremtiden: kommer.",
     "en": "Present for the future."
@@ -171,13 +170,13 @@
    "id": "t07",
    "step": "brug",
    "type": "mean",
-   "da": "Det kom frem, at firmaet havde snydt i mange år.",
-   "en": "It came out that the company had cheated for many years.",
-   "a": "People found out that the company had cheated.",
+   "da": "Det kom frem under mødet, at ingen havde læst rapporten.",
+   "en": "It came out during the meeting that nobody had read the report.",
+   "a": "At the meeting people learned that nobody had read it.",
    "o": [
-    "People found out that the company had cheated.",
-    "The company arrived after many years.",
-    "The company stopped all cheating."
+    "At the meeting people learned that nobody had read it.",
+    "Everybody had read the report before the meeting.",
+    "The report arrived during the meeting."
    ],
    "clue": "Det",
    "why": {
@@ -192,8 +191,8 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Pakken er sendt, men den er ikke ___ frem endnu.",
-   "en": "The parcel has been sent, but it has not arrived yet.",
+   "da": "Katten gemte sig, men nu er den ___ frem igen.",
+   "en": "The cat was hiding, but now it has come out again.",
    "a": "kommet",
    "clue": "er",
    "why": {
@@ -230,7 +229,7 @@
    "step": "sig",
    "type": "tr",
    "da": "Vi kommer frem i aften.",
-   "en": "We will arrive this evening.",
+   "en": "We arrive this evening.",
    "ok": [
     "Vi kommer frem i aften",
     "I aften kommer vi frem"
@@ -267,15 +266,15 @@
    "id": "t12",
    "step": "igen",
    "type": "hear",
-   "da": "Der er kommet en ny historie frem.",
-   "en": "A new story has come out.",
+   "da": "Er I kommet godt frem?",
+   "en": "Did you arrive safely?",
    "a": "kommet",
    "o": [
     "kommet",
     "komme",
     "kom"
    ],
-   "clue": "er",
+   "clue": "Er",
    "why": {
     "da": "er + kommet.",
     "en": "er + kommet."
@@ -288,13 +287,13 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Hvor lang tid tager det at ___ frem til byen?",
-   "en": "How long does it take to get to the town?",
+   "da": "Børnene vil ikke ___ frem, før hunden er væk.",
+   "en": "The children will not come out until the dog is gone.",
    "a": "komme",
-   "clue": "at",
+   "clue": "vil",
    "why": {
-    "da": "at + navnemåde.",
-    "en": "at + infinitive."
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
    },
    "src": {
     "kind": "written"

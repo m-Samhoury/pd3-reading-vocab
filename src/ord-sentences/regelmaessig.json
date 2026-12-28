@@ -5,7 +5,7 @@
  "forms": [
   {
    "label": "en-ord",
-   "form": "en regelmæssig motion"
+   "form": "en regelmæssig puls"
   },
   {
    "label": "et-ord",
@@ -78,8 +78,8 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Vi holder ___ møder med lærerne.",
-   "en": "We hold regular meetings with the teachers.",
+   "da": "Vores ___ møder med lærerne er vigtige.",
+   "en": "Our regular meetings with the teachers are important.",
    "a": "regelmæssige",
    "o": [
     "regelmæssige",
@@ -99,18 +99,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Barnet har brug for en ___ søvn.",
-   "en": "The child needs regular sleep.",
+   "da": "En ___ døgnrytme er vigtig for små børn.",
+   "en": "A regular daily rhythm is important for small children.",
    "a": "regelmæssig",
    "o": [
     "regelmæssig",
     "regelmæssigt",
     "regelmæssige"
    ],
-   "clue": "en",
+   "clue": "En",
    "why": {
-    "da": "en søvn: ingen ending.",
-    "en": "en søvn: no ending."
+    "da": "en døgnrytme: ingen ending.",
+    "en": "en døgnrytme: no ending."
    },
    "src": {
     "kind": "written"
@@ -185,13 +185,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Hans hjerte slår ikke uregelmæssigt, det slår ___.",
-   "en": "His heart does not beat irregularly, it beats regularly.",
+   "da": "Verbet 'at arbejde' er ___, så datid er 'arbejdede'.",
+   "en": "The verb 'at arbejde' is regular, so the past tense is 'arbejdede'.",
    "a": "regelmæssigt",
-   "clue": "uregelmæssigt",
+   "clue": "Verbet",
    "why": {
-    "da": "Med et verbum: -t.",
-    "en": "With a verb: -t."
+    "da": "et verbum: -t.",
+    "en": "a verb (et-word): -t."
    },
    "src": {
     "kind": "written"
