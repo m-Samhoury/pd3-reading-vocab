@@ -936,23 +936,26 @@ if (recordTo || replayFrom) {
     check("D-3 the next day it starts at the step it waits at", (await bar())?.cur === 2, { bar: await bar(), c: await card() });
   }
   {
-    const ids = ["e:henvise", "e:undersoegelse", "e:afgoerende"];
-    await lb(seedOnly(Object.fromEntries(ids.map(id => [id, mk({ box: 2, due: T, step: 0 })])))); await goTap();
+    await lb(seedP({}));
+    await goTap();
     const seen = [];
-    let missed = null;
+    let missed = null, after = 0;
     for (let i = 0; i < 80 && !(await vis("#ordEnd")); i++) {
       const c = await card(); if (!c) break;
       seen.push({ word: c.word, cur: (await bar())?.cur });
       if (c.kind === "match" && !missed) {
-        const ws = (await tiles("da")).map(x => x.w);
-        missed = ws[0];
-        await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${ws[0]}"]`, 60); await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${ws[1]}"]`, 400);
+        // a banked word whose Sig card is already behind it
+        const ws = (await tiles("da")).map(x => x.w), done = ws.find(w => seen.some(s => s.word === w && s.cur === 5));
+        if (done) {
+          missed = done; after = seen.length;
+          await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${done}"]`, 60); await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${ws.find(w => w !== done)}"]`, 400);
+        }
       }
       await answer(c, true);
       if (c.kind !== "meet") await go();
     }
-    const curs = seen.filter(s => s.word === missed).map(s => s.cur).join("");
-    check("D-5 a missed Match par pair brings at most one more card, never the ladder again", !!missed && ids.every(id => { const x = seen.filter(s => s.word === id).map(s => s.cur), end = x.indexOf(5); return end >= 0 && x.length - end - 1 <= 1; }), { missed, curs });
+    const later = seen.slice(after).filter(s => s.word === missed);
+    check("D-5 a missed Match par pair of a finished word brings exactly one more card, not the ladder again", !!missed && later.length === 1, { missed, later, all: seen.map(s => s.word + ":" + (s.cur ?? "m")).join(" ") });
   }
   {
     const id = "e:henvise";
