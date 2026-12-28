@@ -877,6 +877,15 @@ if (recordTo || replayFrom) {
     check("C-6 the English card says which word to use", c.kind === "btr" && (await txt("#ordCard .ord-truse")).includes(data.own.find(w => w.id === "e:henvise").da), await txt("#ordCard .ord-truse"));
   }
 
+  // C-7 (AC-8) with the keyboard up (half the height) the English, the box and Tjek are all visible
+  for (const id of B_IDS) {
+    await at(id, { step: 7 }, { width: 375, height: 812 });
+    await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 406, deviceScaleFactor: 1, mobile: true });
+    await sleep(300);
+    const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { h: innerHeight, bar: b("#ordTop").bottom, en: b("#ordCard .ord-sent .ord-ex").top, field: b("#ordType").bottom, chk: b("#ordCheck").bottom }; })()`);
+    check(`C-7 ${id}: English, box and Tjek visible with the keyboard up`, m.h === 406 && m.en >= m.bar - 1 && m.chk <= m.h + 1 && m.field <= m.h, m);
+  }
+
   // B-10 (AC-9) the new cards at 375 and 1280, light and dark
   for (const width of [375, 1280]) for (const dark of [false, true]) {
     const tag = `${width} ${dark ? "dark" : "light"}`, bad = [];

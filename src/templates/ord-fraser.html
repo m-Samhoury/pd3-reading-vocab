@@ -270,11 +270,11 @@ p.ord-prompt { margin: -6px 0 0; text-align: center; color: var(--soft); font-si
 .ord-bforms dt { color: var(--soft); font-size: .9rem; }
 .ord-bforms dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .ord-src { margin: 0; font-size: .85rem; }
-.ord-answer textarea.k-input.k-input { resize: vertical; width: 100%; }
+.ord-answer textarea.k-input.k-input { resize: vertical; width: 100%; min-height: 56px; }
 .ord-truse { margin: 8px 0 0; font-size: .95rem; }
 .ord-closest { margin: 0; font-size: .85rem; }
-.ord-off { text-decoration: underline wavy 2px; text-underline-offset: 4px; }
-.ord-missing { text-decoration: underline 3px; text-underline-offset: 4px; }
+.ord-off { color: var(--bad); text-decoration: underline wavy 2px; text-underline-offset: 4px; }
+.ord-missing { color: var(--ok); text-decoration: underline 3px; text-underline-offset: 4px; }
 .ord-src a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; }
 .ord-field { position: relative; display: flex; align-items: center; }
 .ord-field .ord-mark { position: absolute; right: 14px; }
@@ -576,7 +576,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.tr.spelling": ["Næsten, tjek stavningen", "Almost, check the spelling"],
     "of.tr.order": ["Rigtige ord, forkert rækkefølge", "Right words, wrong order"],
     "of.tr.yours": ["Dit svar:", "Your answer:"],
-    "of.tr.closest": ["Det rigtige svar, tættest på dit.", "The right answer closest to yours."],
+    "of.tr.closest": ["Det rigtige svar, tættest på dit:", "The right answer closest to yours:"],
+    "of.tr.right": ["Det rigtige svar:", "The right answer:"],
     "of.tr.mine": ["Mit svar er også rigtigt", "Mine is right too"],
     "of.partner": ["Makker", "Partner word"],
     "of.src.exam": ["Prøven {0}, {1}", "The exam {0}, {1}"],
@@ -2365,7 +2366,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // the typed cards: Udfyld, Hør og skriv, Sig det / skriv det
   function answerBlock(c, long) {      // long: a whole sentence, in a box of several lines (Enter still sends it)
-    const inp = el(long ? "textarea" : "input", { id: "ordType", type: long ? null : "text", rows: long ? "3" : null, lang: "da", autocapitalize: "off", autocorrect: "off", autocomplete: "off", spellcheck: "false",
+    const inp = el(long ? "textarea" : "input", { id: "ordType", type: long ? null : "text", rows: long ? "2" : null, lang: "da", autocapitalize: "off", autocorrect: "off", autocomplete: "off", spellcheck: "false",
       enterkeyhint: "done", inputmode: "text", "aria-label": t("of.input") });
     const chk = el("button", { type: "button", id: "ordCheck", class: "btn ord-btn solid big", disabled: true }, t("of.check"));
     const dk = el("button", { type: "button", id: "ordDunno", class: "btn ord-btn text" }, t("of.dunno"));
@@ -2505,7 +2506,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const tk = c.task, w = byId[c.word];
     return el("div", { class: "ord-body" },
       head(c),
-      el("div", { class: "k-card ord-sent" }, el("p", { class: "ord-ex", lang: "en" }, tk.en, " ", ai()), el("p", { class: "ord-truse" }, t("of.tr.use", w.da))),
+      el("div", { class: "k-card ord-sent" }, el("p", { class: "ord-ex", lang: "en" }, tk.en, "\u00a0", ai()), el("p", { class: "ord-truse" }, t("of.tr.use", w.da))),
       answerBlock(c, true));
   }
   // Udfyld's typo rule, but another form of the word is always wrong
@@ -2525,9 +2526,10 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       const good = !!it.tr && it.tr.kind === "right", marked = (list, cls) => list.flatMap(([x, ok], i) => [i ? " " : "", ok ? x : el("b", { class: cls }, x)]);
       if (good) answer = el("p", { class: "ord-sheet-answer", lang: "da" }, it.typed);
       else if (it.tr) {
-        answer = el("p", { class: "ord-sheet-answer", lang: "da" }, ...marked(it.tr.right, "ord-missing"));
-        kids.push(el("p", { class: "ord-typed" }, t("of.tr.yours"), " ", el("span", { lang: "da" }, ...marked(it.tr.yours, "ord-off"))));
-        if (tk.ok.flatMap(Translate.expand).length > 1) kids.push(el("p", { class: "ord-closest" }, t("of.tr.closest")));
+        answer = el("div", null,
+          el("p", { class: "ord-typed" }, t("of.tr.yours"), " ", el("span", { lang: "da" }, ...marked(it.tr.yours, "ord-off"))),
+          el("p", { class: "ord-closest" }, t(tk.ok.flatMap(Translate.expand).length > 1 ? "of.tr.closest" : "of.tr.right")),
+          el("p", { class: "ord-sheet-answer", lang: "da" }, ...marked(it.tr.right, "ord-missing")));
       } else answer = el("p", { class: "ord-sheet-answer", lang: "da" }, tk.da || Translate.expand(tk.ok[0])[0]);
     } else if (tk.type === "sit") {
       answer = ruleLine(w);
@@ -2750,6 +2752,16 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!sheet.hidden) { fitSheet(); document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px"); liftNow(); }
   }
   if (vv && vv.addEventListener) { vv.addEventListener("resize", syncKb); vv.addEventListener("scroll", syncKb); }
+  // a sentence to translate is taller than a word: when the keyboard shrinks the screen, scroll Tjek into view, never the English under the top bar
+  function keepCheck() {
+    const inp = card.querySelector("textarea#ordType"), chk = card.querySelector("#ordCheck"), top = card.querySelector(".ord-sent");
+    if (!inp || inp.disabled || !chk || !top || !sheet.hidden) return;
+    const over = chk.getBoundingClientRect().bottom + 8 - (vv ? vv.height + vv.offsetTop : innerHeight);
+    const room = top.getBoundingClientRect().top - ordTop.getBoundingClientRect().bottom - 4;
+    if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room));
+  }
+  window.addEventListener("resize", keepCheck);
+  if (vv && vv.addEventListener) vv.addEventListener("resize", keepCheck);
   function closeSheet() {
     sheet.hidden = true; document.body.classList.remove("ord-sheet-open");
     if (S) S.lift = null;
