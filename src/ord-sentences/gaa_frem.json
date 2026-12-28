@@ -1,0 +1,324 @@
+{
+ "v": 1,
+ "id": "e:gaa_frem",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "går frem"
+  },
+  {
+   "label": "Datid",
+   "form": "gik frem"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er gået frem"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "gå frem"
+  }
+ ],
+ "words": [
+  "gå",
+  "går",
+  "gik",
+  "gået"
+ ],
+ "partner": "gå frem med + noget · gå frem i + målingen",
+ "family": "frem + gang → fremgang",
+ "home": {
+  "id": "h",
+  "da": "Gå to skridt frem, og stop.",
+  "en": "Go two steps forward and stop.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:gaa_frem_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Partiet går frem i den nye måling.",
+   "en": "The party is gaining ground in the new poll.",
+   "a": "går",
+   "o": [
+    "går",
+    "gik",
+    "gå"
+   ],
+   "clue": "Partiet",
+   "why": {
+    "da": "Nutid: går.",
+    "en": "Present: går."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gaa_frem_3"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Hvordan skal vi gå frem med opgaven?",
+   "en": "How should we go about the task?",
+   "a": "What is the way to do the task?",
+   "o": [
+    "What is the way to do the task?",
+    "Where are we walking?",
+    "Can we skip the task?"
+   ],
+   "clue": "opgaven",
+   "why": {
+    "da": "gå frem med = gribe an.",
+    "en": "to go about."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gaa_frem_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Eksporten ___ frem med ti procent.",
+   "en": "Exports went up by ten per cent.",
+   "a": "gik",
+   "o": [
+    "gik",
+    "gå",
+    "gået"
+   ],
+   "clue": "Eksporten",
+   "why": {
+    "da": "Datid: gik.",
+    "en": "Past: gik."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:gaa_frem_4"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Skolen er ___ frem i de sidste test.",
+   "en": "The school has improved in the latest tests.",
+   "a": "gået",
+   "o": [
+    "gået",
+    "gå",
+    "gik"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + gået.",
+    "en": "er + gået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Du skal ___ frem til skranken, når dit nummer kommer.",
+   "en": "You must go up to the counter when your number comes.",
+   "a": "gå",
+   "o": [
+    "gå",
+    "gik",
+    "gået"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Salget gik frem ___ fem procent.",
+   "en": "Sales went up by five per cent.",
+   "a": "med",
+   "o": [
+    "med",
+    "til",
+    "om"
+   ],
+   "clue": "procent",
+   "why": {
+    "da": "gå frem med + tal",
+    "en": "increase by"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Antallet af turister er gået frem i år.",
+   "en": "The number of tourists has gone up this year.",
+   "a": "More tourists came this year.",
+   "o": [
+    "More tourists came this year.",
+    "Fewer tourists came this year.",
+    "The tourists walked forward."
+   ],
+   "clue": "Antallet",
+   "why": {
+    "da": "gå frem = blive større.",
+    "en": "to increase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han ___ to skridt frem og rakte hånden ud.",
+   "en": "He took two steps forward and held out his hand.",
+   "a": "gik",
+   "clue": "rakte",
+   "why": {
+    "da": "Datid sammen med rakte.",
+    "en": "Past with rakte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Politiet ved ikke, hvordan de skal gå frem.",
+   "en": "The police do not know how to proceed.",
+   "a": "what method to use",
+   "o": [
+    "what method to use",
+    "how fast to walk",
+    "where the station is"
+   ],
+   "clue": "hvordan",
+   "why": {
+    "da": "gå frem = gøre noget på en bestemt måde.",
+    "en": "to proceed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvordan går vi frem?",
+   "en": "How do we proceed?",
+   "ok": [
+    "Hvordan går vi frem",
+    "Hvordan skal vi gå frem"
+   ],
+   "clue": "Hvordan",
+   "why": {
+    "da": "gå frem",
+    "en": "proceed"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Partiet gik frem ved valget.",
+   "en": "The party gained ground in the election.",
+   "ok": [
+    "Partiet gik frem (ved|til) valget"
+   ],
+   "clue": "ved",
+   "why": {
+    "da": "gå frem ved et valg",
+    "en": "gain at an election"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi gik langsomt frem i mørket.",
+   "en": "We moved slowly forward in the dark.",
+   "a": "gik",
+   "o": [
+    "gik",
+    "går",
+    "gået"
+   ],
+   "clue": "langsomt",
+   "why": {
+    "da": "Datid: gik.",
+    "en": "Past: gik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvordan skal man ___ frem, hvis man vil klage?",
+   "en": "What should you do if you want to complain?",
+   "a": "gå",
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Han gik ___ og tilbage i stuen.",
+   "en": "He walked back and forth in the living room.",
+   "a": "frem",
+   "o": [
+    "frem",
+    "fremme",
+    "fra"
+   ],
+   "clue": "tilbage",
+   "why": {
+    "da": "frem og tilbage.",
+    "en": "back and forth."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

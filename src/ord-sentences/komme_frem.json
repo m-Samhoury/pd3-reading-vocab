@@ -1,0 +1,325 @@
+{
+ "v": 1,
+ "id": "e:komme_frem",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "kommer frem"
+  },
+  {
+   "label": "Datid",
+   "form": "kom frem"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er kommet frem"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "komme frem"
+  }
+ ],
+ "words": [
+  "komme",
+  "kommer",
+  "kom",
+  "kommet"
+ ],
+ "partner": "komme frem til + sted · det kom frem, at …",
+ "family": "frem + komme → en fremkomst",
+ "home": {
+  "id": "h",
+  "da": "Det kom frem, at ministeren havde løjet.",
+  "en": "It came out that the minister had lied.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:komme_frem_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hvornår kommer vi frem til hotellet?",
+   "en": "When do we arrive at the hotel?",
+   "a": "kommer",
+   "o": [
+    "kommer",
+    "kom",
+    "kommet"
+   ],
+   "clue": "Hvornår",
+   "why": {
+    "da": "Nutid om fremtiden: kommer.",
+    "en": "Present for the future."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:komme_frem_1"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Solen kom frem efter regnen.",
+   "en": "The sun came out after the rain.",
+   "a": "The sun appeared after the rain.",
+   "o": [
+    "The sun appeared after the rain.",
+    "The sun went down after the rain.",
+    "It rained because of the sun."
+   ],
+   "clue": "efter",
+   "why": {
+    "da": "komme frem = blive synlig.",
+    "en": "to appear."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:komme_frem_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi ___ frem til hytten sent i går aftes.",
+   "en": "We arrived at the cabin late last night.",
+   "a": "kom",
+   "o": [
+    "kom",
+    "komme",
+    "kommet"
+   ],
+   "clue": "i går aftes",
+   "why": {
+    "da": "i går aftes → datid.",
+    "en": "past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er ___ nye tal frem i sagen.",
+   "en": "New figures have come out in the case.",
+   "a": "kommet",
+   "o": [
+    "kommet",
+    "komme",
+    "kom"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + kommet."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:komme_frem_3"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Ring, når du ___ frem til stationen.",
+   "en": "Call when you arrive at the station.",
+   "a": "kommer",
+   "o": [
+    "kommer",
+    "komme",
+    "kommet"
+   ],
+   "clue": "når du",
+   "why": {
+    "da": "når du + nutid.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi kom frem ___ lufthavnen klokken seks.",
+   "en": "We arrived at the airport at six o'clock.",
+   "a": "til",
+   "o": [
+    "til",
+    "om",
+    "af"
+   ],
+   "clue": "lufthavnen",
+   "why": {
+    "da": "komme frem til + sted",
+    "en": "arrive at"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det kom frem, at firmaet havde snydt i mange år.",
+   "en": "It came out that the company had cheated for many years.",
+   "a": "People found out that the company had cheated.",
+   "o": [
+    "People found out that the company had cheated.",
+    "The company arrived after many years.",
+    "The company stopped all cheating."
+   ],
+   "clue": "Det",
+   "why": {
+    "da": "Det kom frem, at = man fik det at vide.",
+    "en": "it became known."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Pakken er sendt, men den er ikke ___ frem endnu.",
+   "en": "The parcel has been sent, but it has not arrived yet.",
+   "a": "kommet",
+   "clue": "er",
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + kommet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Der kom en gammel kasse frem, da vi ryddede op.",
+   "en": "An old box turned up when we tidied up.",
+   "a": "to become visible",
+   "o": [
+    "to become visible",
+    "to travel to a place",
+    "to disappear"
+   ],
+   "clue": "ryddede",
+   "why": {
+    "da": "komme frem = vise sig.",
+    "en": "to show up."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi kommer frem i aften.",
+   "en": "We will arrive this evening.",
+   "ok": [
+    "Vi kommer frem i aften",
+    "I aften kommer vi frem"
+   ],
+   "clue": "i aften",
+   "why": {
+    "da": "nutid om fremtiden",
+    "en": "present for future"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sandheden kom frem til sidst.",
+   "en": "The truth came out in the end.",
+   "ok": [
+    "Sandheden kom (frem til sidst|til sidst frem)",
+    "Til sidst kom sandheden frem"
+   ],
+   "clue": "til sidst",
+   "why": {
+    "da": "datid: kom frem",
+    "en": "past: kom frem"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der er kommet en ny historie frem.",
+   "en": "A new story has come out.",
+   "a": "kommet",
+   "o": [
+    "kommet",
+    "komme",
+    "kom"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + kommet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvor lang tid tager det at ___ frem til byen?",
+   "en": "How long does it take to get to the town?",
+   "a": "komme",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "I går ___ det frem, at skolen skal lukke.",
+   "en": "Yesterday it came out that the school is going to close.",
+   "a": "kom",
+   "o": [
+    "kom",
+    "komme",
+    "kommet"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "i går → datid.",
+    "en": "past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

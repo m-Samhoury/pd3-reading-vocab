@@ -1,0 +1,317 @@
+{
+ "v": 1,
+ "id": "e:helbredsproblem",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et helbredsproblem"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "helbredsproblemet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "helbredsproblemer"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "helbredsproblemerne"
+  }
+ ],
+ "words": [
+  "helbredsproblem",
+  "helbredsproblemet",
+  "helbredsproblemer",
+  "helbredsproblemerne"
+ ],
+ "partner": "have helbredsproblemer",
+ "family": "helbred + problem → et helbredsproblem",
+ "home": {
+  "id": "h",
+  "da": "Min onkel har alvorlige helbredsproblemer.",
+  "en": "My uncle has serious health problems.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:helbredsproblem_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kvinde har ondt i ryggen hele tiden og kan ikke arbejde.",
+   "o": [
+    "En kvinde har ondt i ryggen hele tiden og kan ikke arbejde.",
+    "En kvinde har mistet sin nøgle.",
+    "En kvinde skal købe en ny bil."
+   ],
+   "why": {
+    "da": "Ondt i ryggen er et problem med helbredet.",
+    "en": "Back pain is a health problem."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Har du haft helbredsproblemer før?",
+   "en": "Have you had health problems before?",
+   "a": "helbredsproblemer",
+   "o": [
+    "helbredsproblemer",
+    "helbredsproblem",
+    "helbredsproblemet"
+   ],
+   "clue": "haft",
+   "why": {
+    "da": "haft + flertal: -er.",
+    "en": "plural: -er."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:helbredsproblem_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Overvægt er ___ stort helbredsproblem i Europa.",
+   "en": "Obesity is a big health problem in Europe.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "helbredsproblem",
+   "why": {
+    "da": "helbredsproblem er et et-ord.",
+    "en": "helbredsproblem is an et-word."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:helbredsproblem_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange ældre har flere ___ på samme tid.",
+   "en": "Many older people have several health problems at the same time.",
+   "a": "helbredsproblemer",
+   "o": [
+    "helbredsproblemer",
+    "helbredsproblem",
+    "helbredsproblemet"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal: -er.",
+    "en": "flere + plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Han har kun ét ___, nemlig sin ryg.",
+   "en": "He has only one health problem, namely his back.",
+   "a": "helbredsproblem",
+   "o": [
+    "helbredsproblem",
+    "helbredsproblemer",
+    "helbredsproblemet"
+   ],
+   "clue": "ét",
+   "why": {
+    "da": "ét + ental uden -et.",
+    "en": "one + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Kræft er et alvorligt helbredsproblem ___ mange mennesker.",
+   "en": "Cancer is a serious health problem for many people.",
+   "a": "for",
+   "o": [
+    "for",
+    "at",
+    "end"
+   ],
+   "clue": "mennesker",
+   "why": {
+    "da": "et problem for + nogen.",
+    "en": "a problem for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Luftforurening kan give alvorlige helbredsproblemer.",
+   "en": "Air pollution can cause serious health problems.",
+   "a": "Dirty air can make people seriously ill.",
+   "o": [
+    "Dirty air can make people seriously ill.",
+    "Dirty air is good for health.",
+    "Health problems make the air dirty."
+   ],
+   "clue": "give",
+   "why": {
+    "da": "give = føre til.",
+    "en": "lead to."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:helbredsproblem_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han går til læge på grund af et ___.",
+   "en": "He sees a doctor because of a health problem.",
+   "a": "helbredsproblem",
+   "clue": "et",
+   "why": {
+    "da": "et helbredsproblem.",
+    "en": "an et-word, singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "sense",
+   "da": "Stress er blevet et helbredsproblem på mange arbejdspladser.",
+   "en": "Stress has become a health problem in many workplaces.",
+   "a": "something bad for people's health",
+   "o": [
+    "something bad for people's health",
+    "a problem with the building",
+    "a problem with money"
+   ],
+   "clue": "Stress",
+   "why": {
+    "da": "helbred = hvordan kroppen og sindet har det.",
+    "en": "health."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har ingen helbredsproblemer.",
+   "en": "I have no health problems.",
+   "ok": [
+    "Jeg har ingen helbredsproblemer",
+    "Jeg har ikke nogen helbredsproblemer"
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen + flertal",
+    "en": "no + plural"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Rygning giver store helbredsproblemer.",
+   "en": "Smoking causes big health problems.",
+   "ok": [
+    "Rygning (giver|skaber) store helbredsproblemer"
+   ],
+   "clue": "store",
+   "why": {
+    "da": "store + flertal",
+    "en": "plural"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Helbredsproblemerne begyndte for to år siden.",
+   "en": "The health problems started two years ago.",
+   "a": "helbredsproblemerne",
+   "o": [
+    "helbredsproblemerne",
+    "helbredsproblemer",
+    "helbredsproblemet"
+   ],
+   "clue": "begyndte",
+   "why": {
+    "da": "-erne: de bestemte problemer.",
+    "en": "the particular problems."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun stoppede med at arbejde på grund af mange ___.",
+   "en": "She stopped working because of many health problems.",
+   "a": "helbredsproblemer",
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: -er.",
+    "en": "plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis ___ fortsætter, skal du kontakte lægen.",
+   "en": "If the health problem continues, you should contact the doctor.",
+   "a": "helbredsproblemet",
+   "o": [
+    "helbredsproblemet",
+    "helbredsproblem",
+    "et helbredsproblemet"
+   ],
+   "clue": "fortsætter",
+   "why": {
+    "da": "Et bestemt problem: -et.",
+    "en": "a particular problem: -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
