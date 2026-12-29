@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "o:vaere_glad_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være glad for"
+  },
+  {
+   "label": "Nutid",
+   "form": "er glad for"
+  },
+  {
+   "label": "Datid",
+   "form": "var glad for"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været glad for"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "glad",
+  "glade"
+ ],
+ "partner": "være glad for + noget / at + navnemåde",
+ "family": "en glæde → at glæde → glad",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at det skaber en god arbejdsatmosfære, så folk er glade for at gå på arbejde.",
+  "en": "Another reason is that it creates a good working atmosphere, so people are happy to go to work.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_glad_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En pige smiler stort, fordi hun har fået en cykel.",
+   "o": [
+    "En pige smiler stort, fordi hun har fået en cykel.",
+    "En mand klager over sin nye telefon.",
+    "En kvinde er træt af sit job og vil væk."
+   ],
+   "why": {
+    "da": "Man er glad for noget, man godt kan lide.",
+    "en": "You like it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg er glad for mit nye job.",
+   "en": "I am happy with my new job.",
+   "a": "I like my new job.",
+   "o": [
+    "I like my new job.",
+    "I am looking for a new job.",
+    "I am tired of my new job."
+   ],
+   "clue": "nye",
+   "why": {
+    "da": "glad for = kan lide.",
+    "en": "happy with."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi er meget ___ for vores lejlighed.",
+   "en": "We are very happy with our flat.",
+   "a": "glade",
+   "o": [
+    "glade",
+    "glad",
+    "glæde"
+   ],
+   "clue": "Vi",
+   "why": {
+    "da": "Flertal: glade.",
+    "en": "Plural: glade."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ han glad for sin skole.",
+   "en": "Last year he was happy with his school.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "været"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Datid: var.",
+    "en": "Past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har altid ___ glad for at læse.",
+   "en": "I have always been fond of reading.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "være"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + været.",
+    "en": "har + været."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun er glad ___ sine kolleger.",
+   "en": "She is happy with her colleagues.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "til"
+   ],
+   "clue": "glad",
+   "why": {
+    "da": "glad for.",
+    "en": "happy with: for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min far er glad for at lave mad.",
+   "en": "My father enjoys cooking.",
+   "a": "likes it",
+   "o": [
+    "likes it",
+    "is good at it",
+    "has to do it"
+   ],
+   "clue": "glad",
+   "why": {
+    "da": "glad for at = kan lide at.",
+    "en": "enjoys."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Er du glad for ___ i Danmark?",
+   "en": "Are you happy living in Denmark?",
+   "a": "at bo",
+   "o": [
+    "at bo",
+    "bo",
+    "bor"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "glad for + at + navnemåde.",
+    "en": "glad for + at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Børnene er ___ for deres nye lærer.",
+   "en": "The children are happy with their new teacher.",
+   "a": "glade",
+   "clue": "Børnene",
+   "why": {
+    "da": "Flertal: glade.",
+    "en": "Plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg er glad for mit arbejde.",
+   "en": "I am happy with my work.",
+   "ok": [
+    "Jeg er glad for mit (arbejde|job)"
+   ],
+   "clue": "arbejde",
+   "why": {
+    "da": "glad for + navneord.",
+    "en": "noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi er glade for at bo her.",
+   "en": "We are happy to live here.",
+   "ok": [
+    "Vi er glade for at bo her"
+   ],
+   "clue": "bo",
+   "why": {
+    "da": "glad for at + navnemåde.",
+    "en": "infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "De var glade for gaven.",
+   "en": "They were happy with the present.",
+   "a": "glade",
+   "o": [
+    "glade",
+    "glad",
+    "glæde"
+   ],
+   "clue": "De",
+   "why": {
+    "da": "Flertal: glade.",
+    "en": "Plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Vores nye nabo er meget ___ for sin have.",
+   "en": "Our new neighbour is very fond of her garden.",
+   "a": "glad",
+   "clue": "nabo",
+   "why": {
+    "da": "Ental: glad.",
+    "en": "Singular: glad."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han er ikke særlig glad for at rejse.",
+   "en": "He is not very fond of travelling.",
+   "a": "He doesn't like travelling much.",
+   "o": [
+    "He doesn't like travelling much.",
+    "He is sad after his trip.",
+    "He loves travelling."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke glad for = kan ikke lide.",
+    "en": "dislikes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

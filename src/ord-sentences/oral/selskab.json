@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:selskab",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et selskab"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "selskabet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "selskaber"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "selskaberne"
+  }
+ ],
+ "words": [
+  "selskab",
+  "selskabet",
+  "selskaber",
+  "selskaberne"
+ ],
+ "partner": "holde nogen med selskab · godt selskab",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "På den ene side kan kommunen spare penge, og de ældre får mere tid og selskab, fordi de frivillige har tid til en snak.",
+  "en": "On the one hand, the municipality can save money, and the elderly get more time and company, because the volunteers have time for a chat.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:selskab"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ældre mand er ensom, så en frivillig kommer og drikker kaffe med ham.",
+   "o": [
+    "En ældre mand er ensom, så en frivillig kommer og drikker kaffe med ham.",
+    "En ældre mand vil gerne være alene og låser døren.",
+    "En ældre mand henter sin medicin på apoteket."
+   ],
+   "why": {
+    "da": "Han får nogen at være sammen med.",
+    "en": "He gets someone to be with."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Tak for godt selskab!",
+   "en": "Thanks for the good company!",
+   "a": "It was nice to be with you.",
+   "o": [
+    "It was nice to be with you.",
+    "The food was very good.",
+    "Your firm does good work."
+   ],
+   "clue": "Tak",
+   "why": {
+    "da": "godt selskab = rart at være sammen.",
+    "en": "nice to be together."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi havde ___ selskab på rejsen.",
+   "en": "We had good company on the journey.",
+   "a": "godt",
+   "o": [
+    "godt",
+    "god",
+    "gode"
+   ],
+   "clue": "selskab",
+   "why": {
+    "da": "et selskab: godt.",
+    "en": "et-word: godt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Han arbejder i et stort ___.",
+   "en": "He works in a big company.",
+   "a": "selskab",
+   "o": [
+    "selskab",
+    "selskabet",
+    "selskaber"
+   ],
+   "clue": "et stort",
+   "why": {
+    "da": "et + ubestemt ental.",
+    "en": "et + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun nyder hans ___.",
+   "en": "She enjoys his company.",
+   "a": "selskab",
+   "o": [
+    "selskab",
+    "selskabet"
+   ],
+   "clue": "hans",
+   "why": {
+    "da": "Efter hans: ubestemt form.",
+    "en": "After a possessive: indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han holder sin nabo ___ selskab.",
+   "en": "He keeps his neighbour company.",
+   "a": "med",
+   "o": [
+    "med",
+    "i",
+    "til"
+   ],
+   "clue": "holder",
+   "why": {
+    "da": "holde nogen med selskab.",
+    "en": "keep someone company."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min onkel er direktør for et selskab, der sælger biler.",
+   "en": "My uncle is the director of a company that sells cars.",
+   "a": "a business firm",
+   "o": [
+    "a business firm",
+    "time with other people",
+    "a party with guests"
+   ],
+   "clue": "direktør",
+   "why": {
+    "da": "Med direktør: et firma.",
+    "en": "With a director: a firm."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Katten holder mig med ___ om aftenen.",
+   "en": "The cat keeps me company in the evening.",
+   "a": "selskab",
+   "clue": "holder mig med",
+   "why": {
+    "da": "holde nogen med selskab.",
+    "en": "keep someone company."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børnene holder deres bedstemor med selskab.",
+   "en": "The children keep their grandmother company.",
+   "ok": [
+    "Børnene holder deres (bedstemor|mormor|farmor) med selskab"
+   ],
+   "clue": "holder",
+   "why": {
+    "da": "holde nogen med selskab.",
+    "en": "keep someone company."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg savner dit selskab.",
+   "en": "I miss your company.",
+   "ok": [
+    "Jeg savner dit selskab"
+   ],
+   "clue": "dit",
+   "why": {
+    "da": "Efter dit: selskab uden -et.",
+    "en": "After dit: no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Flere store ___ har kontor i byen.",
+   "en": "Several large companies have offices in the town.",
+   "a": "selskaber",
+   "o": [
+    "selskaber",
+    "selskab",
+    "selskabet"
+   ],
+   "clue": "Flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "several + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun er altid godt ___.",
+   "en": "She is always good company.",
+   "a": "selskab",
+   "clue": "godt",
+   "why": {
+    "da": "godt selskab.",
+    "en": "good company."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Vi holdt et stort selskab til hendes fødselsdag.",
+   "en": "We held a big party for her birthday.",
+   "a": "a party with invited guests",
+   "o": [
+    "a party with invited guests",
+    "a business firm",
+    "a quiet walk together"
+   ],
+   "clue": "fødselsdag",
+   "why": {
+    "da": "Her er selskab en fest.",
+    "en": "Here it is a party."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

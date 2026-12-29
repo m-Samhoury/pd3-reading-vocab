@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:vaere_med_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være med til"
+  },
+  {
+   "label": "Nutid",
+   "form": "er med til"
+  },
+  {
+   "label": "Datid",
+   "form": "var med til"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været med til"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "med",
+  "til"
+ ],
+ "partner": "være med til + noget",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de allerede er med til børnenes fritidsaktiviteter, så det er naturligt at hjælpe til.",
+  "en": "Another reason is that they already take part in the children's leisure activities, so it is natural to help out.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_med_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En mor deltager i alle sin søns fodboldture.",
+   "o": [
+    "En mor deltager i alle sin søns fodboldture.",
+    "En mor sætter sin søn af og kører straks hjem igen.",
+    "En mor siger nej tak til at komme til klubbens fest."
+   ],
+   "why": {
+    "da": "Hun deltager: hun er med.",
+    "en": "She takes part."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg er med til alle møderne i klubben.",
+   "en": "I take part in all the meetings at the club.",
+   "a": "I go to the meetings and take part.",
+   "o": [
+    "I go to the meetings and take part.",
+    "I cancel all the meetings.",
+    "I never go to the meetings."
+   ],
+   "clue": "alle",
+   "why": {
+    "da": "være med til = deltage i.",
+    "en": "være med til means take part in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ vi med til sommerfesten på skolen.",
+   "en": "Yesterday we took part in the summer party at the school.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "været"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går og sidste … kræver datid.",
+    "en": "Yesterday and last … need the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Han har ___ med til mange stævner.",
+   "en": "He has taken part in many tournaments.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "være"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + kort tillægsform (førnutid).",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Næste år vil jeg gerne ___ med til festivalen.",
+   "en": "Next year I would like to take part in the festival.",
+   "a": "være",
+   "o": [
+    "være",
+    "er",
+    "været"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "Efter kan, vil, skal og må: navnemåde.",
+    "en": "After a modal verb: the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forældrene er med ___ at bage kager til festen.",
+   "en": "The parents help with baking cakes for the party.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "af"
+   ],
+   "clue": "er med",
+   "why": {
+    "da": "være med til at + navnemåde.",
+    "en": "være med til at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vil du være med til loppemarkedet på lørdag?",
+   "en": "Do you want to take part in the flea market on Saturday?",
+   "a": "Do you want to join in the flea market?",
+   "o": [
+    "Do you want to join in the flea market?",
+    "Do you want to pay for the flea market?",
+    "Do you want to cancel the flea market?"
+   ],
+   "clue": "være med",
+   "why": {
+    "da": "være med til = komme og deltage.",
+    "en": "It means come along and take part."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Alle forældre kan være ___ til julefesten i klubben.",
+   "en": "All parents can take part in the Christmas party at the club.",
+   "a": "med",
+   "clue": "til",
+   "why": {
+    "da": "være med til = deltage i.",
+    "en": "The fixed expression is være med til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne være med til festen.",
+   "en": "I would like to take part in the party.",
+   "ok": [
+    "Jeg vil gerne være med til festen"
+   ],
+   "clue": "festen",
+   "why": {
+    "da": "vil gerne + være med til.",
+    "en": "would like to + være med til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Alle naboerne var med til mødet i går.",
+   "en": "All the neighbours took part in the meeting yesterday.",
+   "ok": [
+    "(Alle naboerne|Alle naboer) var med til mødet i går",
+    "I går var (alle naboerne|alle naboer) med til mødet"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "i går: var.",
+    "en": "yesterday: past tense var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Sidste sommer ___ han med til at male klubhuset.",
+   "en": "Last summer he helped paint the clubhouse.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "været"
+   ],
+   "clue": "Sidste sommer",
+   "why": {
+    "da": "I går og sidste … kræver datid.",
+    "en": "Yesterday and last … need the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun har ___ med til alle møderne i år.",
+   "en": "She has taken part in all the meetings this year.",
+   "a": "været",
+   "clue": "har",
+   "why": {
+    "da": "har + kort tillægsform (førnutid).",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Min morfar vil altid være med til det hele.",
+   "en": "My grandfather always wants to take part in everything.",
+   "a": "He wants to join in every activity.",
+   "o": [
+    "He wants to join in every activity.",
+    "He wants to decide everything alone.",
+    "He wants to stay out of it all."
+   ],
+   "clue": "det hele",
+   "why": {
+    "da": "være med til det hele = deltage i alt.",
+    "en": "He wants to take part in everything."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,303 @@
+{
+ "v": 1,
+ "id": "o:tillid_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en tillid"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "tilliden"
+  }
+ ],
+ "words": [
+  "tillid",
+  "tilliden"
+ ],
+ "partner": "have tillid til + nogen / noget",
+ "family": "en tillid → tillidsfuld → en mistillid",
+ "home": {
+  "id": "h",
+  "da": "Man skal have tillid til sine kolleger, før man kan samarbejde.",
+  "en": "You have to have trust in your colleagues before you can cooperate.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tillid_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En mor lader sin store søn passe huset, fordi hun tror på ham.",
+   "o": [
+    "En mor lader sin store søn passe huset, fordi hun tror på ham.",
+    "En chef kontrollerer alt to gange, fordi han tvivler.",
+    "En mand låser sit skab, når kollegaen kommer."
+   ],
+   "why": {
+    "da": "Man har tillid til en, man tror på.",
+    "en": "You trust them."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg har tillid til min læge.",
+   "en": "I trust my doctor.",
+   "a": "I trust my doctor.",
+   "o": [
+    "I trust my doctor.",
+    "I owe my doctor money.",
+    "I doubt my doctor."
+   ],
+   "clue": "læge",
+   "why": {
+    "da": "have tillid til = stole på.",
+    "en": "trust."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "kend",
+   "type": "hear",
+   "da": "Tilliden mellem os er vigtig.",
+   "en": "The trust between us is important.",
+   "a": "tilliden",
+   "o": [
+    "tilliden",
+    "tillid",
+    "tillige"
+   ],
+   "clue": "mellem",
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Efter løgnen forsvandt ___ til ham.",
+   "en": "After the lie the trust in him disappeared.",
+   "a": "tilliden",
+   "o": [
+    "tilliden",
+    "tillid",
+    "en tillid"
+   ],
+   "clue": "forsvandt",
+   "why": {
+    "da": "Bestemt: den tillid til ham.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har stor ___ til sine børn.",
+   "en": "She has great trust in her children.",
+   "a": "tillid",
+   "o": [
+    "tillid",
+    "tilliden"
+   ],
+   "clue": "stor",
+   "why": {
+    "da": "stor + ubestemt form.",
+    "en": "indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Danskerne har stor tillid ___ politiet.",
+   "en": "Danes have great trust in the police.",
+   "a": "til",
+   "o": [
+    "til",
+    "i",
+    "for"
+   ],
+   "clue": "tillid",
+   "why": {
+    "da": "tillid til noget.",
+    "en": "trust in: til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Jeg har ikke længere tillid til den avis.",
+   "en": "I no longer trust that newspaper.",
+   "a": "believe that it is reliable",
+   "o": [
+    "believe that it is reliable",
+    "owe it money",
+    "like its pictures"
+   ],
+   "clue": "avis",
+   "why": {
+    "da": "tillid = man tror på det.",
+    "en": "belief in it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "En god leder ___ tillid til sine ansatte.",
+   "en": "A good manager has trust in the employees.",
+   "a": "har",
+   "o": [
+    "har",
+    "er",
+    "bliver"
+   ],
+   "clue": "tillid",
+   "why": {
+    "da": "have tillid: har.",
+    "en": "have trust."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Det tager tid at opbygge ___ til en ny kollega.",
+   "en": "It takes time to build trust in a new colleague.",
+   "a": "tillid",
+   "clue": "opbygge",
+   "why": {
+    "da": "tillid uden en.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har tillid til dig.",
+   "en": "I have trust in you.",
+   "ok": [
+    "Jeg har tillid til (dig|jer)"
+   ],
+   "clue": "dig",
+   "why": {
+    "da": "have tillid til.",
+    "en": "trust."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har ikke tillid til systemet.",
+   "en": "We have no trust in the system.",
+   "ok": [
+    "Vi har (ikke|ingen) tillid til systemet"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "tillid til noget.",
+    "en": "trust in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han mistede tilliden til banken.",
+   "en": "He lost trust in the bank.",
+   "a": "tilliden",
+   "o": [
+    "tilliden",
+    "tillid",
+    "tillige"
+   ],
+   "clue": "banken",
+   "why": {
+    "da": "tilliden: bestemt.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Uden ___ til hinanden kan vi ikke arbejde sammen.",
+   "en": "Without trust in each other we cannot work together.",
+   "a": "tillid",
+   "clue": "Uden",
+   "why": {
+    "da": "Uden + ubestemt form.",
+    "en": "indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Man skal vise, at man har tillid til de unge.",
+   "en": "One must show that one trusts the young.",
+   "a": "Show young people that you trust them.",
+   "o": [
+    "Show young people that you trust them.",
+    "Young people must show you money.",
+    "Do not rely on young people."
+   ],
+   "clue": "vise",
+   "why": {
+    "da": "tillid til = stoler på.",
+    "en": "trust."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

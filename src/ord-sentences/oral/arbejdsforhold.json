@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:arbejdsforhold",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Flertal, ubestemt",
+   "form": "arbejdsforhold"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "arbejdsforholdene"
+  }
+ ],
+ "words": [
+  "arbejdsforhold",
+  "arbejdsforholdene"
+ ],
+ "partner": "gode / dårlige arbejdsforhold",
+ "family": "arbejde + forhold → arbejdsforhold",
+ "home": {
+  "id": "h",
+  "da": "Så derfor tror jeg, at arbejdsforholdene er den vigtigste forklaring.",
+  "en": "So that is why I think the working conditions are the most important explanation.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:arbejdsforhold"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "De ansatte taler om støj, løn, pauser og arbejdstider på fabrikken.",
+   "o": [
+    "De ansatte taler om støj, løn, pauser og arbejdstider på fabrikken.",
+    "Et par vælger farve til deres nye sofa.",
+    "Et barn fortæller om sin ferie ved havet."
+   ],
+   "why": {
+    "da": "Arbejdsforhold = hvordan det er at arbejde et sted.",
+    "en": "Working conditions = what it is like to work somewhere."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Strejken handler om bedre arbejdsforhold.",
+   "en": "The strike is about better working conditions.",
+   "a": "The strike is about better working conditions.",
+   "o": [
+    "The strike is about better working conditions.",
+    "The strike is about a new workplace.",
+    "The strike is about longer holidays abroad."
+   ],
+   "clue": "arbejdsforhold",
+   "why": {
+    "da": "arbejdsforhold = vilkår på arbejdet.",
+    "en": "Conditions at work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "De dårlige ___ får mange til at sige op.",
+   "en": "The poor working conditions make many people quit.",
+   "a": "arbejdsforhold",
+   "o": [
+    "arbejdsforhold",
+    "arbejdsforholdene",
+    "arbejdsforholdet"
+   ],
+   "clue": "De dårlige",
+   "why": {
+    "da": "Efter de + tillægsord: uden -ene.",
+    "en": "After de + adjective: no -ene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ på lageret er blevet bedre.",
+   "en": "The working conditions at the warehouse have improved.",
+   "a": "Arbejdsforholdene",
+   "o": [
+    "Arbejdsforholdene",
+    "Arbejdsforholdenes",
+    "Arbejdsforholds"
+   ],
+   "clue": "på lageret",
+   "why": {
+    "da": "Bestemt flertal: -ene.",
+    "en": "Definite plural: -ene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Firmaet har meget ___ arbejdsforhold.",
+   "en": "The company has very good working conditions.",
+   "a": "gode",
+   "o": [
+    "gode",
+    "god",
+    "godt"
+   ],
+   "clue": "arbejdsforhold",
+   "why": {
+    "da": "arbejdsforhold er flertal: gode.",
+    "en": "Plural, so gode."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Fagforeningen kæmper ___ bedre arbejdsforhold.",
+   "en": "The trade union is fighting for better working conditions.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "ved"
+   ],
+   "clue": "kæmper",
+   "why": {
+    "da": "kæmpe for noget.",
+    "en": "fight for = kæmpe for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "På grund af arbejdsforholdene vil ingen være der længe.",
+   "en": "Because of the working conditions, nobody wants to stay there long.",
+   "a": "the circumstances at the job",
+   "o": [
+    "the circumstances at the job",
+    "the work contract's length",
+    "the way to the workplace"
+   ],
+   "clue": "være",
+   "why": {
+    "da": "arbejdsforhold = alt omkring arbejdet.",
+    "en": "Everything about how the job is."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Stress og støj er en del af dårlige ___.",
+   "en": "Stress and noise are part of poor working conditions.",
+   "a": "arbejdsforhold",
+   "clue": "dårlige",
+   "why": {
+    "da": "dårlige arbejdsforhold: ubestemt flertal.",
+    "en": "Indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har gode arbejdsforhold.",
+   "en": "We have good working conditions.",
+   "ok": [
+    "Vi har gode arbejdsforhold"
+   ],
+   "clue": "gode",
+   "why": {
+    "da": "gode + arbejdsforhold.",
+    "en": "gode + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Arbejdsforholdene er vigtige for mig.",
+   "en": "The working conditions are important to me.",
+   "ok": [
+    "Arbejdsforholdene er vigtige for mig",
+    "For mig er arbejdsforholdene vigtige"
+   ],
+   "clue": "vigtige",
+   "why": {
+    "da": "Flertal: vigtige.",
+    "en": "Plural: vigtige."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi skal tale om arbejdsforholdene på mødet.",
+   "en": "We are going to talk about the working conditions at the meeting.",
+   "a": "arbejdsforholdene",
+   "o": [
+    "arbejdsforholdene",
+    "arbejdsforhold",
+    "arbejdsforholdenes"
+   ],
+   "why": {
+    "da": "-ene: bestemt flertal.",
+    "en": "-ene: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Lønnen er fin, men ___ er elendige.",
+   "en": "The pay is fine, but the working conditions are awful.",
+   "a": "arbejdsforholdene",
+   "clue": "elendige",
+   "why": {
+    "da": "Bestemt flertal: arbejdsforholdene.",
+    "en": "Definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hos os er der gode ___ for unge lærlinge.",
+   "en": "We have good working conditions for young apprentices.",
+   "a": "arbejdsforhold",
+   "o": [
+    "arbejdsforhold",
+    "arbejdsforholdet",
+    "arbejdsforholdene"
+   ],
+   "clue": "gode",
+   "why": {
+    "da": "gode + ubestemt flertal.",
+    "en": "gode + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

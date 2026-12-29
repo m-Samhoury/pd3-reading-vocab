@@ -1,0 +1,323 @@
+{
+ "v": 1,
+ "id": "o:tjekke_nyhederne",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tjekke nyhederne"
+  },
+  {
+   "label": "Nutid",
+   "form": "tjekker nyhederne"
+  },
+  {
+   "label": "Datid",
+   "form": "tjekkede nyhederne"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har tjekket nyhederne"
+  }
+ ],
+ "words": [
+  "tjekke",
+  "tjekker",
+  "tjekkede",
+  "tjekket",
+  "nyhederne"
+ ],
+ "partner": "tjekke nyhederne på mobilen / på nettet",
+ "family": "at tjekke → et tjek",
+ "home": {
+  "id": "h",
+  "da": "Fx tjekker mange nyhederne, mens de venter på bussen.",
+  "en": "For example, many people check the news while they wait for the bus.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tjekke_nyhederne"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg plejer at tjekke nyhederne om morgenen.",
+   "en": "I usually check the news in the morning.",
+   "a": "I usually check the news in the morning.",
+   "o": [
+    "I usually check the news in the morning.",
+    "I usually make the news in the morning.",
+    "I usually miss the news in the morning."
+   ],
+   "clue": "tjekke",
+   "why": {
+    "da": "tjekke = se hurtigt efter.",
+    "en": "tjekke = take a quick look."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Han tjekker nyhederne, før han står op.",
+   "en": "He checks the news before he gets up.",
+   "a": "tjekker",
+   "o": [
+    "tjekker",
+    "tjekke",
+    "tjekket"
+   ],
+   "clue": "før",
+   "why": {
+    "da": "tjekker er nutid.",
+    "en": "tjekker is present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I morges ___ jeg nyhederne i bussen.",
+   "en": "This morning I checked the news on the bus.",
+   "a": "tjekkede",
+   "o": [
+    "tjekkede",
+    "tjekker",
+    "tjekket"
+   ],
+   "clue": "I morges",
+   "why": {
+    "da": "I morges er forbi: datid.",
+    "en": "This morning is over: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ nyhederne i dag?",
+   "en": "Have you checked the news today?",
+   "a": "tjekket",
+   "o": [
+    "tjekket",
+    "tjekkede",
+    "tjekke"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + tjekket.",
+    "en": "har + tjekket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange kan ikke lade være med at ___ nyhederne hele dagen.",
+   "en": "Many cannot help checking the news all day.",
+   "a": "tjekke",
+   "o": [
+    "tjekke",
+    "tjekker",
+    "tjekket"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "Efter at: navnemåde.",
+    "en": "After at: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg tjekker nyhederne ___ min telefon.",
+   "en": "I check the news on my phone.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til"
+   ],
+   "clue": "telefon",
+   "why": {
+    "da": "på telefonen.",
+    "en": "on the phone: på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hun tjekker nyhederne i sin frokostpause.",
+   "en": "She checks the news in her lunch break.",
+   "a": "looks quickly at the news",
+   "o": [
+    "looks quickly at the news",
+    "writes the news",
+    "reads out the news"
+   ],
+   "clue": "frokostpause",
+   "why": {
+    "da": "tjekke = kigge hurtigt.",
+    "en": "tjekke = glance at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Han vågnede og ___ straks nyhederne.",
+   "en": "He woke up and checked the news at once.",
+   "a": "tjekkede",
+   "o": [
+    "tjekkede",
+    "tjekket",
+    "tjekke"
+   ],
+   "clue": "vågnede",
+   "why": {
+    "da": "vågnede og tjekkede: begge i datid.",
+    "en": "Both verbs in the past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Før jeg går i seng, plejer jeg at ___ nyhederne en sidste gang.",
+   "en": "Before I go to bed, I usually check the news one last time.",
+   "a": "tjekke",
+   "clue": "at",
+   "why": {
+    "da": "Efter at: navnemåde.",
+    "en": "After at: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg tjekker nyhederne hver morgen.",
+   "en": "I check the news every morning.",
+   "ok": [
+    "Jeg tjekker nyhederne (hver morgen|hver eneste morgen)",
+    "Hver morgen tjekker jeg nyhederne"
+   ],
+   "clue": "hver morgen",
+   "why": {
+    "da": "hver morgen: nutid.",
+    "en": "every morning: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi tjekkede nyhederne i går aftes.",
+   "en": "We checked the news last night.",
+   "ok": [
+    "Vi tjekkede nyhederne (i aftes|i går aftes|i går aften)",
+    "(I aftes|I går aftes|I går aften) tjekkede vi nyhederne"
+   ],
+   "clue": "i går aftes",
+   "why": {
+    "da": "Datid: tjekkede.",
+    "en": "Past: tjekkede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Min far tjekkede nyhederne flere gange om dagen.",
+   "en": "My father checked the news several times a day.",
+   "a": "tjekkede",
+   "o": [
+    "tjekkede",
+    "tjekker",
+    "tjekket"
+   ],
+   "clue": "gange",
+   "why": {
+    "da": "tjekkede er datid.",
+    "en": "tjekkede is past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg har endnu ikke ___ nyhederne i dag.",
+   "en": "I have not checked the news yet today.",
+   "a": "tjekket",
+   "clue": "har",
+   "why": {
+    "da": "har + tillægsform: tjekket.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Lad være med at tjekke nyhederne midt om natten.",
+   "en": "Don't check the news in the middle of the night.",
+   "a": "Don't check the news at night.",
+   "o": [
+    "Don't check the news at night.",
+    "You should check the news at night.",
+    "Nobody writes news at night."
+   ],
+   "clue": "Lad være",
+   "why": {
+    "da": "Lad være med at = gør det ikke.",
+    "en": "Lad være med at = don't."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

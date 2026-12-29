@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "o:faa_ondt_i",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at få ondt i"
+  },
+  {
+   "label": "Nutid",
+   "form": "får ondt i"
+  },
+  {
+   "label": "Datid",
+   "form": "fik ondt i"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har fået ondt i"
+  }
+ ],
+ "words": [
+  "få",
+  "får",
+  "fik",
+  "fået"
+ ],
+ "partner": "få ondt i ryggen / maven / hovedet",
+ "family": "det gør ondt → at få ondt",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at arbejdet er hårdt både fysisk og psykisk, og mange får ondt i ryggen eller stress, mens en ingeniør sidder ved en computer.",
+  "en": "Another reason is that the work is hard both physically and mentally, and many get back pain or stress, while an engineer sits at a computer.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:faa_ondt_i"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg får tit ondt i hovedet foran skærmen.",
+   "en": "I often get a headache in front of the screen.",
+   "a": "får",
+   "o": [
+    "får",
+    "få",
+    "fik"
+   ],
+   "why": {
+    "da": "-r til sidst: nutid, får.",
+    "en": "-r at the end: present tense, får."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Efter flytningen fik han ondt i ryggen.",
+   "en": "After the move he got a pain in his back.",
+   "a": "After the move he got a pain in his back.",
+   "o": [
+    "After the move he got a pain in his back.",
+    "After the move he got a new back door.",
+    "After the move he turned back."
+   ],
+   "clue": "ondt",
+   "why": {
+    "da": "få ondt i = begynde at have smerter.",
+    "en": "To start to hurt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ min datter ondt i maven.",
+   "en": "Yesterday my daughter got a stomach ache.",
+   "a": "fik",
+   "o": [
+    "fik",
+    "får",
+    "få"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid, fik.",
+    "en": "Yesterday: past tense, fik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ___ ondt i knæet af at løbe.",
+   "en": "I have got a pain in my knee from running.",
+   "a": "fået",
+   "o": [
+    "fået",
+    "fik",
+    "får"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "Efter har: fået.",
+    "en": "After har: fået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man kan få ondt ___ nakken af at sidde sådan.",
+   "en": "You can get a pain in your neck from sitting like that.",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "ved"
+   ],
+   "clue": "nakken",
+   "why": {
+    "da": "ondt i en del af kroppen.",
+    "en": "Pain in a body part = i."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun har løftet tunge kasser og fået ondt i ___.",
+   "en": "She has lifted heavy boxes and got back pain.",
+   "a": "ryggen",
+   "o": [
+    "ryggen",
+    "ryg",
+    "rygge"
+   ],
+   "clue": "ondt i",
+   "why": {
+    "da": "ondt i ryggen: bestemt form.",
+    "en": "Body parts take the definite form here."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Han får let ondt i maven før en eksamen.",
+   "en": "He easily gets a stomach ache before an exam.",
+   "a": "his stomach starts to hurt",
+   "o": [
+    "his stomach starts to hurt",
+    "he becomes very hungry",
+    "he feels sorry for others"
+   ],
+   "clue": "maven",
+   "why": {
+    "da": "ondt i maven = smerter i maven, her af nervøsitet.",
+    "en": "Pain in the stomach, here from nerves."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis du sidder forkert, kan du ___ ondt i skuldrene.",
+   "en": "If you sit wrongly, you can get a pain in your shoulders.",
+   "a": "få",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: få.",
+    "en": "After kan: få."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg får ondt i ryggen.",
+   "en": "I get a pain in my back.",
+   "ok": [
+    "Jeg får ondt i (ryggen|min ryg)"
+   ],
+   "clue": "ryggen",
+   "why": {
+    "da": "få ondt i ryggen.",
+    "en": "get back pain."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun fik ondt i halsen i går.",
+   "en": "She got a sore throat yesterday.",
+   "ok": [
+    "Hun fik ondt i (halsen|sin hals) i går",
+    "I går fik hun ondt i (halsen|sin hals)"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "i går: fik.",
+    "en": "yesterday: fik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Bagefter fik jeg ondt i benene.",
+   "en": "Afterwards my legs started to hurt.",
+   "a": "fik",
+   "o": [
+    "fik",
+    "får",
+    "fået"
+   ],
+   "why": {
+    "da": "fik = datid.",
+    "en": "fik = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Når jeg drikker for lidt vand, ___ jeg ondt i hovedet.",
+   "en": "When I drink too little water, I get a headache.",
+   "a": "får",
+   "clue": "drikker",
+   "why": {
+    "da": "Nutid: får.",
+    "en": "Present tense: får."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Pas på, at du ikke ___ ondt i fødderne på turen.",
+   "en": "Be careful that you do not get sore feet on the trip.",
+   "a": "får",
+   "o": [
+    "får",
+    "fået",
+    "få"
+   ],
+   "clue": "Pas på",
+   "why": {
+    "da": "I ledsætningen skal der være nutid: får.",
+    "en": "The clause needs present tense: får."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
