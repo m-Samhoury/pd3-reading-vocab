@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check the sentence bank of Ord & Fraser (PD3-81): src/ord-sentences/<name>.json, one file per own word.
+"""Check the sentence bank of Ord & Fraser (PD3-81): src/ord-sentences/<name>.json, one file per own word,
+and src/ord-sentences/oral/<name>.json, one per exam topic word (PD3-89).
 
     python3 src/scripts/check_ord_sentences.py [DIR]
 
@@ -18,6 +19,8 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 BANK = os.path.join(HERE, "..", "ord-sentences")
 PICS = os.path.join(HERE, "..", "ord-pics.json")
+sys.path.insert(0, HERE)
+from build_ord import FAMILIES  # noqa: E402
 EXAMS = os.environ.get("PD3_EXAMS", os.path.expanduser("~/StudioProjects/PD3 samples collection (2004-2024)"))
 
 GAP = "___"
@@ -137,12 +140,21 @@ class Checker:
         with open(os.path.join(exams_root, "pd3-data", "egne-ord.json"), encoding="utf-8") as f:
             own = json.load(f)
         self.words, self.phrases = own["words"], own["phrases"]
+        ov, self.oral = os.path.join(exams_root, "pd3-data", "oral-vocab.json"), {}
+        if os.path.exists(ov):
+            with open(ov, encoding="utf-8") as f:
+                topics = json.load(f)["topics"]
+            # a word in two topics: the build takes the first one in family order
+            for t in sorted(topics, key=lambda t: FAMILIES.index(t["family"]) if t.get("family") in FAMILIES else len(FAMILIES)):
+                for w in t["words"]:
+                    self.oral.setdefault(w["id"], w)
         with open(pics, encoding="utf-8") as f:
             self.drawn = set(json.load(f)["items"])
         self.exams = Exams(exams_root)
         self.today = today or datetime.date.today()
         self.errors, self.warnings = [], []
         self.seen = {}   # sentence -> where it was first
+        self.oral_homes = set()   # exam words may share their exam sentence
 
     def error(self, where, msg):
         self.errors.append(f"{where}: {msg}")
@@ -159,11 +171,13 @@ class Checker:
                 self.error(where, f"unknown field {k}")
 
     def check_dir(self, folder):
-        paths = sorted(glob.glob(os.path.join(folder, "*.json")))
+        paths = sorted(glob.glob(os.path.join(folder, "*.json"))) + sorted(glob.glob(os.path.join(folder, "oral", "*.json")))
         if not paths:
             self.error(folder, "no sentence files here")
         for path in paths:
             name = os.path.basename(path)
+            if os.path.basename(os.path.dirname(path)) == "oral":
+                name = "oral/" + name
             try:
                 with open(path, encoding="utf-8") as f:
                     bank = json.load(f, object_pairs_hook=no_repeats)
@@ -177,14 +191,16 @@ class Checker:
         return not self.errors
 
     def check_file(self, name, bank):
-        stem = name[:-len(".json")]
+        oral = name.startswith("oral/")   # an exam topic word (PD3-89): its one sentence is the home sentence
+        stem = os.path.basename(name)[:-len(".json")]
+        pre = "o:" if oral else "e:"
         self.keys(name, bank, TOP)
         if type(bank.get("v")) is not int or bank["v"] != 1:
             self.error(name, "v must be 1")
-        if bank.get("id") != "e:" + stem:
-            self.error(name, f"id must be e:{stem}, as the file name says")
-        if stem not in self.words:
-            self.error(name, f"e:{stem} is not a word in egne-ord.json")
+        if bank.get("id") != pre + stem:
+            self.error(name, f"id must be {pre}{stem}, as the file name says")
+        if stem not in (self.oral if oral else self.words):
+            self.error(name, f"{pre}{stem} is not a word in {'oral-vocab.json' if oral else 'egne-ord.json'}")
         if bank.get("pos") not in POS:
             self.error(name, f"pos must be one of {', '.join(POS)}")
         forms = bank.get("forms")
@@ -211,7 +227,10 @@ class Checker:
             if is_text(home.get("da")):
                 if "_" in home["da"]:
                     self.error(f"{name} h", "home has no gap")
-                self.sentence(f"{name} h", stem, home["da"], home.get("src"), phrases)
+                self.sentence(f"{name} h", pre + stem, home["da"], home.get("src"), phrases)
+                if oral and stem in self.oral and (home["da"] != " ".join(self.oral[stem]["sentence"].split())
+                                                   or home.get("src") != {"kind": "phrase", "id": pre + stem}):
+                    self.error(f"{name} h", "home of an exam word is its sentence in oral-vocab.json, src phrase " + pre + stem)
         else:
             self.error(name, "home must be an object")
 
@@ -244,7 +263,7 @@ class Checker:
                     self.error(where, f"type {typ} does not belong in step {step}")
                 if typ == "type":
                     typed.add(step)
-            self.check_task(where, stem, t, typ, words, phrases)
+            self.check_task(where, pre + stem, t, typ, words, phrases)
 
         for step, least in MIN_STEP.items():
             if steps.get(step, 0) < least:
@@ -258,17 +277,17 @@ class Checker:
         if len(tasks) < MIN_TASKS:
             self.error(name, f"{len(tasks)} tasks, needs {MIN_TASKS}")
         sits = [t for t in tasks if isinstance(t, dict) and t.get("type") == "sit"]
-        if "e:" + stem in self.drawn:
+        if pre + stem in self.drawn:
             if sits:
                 self.error(name, "a sit task, but the word has a drawing")
         elif not sits:
             self.error(name, "the word has no drawing, so it needs a sit task")
-        for i in range(1, 5):
+        for i in () if oral else range(1, 5):
             pid = f"e:{stem}_{i}"
             if pid[2:] in self.phrases and phrases.count(pid) != 1:
                 self.error(name, f"phrase {pid} is used {phrases.count(pid)} times, must be 1")
 
-    def check_task(self, where, stem, t, typ, words, phrases):
+    def check_task(self, where, wid, t, typ, words, phrases):
         optional = ("clue",) if typ != "sit" else ()
         self.keys(where, t, ("id", "step", "type", "why") + NEEDS[typ], optional)
         why = t.get("why")
@@ -312,7 +331,7 @@ class Checker:
             self.error(where, "clue is not in the sentence")
         if typ == "tr":
             self.check_ok(where, t.get("ok"), da, words)
-        self.sentence(where, stem, whole, t.get("src"), phrases)
+        self.sentence(where, wid, whole, t.get("src"), phrases)
 
     def check_ok(self, where, ok, da, words):
         if not texts(ok):
@@ -332,13 +351,16 @@ class Checker:
                 self.error(where, f"accepted answer without the word: {x!r}")
                 break
 
-    def sentence(self, where, stem, whole, src, phrases):
+    def sentence(self, where, wid, whole, src, phrases):
         """One whole sentence and its source."""
         key = same_key(whole)
-        if key in self.seen:
+        oral_home = wid.startswith("o:") and where.endswith(" h")
+        if key in self.seen and not (oral_home and key in self.oral_homes):
             self.error(where, f"the same sentence as {self.seen[key]}")
         else:
-            self.seen[key] = where
+            self.seen.setdefault(key, where)
+            if oral_home:
+                self.oral_homes.add(key)
         if not isinstance(src, dict) or not isinstance(src.get("kind"), str) or src["kind"] not in SRC:
             self.error(where, f"src needs a kind: {', '.join(SRC)}")
             return
@@ -352,7 +374,11 @@ class Checker:
             (self.error if kind == "written" else self.warn)(where, f"{count} words, more than {MAX_WORDS}")
         if kind == "phrase":
             pid = src.get("id")
-            own = isinstance(pid, str) and re.fullmatch(re.escape(f"e:{stem}_") + "[1-4]", pid)
+            if wid.startswith("o:"):
+                if pid != wid or whole != " ".join(self.oral.get(wid[2:], {}).get("sentence", "").split()):
+                    self.error(where, f"not the sentence of {wid}")
+                return
+            own = isinstance(pid, str) and re.fullmatch(re.escape(wid + "_") + "[1-4]", pid)
             if not own or pid[2:] not in self.phrases:
                 self.error(where, f"{pid} is not one of the word's own phrases")
                 return

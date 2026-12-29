@@ -1,0 +1,312 @@
+{
+ "v": 1,
+ "id": "o:social_kontakt",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "en social kontakt"
+  },
+  {
+   "label": "Flertal",
+   "form": "sociale kontakter"
+  },
+  {
+   "label": "Uden artikel",
+   "form": "social kontakt"
+  }
+ ],
+ "words": [
+  "social",
+  "sociale",
+  "kontakt",
+  "kontakter",
+  "kontakten"
+ ],
+ "partner": "få social kontakt med + nogen",
+ "family": "social; en kontakt → at kontakte",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de får nye sociale kontakter, så de ikke føler sig alene.",
+  "en": "Another reason is that they get new social contacts, so they don't feel alone.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:social_kontakt"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ensom mand møder nye mennesker på et aftenhold og taler med dem.",
+   "o": [
+    "En ensom mand møder nye mennesker på et aftenhold og taler med dem.",
+    "En dame sætter en stikkontakt op.",
+    "En mand læser en bog alene."
+   ],
+   "why": {
+    "da": "Social kontakt = at være sammen med mennesker.",
+    "en": "being with people."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Mange savner social kontakt, når de arbejder hjemme.",
+   "en": "Many miss social contact when they work from home.",
+   "a": "They miss being with people.",
+   "o": [
+    "They miss being with people.",
+    "They miss their social media.",
+    "They miss the telephone contact numbers."
+   ],
+   "clue": "savner",
+   "why": {
+    "da": "social kontakt = samvær.",
+    "en": "company."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Arbejdet giver mig mange sociale ___.",
+   "en": "Work gives me many social contacts.",
+   "a": "kontakter",
+   "o": [
+    "kontakter",
+    "kontakt",
+    "kontakten"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Man får nye ___ kontakter i en forening.",
+   "en": "You get new social contacts in an association.",
+   "a": "sociale",
+   "o": [
+    "sociale",
+    "social",
+    "socialt"
+   ],
+   "clue": "kontakter",
+   "why": {
+    "da": "flertal: tillægsord med -e.",
+    "en": "plural -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Et arbejde giver en form for ___ kontakt.",
+   "en": "A job gives a kind of social contact.",
+   "a": "social",
+   "o": [
+    "social",
+    "sociale",
+    "socialt"
+   ],
+   "clue": "kontakt",
+   "why": {
+    "da": "kontakt er et en-ord: social.",
+    "en": "en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Det er godt at have social kontakt ___ sine naboer.",
+   "en": "It is good to have social contact with your neighbours.",
+   "a": "med",
+   "o": [
+    "med",
+    "til",
+    "på"
+   ],
+   "clue": "kontakt",
+   "why": {
+    "da": "kontakt med nogen.",
+    "en": "contact with: med."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Uden social kontakt bliver man let ensom.",
+   "en": "Without social contact you easily become lonely.",
+   "a": "Having no company can make you lonely.",
+   "o": [
+    "Having no company can make you lonely.",
+    "Company makes you lonely.",
+    "Lonely people have many contacts."
+   ],
+   "clue": "Uden",
+   "why": {
+    "da": "uden = hvis man ikke har.",
+    "en": "without."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Skolen er et vigtigt sted for børns sociale kontakter.",
+   "en": "School is an important place for children's social contacts.",
+   "a": "relationships with other people",
+   "o": [
+    "relationships with other people",
+    "electrical sockets",
+    "phone numbers of teachers"
+   ],
+   "clue": "Skolen",
+   "why": {
+    "da": "kontakter = mennesker, man kender.",
+    "en": "people you know."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange vælger et fritidsjob for at få social ___.",
+   "en": "Many choose a spare-time job to get social contact.",
+   "a": "kontakt",
+   "clue": "social",
+   "why": {
+    "da": "uden artikel i ental.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ældre mennesker har brug for social kontakt.",
+   "en": "Old people need social contact.",
+   "ok": [
+    "(Ældre|Gamle|Ældre mennesker|Gamle mennesker) (har brug for|har behov for) social kontakt"
+   ],
+   "clue": "brug",
+   "why": {
+    "da": "social kontakt uden en.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg får social kontakt på arbejdet.",
+   "en": "I get social contact at work.",
+   "ok": [
+    "Jeg får social kontakt (på arbejdet|på mit arbejde|på jobbet)",
+    "(På arbejdet|På mit arbejde|På jobbet) får jeg social kontakt"
+   ],
+   "clue": "på arbejdet",
+   "why": {
+    "da": "få social kontakt.",
+    "en": "get social contact."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Når man går tur med hunden, får man ofte nye sociale ___.",
+   "en": "When you walk the dog, you often get new social contacts.",
+   "a": "kontakter",
+   "clue": "nye",
+   "why": {
+    "da": "nye + flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sociale kontakter er godt for humøret.",
+   "en": "Social contacts are good for your mood.",
+   "a": "kontakter",
+   "o": [
+    "kontakter",
+    "kontakt",
+    "kontakten"
+   ],
+   "clue": "Sociale",
+   "why": {
+    "da": "flertal: -er.",
+    "en": "plural -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun har ingen ___ kontakt med sine kolleger efter arbejde.",
+   "en": "She has no social contact with her colleagues after work.",
+   "a": "social",
+   "o": [
+    "social",
+    "sociale",
+    "socialt"
+   ],
+   "clue": "kontakt",
+   "why": {
+    "da": "ingen + en-ord ental: social.",
+    "en": "en-word singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,324 @@
+{
+ "v": 1,
+ "id": "o:have_travlt",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at have travlt"
+  },
+  {
+   "label": "Nutid",
+   "form": "har travlt"
+  },
+  {
+   "label": "Datid",
+   "form": "havde travlt"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har haft travlt"
+  }
+ ],
+ "words": [
+  "have",
+  "har",
+  "havde",
+  "haft",
+  "travlt"
+ ],
+ "partner": "have travlt (med noget / med at …)",
+ "family": "travlhed → travl → travlt",
+ "home": {
+  "id": "h",
+  "da": "På den ene side kan institutionerne spare penge, og de frivillige kan give ekstra tid til fx de ældre, fordi personalet ofte har travlt.",
+  "en": "On the one hand, the institutions can save money, and the volunteers can give extra time to, for example, the elderly, because the staff are often busy.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:have_travlt"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Bageren har travlt om lørdagen.",
+   "en": "The baker is busy on Saturdays.",
+   "a": "travlt",
+   "o": [
+    "travlt",
+    "travl",
+    "travle"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "have travlt: med -t.",
+    "en": "with -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg har travlt i dag.",
+   "en": "I am busy today.",
+   "a": "I have a lot to do today.",
+   "o": [
+    "I have a lot to do today.",
+    "I have a day off today.",
+    "I am travelling today."
+   ],
+   "clue": "travlt",
+   "why": {
+    "da": "travlt = mange ting at nå.",
+    "en": "busy, not travel."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Lige nu ___ de travlt på kontoret.",
+   "en": "They are busy at the office right now.",
+   "a": "har",
+   "o": [
+    "har",
+    "havde",
+    "haft"
+   ],
+   "clue": "Lige nu",
+   "why": {
+    "da": "Lige nu: nutid har.",
+    "en": "now: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I december ___ vi rigtig travlt.",
+   "en": "In December we were really busy.",
+   "a": "havde",
+   "o": [
+    "havde",
+    "har haft",
+    "have"
+   ],
+   "clue": "I december",
+   "why": {
+    "da": "Fortælling om fortiden: havde.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har ___ travlt hele ugen.",
+   "en": "She has been busy all week.",
+   "a": "haft",
+   "o": [
+    "haft",
+    "havde",
+    "have"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + haft.",
+    "en": "have + haft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han har travlt ___ at læse til eksamen.",
+   "en": "He is busy studying for the exam.",
+   "a": "med",
+   "o": [
+    "med",
+    "på",
+    "til"
+   ],
+   "clue": "travlt",
+   "why": {
+    "da": "have travlt med at + navnemåde.",
+    "en": "busy with."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vi har ikke så travlt om sommeren.",
+   "en": "We are not so busy in summer.",
+   "a": "There is less to do in summer.",
+   "o": [
+    "There is less to do in summer.",
+    "We travel less in summer.",
+    "We work harder in summer."
+   ],
+   "clue": "ikke så",
+   "why": {
+    "da": "ikke så travlt = roligere.",
+    "en": "less busy."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Der er nemlig altid nogle, der har travlt, når andre holder ferie.",
+   "en": "There are always some who are busy while others are on holiday.",
+   "a": "they have a lot of work",
+   "o": [
+    "they have a lot of work",
+    "they travel a lot",
+    "they are in a bad mood"
+   ],
+   "clue": "andre holder ferie",
+   "why": {
+    "da": "travlt i modsætning til ferie.",
+    "en": "opposite of holiday."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2014v",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Undskyld, jeg kan ikke snakke, jeg har ___.",
+   "en": "Sorry, I cannot talk, I am busy.",
+   "a": "travlt",
+   "clue": "kan ikke snakke",
+   "why": {
+    "da": "have travlt: med -t.",
+    "en": "with -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Personalet har meget travlt.",
+   "en": "The staff are very busy.",
+   "ok": [
+    "Personalet har (meget|rigtig) travlt"
+   ],
+   "clue": "meget",
+   "why": {
+    "da": "have travlt, ikke være travl.",
+    "en": "have travlt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg havde travlt i går.",
+   "en": "I was busy yesterday.",
+   "ok": [
+    "Jeg havde (meget travlt|travlt) i går",
+    "I går havde jeg (meget travlt|travlt)"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "datid: havde.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sygeplejerskerne har haft travlt i nat.",
+   "en": "The nurses have been busy tonight.",
+   "a": "haft",
+   "o": [
+    "haft",
+    "havde",
+    "have"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + haft.",
+    "en": "have + haft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Før jul ___ butikkerne altid travlt.",
+   "en": "Before Christmas the shops are always busy.",
+   "a": "har",
+   "clue": "altid",
+   "why": {
+    "da": "altid: nutid har.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vi skal nok få ___ til foråret, når gæsterne kommer.",
+   "en": "We will surely get busy in spring when the guests come.",
+   "a": "travlt",
+   "o": [
+    "travlt",
+    "travl",
+    "travle"
+   ],
+   "clue": "få",
+   "why": {
+    "da": "få travlt: -t.",
+    "en": "get busy: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

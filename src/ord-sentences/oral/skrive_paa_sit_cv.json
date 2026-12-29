@@ -1,0 +1,322 @@
+{
+ "v": 1,
+ "id": "o:skrive_paa_sit_cv",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at skrive på sit CV"
+  },
+  {
+   "label": "Nutid",
+   "form": "skriver på sit CV"
+  },
+  {
+   "label": "Datid",
+   "form": "skrev på sit CV"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skrevet på sit CV"
+  }
+ ],
+ "words": [
+  "skrive",
+  "skriver",
+  "skrev",
+  "skrevet",
+  "CV"
+ ],
+ "partner": "skrive noget på sit CV",
+ "family": "at skrive → et CV",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de får erfaring og nye sociale færdigheder, som de kan skrive på deres CV.",
+  "en": "Another reason is that they get experience and new social skills that they can put on their CV.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skrive_paa_sit_cv"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Har du skrevet dit kursus på dit CV?",
+   "en": "Have you put your course on your CV?",
+   "a": "skrevet",
+   "o": [
+    "skrevet",
+    "skrev",
+    "skriver"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + skrevet.",
+    "en": "have + skrevet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Du kan skrive dit sommerjob på dit CV.",
+   "en": "You can put your summer job on your CV.",
+   "a": "Add the summer job to your CV.",
+   "o": [
+    "Add the summer job to your CV.",
+    "Apply for a summer job with your CV.",
+    "Write to your boss about summer."
+   ],
+   "clue": "dit CV",
+   "why": {
+    "da": "skrive på sit CV = notere det dér.",
+    "en": "put on one's CV."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun ___ altid sine kurser på sit CV.",
+   "en": "She always puts her courses on her CV.",
+   "a": "skriver",
+   "o": [
+    "skriver",
+    "skrive",
+    "skrevet"
+   ],
+   "clue": "altid",
+   "why": {
+    "da": "En vane: nutid.",
+    "en": "A habit: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ han sin nye uddannelse på CV'et.",
+   "en": "Yesterday he put his new education on his CV.",
+   "a": "skrev",
+   "o": [
+    "skrev",
+    "skriver",
+    "skrevet"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid skrev.",
+    "en": "Yesterday: skrev."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ___ mit frivillige arbejde på mit CV.",
+   "en": "I have put my volunteer work on my CV.",
+   "a": "skrevet",
+   "o": [
+    "skrevet",
+    "skrev",
+    "skrive"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skrevet.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Du bør skrive dine sprog ___ dit CV.",
+   "en": "You should put your languages on your CV.",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "til"
+   ],
+   "clue": "CV",
+   "why": {
+    "da": "skrive noget på sit CV.",
+    "en": "on one's CV: på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det ser godt ud på et CV.",
+   "en": "It looks good on a CV.",
+   "a": "It makes your CV more attractive.",
+   "o": [
+    "It makes your CV more attractive.",
+    "Your CV is nicely designed.",
+    "You must rewrite your CV."
+   ],
+   "clue": "ser godt ud",
+   "why": {
+    "da": "ser godt ud = gør et godt indtryk.",
+    "en": "looks good."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Han skriver sin praktik på ___ CV.",
+   "en": "He puts his internship on his own CV.",
+   "a": "sit",
+   "o": [
+    "sit",
+    "sin",
+    "sine"
+   ],
+   "clue": "CV",
+   "why": {
+    "da": "et CV: sit.",
+    "en": "et-word: sit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Det er en god idé at ___ sin erfaring på sit CV.",
+   "en": "It is a good idea to put your experience on your CV.",
+   "a": "skrive",
+   "clue": "at",
+   "why": {
+    "da": "Efter at: navnemåde.",
+    "en": "After at: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg kan skrive det på mit CV.",
+   "en": "I can put it on my CV.",
+   "ok": [
+    "Jeg kan (skrive|sætte) det på mit CV",
+    "Det kan jeg (skrive|sætte) på mit CV"
+   ],
+   "clue": "mit",
+   "why": {
+    "da": "på mit CV.",
+    "en": "on my CV."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun skrev jobbet på sit CV.",
+   "en": "She put the job on her CV.",
+   "ok": [
+    "Hun (skrev|har skrevet) (jobbet|arbejdet) på sit CV"
+   ],
+   "clue": "sit",
+   "why": {
+    "da": "sit = hendes eget CV.",
+    "en": "sit: her own CV."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Sidste uge ___ jeg de nye kurser på mit CV.",
+   "en": "Last week I put the new courses on my CV.",
+   "a": "skrev",
+   "clue": "Sidste uge",
+   "why": {
+    "da": "Datid: skrev.",
+    "en": "Past: skrev."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Mange unge har skrevet frivilligt arbejde på deres CV.",
+   "en": "Many young people have put volunteer work on their CV.",
+   "a": "skrevet",
+   "o": [
+    "skrevet",
+    "skrev",
+    "skriver"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skrevet.",
+    "en": "have + skrevet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "De studerende skriver erfaringen på ___ CV.",
+   "en": "The students put the experience on their CV.",
+   "a": "deres",
+   "o": [
+    "deres",
+    "sit",
+    "sine"
+   ],
+   "clue": "De studerende",
+   "why": {
+    "da": "Flertalssubjekt: deres, ikke sit.",
+    "en": "plural subject: deres."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

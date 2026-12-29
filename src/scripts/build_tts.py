@@ -219,8 +219,11 @@ BANK_GROUP = {"hear": 0, "mean": 0, "pick": 2, "type": 2, "sense": 2, "tr": 3}  
 def bank_texts(folder):
     """[(id, text)] of the sentence bank in folder, in recording order. A missing folder: []. A file that cannot be read stops."""
     groups = [[], [], [], []]
-    for path in sorted(glob.glob(os.path.join(glob.escape(folder), "*.json"))):
+    base = glob.escape(folder)     # own words first, then the exam topic words in oral/ (PD3-89)
+    for path in sorted(glob.glob(os.path.join(base, "*.json"))) + sorted(glob.glob(os.path.join(base, "oral", "*.json"))):
         name = os.path.splitext(os.path.basename(path))[0]
+        if os.path.basename(os.path.dirname(path)) == "oral":
+            name = "o-" + name
         try:
             with open(path, encoding="utf-8") as f:
                 word = json.load(f)

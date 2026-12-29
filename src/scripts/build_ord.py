@@ -998,9 +998,12 @@ def load_bank(folder, items):
     if not folder or not os.path.isdir(folder):
         return {}
     own = {w["id"] for w in items if w["src"] == "f" and w.get("own")}
+    oral = {w["id"] for w in items if w["src"] == "o"}
     banks = {}
-    for path in sorted(glob.glob(os.path.join(glob.escape(folder), "*.json"))):
+    base = glob.escape(folder)   # own words at the top, exam topic words (PD3-89) in oral/
+    for path in sorted(glob.glob(os.path.join(base, "*.json"))) + sorted(glob.glob(os.path.join(base, "oral", "*.json"))):
         stem = os.path.basename(path)[:-5]
+        pre, known = ("o:", oral) if os.path.basename(os.path.dirname(path)) == "oral" else ("e:", own)
         try:
             with open(path, encoding="utf-8") as f:
                 bank = json.load(f)
@@ -1010,8 +1013,8 @@ def load_bank(folder, items):
             raise SystemExit(f"bank file not readable ({type(e).__name__}: {e}): {path}")
         if v != 1:
             raise SystemExit(f"bank file {path}: needs v 1, not {v!r}")
-        if iid != "e:" + stem or iid not in own or not re.fullmatch(r"[a-z0-9_-]+", stem):
-            raise SystemExit(f"bank file {path}: unknown id {iid!r} (it must be e:<file name> of one of the own words)")
+        if iid != pre + stem or iid not in known or not re.fullmatch(r"[a-z0-9_-]+", stem):
+            raise SystemExit(f"bank file {path}: unknown id {iid!r} (it must be {pre}<file name> of a word of the page)")
         banks[iid] = bank
     return banks
 
@@ -1036,7 +1039,7 @@ def bank_files(banks, manifest_path):
         size = len(js.encode("utf-8"))
         if size >= BANK_MAX:
             raise SystemExit(f"bank file of {iid} too large ({size // 1024} KB, max {BANK_MAX // 1024})")
-        fname = f"bank.{iid[2:]}.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
+        fname = f"bank.{'o-' if iid.startswith('o:') else ''}{iid[2:]}.{hashlib.sha1(js.encode('utf-8')).hexdigest()[:10]}.js"
         files[fname] = js
         names[iid] = "ord/" + fname
     return files, names

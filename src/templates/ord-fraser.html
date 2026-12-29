@@ -2694,7 +2694,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (!src) return null;
     const p = (...kids) => el("p", { class: "ord-src" }, ...kids);
     if (src.kind === "exam") return p(t("of.src.from") + " " + t("of.src.exam", src.term, src.part));
-    if (src.kind === "written") return p(t("of.src.written"), ai());
+    if (src.kind === "written" || (src.kind === "phrase" && /^o:/.test(src.id))) return p(t("of.src.written"), ai());
     if (src.kind === "phrase" || src.kind === "owner") return p(t("of.src.own"));
     if (src.kind !== "news") return null;
     const d = /^(\d{4})-(\d\d)-(\d\d)$/.exec(src.date || ""), text = [src.outlet, d ? +d[3] + "." + +d[2] + "." + d[1] : src.date].filter(Boolean).join(", ");
