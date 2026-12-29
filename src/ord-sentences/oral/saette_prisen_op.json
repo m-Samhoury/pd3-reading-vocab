@@ -1,0 +1,300 @@
+{
+ "v": 1,
+ "id": "o:saette_prisen_op",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at sætte prisen op"
+  },
+  {
+   "label": "Nutid",
+   "form": "sætter prisen op"
+  },
+  {
+   "label": "Datid",
+   "form": "satte prisen op"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har sat prisen op"
+  }
+ ],
+ "words": [
+  "sætte",
+  "sætter",
+  "satte",
+  "sat",
+  "pris",
+  "prisen",
+  "priserne"
+ ],
+ "partner": "sætte prisen op på + vare",
+ "family": "en pris → en prisstigning",
+ "home": {
+  "id": "h",
+  "da": "Regeringen vil sætte prisen op på cigaretter.",
+  "en": "The government wants to raise the price of cigarettes.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:saette_prisen_op"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Bageren satte prisen op på rugbrød.",
+   "en": "The baker raised the price of rye bread.",
+   "a": "satte",
+   "o": [
+    "satte",
+    "sætter",
+    "sat"
+   ],
+   "why": {
+    "da": "satte = datid.",
+    "en": "satte is past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Biografen har sat prisen op igen.",
+   "en": "The cinema has raised the price again.",
+   "a": "Tickets now cost more than before.",
+   "o": [
+    "Tickets now cost more than before.",
+    "Tickets now cost less than before.",
+    "The price list has been hung higher up."
+   ],
+   "clue": "op",
+   "why": {
+    "da": "sætte prisen op = gøre dyrere.",
+    "en": "to make it dearer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ de prisen op på buskort.",
+   "en": "Last year they raised the price of bus passes.",
+   "a": "satte",
+   "o": [
+    "satte",
+    "sætter",
+    "sætte"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Caféen er nødt til at ___ prisen op.",
+   "en": "The café has to raise the price.",
+   "a": "sætte",
+   "o": [
+    "sætte",
+    "sætter",
+    "sat"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man bør sætte prisen op ___ sodavand.",
+   "en": "They ought to raise the price of soft drinks.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "om"
+   ],
+   "clue": "prisen",
+   "why": {
+    "da": "prisen på + en vare.",
+    "en": "the price of = prisen på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hvis man sætter prisen op på alkohol, drikker unge måske mindre.",
+   "en": "If you raise the price of alcohol, young people may drink less.",
+   "a": "Dearer alcohol might make young people drink less.",
+   "o": [
+    "Dearer alcohol might make young people drink less.",
+    "Cheaper alcohol might make young people drink less.",
+    "Young people drink less, so alcohol gets dearer."
+   ],
+   "clue": "Hvis",
+   "why": {
+    "da": "sætte prisen op = gøre dyrere.",
+    "en": "make dearer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Butikken sætter ___ op på mælk fra 10 til 12 kroner.",
+   "en": "The shop is raising the price of milk from 10 to 12 kroner.",
+   "a": "prisen",
+   "clue": "fra 10 til 12",
+   "why": {
+    "da": "sætte prisen op på en vare.",
+    "en": "raise the price of an item."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "De vil sætte prisen op på benzin.",
+   "en": "They want to raise the price of petrol.",
+   "ok": [
+    "De vil (sætte|gerne sætte) prisen op på (benzin|benzinen)",
+    "De vil (sætte|gerne sætte) (benzinprisen|prisen på benzin) op"
+   ],
+   "why": {
+    "da": "sætte prisen op på.",
+    "en": "raise the price of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Fitnesscenteret har sat prisen op.",
+   "en": "The gym has raised the price.",
+   "ok": [
+    "(Fitnesscenteret|Fitnesscentret|Træningscenteret|Træningscentret) har sat prisen op"
+   ],
+   "why": {
+    "da": "har + sat.",
+    "en": "has raised = har sat op."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Mange butikker har ___ prisen op på kaffe.",
+   "en": "Many shops have raised the price of coffee.",
+   "a": "sat",
+   "o": [
+    "sat",
+    "sætte",
+    "satte"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + sat.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Når det bliver januar, ___ forsikringsselskabet prisen op.",
+   "en": "When January comes, the insurance company raises the price.",
+   "a": "sætter",
+   "clue": "bliver",
+   "why": {
+    "da": "Nutid som bliver: sætter.",
+    "en": "Present tense, like bliver."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Udlejeren må ikke bare sætte prisen op.",
+   "en": "The landlord may not just raise the price.",
+   "a": "The landlord cannot simply charge more.",
+   "o": [
+    "The landlord cannot simply charge more.",
+    "The landlord must lower the rent.",
+    "The landlord does not want to earn more."
+   ],
+   "clue": "ikke bare",
+   "why": {
+    "da": "må ikke bare = det har regler.",
+    "en": "there are rules for it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vil kantinen ___ prisen op efter sommerferien?",
+   "en": "Will the canteen raise the price after the summer holiday?",
+   "a": "sætte",
+   "o": [
+    "sætte",
+    "satte",
+    "sat"
+   ],
+   "clue": "Vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "v": 1,
+ "id": "o:langt_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Grundform",
+   "form": "langt til"
+  },
+  {
+   "label": "Højere grad",
+   "form": "længere til"
+  },
+  {
+   "label": "Højeste grad",
+   "form": "længst til"
+  }
+ ],
+ "words": [
+  "langt",
+  "længere",
+  "længst"
+ ],
+ "partner": "der er langt til + sted / tidspunkt",
+ "family": "lang → langt → en længde",
+ "home": {
+  "id": "h",
+  "da": "På den anden side bliver der langt til hospitalet for mange, især på landet.",
+  "en": "On the other hand, it becomes a long way to the hospital for many people, especially in the countryside.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:langt_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Der er længere til skolen nu.",
+   "en": "It is farther to the school now.",
+   "a": "længere",
+   "o": [
+    "længere",
+    "langt",
+    "længst"
+   ],
+   "why": {
+    "da": "længere = mere langt.",
+    "en": "længere = farther."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Der er langt til nærmeste butik.",
+   "en": "It is a long way to the nearest shop.",
+   "a": "The closest shop is far away.",
+   "o": [
+    "The closest shop is far away.",
+    "The closest shop is very big.",
+    "The closest shop opens late."
+   ],
+   "why": {
+    "da": "langt til = stor afstand.",
+    "en": "langt til = a great distance."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Fra min nye bolig er der ___ til arbejde end før.",
+   "en": "From my new home it is farther to work than before.",
+   "a": "længere",
+   "o": [
+    "længere",
+    "langt",
+    "længst"
+   ],
+   "clue": "end før",
+   "why": {
+    "da": "end: højere grad.",
+    "en": "end = than: comparative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Af os alle har Ali ___ til skole.",
+   "en": "Of all of us, Ali has the longest way to school.",
+   "a": "længst",
+   "o": [
+    "længst",
+    "længere",
+    "langt"
+   ],
+   "clue": "Af os alle",
+   "why": {
+    "da": "Af alle: højeste grad.",
+    "en": "Of all: superlative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Er der langt ___ stationen herfra?",
+   "en": "Is it far to the station from here?",
+   "a": "til",
+   "o": [
+    "til",
+    "på",
+    "af"
+   ],
+   "clue": "langt",
+   "why": {
+    "da": "langt til + et sted.",
+    "en": "far to = langt til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Der er stadig langt til sommerferien.",
+   "en": "The summer holiday is still a long way off.",
+   "a": "it will be a long time before it comes",
+   "o": [
+    "it will be a long time before it comes",
+    "the trip there is many kilometres",
+    "it will last for a very long time"
+   ],
+   "why": {
+    "da": "langt til kan også handle om tid.",
+    "en": "It can also be about time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Der er 40 kilometer til lægen, og det er meget ___ at cykle.",
+   "en": "It is 40 kilometres to the doctor, and that is very far to cycle.",
+   "a": "langt",
+   "clue": "40 kilometer",
+   "why": {
+    "da": "40 kilometer er langt.",
+    "en": "40 kilometres is far."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er langt til hospitalet.",
+   "en": "It is far to the hospital.",
+   "ok": [
+    "Der er langt til (hospitalet|sygehuset)",
+    "Der er langt hen til (hospitalet|sygehuset)"
+   ],
+   "why": {
+    "da": "der er langt til.",
+    "en": "it is far to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er der langt til byen?",
+   "en": "Is it far to town?",
+   "ok": [
+    "Er der langt (til byen|ind til byen)"
+   ],
+   "why": {
+    "da": "Spørgsmål: Er der langt til ...?",
+    "en": "Question: is it far to ...?"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vi har cyklet længe, men der er stadig ___ til stranden.",
+   "en": "We have cycled for a long time, but it is still far to the beach.",
+   "a": "langt",
+   "o": [
+    "langt",
+    "længst",
+    "lang"
+   ],
+   "why": {
+    "da": "Uden navneord og uden end: der er langt til.",
+    "en": "No noun and no comparison: der er langt til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Fra Odense er der ___ til Skagen end til Aarhus.",
+   "en": "From Odense it is farther to Skagen than to Aarhus.",
+   "a": "længere",
+   "clue": "end",
+   "why": {
+    "da": "end: højere grad, længere.",
+    "en": "end = than: comparative, længere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der er ikke langt til jul.",
+   "en": "Christmas is not far off.",
+   "a": "Christmas will soon be here.",
+   "o": [
+    "Christmas will soon be here.",
+    "Christmas is many months away.",
+    "Christmas was a short holiday."
+   ],
+   "why": {
+    "da": "ikke langt til = snart.",
+    "en": "not far to = soon."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvor langt er der til museet?",
+   "en": "How far is it to the museum?",
+   "a": "langt",
+   "o": [
+    "langt",
+    "længere",
+    "længst"
+   ],
+   "why": {
+    "da": "Hvor langt: grundform.",
+    "en": "Hvor langt: base form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

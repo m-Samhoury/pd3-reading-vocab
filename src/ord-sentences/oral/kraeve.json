@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "o:kraeve",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at kræve"
+  },
+  {
+   "label": "Nutid",
+   "form": "kræver"
+  },
+  {
+   "label": "Datid",
+   "form": "krævede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har krævet"
+  },
+  {
+   "label": "Passiv",
+   "form": "kræves"
+  }
+ ],
+ "words": [
+  "kræve",
+  "kræver",
+  "krævede",
+  "krævet",
+  "kræves"
+ ],
+ "partner": "kræve, at + sætning · kræve noget af nogen",
+ "family": "at kræve → et krav → krævende",
+ "home": {
+  "id": "h",
+  "da": "På den ene side kan danske virksomheder tiltrække talent fra hele verden, fordi de ikke kræver, at man taler dansk.",
+  "en": "On the one hand, Danish companies can attract talent from all over the world, because they don't demand that you speak Danish.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:kraeve"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Chefen siger, at alle skal have kørekort.",
+   "o": [
+    "Chefen siger, at alle skal have kørekort.",
+    "Chefen siger, at kørekort er en god idé.",
+    "Chefen siger, at han selv har kørekort."
+   ],
+   "why": {
+    "da": "kræve = sige, at noget er nødvendigt.",
+    "en": "To require."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jobbet kræver erfaring.",
+   "en": "The job requires experience.",
+   "a": "You need experience for the job.",
+   "o": [
+    "You need experience for the job.",
+    "You get experience from the job.",
+    "Experience is nice but not necessary."
+   ],
+   "why": {
+    "da": "kræver = man skal have det.",
+    "en": "requires = you must have it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Dengang ___ skolen, at eleverne stod op, når læreren kom.",
+   "en": "Back then the school required the pupils to stand up when the teacher came.",
+   "a": "krævede",
+   "o": [
+    "krævede",
+    "kræver",
+    "krævet"
+   ],
+   "clue": "Dengang",
+   "why": {
+    "da": "Dengang: datid.",
+    "en": "Past: krævede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Man kan ikke ___, at alle taler perfekt dansk.",
+   "en": "You cannot require everyone to speak perfect Danish.",
+   "a": "kræve",
+   "o": [
+    "kræve",
+    "kræver",
+    "krævede"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "Infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Udlejeren har ___ tre måneders depositum.",
+   "en": "The landlord has demanded a deposit of three months.",
+   "a": "krævet",
+   "o": [
+    "krævet",
+    "krævede",
+    "kræver"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + krævet.",
+    "en": "Perfect: har krævet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forældrene kræver meget ___ deres børn.",
+   "en": "The parents demand a lot of their children.",
+   "a": "af",
+   "o": [
+    "af",
+    "på",
+    "ved"
+   ],
+   "clue": "kræver",
+   "why": {
+    "da": "kræve noget af nogen.",
+    "en": "demand of = kræve af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "At passe tre børn kræver tålmodighed.",
+   "en": "Looking after three children takes patience.",
+   "a": "you need it",
+   "o": [
+    "you need it",
+    "you lose it",
+    "you teach it"
+   ],
+   "clue": "tålmodighed",
+   "why": {
+    "da": "kræver = man har brug for det.",
+    "en": "It is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "I dag ___ loven, at man har lys på cyklen om natten.",
+   "en": "Today the law requires that you have lights on your bike at night.",
+   "a": "kræver",
+   "clue": "I dag",
+   "why": {
+    "da": "I dag: nutid.",
+    "en": "Today: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jobbet kræver, at man taler dansk.",
+   "en": "The job requires that you speak Danish.",
+   "ok": [
+    "(Jobbet|Arbejdet) kræver, at (man|du) (taler|kan tale|kan) dansk"
+   ],
+   "why": {
+    "da": "kræve, at + sætning.",
+    "en": "require that + clause."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det kræver meget tid.",
+   "en": "It requires a lot of time.",
+   "ok": [
+    "Det kræver (meget|en masse|masser af) tid"
+   ],
+   "why": {
+    "da": "det kræver + noget.",
+    "en": "it requires + something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der kræves billet til koncerten.",
+   "en": "A ticket is required for the concert.",
+   "a": "kræves",
+   "o": [
+    "kræves",
+    "kræver",
+    "krævede"
+   ],
+   "why": {
+    "da": "-es: passiv.",
+    "en": "-es: passive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "I går ___ kampen alle mine kræfter.",
+   "en": "Yesterday the match required all my strength.",
+   "a": "krævede",
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Et godt resultat vil ___ hårdt arbejde af os alle.",
+   "en": "A good result will require hard work from all of us.",
+   "a": "kræve",
+   "o": [
+    "kræve",
+    "kræver",
+    "krævet"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "Efter vil: navnemåde.",
+    "en": "Infinitive after vil."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

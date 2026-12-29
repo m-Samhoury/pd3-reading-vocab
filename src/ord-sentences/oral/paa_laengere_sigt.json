@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:paa_laengere_sigt",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Udtryk",
+   "form": "på længere sigt"
+  },
+  {
+   "label": "Modsat",
+   "form": "på kort sigt"
+  },
+  {
+   "label": "Stærkere",
+   "form": "på lang sigt"
+  }
+ ],
+ "words": [
+  "længere",
+  "sigt"
+ ],
+ "partner": "på længere sigt · på kort sigt",
+ "family": "at sigte → sigt",
+ "home": {
+  "id": "h",
+  "da": "Hvis jeg skal tage stilling, mener jeg, at det er godt i starten, men man skal lære dansk på længere sigt.",
+  "en": "If I have to take a position, I think it is good at the start, but you have to learn Danish in the long run.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:paa_laengere_sigt"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du sparer op nu, så du kan købe et hus om ti år.",
+   "o": [
+    "Du sparer op nu, så du kan købe et hus om ti år.",
+    "Du køber en is, fordi du er sulten lige nu.",
+    "Du fortæller, hvad du lavede i går."
+   ],
+   "why": {
+    "da": "på længere sigt = når man ser langt frem.",
+    "en": "Looking far ahead."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "På længere sigt betaler det sig.",
+   "en": "In the long run it pays off.",
+   "a": "Over time it will be worth it.",
+   "o": [
+    "Over time it will be worth it.",
+    "Right now it is worth it.",
+    "It will never be worth it."
+   ],
+   "why": {
+    "da": "på længere sigt = efter lang tid.",
+    "en": "After a long time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Motion er sundt for hjertet ___ længere sigt.",
+   "en": "Exercise is good for the heart in the long run.",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "om"
+   ],
+   "clue": "sigt",
+   "why": {
+    "da": "fast udtryk: på længere sigt.",
+    "en": "Fixed phrase with på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "makker",
+   "type": "pick",
+   "da": "Det hjælper nu, men på længere ___ skaber det problemer.",
+   "en": "It helps now, but in the long run it creates problems.",
+   "a": "sigt",
+   "o": [
+    "sigt",
+    "syn",
+    "side"
+   ],
+   "clue": "på længere",
+   "why": {
+    "da": "på længere sigt.",
+    "en": "in the long run = på længere sigt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi lejer en lille lejlighed nu, men på længere sigt vil vi købe.",
+   "en": "We rent a small flat now, but in the long run we want to buy.",
+   "a": "some years from now",
+   "o": [
+    "some years from now",
+    "this very week",
+    "a long time ago"
+   ],
+   "clue": "nu",
+   "why": {
+    "da": "modsat nu: senere.",
+    "en": "Contrast with now: later."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Planen virker billig i dag, men på længere ___ bliver den dyr.",
+   "en": "The plan seems cheap today, but in the long run it will be expensive.",
+   "a": "sigt",
+   "clue": "i dag",
+   "why": {
+    "da": "på længere sigt.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "På længere sigt vil jeg gerne skifte job.",
+   "en": "In the longer term I would like to change jobs.",
+   "ok": [
+    "På (længere|lang) sigt vil jeg (gerne|godt) skifte (job|arbejde)",
+    "Jeg vil (gerne|godt) skifte (job|arbejde) på (længere|lang) sigt"
+   ],
+   "why": {
+    "da": "på længere sigt + udsagnsord + jeg.",
+    "en": "Verb second after the phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en fordel på længere sigt.",
+   "en": "It is an advantage in the long run.",
+   "ok": [
+    "Det er en fordel på (længere|lang) sigt",
+    "På (længere|lang) sigt er det en fordel"
+   ],
+   "why": {
+    "da": "på længere sigt = in the long run.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvad betyder klimaændringerne på længere sigt?",
+   "en": "What do the climate changes mean in the long run?",
+   "a": "længere",
+   "o": [
+    "længere",
+    "lange",
+    "længe"
+   ],
+   "why": {
+    "da": "på længere sigt.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Firmaet vil ansætte flere folk ___ længere sigt, men ikke i år.",
+   "en": "The company wants to hire more people in the long run, but not this year.",
+   "a": "på",
+   "clue": "længere sigt",
+   "why": {
+    "da": "fast udtryk: på længere sigt.",
+    "en": "Fixed phrase: in the long run."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis man aldrig sover nok, bliver man syg på ___ sigt.",
+   "en": "If you never sleep enough, you get ill in the long run.",
+   "a": "længere",
+   "o": [
+    "længere",
+    "længe",
+    "længst"
+   ],
+   "clue": "sigt",
+   "why": {
+    "da": "på længere sigt: højere grad.",
+    "en": "Comparative: længere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "brug",
+   "type": "mean",
+   "da": "På kort sigt er det dyrt, men på længere sigt sparer vi penge.",
+   "en": "In the short term it is expensive, but in the long run we save money.",
+   "a": "It costs now but saves money later.",
+   "o": [
+    "It costs now but saves money later.",
+    "It saves money now but costs later.",
+    "It is expensive both now and later."
+   ],
+   "clue": "men",
+   "why": {
+    "da": "kort sigt ≠ længere sigt.",
+    "en": "Short versus long term."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Løsningen holder ikke på længere sigt.",
+   "en": "The solution will not last in the long run.",
+   "a": "The solution only works for a while.",
+   "o": [
+    "The solution only works for a while.",
+    "The solution works better and better.",
+    "The solution does not work at all today."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "holder ikke = virker kun kort.",
+    "en": "It only works briefly."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

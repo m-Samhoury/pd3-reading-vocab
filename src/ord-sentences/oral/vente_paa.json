@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "o:vente_paa",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at vente på"
+  },
+  {
+   "label": "Nutid",
+   "form": "venter på"
+  },
+  {
+   "label": "Datid",
+   "form": "ventede på"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har ventet på"
+  }
+ ],
+ "words": [
+  "vente",
+  "venter",
+  "ventede",
+  "ventet"
+ ],
+ "partner": "vente på + nogen / noget · vente på, at + sætning",
+ "family": "at vente → en ventetid · en venteliste",
+ "home": {
+  "id": "h",
+  "da": "På de offentlige hospitaler kan man vente mange måneder på en operation, og det er hårdt, hvis man har ondt.",
+  "en": "At the public hospitals you can wait many months for an operation, and that is hard if you are in pain.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vente_paa"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi ventede på toget i en time.",
+   "en": "We waited for the train for an hour.",
+   "a": "ventede",
+   "o": [
+    "ventede",
+    "venter",
+    "ventet"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg venter stadig på svar fra kommunen.",
+   "en": "I am still waiting for an answer from the municipality.",
+   "a": "The answer has not arrived yet.",
+   "o": [
+    "The answer has not arrived yet.",
+    "I still have to write my answer.",
+    "The municipality said no yesterday."
+   ],
+   "why": {
+    "da": "vente på = noget er ikke kommet endnu.",
+    "en": "wait for = it has not come yet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Du må ___ på din tur ligesom alle andre.",
+   "en": "You have to wait for your turn like everyone else.",
+   "a": "vente",
+   "o": [
+    "vente",
+    "venter",
+    "ventede"
+   ],
+   "clue": "må",
+   "why": {
+    "da": "må + navnemåde.",
+    "en": "må + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ___ på håndværkeren hele dagen.",
+   "en": "We have been waiting for the workman all day.",
+   "a": "ventet",
+   "o": [
+    "ventet",
+    "ventede",
+    "venter"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + ventet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Børnene venter spændt ___ deres gaver.",
+   "en": "The children are waiting excitedly for their presents.",
+   "a": "på",
+   "o": [
+    "på",
+    "for",
+    "til"
+   ],
+   "clue": "venter",
+   "why": {
+    "da": "vente på + noget.",
+    "en": "wait for = vente på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Chefen venter på, at vi bliver færdige.",
+   "en": "The boss is waiting for us to finish.",
+   "a": "cannot go on until we are done",
+   "o": [
+    "cannot go on until we are done",
+    "hopes we will never stop",
+    "helps us to finish the work"
+   ],
+   "why": {
+    "da": "vente på, at noget sker.",
+    "en": "wait for something to happen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Skynd dig, jeg kan ikke ___ på dig længere.",
+   "en": "Hurry up, I cannot wait for you any longer.",
+   "a": "vente",
+   "clue": "kan",
+   "why": {
+    "da": "kan + vente.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg venter på bussen.",
+   "en": "I am waiting for the bus.",
+   "ok": [
+    "Jeg venter på bussen",
+    "Jeg (står|sidder) og venter på bussen"
+   ],
+   "why": {
+    "da": "vente på bussen.",
+    "en": "wait for the bus."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun har ventet på en tid i to måneder.",
+   "en": "She has been waiting for an appointment for two months.",
+   "ok": [
+    "Hun har ventet (på en tid|på en aftale) i (to|2) måneder",
+    "Hun har ventet i (to|2) måneder på en (tid|aftale)"
+   ],
+   "why": {
+    "da": "har ventet på.",
+    "en": "has been waiting for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lige nu ___ der mange patienter på at komme ind.",
+   "en": "Right now many patients are waiting to get in.",
+   "a": "venter",
+   "o": [
+    "venter",
+    "vente",
+    "ventet"
+   ],
+   "clue": "Lige nu",
+   "why": {
+    "da": "Lige nu: nutid.",
+    "en": "Right now: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "I går ___ jeg på lægen i tre kvarter.",
+   "en": "Yesterday I waited for the doctor for three quarters of an hour.",
+   "a": "ventede",
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid, ventede.",
+    "en": "Yesterday: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Vent lige på mig!",
+   "en": "Just wait for me!",
+   "a": "Do not leave before I am there.",
+   "o": [
+    "Do not leave before I am there.",
+    "Go on without me.",
+    "Look after my things."
+   ],
+   "why": {
+    "da": "vente på mig = bliv, til jeg kommer.",
+    "en": "wait for me = stay until I come."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han venter på resultatet af sin eksamen.",
+   "en": "He is waiting for the result of his exam.",
+   "a": "venter",
+   "o": [
+    "venter",
+    "ventede",
+    "vente"
+   ],
+   "why": {
+    "da": "-r: nutid.",
+    "en": "-r: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

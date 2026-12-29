@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:skulle_til_kontrol",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at skulle til kontrol"
+  },
+  {
+   "label": "Nutid",
+   "form": "skal til kontrol"
+  },
+  {
+   "label": "Datid",
+   "form": "skulle til kontrol"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skullet til kontrol"
+  }
+ ],
+ "words": [
+  "skulle",
+  "skal",
+  "skullet",
+  "kontrol"
+ ],
+ "partner": "skulle til kontrol hos + person / på + sted",
+ "family": "en kontrol → at kontrollere",
+ "home": {
+  "id": "h",
+  "da": "Fx skal en ældre fra en lille by måske køre i halvanden time, hvis hun skal til kontrol.",
+  "en": "For example, an elderly woman from a small town may have to drive for an hour and a half if she has to go for a check-up.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skulle_til_kontrol"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Far skulle til kontrol i går.",
+   "en": "Dad was due for a check-up yesterday.",
+   "a": "skulle",
+   "o": [
+    "skulle",
+    "skal",
+    "skullet"
+   ],
+   "why": {
+    "da": "skulle = datid.",
+    "en": "skulle = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg skal til kontrol hos tandlægen.",
+   "en": "I have to go for a check-up at the dentist.",
+   "a": "The dentist is going to check my teeth.",
+   "o": [
+    "The dentist is going to check my teeth.",
+    "I am going to inspect the dentist.",
+    "I have to pay the dentist's bill."
+   ],
+   "why": {
+    "da": "kontrol = lægen ser, om alt er godt.",
+    "en": "a check-up to see if all is well."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste uge ___ hun til kontrol, men hun glemte det.",
+   "en": "Last week she was due for a check-up, but she forgot it.",
+   "a": "skulle",
+   "o": [
+    "skulle",
+    "skal",
+    "skullet"
+   ],
+   "clue": "Sidste uge",
+   "why": {
+    "da": "Sidste uge: datid.",
+    "en": "Last week: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Nu ___ barnet til kontrol hos lægen en gang om året.",
+   "en": "Now the child has to go for a check-up at the doctor once a year.",
+   "a": "skal",
+   "o": [
+    "skal",
+    "skulle",
+    "skullet"
+   ],
+   "clue": "Nu",
+   "why": {
+    "da": "Nu: nutid.",
+    "en": "Now: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Efter operationen skal han ___ kontrol på sygehuset.",
+   "en": "After the operation he has to go for a check-up at the hospital.",
+   "a": "til",
+   "o": [
+    "til",
+    "på",
+    "for"
+   ],
+   "clue": "kontrol",
+   "why": {
+    "da": "skulle til kontrol.",
+    "en": "go for a check-up = til kontrol."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Gravide skal til kontrol flere gange.",
+   "en": "Pregnant women have to go for check-ups several times.",
+   "a": "be examined to see that all is well",
+   "o": [
+    "be examined to see that all is well",
+    "take charge of the whole clinic",
+    "stay in bed until the birth"
+   ],
+   "why": {
+    "da": "til kontrol = man bliver undersøgt.",
+    "en": "you are examined."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg kan ikke møde på fredag, for jeg skal til ___ på øjenafdelingen.",
+   "en": "I cannot come on Friday, because I have to go for a check-up at the eye department.",
+   "a": "kontrol",
+   "clue": "øjenafdelingen",
+   "why": {
+    "da": "skulle til kontrol.",
+    "en": "go for a check-up."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg skal til kontrol i morgen.",
+   "en": "I have to go for a check-up tomorrow.",
+   "ok": [
+    "Jeg skal til kontrol i morgen",
+    "I morgen skal jeg til kontrol"
+   ],
+   "why": {
+    "da": "skal til kontrol.",
+    "en": "have to go for a check-up."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvornår skal du til kontrol?",
+   "en": "When do you have to go for a check-up?",
+   "ok": [
+    "Hvornår skal du til kontrol"
+   ],
+   "why": {
+    "da": "Spørgsmål: skal du til kontrol.",
+    "en": "Question form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det er ærgerligt at ___ til kontrol midt i ferien.",
+   "en": "It is annoying to have to go for a check-up in the middle of the holiday.",
+   "a": "skulle",
+   "o": [
+    "skulle",
+    "skal",
+    "skullet"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde: skulle.",
+    "en": "at + infinitive: skulle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hver tredje måned ___ jeg til kontrol, fordi jeg har sukkersyge.",
+   "en": "Every three months I have to go for a check-up, because I have diabetes.",
+   "a": "skal",
+   "clue": "har",
+   "why": {
+    "da": "har er nutid: skal.",
+    "en": "har is present: skal."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Du skal ikke til kontrol mere.",
+   "en": "You do not need to go for check-ups any more.",
+   "a": "No further check-up visits are needed.",
+   "o": [
+    "No further check-up visits are needed.",
+    "You must come for more check-ups.",
+    "You may not be in charge any longer."
+   ],
+   "why": {
+    "da": "ikke mere = det er slut.",
+    "en": "no more: it is over."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun skal til kontrol om en måned.",
+   "en": "She has to go for a check-up in a month.",
+   "a": "skal",
+   "o": [
+    "skal",
+    "skulle",
+    "skullet"
+   ],
+   "why": {
+    "da": "skal = nutid.",
+    "en": "skal = present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,282 @@
+{
+ "v": 1,
+ "id": "o:stabilitet",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en stabilitet"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "stabiliteten"
+  }
+ ],
+ "words": [
+  "stabilitet",
+  "stabiliteten",
+  "stabilitetens"
+ ],
+ "partner": "stabilitet i + hverdagen / økonomien",
+ "family": "stabil → stabilitet → at stabilisere",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er økonomi, fordi de vil være klar og have stabilitet, før de får børn.",
+  "en": "Another reason is money, because they want to be ready and have stability before they have children.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:stabilitet"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du bor samme sted i mange år og får løn hver måned.",
+   "o": [
+    "Du bor samme sted i mange år og får løn hver måned.",
+    "Du flytter og skifter job hver tredje måned.",
+    "Du ved ikke, om du har penge i morgen."
+   ],
+   "why": {
+    "da": "stabilitet = tingene ændrer sig ikke hele tiden.",
+    "en": "Things stay steady."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Børn har brug for stabilitet.",
+   "en": "Children need stability.",
+   "a": "Children need things to be steady.",
+   "o": [
+    "Children need things to be steady.",
+    "Children need to move often.",
+    "Children need more money."
+   ],
+   "why": {
+    "da": "stabilitet = ro og faste rammer.",
+    "en": "Calm and a steady daily life."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Krisen truede ___ i hele landet.",
+   "en": "The crisis threatened the stability of the whole country.",
+   "a": "stabiliteten",
+   "o": [
+    "stabiliteten",
+    "stabil",
+    "stabilitetens"
+   ],
+   "clue": "truede",
+   "why": {
+    "da": "Genstand, bestemt: stabiliteten.",
+    "en": "Object, definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi ønsker ___ stabilitet i vores liv.",
+   "en": "We want more stability in our lives.",
+   "a": "mere",
+   "o": [
+    "mere",
+    "flere",
+    "mange"
+   ],
+   "clue": "stabilitet",
+   "why": {
+    "da": "Kan ikke tælles: mere.",
+    "en": "Uncountable: mere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Et fast job giver ___.",
+   "en": "A permanent job gives stability.",
+   "a": "stabilitet",
+   "o": [
+    "stabilitet",
+    "stabil",
+    "stabile"
+   ],
+   "clue": "giver",
+   "why": {
+    "da": "Efter giver: et navneord.",
+    "en": "A noun is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Faste spisetider giver stabilitet ___ hverdagen.",
+   "en": "Fixed mealtimes give stability in everyday life.",
+   "a": "i",
+   "o": [
+    "i",
+    "af",
+    "om"
+   ],
+   "clue": "hverdagen",
+   "why": {
+    "da": "stabilitet i hverdagen.",
+    "en": "in = i."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Efter skilsmissen savnede drengen stabilitet.",
+   "en": "After the divorce the boy missed stability.",
+   "a": "a life without constant changes",
+   "o": [
+    "a life without constant changes",
+    "a bigger allowance",
+    "a new school"
+   ],
+   "clue": "skilsmissen",
+   "why": {
+    "da": "stabilitet = faste rammer.",
+    "en": "A steady daily life."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han har haft fem job på et år og savner ___.",
+   "en": "He has had five jobs in one year and misses stability.",
+   "a": "stabilitet",
+   "clue": "fem",
+   "why": {
+    "da": "Mange skift: han mangler stabilitet.",
+    "en": "Many changes: no stability."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er vigtigt med økonomisk stabilitet.",
+   "en": "Financial stability is important.",
+   "ok": [
+    "Det er vigtigt med økonomisk stabilitet",
+    "Økonomisk stabilitet er (vigtig|vigtigt)",
+    "Det er vigtigt at have økonomisk stabilitet"
+   ],
+   "why": {
+    "da": "det er vigtigt med + navneord.",
+    "en": "vigtigt med + noun = something is important."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har brug for stabilitet.",
+   "en": "I need stability.",
+   "ok": [
+    "Jeg (har brug for|behøver) stabilitet"
+   ],
+   "why": {
+    "da": "brug for stabilitet.",
+    "en": "need = have brug for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi savner stabiliteten fra før.",
+   "en": "We miss the stability from before.",
+   "a": "stabiliteten",
+   "o": [
+    "stabiliteten",
+    "stabilitet",
+    "stabilitetens"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Politisk uro skader landets økonomiske ___.",
+   "en": "Political unrest harms the country's economic stability.",
+   "a": "stabilitet",
+   "clue": "landets økonomiske",
+   "why": {
+    "da": "Efter landets økonomiske: ubestemt form.",
+    "en": "No -en after a genitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "For mange unge er ___ i et parforhold meget vigtig.",
+   "en": "For many young people stability in a relationship is very important.",
+   "a": "stabiliteten",
+   "o": [
+    "stabiliteten",
+    "stabile",
+    "stabilitetens"
+   ],
+   "clue": "vigtig",
+   "why": {
+    "da": "Grundled: et navneord uden -s.",
+    "en": "Subject: noun without -s."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
