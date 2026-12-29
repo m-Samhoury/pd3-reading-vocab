@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "o:styrke_samarbejdet",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at styrke samarbejdet"
+  },
+  {
+   "label": "Nutid",
+   "form": "styrker samarbejdet"
+  },
+  {
+   "label": "Datid",
+   "form": "styrkede samarbejdet"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har styrket samarbejdet"
+  }
+ ],
+ "words": [
+  "styrke",
+  "styrker",
+  "styrkede",
+  "styrket",
+  "samarbejdet",
+  "samarbejde"
+ ],
+ "partner": "styrke samarbejdet mellem + nogen",
+ "family": "stærk → en styrke → at styrke",
+ "home": {
+  "id": "h",
+  "da": "Det kan styrke samarbejdet og kommunikationen mellem kolleger, hvilket gør arbejdsdagen mere effektiv og mindre stressende",
+  "en": "It can strengthen cooperation and communication between colleagues, which makes the working day more effective and less stressful.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:styrke_samarbejdet"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "To afdelinger begynder at holde møder, så de arbejder bedre sammen.",
+   "o": [
+    "To afdelinger begynder at holde møder, så de arbejder bedre sammen.",
+    "To afdelinger holder op med at tale sammen.",
+    "En mand flytter sit skrivebord ned i kælderen alene."
+   ],
+   "why": {
+    "da": "Man styrker samarbejdet, når det bliver bedre.",
+    "en": "It gets better."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Et fælles kursus kan styrke samarbejdet.",
+   "en": "A shared course can strengthen cooperation.",
+   "a": "A course together can improve teamwork.",
+   "o": [
+    "A course together can improve teamwork.",
+    "A course together can stop teamwork.",
+    "A strong man can do the work alone."
+   ],
+   "clue": "styrke",
+   "why": {
+    "da": "styrke = gøre stærkere.",
+    "en": "make stronger."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Projektet sidste år ___ samarbejdet.",
+   "en": "The project last year strengthened cooperation.",
+   "a": "styrkede",
+   "o": [
+    "styrkede",
+    "styrker",
+    "styrket"
+   ],
+   "clue": "sidste år",
+   "why": {
+    "da": "Datid: styrkede.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De nye møder har ___ samarbejdet.",
+   "en": "The new meetings have strengthened cooperation.",
+   "a": "styrket",
+   "o": [
+    "styrket",
+    "styrkede",
+    "styrke"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + styrket.",
+    "en": "present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Ledelsen vil ___ samarbejdet mellem afdelingerne.",
+   "en": "The management wants to strengthen cooperation between the departments.",
+   "a": "styrke",
+   "o": [
+    "styrke",
+    "styrker",
+    "styrket"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "Efter vil: navnemåde.",
+    "en": "Infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi vil styrke samarbejdet ___ skolen og forældrene.",
+   "en": "We want to strengthen cooperation between the school and the parents.",
+   "a": "mellem",
+   "o": [
+    "mellem",
+    "af",
+    "ved"
+   ],
+   "clue": "og",
+   "why": {
+    "da": "mellem A og B.",
+    "en": "between."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Turen skal styrke samarbejdet på holdet.",
+   "en": "The trip is meant to strengthen cooperation in the team.",
+   "a": "make the teamwork better",
+   "o": [
+    "make the teamwork better",
+    "make the team train muscles",
+    "end the teamwork"
+   ],
+   "clue": "holdet",
+   "why": {
+    "da": "styrke = forbedre.",
+    "en": "improve."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Fælles pauser kan styrke ___ på arbejdet.",
+   "en": "Shared breaks can strengthen cooperation at work.",
+   "a": "samarbejdet",
+   "o": [
+    "samarbejdet",
+    "samarbejder",
+    "samarbejdede"
+   ],
+   "clue": "styrke",
+   "why": {
+    "da": "Her skal stå et navneord.",
+    "en": "A noun is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Fælles mål kan ___ samarbejdet på skolen.",
+   "en": "Shared goals can strengthen cooperation at the school.",
+   "a": "styrke",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "Infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi vil gerne styrke samarbejdet.",
+   "en": "We would like to strengthen cooperation.",
+   "ok": [
+    "Vi (vil gerne|ønsker at) styrke samarbejdet"
+   ],
+   "clue": "vil gerne",
+   "why": {
+    "da": "vil gerne + navnemåde.",
+    "en": "would like to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det styrker samarbejdet mellem kolleger.",
+   "en": "It strengthens cooperation between colleagues.",
+   "ok": [
+    "Det styrker samarbejdet (mellem|blandt) (kolleger|kollegaer|kollegerne|kollegaerne)"
+   ],
+   "clue": "mellem",
+   "why": {
+    "da": "Nutid: styrker.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kurset styrkede samarbejdet i gruppen.",
+   "en": "The course strengthened cooperation in the group.",
+   "a": "styrkede",
+   "o": [
+    "styrkede",
+    "styrker",
+    "styrket"
+   ],
+   "clue": "gruppen",
+   "why": {
+    "da": "styrkede er datid.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Festen har ___ samarbejdet, for nu taler alle sammen.",
+   "en": "The party has strengthened cooperation, because now everyone talks.",
+   "a": "styrket",
+   "clue": "har",
+   "why": {
+    "da": "har + styrket.",
+    "en": "present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Intet styrker samarbejdet så meget som tillid.",
+   "en": "Nothing strengthens cooperation as much as trust.",
+   "a": "Trust is the best thing for teamwork.",
+   "o": [
+    "Trust is the best thing for teamwork.",
+    "Trust is bad for teamwork.",
+    "Teamwork creates no trust."
+   ],
+   "clue": "Intet",
+   "why": {
+    "da": "Intet ... så meget som = det bedste.",
+    "en": "the best."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

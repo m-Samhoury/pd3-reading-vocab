@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:vaere_gratis",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være gratis"
+  },
+  {
+   "label": "Nutid",
+   "form": "er gratis"
+  },
+  {
+   "label": "Datid",
+   "form": "var gratis"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været gratis"
+  }
+ ],
+ "words": [
+  "gratis"
+ ],
+ "partner": "være gratis for + nogen · gratis på nettet",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at nyhederne er gratis på nettet.",
+  "en": "One reason is that the news is free online.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_gratis"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kunde får en kop kaffe i butikken og skal ikke betale for den.",
+   "o": [
+    "En kunde får en kop kaffe i butikken og skal ikke betale for den.",
+    "En kunde betaler hundrede kroner for en frokost.",
+    "En kunde leverer en trøje tilbage."
+   ],
+   "why": {
+    "da": "Gratis = det koster ingenting.",
+    "en": "Free = it costs nothing."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Det er gratis at låne bøger på biblioteket.",
+   "en": "It is free to borrow books at the library.",
+   "a": "It is free to borrow books at the library.",
+   "o": [
+    "It is free to borrow books at the library.",
+    "It is cheap to buy books at the library.",
+    "It is allowed to keep books from the library."
+   ],
+   "clue": "gratis",
+   "why": {
+    "da": "gratis = man betaler ikke.",
+    "en": "You do not pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ det gratis at komme ind på museet.",
+   "en": "Yesterday it was free to get into the museum.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "være"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid, var.",
+    "en": "Yesterday: past tense, var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Parkeringen har ___ gratis i hele december.",
+   "en": "The parking has been free all December.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "er"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "Efter har: været.",
+    "en": "After har: været."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Bussen er gratis ___ børn under syv år.",
+   "en": "The bus is free for children under seven.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "om"
+   ],
+   "clue": "gratis",
+   "why": {
+    "da": "gratis for nogen.",
+    "en": "free for someone = for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mange aviser er ikke gratis ___ nettet.",
+   "en": "Many newspapers are not free online.",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "ved"
+   ],
+   "clue": "nettet",
+   "why": {
+    "da": "på nettet.",
+    "en": "online = på nettet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Kurset er gratis for medlemmer.",
+   "en": "The course is free for members.",
+   "a": "members do not have to pay",
+   "o": [
+    "members do not have to pay",
+    "members can skip the course",
+    "members are paid to attend"
+   ],
+   "clue": "gratis",
+   "why": {
+    "da": "gratis handler her om penge, ikke frihed.",
+    "en": "free of charge, not freedom."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Du skal ikke betale noget, for det er ___.",
+   "en": "You do not have to pay anything, because it is free.",
+   "a": "gratis",
+   "clue": "betale",
+   "why": {
+    "da": "gratis = uden betaling.",
+    "en": "free of charge."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Nyhederne er gratis.",
+   "en": "The news is free.",
+   "ok": [
+    "Nyhederne er gratis"
+   ],
+   "clue": "gratis",
+   "why": {
+    "da": "gratis ændrer ikke form.",
+    "en": "gratis never changes form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er gratis for studerende.",
+   "en": "It is free for students.",
+   "ok": [
+    "Det er gratis for (studerende|de studerende)",
+    "For studerende er det gratis"
+   ],
+   "clue": "studerende",
+   "why": {
+    "da": "gratis for nogen.",
+    "en": "free for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Entreen til festivalen var gratis.",
+   "en": "Entry to the festival was free.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "været"
+   ],
+   "why": {
+    "da": "var = datid.",
+    "en": "var = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Når noget er ___ på nettet, vil folk ikke betale for det på papir.",
+   "en": "When something is free online, people will not pay for it on paper.",
+   "a": "gratis",
+   "clue": "betale",
+   "why": {
+    "da": "være gratis.",
+    "en": "be free."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Fra næste år skal tandlægen ___ gratis for unge under 22.",
+   "en": "From next year the dentist is to be free for young people under 22.",
+   "a": "være",
+   "o": [
+    "være",
+    "er",
+    "var"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "Efter skal: være.",
+    "en": "After skal: være."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

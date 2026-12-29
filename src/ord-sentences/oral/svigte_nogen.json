@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:svigte_nogen",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at svigte"
+  },
+  {
+   "label": "Nutid",
+   "form": "svigter"
+  },
+  {
+   "label": "Datid",
+   "form": "svigtede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har svigtet"
+  }
+ ],
+ "words": [
+  "svigte",
+  "svigter",
+  "svigtede",
+  "svigtet"
+ ],
+ "partner": "svigte + nogen",
+ "family": "et svigt → at svigte",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at de har meget arbejde, og de vil ikke svigte deres kolleger.",
+  "en": "One reason is that they have a lot of work, and they don't want to let their colleagues down.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:svigte_nogen"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ven lover at hjælpe med flytningen, men kommer aldrig.",
+   "o": [
+    "En ven lover at hjælpe med flytningen, men kommer aldrig.",
+    "En ven kommer til tiden og bærer kasser.",
+    "En ven sender blomster til din fødselsdag."
+   ],
+   "why": {
+    "da": "Vennen holder ikke, hvad han lover.",
+    "en": "The friend does not keep a promise."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg vil ikke svigte mit hold.",
+   "en": "I don't want to let my team down.",
+   "a": "The team can count on me.",
+   "o": [
+    "The team can count on me.",
+    "I don't want to beat my team.",
+    "I want to leave the team."
+   ],
+   "clue": "ikke svigte",
+   "why": {
+    "da": "svigte = ikke hjælpe, når nogen regner med en.",
+    "en": "not be there when someone counts on you."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Han ___ os, da vi havde brug for ham.",
+   "en": "He let us down when we needed him.",
+   "a": "svigtede",
+   "o": [
+    "svigtede",
+    "svigter",
+    "svigtet"
+   ],
+   "clue": "havde",
+   "why": {
+    "da": "havde viser datid.",
+    "en": "havde shows past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Kommunen har ___ de ældre.",
+   "en": "The municipality has let the elderly down.",
+   "a": "svigtet",
+   "o": [
+    "svigtet",
+    "svigtede",
+    "svigte"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + kort tillægsform (førnutid).",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Du må ikke ___ dine venner.",
+   "en": "You must not let your friends down.",
+   "a": "svigte",
+   "o": [
+    "svigte",
+    "svigter",
+    "svigtet"
+   ],
+   "clue": "må",
+   "why": {
+    "da": "Efter kan, vil, skal og må: navnemåde.",
+    "en": "After a modal verb: the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun vil ikke svigte ___ børn.",
+   "en": "She doesn't want to let her children down.",
+   "a": "sine",
+   "o": [
+    "sine",
+    "sin",
+    "sit"
+   ],
+   "clue": "børn",
+   "why": {
+    "da": "sine + flertal.",
+    "en": "sine + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Forældrene følte sig svigtet af skolen.",
+   "en": "The parents felt let down by the school.",
+   "a": "not helped when they needed it",
+   "o": [
+    "not helped when they needed it",
+    "very well looked after",
+    "invited to a meeting"
+   ],
+   "clue": "følte",
+   "why": {
+    "da": "svigtet = ikke hjulpet.",
+    "en": "not helped."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han ville ikke ___ sit hold, så han spillede med et ondt knæ.",
+   "en": "He did not want to let his team down, so he played with a bad knee.",
+   "a": "svigte",
+   "clue": "ville",
+   "why": {
+    "da": "Efter kan, vil, skal og må: navnemåde.",
+    "en": "After a modal verb: the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil ikke svigte mine forældre.",
+   "en": "I don't want to let my parents down.",
+   "ok": [
+    "Jeg vil ikke svigte mine forældre",
+    "Jeg (ønsker ikke|har ikke lyst til) at svigte mine forældre"
+   ],
+   "clue": "mine",
+   "why": {
+    "da": "vil ikke + navnemåde.",
+    "en": "modal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Du svigtede mig.",
+   "en": "You let me down.",
+   "ok": [
+    "(Du|I) svigtede mig"
+   ],
+   "clue": "mig",
+   "why": {
+    "da": "Datid: svigtede.",
+    "en": "Past: svigtede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun ___ aldrig en ven, der har brug for hjælp.",
+   "en": "She never lets down a friend who needs help.",
+   "a": "svigter",
+   "o": [
+    "svigter",
+    "svigtet",
+    "svigte"
+   ],
+   "clue": "har brug",
+   "why": {
+    "da": "Nutid: det sker nu eller tit.",
+    "en": "Present tense: now or often."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg tror, at jeg har ___ min familie.",
+   "en": "I think I have let my family down.",
+   "a": "svigtet",
+   "clue": "har",
+   "why": {
+    "da": "har + kort tillægsform (førnutid).",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Chefen svigtede sine ansatte.",
+   "en": "The boss let his employees down.",
+   "a": "svigtede",
+   "o": [
+    "svigtede",
+    "svigter",
+    "svigtet"
+   ],
+   "why": {
+    "da": "svigtede er datid.",
+    "en": "past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

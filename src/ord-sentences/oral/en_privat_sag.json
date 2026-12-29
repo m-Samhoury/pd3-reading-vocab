@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:en_privat_sag",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en privat sag"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "den private sag"
+  },
+  {
+   "label": "Flertal",
+   "form": "private sager"
+  }
+ ],
+ "words": [
+  "sag",
+  "sagen",
+  "sager"
+ ],
+ "partner": "det er en privat sag · en privat sag for + nogen",
+ "family": "privat → privatliv",
+ "home": {
+  "id": "h",
+  "da": "På den anden side kan nogle føle, at chefen blander sig i deres privatliv, fordi kost og motion er en privat sag.",
+  "en": "On the other hand, some may feel that the boss is interfering in their private life, because diet and exercise are a private matter.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:en_privat_sag"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kollega spørger om din løn, og du mener ikke, at det kommer andre ved.",
+   "o": [
+    "En kollega spørger om din løn, og du mener ikke, at det kommer andre ved.",
+    "En lærer læser en tekst højt for hele klassen.",
+    "En avis fortæller om et valg."
+   ],
+   "why": {
+    "da": "En privat sag = noget, der ikke kommer andre ved.",
+    "en": "A private matter = none of other people's business."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Tro er en privat sag.",
+   "en": "Faith is a private matter.",
+   "a": "Faith is a private matter.",
+   "o": [
+    "Faith is a private matter.",
+    "Faith is a public duty.",
+    "Faith is a private school subject."
+   ],
+   "clue": "privat",
+   "why": {
+    "da": "en privat sag = man bestemmer selv.",
+    "en": "It is your own business."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Religion og helbred er private ___.",
+   "en": "Religion and health are private matters.",
+   "a": "sager",
+   "o": [
+    "sager",
+    "sag",
+    "sagen"
+   ],
+   "clue": "private",
+   "why": {
+    "da": "private + flertal: sager.",
+    "en": "private + plural: sager."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Han vil ikke tale om den ___ sag.",
+   "en": "He does not want to talk about the private matter.",
+   "a": "private",
+   "o": [
+    "private",
+    "privat",
+    "privatliv"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "Efter den: tillægsordet får -e.",
+    "en": "After den the adjective takes -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "___ mig er min vægt en privat sag.",
+   "en": "To me my weight is a private matter.",
+   "a": "For",
+   "o": [
+    "For",
+    "Af",
+    "Hos"
+   ],
+   "clue": "mig",
+   "why": {
+    "da": "For mig = efter min mening.",
+    "en": "To me = for mig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Skilsmissen er en privat sag ___ de to.",
+   "en": "The divorce is a private matter between the two of them.",
+   "a": "mellem",
+   "o": [
+    "mellem",
+    "under",
+    "inden"
+   ],
+   "clue": "de to",
+   "why": {
+    "da": "mellem to personer.",
+    "en": "between two people = mellem."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hvad man stemmer på, er en privat sag.",
+   "en": "What you vote for is a private matter.",
+   "a": "others have no right to know it",
+   "o": [
+    "others have no right to know it",
+    "it is decided by the family",
+    "it is a case for the court"
+   ],
+   "clue": "privat",
+   "why": {
+    "da": "sag betyder her emne, ikke retssag.",
+    "en": "sag here means matter, not a court case."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Du behøver ikke at svare, for det er en privat ___.",
+   "en": "You do not need to answer, because it is a private matter.",
+   "a": "sag",
+   "clue": "en",
+   "why": {
+    "da": "en privat sag.",
+    "en": "a private matter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en privat sag.",
+   "en": "It is a private matter.",
+   "ok": [
+    "Det er en privat sag"
+   ],
+   "clue": "privat",
+   "why": {
+    "da": "en sag: privat uden -e.",
+    "en": "en sag: privat."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Min løn er en privat sag.",
+   "en": "My salary is a private matter.",
+   "ok": [
+    "Min løn er en privat sag"
+   ],
+   "clue": "løn",
+   "why": {
+    "da": "noget er en privat sag.",
+    "en": "something is a private matter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Alkohol i fritiden er ikke altid en privat sag.",
+   "en": "Drinking in your free time is not always a private matter.",
+   "a": "sag",
+   "o": [
+    "sag",
+    "sagen",
+    "sager"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + sag.",
+    "en": "en + sag."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Mange mener, at rygning er en ___ sag, så længe man ikke generer andre.",
+   "en": "Many think that smoking is a private matter as long as you do not bother others.",
+   "a": "privat",
+   "clue": "en",
+   "why": {
+    "da": "en privat sag.",
+    "en": "a private matter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vi holder de private ___ uden for arbejdet.",
+   "en": "We keep private matters out of work.",
+   "a": "sager",
+   "o": [
+    "sager",
+    "sag",
+    "sagen"
+   ],
+   "clue": "de private",
+   "why": {
+    "da": "de private + flertal.",
+    "en": "de private + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

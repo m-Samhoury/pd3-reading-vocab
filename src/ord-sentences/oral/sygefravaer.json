@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:sygefravaer",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et sygefravær"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "sygefraværet"
+  }
+ ],
+ "words": [
+  "sygefravær",
+  "sygefraværet",
+  "sygefraværets"
+ ],
+ "partner": "et højt / lavt sygefravær",
+ "family": "syg + fravær → sygefravær",
+ "home": {
+  "id": "h",
+  "da": "Der er et højt sygefravær på mange danske arbejdspladser.",
+  "en": "There is high sickness absence at many Danish workplaces.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:sygefravaer"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En chef tæller, hvor mange dage de ansatte har været væk på grund af sygdom.",
+   "o": [
+    "En chef tæller, hvor mange dage de ansatte har været væk på grund af sygdom.",
+    "En familie planlægger deres sommerferie.",
+    "En elev afleverer sin opgave for sent."
+   ],
+   "why": {
+    "da": "Sygefravær = når man er væk fra arbejde, fordi man er syg.",
+    "en": "Sickness absence = being away from work because you are ill."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Sygefraværet er størst om vinteren.",
+   "en": "Sickness absence is highest in winter.",
+   "a": "Sickness absence is highest in winter.",
+   "o": [
+    "Sickness absence is highest in winter.",
+    "Holidays are longest in winter.",
+    "Hospitals are busiest in winter."
+   ],
+   "clue": "Sygefraværet",
+   "why": {
+    "da": "sygefravær = fravær på grund af sygdom.",
+    "en": "sygefravær = absence because of illness."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det høje ___ bekymrer ledelsen.",
+   "en": "The high sickness absence worries the management.",
+   "a": "sygefravær",
+   "o": [
+    "sygefravær",
+    "sygefraværet",
+    "sygefraværets"
+   ],
+   "clue": "Det høje",
+   "why": {
+    "da": "Efter det + tillægsord: uden -et.",
+    "en": "After det + adjective: no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ betydning for økonomien er stor.",
+   "en": "The importance of sickness absence for the economy is great.",
+   "a": "Sygefraværets",
+   "o": [
+    "Sygefraværets",
+    "Sygefraværet",
+    "Sygefravær"
+   ],
+   "clue": "betydning",
+   "why": {
+    "da": "Ejefald foran betydning: -s.",
+    "en": "The genitive before betydning takes -s."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vores afdeling har et meget ___ sygefravær.",
+   "en": "Our department has very high sickness absence.",
+   "a": "højt",
+   "o": [
+    "højt",
+    "høj",
+    "høje"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et sygefravær: tillægsordet får -t.",
+    "en": "An et-word, so the adjective takes -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han har meget sygefravær ___ grund af stress.",
+   "en": "He has a lot of sickness absence because of stress.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "i"
+   ],
+   "clue": "grund",
+   "why": {
+    "da": "på grund af = fordi der er.",
+    "en": "på grund af = because of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Firmaet har næsten intet sygefravær.",
+   "en": "The company has almost no sickness absence.",
+   "a": "employees are rarely off ill",
+   "o": [
+    "employees are rarely off ill",
+    "employees rarely take holidays",
+    "the company rarely hires people"
+   ],
+   "clue": "intet",
+   "why": {
+    "da": "intet sygefravær = næsten ingen er syge.",
+    "en": "Almost nobody is away ill."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Et dårligt arbejdsmiljø kan give et højt ___, fordi folk bliver syge.",
+   "en": "A bad working environment can cause high sickness absence because people become ill.",
+   "a": "sygefravær",
+   "clue": "syge",
+   "why": {
+    "da": "et højt sygefravær.",
+    "en": "high sickness absence."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Skolen har et lavt sygefravær.",
+   "en": "The school has low sickness absence.",
+   "ok": [
+    "Skolen har et lavt sygefravær",
+    "Skolen har lavt sygefravær",
+    "Der er (et lavt|lavt) sygefravær på skolen"
+   ],
+   "clue": "lavt",
+   "why": {
+    "da": "et lavt sygefravær.",
+    "en": "low sickness absence."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sygefraværet er faldet.",
+   "en": "Sickness absence has fallen.",
+   "ok": [
+    "Sygefraværet er faldet",
+    "Sygefraværet er gået ned"
+   ],
+   "clue": "faldet",
+   "why": {
+    "da": "er faldet = førnutid.",
+    "en": "has fallen = er faldet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Lederen vil tale med os om sygefraværet.",
+   "en": "The manager wants to talk to us about sickness absence.",
+   "a": "sygefraværet",
+   "o": [
+    "sygefraværet",
+    "sygefravær",
+    "sygefraværets"
+   ],
+   "why": {
+    "da": "-et til sidst: bestemt form.",
+    "en": "-et at the end: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Når ___ stiger, må de andre ansatte arbejde hurtigere.",
+   "en": "When sickness absence rises, the other employees have to work faster.",
+   "a": "sygefraværet",
+   "clue": "stiger",
+   "why": {
+    "da": "Bestemt form: sygefraværet.",
+    "en": "Definite form: sygefraværet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vores ___ er lavere end sidste år.",
+   "en": "Our sickness absence is lower than last year.",
+   "a": "sygefravær",
+   "o": [
+    "sygefravær",
+    "sygefraværet",
+    "sygefraværets"
+   ],
+   "clue": "Vores",
+   "why": {
+    "da": "Efter vores: uden -et.",
+    "en": "After vores the noun takes no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

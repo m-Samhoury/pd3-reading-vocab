@@ -1,0 +1,317 @@
+{
+ "v": 1,
+ "id": "o:vaere_godt_for_demokratiet",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være godt for demokratiet"
+  },
+  {
+   "label": "Nutid",
+   "form": "er godt for demokratiet"
+  },
+  {
+   "label": "Datid",
+   "form": "var godt for demokratiet"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været godt for demokratiet"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "godt",
+  "demokratiet",
+  "demokrati"
+ ],
+ "partner": "være godt for + noget / nogen",
+ "family": "et demokrati → demokratisk",
+ "home": {
+  "id": "h",
+  "da": "På den ene side kan alle sige deres mening, og det er godt for demokratiet, fordi flere stemmer bliver hørt.",
+  "en": "On the one hand, everyone can give their opinion, and that is good for democracy, because more voices are heard.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_godt_for_demokratiet"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Mange borgere stemmer og diskuterer frit, og det styrker folkestyret.",
+   "o": [
+    "Mange borgere stemmer og diskuterer frit, og det styrker folkestyret.",
+    "En leder forbyder alle aviser.",
+    "Ingen må stille spørgsmål til politikerne."
+   ],
+   "why": {
+    "da": "Det er godt for demokratiet, når folk kan være med.",
+    "en": "People can take part."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Det er godt for demokratiet at have en fri presse.",
+   "en": "It is good for democracy to have a free press.",
+   "a": "A free press helps democracy.",
+   "o": [
+    "A free press helps democracy.",
+    "A free press harms democracy.",
+    "A free press costs nothing."
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "godt for = hjælper.",
+    "en": "good for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mødet i går ___ godt for demokratiet.",
+   "en": "The meeting yesterday was good for democracy.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "været"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "Datid: var.",
+    "en": "Past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Internettet har ___ godt for demokratiet.",
+   "en": "The internet has been good for democracy.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "være"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + været.",
+    "en": "har + været."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Det kan kun ___ godt for demokratiet.",
+   "en": "That can only be good for democracy.",
+   "a": "være",
+   "o": [
+    "være",
+    "er",
+    "været"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "Infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Høj valgdeltagelse er godt ___ demokratiet.",
+   "en": "A high turnout is good for democracy.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "godt for noget.",
+    "en": "good for: for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det er godt for demokratiet, at så mange mennesker stemmer.",
+   "en": "It is good for democracy that so many people vote.",
+   "a": "helps rule by the people",
+   "o": [
+    "helps rule by the people",
+    "helps the economy",
+    "is bad for society"
+   ],
+   "clue": "stemmer",
+   "why": {
+    "da": "demokrati = folkestyre.",
+    "en": "rule by the people."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Uenighed kan også være godt for ___.",
+   "en": "Disagreement can also be good for democracy.",
+   "a": "demokratiet",
+   "o": [
+    "demokratiet",
+    "demokratisk",
+    "demokratiske"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "for demokratiet: navneord.",
+    "en": "a noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg mener, at frie medier er godt for ___.",
+   "en": "I think that free media are good for democracy.",
+   "a": "demokratiet",
+   "clue": "for",
+   "why": {
+    "da": "godt for demokratiet.",
+    "en": "good for democracy."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er godt for demokratiet.",
+   "en": "It is good for democracy.",
+   "ok": [
+    "Det er godt for demokratiet"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "godt for + bestemt form.",
+    "en": "definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er ikke altid godt for demokratiet.",
+   "en": "It is not always good for democracy.",
+   "ok": [
+    "Det er ikke altid godt for demokratiet"
+   ],
+   "clue": "ikke altid",
+   "why": {
+    "da": "ikke altid står efter er.",
+    "en": "ikke altid goes after er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det var godt for demokratiet, at så mange kom til mødet.",
+   "en": "It was good for democracy that so many came to the meeting.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "været"
+   ],
+   "clue": "kom",
+   "why": {
+    "da": "var er datid.",
+    "en": "var is past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Det har altid været ___ for demokratiet, at folk læser aviser.",
+   "en": "It has always been good for democracy that people read newspapers.",
+   "a": "godt",
+   "clue": "været",
+   "why": {
+    "da": "godt = positivt.",
+    "en": "good."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Det er ikke godt for demokratiet, hvis få ejer alle medier.",
+   "en": "It is not good for democracy if a few own all the media.",
+   "a": "Few owners of all media can harm democracy.",
+   "o": [
+    "Few owners of all media can harm democracy.",
+    "Democracy needs only a few media owners.",
+    "Democracy is fine whoever owns the media."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke godt = skader.",
+    "en": "harms."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

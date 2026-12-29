@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "o:laere_nogen_at_kende",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at lære nogen at kende"
+  },
+  {
+   "label": "Nutid",
+   "form": "lærer nogen at kende"
+  },
+  {
+   "label": "Datid",
+   "form": "lærte nogen at kende"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har lært nogen at kende"
+  }
+ ],
+ "words": [
+  "lære",
+  "lærer",
+  "lærte",
+  "lært",
+  "kende"
+ ],
+ "partner": "lære + nogen / sig selv + at kende",
+ "family": "at kende → et kendskab",
+ "home": {
+  "id": "h",
+  "da": "Man lærer sine kolleger at kende uden for arbejdet, og så bliver det nemmere at samarbejde.",
+  "en": "You get to know your colleagues outside work, and then it becomes easier to work together.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:laere_nogen_at_kende"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ny kollega snakker med de andre til frokost og finder ud af, hvem de er.",
+   "o": [
+    "En ny kollega snakker med de andre til frokost og finder ud af, hvem de er.",
+    "En mand siger farvel til sin gamle ven.",
+    "En kvinde låser sig inde på sit kontor."
+   ],
+   "why": {
+    "da": "Man lærer nogen at kende, når man finder ud af, hvem de er.",
+    "en": "You find out who they are."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg vil gerne lære mine naboer at kende.",
+   "en": "I would like to get to know my neighbours.",
+   "a": "I want to find out who my neighbours are.",
+   "o": [
+    "I want to find out who my neighbours are.",
+    "I want to teach my neighbours.",
+    "I want to say goodbye to my neighbours."
+   ],
+   "clue": "kende",
+   "why": {
+    "da": "lære at kende = blive bekendt med.",
+    "en": "get to know."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste sommer ___ jeg ham at kende.",
+   "en": "Last summer I got to know him.",
+   "a": "lærte",
+   "o": [
+    "lærte",
+    "lærer",
+    "lært"
+   ],
+   "clue": "Sidste sommer",
+   "why": {
+    "da": "Datid: lærte.",
+    "en": "Past: lærte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ___ hinanden godt at kende.",
+   "en": "We have got to know each other well.",
+   "a": "lært",
+   "o": [
+    "lært",
+    "lærte",
+    "lære"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + lært.",
+    "en": "har + lært."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "På kurset kan man ___ nye mennesker at kende.",
+   "en": "On the course you can get to know new people.",
+   "a": "lære",
+   "o": [
+    "lære",
+    "lærer",
+    "lært"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "Infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Det tager tid at lære en ny by at ___.",
+   "en": "It takes time to get to know a new city.",
+   "a": "kende",
+   "o": [
+    "kende",
+    "vide",
+    "kunne"
+   ],
+   "clue": "lære",
+   "why": {
+    "da": "Fast udtryk: lære at kende.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "På rejsen lærte hun sig selv at kende.",
+   "en": "On the trip she got to know herself.",
+   "a": "found out who she is",
+   "o": [
+    "found out who she is",
+    "learned a language",
+    "met a famous person"
+   ],
+   "clue": "sig selv",
+   "why": {
+    "da": "lære sig selv at kende.",
+    "en": "know oneself."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Vi spiser sammen for at lære ___ at kende.",
+   "en": "We eat together to get to know each other.",
+   "a": "hinanden",
+   "o": [
+    "hinanden",
+    "hver",
+    "sig"
+   ],
+   "clue": "Vi",
+   "why": {
+    "da": "hinanden = den ene den anden.",
+    "en": "each other."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "I en studiegruppe kan man ___ de andre at kende.",
+   "en": "In a study group you can get to know the others.",
+   "a": "lære",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "Infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne lære dig at kende.",
+   "en": "I would like to get to know you.",
+   "ok": [
+    "Jeg (vil gerne|vil godt|kunne godt tænke mig at) lære (dig|jer) at kende"
+   ],
+   "clue": "vil gerne",
+   "why": {
+    "da": "lære + person + at kende.",
+    "en": "person in the middle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi lærte hinanden at kende på arbejdet.",
+   "en": "We got to know each other at work.",
+   "ok": [
+    "Vi lærte hinanden at kende (på arbejdet|på arbejde|på jobbet)",
+    "(På arbejdet|På arbejde|På jobbet) lærte vi hinanden at kende"
+   ],
+   "clue": "på arbejdet",
+   "why": {
+    "da": "Datid: lærte.",
+    "en": "Past: lærte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun lærer hurtigt folk at kende.",
+   "en": "She gets to know people quickly.",
+   "a": "lærer",
+   "o": [
+    "lærer",
+    "lære",
+    "lært"
+   ],
+   "clue": "hurtigt",
+   "why": {
+    "da": "lærer er nutid.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg har ___ mange søde mennesker at kende i foreningen.",
+   "en": "I have got to know many nice people in the club.",
+   "a": "lært",
+   "clue": "har",
+   "why": {
+    "da": "har + lært.",
+    "en": "har + lært."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Man lærer først en ven rigtigt at kende i svære tider.",
+   "en": "You only really get to know a friend in hard times.",
+   "a": "Hard times show who a friend is.",
+   "o": [
+    "Hard times show who a friend is.",
+    "You should only make friends in hard times.",
+    "Friends teach you in school."
+   ],
+   "clue": "først",
+   "why": {
+    "da": "først = ikke før.",
+    "en": "not until."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
