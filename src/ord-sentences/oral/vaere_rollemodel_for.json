@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "o:vaere_rollemodel_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være rollemodel for"
+  },
+  {
+   "label": "Nutid",
+   "form": "er rollemodel for"
+  },
+  {
+   "label": "Datid",
+   "form": "var rollemodel for"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været rollemodel for"
+  }
+ ],
+ "words": [
+  "rollemodel",
+  "rollemodellen",
+  "rollemodeller",
+  "rollemodellerne"
+ ],
+ "partner": "være rollemodel for + nogen",
+ "family": "en rolle + en model → en rollemodel",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at forældrene vil være rollemodeller for deres børn.",
+  "en": "One reason is that the parents want to be role models for their children.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_rollemodel_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En storesøster spiser sund mad, og lillebroren gør det samme.",
+   "o": [
+    "En storesøster spiser sund mad, og lillebroren gør det samme.",
+    "En mand bygger et lille modelfly.",
+    "En kvinde spiller en rolle i en film."
+   ],
+   "why": {
+    "da": "Andre kopierer en rollemodel.",
+    "en": "others copy a role model."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Lærere er vigtige rollemodeller for børn.",
+   "en": "Teachers are important role models for children.",
+   "a": "Children learn by copying their teachers.",
+   "o": [
+    "Children learn by copying their teachers.",
+    "Teachers are actors for children.",
+    "Teachers build models with children."
+   ],
+   "clue": "vigtige",
+   "why": {
+    "da": "rollemodel = et forbillede.",
+    "en": "role model."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Min mor er en god ___ for mig.",
+   "en": "My mum is a good role model for me.",
+   "a": "rollemodel",
+   "o": [
+    "rollemodel",
+    "rollemodeller",
+    "rollemodellen"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + ental uden endelse.",
+    "en": "singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Begge forældre bør være gode ___.",
+   "en": "Both parents should be good role models.",
+   "a": "rollemodeller",
+   "o": [
+    "rollemodeller",
+    "rollemodel",
+    "rollemodellen"
+   ],
+   "clue": "Begge",
+   "why": {
+    "da": "Begge: flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "___ i klubben er trænerne.",
+   "en": "The role models in the club are the coaches.",
+   "a": "Rollemodellerne",
+   "o": [
+    "Rollemodellerne",
+    "Rollemodel",
+    "En rollemodel"
+   ],
+   "clue": "i klubben",
+   "why": {
+    "da": "bestemt flertal: -ne.",
+    "en": "definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han vil være rollemodel ___ sin søn.",
+   "en": "He wants to be a role model for his son.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "rollemodel",
+   "why": {
+    "da": "rollemodel for nogen.",
+    "en": "for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Sportsstjerner er rollemodeller for mange unge.",
+   "en": "Sports stars are role models for many young people.",
+   "a": "people others want to be like",
+   "o": [
+    "people others want to be like",
+    "people who sell sports clothes",
+    "people who act in films"
+   ],
+   "clue": "unge",
+   "why": {
+    "da": "rollemodel = en, man gerne vil ligne.",
+    "en": "someone to copy."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Man er rollemodel, uanset om man vil det eller ej.",
+   "en": "You are a role model whether you want to be or not.",
+   "a": "Others learn from how you behave, like it or not.",
+   "o": [
+    "Others learn from how you behave, like it or not.",
+    "Only those who want it are role models.",
+    "Nobody can be a role model."
+   ],
+   "clue": "uanset",
+   "why": {
+    "da": "uanset = det sker alligevel.",
+    "en": "regardless."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi ønsker også at være gode ___ for vores børn ved selv at gøre noget.",
+   "en": "We also want to be good role models for our children by doing something ourselves.",
+   "a": "rollemodeller",
+   "clue": "gode",
+   "why": {
+    "da": "gode + flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2021s",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Forældre er rollemodeller for deres børn.",
+   "en": "Parents are role models for their children.",
+   "ok": [
+    "(Forældre|Forældrene) er rollemodeller for deres børn"
+   ],
+   "clue": "deres",
+   "why": {
+    "da": "flertal: rollemodeller.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne være en god rollemodel.",
+   "en": "I want to be a good role model.",
+   "ok": [
+    "Jeg (vil gerne|vil) være en god rollemodel"
+   ],
+   "clue": "være",
+   "why": {
+    "da": "en god rollemodel.",
+    "en": "with en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han har været rollemodel for hele holdet.",
+   "en": "He has been a role model for the whole team.",
+   "a": "rollemodel",
+   "o": [
+    "rollemodel",
+    "rollemodellen",
+    "rollemodeller"
+   ],
+   "clue": "har været",
+   "why": {
+    "da": "ental uden -en.",
+    "en": "no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Når voksne ryger, er de dårlige ___ for børnene.",
+   "en": "When adults smoke, they are bad role models for the children.",
+   "a": "rollemodeller",
+   "clue": "dårlige",
+   "why": {
+    "da": "flertal efter dårlige.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun blev en ___ for de nye elever.",
+   "en": "She became a role model for the new pupils.",
+   "a": "rollemodel",
+   "o": [
+    "rollemodel",
+    "rollemodeller",
+    "rollemodellen"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + ental.",
+    "en": "singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,315 @@
+{
+ "v": 1,
+ "id": "o:vise_nogen",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at vise nogen"
+  },
+  {
+   "label": "Nutid",
+   "form": "viser nogen"
+  },
+  {
+   "label": "Datid",
+   "form": "viste nogen"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har vist nogen"
+  }
+ ],
+ "words": [
+  "vise",
+  "viser",
+  "viste",
+  "vist"
+ ],
+ "partner": "vise + nogen noget · vise nogen, at …",
+ "family": "at vise → en visning",
+ "home": {
+  "id": "h",
+  "da": "De vil vise børnene, at det er vigtigt at hjælpe andre.",
+  "en": "They want to show the children that it is important to help others.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vise_nogen"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En far demonstrerer for sin datter, hvordan man binder snørebånd.",
+   "o": [
+    "En far demonstrerer for sin datter, hvordan man binder snørebånd.",
+    "En mand skjuler en gave i skabet.",
+    "En kvinde lytter til radio."
+   ],
+   "why": {
+    "da": "Man viser nogen noget, så de kan se eller forstå det.",
+    "en": "show someone."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Kan du vise mig vejen til stationen?",
+   "en": "Can you show me the way to the station?",
+   "a": "Please show me how to get there.",
+   "o": [
+    "Please show me how to get there.",
+    "Please drive me to the station.",
+    "Please ask the station for help."
+   ],
+   "clue": "vise",
+   "why": {
+    "da": "vise nogen noget = lade dem se det.",
+    "en": "show."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun ___ de nye kolleger rundt i dag.",
+   "en": "She is showing the new colleagues around today.",
+   "a": "viser",
+   "o": [
+    "viser",
+    "vise",
+    "vist"
+   ],
+   "clue": "i dag",
+   "why": {
+    "da": "Nutid: viser.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ han os sine billeder.",
+   "en": "Yesterday he showed us his pictures.",
+   "a": "viste",
+   "o": [
+    "viste",
+    "viser",
+    "vist"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "Datid: viste.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ___ lægen mit sår.",
+   "en": "I have shown the doctor my wound.",
+   "a": "vist",
+   "o": [
+    "vist",
+    "viste",
+    "vise"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + vist.",
+    "en": "have + vist."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vis børnene, ___ man kan hjælpe til derhjemme.",
+   "en": "Show the children that you can help out at home.",
+   "a": "at",
+   "o": [
+    "at",
+    "om",
+    "end"
+   ],
+   "clue": "Vis",
+   "why": {
+    "da": "vise nogen, at ….",
+    "en": "show that."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Forældre skal vise børnene, at det er okay at fejle.",
+   "en": "Parents must show children that it is okay to fail.",
+   "a": "teach by example",
+   "o": [
+    "teach by example",
+    "hide from",
+    "argue with"
+   ],
+   "clue": "Forældre",
+   "why": {
+    "da": "vise = lære ved at gøre det selv.",
+    "en": "show by doing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han viste dem, at han kunne lave mad.",
+   "en": "He showed them that he could cook.",
+   "a": "He proved to them he could cook.",
+   "o": [
+    "He proved to them he could cook.",
+    "He asked them to cook.",
+    "He saw them cooking."
+   ],
+   "clue": "viste",
+   "why": {
+    "da": "vise, at = bevise.",
+    "en": "prove."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Kan du ___ mig, hvordan maskinen virker?",
+   "en": "Can you show me how the machine works?",
+   "a": "vise",
+   "clue": "Kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kan du vise mig værelset?",
+   "en": "Can you show me the room?",
+   "ok": [
+    "Kan du vise mig (værelset|rummet|lokalet)",
+    "Vil du vise mig (værelset|rummet|lokalet)"
+   ],
+   "clue": "mig",
+   "why": {
+    "da": "vise nogen noget: person før ting.",
+    "en": "person first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun viste dem, at det var vigtigt.",
+   "en": "She showed them that it was important.",
+   "ok": [
+    "Hun viste dem, at det var vigtigt"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "vise nogen, at ….",
+    "en": "show that."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Instruktøren har vist os øvelsen to gange.",
+   "en": "The instructor has shown us the exercise twice.",
+   "a": "vist",
+   "o": [
+    "vist",
+    "viste",
+    "viser"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + vist.",
+    "en": "have + vist."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Sidste uge ___ læreren os en film om klima.",
+   "en": "Last week the teacher showed us a film about climate.",
+   "a": "viste",
+   "clue": "Sidste uge",
+   "why": {
+    "da": "Datid: viste.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det er vigtigt at ___ nye ansatte, hvor tingene ligger.",
+   "en": "It is important to show new staff where things are.",
+   "a": "vise",
+   "o": [
+    "vise",
+    "viser",
+    "vist"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

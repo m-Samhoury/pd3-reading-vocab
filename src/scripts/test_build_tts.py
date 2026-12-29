@@ -124,7 +124,7 @@ def real_banks():
         if not d or not glob.glob(os.path.join(d, "*.json")):
             continue
         got, want = dict(T.bank_texts(d)), 0
-        for f in glob.glob(os.path.join(d, "*.json")):
+        for f in glob.glob(os.path.join(d, "*.json")) + glob.glob(os.path.join(d, "oral", "*.json")):
             w = json.load(open(f, encoding="utf-8"))
             want += 1 + sum(t["type"] != "sit" for t in w["tasks"])
         eq((len(got), any("___" in t for t in got.values())), (want, False), f"{d}: every sentence but sit is read, gaps filled")

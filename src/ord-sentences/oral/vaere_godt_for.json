@@ -1,0 +1,315 @@
+{
+ "v": 1,
+ "id": "o:vaere_godt_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være godt for"
+  },
+  {
+   "label": "Nutid",
+   "form": "er godt for"
+  },
+  {
+   "label": "Datid",
+   "form": "var godt for"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været godt for"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "godt"
+ ],
+ "partner": "være godt for + navneord",
+ "family": "god → godt",
+ "home": {
+  "id": "h",
+  "da": "Det kan være godt for deres mentale velvære og fysiske helbred, fordi de holder sig aktive",
+  "en": "It can be good for their mental well-being and physical health, because they keep themselves active.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_godt_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En læge anbefaler en daglig gåtur til en patient.",
+   "o": [
+    "En læge anbefaler en daglig gåtur til en patient.",
+    "En mand klager over en dyr regning.",
+    "Et tog er forsinket."
+   ],
+   "why": {
+    "da": "Motion har en god virkning: det er godt for én.",
+    "en": "It is good for you."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Frisk luft er godt for børn.",
+   "en": "Fresh air is good for children.",
+   "a": "Children benefit from fresh air.",
+   "o": [
+    "Children benefit from fresh air.",
+    "Children are good at fresh air.",
+    "Fresh air is free for children."
+   ],
+   "clue": "godt for",
+   "why": {
+    "da": "godt for = gavnligt.",
+    "en": "beneficial."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Grøntsager ___ godt for helbredet.",
+   "en": "Vegetables are good for your health.",
+   "a": "er",
+   "o": [
+    "er",
+    "være",
+    "været"
+   ],
+   "clue": "Grøntsager",
+   "why": {
+    "da": "Generel sandhed: nutid er.",
+    "en": "general truth: er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Ferien sidste år ___ godt for hele familien.",
+   "en": "The holiday last year was good for the whole family.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "være"
+   ],
+   "clue": "sidste år",
+   "why": {
+    "da": "Datid: var.",
+    "en": "Past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Det har ___ godt for ham at flytte.",
+   "en": "It has been good for him to move.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "være"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + været.",
+    "en": "have + været."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Søvn er godt ___ hjernen.",
+   "en": "Sleep is good for the brain.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "på"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "godt for noget.",
+    "en": "good for: for. (god til = good at)"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det er godt for miljøet at tage cyklen.",
+   "en": "It is good for the environment to take the bike.",
+   "a": "it helps the environment",
+   "o": [
+    "it helps the environment",
+    "it is easy in nature",
+    "it is allowed outdoors"
+   ],
+   "clue": "miljøet",
+   "why": {
+    "da": "godt for = hjælper.",
+    "en": "helps."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det er ikke godt for ryggen at sidde hele dagen.",
+   "en": "Sitting all day is not good for your back.",
+   "a": "Sitting all day harms the back.",
+   "o": [
+    "Sitting all day harms the back.",
+    "The back is good at sitting.",
+    "You should sit to rest your back."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke godt for = skadeligt.",
+    "en": "harmful."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Vand slukker tørsten, og det er også ___ for huden.",
+   "en": "Water quenches thirst, and it is also good for the skin.",
+   "a": "godt",
+   "clue": "det",
+   "why": {
+    "da": "det er godt: -t.",
+    "en": "det takes godt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Motion er godt for sundheden.",
+   "en": "Exercise is good for your health.",
+   "ok": [
+    "(Motion|Træning) er (godt|god) for (helbredet|sundheden|dit helbred|din sundhed)"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "godt for + navneord.",
+    "en": "good for + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det var godt for børnene.",
+   "en": "It was good for the children.",
+   "ok": [
+    "Det var godt for børnene"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "datid: var.",
+    "en": "past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det har været godt for min selvtillid.",
+   "en": "It has been good for my self-confidence.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "være"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + været.",
+    "en": "have + været."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Det kan ___ godt for dig at tale med nogen.",
+   "en": "It can be good for you to talk to somebody.",
+   "a": "være",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde være.",
+    "en": "infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "En hund kan være god ___ ensomme ældre.",
+   "en": "A dog can be good for lonely elderly people.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "på"
+   ],
+   "clue": "ensomme",
+   "why": {
+    "da": "god for = gavnlig for.",
+    "en": "good for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

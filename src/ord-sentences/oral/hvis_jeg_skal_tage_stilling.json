@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:hvis_jeg_skal_tage_stilling",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Fast vending",
+   "form": "hvis jeg skal tage stilling"
+  },
+  {
+   "label": "Nutid",
+   "form": "jeg tager stilling til"
+  },
+  {
+   "label": "Datid",
+   "form": "jeg tog stilling til"
+  },
+  {
+   "label": "Førnutid",
+   "form": "jeg har taget stilling til"
+  }
+ ],
+ "words": [
+  "tage",
+  "tager",
+  "tog",
+  "taget",
+  "stilling"
+ ],
+ "partner": "Hvis jeg skal tage stilling, mener jeg, at … · tage stilling til",
+ "family": "at stille → en stilling",
+ "home": {
+  "id": "h",
+  "da": "Hvis jeg skal tage stilling, mener jeg, at frivillige er en god hjælp, men der skal være en god balance mellem frivillige og professionelle.",
+  "en": "If I have to take a position, I think volunteers are a good help, but there must be a good balance between volunteers and professionals.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:hvis_jeg_skal_tage_stilling"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Til den mundtlige prøve skal du sige din egen mening til sidst.",
+   "o": [
+    "Til den mundtlige prøve skal du sige din egen mening til sidst.",
+    "Du bestiller en kop kaffe.",
+    "Du spørger om, hvad klokken er."
+   ],
+   "why": {
+    "da": "Man tager stilling, når man siger sin mening.",
+    "en": "give your opinion."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Hvis jeg skal tage stilling, synes jeg, at byen er bedst.",
+   "en": "If I have to take a position, I think the city is best.",
+   "a": "If I must choose a view, I prefer the city.",
+   "o": [
+    "If I must choose a view, I prefer the city.",
+    "If I must get a job, I will move to town.",
+    "If I stand still, I see the city."
+   ],
+   "clue": "synes",
+   "why": {
+    "da": "tage stilling = vælge en mening.",
+    "en": "take a stand."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ stilling til forslaget?",
+   "en": "Have you taken a position on the proposal?",
+   "a": "taget",
+   "o": [
+    "taget",
+    "tog",
+    "tage"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + taget.",
+    "en": "have + taget."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ byrådet stilling til sagen.",
+   "en": "Yesterday the town council took a position on the matter.",
+   "a": "tog",
+   "o": [
+    "tog",
+    "tager",
+    "taget"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "Datid: tog.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi skal tage stilling ___ spørgsmålet.",
+   "en": "We have to take a position on the question.",
+   "a": "til",
+   "o": [
+    "til",
+    "på",
+    "om"
+   ],
+   "clue": "stilling",
+   "why": {
+    "da": "tage stilling til noget.",
+    "en": "til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han vil ikke tage stilling.",
+   "en": "He will not take a position.",
+   "a": "He does not want to say what he thinks.",
+   "o": [
+    "He does not want to say what he thinks.",
+    "He does not want a job.",
+    "He does not want to stand up."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke tage stilling = ikke sige, hvad man mener.",
+    "en": "not say which side you are on."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Eleverne skal tage stilling til, om lektier er en god idé.",
+   "en": "The pupils must take a position on whether homework is a good idea.",
+   "a": "form an opinion",
+   "o": [
+    "form an opinion",
+    "apply for a position",
+    "stand in a line"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "tage stilling til = have en mening om.",
+    "en": "form a view."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis jeg skal tage ___, mener jeg, at skat er nødvendig.",
+   "en": "If I have to take a position, I think tax is necessary.",
+   "a": "stilling",
+   "clue": "mener",
+   "why": {
+    "da": "fast udtryk: tage stilling.",
+    "en": "fixed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvis jeg skal tage stilling, mener jeg, at det er godt.",
+   "en": "If I have to take a position, I think it is good.",
+   "ok": [
+    "Hvis jeg skal tage stilling, (mener|synes) jeg, (at det|det) er godt",
+    "Hvis jeg skal tage stilling, så (mener|synes) jeg, (at det|det) er godt"
+   ],
+   "clue": "mener",
+   "why": {
+    "da": "Ledsætningen først: så verbet før jeg.",
+    "en": "verb before jeg."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har ikke taget stilling endnu.",
+   "en": "I have not taken a position yet.",
+   "ok": [
+    "Jeg har ikke taget stilling (endnu|til det endnu)",
+    "Jeg har endnu ikke taget stilling"
+   ],
+   "clue": "endnu",
+   "why": {
+    "da": "har + taget.",
+    "en": "have + taken."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det er svært at tage stilling, før man kender fakta.",
+   "en": "It is hard to take a position before you know the facts.",
+   "a": "stilling",
+   "o": [
+    "stilling",
+    "stillingen",
+    "stillinger"
+   ],
+   "clue": "tage",
+   "why": {
+    "da": "tage stilling: uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis jeg skal ___ stilling, synes jeg, at cyklen er bedre end bilen.",
+   "en": "If I have to take a position, I think the bike is better than the car.",
+   "a": "tage",
+   "clue": "skal",
+   "why": {
+    "da": "Efter skal: navnemåde.",
+    "en": "infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis jeg skal tage stilling, ___ jeg, at det er en god idé.",
+   "en": "If I have to take a position, I think it is a good idea.",
+   "a": "mener",
+   "o": [
+    "mener",
+    "mene",
+    "ment"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "Hovedsætningen er i nutid, og verbet står før jeg: mener jeg.",
+    "en": "The main clause is in the present, with the verb before jeg."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
