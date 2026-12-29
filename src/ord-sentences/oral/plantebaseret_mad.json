@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:plantebaseret_mad",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "plantebaseret mad"
+  },
+  {
+   "label": "Bestemt",
+   "form": "den plantebaserede mad"
+  },
+  {
+   "label": "Flertal",
+   "form": "plantebaserede retter"
+  }
+ ],
+ "words": [
+  "plantebaseret",
+  "plantebaserede"
+ ],
+ "partner": "spise plantebaseret mad",
+ "family": "en plante → plantebaseret",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er sundhed, fordi plantebaseret mad indeholder mange vitaminer og fibre. Nogle har også religiøse grunde.",
+  "en": "Another reason is health, because plant-based food contains many vitamins and fibre. Some also have religious reasons.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:plantebaseret_mad"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi spiser plantebaseret mad om mandagen.",
+   "en": "We eat plant-based food on Mondays.",
+   "a": "plantebaseret",
+   "o": [
+    "plantebaseret",
+    "plantebaserede",
+    "planteædende"
+   ],
+   "why": {
+    "da": "Ubestemt form foran mad: plantebaseret.",
+    "en": "Indefinite form before mad."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Kantinen serverer mest plantebaseret mad.",
+   "en": "The canteen serves mostly plant-based food.",
+   "a": "Most of the food there is made from plants.",
+   "o": [
+    "Most of the food there is made from plants.",
+    "Most of the food there is made from meat.",
+    "The canteen grows its own flowers."
+   ],
+   "clue": "mest",
+   "why": {
+    "da": "plantebaseret = lavet af planter.",
+    "en": "made from plants."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Den ___ mad er blevet billigere.",
+   "en": "The plant-based food has become cheaper.",
+   "a": "plantebaserede",
+   "o": [
+    "plantebaserede",
+    "plantebaseret"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "den + -ede.",
+    "en": "definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun laver mange ___ retter.",
+   "en": "She makes many plant-based dishes.",
+   "a": "plantebaserede",
+   "o": [
+    "plantebaserede",
+    "plantebaseret"
+   ],
+   "clue": "retter",
+   "why": {
+    "da": "flertal: -ede.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flere og flere vælger at ___ plantebaseret mad.",
+   "en": "More and more people choose to eat plant-based food.",
+   "a": "spise",
+   "o": [
+    "spise",
+    "drikke",
+    "læse"
+   ],
+   "clue": "mad",
+   "why": {
+    "da": "spise mad.",
+    "en": "eat food."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Et ___ måltid kan godt mætte.",
+   "en": "A plant-based meal can certainly fill you up.",
+   "a": "plantebaseret",
+   "clue": "Et",
+   "why": {
+    "da": "et måltid: ubestemt -et.",
+    "en": "et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han vil leve mere plantebaseret.",
+   "en": "He wants to live in a more plant-based way.",
+   "a": "He wants to eat more food from plants.",
+   "o": [
+    "He wants to eat more food from plants.",
+    "He wants to work as a gardener.",
+    "He wants to move out to the countryside."
+   ],
+   "clue": "plantebaseret",
+   "why": {
+    "da": "her om det, man spiser.",
+    "en": "about diet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Skolen har fået en plantebaseret menu.",
+   "en": "The school has got a plant-based menu.",
+   "a": "made mainly of plants",
+   "o": [
+    "made mainly of plants",
+    "printed on recycled paper",
+    "served only outdoors"
+   ],
+   "clue": "menu",
+   "why": {
+    "da": "menuen består af planter.",
+    "en": "The food comes from plants."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Plantebaseret mad er sund.",
+   "en": "Plant-based food is healthy.",
+   "ok": [
+    "(Plantebaseret mad|Den plantebaserede mad) er (sund|sundt)"
+   ],
+   "why": {
+    "da": "plantebaseret mad.",
+    "en": "plant-based food."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg prøver at spise mere plantebaseret mad.",
+   "en": "I try to eat more plant-based food.",
+   "ok": [
+    "Jeg (prøver|forsøger) (at|på at) spise mere plantebaseret mad"
+   ],
+   "why": {
+    "da": "mere plantebaseret mad.",
+    "en": "more plant-based food."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Nu sælger butikken også ___ burgere.",
+   "en": "Now the shop also sells plant-based burgers.",
+   "a": "plantebaserede",
+   "clue": "burgere",
+   "why": {
+    "da": "burgere er flertal: -ede.",
+    "en": "burgere is plural: -ede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Meget ___ mad er nem at lave.",
+   "en": "A lot of plant-based food is easy to make.",
+   "a": "plantebaseret",
+   "o": [
+    "plantebaseret",
+    "plantebaserede"
+   ],
+   "clue": "Meget",
+   "why": {
+    "da": "meget mad: ubestemt -et.",
+    "en": "indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "De plantebaserede pølser smager godt.",
+   "en": "The plant-based sausages taste good.",
+   "a": "plantebaserede",
+   "o": [
+    "plantebaserede",
+    "plantebaseret",
+    "planteædende"
+   ],
+   "why": {
+    "da": "de + -ede.",
+    "en": "plural definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

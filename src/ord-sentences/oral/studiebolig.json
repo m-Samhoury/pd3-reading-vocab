@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "o:studiebolig",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en studiebolig"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "studieboligen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "studieboliger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "studieboligerne"
+  }
+ ],
+ "words": [
+  "studiebolig",
+  "studieboligen",
+  "studieboliger",
+  "studieboligerne"
+ ],
+ "partner": "skrive sig op til en studiebolig",
+ "family": "at bo → en bolig → en studiebolig",
+ "home": {
+  "id": "h",
+  "da": "Det er svært at få en studiebolig i København.",
+  "en": "It is hard to get student housing in Copenhagen.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:studiebolig"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min veninde har lige fået nøglen til sin studiebolig.",
+   "en": "My friend has just got the key to her student flat.",
+   "a": "She now has a home meant for students.",
+   "o": [
+    "She now has a home meant for students.",
+    "She now has a room to teach in.",
+    "She now has a key to the university."
+   ],
+   "clue": "studiebolig",
+   "why": {
+    "da": "studiebolig = bolig til studerende.",
+    "en": "student housing = a home for students."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Studieboligen ligger kun fem minutter fra skolen.",
+   "en": "The student flat is only five minutes from the school.",
+   "a": "studieboligen",
+   "o": [
+    "studieboligen",
+    "studiebolig",
+    "studieboliger"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: the definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Byen mangler billige ___.",
+   "en": "The city lacks cheap student housing.",
+   "a": "studieboliger",
+   "o": [
+    "studieboliger",
+    "studiebolig",
+    "studieboligen"
+   ],
+   "clue": "billige",
+   "why": {
+    "da": "billige + ubestemt flertal.",
+    "en": "billige + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ i centrum er dyrere end dem uden for byen.",
+   "en": "The student flats in the centre are more expensive than those outside the city.",
+   "a": "Studieboligerne",
+   "o": [
+    "Studieboligerne",
+    "Studieboligen",
+    "Studiebolig"
+   ],
+   "clue": "dem",
+   "why": {
+    "da": "dem viser flertal.",
+    "en": "dem shows the plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun har skrevet sig op ___ en studiebolig i Aalborg.",
+   "en": "She has signed up for student housing in Aalborg.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "ved"
+   ],
+   "clue": "op",
+   "why": {
+    "da": "skrive sig op til + noget.",
+    "en": "sign up for + something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Min nevø bor stadig hjemme, for han har ikke fået en studiebolig endnu.",
+   "en": "My nephew still lives at home because he has not got student housing yet.",
+   "a": "He is still waiting for a student place to live.",
+   "o": [
+    "He is still waiting for a student place to live.",
+    "He does not want to move out.",
+    "He has not been accepted to study."
+   ],
+   "clue": "endnu",
+   "why": {
+    "da": "ikke endnu = han venter stadig.",
+    "en": "not yet = he is still waiting."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg delte køkken med seks andre, da jeg boede i en ___.",
+   "en": "I shared a kitchen with six others when I lived in student housing.",
+   "a": "studiebolig",
+   "clue": "en",
+   "why": {
+    "da": "en + ubestemt ental.",
+    "en": "en + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg søger en studiebolig.",
+   "en": "I am looking for student housing.",
+   "ok": [
+    "Jeg (søger|leder efter) (en studiebolig|studiebolig)"
+   ],
+   "clue": "søger",
+   "why": {
+    "da": "søge en studiebolig.",
+    "en": "look for student housing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er ikke nok studieboliger.",
+   "en": "There is not enough student housing.",
+   "ok": [
+    "Der er ikke (nok studieboliger|studieboliger nok)"
+   ],
+   "clue": "nok",
+   "why": {
+    "da": "nok + flertal.",
+    "en": "enough + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen vil bygge to hundrede nye ___ ved havnen.",
+   "en": "The municipality will build two hundred new student homes by the harbour.",
+   "a": "studieboliger",
+   "clue": "hundrede",
+   "why": {
+    "da": "to hundrede + flertal.",
+    "en": "two hundred + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg fik tilbudt en ___ på kun 20 kvadratmeter.",
+   "en": "I was offered a student flat of only 20 square metres.",
+   "a": "studiebolig",
+   "o": [
+    "studiebolig",
+    "studieboligen",
+    "studieboliger"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + studiebolig.",
+    "en": "en + studiebolig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Med en studiebolig kan man nøjes med at bruge lidt på husleje.",
+   "en": "With student housing you can get by spending little on rent.",
+   "a": "a cheaper home for students",
+   "o": [
+    "a cheaper home for students",
+    "a quiet room for homework",
+    "a grant paid to students"
+   ],
+   "clue": "husleje",
+   "why": {
+    "da": "studiebolig = billig bolig til studerende.",
+    "en": "student housing = a cheap home for students."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Mange studieboliger har fælles bad og køkken.",
+   "en": "Many student homes have a shared bathroom and kitchen.",
+   "a": "studieboliger",
+   "o": [
+    "studieboliger",
+    "studieboligerne",
+    "studiebolig"
+   ],
+   "why": {
+    "da": "-er: ubestemt flertal.",
+    "en": "-er: indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
