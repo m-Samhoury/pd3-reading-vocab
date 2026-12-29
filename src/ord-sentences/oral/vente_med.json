@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:vente_med",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at vente med"
+  },
+  {
+   "label": "Nutid",
+   "form": "venter med"
+  },
+  {
+   "label": "Datid",
+   "form": "ventede med"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har ventet med"
+  }
+ ],
+ "words": [
+  "vente",
+  "venter",
+  "ventede",
+  "ventet"
+ ],
+ "partner": "vente med at + navnemåde · vente med + noget",
+ "family": "at vente → ventetid → venteliste",
+ "home": {
+  "id": "h",
+  "da": "Mange par venter med at få børn, til de har fast arbejde.",
+  "en": "Many couples wait to have children until they have a permanent job.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vente_med"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du vil købe en ny telefon, men først til næste år.",
+   "o": [
+    "Du vil købe en ny telefon, men først til næste år.",
+    "Du køber en ny telefon med det samme.",
+    "Du står og venter på bussen."
+   ],
+   "why": {
+    "da": "vente med = gøre det senere.",
+    "en": "To put something off."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Vi venter med at male huset.",
+   "en": "We are waiting to paint the house.",
+   "a": "We will paint the house later.",
+   "o": [
+    "We will paint the house later.",
+    "We are waiting for the painter at the house.",
+    "We are painting the house now."
+   ],
+   "why": {
+    "da": "vente med at = udsætte.",
+    "en": "Put off."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste sommer ___ vi med at rejse.",
+   "en": "Last summer we waited to travel.",
+   "a": "ventede",
+   "o": [
+    "ventede",
+    "venter",
+    "ventet"
+   ],
+   "clue": "Sidste sommer",
+   "why": {
+    "da": "Sidste sommer: datid.",
+    "en": "Past: ventede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De har ___ med at flytte sammen.",
+   "en": "They have waited to move in together.",
+   "a": "ventet",
+   "o": [
+    "ventet",
+    "ventede",
+    "venter"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + ventet.",
+    "en": "Perfect: har ventet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Du bør ikke ___ med at søge jobbet.",
+   "en": "You should not wait to apply for the job.",
+   "a": "vente",
+   "o": [
+    "vente",
+    "venter",
+    "ventede"
+   ],
+   "clue": "bør",
+   "why": {
+    "da": "Efter bør: navnemåde.",
+    "en": "Infinitive after bør."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg venter ___ at spise, til du kommer hjem.",
+   "en": "I will wait to eat until you get home.",
+   "a": "med",
+   "o": [
+    "med",
+    "af",
+    "om"
+   ],
+   "clue": "at spise",
+   "why": {
+    "da": "vente med at + navnemåde.",
+    "en": "wait to = vente med at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Lad os vente med kaffen til efter mødet.",
+   "en": "Let us leave the coffee until after the meeting.",
+   "a": "have it later",
+   "o": [
+    "have it later",
+    "skip it completely",
+    "have it right now"
+   ],
+   "clue": "efter",
+   "why": {
+    "da": "vente med kaffen = tage den senere.",
+    "en": "Have it later."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han tager først uddannelsen færdig og ___ med at købe bil.",
+   "en": "He is finishing his education first and waiting to buy a car.",
+   "a": "venter",
+   "clue": "tager",
+   "why": {
+    "da": "tager: nutid, derfor venter.",
+    "en": "Present, like tager."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil vente med at få børn.",
+   "en": "I want to wait to have children.",
+   "ok": [
+    "Jeg vil (vente|gerne vente) med (at få børn|børn)"
+   ],
+   "why": {
+    "da": "vente med at få børn.",
+    "en": "wait to have children."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvorfor venter du med at svare?",
+   "en": "Why are you waiting to answer?",
+   "ok": [
+    "Hvorfor venter du med at svare"
+   ],
+   "why": {
+    "da": "venter med at + navnemåde.",
+    "en": "wait to + verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kommunen venter med at bygge den nye skole.",
+   "en": "The municipality is waiting to build the new school.",
+   "a": "venter",
+   "o": [
+    "venter",
+    "ventede",
+    "ventet"
+   ],
+   "why": {
+    "da": "venter: nutid.",
+    "en": "venter: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi kan godt ___ med opvasken til i morgen.",
+   "en": "We can easily leave the washing-up until tomorrow.",
+   "a": "vente",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "Infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun har ventet med at fortælle nyheden, ___ alle er samlet.",
+   "en": "She has waited to tell the news until everyone is gathered.",
+   "a": "til",
+   "o": [
+    "til",
+    "om",
+    "at"
+   ],
+   "clue": "ventet",
+   "why": {
+    "da": "vente med at ..., til + sætning.",
+    "en": "until = til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:spare_penge",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at spare penge"
+  },
+  {
+   "label": "Nutid",
+   "form": "sparer penge"
+  },
+  {
+   "label": "Datid",
+   "form": "sparede penge"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har sparet penge"
+  }
+ ],
+ "words": [
+  "spare",
+  "sparer",
+  "sparede",
+  "sparet",
+  "penge",
+  "pengene"
+ ],
+ "partner": "spare penge på + noget · spare op til + noget",
+ "family": "at spare → en opsparing · sparsommelig",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at staten kan spare penge, og at folk tager mere ansvar for deres egen sundhed.",
+  "en": "Another reason is that the state can save money, and that people take more responsibility for their own health.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:spare_penge"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi sparede penge ved at tage bussen.",
+   "en": "We saved money by taking the bus.",
+   "a": "sparede",
+   "o": [
+    "sparede",
+    "sparer",
+    "sparet"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Kommunen vil spare penge næste år.",
+   "en": "The municipality wants to save money next year.",
+   "a": "They want to spend less.",
+   "o": [
+    "They want to spend less.",
+    "They want to earn a higher salary.",
+    "They want to lend money to others."
+   ],
+   "why": {
+    "da": "spare penge = bruge færre penge.",
+    "en": "save money = spend less."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ___ penge til en ny cykel i flere måneder.",
+   "en": "I have been saving money for a new bike for several months.",
+   "a": "sparet",
+   "o": [
+    "sparet",
+    "sparede",
+    "sparer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + sparet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste vinter ___ familien mange penge på varmen.",
+   "en": "Last winter the family saved a lot of money on heating.",
+   "a": "sparede",
+   "o": [
+    "sparede",
+    "sparer",
+    "spare"
+   ],
+   "clue": "Sidste vinter",
+   "why": {
+    "da": "Sidste vinter: datid.",
+    "en": "Last winter: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man kan spare mange penge ___ mad, hvis man laver en liste.",
+   "en": "You can save a lot of money on food if you make a list.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "om"
+   ],
+   "clue": "spare",
+   "why": {
+    "da": "spare penge på + noget.",
+    "en": "save money on = spare penge på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Nogle unge sparer penge op til en rejse.",
+   "en": "Some young people save up money for a trip.",
+   "a": "put money aside for later",
+   "o": [
+    "put money aside for later",
+    "spend money right away",
+    "borrow money from a bank"
+   ],
+   "why": {
+    "da": "spare op = gemme penge til senere.",
+    "en": "spare op = keep money for later."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis du cykler på arbejde, kan du ___ penge på benzin.",
+   "en": "If you cycle to work, you can save money on petrol.",
+   "a": "spare",
+   "clue": "kan",
+   "why": {
+    "da": "kan + spare.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi kan spare penge.",
+   "en": "We can save money.",
+   "ok": [
+    "Vi kan spare (penge|pengene)"
+   ],
+   "why": {
+    "da": "kan + spare penge.",
+    "en": "can save money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg sparer penge til en ferie.",
+   "en": "I am saving money for a holiday.",
+   "ok": [
+    "Jeg sparer (penge|penge op|op|sammen|penge sammen) til en ferie"
+   ],
+   "why": {
+    "da": "spare penge til + noget.",
+    "en": "save money for = spare penge til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hver måned ___ han lidt penge, så han senere kan købe en bil.",
+   "en": "Every month he saves a little money so that he can buy a car later.",
+   "a": "sparer",
+   "o": [
+    "sparer",
+    "spare",
+    "sparet"
+   ],
+   "why": {
+    "da": "Sætningen mangler et udsagnsord i nutid: sparer.",
+    "en": "The clause needs a verb in the present tense: sparer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi bruger mindre strøm for at spare ___ på elregningen.",
+   "en": "We use less electricity to save money on the electricity bill.",
+   "a": "penge",
+   "clue": "elregningen",
+   "why": {
+    "da": "spare penge på regningen.",
+    "en": "save money on the bill."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Hun har sparet mange penge ved at købe brugt tøj.",
+   "en": "She has saved a lot of money by buying used clothes.",
+   "a": "Buying second-hand has cost her much less.",
+   "o": [
+    "Buying second-hand has cost her much less.",
+    "She earns a lot by selling her clothes.",
+    "She has spent a fortune on new clothes."
+   ],
+   "why": {
+    "da": "Hun har brugt færre penge.",
+    "en": "She has spent less."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Familien sparer penge på ferien i år.",
+   "en": "The family is saving money on the holiday this year.",
+   "a": "sparer",
+   "o": [
+    "sparer",
+    "sparede",
+    "spare"
+   ],
+   "why": {
+    "da": "-r: nutid.",
+    "en": "-r: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

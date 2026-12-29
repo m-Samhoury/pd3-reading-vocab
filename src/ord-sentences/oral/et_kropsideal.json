@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:et_kropsideal",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et kropsideal"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "kropsidealet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "kropsidealer"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "kropsidealerne"
+  }
+ ],
+ "words": [
+  "kropsideal",
+  "kropsidealet",
+  "kropsidealer",
+  "kropsidealerne"
+ ],
+ "partner": "et kropsideal for + nogen",
+ "family": "en krop + et ideal → et kropsideal",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de vil se godt ud, fordi de sociale medier viser et bestemt kropsideal.",
+  "en": "Another reason is that they want to look good, because social media show a certain body ideal.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:et_kropsideal"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Kropsidealet har ændret sig meget gennem tiden.",
+   "en": "The body ideal has changed a lot over time.",
+   "a": "Kropsidealet",
+   "o": [
+    "Kropsidealet",
+    "Kropsideal",
+    "Kropsidealerne"
+   ],
+   "why": {
+    "da": "-et: bestemt ental.",
+    "en": "-et: definite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Reklamer skaber ofte et urealistisk kropsideal.",
+   "en": "Adverts often create an unrealistic body ideal.",
+   "a": "Adverts show a body that most people cannot get.",
+   "o": [
+    "Adverts show a body that most people cannot get.",
+    "Adverts tell people how the body works.",
+    "Adverts show bodies that look like everyone's."
+   ],
+   "clue": "urealistisk",
+   "why": {
+    "da": "kropsideal = sådan bør en krop se ud.",
+    "en": "how a body is supposed to look."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun tror ikke på ___ perfekt kropsideal.",
+   "en": "She does not believe in a perfect body ideal.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "kropsideal",
+   "why": {
+    "da": "et ideal: et kropsideal.",
+    "en": "ideal is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der findes mange forskellige ___ rundt om i verden.",
+   "en": "There are many different body ideals around the world.",
+   "a": "kropsidealer",
+   "o": [
+    "kropsidealer",
+    "kropsideal",
+    "kropsidealet"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "many + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Kropsidealet ___ mænd handler tit om store muskler.",
+   "en": "The body ideal for men is often about big muscles.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "ved"
+   ],
+   "clue": "mænd",
+   "why": {
+    "da": "et kropsideal for + nogen.",
+    "en": "an ideal for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange unge prøver at leve op til et bestemt kropsideal.",
+   "en": "Many young people try to live up to a certain body ideal.",
+   "a": "They try to get the kind of body that is seen as best.",
+   "o": [
+    "They try to get the kind of body that is seen as best.",
+    "They try to learn about the human body.",
+    "They try to accept the body they have."
+   ],
+   "clue": "leve op til",
+   "why": {
+    "da": "leve op til = prøve at ligne idealet.",
+    "en": "try to match the ideal."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Tidligere var det smukt at være rund, for dengang havde man et andet ___.",
+   "en": "In the past it was beautiful to be round, because back then they had a different body ideal.",
+   "a": "kropsideal",
+   "clue": "et andet",
+   "why": {
+    "da": "et andet + ental ubestemt.",
+    "en": "et andet + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er et usundt kropsideal.",
+   "en": "It is an unhealthy body ideal.",
+   "ok": [
+    "Det (er|her er) et usundt kropsideal"
+   ],
+   "why": {
+    "da": "et usundt med -t.",
+    "en": "et usundt takes -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sociale medier påvirker unges kropsidealer.",
+   "en": "Social media influence young people's body ideals.",
+   "ok": [
+    "(Sociale|De sociale) medier påvirker (unges|de unges|unge menneskers) kropsidealer",
+    "(Sociale|De sociale) medier har indflydelse på (unges|de unges|unge menneskers) kropsidealer"
+   ],
+   "why": {
+    "da": "Flertal: kropsidealer.",
+    "en": "Plural: kropsidealer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "___ i modebladene er blevet mere forskellige i de senere år.",
+   "en": "The body ideals in the fashion magazines have become more varied in recent years.",
+   "a": "Kropsidealerne",
+   "o": [
+    "Kropsidealerne",
+    "Kropsidealet",
+    "Kropsideal"
+   ],
+   "clue": "forskellige",
+   "why": {
+    "da": "forskellige viser flertal: Kropsidealerne.",
+    "en": "forskellige shows plural: Kropsidealerne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Det tynde ___ kan give piger et dårligt selvværd.",
+   "en": "The thin body ideal can give girls low self-esteem.",
+   "a": "kropsideal",
+   "clue": "Det tynde",
+   "why": {
+    "da": "det + tillægsord + navneord uden -et.",
+    "en": "det + adjective: no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Skolen vil tale med eleverne om kropsidealer.",
+   "en": "The school wants to talk to the pupils about body ideals.",
+   "a": "They will discuss ideas about how bodies should look.",
+   "o": [
+    "They will discuss ideas about how bodies should look.",
+    "They will discuss how to prevent sports injuries.",
+    "They will weigh all the pupils."
+   ],
+   "clue": "kropsidealer",
+   "why": {
+    "da": "idealer = forestillinger om det bedste.",
+    "en": "ideas of what is best."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg synes, at ___ for kvinder er alt for snævert.",
+   "en": "I think the body ideal for women is far too narrow.",
+   "a": "kropsidealet",
+   "o": [
+    "kropsidealet",
+    "kropsidealerne",
+    "kropsidealer"
+   ],
+   "clue": "snævert",
+   "why": {
+    "da": "snævert med -t: ental.",
+    "en": "snævert shows singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

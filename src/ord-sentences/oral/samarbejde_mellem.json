@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:samarbejde_mellem",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et samarbejde"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "samarbejdet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "samarbejder"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "samarbejderne"
+  }
+ ],
+ "words": [
+  "samarbejde",
+  "samarbejdet",
+  "samarbejder",
+  "samarbejderne"
+ ],
+ "partner": "samarbejde mellem + flere · samarbejde med + én",
+ "family": "at samarbejde → et samarbejde",
+ "home": {
+  "id": "h",
+  "da": "Øget samarbejde mellem medarbejderne",
+  "en": "Increased cooperation between the employees",
+  "src": {
+   "kind": "phrase",
+   "id": "o:samarbejde_mellem"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "To afdelinger deler deres viden og løser opgaven sammen.",
+   "o": [
+    "To afdelinger deler deres viden og løser opgaven sammen.",
+    "En ansat sidder alene og taler ikke med nogen.",
+    "To firmaer konkurrerer om de samme kunder."
+   ],
+   "why": {
+    "da": "samarbejde = man arbejder sammen.",
+    "en": "cooperation = working together."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Samarbejdet mellem skole og forældre går godt.",
+   "en": "The cooperation between school and parents is going well.",
+   "a": "samarbejdet",
+   "o": [
+    "samarbejdet",
+    "samarbejde",
+    "samarbejder"
+   ],
+   "why": {
+    "da": "-et: bestemt form.",
+    "en": "-et: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har fået ___ godt samarbejde.",
+   "en": "We have built up a good collaboration.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "samarbejde er et et-ord.",
+    "en": "samarbejde is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det tætte ___ mellem de to byer fortsætter.",
+   "en": "The close cooperation between the two towns continues.",
+   "a": "samarbejde",
+   "o": [
+    "samarbejde",
+    "samarbejdet",
+    "samarbejder"
+   ],
+   "clue": "Det tætte",
+   "why": {
+    "da": "det + tillægsord + navneord uden -t.",
+    "en": "det + adjective + noun without -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er et fint samarbejde ___ lægerne og sygeplejerskerne.",
+   "en": "There is fine cooperation between the doctors and the nurses.",
+   "a": "mellem",
+   "o": [
+    "mellem",
+    "gennem",
+    "under"
+   ],
+   "clue": "og",
+   "why": {
+    "da": "mellem A og B.",
+    "en": "between A and B = mellem."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Godt samarbejde mellem kollegerne giver færre fejl.",
+   "en": "Good cooperation between colleagues leads to fewer mistakes.",
+   "a": "working together well",
+   "o": [
+    "working together well",
+    "competing against each other",
+    "working in separate shifts"
+   ],
+   "why": {
+    "da": "samarbejde = arbejde sammen.",
+    "en": "work together."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Når to afdelinger hjælper hinanden og arbejder sammen, kalder man det et ___.",
+   "en": "When two departments help each other and work together, you call it cooperation.",
+   "a": "samarbejde",
+   "clue": "hinanden",
+   "why": {
+    "da": "hjælpe hinanden = samarbejde.",
+    "en": "helping each other = cooperation."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har et godt samarbejde.",
+   "en": "We have good cooperation.",
+   "ok": [
+    "Vi har (et godt samarbejde|godt samarbejde)"
+   ],
+   "why": {
+    "da": "et godt samarbejde.",
+    "en": "good cooperation."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Samarbejdet mellem de to lande er vigtigt.",
+   "en": "The cooperation between the two countries is important.",
+   "ok": [
+    "Samarbejdet mellem de to lande er vigtigt"
+   ],
+   "why": {
+    "da": "samarbejdet mellem + to.",
+    "en": "cooperation between."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Skolen har flere ___ med firmaer i byen.",
+   "en": "The school has several collaborations with companies in the town.",
+   "a": "samarbejder",
+   "o": [
+    "samarbejder",
+    "samarbejde",
+    "samarbejdet"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi løste opgaven i fællesskab, og ___ mellem os var rigtig godt.",
+   "en": "We solved the task jointly, and the cooperation between us was really good.",
+   "a": "samarbejdet",
+   "clue": "mellem",
+   "why": {
+    "da": "Det bestemte: samarbejdet.",
+    "en": "That particular one: samarbejdet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Uden samarbejde mellem afdelingerne går tingene langsomt.",
+   "en": "Without cooperation between the departments, things move slowly.",
+   "a": "Things are slow if the teams do not work together.",
+   "o": [
+    "Things are slow if the teams do not work together.",
+    "Things are faster if each team works alone.",
+    "The departments are too slow to be merged."
+   ],
+   "why": {
+    "da": "uden samarbejde = man arbejder hver for sig.",
+    "en": "each works alone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Projektet kræver samarbejde mellem alle parter.",
+   "en": "The project requires cooperation between all parties.",
+   "a": "samarbejde",
+   "o": [
+    "samarbejde",
+    "samarbejdet",
+    "samarbejder"
+   ],
+   "why": {
+    "da": "Ubestemt form, ingen endelse.",
+    "en": "Indefinite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

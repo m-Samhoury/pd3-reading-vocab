@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:globalisering",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en globalisering"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "globaliseringen"
+  }
+ ],
+ "words": [
+  "globalisering",
+  "globaliseringen",
+  "globaliseringens"
+ ],
+ "partner": "på grund af globaliseringen",
+ "family": "global → at globalisere → globalisering",
+ "home": {
+  "id": "h",
+  "da": "En årsag er globalisering.",
+  "en": "One reason is globalisation.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:globalisering"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Globaliseringen har ændret vores hverdag.",
+   "en": "Globalisation has changed our everyday life.",
+   "a": "Globaliseringen",
+   "o": [
+    "Globaliseringen",
+    "Globalisering",
+    "Globaliseringens"
+   ],
+   "why": {
+    "da": "Du hører -en: den bestemte form.",
+    "en": "You hear -en: the definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Globaliseringen gør verden mindre.",
+   "en": "Globalisation makes the world smaller.",
+   "a": "Globalisation makes the world smaller.",
+   "o": [
+    "Globalisation makes the world smaller.",
+    "The climate makes the world warmer.",
+    "Globalisation makes the cities bigger."
+   ],
+   "why": {
+    "da": "globalisering = landene hænger mere sammen.",
+    "en": "Globalisation = countries are more connected."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi lever med ___ hver eneste dag.",
+   "en": "We live with globalisation every single day.",
+   "a": "globaliseringen",
+   "o": [
+    "globaliseringen",
+    "globaliseringens",
+    "globalisere"
+   ],
+   "clue": "med",
+   "why": {
+    "da": "Efter med: et navneord uden genitiv-s.",
+    "en": "After med: a noun without the genitive -s."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ konsekvenser kan mærkes i hele landet.",
+   "en": "The consequences of globalisation can be felt all over the country.",
+   "a": "Globaliseringens",
+   "o": [
+    "Globaliseringens",
+    "Globaliseringen",
+    "Globalisering"
+   ],
+   "clue": "konsekvenser",
+   "why": {
+    "da": "Foran et navneord: genitiv med -s.",
+    "en": "Before a noun: the genitive with -s."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mange jobs er flyttet på grund ___ globaliseringen.",
+   "en": "Many jobs have moved because of globalisation.",
+   "a": "af",
+   "o": [
+    "af",
+    "for",
+    "til"
+   ],
+   "clue": "grund",
+   "why": {
+    "da": "på grund af + noget.",
+    "en": "because of = på grund af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "På grund af globalisering arbejder vi mere sammen med andre lande.",
+   "en": "Because of globalisation we work more with other countries.",
+   "a": "the world becoming more connected",
+   "o": [
+    "the world becoming more connected",
+    "the world getting warmer",
+    "people moving out of the cities"
+   ],
+   "clue": "lande",
+   "why": {
+    "da": "Globalisering handler om forbindelser mellem lande.",
+    "en": "It is about links between countries."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi oplever mere og mere ___, og mange firmaer har kunder i 40 lande.",
+   "en": "We are seeing more and more globalisation, and many companies have customers in 40 countries.",
+   "a": "globalisering",
+   "clue": "mere og mere",
+   "why": {
+    "da": "Efter mere og mere: ubestemt form.",
+    "en": "Indefinite form after more and more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Globaliseringen har både fordele og ulemper.",
+   "en": "Globalisation has both advantages and disadvantages.",
+   "ok": [
+    "(Globaliseringen|Globalisering) har både fordele og ulemper",
+    "Der er både fordele og ulemper ved (globaliseringen|globalisering)"
+   ],
+   "why": {
+    "da": "både fordele og ulemper.",
+    "en": "both pros and cons."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "På grund af globaliseringen skal vi kunne tale engelsk.",
+   "en": "Because of globalisation we have to be able to speak English.",
+   "ok": [
+    "På grund af (globaliseringen|globalisering) (skal|må) vi kunne (tale engelsk|engelsk)",
+    "Vi (skal|må) kunne (tale engelsk|engelsk) på grund af (globaliseringen|globalisering)",
+    "På grund af (globaliseringen|globalisering) (er|bliver) vi nødt til at kunne (tale engelsk|engelsk)",
+    "Vi (er|bliver) nødt til at kunne (tale engelsk|engelsk) på grund af (globaliseringen|globalisering)"
+   ],
+   "why": {
+    "da": "på grund af + navneord.",
+    "en": "because of + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi diskuterede globaliseringens ulemper i timen.",
+   "en": "We discussed the disadvantages of globalisation in class.",
+   "a": "globaliseringens",
+   "o": [
+    "globaliseringens",
+    "globaliseringen",
+    "globalisering"
+   ],
+   "why": {
+    "da": "-ens viser genitiv.",
+    "en": "-ens shows the genitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Varer fra hele verden i supermarkedet skyldes den stigende ___.",
+   "en": "Goods from all over the world in the supermarket are due to increasing globalisation.",
+   "a": "globaliseringen",
+   "clue": "den",
+   "why": {
+    "da": "den + tillægsord + navneord uden -en.",
+    "en": "No -en after den + adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "I dag taler man meget om ___ globalisering, der forbinder alle lande.",
+   "en": "Today people talk a lot about a globalisation that connects all countries.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "globalisering",
+   "why": {
+    "da": "globalisering er et en-ord.",
+    "en": "It is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Uden globalisering ville mange varer være dyrere.",
+   "en": "Without globalisation many goods would be more expensive.",
+   "a": "Without globalisation many goods would cost more.",
+   "o": [
+    "Without globalisation many goods would cost more.",
+    "Because of globalisation many goods are more expensive.",
+    "Without globalisation many goods would be better."
+   ],
+   "clue": "Uden",
+   "why": {
+    "da": "uden = hvis det ikke fandtes.",
+    "en": "uden = without."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
