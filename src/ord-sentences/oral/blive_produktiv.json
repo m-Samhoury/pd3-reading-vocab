@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:blive_produktiv",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at blive produktiv"
+  },
+  {
+   "label": "Nutid",
+   "form": "bliver produktiv"
+  },
+  {
+   "label": "Datid",
+   "form": "blev produktiv"
+  },
+  {
+   "label": "Flertal",
+   "form": "bliver produktive"
+  }
+ ],
+ "words": [
+  "blive",
+  "bliver",
+  "blev",
+  "blevet",
+  "produktiv",
+  "produktive"
+ ],
+ "partner": "blive mere produktiv · være produktiv",
+ "family": "at producere → produktiv → produktivitet",
+ "home": {
+  "id": "h",
+  "da": "På den ene side får folk mere fritid og mindre stress, og de bliver måske mere produktive, fordi de er mere udhvilede.",
+  "en": "On the one hand, people get more free time and less stress, and they may become more productive, because they are more rested.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:blive_produktiv"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Efter en god nats søvn når en kvinde dobbelt så meget på kontoret.",
+   "o": [
+    "Efter en god nats søvn når en kvinde dobbelt så meget på kontoret.",
+    "En mand sover over sig og kommer for sent.",
+    "To børn skændes om en bold i haven."
+   ],
+   "why": {
+    "da": "produktiv = få meget fra hånden.",
+    "en": "productive = get a lot done."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg bliver mere produktiv, når der er ro.",
+   "en": "I become more productive when it is quiet.",
+   "a": "I get more work done in silence.",
+   "o": [
+    "I get more work done in silence.",
+    "I feel more tired in silence.",
+    "I talk more when it is quiet."
+   ],
+   "why": {
+    "da": "produktiv = nå mere.",
+    "en": "get more done."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Medarbejderne blev mere ___ efter ferien.",
+   "en": "The employees became more productive after the holiday.",
+   "a": "produktive",
+   "o": [
+    "produktive",
+    "produktiv",
+    "produktivitet"
+   ],
+   "clue": "Medarbejderne",
+   "why": {
+    "da": "Flertal: produktive.",
+    "en": "Plural: produktive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ jeg først produktiv hen på eftermiddagen.",
+   "en": "Yesterday I only became productive in the afternoon.",
+   "a": "blev",
+   "o": [
+    "blev",
+    "bliver",
+    "blive"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun er mest produktiv ___ morgenen.",
+   "en": "She is most productive in the morning.",
+   "a": "om",
+   "o": [
+    "om",
+    "i",
+    "til"
+   ],
+   "clue": "morgenen",
+   "why": {
+    "da": "om morgenen.",
+    "en": "Danish says om morgenen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det har været en produktiv uge.",
+   "en": "It has been a productive week.",
+   "a": "one where much got done",
+   "o": [
+    "one where much got done",
+    "one that was very short",
+    "one with many days off"
+   ],
+   "why": {
+    "da": "produktiv uge = man nåede meget.",
+    "en": "much was done."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Man kan ikke være ___ i mange timer uden pauser.",
+   "en": "One cannot be productive for many hours without breaks.",
+   "a": "produktiv",
+   "clue": "Man",
+   "why": {
+    "da": "man + ental: produktiv.",
+    "en": "man + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Lange møder gør os ikke mere produktive.",
+   "en": "Long meetings do not make us more productive.",
+   "a": "Long meetings do not help us achieve more.",
+   "o": [
+    "Long meetings do not help us achieve more.",
+    "Long meetings do not make us more tired.",
+    "We produce fewer long meetings."
+   ],
+   "why": {
+    "da": "produktive = nå mere.",
+    "en": "achieve more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne være mere produktiv.",
+   "en": "I would like to be more productive.",
+   "ok": [
+    "Jeg (vil|ville) gerne (være|blive) mere produktiv"
+   ],
+   "why": {
+    "da": "mere + produktiv.",
+    "en": "more = mere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Folk bliver mere produktive, når de er glade.",
+   "en": "People become more productive when they are happy.",
+   "ok": [
+    "(Folk|Mennesker) bliver mere produktive, når de er glade",
+    "Når (folk|mennesker) er glade, bliver de mere produktive"
+   ],
+   "why": {
+    "da": "folk er flertal: produktive.",
+    "en": "Plural: produktive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han blev meget produktiv med den nye leder.",
+   "en": "He became very productive with the new manager.",
+   "a": "blev",
+   "o": [
+    "blev",
+    "bliver",
+    "blive"
+   ],
+   "why": {
+    "da": "blev: datid.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis de ansatte får mere frihed, bliver de ofte mere ___.",
+   "en": "If the employees get more freedom, they often become more productive.",
+   "a": "produktive",
+   "clue": "ansatte",
+   "why": {
+    "da": "de: flertal.",
+    "en": "Plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kan man virkelig ___ mere produktiv af at arbejde hjemme?",
+   "en": "Can one really become more productive by working from home?",
+   "a": "blive",
+   "o": [
+    "blive",
+    "bliver",
+    "blev"
+   ],
+   "clue": "Kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:vaere_tilgaengelig_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være tilgængelig for"
+  },
+  {
+   "label": "Nutid",
+   "form": "er tilgængelig for"
+  },
+  {
+   "label": "Datid",
+   "form": "var tilgængelig for"
+  },
+  {
+   "label": "Flertal",
+   "form": "er tilgængelige for"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "tilgængelig",
+  "tilgængeligt",
+  "tilgængelige"
+ ],
+ "partner": "være tilgængelig for + nogen",
+ "family": "tilgængelig → tilgængelighed",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at museer skal være tilgængelige for alle, uanset økonomisk baggrund.",
+  "en": "One reason is that museums should be accessible to everyone, regardless of financial background.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_tilgaengelig_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et bibliotek bygger en rampe, så folk i kørestol kan komme ind.",
+   "o": [
+    "Et bibliotek bygger en rampe, så folk i kørestol kan komme ind.",
+    "En bager lukker tidligt, fordi brødet er udsolgt.",
+    "En mand vinder en lille præmie i lotteriet."
+   ],
+   "why": {
+    "da": "tilgængelig for = til at bruge for nogen.",
+    "en": "accessible to = people can use it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Parken er tilgængelig for alle.",
+   "en": "The park is accessible to everyone.",
+   "a": "Anyone may go there and use it.",
+   "o": [
+    "Anyone may go there and use it.",
+    "Everyone must go there.",
+    "The park is owned by one family."
+   ],
+   "why": {
+    "da": "tilgængelig for alle = alle kan komme.",
+    "en": "all can come."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Bøgerne skal være ___ for alle elever.",
+   "en": "The books must be accessible to all pupils.",
+   "a": "tilgængelige",
+   "o": [
+    "tilgængelige",
+    "tilgængelig",
+    "tilgængeligt"
+   ],
+   "clue": "Bøgerne",
+   "why": {
+    "da": "Flertal: tilgængelige.",
+    "en": "Plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Tilbuddet er kun ___ for medlemmer.",
+   "en": "The offer is only available to members.",
+   "a": "tilgængeligt",
+   "o": [
+    "tilgængeligt",
+    "tilgængelig",
+    "tilgængelige"
+   ],
+   "clue": "Tilbuddet",
+   "why": {
+    "da": "et tilbud: tilgængeligt.",
+    "en": "et-word: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Uddannelse bør være tilgængelig ___ både rige og fattige.",
+   "en": "Education should be accessible to both rich and poor.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "om"
+   ],
+   "clue": "tilgængelig",
+   "why": {
+    "da": "tilgængelig for.",
+    "en": "accessible to = for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Teksten er skrevet, så den er tilgængelig for børn.",
+   "en": "The text is written so that it is accessible to children.",
+   "a": "easy enough for them to follow",
+   "o": [
+    "easy enough for them to follow",
+    "hidden from them",
+    "sold only to them"
+   ],
+   "clue": "børn",
+   "why": {
+    "da": "her: let at forstå.",
+    "en": "here: easy to understand."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Koncerten bliver gratis, så den er ___ for alle.",
+   "en": "The concert will be free, so it is accessible to everyone.",
+   "a": "tilgængelig",
+   "clue": "den",
+   "why": {
+    "da": "den: ental.",
+    "en": "den: singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Dyre billetter gør teatret mindre tilgængeligt for unge.",
+   "en": "Expensive tickets make the theatre less accessible to young people.",
+   "a": "Fewer young people can get to go.",
+   "o": [
+    "Fewer young people can get to go.",
+    "Young people find the plays boring.",
+    "Young people act less in the theatre."
+   ],
+   "why": {
+    "da": "mindre tilgængeligt = sværere at bruge.",
+    "en": "harder to use."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Museet skal være tilgængeligt for alle.",
+   "en": "The museum must be accessible to everyone.",
+   "ok": [
+    "Museet skal være tilgængeligt for alle"
+   ],
+   "why": {
+    "da": "et museum: tilgængeligt.",
+    "en": "museum is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er bygningen tilgængelig for folk i kørestol?",
+   "en": "Is the building accessible to people in wheelchairs?",
+   "ok": [
+    "Er bygningen tilgængelig for (folk|mennesker|personer) i (kørestol|kørestole)",
+    "Er bygningen tilgængelig for kørestolsbrugere"
+   ],
+   "why": {
+    "da": "bygningen er et en-ord: tilgængelig.",
+    "en": "bygningen is an en-word: tilgængelig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Nu er alle gamle aviser tilgængelige for forskere.",
+   "en": "Now all old newspapers are accessible to researchers.",
+   "a": "tilgængelige",
+   "o": [
+    "tilgængelige",
+    "tilgængeligt",
+    "tilgængelig"
+   ],
+   "why": {
+    "da": "flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Digitale løsninger er ikke altid ___ for de ældste.",
+   "en": "Digital solutions are not always accessible to the oldest people.",
+   "a": "tilgængelige",
+   "clue": "løsninger",
+   "why": {
+    "da": "løsninger: flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kultur skal ___ tilgængelig for hele befolkningen.",
+   "en": "Culture must be accessible to the whole population.",
+   "a": "være",
+   "o": [
+    "være",
+    "er",
+    "var"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

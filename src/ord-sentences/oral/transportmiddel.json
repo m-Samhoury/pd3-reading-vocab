@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:transportmiddel",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et transportmiddel"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "transportmidlet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "transportmidler"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "transportmidlerne"
+  }
+ ],
+ "words": [
+  "transportmiddel",
+  "transportmidlet",
+  "transportmidler",
+  "transportmidlerne"
+ ],
+ "partner": "et offentligt transportmiddel",
+ "family": "at transportere → en transport → et transportmiddel",
+ "home": {
+  "id": "h",
+  "da": "De er et hurtigere transportmiddel i byer med trafik",
+  "en": "They are a faster means of transport in cities with traffic.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:transportmiddel"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Cyklen er et billigt transportmiddel.",
+   "en": "The bicycle is a cheap means of transport.",
+   "a": "transportmiddel",
+   "o": [
+    "transportmiddel",
+    "transportmidlet",
+    "transportmidler"
+   ],
+   "why": {
+    "da": "et billigt transportmiddel: ental, ubestemt.",
+    "en": "Singular, indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Metroen er byens hurtigste transportmiddel.",
+   "en": "The metro is the city's fastest means of transport.",
+   "a": "The metro is the city's fastest means of transport.",
+   "o": [
+    "The metro is the city's fastest means of transport.",
+    "The metro is the city's cheapest means of transport.",
+    "The metro is the city's newest building project."
+   ],
+   "why": {
+    "da": "transportmiddel = noget, man kommer frem med.",
+    "en": "A means of transport is what you travel with."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Bus og tog er offentlige ___.",
+   "en": "Buses and trains are public means of transport.",
+   "a": "transportmidler",
+   "o": [
+    "transportmidler",
+    "transportmiddel",
+    "transportmidlet"
+   ],
+   "clue": "offentlige",
+   "why": {
+    "da": "Flertal: transportmidler.",
+    "en": "Plural: transportmidler."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Når børn skal med, skal ___ være sikkert.",
+   "en": "When children are coming along, the means of transport must be safe.",
+   "a": "transportmidlet",
+   "o": [
+    "transportmidlet",
+    "transportmiddel",
+    "transportmidlerne"
+   ],
+   "why": {
+    "da": "sikkert viser et et-ord i ental: transportmidlet.",
+    "en": "sikkert shows a singular et-word: transportmidlet."
+   },
+   "src": {
+    "kind": "written"
+   },
+   "clue": "sikkert"
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Elcyklen er ___ godt transportmiddel til lange ture.",
+   "en": "The e-bike is a good means of transport for long trips.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "middel er et et-ord.",
+    "en": "middel is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hvilket transportmiddel tager du ___ arbejde?",
+   "en": "Which means of transport do you take to work?",
+   "a": "på",
+   "o": [
+    "på",
+    "hos",
+    "af"
+   ],
+   "clue": "arbejde",
+   "why": {
+    "da": "tage på arbejde.",
+    "en": "go to work = tage på arbejde."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flyet er ikke et grønt transportmiddel.",
+   "en": "The plane is not a green means of transport.",
+   "a": "Flying is bad for the environment.",
+   "o": [
+    "Flying is bad for the environment.",
+    "The plane is not painted green.",
+    "Flying is good for the climate."
+   ],
+   "why": {
+    "da": "grønt = godt for miljøet.",
+    "en": "grønt = good for the environment."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Toget er mit foretrukne ___, fordi jeg kan læse undervejs.",
+   "en": "The train is my favourite means of transport, because I can read on the way.",
+   "a": "transportmiddel",
+   "clue": "mit",
+   "why": {
+    "da": "mit + ental: transportmiddel.",
+    "en": "mit + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvilket transportmiddel er det sikreste?",
+   "en": "Which means of transport is the safest?",
+   "ok": [
+    "Hvilket transportmiddel er (det sikreste|sikrest)"
+   ],
+   "why": {
+    "da": "Et et-ord: hvilket transportmiddel.",
+    "en": "An et-word: hvilket transportmiddel."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har brug for flere grønne transportmidler.",
+   "en": "We need more green means of transport.",
+   "ok": [
+    "Vi har (brug|behov) for flere (grønne|miljøvenlige|klimavenlige) transportmidler",
+    "Vi (behøver|mangler) flere (grønne|miljøvenlige|klimavenlige) transportmidler"
+   ],
+   "why": {
+    "da": "flere + flertal: transportmidler.",
+    "en": "more + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Politikerne vil gøre transportmidlerne mere grønne.",
+   "en": "The politicians want to make the means of transport greener.",
+   "a": "transportmidlerne",
+   "o": [
+    "transportmidlerne",
+    "transportmidler",
+    "transportmidlet"
+   ],
+   "why": {
+    "da": "-erne: flertal, bestemt.",
+    "en": "-erne: plural definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "På øen er båden det eneste ___ til fastlandet.",
+   "en": "On the island, the boat is the only means of transport to the mainland.",
+   "a": "transportmiddel",
+   "clue": "eneste",
+   "why": {
+    "da": "det eneste + ental: transportmiddel.",
+    "en": "the only + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Der findes mange forskellige ___ i en storby.",
+   "en": "There are many different means of transport in a big city.",
+   "a": "transportmidler",
+   "o": [
+    "transportmidler",
+    "transportmidlerne",
+    "transportmiddel"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange forskellige + flertal uden -ne.",
+    "en": "many different + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

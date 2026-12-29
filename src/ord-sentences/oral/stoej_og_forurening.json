@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:stoej_og_forurening",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "støj og forurening"
+  },
+  {
+   "label": "Bestemt",
+   "form": "støjen og forureningen"
+  },
+  {
+   "label": "Udsagnsord",
+   "form": "at støje og forurene"
+  }
+ ],
+ "words": [
+  "støj",
+  "støjen",
+  "forurening",
+  "forureningen"
+ ],
+ "partner": "støj og forurening fra + noget",
+ "family": "at støje → støj; at forurene → forurening",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at byen bliver et bedre sted at bo, fordi der er mindre støj og forurening, og folk bevæger sig mere.",
+  "en": "Another reason is that the city becomes a better place to live, because there is less noise and pollution, and people move more.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:stoej_og_forurening"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Støjen fra vejen holder mig vågen.",
+   "en": "The noise from the road keeps me awake.",
+   "a": "støjen",
+   "o": [
+    "støjen",
+    "støj",
+    "støjer"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Fabrikken giver både støj og forurening.",
+   "en": "The factory causes both noise and pollution.",
+   "a": "The factory causes both noise and pollution.",
+   "o": [
+    "The factory causes both noise and pollution.",
+    "The factory causes neither noise nor pollution.",
+    "The factory creates jobs and growth."
+   ],
+   "why": {
+    "da": "støj = larm; forurening = skidt i luft og vand.",
+    "en": "noise and pollution."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Naboerne klager over ___ fra lufthavnen.",
+   "en": "The neighbours complain about the noise from the airport.",
+   "a": "støjen",
+   "o": [
+    "støjen",
+    "støjer",
+    "støje"
+   ],
+   "clue": "over",
+   "why": {
+    "da": "Efter over: navneord, støjen.",
+    "en": "After over: a noun, støjen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den store ___ i havet skader fiskene.",
+   "en": "The great pollution in the sea harms the fish.",
+   "a": "forurening",
+   "o": [
+    "forurening",
+    "forureningen",
+    "forureninger"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "den store + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er meget forurening ___ de gamle biler.",
+   "en": "There is a lot of pollution from the old cars.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "ved",
+    "om"
+   ],
+   "clue": "biler",
+   "why": {
+    "da": "forurening fra = kilden.",
+    "en": "pollution from = the source."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Elbusser giver mindre støj ___ forurening.",
+   "en": "Electric buses cause less noise and pollution.",
+   "a": "og",
+   "o": [
+    "og",
+    "at",
+    "om"
+   ],
+   "why": {
+    "da": "De to ord bindes sammen med og.",
+    "en": "The two words are joined by og."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi flyttede på landet for at slippe for støj og forurening.",
+   "en": "We moved to the countryside to get away from noise and pollution.",
+   "a": "loud sounds and dirty air",
+   "o": [
+    "loud sounds and dirty air",
+    "high rents and taxes",
+    "crime and violence"
+   ],
+   "why": {
+    "da": "støj = larm; forurening = beskidt luft.",
+    "en": "noise and dirty air."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis vi bliver ved med at forurene havet, bliver ___ værre.",
+   "en": "If we keep polluting the sea, the pollution will get worse.",
+   "a": "forureningen",
+   "clue": "forurene",
+   "why": {
+    "da": "Bestemt form: forureningen.",
+    "en": "Definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Biler skaber støj og forurening.",
+   "en": "Cars create noise and pollution.",
+   "ok": [
+    "(Biler|Bilerne) (skaber|giver|laver|medfører) støj og forurening"
+   ],
+   "why": {
+    "da": "støj og forurening uden artikel.",
+    "en": "No article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er mindre støj og forurening på landet.",
+   "en": "There is less noise and pollution in the countryside.",
+   "ok": [
+    "Der er mindre (støj og forurening|forurening og støj) på landet",
+    "På landet er der mindre (støj og forurening|forurening og støj)"
+   ],
+   "why": {
+    "da": "mindre + utælleligt navneord.",
+    "en": "less + uncountable noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Forureningen i byen er blevet værre.",
+   "en": "The pollution in the city has got worse.",
+   "a": "forureningen",
+   "o": [
+    "forureningen",
+    "forurening",
+    "forurener"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Giftig røg fra fabrikker er en form for ___.",
+   "en": "Toxic smoke from factories is a form of pollution.",
+   "a": "forurening",
+   "clue": "en form for",
+   "why": {
+    "da": "en form for + ubestemt form: forurening.",
+    "en": "en form for + indefinite form: forurening."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Forbuddet skal mindske ___ fra knallerter om natten.",
+   "en": "The ban is meant to reduce the noise from mopeds at night.",
+   "a": "støjen",
+   "o": [
+    "støjen",
+    "støjende",
+    "støjer"
+   ],
+   "clue": "mindske",
+   "why": {
+    "da": "mindske + navneord.",
+    "en": "mindske + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

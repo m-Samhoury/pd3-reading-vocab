@@ -1,0 +1,273 @@
+{
+ "v": 1,
+ "id": "o:isaer",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Ubøjeligt",
+   "form": "især"
+  }
+ ],
+ "words": [
+  "især"
+ ],
+ "partner": "især for · især når · især om vinteren",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Det er mindre fysisk krævende, fordi motoren hjælper, især for ældre eller folk med skader.",
+  "en": "It is less physically demanding, because the motor helps, especially for older people or people with injuries.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:isaer"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ven siger, at hun elsker frugt, og allermest jordbær.",
+   "o": [
+    "En ven siger, at hun elsker frugt, og allermest jordbær.",
+    "En ven siger, at hun aldrig spiser frugt.",
+    "En ven siger, at alle slags frugt er lige gode."
+   ],
+   "why": {
+    "da": "især = mest af alt, frem for andet.",
+    "en": "især = especially, above the rest."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg kan godt lide at læse, især krimier.",
+   "en": "I like reading, especially crime novels.",
+   "a": "I like reading, especially crime novels.",
+   "o": [
+    "I like reading, especially crime novels.",
+    "I like reading, except crime novels.",
+    "I like reading, but only crime novels."
+   ],
+   "why": {
+    "da": "især = mest af alt.",
+    "en": "især = especially."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Larmen generer mig, især ___ jeg skal sove.",
+   "en": "The noise bothers me, especially when I have to sleep.",
+   "a": "når",
+   "o": [
+    "når",
+    "da",
+    "om"
+   ],
+   "clue": "generer",
+   "why": {
+    "da": "Noget, der sker igen og igen i nutid: når.",
+    "en": "Something that happens repeatedly in the present: når."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vejene er glatte, især ___ vinteren.",
+   "en": "The roads are slippery, especially in winter.",
+   "a": "om",
+   "o": [
+    "om",
+    "på",
+    "af"
+   ],
+   "clue": "vinteren",
+   "why": {
+    "da": "om vinteren = hver vinter.",
+    "en": "om vinteren = in winter, every winter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "sense",
+   "da": "Prisen på mad er steget, især på grøntsager.",
+   "en": "The price of food has gone up, especially for vegetables.",
+   "a": "most of all",
+   "o": [
+    "most of all",
+    "not at all",
+    "only just"
+   ],
+   "why": {
+    "da": "især = mest af alt.",
+    "en": "især = most of all."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Trapperne er et problem, især ___ ældre.",
+   "en": "The stairs are a problem, especially for older people.",
+   "a": "for",
+   "clue": "problem",
+   "why": {
+    "da": "et problem for nogen: især for ældre.",
+    "en": "a problem for someone: especially for = især for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange unge stresser, især før eksamen.",
+   "en": "Many young people get stressed, especially before exams.",
+   "a": "Many young people get stressed, especially before exams.",
+   "o": [
+    "Many young people get stressed, especially before exams.",
+    "Many young people get stressed, but never before exams.",
+    "Many young people only get stressed after exams."
+   ],
+   "why": {
+    "da": "især før eksamen = mest før eksamen.",
+    "en": "mostly before exams."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg savner min familie, især til jul.",
+   "en": "I miss my family, especially at Christmas.",
+   "ok": [
+    "Jeg savner min familie, især (til jul|i julen|ved juletid)",
+    "(Især til jul|Især i julen) savner jeg min familie"
+   ],
+   "why": {
+    "da": "især til jul.",
+    "en": "especially at Christmas."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er dyrt at bo i byen, især for studerende.",
+   "en": "It is expensive to live in the city, especially for students.",
+   "ok": [
+    "Det er dyrt at bo i byen, især for studerende",
+    "Det er dyrt, især for studerende, at bo i byen"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "især for + nogen.",
+    "en": "especially for + someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Børnene glæder sig til ferien, især den mindste.",
+   "en": "The children look forward to the holiday, especially the youngest.",
+   "a": "især",
+   "o": [
+    "især",
+    "ikke",
+    "også"
+   ],
+   "why": {
+    "da": "Man hører: især den mindste.",
+    "en": "You hear: især den mindste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Der er mange turister her, især ___ juli.",
+   "en": "There are many tourists here, especially in July.",
+   "a": "i",
+   "clue": "juli",
+   "why": {
+    "da": "i + måned: især i juli.",
+    "en": "i + month: especially in July = især i juli."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Jeg får ofte hovedpine, især efter lange møder.",
+   "en": "I often get headaches, especially after long meetings.",
+   "a": "I often get headaches, especially after long meetings.",
+   "o": [
+    "I often get headaches, especially after long meetings.",
+    "I never get headaches after long meetings.",
+    "I get headaches instead of having long meetings."
+   ],
+   "why": {
+    "da": "især efter = mest efter.",
+    "en": "especially after."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg elsker sport, ___ fodbold.",
+   "en": "I love sport, especially football.",
+   "a": "især",
+   "o": [
+    "især",
+    "ellers",
+    "alligevel"
+   ],
+   "why": {
+    "da": "især fremhæver en slags sport.",
+    "en": "især picks out one sport."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:forvente",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at forvente"
+  },
+  {
+   "label": "Nutid",
+   "form": "forventer"
+  },
+  {
+   "label": "Datid",
+   "form": "forventede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har forventet"
+  }
+ ],
+ "words": [
+  "forvente",
+  "forventer",
+  "forventede",
+  "forventet"
+ ],
+ "partner": "forvente + navneord / at + sætning",
+ "family": "at forvente → en forventning",
+ "home": {
+  "id": "h",
+  "da": "Chefen eller kunderne forventer måske et hurtigt svar.",
+  "en": "The boss or the customers may expect a quick answer.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:forvente"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En lærer regner med, at alle har læst teksten til i morgen.",
+   "o": [
+    "En lærer regner med, at alle har læst teksten til i morgen.",
+    "En pige taber sin is på gaden.",
+    "En mand maler sit hegn grønt."
+   ],
+   "why": {
+    "da": "forvente = regne med.",
+    "en": "expect."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Vi forventer mange gæster i aften.",
+   "en": "We are expecting many guests tonight.",
+   "a": "We think a lot of people will come.",
+   "o": [
+    "We think a lot of people will come.",
+    "We hope nobody will come.",
+    "We had many visitors yesterday."
+   ],
+   "why": {
+    "da": "forvente = tro, det sker.",
+    "en": "think it will happen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ ingen, at det ville sne.",
+   "en": "Yesterday nobody expected it to snow.",
+   "a": "forventede",
+   "o": [
+    "forventede",
+    "forventer",
+    "forvente"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Man kan ikke ___ svar midt om natten.",
+   "en": "One cannot expect an answer in the middle of the night.",
+   "a": "forvente",
+   "o": [
+    "forvente",
+    "forventer",
+    "forventede"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg forventer, ___ du kommer til tiden.",
+   "en": "I expect you to arrive on time.",
+   "a": "at",
+   "o": [
+    "at",
+    "om",
+    "som"
+   ],
+   "clue": "forventer",
+   "why": {
+    "da": "forvente, at + sætning.",
+    "en": "forvente, at + clause."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hvad forventer du af dit nye job?",
+   "en": "What do you expect from your new job?",
+   "a": "think and hope it will give you",
+   "o": [
+    "think and hope it will give you",
+    "have to pay for it",
+    "remember about it"
+   ],
+   "why": {
+    "da": "forvente af = håbe at få.",
+    "en": "hope to get from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange chefer ___ i dag, at man kan arbejde selvstændigt.",
+   "en": "Many bosses today expect that one can work independently.",
+   "a": "forventer",
+   "clue": "i dag",
+   "why": {
+    "da": "i dag, generelt: nutid.",
+    "en": "Present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Prisen var lavere end forventet.",
+   "en": "The price was lower than expected.",
+   "a": "People had thought it would cost more.",
+   "o": [
+    "People had thought it would cost more.",
+    "People had thought it would cost less.",
+    "People did not want to pay it."
+   ],
+   "why": {
+    "da": "end forventet = end man troede.",
+    "en": "than people thought."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kunderne forventer god service.",
+   "en": "The customers expect good service.",
+   "ok": [
+    "Kunderne forventer (god|en god) service"
+   ],
+   "why": {
+    "da": "forvente + navneord.",
+    "en": "expect + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg havde ikke forventet det.",
+   "en": "I had not expected that.",
+   "ok": [
+    "Jeg havde ikke forventet (det|dette)",
+    "Det havde jeg ikke forventet"
+   ],
+   "why": {
+    "da": "havde + forventet.",
+    "en": "havde + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun har altid forventet meget af sig selv.",
+   "en": "She has always expected a lot of herself.",
+   "a": "forventet",
+   "o": [
+    "forventet",
+    "forventede",
+    "forventer"
+   ],
+   "why": {
+    "da": "har + forventet.",
+    "en": "har + forventet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Det er urimeligt at ___, at alle er enige med dig.",
+   "en": "It is unreasonable to expect everyone to agree with you.",
+   "a": "forvente",
+   "clue": "urimeligt at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Sidste sommer ___ hotellet flere turister, end der kom.",
+   "en": "Last summer the hotel expected more tourists than came.",
+   "a": "forventede",
+   "o": [
+    "forventede",
+    "forventer",
+    "forventet"
+   ],
+   "clue": "Sidste sommer",
+   "why": {
+    "da": "Datid.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

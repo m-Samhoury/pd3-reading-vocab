@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:saette_arbejdstiden_ned",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at sætte arbejdstiden ned"
+  },
+  {
+   "label": "Nutid",
+   "form": "sætter arbejdstiden ned"
+  },
+  {
+   "label": "Datid",
+   "form": "satte arbejdstiden ned"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har sat arbejdstiden ned"
+  }
+ ],
+ "words": [
+  "sætte",
+  "sætter",
+  "satte",
+  "sat",
+  "arbejdstiden",
+  "ned"
+ ],
+ "partner": "sætte arbejdstiden ned til + tal",
+ "family": "arbejde + tid → arbejdstid",
+ "home": {
+  "id": "h",
+  "da": "Nogle politikere vil sætte arbejdstiden ned til 30 timer om ugen.",
+  "en": "Some politicians want to reduce working hours to 30 hours a week.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:saette_arbejdstiden_ned"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En far vil gerne gå fra 37 til 32 timer om ugen.",
+   "o": [
+    "En far vil gerne gå fra 37 til 32 timer om ugen.",
+    "En butik holder udsalg på vintertøj.",
+    "En elev afleverer sin opgave for sent."
+   ],
+   "why": {
+    "da": "sætte ned = gøre mindre.",
+    "en": "reduce."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Firmaet har sat arbejdstiden ned.",
+   "en": "The company has reduced working hours.",
+   "a": "The staff now work fewer hours.",
+   "o": [
+    "The staff now work fewer hours.",
+    "The staff now start earlier.",
+    "The staff now earn less per hour."
+   ],
+   "why": {
+    "da": "sætte ned = færre timer.",
+    "en": "fewer hours."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ hun arbejdstiden ned for at passe sin mor.",
+   "en": "Last year she reduced her working hours to look after her mother.",
+   "a": "satte",
+   "o": [
+    "satte",
+    "sætter",
+    "sætte"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Flere har allerede ___ arbejdstiden ned.",
+   "en": "Several people have already reduced their working hours.",
+   "a": "sat",
+   "o": [
+    "sat",
+    "satte",
+    "sætter"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + sat.",
+    "en": "har + sat."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "De vil sætte arbejdstiden ned ___ 35 timer.",
+   "en": "They want to reduce working hours to 35 hours.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "om"
+   ],
+   "clue": "ned",
+   "why": {
+    "da": "ned til + det nye tal.",
+    "en": "down to + new number."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vil du sætte arbejdstiden ned, når du får børn?",
+   "en": "Will you reduce your working hours when you have children?",
+   "a": "work fewer hours",
+   "o": [
+    "work fewer hours",
+    "change to night work",
+    "stop working completely"
+   ],
+   "why": {
+    "da": "= arbejde færre timer.",
+    "en": "work fewer hours."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "For at få mere fritid kan man sætte ___ ned.",
+   "en": "To get more free time one can reduce one's working hours.",
+   "a": "arbejdstiden",
+   "clue": "fritid",
+   "why": {
+    "da": "sætte arbejdstiden ned.",
+    "en": "reduce working hours."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han vil ikke sætte arbejdstiden ned, for han har brug for pengene.",
+   "en": "He will not reduce his hours, because he needs the money.",
+   "a": "He keeps his hours because of the pay.",
+   "o": [
+    "He keeps his hours because of the pay.",
+    "He works less to save money.",
+    "He asks for more free days."
+   ],
+   "why": {
+    "da": "vil ikke = bliver på samme tid.",
+    "en": "keeps the same hours."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne sætte arbejdstiden ned.",
+   "en": "I would like to reduce my working hours.",
+   "ok": [
+    "Jeg (vil|ville) gerne sætte (arbejdstiden|min arbejdstid) ned"
+   ],
+   "why": {
+    "da": "sætte ... ned.",
+    "en": "ned goes after the object."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Skal vi sætte arbejdstiden ned?",
+   "en": "Should we reduce working hours?",
+   "ok": [
+    "(Skal|Bør) vi sætte arbejdstiden ned"
+   ],
+   "why": {
+    "da": "Spørgsmål: Skal først.",
+    "en": "Question starts with the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kommunen sætter arbejdstiden ned for de ældste ansatte.",
+   "en": "The municipality is reducing working hours for the oldest employees.",
+   "a": "sætter",
+   "o": [
+    "sætter",
+    "satte",
+    "sætte"
+   ],
+   "why": {
+    "da": "sætter: nutid.",
+    "en": "present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Regeringen vil ikke ___ arbejdstiden ned.",
+   "en": "The government does not want to reduce working hours.",
+   "a": "sætte",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis man sætter arbejdstiden ___, får man mindre i løn.",
+   "en": "If you reduce your working hours, you get less pay.",
+   "a": "ned",
+   "o": [
+    "ned",
+    "nede",
+    "under"
+   ],
+   "clue": "mindre",
+   "why": {
+    "da": "ned = bevægelse; nede = sted.",
+    "en": "ned is direction; nede is place."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

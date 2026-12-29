@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "o:se_sig_selv_i",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at se sig selv i"
+  },
+  {
+   "label": "Nutid",
+   "form": "ser sig selv i"
+  },
+  {
+   "label": "Datid",
+   "form": "så sig selv i"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har set sig selv i"
+  },
+  {
+   "label": "Jeg / du",
+   "form": "mig selv / dig selv"
+  }
+ ],
+ "words": [
+  "se",
+  "ser",
+  "så",
+  "set",
+  "sig",
+  "mig",
+  "dig",
+  "os",
+  "jer",
+  "selv"
+ ],
+ "partner": "se sig selv i et job / en rolle",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at der mangler kvindelige rollemodeller, så unge kvinder ikke kan se sig selv i de job.",
+  "en": "Another reason is that there is a lack of female role models, so young women can't see themselves in those jobs.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:se_sig_selv_i"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung mand forestiller sig, at han en dag arbejder som sygeplejerske.",
+   "o": [
+    "En ung mand forestiller sig, at han en dag arbejder som sygeplejerske.",
+    "En ung mand reder sit hår foran spejlet.",
+    "En ung mand ser fjernsyn sammen med sin søster."
+   ],
+   "why": {
+    "da": "se sig selv i = forestille sig selv i.",
+    "en": "imagine yourself in."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hun ser sig selv i et job med mennesker.",
+   "en": "She sees herself in a job with people.",
+   "a": "ser",
+   "o": [
+    "ser",
+    "så",
+    "set"
+   ],
+   "why": {
+    "da": "ser: nutid.",
+    "en": "ser: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg kan ikke se ___ selv i et job bag et skrivebord.",
+   "en": "I can't see myself in a desk job.",
+   "a": "mig",
+   "o": [
+    "mig",
+    "sig",
+    "jeg"
+   ],
+   "clue": "Jeg",
+   "why": {
+    "da": "jeg → mig selv.",
+    "en": "jeg takes mig selv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Som barn ___ han aldrig sig selv i rollen som leder.",
+   "en": "As a child he never saw himself in the role of leader.",
+   "a": "så",
+   "o": [
+    "så",
+    "ser",
+    "set"
+   ],
+   "clue": "Som barn",
+   "why": {
+    "da": "Som barn: datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Kan du se dig selv ___ det job om ti år?",
+   "en": "Can you see yourself in that job in ten years?",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "af"
+   ],
+   "clue": "job",
+   "why": {
+    "da": "se sig selv i et job.",
+    "en": "see yourself in a job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange drenge kan ikke se sig selv i omsorgsfag.",
+   "en": "Many boys cannot see themselves in care work.",
+   "a": "They cannot imagine doing that kind of work.",
+   "o": [
+    "They cannot imagine doing that kind of work.",
+    "They cannot find a mirror at work.",
+    "They do not want to be looked after."
+   ],
+   "clue": "omsorgsfag",
+   "why": {
+    "da": "se sig selv i = forestille sig.",
+    "en": "imagine yourself."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi kan godt se ___ selv i et hus på landet.",
+   "en": "We can easily see ourselves in a house in the country.",
+   "a": "os",
+   "clue": "Vi",
+   "why": {
+    "da": "vi → os selv.",
+    "en": "vi takes os selv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg kan ikke se mig selv i det job.",
+   "en": "I can't see myself in that job.",
+   "ok": [
+    "Jeg kan ikke se mig selv i (det job|det arbejde|den stilling)"
+   ],
+   "clue": "mig selv",
+   "why": {
+    "da": "jeg ... mig selv.",
+    "en": "I ... mig selv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun ser sig selv i rollen som chef.",
+   "en": "She sees herself in the role of boss.",
+   "ok": [
+    "Hun ser sig selv i (rollen som chef|chefrollen)"
+   ],
+   "clue": "sig selv",
+   "why": {
+    "da": "hun ... sig selv.",
+    "en": "she ... sig selv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun har aldrig ___ sig selv i et teknisk fag.",
+   "en": "She has never seen herself in a technical subject.",
+   "a": "set",
+   "o": [
+    "set",
+    "så",
+    "ser"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + set.",
+    "en": "har + set."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "De unge kan ikke se ___ selv i de gamle fag, så de vælger noget andet.",
+   "en": "The young cannot see themselves in the old trades, so they choose something else.",
+   "a": "sig",
+   "clue": "De unge",
+   "why": {
+    "da": "de → sig selv.",
+    "en": "de takes sig selv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun så allerede sig selv i en hvid kittel på et hospital.",
+   "en": "She already saw herself in a white coat at a hospital.",
+   "a": "så",
+   "o": [
+    "så",
+    "ser",
+    "set"
+   ],
+   "why": {
+    "da": "så: datid af se.",
+    "en": "så: past of se."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kan I se ___ selv i et job i udlandet?",
+   "en": "Can you all see yourselves in a job abroad?",
+   "a": "jer",
+   "o": [
+    "jer",
+    "sig",
+    "dig"
+   ],
+   "clue": "I",
+   "why": {
+    "da": "I → jer selv.",
+    "en": "I (plural you) takes jer selv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

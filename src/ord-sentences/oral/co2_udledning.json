@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:co2_udledning",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en CO2-udledning"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "CO2-udledningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "CO2-udledninger"
+  }
+ ],
+ "words": [
+  "CO2-udledning",
+  "CO2-udledningen",
+  "CO2-udledninger"
+ ],
+ "partner": "CO2-udledning fra + noget",
+ "family": "at udlede → en udledning",
+ "home": {
+  "id": "h",
+  "da": "På den ene side bliver transporten hurtigere, og der kommer mindre CO2-udledning, fordi flere vil tage toget i stedet for bilen eller flyet.",
+  "en": "On the one hand, transport becomes faster, and there are lower CO2 emissions, because more people will take the train instead of the car or the plane.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:co2_udledning"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Flyrejser giver en stor CO2-udledning.",
+   "en": "Air travel causes large CO2 emissions.",
+   "a": "CO2-udledning",
+   "o": [
+    "CO2-udledning",
+    "CO2-udledningen",
+    "CO2-udledninger"
+   ],
+   "why": {
+    "da": "en stor CO2-udledning: ubestemt ental.",
+    "en": "Indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Landet vil halvere sin CO2-udledning.",
+   "en": "The country wants to halve its CO2 emissions.",
+   "a": "The country wants to halve its CO2 emissions.",
+   "o": [
+    "The country wants to halve its CO2 emissions.",
+    "The country wants to double its CO2 emissions.",
+    "The country wants to halve its energy prices."
+   ],
+   "why": {
+    "da": "CO2-udledning = gas ud i luften.",
+    "en": "Gas released into the air."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Forskerne måler, hvor stor ___ fra trafikken er.",
+   "en": "The researchers measure how large the CO2 emissions from traffic are.",
+   "a": "CO2-udledningen",
+   "o": [
+    "CO2-udledningen",
+    "CO2-udledning",
+    "CO2-udledninger"
+   ],
+   "clue": "fra trafikken",
+   "why": {
+    "da": "Det er en bestemt udledning, den fra trafikken: -en.",
+    "en": "It is a specific emission, the one from traffic: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den høje ___ er et problem for klimaet.",
+   "en": "The high CO2 emission is a problem for the climate.",
+   "a": "CO2-udledning",
+   "o": [
+    "CO2-udledning",
+    "CO2-udledningen",
+    "CO2-udledninger"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "den høje + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "CO2-udledningen ___ landbruget er stor.",
+   "en": "The CO2 emissions from farming are large.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "om",
+    "til"
+   ],
+   "clue": "landbruget",
+   "why": {
+    "da": "udledning fra = kilden.",
+    "en": "emissions from = the source."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flyselskaberne betaler nu ___ deres CO2-udledning.",
+   "en": "The airlines now pay for their CO2 emissions.",
+   "a": "for",
+   "o": [
+    "for",
+    "på",
+    "om"
+   ],
+   "why": {
+    "da": "betale for noget.",
+    "en": "pay for something = betale for."
+   },
+   "src": {
+    "kind": "written"
+   },
+   "clue": "betaler"
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Elbiler giver lavere CO2-udledning end benzinbiler.",
+   "en": "Electric cars cause lower CO2 emissions than petrol cars.",
+   "a": "less gas harming the climate",
+   "o": [
+    "less gas harming the climate",
+    "lower fuel prices",
+    "less noise in the streets"
+   ],
+   "why": {
+    "da": "CO2 er en gas, der varmer klimaet.",
+    "en": "CO2 is a gas that warms the climate."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Oksekød giver en høj ___, som skader klimaet.",
+   "en": "Beef causes high CO2 emissions, which harm the climate.",
+   "a": "CO2-udledning",
+   "clue": "en",
+   "why": {
+    "da": "en høj + ubestemt ental.",
+    "en": "en + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal reducere CO2-udledningen.",
+   "en": "We must reduce CO2 emissions.",
+   "ok": [
+    "Vi (skal|må|er nødt til at) (reducere|mindske|nedbringe|sænke) CO2-udledningen"
+   ],
+   "why": {
+    "da": "mindske CO2-udledningen.",
+    "en": "reduce the emissions."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Biler har en stor CO2-udledning.",
+   "en": "Cars have large CO2 emissions.",
+   "ok": [
+    "(Biler|Bilerne) har (en stor|en høj) CO2-udledning",
+    "(Biler|Bilerne) har (store|høje) CO2-udledninger"
+   ],
+   "why": {
+    "da": "en stor CO2-udledning.",
+    "en": "large emissions."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "CO2-udledningen er faldet siden sidste år.",
+   "en": "CO2 emissions have fallen since last year.",
+   "a": "CO2-udledningen",
+   "o": [
+    "CO2-udledningen",
+    "CO2-udledning",
+    "CO2-udledninger"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Når man tager cyklen, er der ingen ___ fra turen.",
+   "en": "When you take the bike, there is no CO2 emission from the trip.",
+   "a": "CO2-udledning",
+   "clue": "ingen",
+   "why": {
+    "da": "ingen + ubestemt ental.",
+    "en": "ingen + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Fabrikkerne har forskellige ___ alt efter, hvor meget de producerer.",
+   "en": "The factories have different CO2 emissions depending on how much they produce.",
+   "a": "CO2-udledninger",
+   "o": [
+    "CO2-udledninger",
+    "CO2-udledningen",
+    "CO2-udledningerne"
+   ],
+   "clue": "forskellige",
+   "why": {
+    "da": "forskellige + flertal uden -ne.",
+    "en": "different + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

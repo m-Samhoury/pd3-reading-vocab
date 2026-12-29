@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "o:vaere_vigtig_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være vigtig for"
+  },
+  {
+   "label": "Nutid",
+   "form": "er vigtig for"
+  },
+  {
+   "label": "Datid",
+   "form": "var vigtig for"
+  },
+  {
+   "label": "Intetkøn og flertal",
+   "form": "vigtigt / vigtige for"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "vigtig",
+  "vigtigt",
+  "vigtige"
+ ],
+ "partner": "være vigtig for + nogen / noget",
+ "family": "vigtig → en vigtighed",
+ "home": {
+  "id": "h",
+  "da": "Så derfor tror jeg, at bibliotekerne er vigtige for lighed i Danmark.",
+  "en": "So that is why I think the libraries are important for equality in Denmark.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_vigtig_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En gammel dame taler med sin ven hver dag og kan ikke undvære ham.",
+   "o": [
+    "En gammel dame taler med sin ven hver dag og kan ikke undvære ham.",
+    "En gammel dame smider en gammel avis væk.",
+    "En gammel dame er ligeglad med, hvad klokken er."
+   ],
+   "why": {
+    "da": "vigtig for = betyder meget for.",
+    "en": "important for = means a lot to."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Søvn er vigtig for helbredet.",
+   "en": "Sleep is important for your health.",
+   "a": "er",
+   "o": [
+    "er",
+    "var",
+    "være"
+   ],
+   "why": {
+    "da": "er: nutid.",
+    "en": "er: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mine venner er meget ___ for mig.",
+   "en": "My friends are very important to me.",
+   "a": "vigtige",
+   "o": [
+    "vigtige",
+    "vigtig",
+    "vigtigt"
+   ],
+   "clue": "Mine venner",
+   "why": {
+    "da": "venner er flertal: vigtige.",
+    "en": "Plural subject: vigtige."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Et godt arbejdsmiljø er ___ for de ansatte.",
+   "en": "A good working environment is important for the staff.",
+   "a": "vigtigt",
+   "o": [
+    "vigtigt",
+    "vigtig",
+    "vigtige"
+   ],
+   "clue": "Et",
+   "why": {
+    "da": "et-ord: vigtigt med -t.",
+    "en": "et-word: vigtigt with -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Motion er vigtig ___ både krop og sind.",
+   "en": "Exercise is important for both body and mind.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "på"
+   ],
+   "clue": "vigtig",
+   "why": {
+    "da": "vigtig for + noget.",
+    "en": "important for + something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Familien var meget vigtig for min bedstefar.",
+   "en": "Family was very important to my grandfather.",
+   "a": "His family meant a lot to him.",
+   "o": [
+    "His family meant a lot to him.",
+    "His family caused him trouble.",
+    "His family was very large."
+   ],
+   "clue": "vigtig",
+   "why": {
+    "da": "vigtig for = betyde meget for.",
+    "en": "mean a lot to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Rent vand er ___ for alle mennesker, for uden det dør vi.",
+   "en": "Clean water is important for all people, because without it we die.",
+   "a": "vigtigt",
+   "clue": "Rent vand",
+   "why": {
+    "da": "vand er et-ord: vigtigt.",
+    "en": "vand is an et-word: vigtigt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sprog er vigtigt for integrationen.",
+   "en": "Language is important for integration.",
+   "ok": [
+    "(Sprog|Sproget) er vigtigt for (integrationen|integration)"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "sprog er et-ord: vigtigt.",
+    "en": "sprog is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det var vigtigt for mig.",
+   "en": "It was important to me.",
+   "ok": [
+    "Det var vigtigt for mig",
+    "For mig var det vigtigt"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "Datid: var.",
+    "en": "Past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Da jeg var barn, ___ fodbold meget vigtig for mig.",
+   "en": "When I was a child, football was very important to me.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "være"
+   ],
+   "clue": "Da jeg var barn",
+   "why": {
+    "da": "Da ... var: datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "En god uddannelse er ___ for fremtiden.",
+   "en": "A good education is important for the future.",
+   "a": "vigtig",
+   "clue": "En",
+   "why": {
+    "da": "en-ord: vigtig uden ending.",
+    "en": "en-word: vigtig with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Skolen har altid været vigtig for byen.",
+   "en": "The school has always been important for the town.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "være"
+   ],
+   "why": {
+    "da": "har været: førnutid.",
+    "en": "har været: present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Frivillige hjælpere kan ___ vigtige for en lille forening.",
+   "en": "Volunteers can be important for a small club.",
+   "a": "være",
+   "o": [
+    "være",
+    "er",
+    "været"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde: være.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

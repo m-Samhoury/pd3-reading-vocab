@@ -1,0 +1,291 @@
+{
+ "v": 1,
+ "id": "o:gaa_glip_af",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at gå glip af"
+  },
+  {
+   "label": "Nutid",
+   "form": "går glip af"
+  },
+  {
+   "label": "Datid",
+   "form": "gik glip af"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er gået glip af"
+  }
+ ],
+ "words": [
+  "gå",
+  "går",
+  "gik",
+  "gået",
+  "glip"
+ ],
+ "partner": "gå glip af + navneord",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Fx tjekker min ven sine mails om søndagen, fordi han er bange for at gå glip af noget vigtigt.",
+  "en": "For example, my friend checks his emails on Sundays, because he is afraid of missing something important.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:gaa_glip_af"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du er syg den dag, klassen holder en stor fest.",
+   "o": [
+    "Du er syg den dag, klassen holder en stor fest.",
+    "Du får en gave af din bedste ven.",
+    "Du finder en billig billet til toget."
+   ],
+   "why": {
+    "da": "gå glip af = ikke være med til noget godt.",
+    "en": "miss out on something good."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg vil ikke gå glip af koncerten.",
+   "en": "I do not want to miss the concert.",
+   "a": "I really want to be there for it.",
+   "o": [
+    "I really want to be there for it.",
+    "I do not want to go to it.",
+    "I am afraid of losing my ticket."
+   ],
+   "why": {
+    "da": "ikke gå glip af = vil være med.",
+    "en": "want to be there."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Han sov for længe i morges og ___ glip af mødet.",
+   "en": "He overslept this morning and missed the meeting.",
+   "a": "gik",
+   "o": [
+    "gik",
+    "går",
+    "gå"
+   ],
+   "clue": "i morges",
+   "why": {
+    "da": "i morges: datid.",
+    "en": "this morning, over: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvis du ikke kommer, vil du ___ glip af en god aften.",
+   "en": "If you do not come, you will miss a good evening.",
+   "a": "gå",
+   "o": [
+    "gå",
+    "går",
+    "gik"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun gik glip ___ sin søns første skoledag.",
+   "en": "She missed her son's first day of school.",
+   "a": "af",
+   "o": [
+    "af",
+    "på",
+    "til"
+   ],
+   "clue": "glip",
+   "why": {
+    "da": "gå glip af.",
+    "en": "gå glip af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Uden internettet går man glip af mange tilbud.",
+   "en": "Without the internet one misses out on many offers.",
+   "a": "does not get them",
+   "o": [
+    "does not get them",
+    "gets too many of them",
+    "has to pay more for them"
+   ],
+   "clue": "Uden",
+   "why": {
+    "da": "gå glip af = få dem ikke.",
+    "en": "do not get."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Børnene går ___ af meget, når de altid ser på en skærm.",
+   "en": "The children miss out on a lot when they are always looking at a screen.",
+   "a": "glip",
+   "clue": "går",
+   "why": {
+    "da": "fast udtryk: gå glip af.",
+    "en": "fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Du er ikke gået glip af noget.",
+   "en": "You have not missed anything.",
+   "a": "Nothing important happened without you.",
+   "o": [
+    "Nothing important happened without you.",
+    "You have not lost any money.",
+    "You did not do anything wrong."
+   ],
+   "why": {
+    "da": "= intet vigtigt er sket uden dig.",
+    "en": "nothing happened without you."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi gik glip af kampen.",
+   "en": "We missed the match.",
+   "ok": [
+    "Vi gik glip af kampen",
+    "Kampen gik vi glip af"
+   ],
+   "why": {
+    "da": "Datid: gik glip af.",
+    "en": "Past: gik glip af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Du går glip af noget vigtigt.",
+   "en": "You are missing something important.",
+   "ok": [
+    "(Du|I) går glip af noget vigtigt",
+    "(Du|I) er ved at gå glip af noget vigtigt"
+   ],
+   "why": {
+    "da": "går glip af + noget.",
+    "en": "miss + something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Mange forældre er gået glip af tid med børnene.",
+   "en": "Many parents have missed out on time with their children.",
+   "a": "gået",
+   "o": [
+    "gået",
+    "gik",
+    "går"
+   ],
+   "why": {
+    "da": "er + gået.",
+    "en": "er + gået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Sidste år ___ hun glip af ferien, fordi hun brækkede benet.",
+   "en": "Last year she missed the holiday because she broke her leg.",
+   "a": "gik",
+   "clue": "Sidste år",
+   "why": {
+    "da": "Datid: gik.",
+    "en": "Past: gik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Unge tjekker ofte telefonen for ikke at ___ glip af noget.",
+   "en": "Young people often check their phones so as not to miss anything.",
+   "a": "gå",
+   "o": [
+    "gå",
+    "går",
+    "gået"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

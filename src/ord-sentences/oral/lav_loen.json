@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:lav_loen",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en lav løn"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "den lave løn"
+  },
+  {
+   "label": "Flertal",
+   "form": "lave lønninger"
+  }
+ ],
+ "words": [
+  "lav",
+  "lave",
+  "lavt",
+  "løn",
+  "lønnen",
+  "lønninger",
+  "lønningerne"
+ ],
+ "partner": "have en lav løn · få lav løn for + noget",
+ "family": "at lønne → en løn",
+ "home": {
+  "id": "h",
+  "da": "Job med børn har ofte en lav løn, og så vælger mange mænd et teknisk eller fysisk job i stedet.",
+  "en": "Jobs with children often have low pay, and so many men choose a technical or physical job instead.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:lav_loen"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung kvinde arbejder hele ugen, men får kun få penge for det.",
+   "o": [
+    "En ung kvinde arbejder hele ugen, men får kun få penge for det.",
+    "En ung kvinde arbejder på et kontor på første sal.",
+    "En ung kvinde har fået en stor bonus af sin chef."
+   ],
+   "why": {
+    "da": "lav løn = få penge for arbejdet.",
+    "en": "little money for the work."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Lønnen er lav i mange butikker.",
+   "en": "The pay is low in many shops.",
+   "a": "lønnen",
+   "o": [
+    "lønnen",
+    "løn",
+    "lønninger"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: the definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Som elev får man en ret ___ løn.",
+   "en": "As a trainee you get rather low pay.",
+   "a": "lav",
+   "o": [
+    "lav",
+    "lavt",
+    "lave"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en løn: lav.",
+    "en": "en-word: lav."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De ___ lønninger gør det svært at finde medarbejdere.",
+   "en": "The low wages make it hard to find staff.",
+   "a": "lave",
+   "o": [
+    "lave",
+    "lav",
+    "lavt"
+   ],
+   "clue": "De",
+   "why": {
+    "da": "de + tillægsord med -e.",
+    "en": "de + adjective with -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "De får en lav løn ___ et hårdt arbejde.",
+   "en": "They get low pay for hard work.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "om"
+   ],
+   "clue": "løn",
+   "why": {
+    "da": "løn for + arbejde.",
+    "en": "pay for work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Trods den lave løn er han glad for jobbet.",
+   "en": "Despite the low pay he is happy with the job.",
+   "a": "He likes the job even though it pays little.",
+   "o": [
+    "He likes the job even though it pays little.",
+    "He likes the job because it pays little.",
+    "He dislikes the job because it pays little."
+   ],
+   "clue": "Trods",
+   "why": {
+    "da": "trods = selvom.",
+    "en": "trods = despite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange rengøringsjob giver en lav ___, så det er svært at betale huslejen.",
+   "en": "Many cleaning jobs give low pay, so it is hard to pay the rent.",
+   "a": "løn",
+   "clue": "huslejen",
+   "why": {
+    "da": "en lav løn.",
+    "en": "low pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han har en lav løn.",
+   "en": "He has a low salary.",
+   "ok": [
+    "Han har (en lav løn|lav løn)",
+    "Han får (en lav løn|lav løn)"
+   ],
+   "clue": "lav",
+   "why": {
+    "da": "have en lav løn.",
+    "en": "have low pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ingen vil arbejde til en lav løn.",
+   "en": "Nobody wants to work for low pay.",
+   "ok": [
+    "Ingen vil (arbejde til|arbejde for) (en lav løn|lav løn)",
+    "Ingen har lyst til at arbejde (til|for) (en lav løn|lav løn)"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "arbejde til en lav løn.",
+    "en": "work for low pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun sagde nej til jobbet, fordi ___ var for lav.",
+   "en": "She said no to the job because the pay was too low.",
+   "a": "lønnen",
+   "o": [
+    "lønnen",
+    "løn",
+    "lønninger"
+   ],
+   "clue": "jobbet",
+   "why": {
+    "da": "jobbets bestemte løn: lønnen.",
+    "en": "the pay of that job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Han tjener kun lidt, for hans timeløn er ikke høj, men ___.",
+   "en": "He earns only a little, because his hourly pay is not high but low.",
+   "a": "lav",
+   "clue": "ikke høj",
+   "why": {
+    "da": "ikke høj, men lav.",
+    "en": "not high but low."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Lave lønninger får mange til at skifte job.",
+   "en": "Low wages make many people change jobs.",
+   "a": "Many leave their job because it pays too little.",
+   "o": [
+    "Many leave their job because it pays too little.",
+    "Many stay in their job because it pays well.",
+    "Many get higher wages when they stay."
+   ],
+   "clue": "skifte",
+   "why": {
+    "da": "skifte job = få et andet.",
+    "en": "change jobs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "I nogle lande er lønningerne meget lave.",
+   "en": "In some countries wages are very low.",
+   "a": "lønningerne",
+   "o": [
+    "lønningerne",
+    "lønninger",
+    "lønnen"
+   ],
+   "why": {
+    "da": "-erne: bestemt flertal.",
+    "en": "definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
