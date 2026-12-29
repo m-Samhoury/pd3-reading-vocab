@@ -115,6 +115,10 @@ node lektier-api/test-handler.mjs && node lektier-api/test-check.mjs && node lek
 aws lambda update-function-code --function-name pd3-lektier --region eu-north-1 --zip-file "fileb://$(bash lektier-api/build-zip.sh)"
 ```
 
+## Sig (Ord & Fraser)
+
+`sig.check` (learner only): `{en, word, ok, answer}`, asked only when the page's own list of accepted answers refuses a translation. It answers `{correct, corrected, why: {da, en}, left}`. The English sentence, the word, the list and the answer go to the Claude API (same model and key as Tjek selv); nothing of it is stored, only how many calls a code made that day (`.sig/<day>.json`, 60 a day). It shares Tjek selv's monthly spend limit. Without a sync code, on an error or past a limit, the page keeps the list's verdict.
+
 ## Tjek selv
 
 Under the learner's text: how many mistakes of each of the nine types, and, one type at a time, where. Never a correction: the model returns only `{type, quote, occurrence}`, and every place is looked up in the learner's own text.

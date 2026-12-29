@@ -1,7 +1,7 @@
 // Tjek selv (PD3-43) with a fake model, no AWS and no API call: node lektier-api/test-check.mjs
 // All texts here are invented.
 import { createHandler, hashCode } from "./lambda/index.mjs";
-import { askClaude, locate, countChanged, CheckError, SCHEMA } from "./lambda/check.mjs";
+import { askClaude, judgeSig, MODEL, locate, countChanged, CheckError, SCHEMA } from "./lambda/check.mjs";
 import { memoryStorage, fakeChecker, MOCK_CODE } from "./mock-server.mjs";
 
 let fails = 0;
@@ -125,6 +125,24 @@ e = await fail(Object.assign(new Error("529 Overloaded"), { status: 529 }));
 ok(e?.kind === "unavailable" && e.refund, "an HTTP error is not counted");
 e = await fail(new Error("Request timed out."));
 ok(e?.kind === "unavailable" && !e.refund, "a timeout may have cost money: counted");
+
+// ── Sig: the learner's own translation ──
+{
+  const sig = { en: "I have a garden.", word: "en have", ok: ["Jeg har en have"], answer: "Jeg har et have" };
+  checker.set = { sig: { correct: false, corrected: "Jeg har en have", why: { da: "en have.", en: "en have." } } };
+  let r = await elev("sig.check", sig);
+  ok(r.status === 200 && r.data.correct === false && r.data.corrected === "Jeg har en have" && r.data.left === 59, "sig.check answers and counts its own calls");
+  ok((await elev("get")).data.check.left !== undefined && (await laerer("sig.check", sig)).status === 403, "the teacher has no sig.check");
+  ok((await elev("sig.check", { ...sig, answer: "x".repeat(301) })).status === 400 && (await elev("sig.check", { ...sig, ok: [] })).status === 400, "too long or no accepted answer: 400");
+  checker.set = { fail: "month-cap" };
+  ok((await elev("sig.check", sig)).data.error === "month-cap", "month cap is said");
+  let asked;
+  const client = { beta: { messages: { create: async body => { asked = body; return { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ correct: true, corrected: sig.answer, why_da: "", why_en: "" }) }] }; } } } };
+  const out = await judgeSig(client, sig);
+  ok(out.correct === true && asked.model === MODEL && asked.messages[0].content.includes("<answer>\nJeg har et have\n</answer>"), "the model gets the English, the word, the list and the answer");
+  const broken = { beta: { messages: { create: async () => ({ stop_reason: "refusal", content: [] }) } } };
+  ok((await judgeSig(broken, sig).catch(e => e))?.kind === "unavailable", "a refusal: unavailable");
+}
 
 console.log(fails ? `${fails} FAIL` : "all ok");
 process.exit(fails ? 1 : 0);

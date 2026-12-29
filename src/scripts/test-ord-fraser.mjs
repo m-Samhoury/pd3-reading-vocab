@@ -871,6 +871,20 @@ if (recordTo || replayFrom) {
     check("C-5 right words in the wrong order: its own line, wrong, and no button", (await txt("#ordSheetH")).includes("Rigtige ord, forkert rækkefølge") && !(await exists("#ordMine")) && (await item(id)).box === 0, await txt("#ordSheetH"));
   }
 
+  // C-8 Claude is asked when the list says no (PD3Lektier replaced: the page is a file here, so the real one is off)
+  {
+    const id = "e:henvise", fake = reply => ev(`window.__asked = []; window.PD3Lektier = { enabled: () => true, code: () => "AAAABBBBCCCCDDDD", call: async (op, a) => { window.__asked.push({ op, ...a }); return ${J(reply)}; } }; 1`);
+    const send1 = async (reply, text) => { await at(id, { step: 7, box: 3, run: 2, rs: 6 }); await fake(reply); await typeIn(text); await key("Enter"); await waitSheet(); };
+    await send1({ ok: true, data: { correct: true, corrected: "noget helt andet", why: { da: "", en: "" } } }, "noget helt andet");
+    const asked = await ev(`window.__asked`);
+    check("C-8 a sentence the list refuses goes to sig.check and counts as right when Claude says so", asked.length === 1 && asked[0].op === "sig.check" && asked[0].answer === "noget helt andet" && asked[0].ok.length > 0 && (await attr("#ordSheet", "data-result")) === "right" && (await item(id)).box === 4, { asked, item: await item(id) });
+    await send1({ ok: true, data: { correct: false, corrected: "noget helt nyt", why: { da: "Skriv nyt.", en: "Write new." } } }, "noget helt andet");
+    const marked = await ev(`[...document.querySelectorAll("#ordSheet .ord-off, #ordSheet .ord-missing")].map(e => e.textContent)`);
+    check("C-8 wrong by Claude: its correction, only the changed words marked, its reason, and the button stays", deq(marked, ["andet", "nyt"]) && (await txt("#ordSheet")).includes("Skriv nyt.") && await exists("#ordMine") && (await item(id)).box === 0, { marked, sheet: (await txt("#ordSheet")).slice(0, 200) });
+    await send1({ ok: false, error: "down" }, "noget helt andet");
+    check("C-8 no answer from Claude: the list's verdict stands", (await attr("#ordSheet", "data-result")) === "wrong" && (await item(id)).box === 0, await txt("#ordSheet"));
+  }
+
   // C-6 the English page names the word to use
   {
     const c = await at("e:henvise", { step: 7 }, { lang: "en" });

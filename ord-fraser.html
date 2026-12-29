@@ -487,6 +487,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="ord/data.6f446b62cf.js"></script>
 <script src="assets/common.89137aedd9.js"></script>
+<script src="assets/lektier.6f517a87b8.js"></script>
 <script>
 (() => {
   const { el, ai, shuffle } = PD3;
@@ -590,6 +591,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.k.bpick": ["Hvad mangler?", "What is missing?"],
     "of.k.btype": ["Skriv det, der mangler", "Type what is missing"],
     "of.k.btr": ["Sig det på dansk", "Say it in Danish"],
+    "of.tr.asking": ["Tjekker …", "Checking …"],
     "of.tr.use": ["Brug «{0}» i den rigtige form.", "Use «{0}» in the right form."],
     "of.tr.spelling": ["Næsten, tjek stavningen", "Almost, check the spelling"],
     "of.tr.order": ["Rigtige ord, forkert rækkefølge", "Right words, wrong order"],
@@ -1168,7 +1170,15 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       }
       return near ? { kind: "spelling", ...near.res } : order ? { kind: "order", ...order.res } : { kind: "wrong", ...best.res };
     }
-    return { check, expand };
+    // against one corrected sentence (the AI's): the same marking, for the sheet
+    function compare(text, fixed) {
+      const shown = s => String(s).replace(/[.,!?;:"”“«»…\-–—]/g, " ").trim().split(/\s+/);
+      const x = norm(text).split(" "), y = norm(fixed).split(" "), d = align(x, y);
+      const back = (pairs, s) => { const w = shown(s); return pairs.map((q, i) => [w[i] || q[0], q[1]]); };
+      const bag = list => list.map(fold).sort().join(" ");
+      return { kind: bag(x) === bag(y) ? "order" : "wrong", yours: back(d.yours, text), right: back(d.right, fixed) };
+    }
+    return { check, compare, expand };
   })();
   window.__ordTranslate = Translate.check;
   // phrases and reading words: commas and other marks are not graded
@@ -2497,14 +2507,31 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   // the word's own forms (without at/en/et/har/er): typing one of them where another is needed gets a sheet line
   const formsOf = w => [...String(w.forms || "").split("·"), w.bare || "", w.da].map(f => typ(f.trim().replace(/^(at|en|et|har|er) /i, ""))).filter(Boolean);
-  function checkTyped(c, dunno) {
-    if (!S || S.cur !== c || c.answered) return;
+  // Sig: the list says no, so Claude is asked (only with a sync code; without an answer the list's verdict stands)
+  async function askSig(c, v) {
+    const tk = c.task, r = await PD3Lektier.call("sig.check", { en: tk.en, word: byId[c.word].da, ok: tk.ok, answer: v.trim() });
+    const d = r.ok && r.data;
+    if (!d || typeof d.correct !== "boolean") return null;
+    return d.correct ? { kind: "right", ai: true } : { ...Translate.compare(v, d.corrected), ai: true, why: d.why };
+  }
+  async function checkTyped(c, dunno) {
+    if (!S || S.cur !== c || c.answered || c.asking) return;
     const inp = card.querySelector("#ordType"), chk = card.querySelector("#ordCheck"), dk = card.querySelector("#ordDunno");
     const v = inp.value;
     if (!dunno && !typ(v)) return;
+    const w = byId[c.word];
+    let tr = c.task && c.task.type === "tr" && !dunno ? Translate.check(v, c.task.ok, w.bank.words) : null;
+    c.took = performance.now() - c.t0;
+    if (tr && (tr.kind === "wrong" || tr.kind === "order") && window.PD3Lektier && PD3Lektier.enabled() && PD3Lektier.code()) {
+      c.asking = true;
+      inp.readOnly = true; dk.hidden = true; chk.disabled = true; chk.textContent = t("of.tr.asking"); chk.setAttribute("aria-busy", "true");
+      const ai = await askSig(c, v);
+      c.asking = false;
+      if (!S || S.cur !== c || !inp.isConnected) return;      // the learner left while it was asked
+      if (ai) tr = ai;
+    }
     c.answered = true;
     inp.readOnly = true; inp.disabled = true; inp.blur();
-    const w = byId[c.word], tr = c.task && c.task.type === "tr" && !dunno ? Translate.check(v, c.task.ok, w.bank.words) : null;
     // a translation with up to 2 wrong letters counts as right (the card says to check the spelling)
     const res = dunno ? "wrong" : tr ? (tr.kind === "right" || tr.kind === "spelling" ? "right" : "wrong") : c.task ? judgeBank(c, v) : judgeFor(w, c.kind, v);
     const look = tr && tr.kind === "spelling" ? "almost" : res;
@@ -2512,7 +2539,6 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     if (c.kind === "recall") Speech.say(w.da);     // fill says nothing, dict has already said the word
     // for Mit svar er også rigtigt: what the answer changes, as it was before it
     const before = tr && tr.kind === "wrong" ? snapshot(c.word) : null;
-    c.took = performance.now() - c.t0;
     const slow = gradeNew(c, res);
     inp.dataset.state = look;
     inp.parentNode.dataset.state = look;
@@ -2641,7 +2667,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       else if (it.tr) {
         answer = el("div", null,
           el("p", { class: "ord-typed" }, t("of.tr.yours"), " ", el("span", { lang: "da" }, ...marked(it.tr.yours, "ord-off"))),
-          el("p", { class: "ord-closest" }, t(tk.ok.flatMap(Translate.expand).length > 1 ? "of.tr.closest" : "of.tr.right")),
+          el("p", { class: "ord-closest" }, t(!it.tr.ai && tk.ok.flatMap(Translate.expand).length > 1 ? "of.tr.closest" : "of.tr.right")),
           el("p", { class: "ord-sheet-answer", lang: "da" }, ...marked(it.tr.right, "ord-missing")));
       } else answer = el("p", { class: "ord-sheet-answer", lang: "da" }, tk.da || Translate.expand(tk.ok[0])[0]);
     } else if (tk.type === "sit") {
@@ -2654,7 +2680,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       if (it.formNote) kids.push(el("p", { class: "ord-formnote" }, t("of.formnote", it.typed)));
       kids.push(exEn(tk));
     }
-    kids.push(el("p", { class: "ord-trapwhy", lang: "da" }, tk.why.da, el("span", { class: "en", lang: "en" }, tk.why.en), ai()), partnerLine(b), srcLine(tk.src));
+    const why = (it.tr && it.tr.why && it.tr.why.da && it.tr.why) || tk.why;
+    kids.push(el("p", { class: "ord-trapwhy", lang: "da" }, why.da, el("span", { class: "en", lang: "en" }, why.en), ai()), partnerLine(b), srcLine(tk.src));
     if (it.more) kids.push(moreBtn(w));
     if (it.mine) {
       const b = el("button", { type: "button", id: "ordMine", class: "btn ord-btn" }, t("of.tr.mine"));
