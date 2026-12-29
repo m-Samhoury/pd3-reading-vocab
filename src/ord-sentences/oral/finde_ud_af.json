@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:finde_ud_af",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at finde ud af"
+  },
+  {
+   "label": "Nutid",
+   "form": "finder ud af"
+  },
+  {
+   "label": "Datid",
+   "form": "fandt ud af"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har fundet ud af"
+  }
+ ],
+ "words": [
+  "finde",
+  "finder",
+  "fandt",
+  "fundet"
+ ],
+ "partner": "finde ud af, hvad / om / at … · finde ud af + noget",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de kan finde ud af, hvad de virkelig vil arbejde med, og så vælger de ikke forkert.",
+  "en": "Another reason is that they can find out what they really want to work with, and then they don't choose wrongly.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:finde_ud_af"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kvinde ringer rundt for at få at vide, hvornår biblioteket har åbent.",
+   "o": [
+    "En kvinde ringer rundt for at få at vide, hvornår biblioteket har åbent.",
+    "En kvinde går en tur uden noget mål.",
+    "En kvinde fortæller alle, hvad klokken er."
+   ],
+   "why": {
+    "da": "finde ud af = få noget at vide.",
+    "en": "get to know something."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg fandt ud af, at butikken var lukket.",
+   "en": "I found out that the shop was closed.",
+   "a": "fandt ud af",
+   "o": [
+    "fandt ud af",
+    "finder ud af",
+    "fundet ud af"
+   ],
+   "why": {
+    "da": "fandt = datid.",
+    "en": "fandt = past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ vi ud af, hvor pengene var blevet af.",
+   "en": "Yesterday we found out where the money had gone.",
+   "a": "fandt",
+   "o": [
+    "fandt",
+    "finder",
+    "finde"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ ud af, hvornår toget kører?",
+   "en": "Have you found out when the train leaves?",
+   "a": "fundet",
+   "o": [
+    "fundet",
+    "fandt",
+    "finde"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + fundet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi må finde ___ af, hvad det koster.",
+   "en": "We must find out what it costs.",
+   "a": "ud",
+   "o": [
+    "ud",
+    "frem",
+    "op"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "finde ud af: fast udtryk.",
+    "en": "Fixed expression."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hun vil finde ud af, om kurset er gratis.",
+   "en": "She wants to find out whether the course is free.",
+   "a": "get the information",
+   "o": [
+    "get the information",
+    "walk out of the course",
+    "invent a new course"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "Hun vil vide det.",
+    "en": "She wants to know."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min farfar kan ikke finde ud af sin nye telefon.",
+   "en": "My grandfather cannot work out how to use his new phone.",
+   "a": "understand how to use it",
+   "o": [
+    "understand how to use it",
+    "remember where he left it",
+    "take it outside"
+   ],
+   "clue": "nye telefon",
+   "why": {
+    "da": "finde ud af + en ting = forstå, hvordan den virker.",
+    "en": "work out how something works."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Lægen prøver at ___ ud af, hvorfor jeg har ondt.",
+   "en": "The doctor is trying to find out why I am in pain.",
+   "a": "finde",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg skal finde ud af, hvor han bor.",
+   "en": "I have to find out where he lives.",
+   "ok": [
+    "Jeg (skal|må) finde ud af, hvor han bor",
+    "Jeg (er|bliver) nødt til at finde ud af, hvor han bor"
+   ],
+   "clue": "ud af",
+   "why": {
+    "da": "finde ud af, hvor …",
+    "en": "find out where."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvordan fandt du ud af det?",
+   "en": "How did you find that out?",
+   "ok": [
+    "Hvordan fandt (du|I) ud af det"
+   ],
+   "clue": "ud af",
+   "why": {
+    "da": "fandt ud af: datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Som ny finder man hurtigt ud ___, hvem der bestemmer.",
+   "en": "As a newcomer you quickly find out who is in charge.",
+   "a": "af",
+   "o": [
+    "af",
+    "om",
+    "på"
+   ],
+   "clue": "finder",
+   "why": {
+    "da": "finde ud af.",
+    "en": "find out."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Da hun læste brevet, ___ hun ud af, at hun havde fået jobbet.",
+   "en": "When she read the letter, she found out that she had got the job.",
+   "a": "fandt",
+   "clue": "læste",
+   "why": {
+    "da": "læste er datid, så fandt.",
+    "en": "Past tense, like læste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Politiet har ikke fundet ud af, hvem der gjorde det.",
+   "en": "The police have not found out who did it.",
+   "a": "The police still do not know who did it.",
+   "o": [
+    "The police still do not know who did it.",
+    "The police know but will not say.",
+    "The police did it themselves."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "De ved det ikke endnu.",
+    "en": "They do not know yet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

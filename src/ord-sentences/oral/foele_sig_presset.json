@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "o:foele_sig_presset",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at føle sig presset"
+  },
+  {
+   "label": "Nutid",
+   "form": "føler sig presset"
+  },
+  {
+   "label": "Datid",
+   "form": "følte sig presset"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har følt sig presset"
+  }
+ ],
+ "words": [
+  "føle",
+  "føler",
+  "følte",
+  "følt",
+  "presset",
+  "pressede"
+ ],
+ "partner": "føle sig presset (til + noget / af + nogen)",
+ "family": "et pres → at presse → presset",
+ "home": {
+  "id": "h",
+  "da": "På den anden side kan det skabe konkurrence og misundelse mellem kollegerne, og nogle kan føle sig pressede.",
+  "en": "On the other hand, it can create competition and envy between colleagues, and some can feel under pressure.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:foele_sig_presset"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En mand skal nå tre store opgaver inden fredag og kan ikke sove om natten.",
+   "o": [
+    "En mand skal nå tre store opgaver inden fredag og kan ikke sove om natten.",
+    "En kvinde ligger i solen på sin ferie.",
+    "En mand trykker på en knap i elevatoren."
+   ],
+   "why": {
+    "da": "Man føler sig presset, når kravene er for store.",
+    "en": "when the demands are too high."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg følte mig presset til at sige ja.",
+   "en": "I felt pressured to say yes.",
+   "a": "følte mig",
+   "o": [
+    "følte mig",
+    "føler mig",
+    "følt mig"
+   ],
+   "why": {
+    "da": "følte = datid.",
+    "en": "følte = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange unge føler sig ___ af de høje krav.",
+   "en": "Many young people feel pressured by the high demands.",
+   "a": "pressede",
+   "o": [
+    "pressede",
+    "presse",
+    "presser"
+   ],
+   "clue": "Mange unge",
+   "why": {
+    "da": "Flertal: pressede.",
+    "en": "Plural: pressede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ jeg mig presset af min chef.",
+   "en": "Yesterday I felt pressured by my boss.",
+   "a": "følte",
+   "o": [
+    "følte",
+    "føler",
+    "føle"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi føler ___ pressede, når der mangler personale.",
+   "en": "We feel pressured when there is a lack of staff.",
+   "a": "os",
+   "o": [
+    "os",
+    "sig",
+    "vores"
+   ],
+   "clue": "Vi",
+   "why": {
+    "da": "vi føler os.",
+    "en": "we → os."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hun føler sig presset, fordi der er så lidt tid.",
+   "en": "She feels pressured because there is so little time.",
+   "a": "She feels stressed by the lack of time.",
+   "o": [
+    "She feels stressed by the lack of time.",
+    "She is bored because she has too much time.",
+    "She is happy because the work is finished."
+   ],
+   "clue": "lidt tid",
+   "why": {
+    "da": "For lidt tid giver pres.",
+    "en": "Little time gives pressure."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Han følte sig presset til at arbejde over.",
+   "en": "He felt pressured to work overtime.",
+   "a": "pushed to do something he would rather not",
+   "o": [
+    "pushed to do something he would rather not",
+    "pleased to get an extra chance",
+    "crowded because the room was full"
+   ],
+   "clue": "presset til",
+   "why": {
+    "da": "presset til = andre vil have, at han gør det.",
+    "en": "others want him to do it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Man skal ikke føle sig ___ til at drikke alkohol til en fest.",
+   "en": "You should not feel pressured to drink alcohol at a party.",
+   "a": "presset",
+   "clue": "Man",
+   "why": {
+    "da": "man + ental: presset.",
+    "en": "man is singular: presset."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg føler mig presset.",
+   "en": "I feel pressured.",
+   "ok": [
+    "Jeg føler mig presset"
+   ],
+   "clue": "mig",
+   "why": {
+    "da": "jeg føler mig.",
+    "en": "I feel = jeg føler mig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Føler du dig presset på arbejdet?",
+   "en": "Do you feel pressured at work?",
+   "ok": [
+    "Føler du dig presset (på arbejdet|på arbejde|på dit arbejde|på jobbet)",
+    "Føler I jer pressede (på arbejdet|på arbejde|på jeres arbejde|på jobbet)"
+   ],
+   "clue": "dig",
+   "why": {
+    "da": "du føler dig.",
+    "en": "you → dig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Børnene føler ___ pressede, når de voksne skændes.",
+   "en": "The children feel pressured when the adults argue.",
+   "a": "sig",
+   "o": [
+    "sig",
+    "deres",
+    "sin"
+   ],
+   "clue": "Børnene",
+   "why": {
+    "da": "de føler sig.",
+    "en": "they → sig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Da fristen rykkede tættere på, ___ alle sig pressede.",
+   "en": "As the deadline got closer, everyone felt pressured.",
+   "a": "følte",
+   "clue": "rykkede",
+   "why": {
+    "da": "Fortid: følte.",
+    "en": "Past: følte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sygeplejerskerne har længe følt sig pressede.",
+   "en": "The nurses have felt pressured for a long time.",
+   "a": "følt sig",
+   "o": [
+    "følt sig",
+    "føler sig",
+    "følte sig"
+   ],
+   "why": {
+    "da": "har følt = førnutid.",
+    "en": "har følt = present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

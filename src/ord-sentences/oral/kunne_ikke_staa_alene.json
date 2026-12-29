@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:kunne_ikke_staa_alene",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at kunne stå alene"
+  },
+  {
+   "label": "Nutid",
+   "form": "kan ikke stå alene"
+  },
+  {
+   "label": "Datid",
+   "form": "kunne ikke stå alene"
+  }
+ ],
+ "words": [
+  "kunne",
+  "kan",
+  "stå",
+  "alene"
+ ],
+ "partner": "noget kan ikke stå alene (= der skal mere til)",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Karakterer kan ikke stå alene, når man skal vælge uddannelse.",
+  "en": "Grades cannot stand alone when you have to choose an education.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:kunne_ikke_staa_alene"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En chef siger, at et godt eksamensbevis er fint, men hun vil også tale med ansøgeren.",
+   "o": [
+    "En chef siger, at et godt eksamensbevis er fint, men hun vil også tale med ansøgeren.",
+    "En chef ansætter folk kun efter deres eksamensbevis.",
+    "Et lille barn lærer at rejse sig uden støtte."
+   ],
+   "why": {
+    "da": "noget kan ikke stå alene = det er ikke nok i sig selv.",
+    "en": "It is not enough on its own."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Tallene kan ikke stå alene.",
+   "en": "The figures cannot stand alone.",
+   "a": "The figures are not enough on their own.",
+   "o": [
+    "The figures are not enough on their own.",
+    "The figures cannot be written one by one.",
+    "The figures are completely wrong."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "Der skal forklaring eller mere til.",
+    "en": "More is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Dengang ___ en gammel rapport ikke stå alene som bevis.",
+   "en": "Back then an old report could not stand alone as proof.",
+   "a": "kunne",
+   "o": [
+    "kunne",
+    "kan",
+    "kunnet"
+   ],
+   "clue": "Dengang",
+   "why": {
+    "da": "Dengang: datid, kunne.",
+    "en": "Back then: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Medicin kan ikke ___ alene, man skal også motionere.",
+   "en": "Medicine cannot stand alone, you also have to exercise.",
+   "a": "stå",
+   "o": [
+    "stå",
+    "står",
+    "stod"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "After kan: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "En test kan ikke stå ___, når man bedømmer et barn.",
+   "en": "A test cannot stand alone when you assess a child.",
+   "a": "alene",
+   "o": [
+    "alene",
+    "ene",
+    "selv"
+   ],
+   "clue": "kan ikke stå",
+   "why": {
+    "da": "Fast udtryk: stå alene.",
+    "en": "Fixed: stå alene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Sprogkurser kan ikke stå alene, man må også tale med folk.",
+   "en": "Language courses cannot stand alone, you also have to talk to people.",
+   "a": "they need something more beside them",
+   "o": [
+    "they need something more beside them",
+    "they should be held for one person",
+    "they are a waste of time"
+   ],
+   "clue": "også",
+   "why": {
+    "da": "Kurset er godt, men ikke nok.",
+    "en": "Good but not enough."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Loven kan ikke stå ___. Der skal også penge til.",
+   "en": "The law cannot stand alone. Money is needed too.",
+   "a": "alene",
+   "clue": "også",
+   "why": {
+    "da": "kan ikke stå alene.",
+    "en": "cannot stand alone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Gode råd ___ ikke stå alene lige nu, der skal handling til.",
+   "en": "Good advice cannot stand alone right now, action is needed.",
+   "a": "kan",
+   "o": [
+    "kan",
+    "kunne",
+    "kunnet"
+   ],
+   "clue": "lige nu",
+   "why": {
+    "da": "lige nu: nutid.",
+    "en": "right now: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "En undskyldning kan ikke stå alene.",
+   "en": "An apology cannot stand alone.",
+   "ok": [
+    "En undskyldning kan ikke stå alene"
+   ],
+   "why": {
+    "da": "kan ikke + stå alene.",
+    "en": "cannot stand alone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Denne undersøgelse kan ikke stå alene.",
+   "en": "This study cannot stand alone.",
+   "ok": [
+    "(Denne|Den her) (undersøgelse|analyse) kan ikke stå alene",
+    "(Dette|Det her) studie kan ikke stå alene"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke efter kan.",
+    "en": "ikke after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Sund kost kan ikke stå alene i kampen mod stress.",
+   "en": "Healthy food cannot stand alone in the fight against stress.",
+   "a": "stå",
+   "o": [
+    "stå",
+    "står",
+    "stod"
+   ],
+   "why": {
+    "da": "kan + navnemåde: stå.",
+    "en": "infinitive after kan."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Billederne kunne ikke ___ alene, så hun skrev en tekst til dem.",
+   "en": "The pictures could not stand alone, so she wrote a text for them.",
+   "a": "stå",
+   "clue": "kunne",
+   "why": {
+    "da": "Efter kunne ikke: stå.",
+    "en": "After kunne: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Frivillig hjælp kan ikke stå alene i ældreplejen.",
+   "en": "Voluntary help cannot stand alone in elderly care.",
+   "a": "Volunteers are not enough to run the care.",
+   "o": [
+    "Volunteers are not enough to run the care.",
+    "Volunteers must never work by themselves.",
+    "Voluntary help is not wanted."
+   ],
+   "clue": "ikke stå alene",
+   "why": {
+    "da": "Der skal også ansatte til.",
+    "en": "Staff are needed too."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

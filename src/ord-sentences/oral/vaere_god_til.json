@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:vaere_god_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være god til"
+  },
+  {
+   "label": "Nutid",
+   "form": "er god til"
+  },
+  {
+   "label": "Datid",
+   "form": "var god til"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været god til"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "god",
+  "godt",
+  "gode"
+ ],
+ "partner": "være god til + noget / at + navnemåde",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Fx skal man bygge et tårn sammen, og så kan man se, hvem der er god til at lede.",
+  "en": "For example, you have to build a tower together, and then you can see who is good at leading.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_god_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En dreng scorer næsten altid, når han spiller fodbold.",
+   "o": [
+    "En dreng scorer næsten altid, når han spiller fodbold.",
+    "En pige synes, at suppen smager dejligt.",
+    "En mand vil gerne lære at svømme, men tør ikke."
+   ],
+   "why": {
+    "da": "Man er god til noget, når man gør det godt.",
+    "en": "You are good at something when you do it well."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min søster var god til matematik i skolen.",
+   "en": "My sister was good at maths at school.",
+   "a": "var god til",
+   "o": [
+    "var god til",
+    "er god til",
+    "har været god til"
+   ],
+   "why": {
+    "da": "var = datid.",
+    "en": "var = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Børn er ofte ___ til at lære nye sprog.",
+   "en": "Children are often good at learning new languages.",
+   "a": "gode",
+   "o": [
+    "gode",
+    "god",
+    "godt"
+   ],
+   "clue": "Børn",
+   "why": {
+    "da": "Børn er flertal: gode.",
+    "en": "Børn is plural: gode."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vores nye chef ___ god til at lytte, da vi talte med hende i går.",
+   "en": "Our new boss was good at listening when we spoke with her yesterday.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "være"
+   ],
+   "clue": "i går",
+   "why": {
+    "da": "i går: datid.",
+    "en": "Yesterday takes the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Min nabo er god ___ at lave mad.",
+   "en": "My neighbour is good at cooking.",
+   "a": "til",
+   "o": [
+    "til",
+    "i",
+    "på"
+   ],
+   "clue": "god",
+   "why": {
+    "da": "god til at + navnemåde.",
+    "en": "god til at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg er ikke særlig god til at huske navne.",
+   "en": "I am not very good at remembering names.",
+   "a": "I often forget what people are called.",
+   "o": [
+    "I often forget what people are called.",
+    "I do not like my own name.",
+    "I never forget a single name."
+   ],
+   "clue": "ikke særlig god",
+   "why": {
+    "da": "ikke særlig god til = det er svært for mig.",
+    "en": "not very good at = it is hard for me."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Emma er god til at samarbejde.",
+   "en": "Emma is good at working with others.",
+   "a": "she works well with others",
+   "o": [
+    "she works well with others",
+    "she is kind to animals",
+    "she likes to work alone"
+   ],
+   "clue": "samarbejde",
+   "why": {
+    "da": "samarbejde = arbejde sammen.",
+    "en": "samarbejde = work together."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Mine forældre er ikke særlig ___ til at bruge computer.",
+   "en": "My parents are not very good at using computers.",
+   "a": "gode",
+   "clue": "forældre",
+   "why": {
+    "da": "forældre er flertal: gode.",
+    "en": "Plural subject: gode."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg er god til at lytte.",
+   "en": "I am good at listening.",
+   "ok": [
+    "Jeg er god til at lytte"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "god til at + navnemåde.",
+    "en": "good at + -ing = god til at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er du god til matematik?",
+   "en": "Are you good at maths?",
+   "ok": [
+    "Er du god til matematik",
+    "Er I gode til matematik"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "god til + navneord.",
+    "en": "good at + noun = god til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg har altid været ___ til at tegne.",
+   "en": "I have always been good at drawing.",
+   "a": "god",
+   "o": [
+    "god",
+    "godt",
+    "gode"
+   ],
+   "clue": "Jeg",
+   "why": {
+    "da": "Én person: god.",
+    "en": "One person: god."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Da jeg boede i Norge, ___ jeg ikke god til at stå på ski.",
+   "en": "When I lived in Norway, I was not good at skiing.",
+   "a": "var",
+   "clue": "boede",
+   "why": {
+    "da": "Fortid: var.",
+    "en": "Past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Hun er god til at få andre til at føle sig velkomne.",
+   "en": "She is good at making others feel welcome.",
+   "a": "New people quickly feel at home with her.",
+   "o": [
+    "New people quickly feel at home with her.",
+    "She likes to be the centre of attention.",
+    "She often forgets to greet new people."
+   ],
+   "clue": "velkomne",
+   "why": {
+    "da": "Hun gør det godt: andre føler sig velkomne.",
+    "en": "She does it well."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

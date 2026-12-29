@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:tale_flydende",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tale flydende"
+  },
+  {
+   "label": "Nutid",
+   "form": "taler flydende"
+  },
+  {
+   "label": "Datid",
+   "form": "talte flydende"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har talt flydende"
+  }
+ ],
+ "words": [
+  "tale",
+  "taler",
+  "talte",
+  "talt",
+  "flydende"
+ ],
+ "partner": "tale flydende + sprog",
+ "family": "at flyde → flydende",
+ "home": {
+  "id": "h",
+  "da": "Fx kender jeg en, som læste et år i Spanien og nu taler flydende spansk.",
+  "en": "For example, I know someone who studied for a year in Spain and now speaks fluent Spanish.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tale_flydende"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kvinde fra Frankrig snakker dansk uden at stoppe og lede efter ordene.",
+   "o": [
+    "En kvinde fra Frankrig snakker dansk uden at stoppe og lede efter ordene.",
+    "En mand kan kun sige tak og hej på dansk.",
+    "En kvinde drikker et glas vand, før hun holder sin tale."
+   ],
+   "why": {
+    "da": "flydende = let og uden pauser.",
+    "en": "easily, without pauses."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min onkel talte flydende tysk.",
+   "en": "My uncle spoke fluent German.",
+   "a": "talte",
+   "o": [
+    "talte",
+    "taler",
+    "talt"
+   ],
+   "why": {
+    "da": "talte = datid.",
+    "en": "talte = past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Som barn ___ min veninde flydende arabisk.",
+   "en": "As a child my friend spoke fluent Arabic.",
+   "a": "talte",
+   "o": [
+    "talte",
+    "taler",
+    "tale"
+   ],
+   "clue": "Som barn",
+   "why": {
+    "da": "Som barn: fortid.",
+    "en": "As a child: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Efter kurset vil jeg kunne ___ flydende dansk.",
+   "en": "After the course I will be able to speak fluent Danish.",
+   "a": "tale",
+   "o": [
+    "tale",
+    "taler",
+    "talt"
+   ],
+   "clue": "kunne",
+   "why": {
+    "da": "kunne + navnemåde.",
+    "en": "kunne + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun taler ___ spansk efter to år i Chile.",
+   "en": "She speaks fluent Spanish after two years in Chile.",
+   "a": "flydende",
+   "o": [
+    "flydende",
+    "flyvende",
+    "flittig"
+   ],
+   "clue": "taler",
+   "why": {
+    "da": "Man taler flydende.",
+    "en": "The fixed word is flydende."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Efter fem år taler han næsten flydende dansk.",
+   "en": "After five years he speaks almost fluent Danish.",
+   "a": "He now speaks Danish almost without difficulty.",
+   "o": [
+    "He now speaks Danish almost without difficulty.",
+    "He still cannot say much in Danish.",
+    "He often talks about rivers in Danish."
+   ],
+   "clue": "næsten",
+   "why": {
+    "da": "næsten flydende = meget godt.",
+    "en": "almost fluent = very well."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vores guide taler flydende engelsk.",
+   "en": "Our guide speaks fluent English.",
+   "a": "easily and without stopping",
+   "o": [
+    "easily and without stopping",
+    "very quietly",
+    "with many mistakes"
+   ],
+   "why": {
+    "da": "flydende = uden besvær.",
+    "en": "without effort."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg forstår italiensk, men jeg kan ikke tale det ___ endnu.",
+   "en": "I understand Italian, but I cannot speak it fluently yet.",
+   "a": "flydende",
+   "clue": "tale",
+   "why": {
+    "da": "tale flydende.",
+    "en": "speak fluently."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne tale flydende dansk.",
+   "en": "I would like to speak fluent Danish.",
+   "ok": [
+    "Jeg (vil gerne|vil gerne kunne) tale (flydende dansk|dansk flydende)",
+    "Jeg kunne (godt tænke|tænke) mig at tale (flydende dansk|dansk flydende)"
+   ],
+   "clue": "flydende",
+   "why": {
+    "da": "tale flydende dansk.",
+    "en": "speak fluent Danish."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Taler du flydende engelsk?",
+   "en": "Do you speak fluent English?",
+   "ok": [
+    "Taler (du|I) (flydende engelsk|engelsk flydende)"
+   ],
+   "clue": "flydende",
+   "why": {
+    "da": "Spørgsmål: udsagnsordet først.",
+    "en": "Question: verb first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Han har ___ flydende polsk, siden han var lille.",
+   "en": "He has spoken fluent Polish since he was little.",
+   "a": "talt",
+   "o": [
+    "talt",
+    "talte",
+    "tale"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + talt.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Man lærer ikke at ___ flydende på en uge.",
+   "en": "You do not learn to speak fluently in a week.",
+   "a": "tale",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Børnene taler flydende dansk og somali.",
+   "en": "The children speak fluent Danish and Somali.",
+   "a": "taler",
+   "o": [
+    "taler",
+    "talte",
+    "tale"
+   ],
+   "why": {
+    "da": "taler = nutid.",
+    "en": "taler = present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
