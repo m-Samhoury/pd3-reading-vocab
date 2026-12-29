@@ -667,7 +667,7 @@ if (recordTo || replayFrom) {
     await lb(seedOnly(items));
     await goTap();
     const got = {};
-    for (let i = 0; i < 20 && !(await vis("#ordEnd")); i++) {
+    for (let i = 0; i < 60 && !(await vis("#ordEnd")); i++) {
       const c = await card(); if (!c) break;
       const t = await dt();
       if (t && !got[c.word]) got[c.word] = { step: c.step, type: taskOf(c.word, t).type, taskStep: taskOf(c.word, t).step };
@@ -718,10 +718,10 @@ if (recordTo || replayFrom) {
     await answer(c, false);
     const sheet = await txt("#ordSheet"), it = await item(id);
     check("B-4 the sheet shows the whole sentence, its English, the reason, the partner word and where it is from", sheet.includes(whole(task)) && sheet.includes(task.en) && sheet.includes(task.why.da) && sheet.includes(task.why.en) && sheet.includes(BANK[id].partner) && !!(await txt("#ordSheet .ord-src")), sheet.slice(0, 300));
-    check("B-4 a wrong answer follows today's rules and remembers the task", it.box === 0 && it.step === 1 && it.run === 0 && it.rs === null && it.due === T1 && deq(it.sx, [first]), it);
+    check("B-4 a wrong answer: box 0 and due tomorrow as before, the step stays (PD3-88), the task is remembered", it.box === 0 && it.step === 3 && it.run === 0 && it.rs === null && it.due === T1 && deq(it.sx, [first]), it);
     await go();
     const r = await card(), rt = await dt();
-    check("B-4 it comes back in the round with another sentence of the lowered step", r.word === id && r.retry && rt !== first && taskOf(id, rt).step === "kend", { r, rt });
+    check("B-4 the same step comes back in the round", r.word === id && r.retry && taskOf(id, rt).step === "makker", { r, rt });
     c = await at(id, { step: 3, box: 3, run: 2, rs: 2 });
     await answer(c, true);
     const ok = await item(id);
@@ -729,7 +729,7 @@ if (recordTo || replayFrom) {
     c = await at(id, { step: 3, box: 3 }, { slowMs: 0 });
     await answer(c, true);
     const slow = await item(id);
-    check("B-4 a slow right answer keeps box and step", slow.box === 3 && slow.step === 3, slow);
+    check("B-4 a slow right answer keeps the box and goes on to the next step (PD3-88)", slow.box === 3 && slow.step === 4, slow);
   }
 
   // B-6b a choice of another card that is no form of the word: wrong, and no "it is a form" note
@@ -859,7 +859,7 @@ if (recordTo || replayFrom) {
     await start(); t = await task();
     await typeIn("noget helt andet"); await key("Enter"); await waitSheet();
     const wrong = await item(id);
-    check("C-4 wrong: today's rules, the right answer, the reason and the button", wrong.box === 0 && wrong.step === 5 && (await exists("#ordMine")) && (await txt("#ordSheet")).includes(t.why.da) && (await exists("#ordSheet .ord-comes")), { wrong, sheet: (await txt("#ordSheet")).slice(0, 200) });
+    check("C-4 wrong: today's rules, the right answer, the reason and the button", wrong.box === 0 && wrong.step === 7 && (await exists("#ordMine")) && (await txt("#ordSheet")).includes(t.why.da) && (await exists("#ordSheet .ord-comes")), { wrong, sheet: (await txt("#ordSheet")).slice(0, 200) });
     await tap("#ordMine", 300);
     const mine = await item(id);
     check("C-4 «Mit svar er også rigtigt» gives the same box, step and due date as a right answer", deq(sub(mine, ["box", "step", "due", "run", "rs", "fejl", "w", "n", "sx", "sxr", "ig"]), sub(right, ["box", "step", "due", "run", "rs", "fejl", "w", "n", "sx", "sxr", "ig"])) && (await attr("#ordSheet", "data-result")) === "right" && !(await exists("#ordMine")) && !(await exists("#ordSheet .ord-comes")), { mine, right });
@@ -884,6 +884,94 @@ if (recordTo || replayFrom) {
     await sleep(300);
     const m = await ev(`(() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { h: innerHeight, bar: b("#ordTop").bottom, en: b("#ordCard .ord-sent .ord-ex").top, field: b("#ordType").bottom, chk: b("#ordCheck").bottom }; })()`);
     check(`C-7 ${id}: English, box and Tjek visible with the keyboard up`, m.h === 406 && m.en >= m.bar - 1 && m.chk <= m.h + 1 && m.field <= m.h, m);
+  }
+
+  // D (PD3-88): all steps in one sitting, the step bar and «Hvad kan du?»
+  const bar = () => ev(`(() => { const li = [...document.querySelectorAll("#ordCard .ord-steps li")]; return li.length ? { n: li.length, cur: li.findIndex(l => l.getAttribute("aria-current") === "step"), done: li.filter(l => l.classList.contains("is-done")).length } : null; })()`);
+  const count = () => ev(`(document.querySelector("#ordProg .k-count")?.textContent || "").split("/")[1]?.trim()`);
+  const holes = () => ev(`[...document.querySelectorAll("#ordCard .ord-holes")].map(h => h.querySelectorAll("i.is-ok").length + "/" + h.querySelectorAll("i.is-bad").length)`);
+  // plays the round to its end; miss(c) says whether to answer this card wrong
+  async function play(miss = () => false) {
+    const seen = [];
+    for (let i = 0; i < 80 && !(await vis("#ordEnd")); i++) {
+      const c = await card(); if (!c) break;
+      const right = !miss(c);
+      seen.push({ word: c.word, kind: c.kind, step: Number(c.step), retry: !!c.retry, right, bar: await bar(), of: await count() });
+      await answer(c, right);
+      if (c.kind !== "meet") { seen.at(-1).sheetOf = await count(); await go(); }
+    }
+    return seen;
+  }
+  {
+    await lb(seedP({}));
+    await goTap();
+    const seen = await play(), words = [...new Set(seen.map(s => s.word).filter(w => B_IDS.includes(w)))];
+    const bars = w => seen.filter(s => s.word === w).map(s => s.bar?.cur).join("");
+    check("D-1 a new word goes Mød, Kend, Form, Makker, Brug, Sig in one round", words.length > 0 && words.every(w => bars(w) === "012345"), words.map(w => [w, bars(w)]));
+    check("D-1 other words come between the steps", words.length > 1 && seen.some((s, i) => i && s.word !== seen[i - 1].word && s.kind !== "meet"), seen.map(s => s.word).join(" "));
+    check("D-1 the strip's total never grows (it shrinks by one when a word has no task for a step)", seen.every((s, i) => (!i || +s.of <= +(seen[i - 1].sheetOf || seen[i - 1].of)) && (!s.sheetOf || +s.sheetOf <= +s.of)), seen.map(s => s.of + "/" + s.sheetOf).join(" "));
+    const after = [];
+    for (const w of words) after.push(await item(w));
+    check("D-1 one box and one review for the sitting; step 7, typed", after.every(it => it.box === 1 && it.n === 1 && it.run === 1 && it.step === 7 && it.rs === 7), after);
+    check("D-1 every skill got an answer", after.every(it => ["b", "l", "f", "m"].every(k => /^1+$/.test(it.kn?.[k] || ""))), after.map(it => it.kn));
+  }
+  {
+    const id = "e:henvise";
+    await lb(seedOnly({ [id]: mk({ box: 2, due: T, step: 3 }) })); await goTap();
+    const seen = (await play()).filter(s => s.word === id && s.kind !== "meet");
+    check("D-2 a word saved at Makker gets Makker, Brug, Sig and no more", seen.map(s => s.bar.cur).join("") === "345", seen.map(s => [s.step, s.bar?.cur]));
+  }
+  {
+    const id = "e:henvise";
+    await lb(seedOnly({ [id]: mk({ box: 3, due: T, step: 2 }) })); await goTap();
+    let n = 0;
+    const seen = (await play(c => c.word === id && Number(c.step) === 2 && n++ === 0)).filter(s => s.word === id && s.kind !== "meet"), it = await item(id);
+    check("D-3 a wrong Form comes back as Form, then the sitting goes on", seen.map(s => s.bar.cur).join("") === "22345" && seen[1].retry, seen.map(s => [s.step, s.retry]));
+    check("D-3 box 0 and due tomorrow, the steps still done", it.box === 0 && it.due === T1 && it.step === 7 && it.rs === 7 && it.w === 1, it);
+    await lb(seedOnly({ [id]: mk({ box: 3, due: T, step: 2 }) })); await goTap();
+    const lost = (await play(c => c.word === id)).filter(s => s.word === id && s.kind !== "meet"), stuck = await item(id);
+    check("D-3 wrong every time: three tries, then the word stays at that step", lost.length === 3 && lost.every(s => s.bar.cur === 2) && stuck.step === 2 && stuck.box === 0, { n: lost.length, stuck });
+    await lb(seedOnly({ [id]: { ...stuck, due: T1 } }, T1), { today: T1 }).then(goTap);
+    if ((await card()).kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); }
+    check("D-3 the next day it starts at the step it waits at", (await bar())?.cur === 2, { bar: await bar(), c: await card() });
+  }
+  {
+    await lb(seedP({}));
+    await goTap();
+    const seen = [];
+    let missed = null, after = 0;
+    for (let i = 0; i < 80 && !(await vis("#ordEnd")); i++) {
+      const c = await card(); if (!c) break;
+      seen.push({ word: c.word, cur: (await bar())?.cur });
+      if (c.kind === "match" && !missed) {
+        // a banked word whose Sig card is already behind it
+        const ws = (await tiles("da")).map(x => x.w), done = ws.find(w => seen.some(s => s.word === w && s.cur === 5));
+        if (done) {
+          missed = done; after = seen.length;
+          await tap(`#ordCard button.ord-tile[data-side="da"][data-word="${done}"]`, 60); await tap(`#ordCard button.ord-tile[data-side="en"][data-word="${ws.find(w => w !== done)}"]`, 400);
+        }
+      }
+      await answer(c, true);
+      if (c.kind !== "meet") await go();
+    }
+    const later = seen.slice(after).filter(s => s.word === missed);
+    check("D-5 a missed Match par pair of a finished word brings exactly one more card, not the ladder again", !!missed && later.length === 1, { missed, later, all: seen.map(s => s.word + ":" + (s.cur ?? "m")).join(" ") });
+  }
+  {
+    const id = "e:henvise";
+    let c = await at(id, { step: 3 });
+    check("D-4 the step bar: seven steps, three done, Makker current", deq(await bar(), { n: 7, cur: 3, done: 3 }), await bar());
+    await answer(c, false);
+    const kept = await item(id);
+    await lb(seedOnly({ [id]: { ...kept, due: T1 } }, T1), { today: T1 }).then(goTap);
+    if ((await card()).kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); }
+    check("D-4 the panel: four skills, the wrong Makker answer still there after a reload", deq(await holes(), ["0/0", "0/0", "0/0", "0/1"]), await holes());
+    c = await at(id, { step: 7, rs: 7, ig: 1 });
+    check("D-4 a word that has been through Sig shows Igen", (await bar()).cur === 6, await bar());
+    await lb(seedOnly({ [id]: mk({ box: 0, due: T, step: 7, rs: 7, ig: 1 }) })); await goTap();
+    check("D-4 the Mød card of a word that comes back keeps its ticks", (await card()).kind === "meet" && deq(await bar(), { n: 7, cur: 0, done: 5 }), { c: await card(), bar: await bar() });
+    await at("laenge", { step: 3 });
+    check("D-4 a word without a bank has no bar and no panel", !(await bar()) && !(await exists("#ordCard .ord-skills")));
   }
 
   // B-10 (AC-9) the new cards at 375 and 1280, light and dark
