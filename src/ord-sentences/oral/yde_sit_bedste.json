@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:yde_sit_bedste",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at yde sit bedste"
+  },
+  {
+   "label": "Nutid",
+   "form": "yder sit bedste"
+  },
+  {
+   "label": "Datid",
+   "form": "ydede sit bedste"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har ydet sit bedste"
+  }
+ ],
+ "words": [
+  "yde",
+  "yder",
+  "ydede",
+  "ydet",
+  "bedste"
+ ],
+ "partner": "yde mit / dit / sit / vores / deres bedste",
+ "family": "at yde → en ydelse",
+ "home": {
+  "id": "h",
+  "da": "Fordelen er, at medarbejderne kan blive mere motiverede for at yde deres bedste, hvis de får en økonomisk belønning",
+  "en": "The advantage is that the employees can become more motivated to do their best if they get a financial reward.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:yde_sit_bedste"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En løber er meget træt, men bliver ved og løber så hurtigt, hun kan.",
+   "o": [
+    "En løber er meget træt, men bliver ved og løber så hurtigt, hun kan.",
+    "En løber sætter sig ned og drikker kaffe midt i løbet.",
+    "En mand ser et løb i fjernsynet."
+   ],
+   "why": {
+    "da": "yde sit bedste = gøre alt, hvad man kan.",
+    "en": "do everything you can."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Alle spillerne ydede deres bedste i går.",
+   "en": "All the players did their best yesterday.",
+   "a": "ydede",
+   "o": [
+    "ydede",
+    "yder",
+    "yde"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg lover, at jeg vil yde ___ bedste.",
+   "en": "I promise that I will do my best.",
+   "a": "mit",
+   "o": [
+    "mit",
+    "sit",
+    "min"
+   ],
+   "clue": "jeg",
+   "why": {
+    "da": "jeg → mit bedste.",
+    "en": "I → mit bedste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Eleverne ydede ___ bedste til eksamen.",
+   "en": "The pupils did their best at the exam.",
+   "a": "deres",
+   "o": [
+    "deres",
+    "sit",
+    "sin"
+   ],
+   "clue": "Eleverne",
+   "why": {
+    "da": "Flertal: deres, ikke sit.",
+    "en": "Plural subject: deres, not sit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Min kollega ___ altid sit bedste på arbejdet.",
+   "en": "My colleague always does their best at work.",
+   "a": "yder",
+   "o": [
+    "yder",
+    "laver",
+    "tager"
+   ],
+   "clue": "sit bedste",
+   "why": {
+    "da": "Man yder sit bedste.",
+    "en": "The fixed verb here is yde."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han ydede sit bedste, men han bestod ikke.",
+   "en": "He did his best, but he did not pass.",
+   "a": "He tried as hard as he could and still failed.",
+   "o": [
+    "He tried as hard as he could and still failed.",
+    "He did not really try, so he failed.",
+    "He was the best and passed easily."
+   ],
+   "clue": "men",
+   "why": {
+    "da": "Han prøvede alt, men det var ikke nok.",
+    "en": "He tried hard, but it was not enough."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Man behøver ikke være perfekt, bare man yder sit bedste.",
+   "en": "You do not have to be perfect as long as you do your best.",
+   "a": "tries as hard as one can",
+   "o": [
+    "tries as hard as one can",
+    "wins every time",
+    "gives away one's finest things"
+   ],
+   "clue": "bare",
+   "why": {
+    "da": "Det vigtige er indsatsen.",
+    "en": "The effort is what counts."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hun ydede sit ___, selvom opgaven var meget svær.",
+   "en": "She did her best, although the task was very difficult.",
+   "a": "bedste",
+   "clue": "sit",
+   "why": {
+    "da": "sit bedste: fast udtryk.",
+    "en": "Fixed expression."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg yder altid mit bedste.",
+   "en": "I always do my best.",
+   "ok": [
+    "Jeg yder altid mit bedste"
+   ],
+   "clue": "altid",
+   "why": {
+    "da": "altid står efter udsagnsordet.",
+    "en": "altid comes after the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi ydede vores bedste.",
+   "en": "We did our best.",
+   "ok": [
+    "Vi ydede vores bedste"
+   ],
+   "clue": "vores",
+   "why": {
+    "da": "vi → vores bedste.",
+    "en": "we → vores bedste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "De frivillige har virkelig ___ deres bedste i år.",
+   "en": "The volunteers have really done their best this year.",
+   "a": "ydet",
+   "o": [
+    "ydet",
+    "ydede",
+    "yder"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + ydet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi lover at yde ___ bedste, hver gang vi spiller.",
+   "en": "We promise to do our best every time we play.",
+   "a": "vores",
+   "clue": "Vi",
+   "why": {
+    "da": "vi → vores bedste.",
+    "en": "we → vores bedste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det vigtigste er, at du yder dit bedste.",
+   "en": "The most important thing is that you do your best.",
+   "a": "yder",
+   "o": [
+    "yder",
+    "yde",
+    "ydede"
+   ],
+   "why": {
+    "da": "du yder: nutid.",
+    "en": "Present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

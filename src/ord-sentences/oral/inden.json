@@ -1,0 +1,301 @@
+{
+ "v": 1,
+ "id": "o:inden",
+ "pos": "conjunction",
+ "forms": [
+  {
+   "label": "Foran en ledsætning",
+   "form": "inden de begynder"
+  },
+  {
+   "label": "Foran et navneord",
+   "form": "inden weekenden"
+  }
+ ],
+ "words": [
+  "inden"
+ ],
+ "partner": "inden + grundled + udsagnsord · inden + tidspunkt",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at de gerne vil have erfaring fra arbejdsmarkedet, inden de begynder at studere.",
+  "en": "One reason is that they would like to have experience from the labour market before they start studying.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:inden"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En far siger, at børnene skal børste tænder, før de går i seng.",
+   "o": [
+    "En far siger, at børnene skal børste tænder, før de går i seng.",
+    "En far siger, at børnene må se tegnefilm, efter de har spist.",
+    "En far fortæller, hvad børnene lavede i går."
+   ],
+   "why": {
+    "da": "inden = før.",
+    "en": "inden = before."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Vi skal købe ind, inden butikken lukker.",
+   "en": "We have to shop before the shop closes.",
+   "a": "We must shop while the shop is still open.",
+   "o": [
+    "We must shop while the shop is still open.",
+    "We shop after the shop has closed.",
+    "We must wait until the shop closes."
+   ],
+   "clue": "inden",
+   "why": {
+    "da": "inden = før noget sker.",
+    "en": "before something happens."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Ring til mig, inden ___.",
+   "en": "Call me before you leave.",
+   "a": "du går",
+   "o": [
+    "du går",
+    "går du"
+   ],
+   "clue": "inden",
+   "why": {
+    "da": "Efter inden: grundled før udsagnsord.",
+    "en": "Subject before verb after inden."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun læste kontrakten grundigt, inden ___ den.",
+   "en": "She read the contract carefully before she signed it.",
+   "a": "hun underskrev",
+   "o": [
+    "hun underskrev",
+    "underskrev hun"
+   ],
+   "clue": "inden",
+   "why": {
+    "da": "Ledsætning: grundled først.",
+    "en": "Subordinate clause: subject first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Tænk dig godt om, inden du svarer.",
+   "en": "Think carefully before you answer.",
+   "a": "Think first, then answer.",
+   "o": [
+    "Think first, then answer.",
+    "Answer first, then think.",
+    "Do not answer at all."
+   ],
+   "clue": "inden",
+   "why": {
+    "da": "Først tænke, så svare.",
+    "en": "Think first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "pick",
+   "da": "Jeg vil gerne være færdig med rapporten ___ weekenden.",
+   "en": "I would like to be finished with the report before the weekend.",
+   "a": "inden",
+   "o": [
+    "inden",
+    "siden",
+    "indtil"
+   ],
+   "clue": "færdig",
+   "why": {
+    "da": "færdig inden = senest da.",
+    "en": "finished before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Børnene leger ude, inden ___ skal i seng.",
+   "en": "The children play outside before they have to go to bed.",
+   "a": "de",
+   "clue": "Børnene",
+   "why": {
+    "da": "inden + grundled: de.",
+    "en": "inden + subject: de."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg spiser, inden jeg går.",
+   "en": "I eat before I leave.",
+   "ok": [
+    "Jeg spiser, inden jeg (går|tager af sted|tager afsted)",
+    "Inden jeg (går|tager af sted|tager afsted), spiser jeg"
+   ],
+   "clue": "inden",
+   "why": {
+    "da": "inden + jeg + udsagnsord.",
+    "en": "inden + subject + verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kan du nå det inden fredag?",
+   "en": "Can you manage it before Friday?",
+   "ok": [
+    "Kan (du|I) (nå|klare) det inden fredag"
+   ],
+   "clue": "inden",
+   "why": {
+    "da": "inden + tidspunkt.",
+    "en": "inden + point in time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Gæsterne kom, inden maden var klar.",
+   "en": "The guests arrived before the food was ready.",
+   "a": "inden",
+   "o": [
+    "inden",
+    "siden",
+    "uden"
+   ],
+   "why": {
+    "da": "inden = før.",
+    "en": "inden = before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vi nåede hjem, ___ det begyndte at regne.",
+   "en": "We got home before it started to rain.",
+   "a": "inden",
+   "o": [
+    "inden",
+    "om",
+    "at"
+   ],
+   "clue": "nåede",
+   "why": {
+    "da": "nå noget inden = før det sker.",
+    "en": "make it before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Læs spørgsmålet to gange, inden ___ giver dit svar.",
+   "en": "Read the question twice before you give your answer.",
+   "a": "du",
+   "clue": "dit",
+   "why": {
+    "da": "inden + grundled; dit svar viser, at det er du.",
+    "en": "A subject is needed after inden; dit shows it is du."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Inden jeg fik børn, sov jeg længe hver weekend.",
+   "en": "Before I had children, I slept late every weekend.",
+   "a": "I used to sleep late when I had no children yet.",
+   "o": [
+    "I used to sleep late when I had no children yet.",
+    "I sleep late now that I have children.",
+    "I never slept late at weekends."
+   ],
+   "clue": "Inden",
+   "why": {
+    "da": "inden = før.",
+    "en": "inden = before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "pick",
+   "da": "Han nåede at sige farvel, inden toget ___.",
+   "en": "He managed to say goodbye before the train left.",
+   "a": "kørte",
+   "o": [
+    "kørte",
+    "køre",
+    "kører"
+   ],
+   "clue": "nåede",
+   "why": {
+    "da": "nåede er datid, så kørte.",
+    "en": "Past tense, like nåede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

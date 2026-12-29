@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "o:komme_ud_paa_arbejdsmarkedet",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at komme ud på arbejdsmarkedet"
+  },
+  {
+   "label": "Nutid",
+   "form": "kommer ud på"
+  },
+  {
+   "label": "Datid",
+   "form": "kom ud på"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er kommet ud på"
+  }
+ ],
+ "words": [
+  "komme",
+  "kommer",
+  "kom",
+  "kommet",
+  "arbejdsmarkedet"
+ ],
+ "partner": "komme ud på arbejdsmarkedet",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Mange unge kommer ud på arbejdsmarkedet sent, fordi de studerer længe.",
+  "en": "Many young people enter the labour market late because they study for a long time.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:komme_ud_paa_arbejdsmarkedet"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung kvinde er færdig med sin uddannelse og får sit første rigtige job.",
+   "o": [
+    "En ung kvinde er færdig med sin uddannelse og får sit første rigtige job.",
+    "En gammel mand holder op med at arbejde.",
+    "En familie køber grøntsager på torvet."
+   ],
+   "why": {
+    "da": "komme ud på arbejdsmarkedet = begynde at arbejde.",
+    "en": "To start working life."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Han vil hurtigt komme ud på arbejdsmarkedet.",
+   "en": "He wants to enter the labour market quickly.",
+   "a": "He wants to start working soon.",
+   "o": [
+    "He wants to start working soon.",
+    "He wants to open a market.",
+    "He wants to stop working soon."
+   ],
+   "clue": "hurtigt",
+   "why": {
+    "da": "arbejdsmarkedet = verden af jobs.",
+    "en": "The world of jobs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Min storesøster ___ ud på arbejdsmarkedet sidste år.",
+   "en": "My big sister entered the labour market last year.",
+   "a": "kom",
+   "o": [
+    "kom",
+    "kommer",
+    "komme"
+   ],
+   "clue": "sidste år",
+   "why": {
+    "da": "sidste år: datid.",
+    "en": "Last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De fleste i min klasse er allerede ___ ud på arbejdsmarkedet.",
+   "en": "Most people in my class have already entered the labour market.",
+   "a": "kommet",
+   "o": [
+    "kommet",
+    "komme",
+    "kom"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Uddannelsen gør det lettere at komme ud ___ arbejdsmarkedet.",
+   "en": "The education makes it easier to enter the labour market.",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "til"
+   ],
+   "clue": "arbejdsmarkedet",
+   "why": {
+    "da": "på arbejdsmarkedet.",
+    "en": "Always på with arbejdsmarkedet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Nyuddannede kan have svært ved at komme ud på arbejdsmarkedet.",
+   "en": "New graduates can find it hard to enter the labour market.",
+   "a": "to get a first job",
+   "o": [
+    "to get a first job",
+    "to travel to a shop",
+    "to leave a job"
+   ],
+   "clue": "Nyuddannede",
+   "why": {
+    "da": "Her: at få sit første job.",
+    "en": "Here: to get a first job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Med en praktikplads kan man ___ ud på arbejdsmarkedet hurtigere.",
+   "en": "With an internship you can enter the labour market faster.",
+   "a": "komme",
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "After kan: the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Hvert år ___ mange håndværkere ud på arbejdsmarkedet uden gæld.",
+   "en": "Every year many skilled workers enter the labour market without debt.",
+   "a": "kommer",
+   "o": [
+    "kommer",
+    "komme",
+    "kommet"
+   ],
+   "clue": "Hvert år",
+   "why": {
+    "da": "Sætningen mangler et udsagnsord i nutid.",
+    "en": "The sentence needs a present-tense verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne komme ud på arbejdsmarkedet.",
+   "en": "I would like to enter the labour market.",
+   "ok": [
+    "Jeg vil gerne (komme ud på|ud på) arbejdsmarkedet",
+    "Jeg (vil gerne|ønsker at) komme (ud på|ind på) arbejdsmarkedet"
+   ],
+   "why": {
+    "da": "komme ud på arbejdsmarkedet, med på.",
+    "en": "The preposition is på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Min bror kom ud på arbejdsmarkedet som attenårig.",
+   "en": "My brother entered the labour market at eighteen.",
+   "ok": [
+    "Min bror kom (ud på|ind på) arbejdsmarkedet (som attenårig|som 18-årig|da han var atten|da han var 18|i en alder af atten|i en alder af 18)",
+    "Som (attenårig|18-årig) kom min bror (ud på|ind på) arbejdsmarkedet",
+    "Da han var (atten|18), kom min bror (ud på|ind på) arbejdsmarkedet"
+   ],
+   "clue": "kom",
+   "why": {
+    "da": "Datid: kom.",
+    "en": "Past: kom."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Er din søn kommet ud på arbejdsmarkedet?",
+   "en": "Has your son entered the labour market?",
+   "a": "kommet",
+   "o": [
+    "kommet",
+    "kommer",
+    "komme"
+   ],
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + kommet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Amira blev færdig som lærer i juni og er nu ___ ud på arbejdsmarkedet.",
+   "en": "Amira qualified as a teacher in June and has now entered the labour market.",
+   "a": "kommet",
+   "clue": "er",
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Sproget er vigtigt, når man skal ud på arbejdsmarkedet.",
+   "en": "Language is important when you are going to enter the labour market.",
+   "a": "You need the language to get working.",
+   "o": [
+    "You need the language to get working.",
+    "You need the language to go shopping.",
+    "Language matters only after you retire."
+   ],
+   "clue": "arbejdsmarkedet",
+   "why": {
+    "da": "skal ud på arbejdsmarkedet = skal i gang med at arbejde.",
+    "en": "To be about to start working life."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
