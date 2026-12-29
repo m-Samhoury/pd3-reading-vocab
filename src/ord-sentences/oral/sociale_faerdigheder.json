@@ -220,8 +220,8 @@
    "da": "Børn lærer sociale færdigheder i skolen.",
    "en": "Children learn social skills at school.",
    "ok": [
-    "(Børn|Børnene) (lærer|får) sociale færdigheder (i|på) skolen",
-    "I skolen (lærer|får) (børn|børnene) sociale færdigheder"
+    "(Børn|Børnene) lærer sociale færdigheder (i|på) skolen",
+    "I skolen lærer (børn|børnene) sociale færdigheder"
    ],
    "clue": "i skolen",
    "why": {
@@ -239,7 +239,7 @@
    "da": "Sociale færdigheder er vigtige.",
    "en": "Social skills are important.",
    "ok": [
-    "Sociale færdigheder er (vigtige|meget vigtige)"
+    "Sociale færdigheder er vigtige"
    ],
    "clue": "vigtige",
    "why": {
@@ -292,7 +292,7 @@
    "step": "igen",
    "type": "pick",
    "da": "Computerspil alene giver ikke ___ færdigheder.",
-   "en": "Playing computer games alone does not give social skills.",
+   "en": "Computer games alone do not give you social skills.",
    "a": "sociale",
    "o": [
     "sociale",

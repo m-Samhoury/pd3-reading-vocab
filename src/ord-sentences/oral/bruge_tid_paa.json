@@ -100,18 +100,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "I weekenden ___ vi lang tid på at gøre rent.",
-   "en": "At the weekend we spent a long time cleaning.",
+   "da": "Sidste weekend ___ vi lang tid på at gøre rent.",
+   "en": "Last weekend we spent a long time cleaning.",
    "a": "brugte",
    "o": [
     "brugte",
     "bruger",
     "brugt"
    ],
-   "clue": "I weekenden",
+   "clue": "Sidste weekend",
    "why": {
-    "da": "Her om fortiden: brugte.",
-    "en": "about the past: brugte."
+    "da": "Sidste weekend: datid.",
+    "en": "Last weekend: past tense."
    },
    "src": {
     "kind": "written"
@@ -147,10 +147,10 @@
    "a": "på",
    "o": [
     "på",
-    "med",
+    "til",
     "i"
    ],
-   "clue": "bruger",
+   "clue": "tid",
    "why": {
     "da": "bruge tid på noget.",
     "en": "spend time on: på."
@@ -173,7 +173,7 @@
    ],
    "clue": "ikke værd",
    "why": {
-    "da": "ikke værd = ikke umagen.",
+    "da": "ikke værd at bruge tid på = det kan ikke betale sig.",
     "en": "not worth it."
    },
    "src": {
@@ -297,8 +297,8 @@
    "id": "t14",
    "step": "igen",
    "type": "hear",
-   "da": "Hun har brugt hele aftenen og al sin tid på opgaven.",
-   "en": "She has spent the whole evening and all her time on the assignment.",
+   "da": "Hun har brugt al sin tid på opgaven.",
+   "en": "She has spent all her time on the assignment.",
    "a": "brugt",
    "o": [
     "brugt",

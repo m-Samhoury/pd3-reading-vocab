@@ -32,7 +32,7 @@
  "home": {
   "id": "h",
   "da": "En årsag er, at mange studerende gerne vil hjælpe andre mennesker.",
-  "en": "One reason is that many students like to help other people.",
+  "en": "One reason is that many students want to help other people.",
   "src": {
    "kind": "phrase",
    "id": "o:hjaelpe_andre"
@@ -192,9 +192,9 @@
     "anden",
     "andet"
    ],
-   "clue": "Frivillige",
+   "clue": "hjælper",
    "why": {
-    "da": "hjælpe andre: flertal, andre mennesker.",
+    "da": "hjælpe andre = hjælpe andre mennesker: flertal.",
     "en": "help others: the plural andre."
    },
    "src": {
@@ -224,7 +224,8 @@
    "da": "Det er vigtigt at hjælpe andre.",
    "en": "It is important to help others.",
    "ok": [
-    "(Det er vigtigt at hjælpe andre|At hjælpe andre er vigtigt)"
+    "Det er vigtigt at hjælpe (andre|andre mennesker)",
+    "At hjælpe (andre|andre mennesker) er vigtigt"
    ],
    "clue": "vigtigt",
    "why": {
@@ -295,18 +296,18 @@
    "id": "t14",
    "step": "igen",
    "type": "pick",
-   "da": "Børn lærer at hjælpe ___ i børnehaven.",
+   "da": "Børn lærer at ___ andre i børnehaven.",
    "en": "Children learn to help others in kindergarten.",
-   "a": "andre",
+   "a": "hjælpe",
    "o": [
-    "andre",
-    "anden",
-    "andet"
+    "hjælpe",
+    "hjælper",
+    "hjulpet"
    ],
-   "clue": "børnehaven",
+   "clue": "at",
    "why": {
-    "da": "Uden navneord siger man andre om mennesker.",
-    "en": "Without a noun, andre means other people."
+    "da": "Efter at: navnemåde.",
+    "en": "After at: infinitive."
    },
    "src": {
     "kind": "written"

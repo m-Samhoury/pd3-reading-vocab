@@ -106,18 +106,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "I december ___ vi rigtig travlt.",
-   "en": "In December we were really busy.",
+   "da": "Sidste december ___ vi rigtig travlt.",
+   "en": "Last December we were really busy.",
    "a": "havde",
    "o": [
     "havde",
-    "har haft",
-    "have"
+    "har",
+    "haft"
    ],
-   "clue": "I december",
+   "clue": "Sidste december",
    "why": {
-    "da": "Fortælling om fortiden: havde.",
-    "en": "past."
+    "da": "Sidste december: datid.",
+    "en": "Last December: past tense."
    },
    "src": {
     "kind": "written"
@@ -232,7 +232,7 @@
    "da": "Personalet har meget travlt.",
    "en": "The staff are very busy.",
    "ok": [
-    "Personalet har (meget|rigtig) travlt"
+    "(Personalet|De ansatte|Medarbejderne) har (meget|rigtig) travlt"
    ],
    "clue": "meget",
    "why": {
@@ -250,8 +250,8 @@
    "da": "Jeg havde travlt i går.",
    "en": "I was busy yesterday.",
    "ok": [
-    "Jeg havde (meget travlt|travlt) i går",
-    "I går havde jeg (meget travlt|travlt)"
+    "Jeg havde travlt i går",
+    "I går havde jeg travlt"
    ],
    "clue": "i går",
    "why": {
@@ -267,7 +267,7 @@
    "step": "igen",
    "type": "hear",
    "da": "Sygeplejerskerne har haft travlt i nat.",
-   "en": "The nurses have been busy tonight.",
+   "en": "The nurses have had a busy night.",
    "a": "haft",
    "o": [
     "haft",
@@ -287,13 +287,13 @@
    "id": "t13",
    "step": "igen",
    "type": "type",
-   "da": "Før jul ___ butikkerne altid travlt.",
-   "en": "Before Christmas the shops are always busy.",
+   "da": "Butikkerne ___ altid travlt, når det snart er jul.",
+   "en": "The shops are always busy when it is nearly Christmas.",
    "a": "har",
-   "clue": "altid",
+   "clue": "er",
    "why": {
-    "da": "altid: nutid har.",
-    "en": "present."
+    "da": "er viser nutid: har.",
+    "en": "er shows the present: har."
    },
    "src": {
     "kind": "written"

@@ -249,7 +249,9 @@
    "en": "She often felt alone as a child.",
    "ok": [
     "Hun følte sig (tit|ofte) (alene|ensom) som barn",
-    "Som barn følte hun sig (tit|ofte) (alene|ensom)"
+    "Som barn følte hun sig (tit|ofte) (alene|ensom)",
+    "Hun følte sig (tit|ofte) (alene|ensom), da hun var barn",
+    "Da hun var barn, følte hun sig (tit|ofte) (alene|ensom)"
    ],
    "clue": "som barn",
    "why": {
@@ -264,7 +266,7 @@
    "id": "t12",
    "step": "igen",
    "type": "hear",
-   "da": "Nogle pensionister har følt sig alene under vinteren.",
+   "da": "Nogle pensionister har følt sig alene i løbet af vinteren.",
    "en": "Some pensioners have felt alone during the winter.",
    "a": "følt",
    "o": [

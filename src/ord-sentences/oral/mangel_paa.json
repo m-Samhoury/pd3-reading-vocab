@@ -79,18 +79,18 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "___ på lærere er et stort problem.",
-   "en": "The shortage of teachers is a big problem.",
+   "da": "___ på lærere er blevet større.",
+   "en": "The shortage of teachers has grown.",
    "a": "Manglen",
    "o": [
     "Manglen",
     "Mangel",
     "En mangel"
    ],
-   "clue": "på lærere",
+   "clue": "er blevet større",
    "why": {
-    "da": "Den bestemte mangel: manglen.",
-    "en": "definite: manglen."
+    "da": "Vi taler om en bestemt mangel: manglen.",
+    "en": "We mean one particular shortage: manglen."
    },
    "src": {
     "kind": "written"
@@ -203,7 +203,8 @@
    "da": "Der er mangel på sygeplejersker.",
    "en": "There is a lack of nurses.",
    "ok": [
-    "Der er (mangel|stor mangel) på sygeplejersker"
+    "Der er mangel på sygeplejersker",
+    "Der mangler sygeplejersker"
    ],
    "clue": "Der er",
    "why": {

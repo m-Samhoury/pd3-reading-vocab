@@ -94,18 +94,18 @@
    "id": "t04",
    "step": "form",
    "type": "pick",
-   "da": "Det er svært at finde ___ mellem studie og job.",
-   "en": "It is hard to find the balance between study and work.",
-   "a": "balancen",
+   "da": "Hun fandt den rigtige ___ mellem studie og job.",
+   "en": "She found the right balance between study and work.",
+   "a": "balance",
    "o": [
+    "balance",
     "balancen",
-    "en balancen",
-    "balancet"
+    "balancer"
    ],
-   "clue": "finde",
+   "clue": "den rigtige",
    "why": {
-    "da": "finde balancen: bestemt.",
-    "en": "definite."
+    "da": "Efter den + tillægsord: uden -n.",
+    "en": "After den + adjective: no -n."
    },
    "src": {
     "kind": "written"
@@ -157,15 +157,15 @@
    "id": "t07",
    "step": "brug",
    "type": "sense",
-   "da": "Uden en sund balance mellem arbejde og fri bliver man stresset.",
-   "en": "Without a healthy balance between work and time off you get stressed.",
+   "da": "Børn har brug for en sund balance mellem leg og ro.",
+   "en": "Children need a healthy balance between play and rest.",
    "a": "the right mix of the two",
    "o": [
     "the right mix of the two",
     "the ability to stand on one leg",
     "the money left in an account"
    ],
-   "clue": "arbejde og fri",
+   "clue": "leg og ro",
    "why": {
     "da": "balance = passende fordeling.",
     "en": "right mix."
@@ -197,8 +197,8 @@
    "da": "Det er vigtigt at have en balance mellem arbejde og familie.",
    "en": "It is important to have a balance between work and family.",
    "ok": [
-    "Det er vigtigt at (have|finde) (en balance|en god balance|balancen) mellem (arbejde|job) og familie",
-    "Det er vigtigt, at der er (en balance|en god balance) mellem (arbejde|job) og familie"
+    "Det er vigtigt at (have|finde) (en balance|balance) mellem (arbejde|job|arbejdsliv) og (familie|familieliv)",
+    "Det er vigtigt, at der er (en balance|balance) mellem (arbejde|job) og familie"
    ],
    "clue": "mellem",
    "why": {
@@ -255,9 +255,9 @@
    "da": "Når man arbejder hjemme, kan ___ mellem job og privatliv blive svær.",
    "en": "When you work from home, the balance between job and private life can get hard.",
    "a": "balancen",
-   "clue": "kan",
+   "clue": "mellem job og privatliv",
    "why": {
-    "da": "bestemt form før mellem.",
+    "da": "Det er en bestemt balance, den mellem job og privatliv: balancen.",
     "en": "definite."
    },
    "src": {

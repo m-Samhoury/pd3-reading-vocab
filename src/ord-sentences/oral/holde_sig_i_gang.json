@@ -84,18 +84,18 @@
    "id": "t03",
    "step": "form",
    "type": "pick",
-   "da": "Han ___ sig i gang med gåture.",
-   "en": "He keeps active with walks.",
+   "da": "Nu hvor han er pensionist, ___ han sig i gang med gåture.",
+   "en": "Now that he is a pensioner, he keeps active with walks.",
    "a": "holder",
    "o": [
     "holder",
     "holde",
     "holdt"
    ],
-   "clue": "med gåture",
+   "clue": "Nu",
    "why": {
-    "da": "Nutid: holder.",
-    "en": "Present: holder."
+    "da": "Nu: nutid.",
+    "en": "Now: present."
    },
    "src": {
     "kind": "written"
@@ -189,13 +189,13 @@
    "id": "t08",
    "step": "brug",
    "type": "type",
-   "da": "Jeg prøver at holde mig i ___ ved at gå til dans.",
+   "da": "Jeg prøver at ___ mig i gang ved at gå til dans.",
    "en": "I try to keep active by going to dance classes.",
-   "a": "gang",
-   "clue": "holde mig",
+   "a": "holde",
+   "clue": "at",
    "why": {
-    "da": "holde sig i gang.",
-    "en": "fixed expression."
+    "da": "Efter at: navnemåde.",
+    "en": "After at: infinitive."
    },
    "src": {
     "kind": "written"
@@ -208,8 +208,8 @@
    "da": "Jeg holder mig i gang med sport.",
    "en": "I keep active with sport.",
    "ok": [
-    "Jeg holder mig i gang med (sport|idræt|motion)",
-    "Med (sport|idræt|motion) holder jeg mig i gang"
+    "Jeg holder mig (i gang|aktiv) med (sport|idræt|motion)",
+    "Med (sport|idræt|motion) holder jeg mig (i gang|aktiv)"
    ],
    "clue": "mig",
    "why": {
@@ -263,13 +263,13 @@
    "id": "t12",
    "step": "igen",
    "type": "type",
-   "da": "Hvordan ___ du dig i gang om vinteren?",
-   "en": "How do you keep active in winter?",
+   "da": "Hvordan ___ du dig i gang, når det er koldt?",
+   "en": "How do you keep active when it is cold?",
    "a": "holder",
-   "clue": "om vinteren",
+   "clue": "er",
    "why": {
-    "da": "En vane: nutid holder.",
-    "en": "A habit: present."
+    "da": "er viser nutid: holder.",
+    "en": "er shows the present: holder."
    },
    "src": {
     "kind": "written"

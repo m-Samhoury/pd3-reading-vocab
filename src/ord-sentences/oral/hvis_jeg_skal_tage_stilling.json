@@ -152,8 +152,8 @@
    ],
    "clue": "ikke",
    "why": {
-    "da": "ikke tage stilling = ingen mening.",
-    "en": "no view."
+    "da": "ikke tage stilling = ikke sige, hvad man mener.",
+    "en": "not say which side you are on."
    },
    "src": {
     "kind": "written"
@@ -164,7 +164,7 @@
    "step": "brug",
    "type": "sense",
    "da": "Eleverne skal tage stilling til, om lektier er en god idé.",
-   "en": "The pupils must decide where they stand on homework.",
+   "en": "The pupils must take a position on whether homework is a good idea.",
    "a": "form an opinion",
    "o": [
     "form an opinion",
@@ -203,8 +203,8 @@
    "da": "Hvis jeg skal tage stilling, mener jeg, at det er godt.",
    "en": "If I have to take a position, I think it is good.",
    "ok": [
-    "Hvis jeg skal tage stilling, (mener|synes) jeg, at det er godt",
-    "Hvis jeg skal tage stilling, så (mener|synes) jeg, at det er godt"
+    "Hvis jeg skal tage stilling, (mener|synes) jeg, (at det|det) er godt",
+    "Hvis jeg skal tage stilling, så (mener|synes) jeg, (at det|det) er godt"
    ],
    "clue": "mener",
    "why": {
@@ -222,7 +222,7 @@
    "da": "Jeg har ikke taget stilling endnu.",
    "en": "I have not taken a position yet.",
    "ok": [
-    "Jeg har (ikke|endnu ikke) taget stilling (endnu|til det endnu)",
+    "Jeg har ikke taget stilling (endnu|til det endnu)",
     "Jeg har endnu ikke taget stilling"
    ],
    "clue": "endnu",
@@ -283,10 +283,10 @@
     "mene",
     "ment"
    ],
-   "clue": "jeg",
+   "clue": "skal",
    "why": {
-    "da": "Nutid efter komma: mener jeg.",
-    "en": "present tense."
+    "da": "Hovedsætningen er i nutid, og verbet står før jeg: mener jeg.",
+    "en": "The main clause is in the present, with the verb before jeg."
    },
    "src": {
     "kind": "written"

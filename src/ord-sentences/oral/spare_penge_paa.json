@@ -45,7 +45,7 @@
    "step": "kend",
    "type": "hear",
    "da": "Familien sparer penge på at lave mad selv.",
-   "en": "The family saves money by cooking themselves.",
+   "en": "The family saves money by doing their own cooking.",
    "a": "sparer",
    "o": [
     "sparer",
@@ -191,18 +191,17 @@
    "id": "t08",
    "step": "brug",
    "type": "pick",
-   "da": "Vi vil spare ___ til en ferie.",
-   "en": "We want to save up money for a holiday.",
+   "da": "Vi har ingen opsparing, så vi vil spare ___ op til en ferie.",
+   "en": "We have no savings, so we want to save up money for a holiday.",
    "a": "penge",
    "o": [
     "penge",
-    "pengene",
-    "peng"
+    "pengene"
    ],
-   "clue": "til",
+   "clue": "ingen opsparing",
    "why": {
-    "da": "penge uden artikel.",
-    "en": "no article."
+    "da": "Ingen opsparing: pengene er ikke kendte endnu, så penge uden -ne.",
+    "en": "No savings yet, so no particular money: penge."
    },
    "src": {
     "kind": "written"
@@ -249,7 +248,7 @@
    "da": "De sparede mange penge på huslejen.",
    "en": "They saved a lot of money on the rent.",
    "ok": [
-    "De (sparede|har sparet) (mange|en masse) penge på huslejen"
+    "De sparede (mange|en masse) penge på huslejen"
    ],
    "clue": "mange",
    "why": {

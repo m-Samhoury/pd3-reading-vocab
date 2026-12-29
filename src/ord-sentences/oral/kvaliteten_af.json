@@ -141,8 +141,8 @@
    "a": "af",
    "o": [
     "af",
-    "på",
-    "for"
+    "til",
+    "med"
    ],
    "clue": "kvaliteten",
    "why": {
@@ -199,8 +199,8 @@
    "id": "t09",
    "step": "brug",
    "type": "type",
-   "da": "Mange vil betale mere for ___ af grøntsagerne.",
-   "en": "Many will pay more for the quality of the vegetables.",
+   "da": "Kunderne er glade for ___ af grøntsagerne.",
+   "en": "The customers are happy with the quality of the vegetables.",
    "a": "kvaliteten",
    "clue": "af",
    "why": {
@@ -218,7 +218,8 @@
    "da": "Kvaliteten af maden er god.",
    "en": "The quality of the food is good.",
    "ok": [
-    "Kvaliteten af maden er (god|fin)"
+    "Kvaliteten af maden er (god|fin)",
+    "Madens kvalitet er (god|fin)"
    ],
    "clue": "af",
    "why": {
@@ -236,7 +237,8 @@
    "da": "Vi skal forbedre kvaliteten af uddannelsen.",
    "en": "We must improve the quality of education.",
    "ok": [
-    "Vi (skal|må|bør) forbedre kvaliteten af (uddannelsen|uddannelserne|undervisningen)"
+    "Vi (skal|må) forbedre kvaliteten af (uddannelsen|uddannelserne|undervisningen)",
+    "Vi (skal|må) forbedre uddannelsens kvalitet"
    ],
    "clue": "forbedre",
    "why": {

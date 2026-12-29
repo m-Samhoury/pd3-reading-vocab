@@ -153,7 +153,7 @@
    "a": "på",
    "o": [
     "på",
-    "i",
+    "for",
     "til"
    ],
    "clue": "CV",
@@ -212,7 +212,7 @@
    "step": "brug",
    "type": "type",
    "da": "Det er en god idé at ___ sin erfaring på sit CV.",
-   "en": "It is a good idea to put your experience on your CV.",
+   "en": "It is a good idea to write your experience on your CV.",
    "a": "skrive",
    "clue": "at",
    "why": {
@@ -249,7 +249,7 @@
    "da": "Hun skrev jobbet på sit CV.",
    "en": "She put the job on her CV.",
    "ok": [
-    "Hun (skrev|har skrevet) (jobbet|arbejdet) på sit CV"
+    "Hun (skrev|satte) (jobbet|arbejdet) på sit CV"
    ],
    "clue": "sit",
    "why": {
@@ -265,7 +265,7 @@
    "step": "igen",
    "type": "type",
    "da": "Sidste uge ___ jeg de nye kurser på mit CV.",
-   "en": "Last week I put the new courses on my CV.",
+   "en": "Last week I wrote the new courses on my CV.",
    "a": "skrev",
    "clue": "Sidste uge",
    "why": {
