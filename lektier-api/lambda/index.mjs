@@ -8,7 +8,8 @@
 // Every write is conditional (ETag). CORS is set on the function URL, so no CORS headers here.
 // The AWS SDK is loaded on first use, so this file imports in plain Node (tests and the mock use a memory storage).
 import { createHash, randomBytes } from "node:crypto";
-import { awsChecker, locate, countByType, countChanged, DAY_LIMIT, MIN_CHECK_WORDS, MAX_CHECK_WORDS, MAX_CHECK_CHARS } from "./check.mjs";
+import { awsChecker, locate, countByType, countChanged, DAY_LIMIT, MIN_CHECK_WORDS, MAX_CHECK_WORDS, MAX_CHECK_CHARS,
+  SIG_DAY_LIMIT, MAX_SIG_CHARS } from "./check.mjs";
 
 const MAX_BODY = 200000;
 const MAX_HISTORY = 20;                  // sent versions kept per text
@@ -582,13 +583,13 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
   const usedToday = async (k = dayKey()) => (await read(k))?.data.n || 0;
 
   /** add by (+1 before a check, -1 to give it back); false when the day is full */
-  async function count(by, k = dayKey()) {
+  async function count(by, k = dayKey(), limit = DAY_LIMIT) {
     for (let attempt = 0; attempt < TRIES; attempt++) {
       const got = await read(k), n = (got?.data.n || 0) + by;
-      if (n > DAY_LIMIT) return false;
+      if (n > limit) return false;
       try {
         await storage.put(k, JSON.stringify({ n: Math.max(0, n) }), got ? { ifMatch: got.etag } : { ifNoneMatch: "*" });
-        return Math.max(0, DAY_LIMIT - n);
+        return Math.max(0, limit - n);
       } catch (e) {
         if (e.status !== 412) throw e;
       }
@@ -625,6 +626,24 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
     return { v: 1, check: { id: check.id, rev, total: places.length, counts: countByType(places) }, left };
   }
 
+  // Sig: the learner's translation against Claude; nothing of it is stored, only how many calls the day has had
+  async function sigCheck(a) {
+    const some = (v, max) => { if (!str(v, max).trim()) throw bad(); return v; };
+    const en = some(a.en, MAX_SIG_CHARS), word = some(a.word, 100), answer = some(a.answer, MAX_SIG_CHARS);
+    if (!Array.isArray(a.ok) || !a.ok.length || a.ok.length > 20) throw bad();
+    const ok = a.ok.map(x => some(x, MAX_SIG_CHARS));
+    const k = `${prefix}.sig/${copenhagenDay(now())}.json`;
+    let left = await count(1, k, SIG_DAY_LIMIT);
+    if (left === false) throw new Fail(429, "day-limit", { left: 0 });
+    try { return { v: 1, ...(await checker.judge({ en, word, ok, answer })), left }; }
+    catch (e) {
+      console.error("pd3-lektier sig failed", e?.kind || "", e?.reason || e?.name || "");   // never the text
+      if (e?.refund) left = await count(-1, k, SIG_DAY_LIMIT);
+      if (e?.kind === "month-cap") throw new Fail(429, "month-cap");
+      throw new Fail(503, "down", { left });
+    }
+  }
+
   async function checkPlaces(a) {
     const lid = id(a.lessonId), tid = id(a.taskId), checkId = id(a.checkId), type = int(a.type, 1, 9);
     const got = await load(lid);
@@ -633,7 +652,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
     return { v: 1, checkId, type, places: check.places.filter(p => p.type === type).map(({ start, end, quote }) => ({ start, end, quote })) };
   }
 
-  return { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, questions, questionOp };
+  return { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, sigCheck, questions, questionOp };
   }
 
   return async function handler(event) {
@@ -651,7 +670,7 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
       const as = a.as;
       if (as !== "elev" && as !== "laerer") throw bad();
       op = String(a.op);
-      const { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, questions, questionOp } = space(`${PREFIX}${hashCode(code)}/`);
+      const { elev, laerer, change, lessonSave, getAll, usedToday, checkRun, checkPlaces, sigCheck, questions, questionOp } = space(`${PREFIX}${hashCode(code)}/`);
       const mayCheck = async () => !!checker && as === "elev" && (await checker.ready());
 
       if (op === "get") {
@@ -659,6 +678,10 @@ export function createHandler(storage, { now = () => new Date().toISOString(), c
         // the teacher's page says "not used" only where there is a Tjek selv at all
         if (as !== "elev") return reply(200, { ...all, drills: true, questions: await questions(), selfCheck: !!checker && (await checker.ready()) });
         return reply(200, { ...all, drills: true, words: true, cards: true, check: (await mayCheck()) ? { left: Math.max(0, DAY_LIMIT - (await usedToday())), limit: DAY_LIMIT } : null });
+      }
+      if (op === "sig.check") {
+        if (!(await mayCheck())) throw new Fail(403, "no-check");
+        return reply(200, await sigCheck(a));
       }
       if (op === "check.run" || op === "check.places") {
         if (!(await mayCheck())) throw new Fail(403, "no-check");

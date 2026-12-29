@@ -9,6 +9,7 @@
   const URL_ = typeof hook === "string" && (hook.startsWith("http://127.0.0.1:") || hook.startsWith("http://localhost:")) ? hook : LEKTIER_URL;
   const TIMEOUT = 10000;
   const CHECK_TIMEOUT = 65000;     // check.run waits for the AI; the function itself stops at 60 s
+  const SIG_TIMEOUT = 20000;       // sig.check: one sentence, the learner waits on the card
 
   const enabled = () => URL_ !== "" && /^https?:$/.test(location.protocol);
   function code() {
@@ -23,7 +24,7 @@
       if (!c) return fail("no-code");
       const side = location.pathname.endsWith("lektier-laerer.html") ? "laerer" : "elev";
       const body = JSON.stringify({ as: side, ...args, code: c, op });
-      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), op === "check.run" ? CHECK_TIMEOUT : TIMEOUT);
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), op === "check.run" ? CHECK_TIMEOUT : op === "sig.check" ? SIG_TIMEOUT : TIMEOUT);
       try {
         const res = await fetch(URL_, { method: "POST", headers: { "content-type": "text/plain" }, body, signal: stop.signal, cache: "no-store" });
         let data = null;

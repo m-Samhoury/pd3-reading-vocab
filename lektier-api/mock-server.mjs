@@ -4,7 +4,8 @@
 //   {"lessons": [Lesson, ...]}   each Lesson as in the contract: homework fields, plus optional "work", "marks" and
 //   "drills" ({key: {rev, givenAt, items}}); "questions": [Q] beside "lessons" seeds the teacher's own questions
 // Tjek selv is faked (no model, no cost): every word "en" is type 8, every "på" type 6. Seed it with
-//   "check": {"allowed": false, "used": 5, "marks": [{type, quote, occurrence}], "fail": "down"|"month-cap", "delay": ms}
+//   "check": {"allowed": false, "used": 5, "marks": [{type, quote, occurrence}], "fail": "down"|"month-cap", "delay": ms,
+//     "sig": {correct, corrected, why: {da, en}} }      (sig.check; without it every answer is right)
 import http from "node:http";
 import { pathToFileURL } from "node:url";
 import { createHandler, hashCode } from "./lambda/index.mjs";
@@ -33,6 +34,12 @@ export function fakeChecker(set = {}) {
   return {
     set, asked: [],
     async ready() { return this.set.allowed !== false; },
+    async judge(sig) {
+      this.asked.push(sig);
+      if (this.set.delay) await new Promise(r => setTimeout(r, this.set.delay));
+      if (this.set.fail) throw new CheckError(this.set.fail === "month-cap" ? "month-cap" : "unavailable", { refund: this.set.fail === "month-cap" });
+      return this.set.sig || { correct: true, corrected: sig.answer, why: { da: "", en: "" } };
+    },
     async ask(text) {
       this.asked.push(text);
       if (this.set.delay) await new Promise(r => setTimeout(r, this.set.delay));

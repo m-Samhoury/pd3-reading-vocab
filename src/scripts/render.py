@@ -240,7 +240,7 @@ def main(private=False):
             html = html.replace("{{CSS_HREF}}", "assets/" + names["common-css"]) \
                 .replace("{{DATA_SRC}}", "assets/" + names["pd3-data"]).replace("{{JS_SRC}}", "assets/" + names["common-js"]) \
                 .replace("{{ORD_SRC}}", "ord/" + os.path.basename(hits[0])) \
-                .replace("{{ORD_ALT_SRC}}", alt_src).replace("{{ORD_PICS_SRC}}", pics_src)
+                .replace("{{LEKTIER_SRC}}", "assets/" + lektier_name).replace("{{ORD_ALT_SRC}}", alt_src).replace("{{ORD_PICS_SRC}}", pics_src)
             open(os.path.join(out, "ord-fraser.html"), "w", encoding="utf-8").write(html)
             print(f"ord-fraser.html: {len(html.encode('utf-8')) / 1024:.0f} KB")
         else:
