@@ -1,0 +1,277 @@
+{
+ "v": 1,
+ "id": "o:brugerbetaling",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en brugerbetaling"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "brugerbetalingen"
+  }
+ ],
+ "words": [
+  "brugerbetaling",
+  "brugerbetalingen"
+ ],
+ "partner": "brugerbetaling på / for + noget · indføre brugerbetaling",
+ "family": "bruger + betaling → brugerbetaling",
+ "home": {
+  "id": "h",
+  "da": "Brugerbetaling på museer kan være en barriere for mange familier.",
+  "en": "User fees at museums can be a barrier for many families.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:brugerbetaling"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En patient skal selv betale en del af regningen hos tandlægen.",
+   "o": [
+    "En patient skal selv betale en del af regningen hos tandlægen.",
+    "En nabo låner sin plæneklipper gratis ud.",
+    "En elev får en bog af sin lærer."
+   ],
+   "why": {
+    "da": "brugerbetaling = brugeren betaler selv.",
+    "en": "the user pays."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Kommunen vil indføre brugerbetaling i svømmehallen.",
+   "en": "The municipality wants to introduce a user fee at the swimming pool.",
+   "a": "Visitors will have to pay to swim.",
+   "o": [
+    "Visitors will have to pay to swim.",
+    "The pool will be free for all.",
+    "The staff will get higher pay."
+   ],
+   "why": {
+    "da": "indføre brugerbetaling = begynde at tage penge.",
+    "en": "start charging."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "___ hos lægen er et stort emne i debatten.",
+   "en": "The user fee at the doctor's is a big topic in the debate.",
+   "a": "Brugerbetalingen",
+   "o": [
+    "Brugerbetalingen",
+    "En brugerbetalingen",
+    "Et brugerbetaling"
+   ],
+   "why": {
+    "da": "bestemt ental: brugerbetalingen.",
+    "en": "definite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Nogle partier foreslår ___ lille brugerbetaling på biblioteket.",
+   "en": "Some parties propose a small user fee at the library.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "lille",
+   "why": {
+    "da": "brugerbetaling er et en-ord.",
+    "en": "An en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vil du have brugerbetaling ___ sygehusene?",
+   "en": "Do you want user fees at the hospitals?",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "om"
+   ],
+   "clue": "sygehusene",
+   "why": {
+    "da": "på sygehusene.",
+    "en": "Danish says på sygehusene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Brugerbetaling kan holde fattige væk fra lægen.",
+   "en": "User fees can keep poor people away from the doctor.",
+   "a": "having to pay for the visit",
+   "o": [
+    "having to pay for the visit",
+    "a long wait for an appointment",
+    "a long trip to the clinic"
+   ],
+   "clue": "fattige",
+   "why": {
+    "da": "brugerbetaling = man betaler selv.",
+    "en": "you pay yourself."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "I Danmark er der ingen ___, når man går til lægen.",
+   "en": "In Denmark there is no user fee when you go to the doctor.",
+   "a": "brugerbetaling",
+   "clue": "lægen",
+   "why": {
+    "da": "ingen brugerbetaling = man betaler ikke selv.",
+    "en": "no user fee = you do not pay yourself."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Højere brugerbetaling giver staten flere penge.",
+   "en": "Higher user fees give the state more money.",
+   "a": "The state earns more when users pay more.",
+   "o": [
+    "The state earns more when users pay more.",
+    "The state pays more to the users.",
+    "Users get more money from the state."
+   ],
+   "why": {
+    "da": "brugerne betaler mere.",
+    "en": "users pay more."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mange er imod brugerbetaling.",
+   "en": "Many people are against user fees.",
+   "ok": [
+    "Mange er (imod|mod) brugerbetaling",
+    "Mange mennesker er (imod|mod) brugerbetaling"
+   ],
+   "why": {
+    "da": "brugerbetaling uden artikel.",
+    "en": "no article in Danish."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er brugerbetaling en god idé?",
+   "en": "Are user fees a good idea?",
+   "ok": [
+    "Er brugerbetaling en god (idé|ide)"
+   ],
+   "why": {
+    "da": "Spørgsmål: Er først.",
+    "en": "Question starts with Er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Brugerbetalingen blev afskaffet sidste år.",
+   "en": "The user fee was abolished last year.",
+   "a": "Brugerbetalingen",
+   "o": [
+    "Brugerbetalingen",
+    "Brugerbetaling",
+    "Brugerbetalinger"
+   ],
+   "why": {
+    "da": "-en: bestemt.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Med ___ betaler den enkelte selv en del af prisen.",
+   "en": "With user fees the individual pays part of the price.",
+   "a": "brugerbetaling",
+   "clue": "selv",
+   "why": {
+    "da": "= brugeren betaler.",
+    "en": "the user pays."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis der kommer ___ på museerne, falder besøgstallet måske.",
+   "en": "If user fees are introduced at the museums, visitor numbers may fall.",
+   "a": "brugerbetaling",
+   "o": [
+    "brugerbetaling",
+    "brugerbetalingen",
+    "et brugerbetaling"
+   ],
+   "clue": "kommer",
+   "why": {
+    "da": "ny ting: ubestemt, uden et.",
+    "en": "new thing: indefinite, en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:det_skyldes",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "det skyldes"
+  },
+  {
+   "label": "Datid",
+   "form": "det skyldtes"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "at skyldes"
+  }
+ ],
+ "words": [
+  "skyldes",
+  "skyldtes"
+ ],
+ "partner": "det skyldes + navneord · det skyldes, at + sætning",
+ "family": "en skyld → at skylde → at skyldes",
+ "home": {
+  "id": "h",
+  "da": "Så derfor tror jeg, at det skyldes både pres og ansvarsfølelse.",
+  "en": "So that is why I think it is due to both pressure and a sense of responsibility.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:det_skyldes"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En mekaniker forklarer, hvorfor bilen ikke kan starte.",
+   "o": [
+    "En mekaniker forklarer, hvorfor bilen ikke kan starte.",
+    "En gæst takker for en god middag.",
+    "En pige ønsker sin ven tillykke."
+   ],
+   "why": {
+    "da": "det skyldes = årsagen er.",
+    "en": "it is due to = the cause is."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg har ondt i hovedet. Det skyldes nok for lidt søvn.",
+   "en": "I have a headache. It is probably due to too little sleep.",
+   "a": "Lack of sleep is probably the cause.",
+   "o": [
+    "Lack of sleep is probably the cause.",
+    "The headache will stop me sleeping.",
+    "I owe someone a night's sleep."
+   ],
+   "why": {
+    "da": "skyldes = kommer af.",
+    "en": "comes from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle hoteller var fulde i weekenden, og det ___ en stor konference.",
+   "en": "All the hotels were full at the weekend, and it was due to a big conference.",
+   "a": "skyldtes",
+   "o": [
+    "skyldtes",
+    "skyldte",
+    "skylder"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "Datid med -s: skyldtes. Skyldte = havde gæld.",
+    "en": "Past with -s: skyldtes. Skyldte = owed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Forklaringen er enkel: det må ___ vejret.",
+   "en": "The explanation is simple: it must be due to the weather.",
+   "a": "skyldes",
+   "o": [
+    "skyldes",
+    "skyldtes",
+    "skylder"
+   ],
+   "clue": "må",
+   "why": {
+    "da": "må + navnemåde.",
+    "en": "må + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hvis huslejen stiger, kan det skyldes, ___ udgifterne er vokset.",
+   "en": "If the rent rises, it may be because the costs have grown.",
+   "a": "at",
+   "o": [
+    "at",
+    "om",
+    "som"
+   ],
+   "clue": "skyldes",
+   "why": {
+    "da": "skyldes, at + sætning.",
+    "en": "skyldes, at + clause."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Priserne stiger, og det skyldes krigen.",
+   "en": "Prices are rising, and it is due to the war.",
+   "a": "is caused by",
+   "o": [
+    "is caused by",
+    "has to be paid for by",
+    "will lead to"
+   ],
+   "why": {
+    "da": "skyldes = forårsaget af.",
+    "en": "caused by."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Han kom for sent i morges. Det ___ trafikken.",
+   "en": "He was late this morning. That was due to the traffic.",
+   "a": "skyldtes",
+   "clue": "kom",
+   "why": {
+    "da": "Datid: skyldtes.",
+    "en": "Past: skyldtes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg er glad, og det skyldes dig.",
+   "en": "I am happy, and that is thanks to you.",
+   "a": "You are the reason I feel good.",
+   "o": [
+    "You are the reason I feel good.",
+    "I owe you some money.",
+    "You want me to be happy."
+   ],
+   "why": {
+    "da": "det skyldes dig = du er grunden.",
+    "en": "you are the reason."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det skyldes stress.",
+   "en": "It is due to stress.",
+   "ok": [
+    "Det skyldes stress"
+   ],
+   "why": {
+    "da": "skyldes + navneord, uden til.",
+    "en": "No preposition."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg tror, at det skyldes mangel på tid.",
+   "en": "I think it is due to lack of time.",
+   "ok": [
+    "Jeg tror, (det|at det) skyldes (mangel|manglen) på tid",
+    "Jeg tror, (det|at det) skyldes tidsmangel",
+    "Det skyldes (mangel|manglen) på tid, tror jeg"
+   ],
+   "why": {
+    "da": "skyldes + navneord.",
+    "en": "skyldes + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Uheldet skete i går, og det skyldtes glatte veje.",
+   "en": "The accident happened yesterday and was due to slippery roads.",
+   "a": "skyldtes",
+   "o": [
+    "skyldtes",
+    "skyldes",
+    "skylder"
+   ],
+   "why": {
+    "da": "-tes: datid.",
+    "en": "-tes: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Nogle unge dropper ud, og det kan ___ flere ting.",
+   "en": "Some young people drop out, and that can be due to several things.",
+   "a": "skyldes",
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Flere har ondt i ryggen nu, og det ___ stillesiddende arbejde.",
+   "en": "More people have back pain now, and it is due to sedentary work.",
+   "a": "skyldes",
+   "o": [
+    "skyldes",
+    "skylder",
+    "skyld"
+   ],
+   "clue": "nu",
+   "why": {
+    "da": "skyldes = kommer af.",
+    "en": "comes from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

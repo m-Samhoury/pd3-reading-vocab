@@ -1,0 +1,303 @@
+{
+ "v": 1,
+ "id": "o:laane_boeger",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at låne bøger"
+  },
+  {
+   "label": "Nutid",
+   "form": "låner bøger"
+  },
+  {
+   "label": "Datid",
+   "form": "lånte bøger"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har lånt bøger"
+  }
+ ],
+ "words": [
+  "låne",
+  "låner",
+  "lånte",
+  "lånt",
+  "bog",
+  "bogen",
+  "bøger",
+  "bøgerne"
+ ],
+ "partner": "låne bøger på biblioteket / af nogen",
+ "family": "et lån → at låne → en låner",
+ "home": {
+  "id": "h",
+  "da": "Mange børn låner bøger på biblioteket, fordi det er gratis.",
+  "en": "Many children borrow books at the library, because it is free.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:laane_boeger"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi lånte bøger til hele ferien.",
+   "en": "We borrowed books for the whole holiday.",
+   "a": "lånte",
+   "o": [
+    "lånte",
+    "låner",
+    "lånt"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg låner tit bøger af min søster.",
+   "en": "I often borrow books from my sister.",
+   "a": "My sister often lets me have her books for a while.",
+   "o": [
+    "My sister often lets me have her books for a while.",
+    "I often sell books to my sister.",
+    "My sister often buys books from me."
+   ],
+   "clue": "af",
+   "why": {
+    "da": "låne af = få noget i en periode.",
+    "en": "låne af = borrow from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste sommer ___ han fem bøger på biblioteket.",
+   "en": "Last summer he borrowed five books at the library.",
+   "a": "lånte",
+   "o": [
+    "lånte",
+    "låner",
+    "låne"
+   ],
+   "clue": "Sidste sommer",
+   "why": {
+    "da": "Sidste sommer: datid.",
+    "en": "Last summer: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Du skal aflevere de ___, du har lånt, inden fredag.",
+   "en": "You must return the books you have borrowed before Friday.",
+   "a": "bøger",
+   "o": [
+    "bøger",
+    "bøgerne",
+    "bog"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de + bøger, du har ...: uden -ne.",
+    "en": "de + bøger before a relative clause: no -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man kan låne bøger gratis ___ biblioteket.",
+   "en": "You can borrow books for free at the library.",
+   "a": "på",
+   "o": [
+    "på",
+    "til",
+    "over"
+   ],
+   "clue": "biblioteket",
+   "why": {
+    "da": "på biblioteket.",
+    "en": "at the library = på biblioteket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Han har lånt bogen ud til en ven.",
+   "en": "He has lent the book to a friend.",
+   "a": "given it to someone for a while",
+   "o": [
+    "given it to someone for a while",
+    "got it from someone for a while",
+    "bought it for someone"
+   ],
+   "clue": "ud",
+   "why": {
+    "da": "låne ud = give i en periode.",
+    "en": "låne ud = lend."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg vil gerne ___ nogle bøger på biblioteket, så jeg slipper for at købe dem.",
+   "en": "I would like to borrow some books at the library, so I don't have to buy them.",
+   "a": "låne",
+   "clue": "vil gerne",
+   "why": {
+    "da": "vil gerne + navnemåde.",
+    "en": "vil gerne + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg låner bøger på biblioteket hver måned.",
+   "en": "I borrow books at the library every month.",
+   "ok": [
+    "Jeg låner bøger på biblioteket hver måned",
+    "Jeg låner hver måned bøger på biblioteket",
+    "Hver måned låner jeg bøger på biblioteket"
+   ],
+   "clue": "på",
+   "why": {
+    "da": "låne bøger på biblioteket.",
+    "en": "borrow books at the library."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Har du lånt bogen på biblioteket?",
+   "en": "Have you borrowed the book from the library?",
+   "ok": [
+    "Har du lånt (bogen|den bog) (på|fra) biblioteket"
+   ],
+   "clue": "lånt",
+   "why": {
+    "da": "har + lånt.",
+    "en": "har + lånt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Min far har aldrig ___ en bog på biblioteket.",
+   "en": "My father has never borrowed a book at the library.",
+   "a": "lånt",
+   "o": [
+    "lånt",
+    "lånte",
+    "låner"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + lånt.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Reolen er fuld af ___, så jeg behøver ikke låne flere.",
+   "en": "The bookcase is full of books, so I don't need to borrow any more.",
+   "a": "bøger",
+   "clue": "fuld af",
+   "why": {
+    "da": "fuld af + flertal: bøger.",
+    "en": "fuld af (full of) + plural: bøger."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun har lånt tre bøger om Japan.",
+   "en": "She has borrowed three books about Japan.",
+   "a": "lånt",
+   "o": [
+    "lånt",
+    "lånte",
+    "låner"
+   ],
+   "why": {
+    "da": "har lånt: førnutid.",
+    "en": "har lånt: present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Man behøver ikke købe en bog, man kan bare låne den.",
+   "en": "You don't need to buy a book, you can just borrow it.",
+   "a": "You can read it without paying and give it back.",
+   "o": [
+    "You can read it without paying and give it back.",
+    "You can keep it forever without paying.",
+    "You must pay to read it."
+   ],
+   "clue": "ikke købe",
+   "why": {
+    "da": "låne = få i en periode og aflevere igen.",
+    "en": "borrow = have it for a while and return it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

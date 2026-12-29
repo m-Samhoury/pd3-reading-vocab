@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:tid_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "tid til"
+  },
+  {
+   "label": "Bestemt",
+   "form": "tiden til"
+  },
+  {
+   "label": "Foran et udsagnsord",
+   "form": "tid til at + navnemåde"
+  }
+ ],
+ "words": [
+  "tid",
+  "tiden"
+ ],
+ "partner": "have tid til + noget · tid til at + navnemåde",
+ "family": "en tid → en fritid",
+ "home": {
+  "id": "h",
+  "da": "De har brug for mere tid til familien, fx når børnene er små.",
+  "en": "They need more time for the family, for example when the children are small.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tid_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du siger nej til en kop kaffe, fordi du skal nå en frist om ti minutter.",
+   "o": [
+    "Du siger nej til en kop kaffe, fordi du skal nå en frist om ti minutter.",
+    "Du sidder længe over en kop kaffe og snakker.",
+    "Du spørger, hvad klokken er."
+   ],
+   "why": {
+    "da": "Ingen tid til kaffe.",
+    "en": "No time for coffee."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg har ikke tid til sport i denne uge.",
+   "en": "I do not have time for sport this week.",
+   "a": "I do not have time for sport this week.",
+   "o": [
+    "I do not have time for sport this week.",
+    "I do not feel like doing sport this week.",
+    "It is not the season for sport this week."
+   ],
+   "why": {
+    "da": "have tid til = kunne nå.",
+    "en": "have time for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvor finder du ___ til at lave mad?",
+   "en": "Where do you find the time to cook?",
+   "a": "tiden",
+   "o": [
+    "tiden",
+    "tider",
+    "tidlig"
+   ],
+   "clue": "finder",
+   "why": {
+    "da": "finde tiden til.",
+    "en": "find the time to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ikke meget ___ til hobbyer.",
+   "en": "I do not have much time for hobbies.",
+   "a": "tid",
+   "o": [
+    "tid",
+    "tiden",
+    "tider"
+   ],
+   "clue": "meget",
+   "why": {
+    "da": "meget tid: ubestemt ental.",
+    "en": "much time: indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Bedsteforældre har ofte god tid ___ børnebørnene.",
+   "en": "Grandparents often have plenty of time for the grandchildren.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "om"
+   ],
+   "clue": "tid",
+   "why": {
+    "da": "tid til nogen.",
+    "en": "time for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er sjældent tid til ___ holde pause.",
+   "en": "There is rarely time to take a break.",
+   "a": "at",
+   "o": [
+    "at",
+    "og",
+    "som"
+   ],
+   "clue": "holde",
+   "why": {
+    "da": "tid til at + navnemåde.",
+    "en": "time to do."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Nu er det tid til at gå i seng.",
+   "en": "Now it is time to go to bed.",
+   "a": "the moment has come",
+   "o": [
+    "the moment has come",
+    "there are many hours left",
+    "you have free time"
+   ],
+   "clue": "Nu",
+   "why": {
+    "da": "det er tid til = nu skal det ske.",
+    "en": "It is the moment to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Med en kortere arbejdsuge får vi mere ___ til vores venner.",
+   "en": "With a shorter working week we get more time for our friends.",
+   "a": "tid",
+   "clue": "mere",
+   "why": {
+    "da": "mere tid til.",
+    "en": "more time for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Har du tid til et møde i morgen?",
+   "en": "Do you have time for a meeting tomorrow?",
+   "ok": [
+    "Har du tid til (et møde|at mødes) i morgen",
+    "Har du i morgen tid til et møde"
+   ],
+   "why": {
+    "da": "have tid til.",
+    "en": "have time for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har aldrig tid til at læse.",
+   "en": "I never have time to read.",
+   "ok": [
+    "Jeg har aldrig tid til at læse"
+   ],
+   "why": {
+    "da": "aldrig efter har; tid til at.",
+    "en": "aldrig after har."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Tiden til leg er blevet kortere i skolen.",
+   "en": "The time for play has become shorter at school.",
+   "a": "tiden",
+   "o": [
+    "tiden",
+    "tid",
+    "tider"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg nåede ikke opvasken, for der var ikke ___ til det.",
+   "en": "I did not get the dishes done, because there was not time for it.",
+   "a": "tid",
+   "clue": "nåede",
+   "why": {
+    "da": "der er tid til noget: ubestemt form.",
+    "en": "there is time for something: indefinite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Når man arbejder mindre, får man ___ til at motionere.",
+   "en": "When you work less, you get time to exercise.",
+   "a": "tid",
+   "o": [
+    "tid",
+    "tider",
+    "tidlig"
+   ],
+   "why": {
+    "da": "få tid til at + navnemåde.",
+    "en": "get time to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

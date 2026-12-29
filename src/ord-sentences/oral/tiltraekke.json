@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:tiltraekke",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tiltrække"
+  },
+  {
+   "label": "Nutid",
+   "form": "tiltrækker"
+  },
+  {
+   "label": "Datid",
+   "form": "tiltrak"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har tiltrukket"
+  }
+ ],
+ "words": [
+  "tiltrække",
+  "tiltrækker",
+  "tiltrak",
+  "tiltrukket",
+  "tiltrækkes"
+ ],
+ "partner": "tiltrække + nogen",
+ "family": "tiltrækkende → at tiltrække → en tiltrækning",
+ "home": {
+  "id": "h",
+  "da": "Universiteterne vil tiltrække internationale studerende, og forskningen foregår ofte på engelsk.",
+  "en": "The universities want to attract international students, and research often takes place in English.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tiltraekke"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ny park gør, at mange mennesker får lyst til at komme til byen.",
+   "o": [
+    "En ny park gør, at mange mennesker får lyst til at komme til byen.",
+    "En mand trækker sin cykel op ad bakken.",
+    "En butik beder kunderne om at gå hjem."
+   ],
+   "why": {
+    "da": "tiltrække = få nogen til at komme.",
+    "en": "attract = make someone want to come."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Byen tiltrækker mange turister om sommeren.",
+   "en": "The town attracts many tourists in summer.",
+   "a": "tiltrækker",
+   "o": [
+    "tiltrækker",
+    "tiltrak",
+    "tiltrukket"
+   ],
+   "why": {
+    "da": "-er: nutid.",
+    "en": "-er: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ koncerten flere tusinde mennesker.",
+   "en": "Yesterday the concert attracted several thousand people.",
+   "a": "tiltrak",
+   "o": [
+    "tiltrak",
+    "tiltrækker",
+    "tiltrække"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid, tiltrak.",
+    "en": "Yesterday: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den nye uddannelse har ___ mange unge.",
+   "en": "The new programme has attracted many young people.",
+   "a": "tiltrukket",
+   "o": [
+    "tiltrukket",
+    "tiltrak",
+    "tiltrækker"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + tiltrukket.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Lave huslejer tiltrækker unge familier.",
+   "en": "Low rents attract young families.",
+   "a": "Cheap homes make young families want to move there.",
+   "o": [
+    "Cheap homes make young families want to move there.",
+    "Cheap homes make young families move away.",
+    "Young families make the homes cheap."
+   ],
+   "clue": "Lave huslejer",
+   "why": {
+    "da": "tiltrække = få til at komme.",
+    "en": "attract."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Lys om natten kan ___ insekter.",
+   "en": "Light at night can attract insects.",
+   "a": "tiltrække",
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde: tiltrække.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Magneten tiltrækker små stykker metal.",
+   "en": "The magnet attracts small pieces of metal.",
+   "a": "pulls towards itself",
+   "o": [
+    "pulls towards itself",
+    "pushes away",
+    "cuts into pieces"
+   ],
+   "clue": "Magneten",
+   "why": {
+    "da": "En magnet trækker ting til sig.",
+    "en": "A magnet pulls things to it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Museet tiltrækker mange turister.",
+   "en": "The museum attracts many tourists.",
+   "ok": [
+    "Museet tiltrækker mange turister"
+   ],
+   "clue": "tiltrækker",
+   "why": {
+    "da": "Nutid: tiltrækker.",
+    "en": "Present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi vil tiltrække unge til byen.",
+   "en": "We want to attract young people to the town.",
+   "ok": [
+    "Vi vil (gerne tiltrække|tiltrække) (unge|unge mennesker) til byen",
+    "Vi ønsker at tiltrække (unge|unge mennesker) til byen"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "vil + tiltrække.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Firmaet prøver at ___ dygtige medarbejdere med en god løn.",
+   "en": "The company tries to attract skilled staff with good pay.",
+   "a": "tiltrække",
+   "o": [
+    "tiltrække",
+    "tiltrækker",
+    "tiltrukket"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Den gratis festival ___ tusindvis af gæster sidste år.",
+   "en": "The free festival attracted thousands of guests last year.",
+   "a": "tiltrak",
+   "clue": "sidste år",
+   "why": {
+    "da": "sidste år: datid, tiltrak.",
+    "en": "last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Udsalget har tiltrukket en masse kunder.",
+   "en": "The sale has attracted lots of customers.",
+   "a": "tiltrukket",
+   "o": [
+    "tiltrukket",
+    "tiltrak",
+    "tiltrækker"
+   ],
+   "why": {
+    "da": "har tiltrukket: førnutid.",
+    "en": "Present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Jobbet tiltrækker ikke ret mange ansøgere.",
+   "en": "The job does not attract many applicants.",
+   "a": "Few people apply for the job.",
+   "o": [
+    "Few people apply for the job.",
+    "Many people apply for the job.",
+    "The job has no tasks."
+   ],
+   "clue": "ikke ret mange",
+   "why": {
+    "da": "tiltrække = få til at søge.",
+    "en": "Few want it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

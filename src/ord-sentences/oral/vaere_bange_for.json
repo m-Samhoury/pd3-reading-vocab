@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:vaere_bange_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at være bange for"
+  },
+  {
+   "label": "Nutid",
+   "form": "er bange for"
+  },
+  {
+   "label": "Datid",
+   "form": "var bange for"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har været bange for"
+  }
+ ],
+ "words": [
+  "være",
+  "er",
+  "var",
+  "været",
+  "bange"
+ ],
+ "partner": "være bange for + navneord / at + navnemåde",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Fx tjekker min ven sine mails om søndagen, fordi han er bange for at gå glip af noget vigtigt.",
+  "en": "For example, my friend checks his emails on Sundays, because he is afraid of missing something important.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaere_bange_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En lille dreng gemmer sig bag sin mor, da en stor hund gør.",
+   "o": [
+    "En lille dreng gemmer sig bag sin mor, da en stor hund gør.",
+    "En kvinde bestiller en kop kaffe på en café.",
+    "En mand læser avisen i toget."
+   ],
+   "why": {
+    "da": "bange = føle frygt.",
+    "en": "afraid = feel fear."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Mange er bange for at miste deres job.",
+   "en": "Many are afraid of losing their job.",
+   "a": "They worry that their job may disappear.",
+   "o": [
+    "They worry that their job may disappear.",
+    "They want to quit their job soon.",
+    "They are tired of their job."
+   ],
+   "why": {
+    "da": "bange for = frygte.",
+    "en": "fear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Som barn ___ jeg bange for mørket.",
+   "en": "As a child I was afraid of the dark.",
+   "a": "var",
+   "o": [
+    "var",
+    "er",
+    "være"
+   ],
+   "clue": "Som barn",
+   "why": {
+    "da": "Som barn: datid.",
+    "en": "As a child: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Du skal ikke ___ bange for at spørge.",
+   "en": "You should not be afraid to ask.",
+   "a": "være",
+   "o": [
+    "være",
+    "er",
+    "var"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun er bange ___ edderkopper.",
+   "en": "She is afraid of spiders.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "til"
+   ],
+   "clue": "bange",
+   "why": {
+    "da": "bange for, ikke af.",
+    "en": "bange for, not af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Jeg er bange for, at vi kommer for sent.",
+   "en": "I am afraid we will be late.",
+   "a": "worried that it may happen",
+   "o": [
+    "worried that it may happen",
+    "frightened of the people there",
+    "glad that it may happen"
+   ],
+   "clue": "for sent",
+   "why": {
+    "da": "bange for, at = bekymret.",
+    "en": "worried that."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Nogle ældre er ___ for at gå ud alene om aftenen.",
+   "en": "Some elderly people are afraid to go out alone in the evening.",
+   "a": "bange",
+   "clue": "alene",
+   "why": {
+    "da": "være bange for at.",
+    "en": "be afraid to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han har aldrig været bange for hårdt arbejde.",
+   "en": "He has never been afraid of hard work.",
+   "a": "Working hard has never put him off.",
+   "o": [
+    "Working hard has never put him off.",
+    "He has never had a hard job.",
+    "He never works very hard."
+   ],
+   "why": {
+    "da": "ikke bange for = gør det gerne.",
+    "en": "does not mind it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg er ikke bange for hunde.",
+   "en": "I am not afraid of dogs.",
+   "ok": [
+    "Jeg er ikke bange for hunde"
+   ],
+   "why": {
+    "da": "ikke efter er.",
+    "en": "ikke after er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun var bange for at sige noget forkert.",
+   "en": "She was afraid of saying something wrong.",
+   "ok": [
+    "Hun var bange for at sige noget forkert"
+   ],
+   "why": {
+    "da": "bange for at + navnemåde.",
+    "en": "afraid of + -ing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Jeg har længe været bange for tandlægen.",
+   "en": "I have been afraid of the dentist for a long time.",
+   "a": "været",
+   "o": [
+    "været",
+    "var",
+    "er"
+   ],
+   "why": {
+    "da": "har + været.",
+    "en": "har + været."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Indtil sidste sommer ___ min søn bange for vand.",
+   "en": "Until last summer my son was afraid of water.",
+   "a": "var",
+   "clue": "Indtil sidste sommer",
+   "why": {
+    "da": "Datid: var.",
+    "en": "Past: var."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Forældrene er bange ___ at lade børnene cykle alene.",
+   "en": "The parents are afraid of letting the children cycle alone.",
+   "a": "for",
+   "o": [
+    "for",
+    "med",
+    "om"
+   ],
+   "clue": "bange",
+   "why": {
+    "da": "bange for at.",
+    "en": "afraid of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

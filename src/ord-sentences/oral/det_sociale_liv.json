@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:det_sociale_liv",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "et socialt liv"
+  },
+  {
+   "label": "Bestemt",
+   "form": "det sociale liv"
+  },
+  {
+   "label": "Med ejefald",
+   "form": "mit sociale liv"
+  }
+ ],
+ "words": [
+  "social",
+  "socialt",
+  "sociale",
+  "liv",
+  "livet"
+ ],
+ "partner": "det sociale liv i + et sted",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "På den ene side tiltrækker et kulturhus flere til kulturelle aktiviteter, og det forbedrer det sociale liv i kommunen.",
+  "en": "On the one hand, a culture centre attracts more people to cultural activities, and it improves social life in the municipality.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:det_sociale_liv"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung mand mødes med venner og går til fester i sin fritid.",
+   "o": [
+    "En ung mand mødes med venner og går til fester i sin fritid.",
+    "En ung mand betaler sine regninger på nettet.",
+    "En ung mand sover hele weekenden alene."
+   ],
+   "why": {
+    "da": "det sociale liv = tid sammen med andre.",
+    "en": "time spent with other people."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Det sociale liv på kollegiet er godt.",
+   "en": "The social life at the student hall is good.",
+   "a": "sociale",
+   "o": [
+    "sociale",
+    "social",
+    "socialt"
+   ],
+   "why": {
+    "da": "det + sociale + liv.",
+    "en": "det + sociale + liv."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Han har et meget ___ liv og er sjældent hjemme.",
+   "en": "He has a very social life and is rarely at home.",
+   "a": "socialt",
+   "o": [
+    "socialt",
+    "social",
+    "sociale"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et liv: socialt med -t.",
+    "en": "et liv: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Mit ___ liv blev bedre, da jeg meldte mig ind i en klub.",
+   "en": "My social life got better when I joined a club.",
+   "a": "sociale",
+   "o": [
+    "sociale",
+    "socialt",
+    "social"
+   ],
+   "clue": "Mit",
+   "why": {
+    "da": "Efter mit: sociale med -e.",
+    "en": "After mit: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Festivalen styrker det sociale liv ___ byen.",
+   "en": "The festival strengthens the social life in the town.",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "af"
+   ],
+   "clue": "byen",
+   "why": {
+    "da": "det sociale liv i byen.",
+    "en": "social life in the town."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Skiftearbejde kan gå ud over det sociale liv.",
+   "en": "Shift work can hurt your social life.",
+   "a": "It can be harder to see friends and family.",
+   "o": [
+    "It can be harder to see friends and family.",
+    "It can be easier to make new friends.",
+    "It can cost a lot of money."
+   ],
+   "clue": "gå ud over",
+   "why": {
+    "da": "gå ud over = skade.",
+    "en": "gå ud over = harm."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Studiet er ikke kun bøger, det sociale ___ betyder også meget.",
+   "en": "Studying is not only books, the social life matters a lot too.",
+   "a": "liv",
+   "clue": "sociale",
+   "why": {
+    "da": "det sociale liv.",
+    "en": "social life."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg savner det sociale liv på mit gamle arbejde.",
+   "en": "I miss the social life at my old job.",
+   "ok": [
+    "Jeg savner det sociale liv (på|fra|i) mit gamle (arbejde|job)",
+    "Jeg savner det sociale liv (på|fra) min gamle arbejdsplads"
+   ],
+   "clue": "sociale",
+   "why": {
+    "da": "det sociale liv på arbejdet.",
+    "en": "the social life at work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sport er godt for det sociale liv.",
+   "en": "Sport is good for your social life.",
+   "ok": [
+    "Sport er (godt|god) for (det sociale liv|dit sociale liv|ens sociale liv)",
+    "Idræt er godt for (det sociale liv|dit sociale liv|ens sociale liv)"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "det sociale liv.",
+    "en": "social life."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det ___ liv i landsbyen forsvandt, da købmanden lukkede.",
+   "en": "The social life in the village disappeared when the grocer closed.",
+   "a": "sociale",
+   "o": [
+    "sociale",
+    "social",
+    "socialt"
+   ],
+   "clue": "Det",
+   "why": {
+    "da": "det + tillægsord med -e.",
+    "en": "det + adjective with -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Mange nye venner og fester giver et rigt ___ liv.",
+   "en": "Many new friends and parties give a rich social life.",
+   "a": "socialt",
+   "clue": "et",
+   "why": {
+    "da": "et ... liv: socialt.",
+    "en": "et liv: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Man kan godt have et socialt liv uden alkohol.",
+   "en": "You can have a social life without alcohol.",
+   "a": "socialt",
+   "o": [
+    "socialt",
+    "social",
+    "sociale"
+   ],
+   "why": {
+    "da": "et socialt liv: -t.",
+    "en": "-t after et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "sense",
+   "da": "Caféen er centrum for det sociale liv i gaden.",
+   "en": "The café is the centre of social life in the street.",
+   "a": "people meeting and spending time together",
+   "o": [
+    "people meeting and spending time together",
+    "help from the municipality to poor people",
+    "news shared on the internet"
+   ],
+   "clue": "Caféen",
+   "why": {
+    "da": "sociale liv = samvær med andre.",
+    "en": "being together with others."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

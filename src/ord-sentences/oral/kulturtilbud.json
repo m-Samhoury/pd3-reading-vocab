@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:kulturtilbud",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et kulturtilbud"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "kulturtilbuddet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "kulturtilbud"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "kulturtilbuddene"
+  }
+ ],
+ "words": [
+  "kulturtilbud",
+  "kulturtilbuddet",
+  "kulturtilbuddene"
+ ],
+ "partner": "et godt kulturtilbud til + nogen",
+ "family": "kultur + et tilbud → et kulturtilbud",
+ "home": {
+  "id": "h",
+  "da": "Et godt kulturtilbud kan tiltrække flere unge til byen.",
+  "en": "A good cultural offering can attract more young people to the town.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:kulturtilbud"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Byen har et teater, hvor alle kan se et stykke.",
+   "o": [
+    "Byen har et teater, hvor alle kan se et stykke.",
+    "Byen har en ny vej uden om centrum.",
+    "Byen har et billigt værksted til biler."
+   ],
+   "why": {
+    "da": "kulturtilbud = kultur, man kan bruge.",
+    "en": "culture that people can use."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Kulturtilbuddet i landsbyen er meget lille.",
+   "en": "The cultural offering in the village is very small.",
+   "a": "kulturtilbuddet",
+   "o": [
+    "kulturtilbuddet",
+    "kulturtilbud",
+    "kulturtilbuddene"
+   ],
+   "why": {
+    "da": "-et: bestemt ental.",
+    "en": "-et: definite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Store byer har mange forskellige ___.",
+   "en": "Big cities have many different cultural offerings.",
+   "a": "kulturtilbud",
+   "o": [
+    "kulturtilbud",
+    "kulturtilbuddet",
+    "kulturtilbuddene"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "Flertal har ingen ending.",
+    "en": "The plural has no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Biografen er ___ godt kulturtilbud til de unge.",
+   "en": "The cinema is a good cultural offering for the young.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "godt",
+   "why": {
+    "da": "tilbud er et et-ord.",
+    "en": "tilbud is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Biblioteket er et gratis kulturtilbud ___ alle borgere.",
+   "en": "The library is a free cultural offering for all citizens.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "om"
+   ],
+   "clue": "kulturtilbud",
+   "why": {
+    "da": "et tilbud til + nogen.",
+    "en": "an offer for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kommunen vil spare på kulturtilbuddene.",
+   "en": "The municipality wants to save money on the cultural offerings.",
+   "a": "There will be less money for culture.",
+   "o": [
+    "There will be less money for culture.",
+    "There will be more concerts and museums.",
+    "Culture will be free for everyone."
+   ],
+   "clue": "spare",
+   "why": {
+    "da": "spare på = bruge færre penge på.",
+    "en": "spare på = cut spending on."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Koncerter og teater er to forskellige ___, som byen tilbyder.",
+   "en": "Concerts and theatre are two different cultural offerings that the town provides.",
+   "a": "kulturtilbud",
+   "clue": "to forskellige",
+   "why": {
+    "da": "Flertal uden ending.",
+    "en": "Plural with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Byen har mange gode kulturtilbud.",
+   "en": "The town has many good cultural offerings.",
+   "ok": [
+    "Byen har mange gode kulturtilbud",
+    "Der er mange gode kulturtilbud i byen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "Flertal: kulturtilbud.",
+    "en": "Plural: kulturtilbud."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi mangler et kulturtilbud til børn.",
+   "en": "We lack a cultural offering for children.",
+   "ok": [
+    "Vi mangler et kulturtilbud (til|for) (børn|børnene)"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "et kulturtilbud til + nogen.",
+    "en": "an offering for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Alle ___ i kommunen er samlet på en ny hjemmeside.",
+   "en": "All the cultural offerings in the municipality are collected on a new website.",
+   "a": "kulturtilbuddene",
+   "o": [
+    "kulturtilbuddene",
+    "kulturtilbuddet"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "Alle ... i kommunen: bestemt flertal.",
+    "en": "Definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Museet er et vigtigt ___ for skolerne i området.",
+   "en": "The museum is an important cultural offering for the schools in the area.",
+   "a": "kulturtilbud",
+   "clue": "et",
+   "why": {
+    "da": "et + tillægsord + navneord i ubestemt ental.",
+    "en": "et + adjective + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Sommerteatret er et populært kulturtilbud.",
+   "en": "The summer theatre is a popular cultural offering.",
+   "a": "a cultural activity people can take part in",
+   "o": [
+    "a cultural activity people can take part in",
+    "a cheap price on a book",
+    "a job at a theatre"
+   ],
+   "clue": "Sommerteatret",
+   "why": {
+    "da": "tilbud her: noget, man kan bruge.",
+    "en": "tilbud here: something on offer, not a discount."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kulturtilbuddene koster penge, men de gør byen levende.",
+   "en": "The cultural offerings cost money, but they make the town lively.",
+   "a": "kulturtilbuddene",
+   "o": [
+    "kulturtilbuddene",
+    "kulturtilbuddet",
+    "kulturtilbud"
+   ],
+   "why": {
+    "da": "-ene: bestemt flertal.",
+    "en": "-ene: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

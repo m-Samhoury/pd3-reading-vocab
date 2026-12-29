@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "o:balance_mellem",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "en balance mellem"
+  },
+  {
+   "label": "Bestemt",
+   "form": "balancen mellem"
+  },
+  {
+   "label": "Uden artikel",
+   "form": "finde balance mellem"
+  }
+ ],
+ "words": [
+  "balance",
+  "balancen"
+ ],
+ "partner": "balance mellem A og B · finde balancen",
+ "family": "en balance → at balancere",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at de vil have en bedre balance mellem arbejde og privatliv.",
+  "en": "One reason is that they want a better balance between work and private life.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:balance_mellem"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En mor har tid til både sit job og sine børn uden at blive udkørt.",
+   "o": [
+    "En mor har tid til både sit job og sine børn uden at blive udkørt.",
+    "En mor arbejder hele natten og ser aldrig sine børn.",
+    "En mor tæller pengene i sin pung."
+   ],
+   "why": {
+    "da": "balance = begge dele får plads.",
+    "en": "Both things get room."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Det er svært at finde balancen mellem studie og fritid.",
+   "en": "It is hard to find the balance between studies and free time.",
+   "a": "It is hard to find the balance between studies and free time.",
+   "o": [
+    "It is hard to find the balance between studies and free time.",
+    "It is hard to find free time to study.",
+    "It is hard to choose a study programme."
+   ],
+   "why": {
+    "da": "balancen = det rigtige forhold.",
+    "en": "The right mix."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg prøver stadig at finde den rette ___ mellem job og familie.",
+   "en": "I am still trying to find the right balance between job and family.",
+   "a": "balance",
+   "o": [
+    "balance",
+    "balancen",
+    "balancer"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den rette + navneord uden -n.",
+    "en": "den + adjective + noun without -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ mellem pligter og pauser er vigtig for børn.",
+   "en": "The balance between duties and breaks is important for children.",
+   "a": "Balancen",
+   "o": [
+    "Balancen",
+    "En balancen",
+    "Den balancen"
+   ],
+   "why": {
+    "da": "Bestemt form uden artikel foran.",
+    "en": "Definite form without an article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der skal være balance ___ indtægter og udgifter.",
+   "en": "There must be a balance between income and expenses.",
+   "a": "mellem",
+   "o": [
+    "mellem",
+    "imod",
+    "hos"
+   ],
+   "clue": "balance",
+   "why": {
+    "da": "balance mellem A og B.",
+    "en": "balance between."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun har fundet en god balance mellem arbejde ___ søvn.",
+   "en": "She has found a good balance between work and sleep.",
+   "a": "og",
+   "o": [
+    "og",
+    "til",
+    "end"
+   ],
+   "clue": "mellem",
+   "why": {
+    "da": "mellem A og B.",
+    "en": "between A and B."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Han mistede balancen mellem job og privatliv og blev syg.",
+   "en": "He lost the balance between job and private life and became ill.",
+   "a": "one side took up far too much",
+   "o": [
+    "one side took up far too much",
+    "he fell over at work",
+    "he could not pay his bills"
+   ],
+   "why": {
+    "da": "balance = passende meget af begge dele.",
+    "en": "A suitable amount of both."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Med hjemmearbejde får mange en bedre ___ mellem job og fritid.",
+   "en": "With working from home, many get a better balance between job and free time.",
+   "a": "balance",
+   "clue": "mellem",
+   "why": {
+    "da": "en bedre balance mellem.",
+    "en": "a better balance between."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Balancen mellem arbejde og familie er vigtig.",
+   "en": "The balance between work and family is important.",
+   "ok": [
+    "Balancen mellem (arbejde og familie|arbejdet og familien|familie og arbejde|job og familie) er vigtig"
+   ],
+   "why": {
+    "da": "balancen mellem.",
+    "en": "the balance between."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvordan finder du balancen mellem job og fritid?",
+   "en": "How do you find the balance between job and free time?",
+   "ok": [
+    "Hvordan finder du balancen mellem (job og fritid|arbejde og fritid|jobbet og fritiden|arbejdet og fritiden)"
+   ],
+   "why": {
+    "da": "finde balancen.",
+    "en": "find the balance."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi skal have balancen mellem by og land tilbage.",
+   "en": "We must get back the balance between town and country.",
+   "a": "balancen",
+   "o": [
+    "balancen",
+    "balance",
+    "balancer"
+   ],
+   "why": {
+    "da": "-n: bestemt form.",
+    "en": "-n: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvordan er ___ mellem arbejde og privatliv i dit nye job?",
+   "en": "How is the balance between work and private life in your new job?",
+   "a": "balancen",
+   "clue": "mellem",
+   "why": {
+    "da": "En bestemt balance, den i dit job: balancen.",
+    "en": "A specific balance, the one in your job: balancen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kan en leder få en god ___ mellem arbejde og familie?",
+   "en": "Can a manager get a good balance between work and family?",
+   "a": "balance",
+   "o": [
+    "balance",
+    "balancen",
+    "balancer"
+   ],
+   "why": {
+    "da": "en god + ubestemt ental: balance.",
+    "en": "en god + indefinite singular: balance."
+   },
+   "src": {
+    "kind": "written"
+   },
+   "clue": "en god"
+  }
+ ]
+}

@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:investere_i",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at investere i"
+  },
+  {
+   "label": "Nutid",
+   "form": "investerer i"
+  },
+  {
+   "label": "Datid",
+   "form": "investerede i"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har investeret i"
+  }
+ ],
+ "words": [
+  "investere",
+  "investerer",
+  "investerede",
+  "investeret"
+ ],
+ "partner": "investere (penge) i + noget",
+ "family": "at investere → en investering",
+ "home": {
+  "id": "h",
+  "da": "Staten bør investere i flere jernbaner, fordi det er bedre for miljøet.",
+  "en": "The state should invest in more railways, because it is better for the environment.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:investere_i"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et firma bruger mange penge på solceller for at få noget igen senere.",
+   "o": [
+    "Et firma bruger mange penge på solceller for at få noget igen senere.",
+    "Et firma fyrer ti medarbejdere for at spare.",
+    "En mand låner en bog på biblioteket."
+   ],
+   "why": {
+    "da": "investere = bruge penge nu for at vinde senere.",
+    "en": "Spend money now to gain later."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Kommunen vil investere i nye cykelstier.",
+   "en": "The municipality wants to invest in new cycle paths.",
+   "a": "The municipality wants to invest in new cycle paths.",
+   "o": [
+    "The municipality wants to invest in new cycle paths.",
+    "The municipality wants to remove the cycle paths.",
+    "The municipality wants to inspect the cycle paths."
+   ],
+   "why": {
+    "da": "investere i = bruge penge på.",
+    "en": "Put money into."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ virksomheden i nye maskiner.",
+   "en": "Last year the company invested in new machines.",
+   "a": "investerede",
+   "o": [
+    "investerede",
+    "investerer",
+    "investere"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Regeringen har ___ milliarder i sygehusene.",
+   "en": "The government has invested billions in the hospitals.",
+   "a": "investeret",
+   "o": [
+    "investeret",
+    "investerede",
+    "investerer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + investeret.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mine forældre vil investere ___ en sommerhusgrund.",
+   "en": "My parents want to invest in a summer house plot.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "til"
+   ],
+   "clue": "investere",
+   "why": {
+    "da": "investere i.",
+    "en": "invest in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Det kan betale sig at investere penge ___ børns uddannelse.",
+   "en": "It pays to invest money in children's education.",
+   "a": "i",
+   "o": [
+    "i",
+    "om",
+    "ved"
+   ],
+   "clue": "investere",
+   "why": {
+    "da": "investere penge i noget.",
+    "en": "invest money in something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det er klogt at investere i sit helbred.",
+   "en": "It is wise to invest in your health.",
+   "a": "spend time or money that pays off later",
+   "o": [
+    "spend time or money that pays off later",
+    "buy shares in a medicine company",
+    "save money by not seeing a doctor"
+   ],
+   "clue": "helbred",
+   "why": {
+    "da": "Her: bruge noget på sig selv for senere gavn.",
+    "en": "Put effort in for a later benefit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Staten skal ___ i vindmøller for at få grøn strøm.",
+   "en": "The state must invest in wind turbines to get green electricity.",
+   "a": "investere",
+   "clue": "skal",
+   "why": {
+    "da": "Efter skal: navnemåde.",
+    "en": "Infinitive after skal."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal investere i den offentlige transport.",
+   "en": "We must invest in public transport.",
+   "ok": [
+    "Vi (skal|må|er nødt til at) investere (i|penge i) (den offentlige transport|offentlig transport|den offentlige trafik|offentlig trafik|den kollektive trafik|kollektiv trafik)"
+   ],
+   "why": {
+    "da": "investere i.",
+    "en": "invest in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vil du investere i virksomheden?",
+   "en": "Do you want to invest in the company?",
+   "ok": [
+    "(Vil du|Vil du gerne|Ønsker du at|Har du lyst til at) investere i (virksomheden|firmaet|selskabet)"
+   ],
+   "why": {
+    "da": "Spørgsmål: Vil du + navnemåde.",
+    "en": "Question order."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Flere unge investerer i aktier.",
+   "en": "More young people invest in shares.",
+   "a": "investerer",
+   "o": [
+    "investerer",
+    "investerede",
+    "investere"
+   ],
+   "why": {
+    "da": "-er: nutid.",
+    "en": "-er: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Skolen har ___ i nye computere til alle elever.",
+   "en": "The school has invested in new computers for all pupils.",
+   "a": "investeret",
+   "clue": "har",
+   "why": {
+    "da": "har + investeret.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis byen ___ i parker nu, får alle glæde af det senere.",
+   "en": "If the city invests in parks now, everyone will benefit later.",
+   "a": "investerer",
+   "o": [
+    "investerer",
+    "investere",
+    "investeret"
+   ],
+   "clue": "nu",
+   "why": {
+    "da": "Nutid: investerer.",
+    "en": "Present: investerer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
