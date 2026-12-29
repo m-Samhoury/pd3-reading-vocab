@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:opstaa",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at opstå"
+  },
+  {
+   "label": "Nutid",
+   "form": "opstår"
+  },
+  {
+   "label": "Datid",
+   "form": "opstod"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er opstået"
+  }
+ ],
+ "words": [
+  "opstå",
+  "opstår",
+  "opstod",
+  "opstået"
+ ],
+ "partner": "der opstår + problemer / en konflikt",
+ "family": "at opstå → en opståen",
+ "home": {
+  "id": "h",
+  "da": "På den anden side bliver der færre boliger til ældre, og der kan opstå et skel mellem generationerne.",
+  "en": "On the other hand, there will be less housing for the elderly, and a divide can arise between the generations.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:opstaa"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "To kolleger var gode venner, men pludselig begynder de at skændes om ferien.",
+   "o": [
+    "To kolleger var gode venner, men pludselig begynder de at skændes om ferien.",
+    "To kolleger spiser frokost sammen hver dag.",
+    "En kollega går hjem, når arbejdet er slut."
+   ],
+   "why": {
+    "da": "opstå = begynde at være der.",
+    "en": "arise = start to exist."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Der opstod en lang kø foran butikken i morges.",
+   "en": "A long queue formed outside the shop this morning.",
+   "a": "opstod",
+   "o": [
+    "opstod",
+    "opstår",
+    "opstå"
+   ],
+   "why": {
+    "da": "opstod: datid.",
+    "en": "opstod: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Der kan ___ misforståelser, når man ikke taler samme sprog.",
+   "en": "Misunderstandings can arise when people do not speak the same language.",
+   "a": "opstå",
+   "o": [
+    "opstå",
+    "opstår",
+    "opstod"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "After kan: the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er ___ et problem med varmen i bygningen.",
+   "en": "A problem has arisen with the heating in the building.",
+   "a": "opstået",
+   "o": [
+    "opstået",
+    "opstå",
+    "opstod"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + opstået.",
+    "en": "er + opstået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der opstår tit konflikter ___ naboer om støj.",
+   "en": "Conflicts often arise between neighbours about noise.",
+   "a": "mellem",
+   "o": [
+    "mellem",
+    "af",
+    "ad"
+   ],
+   "clue": "konflikter",
+   "why": {
+    "da": "konflikter mellem nogen.",
+    "en": "conflicts between people."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hvis der opstår tvivl, kan du ringe til os.",
+   "en": "If any doubt arises, you can call us.",
+   "a": "Call us if you become unsure.",
+   "o": [
+    "Call us if you become unsure.",
+    "Call us before you begin.",
+    "Call us when you have finished."
+   ],
+   "clue": "tvivl",
+   "why": {
+    "da": "der opstår tvivl = man bliver i tvivl.",
+    "en": "doubt arises = you become unsure."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "I sidste uge ___ der et nyt problem i projektet.",
+   "en": "Last week a new problem arose in the project.",
+   "a": "opstod",
+   "clue": "I sidste uge",
+   "why": {
+    "da": "I sidste uge: datid.",
+    "en": "Last week: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der kan opstå problemer.",
+   "en": "Problems can arise.",
+   "ok": [
+    "Der kan opstå problemer",
+    "Problemer kan opstå"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "der kan opstå + noget.",
+    "en": "something can arise."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der opstod en konflikt på arbejdet.",
+   "en": "A conflict arose at work.",
+   "ok": [
+    "Der opstod en konflikt på (arbejdet|arbejdspladsen|jobbet)",
+    "På (arbejdet|arbejdspladsen|jobbet) opstod der en konflikt"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "Datid: opstod.",
+    "en": "Past tense: opstod."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Stress ___ ofte, når man har for meget at lave.",
+   "en": "Stress often arises when you have too much to do.",
+   "a": "opstår",
+   "clue": "har",
+   "why": {
+    "da": "Nutid: opstår.",
+    "en": "Present tense: opstår."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Ideen til foreningen ___, da vi sad og spiste sammen.",
+   "en": "The idea for the association arose while we were eating together.",
+   "a": "opstod",
+   "o": [
+    "opstod",
+    "opstår",
+    "opstå"
+   ],
+   "clue": "sad",
+   "why": {
+    "da": "sad er datid: opstod.",
+    "en": "sad is past: opstod."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Nye jobtyper opstår, når teknologien udvikler sig.",
+   "en": "New kinds of jobs arise as technology develops.",
+   "a": "come into being",
+   "o": [
+    "come into being",
+    "disappear",
+    "become better paid"
+   ],
+   "clue": "Nye",
+   "why": {
+    "da": "opstå = blive til.",
+    "en": "opstå = come into being."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Ensomhed kan nemt opstå efter en skilsmisse.",
+   "en": "Loneliness can easily arise after a divorce.",
+   "a": "opstå",
+   "o": [
+    "opstå",
+    "opstår",
+    "opstod"
+   ],
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "After kan: the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

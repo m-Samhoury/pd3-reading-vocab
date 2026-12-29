@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:en_risiko_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en risiko for"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "risikoen for"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "risici"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "risiciene"
+  }
+ ],
+ "words": [
+  "risiko",
+  "risikoen",
+  "risici",
+  "risiciene"
+ ],
+ "partner": "en risiko for + noget · risiko for at",
+ "family": "en risiko → at risikere",
+ "home": {
+  "id": "h",
+  "da": "På den anden side får man mindre personlig kontakt, og der er en risiko for mobning og afhængighed af skærmen.",
+  "en": "On the other hand, you get less personal contact, and there is a risk of bullying and screen addiction.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:en_risiko_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Vejen er glat, så man kan let falde og slå sig.",
+   "o": [
+    "Vejen er glat, så man kan let falde og slå sig.",
+    "Vejen er tør, og der kan slet ikke ske noget.",
+    "En mand maler sit hegn i solen."
+   ],
+   "why": {
+    "da": "en risiko = noget slemt kan ske.",
+    "en": "Something bad may happen."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Risikoen for brand er stor om sommeren.",
+   "en": "The risk of fire is high in summer.",
+   "a": "risikoen",
+   "o": [
+    "risikoen",
+    "risiko",
+    "risici"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Rygning giver en større ___ for kræft.",
+   "en": "Smoking gives a greater risk of cancer.",
+   "a": "risiko",
+   "o": [
+    "risiko",
+    "risikoen",
+    "risici"
+   ],
+   "clue": "en større",
+   "why": {
+    "da": "en + ental ubestemt.",
+    "en": "en + singular indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er mange ___ ved at købe en gammel bil.",
+   "en": "There are many risks in buying an old car.",
+   "a": "risici",
+   "o": [
+    "risici",
+    "risiko",
+    "risikoen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: risici.",
+    "en": "Plural: risici."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Ved lange vagter er der en risiko ___ fejl.",
+   "en": "With long shifts there is a risk of mistakes.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "til"
+   ],
+   "clue": "risiko",
+   "why": {
+    "da": "risiko for + noget.",
+    "en": "risk of = risiko for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Der er en risiko for, at toget bliver forsinket.",
+   "en": "There is a risk that the train will be delayed.",
+   "a": "The train may be delayed.",
+   "o": [
+    "The train may be delayed.",
+    "The train is certain to be delayed.",
+    "The train cannot be delayed."
+   ],
+   "clue": "risiko",
+   "why": {
+    "da": "risiko = det kan ske, men er ikke sikkert.",
+    "en": "possible, not certain."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Motion kan mindske ___ for hjertesygdomme.",
+   "en": "Exercise can reduce the risk of heart disease.",
+   "a": "risikoen",
+   "clue": "mindske",
+   "why": {
+    "da": "mindske risikoen: bestemt form.",
+    "en": "reduce the risk: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er en risiko for mobning på nettet.",
+   "en": "There is a risk of bullying online.",
+   "ok": [
+    "Der er (en risiko|risiko) for mobning (på nettet|online)",
+    "(På nettet|Online) er der (en risiko|risiko) for mobning"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "en risiko for + noget.",
+    "en": "a risk of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Risikoen er lille.",
+   "en": "The risk is small.",
+   "ok": [
+    "Risikoen er (lille|lav)"
+   ],
+   "clue": "Risikoen",
+   "why": {
+    "da": "en risiko: lille uden -t.",
+    "en": "en-word: lille."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis man aldrig sover nok, er der ___ for stress.",
+   "en": "If you never sleep enough, there is a risk of stress.",
+   "a": "risiko",
+   "clue": "for",
+   "why": {
+    "da": "der er risiko for.",
+    "en": "there is a risk of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lægen forklarede alle ___ ved operationen.",
+   "en": "The doctor explained all the risks of the operation.",
+   "a": "risiciene",
+   "o": [
+    "risiciene",
+    "risiko",
+    "risikoen"
+   ],
+   "clue": "alle",
+   "why": {
+    "da": "alle + flertal: risiciene.",
+    "en": "alle + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Forældre skal kende de risici, der findes online.",
+   "en": "Parents must know the risks that exist online.",
+   "a": "risici",
+   "o": [
+    "risici",
+    "risiko",
+    "risikoen"
+   ],
+   "why": {
+    "da": "risici er flertal.",
+    "en": "risici is plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han tog en stor risiko, da han sagde sit job op.",
+   "en": "He took a big risk when he quit his job.",
+   "a": "Quitting could have turned out badly for him.",
+   "o": [
+    "Quitting could have turned out badly for him.",
+    "Quitting was completely safe for him.",
+    "He was fired from his job."
+   ],
+   "clue": "risiko",
+   "why": {
+    "da": "tage en risiko = det kan gå galt.",
+    "en": "It could go wrong."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

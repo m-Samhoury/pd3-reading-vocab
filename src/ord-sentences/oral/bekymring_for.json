@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "o:bekymring_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en bekymring for"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "bekymringen for"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "bekymringer for"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "bekymringerne for"
+  }
+ ],
+ "words": [
+  "bekymring",
+  "bekymringen",
+  "bekymringer",
+  "bekymringerne"
+ ],
+ "partner": "bekymring for + noget",
+ "family": "at bekymre sig → en bekymring → bekymret",
+ "home": {
+  "id": "h",
+  "da": "En årsag er bekymring for miljøet og dyrevelfærd.",
+  "en": "One reason is concern for the environment and animal welfare.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:bekymring_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Bekymringen for klimaet er stor.",
+   "en": "Concern for the climate is great.",
+   "a": "Bekymringen",
+   "o": [
+    "Bekymringen",
+    "Bekymring",
+    "Bekymringer"
+   ],
+   "why": {
+    "da": "-en: bestemt ental.",
+    "en": "definite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Forældrene har en bekymring for deres søns fremtid.",
+   "en": "The parents are worried about their son's future.",
+   "a": "The parents are worried about what will happen to their son.",
+   "o": [
+    "The parents are worried about what will happen to their son.",
+    "The parents are sure their son will do well.",
+    "The parents do not care about their son's future."
+   ],
+   "clue": "bekymring",
+   "why": {
+    "da": "bekymring = man er urolig.",
+    "en": "worry."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange har ___ for deres økonomi.",
+   "en": "Many have worries about their finances.",
+   "a": "bekymringer",
+   "o": [
+    "bekymringer",
+    "bekymringen",
+    "bekymringerne"
+   ],
+   "clue": "Mange har",
+   "why": {
+    "da": "Uden artikel, flere: bekymringer.",
+    "en": "indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den store ___ for jobbet fyldte hele hendes hoved.",
+   "en": "The great worry about the job filled her mind.",
+   "a": "bekymring",
+   "o": [
+    "bekymring",
+    "bekymringen",
+    "bekymringer"
+   ],
+   "clue": "Den store",
+   "why": {
+    "da": "den store + navneord uden -en.",
+    "en": "no -en after den + adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er stigende bekymring ___ børns trivsel.",
+   "en": "There is growing concern for children's well-being.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "bekymring",
+   "why": {
+    "da": "bekymring for + noget.",
+    "en": "concern for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Nogle spiser ikke kød af ___ for dyrene.",
+   "en": "Some do not eat meat out of concern for the animals.",
+   "a": "bekymring",
+   "clue": "af",
+   "why": {
+    "da": "af bekymring for: uden artikel.",
+    "en": "out of concern: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vi deler jeres bekymring for skolens fremtid.",
+   "en": "We share your concern for the school's future.",
+   "a": "We are worried about the school's future too.",
+   "o": [
+    "We are worried about the school's future too.",
+    "We think you worry for no reason.",
+    "We are happy about the school's future."
+   ],
+   "clue": "deler",
+   "why": {
+    "da": "dele en bekymring = føle det samme.",
+    "en": "share a worry."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Den største af ___ var prisen.",
+   "en": "The biggest of the worries was the price.",
+   "a": "bekymringerne",
+   "o": [
+    "bekymringerne",
+    "bekymringer",
+    "bekymringen"
+   ],
+   "clue": "største af",
+   "why": {
+    "da": "den største af + bestemt flertal.",
+    "en": "the biggest of the + definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er bekymring for miljøet.",
+   "en": "There is concern for the environment.",
+   "ok": [
+    "Der er (bekymring|en bekymring) for miljøet"
+   ],
+   "why": {
+    "da": "bekymring for.",
+    "en": "concern for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg forstår din bekymring for prisen.",
+   "en": "I understand your concern about the price.",
+   "ok": [
+    "Jeg (forstår|kan godt forstå|kan forstå) din bekymring (for|over) prisen"
+   ],
+   "why": {
+    "da": "bekymring for + noget.",
+    "en": "concern for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Alle de ___ for fremtiden holder mig vågen.",
+   "en": "All the worries about the future keep me awake.",
+   "a": "bekymringer",
+   "clue": "Alle de",
+   "why": {
+    "da": "alle de + flertal uden -ne.",
+    "en": "After alle de: plural without -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lægen kunne fjerne hele ___ for alvorlig sygdom.",
+   "en": "The doctor could remove the whole worry about serious illness.",
+   "a": "bekymringen",
+   "o": [
+    "bekymringen",
+    "bekymringer",
+    "bekymring"
+   ],
+   "clue": "hele",
+   "why": {
+    "da": "Bestemt form: bekymringen.",
+    "en": "definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi har ingen bekymringer for eksamen.",
+   "en": "We have no worries about the exam.",
+   "a": "bekymringer",
+   "o": [
+    "bekymringer",
+    "bekymring",
+    "bekymringen"
+   ],
+   "why": {
+    "da": "-er: flertal.",
+    "en": "plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

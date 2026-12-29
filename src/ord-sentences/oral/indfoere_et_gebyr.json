@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "o:indfoere_et_gebyr",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at indføre et gebyr"
+  },
+  {
+   "label": "Nutid",
+   "form": "indfører et gebyr"
+  },
+  {
+   "label": "Datid",
+   "form": "indførte et gebyr"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har indført et gebyr"
+  }
+ ],
+ "words": [
+  "indføre",
+  "indfører",
+  "indførte",
+  "indført",
+  "gebyr",
+  "gebyret",
+  "gebyrer",
+  "gebyrerne"
+ ],
+ "partner": "indføre et gebyr på / ved + noget",
+ "family": "at indføre → en indførelse",
+ "home": {
+  "id": "h",
+  "da": "Regeringen vil indføre et gebyr ved besøg hos lægen.",
+  "en": "The government wants to introduce a fee for visits to the doctor.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:indfoere_et_gebyr"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Banken indførte et gebyr sidste år.",
+   "en": "The bank introduced a fee last year.",
+   "a": "indførte",
+   "o": [
+    "indførte",
+    "indfører",
+    "indført"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Biblioteket vil indføre et gebyr, når bøger bliver afleveret for sent.",
+   "en": "The library wants to introduce a fee when books are returned late.",
+   "a": "People will have to pay when books are late.",
+   "o": [
+    "People will have to pay when books are late.",
+    "People will be paid for returning books late.",
+    "The fee for late books will be removed."
+   ],
+   "clue": "indføre",
+   "why": {
+    "da": "indføre et gebyr = man skal begynde at betale.",
+    "en": "A new charge starts."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I 2020 ___ kommunen et gebyr på parkering.",
+   "en": "In 2020 the municipality introduced a fee on parking.",
+   "a": "indførte",
+   "o": [
+    "indførte",
+    "indfører",
+    "indført"
+   ],
+   "clue": "2020",
+   "why": {
+    "da": "2020 er fortid.",
+    "en": "A past year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Flyselskabet har indført flere ___ for bagage.",
+   "en": "The airline has introduced several fees for luggage.",
+   "a": "gebyrer",
+   "o": [
+    "gebyrer",
+    "gebyr",
+    "gebyret"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere takes the plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Politikerne vil indføre et gebyr ___ plastikposer.",
+   "en": "The politicians want to introduce a fee on plastic bags.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til"
+   ],
+   "clue": "gebyr",
+   "why": {
+    "da": "et gebyr på + en ting.",
+    "en": "a fee on an item."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Vil hotellet ___ et gebyr for sen ankomst?",
+   "en": "Does the hotel want to introduce a fee for late arrival?",
+   "a": "indføre",
+   "clue": "Vil",
+   "why": {
+    "da": "Vil + navnemåde.",
+    "en": "Vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Færgen har indført et gebyr, hvis man ændrer sin billet.",
+   "en": "The ferry has introduced a fee if you change your ticket.",
+   "a": "a small charge you must pay",
+   "o": [
+    "a small charge you must pay",
+    "a discount you get",
+    "a free extra service"
+   ],
+   "clue": "ændrer",
+   "why": {
+    "da": "gebyr = et beløb for en service.",
+    "en": "An amount charged for a service."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "De vil indføre et gebyr.",
+   "en": "They want to introduce a fee.",
+   "ok": [
+    "De vil indføre et gebyr",
+    "De vil gerne indføre et gebyr",
+    "De ønsker at indføre et gebyr"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "gebyr er et et-ord.",
+    "en": "gebyr is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Skolen har indført et gebyr for kopier.",
+   "en": "The school has introduced a fee for copies.",
+   "ok": [
+    "Skolen har indført et gebyr (for|på) kopier"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + indført.",
+    "en": "har + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Et nyt gebyr bliver ___ til januar.",
+   "en": "A new fee will be introduced in January.",
+   "a": "indført",
+   "clue": "bliver",
+   "why": {
+    "da": "bliver + indført: passiv.",
+    "en": "bliver + past participle: passive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Banken tager et gebyr, og ___ er på 50 kroner.",
+   "en": "The bank charges a fee, and the fee is 50 kroner.",
+   "a": "gebyret",
+   "o": [
+    "gebyret",
+    "gebyr",
+    "gebyrer"
+   ],
+   "clue": "et gebyr",
+   "why": {
+    "da": "Gebyret er nævnt før: bestemt form.",
+    "en": "The fee was mentioned before: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvis man indfører et gebyr, kommer færre måske til lægen.",
+   "en": "If you introduce a fee, fewer people may go to the doctor.",
+   "a": "indfører",
+   "o": [
+    "indfører",
+    "indførte",
+    "indføre"
+   ],
+   "why": {
+    "da": "-er: nutid.",
+    "en": "-er: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Der er et ___ på 30 kroner, når man betaler med kreditkort.",
+   "en": "There is a fee of 30 kroner when you pay by credit card.",
+   "a": "gebyr",
+   "clue": "et",
+   "why": {
+    "da": "et + ental ubestemt: gebyr.",
+    "en": "et + singular indefinite: gebyr."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

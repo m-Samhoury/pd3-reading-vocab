@@ -1,0 +1,282 @@
+{
+ "v": 1,
+ "id": "o:tryghed",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "tryghed"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "trygheden"
+  }
+ ],
+ "words": [
+  "tryghed",
+  "trygheden"
+ ],
+ "partner": "give + nogen + tryghed",
+ "family": "tryg → tryghed → utryg",
+ "home": {
+  "id": "h",
+  "da": "Ønske om tryghed for børnene",
+  "en": "A wish for security for the children",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tryghed"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et lille barn sover roligt, fordi det ved, at mor og far er lige ved siden af.",
+   "o": [
+    "Et lille barn sover roligt, fordi det ved, at mor og far er lige ved siden af.",
+    "Et lille barn græder, fordi det er blevet væk i en butik.",
+    "Et lille barn løber om kap med en ven."
+   ],
+   "why": {
+    "da": "tryghed = man føler sig sikker og er ikke bange.",
+    "en": "security = you feel safe and are not afraid."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Trygheden i kvarteret er blevet større.",
+   "en": "The sense of security in the neighbourhood has grown.",
+   "a": "trygheden",
+   "o": [
+    "trygheden",
+    "tryghed",
+    "trygge"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: the definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Ældre mennesker har brug for ___ i hverdagen.",
+   "en": "Elderly people need security in everyday life.",
+   "a": "tryghed",
+   "o": [
+    "tryghed",
+    "tryg",
+    "trygt"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "Efter for skal der stå et navneord: tryghed.",
+    "en": "After for you need a noun: tryghed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ på arbejdspladsen forsvandt, da fyringerne begyndte.",
+   "en": "The security at the workplace disappeared when the dismissals began.",
+   "a": "Trygheden",
+   "o": [
+    "Trygheden",
+    "Trygge",
+    "Tryg"
+   ],
+   "clue": "forsvandt",
+   "why": {
+    "da": "Den bestemte tryghed: -en.",
+    "en": "The particular security: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Faste rutiner ___ børn tryghed.",
+   "en": "Fixed routines give children security.",
+   "a": "giver",
+   "o": [
+    "giver",
+    "gør",
+    "laver"
+   ],
+   "clue": "tryghed",
+   "why": {
+    "da": "give nogen tryghed.",
+    "en": "give someone security."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "For mig er et fast job lig med tryghed.",
+   "en": "For me a permanent job equals security.",
+   "a": "A permanent job makes me feel safe about the future.",
+   "o": [
+    "A permanent job makes me feel safe about the future.",
+    "A permanent job makes me very busy.",
+    "A permanent job makes me rich."
+   ],
+   "clue": "fast",
+   "why": {
+    "da": "tryghed = ikke skulle være bange for fremtiden.",
+    "en": "security = no need to fear the future."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Gode naboer kan skabe ___, så man ikke er bange om natten.",
+   "en": "Good neighbours can create security, so you are not afraid at night.",
+   "a": "tryghed",
+   "clue": "bange",
+   "why": {
+    "da": "skabe tryghed.",
+    "en": "create security."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børn har brug for tryghed.",
+   "en": "Children need security.",
+   "ok": [
+    "Børn har brug for tryghed",
+    "Børn behøver tryghed"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "have brug for tryghed.",
+    "en": "need security."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Familien giver mig tryghed.",
+   "en": "The family gives me security.",
+   "ok": [
+    "(Familien|Min familie) giver mig tryghed"
+   ],
+   "clue": "giver",
+   "why": {
+    "da": "give mig tryghed.",
+    "en": "give me security."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Efter indbruddet tog det lang tid, før ___ kom tilbage.",
+   "en": "After the break-in it took a long time before the sense of security came back.",
+   "a": "trygheden",
+   "clue": "kom tilbage",
+   "why": {
+    "da": "Den tryghed, man havde før: bestemt form, -en.",
+    "en": "The security people had before: definite form, -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det giver stor ___ at have en opsparing.",
+   "en": "It gives great security to have savings.",
+   "a": "tryghed",
+   "o": [
+    "tryghed",
+    "tryg",
+    "trygt"
+   ],
+   "clue": "stor",
+   "why": {
+    "da": "stor + navneord.",
+    "en": "stor + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Mange vælger en mindre by af hensyn til trygheden.",
+   "en": "Many choose a smaller town for the sake of safety.",
+   "a": "feeling safe",
+   "o": [
+    "feeling safe",
+    "paying less",
+    "having more space"
+   ],
+   "clue": "hensyn",
+   "why": {
+    "da": "tryghed = at føle sig sikker.",
+    "en": "tryghed = feeling safe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Uden søvn og tryghed kan et barn ikke lære noget.",
+   "en": "Without sleep and security a child cannot learn anything.",
+   "a": "tryghed",
+   "o": [
+    "tryghed",
+    "trygheden",
+    "trygge"
+   ],
+   "why": {
+    "da": "Ingen ending: tryghed.",
+    "en": "No ending: tryghed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

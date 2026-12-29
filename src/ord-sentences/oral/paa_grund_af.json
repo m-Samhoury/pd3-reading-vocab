@@ -1,0 +1,277 @@
+{
+ "v": 1,
+ "id": "o:paa_grund_af",
+ "pos": "preposition",
+ "forms": [
+  {
+   "label": "Fast udtryk",
+   "form": "på grund af"
+  }
+ ],
+ "words": [
+  "på grund af"
+ ],
+ "partner": "på grund af + navneord (ikke + hel sætning)",
+ "family": "en grund → på grund af",
+ "home": {
+  "id": "h",
+  "da": "På den anden side begrænser det den personlige frihed, fordi nogle ikke kan få deres drømmeuddannelse på grund af deres køn.",
+  "en": "On the other hand, it restricts personal freedom, because some cannot get their dream education because of their gender.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:paa_grund_af"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Toget er forsinket, og årsagen er sne på skinnerne.",
+   "o": [
+    "Toget er forsinket, og årsagen er sne på skinnerne.",
+    "Toget kører til tiden, selv om det sner.",
+    "Du køber en billet, før du stiger på toget."
+   ],
+   "why": {
+    "da": "på grund af = årsagen er.",
+    "en": "the reason is."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Kampen blev aflyst på grund af regn.",
+   "en": "The match was cancelled because of rain.",
+   "a": "Rain was the reason the match was cancelled.",
+   "o": [
+    "Rain was the reason the match was cancelled.",
+    "The match was played in spite of the rain.",
+    "The match was cancelled before the rain could stop."
+   ],
+   "clue": "aflyst",
+   "why": {
+    "da": "på grund af viser årsagen.",
+    "en": "It shows the reason."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg blev hjemme på grund ___ en forkølelse.",
+   "en": "I stayed at home because of a cold.",
+   "a": "af",
+   "o": [
+    "af",
+    "til",
+    "for"
+   ],
+   "clue": "grund",
+   "why": {
+    "da": "Altid på grund af.",
+    "en": "Always på grund af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "type",
+   "da": "Han flyttede til byen ___ grund af sit nye job.",
+   "en": "He moved to the city because of his new job.",
+   "a": "på",
+   "clue": "grund af",
+   "why": {
+    "da": "Fast udtryk: på grund af.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "pick",
+   "da": "Flyet kunne ikke lande ___ den tætte tåge.",
+   "en": "The plane could not land because of the thick fog.",
+   "a": "på grund af",
+   "o": [
+    "på grund af",
+    "fordi",
+    "derfor"
+   ],
+   "clue": "tåge",
+   "why": {
+    "da": "Foran et navneord: på grund af, ikke fordi.",
+    "en": "Before a noun: på grund af, not fordi."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Mange ældre føler sig ensomme på grund af sygdom.",
+   "en": "Many elderly people feel lonely because of illness.",
+   "a": "because of",
+   "o": [
+    "because of",
+    "in spite of",
+    "instead of"
+   ],
+   "clue": "ensomme",
+   "why": {
+    "da": "Sygdommen er årsagen.",
+    "en": "Illness is the cause."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "På grund af prisen valgte vi den lille bil.",
+   "en": "Because of the price we chose the small car.",
+   "a": "The price made us choose the small car.",
+   "o": [
+    "The price made us choose the small car.",
+    "We chose the small car although it was more expensive.",
+    "We did not look at the price of the small car."
+   ],
+   "clue": "prisen",
+   "why": {
+    "da": "prisen var årsagen til valget.",
+    "en": "The price was the reason."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi blev hjemme på grund af vejret.",
+   "en": "We stayed at home because of the weather.",
+   "ok": [
+    "Vi blev (hjemme|derhjemme) på grund af (vejret|vejr)",
+    "På grund af vejret blev vi (hjemme|derhjemme)"
+   ],
+   "why": {
+    "da": "på grund af + navneord.",
+    "en": "because of + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun stoppede på grund af stress.",
+   "en": "She stopped because of stress.",
+   "ok": [
+    "Hun (stoppede|holdt op) på grund af stress",
+    "På grund af stress (stoppede hun|holdt hun op)"
+   ],
+   "why": {
+    "da": "på grund af + navneord.",
+    "en": "because of + noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Vejen er lukket på ___ af et uheld.",
+   "en": "The road is closed because of an accident.",
+   "a": "grund",
+   "clue": "på",
+   "why": {
+    "da": "Fast udtryk: på grund af.",
+    "en": "Fixed phrase: på grund af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Butikken lukker ___ de høje udgifter.",
+   "en": "The shop is closing because of the high costs.",
+   "a": "på grund af",
+   "o": [
+    "på grund af",
+    "fordi",
+    "så"
+   ],
+   "clue": "udgifter",
+   "why": {
+    "da": "de høje udgifter er et navneled.",
+    "en": "A noun phrase follows."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Skolen var lukket på grund af stormen.",
+   "en": "The school was closed because of the storm.",
+   "a": "på grund af",
+   "o": [
+    "på grund af",
+    "i stedet for",
+    "ved siden af"
+   ],
+   "why": {
+    "da": "på grund af = because of.",
+    "en": "because of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Hun tog ikke med på grund af sin eksamen.",
+   "en": "She did not come along because of her exam.",
+   "a": "She stayed behind because she had an exam.",
+   "o": [
+    "She stayed behind because she had an exam.",
+    "She came along although she had an exam.",
+    "She came along to take her exam."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "eksamen var årsagen.",
+    "en": "The exam was the reason."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:sociale_relationer",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "en social relation"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "sociale relationer"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "de sociale relationer"
+  }
+ ],
+ "words": [
+  "social",
+  "sociale",
+  "relation",
+  "relationen",
+  "relationer",
+  "relationerne"
+ ],
+ "partner": "sociale relationer til + nogen",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Forbedre sociale relationer",
+  "en": "Improve social relations",
+  "src": {
+   "kind": "phrase",
+   "id": "o:sociale_relationer"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ny pige får venner i klassen og taler godt med dem.",
+   "o": [
+    "En ny pige får venner i klassen og taler godt med dem.",
+    "En dreng køber en ny skoletaske i byen.",
+    "En lærer retter opgaver alene om aftenen."
+   ],
+   "why": {
+    "da": "sociale relationer = forhold mellem mennesker.",
+    "en": "Ties between people."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Gode sociale relationer gør os glade.",
+   "en": "Good social relations make us happy.",
+   "a": "relationer",
+   "o": [
+    "relationer",
+    "relation",
+    "relationerne"
+   ],
+   "why": {
+    "da": "Flertal ubestemt: -er.",
+    "en": "Plural indefinite: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange sociale ___ begynder i skolen.",
+   "en": "Many social relations begin at school.",
+   "a": "relationer",
+   "o": [
+    "relationer",
+    "relation",
+    "relationerne"
+   ],
+   "clue": "Mange",
+   "why": {
+    "da": "Mange + flertal ubestemt.",
+    "en": "Mange takes the plural indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De ___ relationer på arbejdet betyder meget.",
+   "en": "The social relations at work mean a lot.",
+   "a": "sociale",
+   "o": [
+    "sociale",
+    "social",
+    "socialt"
+   ],
+   "clue": "De",
+   "why": {
+    "da": "Efter De: tillægsord med -e.",
+    "en": "After De the adjective takes -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Ensomme ældre har få sociale relationer ___ andre mennesker.",
+   "en": "Lonely elderly people have few social relations with other people.",
+   "a": "til",
+   "o": [
+    "til",
+    "på",
+    "af"
+   ],
+   "clue": "relationer",
+   "why": {
+    "da": "relationer til + nogen.",
+    "en": "relations with = til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Sport kan styrke børns sociale relationer.",
+   "en": "Sport can strengthen children's social relations.",
+   "a": "Sport can help children get closer to each other.",
+   "o": [
+    "Sport can help children get closer to each other.",
+    "Sport can make children better at maths.",
+    "Sport can stop children from meeting."
+   ],
+   "clue": "styrke",
+   "why": {
+    "da": "styrke relationer = gøre dem bedre.",
+    "en": "make the ties better."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Uden sociale ___ kan man blive meget ensom.",
+   "en": "Without social relations you can become very lonely.",
+   "a": "relationer",
+   "clue": "ensom",
+   "why": {
+    "da": "sociale viser flertal: relationer.",
+    "en": "sociale shows the plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sociale relationer er vigtige for børn.",
+   "en": "Social relations are important for children.",
+   "ok": [
+    "Sociale relationer er vigtige for børn"
+   ],
+   "clue": "vigtige",
+   "why": {
+    "da": "Flertal: vigtige.",
+    "en": "Plural: vigtige."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Man får nye sociale relationer på et kursus.",
+   "en": "You get new social relations on a course.",
+   "ok": [
+    "(Man|Du) får nye sociale relationer på et kursus",
+    "På et kursus får (man|du) nye sociale relationer"
+   ],
+   "clue": "nye",
+   "why": {
+    "da": "nye + sociale + flertal.",
+    "en": "new social relations, plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "De sociale relationer er gode, men ___ til chefen er svær.",
+   "en": "The social relations are good, but the relationship with the boss is difficult.",
+   "a": "relationen",
+   "clue": "svær",
+   "why": {
+    "da": "er svær (ental): relationen.",
+    "en": "singular: relationen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "En god ___ til naboen gør hverdagen lettere.",
+   "en": "A good relationship with the neighbour makes everyday life easier.",
+   "a": "relation",
+   "o": [
+    "relation",
+    "relationen",
+    "relationer"
+   ],
+   "clue": "En god",
+   "why": {
+    "da": "En + tillægsord + ental ubestemt.",
+    "en": "En takes the singular indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Relationerne mellem de sociale grupper er blevet bedre.",
+   "en": "The relations between the social groups have become better.",
+   "a": "relationerne",
+   "o": [
+    "relationerne",
+    "relationer",
+    "relationen"
+   ],
+   "why": {
+    "da": "-erne: flertal bestemt.",
+    "en": "-erne: the plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Børn lærer at skabe ___ relationer, når de leger sammen.",
+   "en": "Children learn to create social relations when they play together.",
+   "a": "sociale",
+   "clue": "relationer",
+   "why": {
+    "da": "relationer er flertal: sociale.",
+    "en": "relationer is plural: sociale."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

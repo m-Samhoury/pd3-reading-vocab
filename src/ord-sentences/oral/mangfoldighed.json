@@ -1,0 +1,279 @@
+{
+ "v": 1,
+ "id": "o:mangfoldighed",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "mangfoldighed"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "mangfoldigheden"
+  }
+ ],
+ "words": [
+  "mangfoldighed",
+  "mangfoldigheden"
+ ],
+ "partner": "mangfoldighed på + arbejdspladsen · en mangfoldighed af + noget",
+ "family": "mangfoldig → mangfoldighed",
+ "home": {
+  "id": "h",
+  "da": "På den ene side kan det give mere ligestilling og mangfoldighed, fordi begge køn kommer ind i alle fag.",
+  "en": "On the one hand, it can give more equality and diversity, because both genders get into all fields.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:mangfoldighed"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Kollegerne har forskellig alder, baggrund og køn.",
+   "o": [
+    "Kollegerne har forskellig alder, baggrund og køn.",
+    "Alle på holdet går i præcis det samme tøj.",
+    "Lageret er fyldt med tusind ens stole."
+   ],
+   "why": {
+    "da": "mangfoldighed = mange forskellige slags.",
+    "en": "many different kinds."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Mangfoldigheden gør vores klasse spændende.",
+   "en": "The diversity makes our class exciting.",
+   "a": "Mangfoldigheden",
+   "o": [
+    "Mangfoldigheden",
+    "Mangfoldighed",
+    "Mangfoldig"
+   ],
+   "why": {
+    "da": "-en til sidst: bestemt form.",
+    "en": "-en at the end: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Naturparken har en stor mangfoldighed ___ dyr og planter.",
+   "en": "The nature park has a great diversity of animals and plants.",
+   "a": "af",
+   "o": [
+    "af",
+    "om",
+    "til"
+   ],
+   "clue": "mangfoldighed",
+   "why": {
+    "da": "en mangfoldighed af + noget.",
+    "en": "a diversity of something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Firmaet ønsker mere mangfoldighed blandt de ansatte.",
+   "en": "The company wants more diversity among the staff.",
+   "a": "The company wants its staff to be more varied.",
+   "o": [
+    "The company wants its staff to be more varied.",
+    "The company wants its staff to be more alike.",
+    "The company wants to have more staff."
+   ],
+   "clue": "mere",
+   "why": {
+    "da": "mangfoldighed = forskellighed.",
+    "en": "variety."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Store byer er kendt for deres ___, fordi der bor alle slags mennesker.",
+   "en": "Big cities are known for their diversity, because all kinds of people live there.",
+   "a": "mangfoldighed",
+   "clue": "deres",
+   "why": {
+    "da": "Efter deres: ingen -en.",
+    "en": "After deres: no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "pick",
+   "da": "Den store ___ i byen tiltrækker mange turister.",
+   "en": "The great diversity in the city attracts many tourists.",
+   "a": "mangfoldighed",
+   "o": [
+    "mangfoldighed",
+    "mangfoldigheden",
+    "mangfoldig"
+   ],
+   "clue": "Den store",
+   "why": {
+    "da": "den store + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Biblioteket har en mangfoldighed af bøger på mange sprog.",
+   "en": "The library has a variety of books in many languages.",
+   "a": "a wide variety",
+   "o": [
+    "a wide variety",
+    "a small and narrow selection",
+    "a long waiting list"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "en mangfoldighed af = mange forskellige.",
+    "en": "many different."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mangfoldighed er godt for en arbejdsplads.",
+   "en": "Diversity is good for a workplace.",
+   "ok": [
+    "(Mangfoldighed|Mangfoldigheden) er (godt|god) for en arbejdsplads"
+   ],
+   "why": {
+    "da": "mangfoldighed = diversity.",
+    "en": "diversity = mangfoldighed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi ønsker mere mangfoldighed.",
+   "en": "We want more diversity.",
+   "ok": [
+    "Vi (ønsker|vil have|vil gerne have) (mere|større) mangfoldighed"
+   ],
+   "why": {
+    "da": "mere + navneord uden artikel.",
+    "en": "mere + noun without article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Festivalen vil vise byens ___ af kulturer.",
+   "en": "The festival wants to show the city's diversity of cultures.",
+   "a": "mangfoldighed",
+   "clue": "byens",
+   "why": {
+    "da": "Efter byens: aldrig bestemt form.",
+    "en": "After a genitive: never the definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi taler meget om mangfoldighed på jobbet.",
+   "en": "We talk a lot about diversity at work.",
+   "a": "mangfoldighed",
+   "o": [
+    "mangfoldighed",
+    "mangfoldigheden",
+    "mangfoldig"
+   ],
+   "why": {
+    "da": "Ingen ending: ubestemt form.",
+    "en": "No ending: indefinite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lederen siger, at ___ skaber nye idéer.",
+   "en": "The manager says that diversity creates new ideas.",
+   "a": "mangfoldighed",
+   "o": [
+    "mangfoldighed",
+    "mangfoldig",
+    "mangfoldige"
+   ],
+   "clue": "skaber",
+   "why": {
+    "da": "Der skal et navneord til: mangfoldighed.",
+    "en": "A noun is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der er ikke ret meget mangfoldighed i vores lille landsby.",
+   "en": "There is not much diversity in our small village.",
+   "a": "People in our village are quite alike.",
+   "o": [
+    "People in our village are quite alike.",
+    "People in our village are very different.",
+    "There are not many houses in our village."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke ret meget mangfoldighed = mange ligner hinanden.",
+    "en": "little variety."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
