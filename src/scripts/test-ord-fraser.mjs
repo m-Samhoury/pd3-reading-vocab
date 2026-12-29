@@ -968,6 +968,8 @@ if (recordTo || replayFrom) {
     check("D-4 the panel: four skills, the wrong Makker answer still there after a reload", deq(await holes(), ["0/0", "0/0", "0/0", "0/1"]), await holes());
     c = await at(id, { step: 7, rs: 7, ig: 1 });
     check("D-4 a word that has been through Sig shows Igen", (await bar()).cur === 6, await bar());
+    await lb(seedOnly({ [id]: mk({ box: 0, due: T, step: 7, rs: 7, ig: 1 }) })); await goTap();
+    check("D-4 the Mød card of a word that comes back keeps its ticks", (await card()).kind === "meet" && deq(await bar(), { n: 7, cur: 0, done: 5 }), { c: await card(), bar: await bar() });
     await at("laenge", { step: 3 });
     check("D-4 a word without a bank has no bar and no panel", !(await bar()) && !(await exists("#ordCard .ord-skills")));
   }

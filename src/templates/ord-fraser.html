@@ -1798,9 +1798,11 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const w = c.kind === "match" ? null : byId[c.word], body = card.querySelector(".ord-body");
     if (!w || !w.bank || !body) return;
     const it = storedItem(c.word), cur = c.kind === "meet" ? 0 : namedStep(c.at != null ? c.at : c.step, it);
+    // Mød ordet of a word that comes back keeps the ticks of the steps it has done
+    const done = c.kind === "meet" && it && it.step > 0 ? namedStep(it.step, it) : cur, ticked = i => i < done && i !== cur;
     body.prepend(el("ol", { class: "ord-steps", "aria-label": t("of.st.aria") }, ...Array.from({ length: NAMED }, (_, i) =>
-      el("li", { class: i < cur ? "is-done" : null, "aria-current": i === cur ? "step" : null },
-        el("i", { "aria-hidden": "true" }, i < cur ? "✓" : String(i + 1)), el("span", null, t("of.st." + i)), i < cur ? el("span", { class: "ord-vh" }, t("of.st.done")) : null))));
+      el("li", { class: ticked(i) ? "is-done" : null, "aria-current": i === cur ? "step" : null },
+        el("i", { "aria-hidden": "true" }, ticked(i) ? "✓" : String(i + 1)), el("span", null, t("of.st." + i)), ticked(i) ? el("span", { class: "ord-vh" }, t("of.st.done")) : null))));
     const kn = (it && it.kn) || {};
     body.append(el("aside", { class: "k-card ord-skills" }, el("h3", null, t("of.sk.title")), ...SKILLS.map(k => {
       const got = kn[k] || "";
