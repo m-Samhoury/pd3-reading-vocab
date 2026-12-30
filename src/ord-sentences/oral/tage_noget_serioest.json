@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:tage_noget_serioest",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tage noget seriøst"
+  },
+  {
+   "label": "Nutid",
+   "form": "tager noget seriøst"
+  },
+  {
+   "label": "Datid",
+   "form": "tog noget seriøst"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har taget noget seriøst"
+  }
+ ],
+ "words": [
+  "tage",
+  "tager",
+  "tog",
+  "taget",
+  "seriøst"
+ ],
+ "partner": "tage + noget / nogen + seriøst",
+ "family": "seriøs → seriøst",
+ "home": {
+  "id": "h",
+  "da": "På den anden side er det dyrt for samfundet, og nogle studerende tager det ikke seriøst, fordi det er gratis.",
+  "en": "On the other hand, it is expensive for society, and some students don't take it seriously, because it is free.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tage_noget_serioest"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En pige øver sig hver dag før prøven og kommer til alle timer.",
+   "o": [
+    "En pige øver sig hver dag før prøven og kommer til alle timer.",
+    "En pige griner og ser film, mens læreren forklarer prøven.",
+    "En pige glemmer helt, at der er en prøve."
+   ],
+   "why": {
+    "da": "tage noget seriøst = synes, det er vigtigt.",
+    "en": "treat it as important."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Lægen tog mine smerter seriøst.",
+   "en": "The doctor took my pain seriously.",
+   "a": "tog",
+   "o": [
+    "tog",
+    "tager",
+    "taget"
+   ],
+   "why": {
+    "da": "tog er datid af tage.",
+    "en": "tog is the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ han ikke skolen seriøst.",
+   "en": "Last year he did not take school seriously.",
+   "a": "tog",
+   "o": [
+    "tog",
+    "tager",
+    "taget"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Politikerne har aldrig ___ problemet seriøst.",
+   "en": "The politicians have never taken the problem seriously.",
+   "a": "taget",
+   "o": [
+    "taget",
+    "tog",
+    "tager"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + taget.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Du skal ___ reglerne seriøst.",
+   "en": "You must take the rules seriously.",
+   "a": "tage",
+   "o": [
+    "tage",
+    "gøre",
+    "give"
+   ],
+   "clue": "seriøst",
+   "why": {
+    "da": "tage noget seriøst.",
+    "en": "take something seriously."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Man bør tage stress seriøst, også hos unge.",
+   "en": "Stress should be taken seriously, also in young people.",
+   "a": "treat it as something important",
+   "o": [
+    "treat it as something important",
+    "laugh it off",
+    "be stern and never smile"
+   ],
+   "why": {
+    "da": "seriøst = som noget vigtigt.",
+    "en": "as something important."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Chefen lover at ___ klagen seriøst.",
+   "en": "The boss promises to take the complaint seriously.",
+   "a": "tage",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde: tage.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Hun tager sin træning meget ___ og møder altid op.",
+   "en": "She takes her training very seriously and always shows up.",
+   "a": "seriøst",
+   "o": [
+    "seriøst",
+    "seriøs",
+    "seriøse"
+   ],
+   "clue": "tager",
+   "why": {
+    "da": "tage noget seriøst: med -t.",
+    "en": "adverb form with -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg tager min uddannelse seriøst.",
+   "en": "I take my education seriously.",
+   "ok": [
+    "Jeg tager (min uddannelse|mit studie) seriøst"
+   ],
+   "why": {
+    "da": "tage noget seriøst.",
+    "en": "take something seriously."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ingen tog ham seriøst.",
+   "en": "Nobody took him seriously.",
+   "ok": [
+    "(Ingen|Der var ingen, der) tog ham seriøst"
+   ],
+   "why": {
+    "da": "datid: tog.",
+    "en": "past: tog."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvorfor ___ du aldrig noget seriøst?",
+   "en": "Why do you never take anything seriously?",
+   "a": "tager",
+   "why": {
+    "da": "Nutid: du tager noget seriøst.",
+    "en": "Present tense: du tager."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Du skal ikke tage hans jokes så seriøst.",
+   "en": "You should not take his jokes so seriously.",
+   "a": "Do not think too much about what he says for fun.",
+   "o": [
+    "Do not think too much about what he says for fun.",
+    "Do not tell him serious jokes.",
+    "Never listen when he talks."
+   ],
+   "clue": "jokes",
+   "why": {
+    "da": "En joke er ikke alvor.",
+    "en": "A joke is not serious."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Skolen ___ mobning seriøst og handler hurtigt.",
+   "en": "The school takes bullying seriously and acts quickly.",
+   "a": "tager",
+   "o": [
+    "tager",
+    "tage",
+    "taget"
+   ],
+   "clue": "handler",
+   "why": {
+    "da": "nutid ligesom handler.",
+    "en": "present tense, like handler."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

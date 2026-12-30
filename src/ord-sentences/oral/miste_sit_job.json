@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:miste_sit_job",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at miste sit job"
+  },
+  {
+   "label": "Nutid",
+   "form": "mister sit job"
+  },
+  {
+   "label": "Datid",
+   "form": "mistede sit job"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har mistet sit job"
+  }
+ ],
+ "words": [
+  "miste",
+  "mister",
+  "mistede",
+  "mistet"
+ ],
+ "partner": "miste sit/mit/dit job",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Fx kan en, som mister sit job, bruge tid på at finde det rigtige job.",
+  "en": "For example, someone who loses their job can spend time finding the right job.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:miste_sit_job"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Firmaet lukker, og en mand får at vide, at han ikke skal komme på arbejde mere.",
+   "o": [
+    "Firmaet lukker, og en mand får at vide, at han ikke skal komme på arbejde mere.",
+    "En kvinde holder tre ugers ferie fra sit arbejde.",
+    "En mand får mere i løn og et nyt kontor."
+   ],
+   "why": {
+    "da": "miste sit job = ikke have det mere.",
+    "en": "not have the job any more."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min bror mistede sit job i sommer.",
+   "en": "My brother lost his job this summer.",
+   "a": "mistede",
+   "o": [
+    "mistede",
+    "mister",
+    "mistet"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange har ___ deres job i krisen.",
+   "en": "Many have lost their jobs in the crisis.",
+   "a": "mistet",
+   "o": [
+    "mistet",
+    "mistede",
+    "miste"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + mistet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Ingen har lyst til at ___ sit job.",
+   "en": "Nobody wants to lose their job.",
+   "a": "miste",
+   "o": [
+    "miste",
+    "mister",
+    "mistet"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun var ked af det, da hun mistede ___ job.",
+   "en": "She was upset when she lost her job.",
+   "a": "sit",
+   "o": [
+    "sit",
+    "sin"
+   ],
+   "clue": "job",
+   "why": {
+    "da": "et job: sit.",
+    "en": "job is an et-word: sit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han er bange for at miste sit job.",
+   "en": "He is afraid of losing his job.",
+   "a": "He fears that he will be out of work.",
+   "o": [
+    "He fears that he will be out of work.",
+    "He fears his first day at work.",
+    "He fears that he must work more."
+   ],
+   "why": {
+    "da": "miste = ikke have længere.",
+    "en": "miste = no longer have."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Selv om man mister sit job, kan man få dagpenge.",
+   "en": "Even if you lose your job, you can get unemployment benefit.",
+   "a": "People without work can still get money.",
+   "o": [
+    "People without work can still get money.",
+    "People with a job are paid every day.",
+    "People lose their benefit if they work."
+   ],
+   "clue": "dagpenge",
+   "why": {
+    "da": "Dagpenge får man uden arbejde.",
+    "en": "Benefit is for people out of work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis fabrikken lukker, vil hundrede mennesker ___ deres job.",
+   "en": "If the factory closes, a hundred people will lose their jobs.",
+   "a": "miste",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg mistede mit job sidste år.",
+   "en": "I lost my job last year.",
+   "ok": [
+    "Jeg mistede mit (job|arbejde) sidste år",
+    "Sidste år mistede jeg mit (job|arbejde)",
+    "Jeg mistede jobbet sidste år",
+    "Sidste år mistede jeg jobbet"
+   ],
+   "why": {
+    "da": "sidste år: datid.",
+    "en": "last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Man kan miste sit job.",
+   "en": "You can lose your job.",
+   "ok": [
+    "Man kan miste sit (job|arbejde)",
+    "Du kan miste dit (job|arbejde)",
+    "Man kan godt miste sit (job|arbejde)",
+    "Du kan godt miste dit (job|arbejde)"
+   ],
+   "why": {
+    "da": "man ... sit.",
+    "en": "man goes with sit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Min far har lige ___ sit job efter tyve år.",
+   "en": "My father has just lost his job after twenty years.",
+   "a": "mistet",
+   "clue": "har",
+   "why": {
+    "da": "har + mistet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "I går ___ to af mine kolleger deres job.",
+   "en": "Yesterday two of my colleagues lost their jobs.",
+   "a": "mistede",
+   "o": [
+    "mistede",
+    "miste",
+    "mistet"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvem mister sit job, hvis butikken lukker?",
+   "en": "Who loses their job if the shop closes?",
+   "a": "mister",
+   "o": [
+    "mister",
+    "mistede",
+    "miste"
+   ],
+   "why": {
+    "da": "-er: nutid.",
+    "en": "-er: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

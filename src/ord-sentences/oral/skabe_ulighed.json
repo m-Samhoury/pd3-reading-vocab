@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:skabe_ulighed",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at skabe ulighed"
+  },
+  {
+   "label": "Nutid",
+   "form": "skaber ulighed"
+  },
+  {
+   "label": "Datid",
+   "form": "skabte ulighed"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skabt ulighed"
+  }
+ ],
+ "words": [
+  "skabe",
+  "skaber",
+  "skabte",
+  "skabt",
+  "ulighed",
+  "uligheden"
+ ],
+ "partner": "skabe ulighed mellem + grupper / i + noget",
+ "family": "lige → ulige → ulighed",
+ "home": {
+  "id": "h",
+  "da": "På den anden side skaber det ulighed, fordi kun dem med penge kan få hurtig hjælp.",
+  "en": "On the other hand, it creates inequality, because only those with money can get fast help.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skabe_ulighed"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Reformen skabte ulighed.",
+   "en": "The reform created inequality.",
+   "a": "skabte",
+   "o": [
+    "skabte",
+    "skaber",
+    "skabt"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Brugerbetaling kan skabe ulighed.",
+   "en": "User fees can create inequality.",
+   "a": "Fees can make some people worse off than others.",
+   "o": [
+    "Fees can make some people worse off than others.",
+    "Fees can make everyone equal.",
+    "Fees can create more jobs."
+   ],
+   "why": {
+    "da": "ulighed = forskel mellem folk.",
+    "en": "a gap between people."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Den nye regel har ___ ulighed mellem by og land.",
+   "en": "The new rule has created inequality between town and country.",
+   "a": "skabt",
+   "o": [
+    "skabt",
+    "skabte",
+    "skabe"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skabt.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Politikerne vil ikke ___ ulighed.",
+   "en": "The politicians do not want to create inequality.",
+   "a": "skabe",
+   "o": [
+    "skabe",
+    "skaber",
+    "skabt"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Dyre kurser skaber ulighed ___ rige og fattige.",
+   "en": "Expensive courses create inequality between rich and poor.",
+   "a": "mellem",
+   "o": [
+    "mellem",
+    "til",
+    "af"
+   ],
+   "clue": "og",
+   "why": {
+    "da": "ulighed mellem to grupper.",
+    "en": "between two groups."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Private skoler kan skabe ulighed blandt børn.",
+   "en": "Private schools can create inequality among children.",
+   "a": "unequal chances",
+   "o": [
+    "unequal chances",
+    "uneven floors",
+    "different opinions"
+   ],
+   "clue": "børn",
+   "why": {
+    "da": "ulighed = ikke samme chancer.",
+    "en": "not the same chances."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Gratis tandlæge til alle vil ikke skabe ulighed.",
+   "en": "Free dental care for all will not create inequality.",
+   "a": "It will not put anyone at a disadvantage.",
+   "o": [
+    "It will not put anyone at a disadvantage.",
+    "It will only help the rich.",
+    "It will not be free for everyone."
+   ],
+   "clue": "til alle",
+   "why": {
+    "da": "Alle får det samme.",
+    "en": "everyone gets the same."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Når kun nogle kan betale, skaber det ___.",
+   "en": "When only some can pay, it creates inequality.",
+   "a": "ulighed",
+   "clue": "kun nogle",
+   "why": {
+    "da": "skabe ulighed.",
+    "en": "create inequality."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det kan skabe ulighed.",
+   "en": "It can create inequality.",
+   "ok": [
+    "Det kan skabe ulighed",
+    "Det kan godt skabe ulighed"
+   ],
+   "why": {
+    "da": "kan + skabe.",
+    "en": "can + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det skaber ulighed i samfundet.",
+   "en": "It creates inequality in society.",
+   "ok": [
+    "Det skaber ulighed i samfundet"
+   ],
+   "why": {
+    "da": "ulighed uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Forskelle i løn ___ ulighed i mange lande.",
+   "en": "Differences in pay create inequality in many countries.",
+   "a": "skaber",
+   "why": {
+    "da": "Nutid er skaber, også i flertal.",
+    "en": "The present tense is skaber, also in the plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Krisen ___ større ulighed sidste år.",
+   "en": "The crisis created greater inequality last year.",
+   "a": "skabte",
+   "o": [
+    "skabte",
+    "skabe",
+    "skaber"
+   ],
+   "clue": "sidste år",
+   "why": {
+    "da": "sidste år: datid.",
+    "en": "last year: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Ingen ønsker at skabe ulighed.",
+   "en": "Nobody wishes to create inequality.",
+   "a": "skabe",
+   "o": [
+    "skabe",
+    "skaber",
+    "skabt"
+   ],
+   "why": {
+    "da": "at + skabe.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

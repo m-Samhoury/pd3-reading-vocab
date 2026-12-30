@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "o:spare_tid",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at spare tid"
+  },
+  {
+   "label": "Nutid",
+   "form": "sparer tid"
+  },
+  {
+   "label": "Datid",
+   "form": "sparede tid"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har sparet tid"
+  }
+ ],
+ "words": [
+  "spare",
+  "sparer",
+  "sparede",
+  "sparet",
+  "tid"
+ ],
+ "partner": "spare tid på + noget",
+ "family": "at spare → en besparelse → en tidsbesparelse",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at det sparer tid.",
+  "en": "One reason is that it saves time.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:spare_tid"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi sparede tid ved at tage motorvejen.",
+   "en": "We saved time by taking the motorway.",
+   "a": "sparede",
+   "o": [
+    "sparede",
+    "sparer",
+    "sparet"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Med netbank sparer man tid.",
+   "en": "You save time with online banking.",
+   "a": "It is quicker to bank online.",
+   "o": [
+    "It is quicker to bank online.",
+    "It costs money to bank online.",
+    "The bank has shorter opening hours."
+   ],
+   "why": {
+    "da": "spare tid = bruge mindre tid.",
+    "en": "use less time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Du kan ___ tid, hvis du bestiller på nettet.",
+   "en": "You can save time if you order online.",
+   "a": "spare",
+   "o": [
+    "spare",
+    "sparer",
+    "sparet"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den nye maskine har ___ os meget tid.",
+   "en": "The new machine has saved us a lot of time.",
+   "a": "sparet",
+   "o": [
+    "sparet",
+    "sparede",
+    "spare"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + sparet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man sparer tid ___ transport, når man arbejder hjemme.",
+   "en": "You save time on transport when you work from home.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til"
+   ],
+   "clue": "sparer",
+   "why": {
+    "da": "spare tid på + noget.",
+    "en": "save time on something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Han smører madpakken om aftenen for at spare tid om morgenen.",
+   "en": "He makes his packed lunch in the evening to save time in the morning.",
+   "a": "need less time later",
+   "o": [
+    "need less time later",
+    "pass the time",
+    "get up later than the others"
+   ],
+   "clue": "for at",
+   "why": {
+    "da": "Man får mere tid bagefter.",
+    "en": "More time later."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det sparer ingen tid at gøre det to gange.",
+   "en": "Doing it twice saves no time.",
+   "a": "Doing it twice is not quicker.",
+   "o": [
+    "Doing it twice is not quicker.",
+    "Doing it twice takes no time at all.",
+    "Nobody has time to do it twice."
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "sparer ingen tid = ikke hurtigere.",
+    "en": "no quicker."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi købte en opvaskemaskine for at ___ tid.",
+   "en": "We bought a dishwasher to save time.",
+   "a": "spare",
+   "clue": "at",
+   "why": {
+    "da": "for at + navnemåde.",
+    "en": "for at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det sparer meget tid.",
+   "en": "It saves a lot of time.",
+   "ok": [
+    "Det sparer meget tid",
+    "Det sparer en masse tid"
+   ],
+   "why": {
+    "da": "spare tid.",
+    "en": "save time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne spare tid.",
+   "en": "I would like to save time.",
+   "ok": [
+    "Jeg (vil|ville) gerne spare tid",
+    "Jeg kunne godt tænke mig at spare tid"
+   ],
+   "why": {
+    "da": "vil gerne + navnemåde.",
+    "en": "would like to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun cykler på arbejde nu og ___ tid hver dag.",
+   "en": "She cycles to work now and saves time every day.",
+   "a": "sparer",
+   "clue": "nu",
+   "why": {
+    "da": "nu: nutid.",
+    "en": "Now: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "I sidste uge ___ vi tid, fordi alle hjalp med maden.",
+   "en": "Last week we saved time, because everyone helped with the food.",
+   "a": "sparede",
+   "o": [
+    "sparede",
+    "sparer",
+    "spare"
+   ],
+   "clue": "I sidste uge",
+   "why": {
+    "da": "I sidste uge: datid.",
+    "en": "Last week: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Har I sparet tid med den nye app?",
+   "en": "Have you saved time with the new app?",
+   "a": "sparet",
+   "o": [
+    "sparet",
+    "sparede",
+    "spare"
+   ],
+   "why": {
+    "da": "har + sparet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

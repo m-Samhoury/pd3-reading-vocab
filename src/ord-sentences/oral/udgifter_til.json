@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:udgifter_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "en udgift til"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "udgifter til"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "udgifterne til"
+  }
+ ],
+ "words": [
+  "udgift",
+  "udgiften",
+  "udgifter",
+  "udgifterne"
+ ],
+ "partner": "udgifter til + noget",
+ "family": "at give ud → en udgift ↔ en indtægt",
+ "home": {
+  "id": "h",
+  "da": "Øgede udgifter til livsstil eller studier",
+  "en": "Increased expenses for lifestyle or studies",
+  "src": {
+   "kind": "phrase",
+   "id": "o:udgifter_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En familie skriver ned, hvor mange penge der hver måned går til mad og el.",
+   "o": [
+    "En familie skriver ned, hvor mange penge der hver måned går til mad og el.",
+    "En familie tæller, hvor mange penge de får i løn.",
+    "En familie finder en gammel mønt i haven."
+   ],
+   "why": {
+    "da": "udgifter = penge, man bruger.",
+    "en": "expenses = money going out."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Udgifterne til el er steget meget.",
+   "en": "The expenses for electricity have risen a lot.",
+   "a": "udgifterne",
+   "o": [
+    "udgifterne",
+    "udgifter",
+    "udgiften"
+   ],
+   "why": {
+    "da": "-erne: bestemt flertal.",
+    "en": "-erne: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har mange ___ til vores to børn.",
+   "en": "We have many expenses for our two children.",
+   "a": "udgifter",
+   "o": [
+    "udgifter",
+    "udgift",
+    "udgifterne"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + ubestemt flertal.",
+    "en": "mange + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Huslejen er den største ___ til boligen.",
+   "en": "The rent is the biggest expense for the home.",
+   "a": "udgift",
+   "o": [
+    "udgift",
+    "udgifter",
+    "udgifterne"
+   ],
+   "clue": "den største",
+   "why": {
+    "da": "den største + ental uden ending.",
+    "en": "den største + singular with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Staten har store udgifter ___ sygehusene.",
+   "en": "The state has large expenses for the hospitals.",
+   "a": "til",
+   "o": [
+    "til",
+    "om",
+    "af"
+   ],
+   "clue": "udgifter",
+   "why": {
+    "da": "udgifter til + noget.",
+    "en": "expenses for something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Efter ferien må vi skære ned på udgifterne.",
+   "en": "After the holiday we have to cut down on expenses.",
+   "a": "the money we spend",
+   "o": [
+    "the money we spend",
+    "the money we earn",
+    "the days we are away"
+   ],
+   "clue": "skære ned",
+   "why": {
+    "da": "udgifter = det, man bruger penge på.",
+    "en": "expenses = what you spend."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "En bil giver mange ___ til benzin og reparationer.",
+   "en": "A car brings many expenses for petrol and repairs.",
+   "a": "udgifter",
+   "clue": "mange",
+   "why": {
+    "da": "mange udgifter til.",
+    "en": "mange + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Når udgifterne er større end indtægterne, får man ___.",
+   "en": "When expenses are bigger than income, you get into debt.",
+   "a": "gæld",
+   "o": [
+    "gæld",
+    "overskud",
+    "lønforhøjelse"
+   ],
+   "clue": "større end",
+   "why": {
+    "da": "Man bruger mere, end man får.",
+    "en": "You spend more than you get."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har store udgifter til transport.",
+   "en": "I have large expenses for transport.",
+   "ok": [
+    "Jeg har (store|høje) udgifter til transport"
+   ],
+   "why": {
+    "da": "udgifter til + noget.",
+    "en": "expenses for something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Udgifterne til mad er høje.",
+   "en": "The expenses for food are high.",
+   "ok": [
+    "Udgifterne til (mad|madvarer) er (høje|store)"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "Udgifterne til + noget.",
+    "en": "the expenses for something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen vil sænke ___ til gadelys.",
+   "en": "The municipality wants to lower the expenses for street lighting.",
+   "a": "udgifterne",
+   "why": {
+    "da": "Bestemte udgifter: udgifterne.",
+    "en": "Particular expenses: udgifterne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Vi deler udgiften til gaven.",
+   "en": "We are splitting the cost of the present.",
+   "a": "Each of us pays a part of the present.",
+   "o": [
+    "Each of us pays a part of the present.",
+    "Each of us buys a separate present.",
+    "We sell the present and share the money."
+   ],
+   "why": {
+    "da": "dele udgiften = betale hver sin del.",
+    "en": "split the cost."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Har I andre ___ til børnene end tøj og mad?",
+   "en": "Do you have other expenses for the children than clothes and food?",
+   "a": "udgifter",
+   "o": [
+    "udgifter",
+    "udgiften",
+    "udgifterne"
+   ],
+   "clue": "andre",
+   "why": {
+    "da": "andre + ubestemt flertal.",
+    "en": "andre + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

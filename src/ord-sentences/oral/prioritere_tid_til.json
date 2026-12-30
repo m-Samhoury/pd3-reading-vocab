@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "o:prioritere_tid_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at prioritere tid til"
+  },
+  {
+   "label": "Nutid",
+   "form": "prioriterer tid til"
+  },
+  {
+   "label": "Datid",
+   "form": "prioriterede tid til"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har prioriteret tid til"
+  }
+ ],
+ "words": [
+  "prioritere",
+  "prioriterer",
+  "prioriterede",
+  "prioriteret",
+  "tid",
+  "tiden"
+ ],
+ "partner": "prioritere tid til + noget / til at + navnemåde",
+ "family": "at prioritere → en prioritet → en prioritering",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de ikke er så opmærksomme på deres sundhed, eller at de ikke prioriterer tid til det.",
+  "en": "Another reason is that they are not so aware of their health, or that they don't prioritise time for it.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:prioritere_tid_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi prioriterede tid til familien.",
+   "en": "We made time for the family.",
+   "a": "prioriterede",
+   "o": [
+    "prioriterede",
+    "prioriterer",
+    "prioriteret"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Hun prioriterer tid til at løbe.",
+   "en": "She makes time for running.",
+   "a": "She makes sure she has time to run.",
+   "o": [
+    "She makes sure she has time to run.",
+    "She times how fast she runs.",
+    "She has stopped running for lack of time."
+   ],
+   "why": {
+    "da": "prioritere = gøre det vigtigt.",
+    "en": "treat it as important."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Man skal ___ tid til at sove nok.",
+   "en": "You must make time to sleep enough.",
+   "a": "prioritere",
+   "o": [
+    "prioritere",
+    "prioriterer",
+    "prioriteret"
+   ],
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Har du ___ tid til frokost i denne uge?",
+   "en": "Have you made time for lunch this week?",
+   "a": "prioriteret",
+   "o": [
+    "prioriteret",
+    "prioriterede",
+    "prioritere"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + prioriteret.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "De travle forældre prioriterer tid ___ deres børn.",
+   "en": "The busy parents make time for their children.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "på"
+   ],
+   "clue": "tid",
+   "why": {
+    "da": "tid til + nogen.",
+    "en": "time for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han prioriterer aldrig tid til motion.",
+   "en": "He never makes time for exercise.",
+   "a": "Exercise is never important enough for him.",
+   "o": [
+    "Exercise is never important enough for him.",
+    "He never stops exercising.",
+    "He cannot tell how long he exercises."
+   ],
+   "clue": "aldrig",
+   "why": {
+    "da": "aldrig prioritere = aldrig sætte højt.",
+    "en": "never put it first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Skolen prioriterer tid til fælles sang hver morgen.",
+   "en": "The school sets aside time for singing together every morning.",
+   "a": "deliberately sets time aside",
+   "o": [
+    "deliberately sets time aside",
+    "saves time by skipping",
+    "arrives on time"
+   ],
+   "why": {
+    "da": "Man vælger at bruge tid på det.",
+    "en": "They choose to spend time on it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Selv om jeg har travlt, vil jeg ___ tid til mine venner.",
+   "en": "Even though I am busy, I will prioritise time for my friends.",
+   "a": "prioritere",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Om aftenen prioriterer jeg tid til at læse.",
+   "en": "In the evening I make time for reading.",
+   "ok": [
+    "Om aftenen prioriterer jeg tid til (at læse|læsning)",
+    "Jeg prioriterer tid til (at læse|læsning) om aftenen"
+   ],
+   "why": {
+    "da": "prioritere tid til at + navnemåde.",
+    "en": "make time for + -ing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Man må prioritere tid til sit helbred.",
+   "en": "You have to make time for your health.",
+   "ok": [
+    "(Man må|Man skal|Man er nødt til at|Man bliver nødt til at) prioritere tid til (sit helbred|sin sundhed)",
+    "(Du må|Du skal|Du er nødt til at|Du bliver nødt til at) prioritere tid til (dit helbred|din sundhed)"
+   ],
+   "why": {
+    "da": "man ... sit.",
+    "en": "man goes with sit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Vores chef ___ altid tid til de nye ansatte.",
+   "en": "Our boss always prioritises time for the new employees.",
+   "a": "prioriterer",
+   "why": {
+    "da": "En vane i nutid: prioriterer.",
+    "en": "A habit in the present: prioriterer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Sidste år ___ de tid til en lang rejse.",
+   "en": "Last year they made time for a long trip.",
+   "a": "prioriterede",
+   "o": [
+    "prioriterede",
+    "prioriterer",
+    "prioritere"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det er svært at prioritere ___ til lektier efter en lang dag.",
+   "en": "It is hard to make time for homework after a long day.",
+   "a": "tid",
+   "o": [
+    "tid",
+    "time",
+    "gang"
+   ],
+   "clue": "prioritere",
+   "why": {
+    "da": "tid = time; time = 60 minutter.",
+    "en": "tid is time; time is an hour."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

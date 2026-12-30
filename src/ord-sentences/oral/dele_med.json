@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:dele_med",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at dele med"
+  },
+  {
+   "label": "Nutid",
+   "form": "deler med"
+  },
+  {
+   "label": "Datid",
+   "form": "delte med"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har delt med"
+  }
+ ],
+ "words": [
+  "dele",
+  "deler",
+  "delte",
+  "delt",
+  "deles"
+ ],
+ "partner": "dele + noget + med + nogen",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at de gerne vil dele deres oplevelser med andre.",
+  "en": "One reason is that they want to share their experiences with others.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:dele_med"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Sofie sender billeder fra rejsen til sine venner, så de også kan se dem.",
+   "o": [
+    "Sofie sender billeder fra rejsen til sine venner, så de også kan se dem.",
+    "Sofie gemmer sine billeder og viser dem ikke til nogen.",
+    "Sofie sletter alle billederne fra rejsen."
+   ],
+   "why": {
+    "da": "dele med = lade andre få del i det.",
+    "en": "share with = let others have a part."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min søster delte sin kage med mig.",
+   "en": "My sister shared her cake with me.",
+   "a": "delte",
+   "o": [
+    "delte",
+    "deler",
+    "dele"
+   ],
+   "why": {
+    "da": "delte er datid.",
+    "en": "delte is the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ hun nyheden med hele familien.",
+   "en": "Yesterday she shared the news with the whole family.",
+   "a": "delte",
+   "o": [
+    "delte",
+    "deler",
+    "dele"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går viser datid: delte.",
+    "en": "I går means past tense: delte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har aldrig ___ mine private tanker med fremmede.",
+   "en": "I have never shared my private thoughts with strangers.",
+   "a": "delt",
+   "o": [
+    "delt",
+    "delte",
+    "deler"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + delt.",
+    "en": "har + past participle: delt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han vil gerne dele sine erfaringer ___ de nye studerende.",
+   "en": "He would like to share his experience with the new students.",
+   "a": "med",
+   "o": [
+    "med",
+    "til",
+    "for"
+   ],
+   "clue": "dele",
+   "why": {
+    "da": "dele noget med nogen.",
+    "en": "share something with someone: med."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vi deler en lejlighed med to andre.",
+   "en": "We share a flat with two others.",
+   "a": "We live with two others in one flat.",
+   "o": [
+    "We live with two others in one flat.",
+    "We are selling two flats.",
+    "We each have our own flat."
+   ],
+   "clue": "med",
+   "why": {
+    "da": "dele lejlighed = bo sammen.",
+    "en": "share a flat = live together."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Børnene skal lære at ___ legetøjet med hinanden.",
+   "en": "The children must learn to share the toys with each other.",
+   "a": "dele",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde: dele.",
+    "en": "at + infinitive: dele."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hun delte opslaget med alle sine venner.",
+   "en": "She shared the post with all her friends.",
+   "a": "passed it on so they could see it",
+   "o": [
+    "passed it on so they could see it",
+    "cut it into pieces for them",
+    "argued with them about it"
+   ],
+   "clue": "opslaget",
+   "why": {
+    "da": "Et opslag deler man på nettet.",
+    "en": "You share a post online."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg deler gerne min mad med dig.",
+   "en": "I am happy to share my food with you.",
+   "ok": [
+    "Jeg (deler gerne|vil gerne dele|er glad for at dele) min mad med (dig|jer)"
+   ],
+   "why": {
+    "da": "dele noget med nogen.",
+    "en": "share something with someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mange deler deres liv med andre på nettet.",
+   "en": "Many people share their lives with others online.",
+   "ok": [
+    "(Mange|Mange mennesker|Mange folk) deler (deres|deres eget) liv med andre (på nettet|online|på internettet)",
+    "(Mange|Mange mennesker|Mange folk) deler deres liv (på nettet|online|på internettet) med andre",
+    "På (nettet|internettet) deler (mange|mange mennesker|mange folk) deres liv med andre"
+   ],
+   "why": {
+    "da": "dele sit liv med andre.",
+    "en": "share your life with others."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Min kollega plejer at ___ sine gode idéer med os.",
+   "en": "My colleague usually shares their good ideas with us.",
+   "a": "dele",
+   "clue": "plejer at",
+   "why": {
+    "da": "plejer at + navnemåde.",
+    "en": "plejer at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Vil du ___ en taxa hjem med mig?",
+   "en": "Will you share a taxi home with me?",
+   "a": "dele",
+   "o": [
+    "dele",
+    "deler",
+    "delte"
+   ],
+   "clue": "Vil",
+   "why": {
+    "da": "vil + navnemåde: dele.",
+    "en": "vil + infinitive: dele."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han deler kontor med en ny kollega.",
+   "en": "He shares an office with a new colleague.",
+   "a": "deler",
+   "o": [
+    "deler",
+    "delte",
+    "delt"
+   ],
+   "why": {
+    "da": "deler er nutid.",
+    "en": "deler is the present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

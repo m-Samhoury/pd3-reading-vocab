@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:lokale_jobmuligheder",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Flertal, ubestemt",
+   "form": "lokale jobmuligheder"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "de lokale jobmuligheder"
+  },
+  {
+   "label": "Ental, ubestemt",
+   "form": "en lokal jobmulighed"
+  }
+ ],
+ "words": [
+  "lokal",
+  "lokale",
+  "jobmulighed",
+  "jobmuligheden",
+  "jobmuligheder",
+  "jobmulighederne"
+ ],
+ "partner": "lokale jobmuligheder i + sted",
+ "family": "et job + en mulighed → en jobmulighed",
+ "home": {
+  "id": "h",
+  "da": "Lokale jobmuligheder og netværk",
+  "en": "Local job opportunities and network",
+  "src": {
+   "kind": "phrase",
+   "id": "o:lokale_jobmuligheder"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "I byen ligger der en fabrik, et hospital og tre butikker, som mangler folk.",
+   "o": [
+    "I byen ligger der en fabrik, et hospital og tre butikker, som mangler folk.",
+    "En mand arbejder hjemme for et firma i et andet land.",
+    "En by har fået en ny svømmehal og to legepladser."
+   ],
+   "why": {
+    "da": "lokale jobmuligheder = job tæt på, hvor man bor.",
+    "en": "jobs near where you live."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi har undersøgt de lokale jobmuligheder.",
+   "en": "We have looked into the local job opportunities.",
+   "a": "jobmuligheder",
+   "o": [
+    "jobmuligheder",
+    "jobmulighed",
+    "jobmulighederne"
+   ],
+   "why": {
+    "da": "Efter de lokale: flertal uden bestemt form.",
+    "en": "After de lokale: no definite ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er kun få ___ jobmuligheder på den lille ø.",
+   "en": "There are only a few local job opportunities on the small island.",
+   "a": "lokale",
+   "o": [
+    "lokale",
+    "lokal",
+    "lokalt"
+   ],
+   "clue": "få",
+   "why": {
+    "da": "Flertal: lokale.",
+    "en": "Plural: lokale."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Byen har mange gode ___.",
+   "en": "The town has many good job opportunities.",
+   "a": "jobmuligheder",
+   "o": [
+    "jobmuligheder",
+    "jobmulighed",
+    "jobmuligheden"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "mange + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "De lokale jobmuligheder ___ unge er begrænsede.",
+   "en": "The local job opportunities for young people are limited.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "om"
+   ],
+   "clue": "jobmuligheder",
+   "why": {
+    "da": "jobmuligheder for nogen.",
+    "en": "job opportunities for someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han flyttede, fordi der ingen lokale jobmuligheder var.",
+   "en": "He moved because there were no local job opportunities.",
+   "a": "There was no work to be had near his home.",
+   "o": [
+    "There was no work to be had near his home.",
+    "He did not like his local colleagues.",
+    "His job was moved to his home."
+   ],
+   "clue": "flyttede",
+   "why": {
+    "da": "lokale = i nærheden.",
+    "en": "local = nearby."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Netværk giver ofte adgang til lokale jobmuligheder.",
+   "en": "A network often gives access to local job opportunities.",
+   "a": "chances of work in the area",
+   "o": [
+    "chances of work in the area",
+    "job adverts from abroad",
+    "courses at the library"
+   ],
+   "why": {
+    "da": "jobmuligheder = chancer for at få arbejde.",
+    "en": "chances of getting work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "En ny fabrik vil give flere lokale ___.",
+   "en": "A new factory will provide more local job opportunities.",
+   "a": "jobmuligheder",
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er mange lokale jobmuligheder.",
+   "en": "There are many local job opportunities.",
+   "ok": [
+    "Der er mange lokale jobmuligheder",
+    "Der findes mange lokale jobmuligheder"
+   ],
+   "why": {
+    "da": "mange lokale jobmuligheder.",
+    "en": "many local job opportunities."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "De unge mangler lokale jobmuligheder.",
+   "en": "The young people lack local job opportunities.",
+   "ok": [
+    "(De unge|De unge mennesker) mangler lokale jobmuligheder"
+   ],
+   "why": {
+    "da": "mangle + flertal.",
+    "en": "lack + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Her findes kun én ___ jobmulighed, og det er på skolen.",
+   "en": "There is only one local job opportunity here, and it is at the school.",
+   "a": "lokal",
+   "clue": "én",
+   "why": {
+    "da": "én + jobmulighed: lokal uden -e.",
+    "en": "Singular en-word: lokal."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kommunen vil forbedre de ___ for indvandrere.",
+   "en": "The municipality wants to improve the local job opportunities for immigrants.",
+   "a": "lokale jobmuligheder",
+   "o": [
+    "lokale jobmuligheder",
+    "lokal jobmulighed",
+    "lokale jobmulighederne"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "de + tillægsord + navneord uden -ne.",
+    "en": "de + adjective + no definite ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "De lokale jobmuligheder er blevet færre.",
+   "en": "There are now fewer local job opportunities.",
+   "a": "It has become harder to find work nearby.",
+   "o": [
+    "It has become harder to find work nearby.",
+    "More firms have opened in the area.",
+    "People now travel less to work."
+   ],
+   "clue": "færre",
+   "why": {
+    "da": "færre = ikke så mange som før.",
+    "en": "fewer than before."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
