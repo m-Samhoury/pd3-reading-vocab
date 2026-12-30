@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:forventninger_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en forventning"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "forventningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "forventninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "forventningerne"
+  }
+ ],
+ "words": [
+  "forventning",
+  "forventningen",
+  "forventninger",
+  "forventningerne"
+ ],
+ "partner": "forventninger til + nogen / noget",
+ "family": "at forvente → en forventning",
+ "home": {
+  "id": "h",
+  "da": "Der er store forventninger til mænd i samfundet.",
+  "en": "There are high expectations of men in society.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:forventninger_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En far regner med, at hans datter får høje karakterer til eksamen.",
+   "o": [
+    "En far regner med, at hans datter får høje karakterer til eksamen.",
+    "En mand kan ikke huske, hvor han har parkeret sin bil.",
+    "En kvinde betaler sin husleje en dag for sent."
+   ],
+   "why": {
+    "da": "Forventninger = det, man regner med, at andre gør.",
+    "en": "Expectations = what you think others will do."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Forventningerne til den nye leder er høje.",
+   "en": "The expectations of the new manager are high.",
+   "a": "forventningerne",
+   "o": [
+    "forventningerne",
+    "forventninger",
+    "forventningen"
+   ],
+   "why": {
+    "da": "-erne: flertal, bestemt.",
+    "en": "-erne: plural, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har en klar ___ til sit nye job.",
+   "en": "She has a clear expectation of her new job.",
+   "a": "forventning",
+   "o": [
+    "forventning",
+    "forventningen",
+    "forventninger"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + tillægsord + ubestemt ental.",
+    "en": "en + adjective + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Mine forældres ___ til mig var meget høje.",
+   "en": "My parents' expectations of me were very high.",
+   "a": "forventninger",
+   "o": [
+    "forventninger",
+    "forventningerne",
+    "forventningen"
+   ],
+   "clue": "forældres",
+   "why": {
+    "da": "Efter genitiv: ubestemt form. høje: flertal.",
+    "en": "After a genitive: no definite ending. høje shows plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Lærerne har store forventninger ___ eleverne.",
+   "en": "The teachers have high expectations of the pupils.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "for"
+   ],
+   "clue": "forventninger",
+   "why": {
+    "da": "forventninger til + nogen.",
+    "en": "expectations of = forventninger til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg kan ikke leve op til deres forventninger.",
+   "en": "I cannot live up to their expectations.",
+   "a": "I cannot be what they hope and think I will be.",
+   "o": [
+    "I cannot be what they hope and think I will be.",
+    "I cannot afford to live the way they do.",
+    "I cannot wait for them any longer."
+   ],
+   "clue": "leve op til",
+   "why": {
+    "da": "leve op til forventninger = gøre det, andre regner med.",
+    "en": "live up to expectations."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange unge føler et pres fra samfundets mange ___ til dem.",
+   "en": "Many young people feel pressure from society's many expectations of them.",
+   "a": "forventninger",
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: forventninger.",
+    "en": "mange + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har store forventninger til kurset.",
+   "en": "We have high expectations of the course.",
+   "ok": [
+    "Vi har (store|høje) forventninger til (kurset|forløbet)"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "have forventninger til.",
+    "en": "have expectations of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvilke forventninger har du til din chef?",
+   "en": "What expectations do you have of your boss?",
+   "ok": [
+    "Hvilke forventninger har du til din (chef|leder)",
+    "Hvilke forventninger har I til jeres (chef|leder)",
+    "Hvad er dine forventninger til din (chef|leder)"
+   ],
+   "clue": "Hvilke",
+   "why": {
+    "da": "Hvilke + flertal.",
+    "en": "Hvilke + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "De høje ___ til kampen gjorde spillerne nervøse.",
+   "en": "The high expectations for the match made the players nervous.",
+   "a": "forventninger",
+   "o": [
+    "forventninger",
+    "forventningerne",
+    "forventningen"
+   ],
+   "clue": "De høje",
+   "why": {
+    "da": "de + tillægsord + flertal uden -ne.",
+    "en": "de + adjective + plural without -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Filmen var kedelig, så den levede ikke op til mine ___.",
+   "en": "The film was boring, so it did not live up to my expectations.",
+   "a": "forventninger",
+   "clue": "mine",
+   "why": {
+    "da": "mine + flertal.",
+    "en": "mine + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Forældre skal ikke have for høje forventninger til deres børn.",
+   "en": "Parents should not expect too much of their children.",
+   "a": "Parents should not expect too much from their children.",
+   "o": [
+    "Parents should not expect too much from their children.",
+    "Parents should not spend too much on their children.",
+    "Parents should not wait too long to have children."
+   ],
+   "clue": "forventninger",
+   "why": {
+    "da": "høje forventninger = man regner med meget.",
+    "en": "high expectations = expect a lot."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Forventningen er, at priserne falder næste år.",
+   "en": "The expectation is that prices will fall next year.",
+   "a": "forventningen",
+   "o": [
+    "forventningen",
+    "forventninger",
+    "forventningerne"
+   ],
+   "why": {
+    "da": "-en: ental, bestemt.",
+    "en": "-en: singular, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

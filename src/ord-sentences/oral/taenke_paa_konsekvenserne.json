@@ -1,0 +1,315 @@
+{
+ "v": 1,
+ "id": "o:taenke_paa_konsekvenserne",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tænke på konsekvenserne"
+  },
+  {
+   "label": "Nutid",
+   "form": "tænker på konsekvenserne"
+  },
+  {
+   "label": "Datid",
+   "form": "tænkte på konsekvenserne"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har tænkt på konsekvenserne"
+  }
+ ],
+ "words": [
+  "tænke",
+  "tænker",
+  "tænkte",
+  "tænkt",
+  "konsekvenserne",
+  "konsekvenser",
+  "konsekvensen",
+  "konsekvens"
+ ],
+ "partner": "tænke på konsekvenserne af + noget",
+ "family": "at tænke → en tanke; konsekvens → konsekvent",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de ikke tænker så meget på konsekvenserne, og at de har brug for at rejse langt væk.",
+  "en": "Another reason is that they don't think so much about the consequences, and that they need to travel far away.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:taenke_paa_konsekvenserne"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung mand overvejer, hvad der sker, hvis han kører for stærkt.",
+   "o": [
+    "En ung mand overvejer, hvad der sker, hvis han kører for stærkt.",
+    "En ung mand kører bare af sted uden at overveje noget.",
+    "En ung mand fortæller om sin seneste ferie."
+   ],
+   "why": {
+    "da": "Han ser frem på, hvad der kan ske.",
+    "en": "He looks ahead at what can happen."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Du bør tænke på konsekvenserne først.",
+   "en": "You should think about the consequences first.",
+   "a": "Consider what will happen before you act.",
+   "o": [
+    "Consider what will happen before you act.",
+    "Act first and think about it later.",
+    "Forget what happened before."
+   ],
+   "clue": "først",
+   "why": {
+    "da": "konsekvenser = det, der sker bagefter.",
+    "en": "what follows."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Han har aldrig ___ på konsekvenserne.",
+   "en": "He has never thought about the consequences.",
+   "a": "tænkt",
+   "o": [
+    "tænkt",
+    "tænkte",
+    "tænker"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + tænkt.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Dengang ___ jeg ikke på konsekvenserne.",
+   "en": "Back then I didn't think about the consequences.",
+   "a": "tænkte",
+   "o": [
+    "tænkte",
+    "tænker",
+    "tænke"
+   ],
+   "clue": "Dengang",
+   "why": {
+    "da": "Dengang: datid.",
+    "en": "Back then: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle handlinger har ___.",
+   "en": "All actions have consequences.",
+   "a": "konsekvenser",
+   "o": [
+    "konsekvenser",
+    "konsekvenserne",
+    "konsekvensen"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "Generelt: ubestemt flertal.",
+    "en": "In general: indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Unge tænker sjældent ___ konsekvenserne.",
+   "en": "Young people rarely think about the consequences.",
+   "a": "på",
+   "o": [
+    "på",
+    "til",
+    "i"
+   ],
+   "clue": "tænker",
+   "why": {
+    "da": "tænke på noget.",
+    "en": "think about: på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "makker",
+   "type": "pick",
+   "da": "Har du tænkt på konsekvenserne ___ dit valg?",
+   "en": "Have you thought about the consequences of your choice?",
+   "a": "af",
+   "o": [
+    "af",
+    "fra",
+    "på"
+   ],
+   "clue": "konsekvenserne",
+   "why": {
+    "da": "konsekvenserne af noget.",
+    "en": "consequences of: af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hun stjal tasken uden at tænke på konsekvenserne.",
+   "en": "She stole the bag without thinking about the consequences.",
+   "a": "what could happen to her afterwards",
+   "o": [
+    "what could happen to her afterwards",
+    "what the bag had cost",
+    "where she had been before"
+   ],
+   "clue": "uden",
+   "why": {
+    "da": "Fx kan hun få en straf.",
+    "en": "For example, a punishment."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "type",
+   "da": "Før man låner mange penge, skal man ___ på konsekvenserne.",
+   "en": "Before borrowing a lot of money, you have to think about the consequences.",
+   "a": "tænke",
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "De tænker ikke på konsekvenserne.",
+   "en": "They don't think about the consequences.",
+   "ok": [
+    "De tænker ikke (over|på) konsekvenserne"
+   ],
+   "why": {
+    "da": "ikke efter verbet i hovedsætning.",
+    "en": "ikke after the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal tænke på konsekvenserne for miljøet.",
+   "en": "We have to think about the consequences for the environment.",
+   "ok": [
+    "Vi (skal|må|er nødt til at) tænke (over|på) konsekvenserne for miljøet"
+   ],
+   "why": {
+    "da": "tænke på konsekvenserne for.",
+    "en": "consequences for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis børn ikke ___ på konsekvenserne, må de voksne hjælpe.",
+   "en": "If children don't think about the consequences, the adults have to help.",
+   "a": "tænker",
+   "clue": "Hvis",
+   "why": {
+    "da": "Nutid: tænker.",
+    "en": "Present: tænker."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Politikerne burde have ___ på konsekvenserne.",
+   "en": "The politicians should have thought about the consequences.",
+   "a": "tænkt",
+   "o": [
+    "tænkt",
+    "tænke",
+    "tænkte"
+   ],
+   "clue": "have",
+   "why": {
+    "da": "have + tænkt.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Tænkte I slet ikke på konsekvenserne?",
+   "en": "Didn't you think about the consequences at all?",
+   "a": "tænkte",
+   "o": [
+    "tænkte",
+    "tænker",
+    "tænkt"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

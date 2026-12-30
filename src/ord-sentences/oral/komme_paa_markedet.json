@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:komme_paa_markedet",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at komme på markedet"
+  },
+  {
+   "label": "Nutid",
+   "form": "kommer på markedet"
+  },
+  {
+   "label": "Datid",
+   "form": "kom på markedet"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er kommet på markedet"
+  }
+ ],
+ "words": [
+  "komme",
+  "kommer",
+  "kom",
+  "kommet"
+ ],
+ "partner": "komme på markedet",
+ "family": "et marked → at markedsføre",
+ "home": {
+  "id": "h",
+  "da": "Fx står mange i kø, når en ny iPhone kommer på markedet.",
+  "en": "For example, many people queue when a new iPhone comes onto the market.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:komme_paa_markedet"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En virksomhed begynder i dag at sælge en ny slags cykel i butikkerne.",
+   "o": [
+    "En virksomhed begynder i dag at sælge en ny slags cykel i butikkerne.",
+    "En mand sælger sin gamle cykel til en nabo.",
+    "En kvinde går på marked for at købe grøntsager."
+   ],
+   "why": {
+    "da": "Varen kan nu købes.",
+    "en": "The product is now for sale."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Bogen kom på markedet i foråret.",
+   "en": "The book came onto the market in the spring.",
+   "a": "kom",
+   "o": [
+    "kom",
+    "kommer",
+    "komme"
+   ],
+   "why": {
+    "da": "kom: datid.",
+    "en": "kom: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ en ny elbil på markedet.",
+   "en": "Last year a new electric car came onto the market.",
+   "a": "kom",
+   "o": [
+    "kom",
+    "kommer",
+    "komme"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er ___ mange nye apps på markedet.",
+   "en": "Many new apps have come onto the market.",
+   "a": "kommet",
+   "o": [
+    "kommet",
+    "kom",
+    "kommer"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + kommet.",
+    "en": "er + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Telefonen kommer ___ markedet til efteråret.",
+   "en": "The phone comes onto the market in the autumn.",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "til"
+   ],
+   "clue": "markedet",
+   "why": {
+    "da": "komme på markedet.",
+    "en": "onto the market = på markedet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Medicinen kommer først på markedet om to år.",
+   "en": "The medicine will not be on the market for two years.",
+   "a": "You can only buy it in two years.",
+   "o": [
+    "You can only buy it in two years.",
+    "You could buy it two years ago.",
+    "It will be removed from shops in two years."
+   ],
+   "clue": "først",
+   "why": {
+    "da": "komme på markedet = kunne købes.",
+    "en": "become available."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi venter på, at den nye model skal ___ på markedet.",
+   "en": "We are waiting for the new model to come onto the market.",
+   "a": "komme",
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Spillet kom på markedet i går.",
+   "en": "The game came onto the market yesterday.",
+   "ok": [
+    "Spillet kom (på|ud på) markedet i går",
+    "I går kom spillet (på|ud på) markedet"
+   ],
+   "clue": "kom",
+   "why": {
+    "da": "Datid: kom.",
+    "en": "Past: kom."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvornår kommer den nye bil på markedet?",
+   "en": "When is the new car coming onto the market?",
+   "ok": [
+    "Hvornår kommer den nye bil på markedet",
+    "Hvornår kommer den nye bil ud på markedet"
+   ],
+   "clue": "kommer",
+   "why": {
+    "da": "Fremtid med nutid: kommer.",
+    "en": "present for the future."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hver gang en ny sko ___ på markedet, vil min søn have den.",
+   "en": "Every time a new shoe comes onto the market, my son wants it.",
+   "a": "kommer",
+   "o": [
+    "kommer",
+    "komme",
+    "kommet"
+   ],
+   "clue": "Hver gang",
+   "why": {
+    "da": "Sætningen mangler et udsagnsord i nutid.",
+    "en": "Needs a present verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Robotstøvsugeren er lige ___ på markedet, så den er dyr.",
+   "en": "The robot vacuum has just come onto the market, so it is expensive.",
+   "a": "kommet",
+   "clue": "er",
+   "why": {
+    "da": "er lige kommet.",
+    "en": "has just come."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Varen må ikke komme på markedet, før den er testet.",
+   "en": "The product must not come onto the market before it has been tested.",
+   "a": "It cannot be sold until it has been tested.",
+   "o": [
+    "It cannot be sold until it has been tested.",
+    "It can be sold while it is being tested.",
+    "It was tested after people bought it."
+   ],
+   "clue": "før",
+   "why": {
+    "da": "komme på markedet = blive solgt.",
+    "en": "go on sale."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der kommer hele tiden nye telefoner på markedet.",
+   "en": "New phones keep coming onto the market.",
+   "a": "kommer",
+   "o": [
+    "kommer",
+    "kom",
+    "kommet"
+   ],
+   "why": {
+    "da": "-er: nutid.",
+    "en": "-er: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

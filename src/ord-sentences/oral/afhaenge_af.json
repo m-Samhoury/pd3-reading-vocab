@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:afhaenge_af",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at afhænge af"
+  },
+  {
+   "label": "Nutid",
+   "form": "afhænger af"
+  },
+  {
+   "label": "Datid",
+   "form": "afhang af"
+  }
+ ],
+ "words": [
+  "afhænge",
+  "afhænger",
+  "afhang",
+  "afhængt"
+ ],
+ "partner": "afhænge af + noget · det afhænger af, om ...",
+ "family": "at afhænge af → afhængig af → afhængighed",
+ "home": {
+  "id": "h",
+  "da": "Folk vil køre i elbiler, og elprisen vil afhænge af vejret, så man bruger måske strøm, når der er meget sol eller vind",
+  "en": "People will drive electric cars, and the price of power will depend on the weather, so you may use power when there is a lot of sun or wind.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:afhaenge_af"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Vi tager kun på stranden, hvis solen skinner.",
+   "o": [
+    "Vi tager kun på stranden, hvis solen skinner.",
+    "Vi tager på stranden, ligegyldigt hvordan vejret er.",
+    "Vi har været på stranden hele sommeren."
+   ],
+   "why": {
+    "da": "Turen er bestemt af vejret.",
+    "en": "The trip is decided by the weather."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Prisen afhænger af størrelsen.",
+   "en": "The price depends on the size.",
+   "a": "Different sizes cost different amounts.",
+   "o": [
+    "Different sizes cost different amounts.",
+    "All sizes cost the same.",
+    "The size depends on the price."
+   ],
+   "clue": "afhænger",
+   "why": {
+    "da": "Størrelsen bestemmer prisen.",
+    "en": "Size decides price."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Lønnen ___ af, hvor mange timer man arbejder.",
+   "en": "The pay depends on how many hours you work.",
+   "a": "afhænger",
+   "o": [
+    "afhænger",
+    "afhænge"
+   ],
+   "clue": "Lønnen",
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det hele kan ___ af en enkelt samtale.",
+   "en": "It can all depend on a single conversation.",
+   "a": "afhænge",
+   "o": [
+    "afhænge",
+    "afhænger"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Om vi kommer, afhænger ___ togene.",
+   "en": "Whether we come depends on the trains.",
+   "a": "af",
+   "o": [
+    "af",
+    "på",
+    "til"
+   ],
+   "clue": "afhænger",
+   "why": {
+    "da": "afhænge af noget.",
+    "en": "depend on: af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det afhænger af, om jeg får fri.",
+   "en": "It depends on whether I get time off.",
+   "a": "the answer is decided by that",
+   "o": [
+    "the answer is decided by that",
+    "I have already got time off",
+    "it does not matter at all"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "Man kender ikke svaret endnu.",
+    "en": "The answer is not known yet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvor godt man sover, kan ___ af, hvor meget man rører sig.",
+   "en": "How well you sleep can depend on how much you move.",
+   "a": "afhænge",
+   "clue": "kan",
+   "why": {
+    "da": "kan + afhænge.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Børnenes trivsel afhænger meget af de voksne.",
+   "en": "The children's well-being depends a lot on the adults.",
+   "a": "Adults matter a lot for how the children feel.",
+   "o": [
+    "Adults matter a lot for how the children feel.",
+    "The children look after the adults.",
+    "Adults have little effect on the children."
+   ],
+   "clue": "meget",
+   "why": {
+    "da": "De voksne har stor betydning.",
+    "en": "Adults matter a lot."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det afhænger af vejret.",
+   "en": "It depends on the weather.",
+   "ok": [
+    "Det afhænger af vejret"
+   ],
+   "why": {
+    "da": "afhænge af.",
+    "en": "depend on: af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Huslejen afhænger af, hvor man bor.",
+   "en": "The rent depends on where you live.",
+   "ok": [
+    "(Huslejen|Lejen) afhænger af, hvor (man|du) bor"
+   ],
+   "why": {
+    "da": "afhænger af + hvor ...",
+    "en": "depends on where ..."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Prisen på billetten ___ af, hvornår man køber den.",
+   "en": "The price of the ticket depends on when you buy it.",
+   "a": "afhænger",
+   "clue": "Prisen",
+   "why": {
+    "da": "Nutid: afhænger.",
+    "en": "Present: afhænger."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Mit valg af job vil ___ af arbejdstiderne.",
+   "en": "My choice of job will depend on the working hours.",
+   "a": "afhænge",
+   "o": [
+    "afhænge",
+    "afhænger"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Afhænger det af din alder?",
+   "en": "Does it depend on your age?",
+   "a": "afhænger",
+   "o": [
+    "afhænger",
+    "afhænge",
+    "afhængig"
+   ],
+   "why": {
+    "da": "Nutid: afhænger.",
+    "en": "Present: afhænger."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

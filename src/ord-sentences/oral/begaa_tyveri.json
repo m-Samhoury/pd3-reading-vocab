@@ -1,0 +1,323 @@
+{
+ "v": 1,
+ "id": "o:begaa_tyveri",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at begå tyveri"
+  },
+  {
+   "label": "Nutid",
+   "form": "begår tyveri"
+  },
+  {
+   "label": "Datid",
+   "form": "begik tyveri"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har begået tyveri"
+  }
+ ],
+ "words": [
+  "begå",
+  "begår",
+  "begik",
+  "begået",
+  "tyveri",
+  "tyveriet",
+  "tyverier",
+  "tyverierne"
+ ],
+ "partner": "begå butikstyveri · begå tyveri fra + nogen",
+ "family": "en tyv → et tyveri",
+ "home": {
+  "id": "h",
+  "da": "Nogle unge begår tyveri, fordi vennerne synes, at det er sjovt.",
+  "en": "Some young people commit theft because their friends think it is fun.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:begaa_tyveri"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Han begik tyveri i en butik.",
+   "en": "He committed theft in a shop.",
+   "a": "He stole something from a shop.",
+   "o": [
+    "He stole something from a shop.",
+    "He bought something in a shop.",
+    "He worked for free in a shop."
+   ],
+   "clue": "tyveri",
+   "why": {
+    "da": "tyveri = at stjæle.",
+    "en": "tyveri = stealing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Drengen har begået tyveri flere gange.",
+   "en": "The boy has committed theft several times.",
+   "a": "begået",
+   "o": [
+    "begået",
+    "begik",
+    "begår"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + begået.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ to unge tyveri i kvarteret.",
+   "en": "Last year two young people committed theft in the neighbourhood.",
+   "a": "begik",
+   "o": [
+    "begik",
+    "begår",
+    "begået"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Datid: begik.",
+    "en": "Past: begik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Ingen bør ___ tyveri.",
+   "en": "No one should commit theft.",
+   "a": "begå",
+   "o": [
+    "begå",
+    "begår",
+    "begik"
+   ],
+   "clue": "bør",
+   "why": {
+    "da": "bør + navnemåde.",
+    "en": "bør + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Der sker desværre mange ___ i området.",
+   "en": "Unfortunately there are many thefts in the area.",
+   "a": "tyverier",
+   "o": [
+    "tyverier",
+    "tyveri",
+    "tyveriet"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: tyverier.",
+    "en": "many thefts: plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hvorfor begår nogle tyveri ___ deres egne venner?",
+   "en": "Why do some commit theft from their own friends?",
+   "a": "fra",
+   "o": [
+    "fra",
+    "ved",
+    "om"
+   ],
+   "clue": "tyveri",
+   "why": {
+    "da": "tyveri fra nogen.",
+    "en": "theft from: fra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Unge, der begår tyveri, får tit en bøde.",
+   "en": "Young people who commit theft often get a fine.",
+   "a": "take things that are not theirs",
+   "o": [
+    "take things that are not theirs",
+    "drive too fast on the road",
+    "make too much noise at night"
+   ],
+   "clue": "tyveri",
+   "why": {
+    "da": "tyveri = at tage andres ting.",
+    "en": "taking others' things."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han blev taget af politiet, fordi han havde begået ___ i et supermarked.",
+   "en": "The police caught him because he had committed theft in a supermarket.",
+   "a": "tyveri",
+   "clue": "begået",
+   "why": {
+    "da": "begå tyveri.",
+    "en": "commit theft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hun har aldrig begået tyveri.",
+   "en": "She has never committed theft.",
+   "a": "She has never stolen anything.",
+   "o": [
+    "She has never stolen anything.",
+    "She has never been robbed.",
+    "She has never paid for anything."
+   ],
+   "clue": "aldrig",
+   "why": {
+    "da": "begå tyveri = stjæle.",
+    "en": "= steal."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er ulovligt at begå tyveri.",
+   "en": "It is illegal to commit theft.",
+   "ok": [
+    "Det er (ulovligt|forbudt|imod loven|mod loven) at begå tyveri",
+    "At begå tyveri er (ulovligt|forbudt|imod loven|mod loven)"
+   ],
+   "why": {
+    "da": "at + navnemåde: begå.",
+    "en": "at + infinitive: begå."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han begik tyveri for at få penge.",
+   "en": "He committed theft to get money.",
+   "ok": [
+    "Han begik (tyveri|et tyveri) for at (få|skaffe) (penge|nogle penge)",
+    "For at (få|skaffe) penge begik han (tyveri|et tyveri)"
+   ],
+   "why": {
+    "da": "Datid: begik.",
+    "en": "Past: begik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis man ___ tyveri, får man problemer med politiet.",
+   "en": "If you commit theft, you get into trouble with the police.",
+   "a": "begår",
+   "clue": "Hvis",
+   "why": {
+    "da": "Nutid: begår.",
+    "en": "Present: begår."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Har du nogensinde ___ et tyveri?",
+   "en": "Have you ever committed a theft?",
+   "a": "begået",
+   "o": [
+    "begået",
+    "begik",
+    "begår"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + begået.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Tyveriet skete midt om natten.",
+   "en": "The theft happened in the middle of the night.",
+   "a": "tyveriet",
+   "o": [
+    "tyveriet",
+    "tyveri",
+    "tyverier"
+   ],
+   "why": {
+    "da": "-et: det bestemte tyveri.",
+    "en": "-et: the theft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

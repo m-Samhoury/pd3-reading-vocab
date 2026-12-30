@@ -1,0 +1,318 @@
+{
+ "v": 1,
+ "id": "o:genbrugsbutik",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en genbrugsbutik"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "genbrugsbutikken"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "genbrugsbutikker"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "genbrugsbutikkerne"
+  }
+ ],
+ "words": [
+  "genbrugsbutik",
+  "genbrugsbutikken",
+  "genbrugsbutikker",
+  "genbrugsbutikkerne"
+ ],
+ "partner": "i en genbrugsbutik",
+ "family": "genbrug → en genbrugsbutik",
+ "home": {
+  "id": "h",
+  "da": "Fx køber min søster næsten alt sit tøj i genbrugsbutikker.",
+  "en": "For example, my sister buys almost all her clothes in second-hand shops.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:genbrugsbutik"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg fandt jakken i en genbrugsbutik.",
+   "en": "I found the jacket in a second-hand shop.",
+   "a": "The jacket had been used before I bought it.",
+   "o": [
+    "The jacket had been used before I bought it.",
+    "The jacket came straight from the factory.",
+    "I borrowed the jacket from a friend."
+   ],
+   "clue": "genbrugsbutik",
+   "why": {
+    "da": "I en genbrugsbutik sælger man brugte ting.",
+    "en": "A second-hand shop sells used things."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Genbrugsbutikken på hjørnet lukker klokken fem.",
+   "en": "The second-hand shop on the corner closes at five.",
+   "a": "genbrugsbutikken",
+   "o": [
+    "genbrugsbutikken",
+    "genbrugsbutikker",
+    "genbrugsbutikkerne"
+   ],
+   "why": {
+    "da": "-en: én bestemt butik.",
+    "en": "-en: one particular shop."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Der ligger mange ___ i min by.",
+   "en": "There are many second-hand shops in my town.",
+   "a": "genbrugsbutikker",
+   "o": [
+    "genbrugsbutikker",
+    "genbrugsbutik",
+    "genbrugsbutikkerne"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal uden bestemt endelse.",
+    "en": "mange + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun arbejder som frivillig i en lille ___.",
+   "en": "She volunteers in a small second-hand shop.",
+   "a": "genbrugsbutik",
+   "o": [
+    "genbrugsbutik",
+    "genbrugsbutikken",
+    "genbrugsbutikker"
+   ],
+   "clue": "en lille",
+   "why": {
+    "da": "en lille + ubestemt ental.",
+    "en": "en lille + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle ___ i kvarteret har åbent om lørdagen.",
+   "en": "All the second-hand shops in the neighbourhood are open on Saturdays.",
+   "a": "genbrugsbutikkerne",
+   "o": [
+    "genbrugsbutikkerne",
+    "genbrugsbutikken",
+    "genbrugsbutik"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "alle ... i kvarteret: bestemte butikker i flertal.",
+    "en": "alle + particular shops: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man kan spare penge ved at handle ___ en genbrugsbutik.",
+   "en": "You can save money by shopping in a second-hand shop.",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "af"
+   ],
+   "clue": "handle",
+   "why": {
+    "da": "handle i en butik.",
+    "en": "shop i a shop."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi afleverede vores gamle stole til en genbrugsbutik.",
+   "en": "We gave our old chairs to a second-hand shop.",
+   "a": "a shop that sells used things",
+   "o": [
+    "a shop that sells used things",
+    "a shop that repairs furniture for you",
+    "a place where rubbish is burned"
+   ],
+   "clue": "gamle",
+   "why": {
+    "da": "Gamle ting kan sælges igen i butikken.",
+    "en": "Old things can be sold again there."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg køber brugt tøj i en ___.",
+   "en": "I buy used clothes in a second-hand shop.",
+   "a": "genbrugsbutik",
+   "clue": "brugt",
+   "why": {
+    "da": "en + ental: genbrugsbutik.",
+    "en": "en + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "mean",
+   "da": "Genbrugsbutikker er gode for både miljøet og pengepungen.",
+   "en": "Second-hand shops are good for both the environment and your wallet.",
+   "a": "They help nature and save you money.",
+   "o": [
+    "They help nature and save you money.",
+    "They are bad for the climate.",
+    "They are only for rich people."
+   ],
+   "clue": "både",
+   "why": {
+    "da": "pengepungen = ens penge.",
+    "en": "pengepungen = your money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg køber ofte tøj i genbrugsbutikker.",
+   "en": "I often buy clothes in second-hand shops.",
+   "ok": [
+    "Jeg køber (ofte|tit) (tøj|mit tøj) i genbrugsbutikker",
+    "(Ofte|Tit) køber jeg (tøj|mit tøj) i genbrugsbutikker"
+   ],
+   "why": {
+    "da": "genbrugsbutikker = flertal.",
+    "en": "plural: genbrugsbutikker."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er en genbrugsbutik tæt på min lejlighed.",
+   "en": "There is a second-hand shop close to my flat.",
+   "ok": [
+    "Der (er|ligger) en genbrugsbutik (tæt på|i nærheden af) min lejlighed",
+    "(Tæt på|I nærheden af) min lejlighed (er|ligger) der en genbrugsbutik"
+   ],
+   "why": {
+    "da": "Der er + en + ental.",
+    "en": "Der er + a + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Byen har to ___, og begge sælger brugte møbler.",
+   "en": "The town has two second-hand shops, and both sell used furniture.",
+   "a": "genbrugsbutikker",
+   "clue": "to",
+   "why": {
+    "da": "to + flertal.",
+    "en": "two + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Den nye ___ har allerede mange kunder.",
+   "en": "The new second-hand shop already has many customers.",
+   "a": "genbrugsbutik",
+   "o": [
+    "genbrugsbutik",
+    "genbrugsbutikken",
+    "genbrugsbutikker"
+   ],
+   "clue": "Den nye",
+   "why": {
+    "da": "den + tillægsord + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Genbrugsbutikkerne mangler ofte frivillige.",
+   "en": "The second-hand shops often lack volunteers.",
+   "a": "genbrugsbutikkerne",
+   "o": [
+    "genbrugsbutikkerne",
+    "genbrugsbutikken",
+    "genbrugsbutikker"
+   ],
+   "why": {
+    "da": "-erne: bestemt flertal.",
+    "en": "-erne: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

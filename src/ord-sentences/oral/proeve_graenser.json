@@ -1,0 +1,317 @@
+{
+ "v": 1,
+ "id": "o:proeve_graenser",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at prøve grænser"
+  },
+  {
+   "label": "Nutid",
+   "form": "prøver grænser"
+  },
+  {
+   "label": "Datid",
+   "form": "prøvede grænser"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har prøvet grænser"
+  }
+ ],
+ "words": [
+  "prøve",
+  "prøver",
+  "prøvede",
+  "prøvet",
+  "grænser",
+  "grænserne",
+  "grænsen",
+  "grænse"
+ ],
+ "partner": "prøve grænser af",
+ "family": "at prøve → en prøve; grænse → at begrænse",
+ "home": {
+  "id": "h",
+  "da": "De er unge, og de vil gerne prøve grænser eller vise sig over for vennerne.",
+  "en": "They are young, and they want to test limits or show off in front of their friends.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:proeve_graenser"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En dreng kommer hjem en time for sent for at se, hvad forældrene siger.",
+   "o": [
+    "En dreng kommer hjem en time for sent for at se, hvad forældrene siger.",
+    "En dreng gør altid præcis, som forældrene siger.",
+    "En dreng hjælper sin mor med at lave mad."
+   ],
+   "why": {
+    "da": "Han tester, hvor langt han kan gå.",
+    "en": "He tests how far he can go."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Små børn prøver grænser for at lære reglerne.",
+   "en": "Small children test limits to learn the rules.",
+   "a": "They find out how far they can go.",
+   "o": [
+    "They find out how far they can go.",
+    "They always do as they are told.",
+    "They like to cross a border."
+   ],
+   "clue": "reglerne",
+   "why": {
+    "da": "De tester de voksnes regler.",
+    "en": "They test the adults' rules."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Som ung ___ han tit grænser af.",
+   "en": "When he was young, he often tested limits.",
+   "a": "prøvede",
+   "o": [
+    "prøvede",
+    "prøve",
+    "prøvet"
+   ],
+   "clue": "Som ung",
+   "why": {
+    "da": "Som ung: fortid.",
+    "en": "past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Teenagere skal have lov til at ___ grænser.",
+   "en": "Teenagers must be allowed to test limits.",
+   "a": "prøve",
+   "o": [
+    "prøve",
+    "prøver",
+    "prøvede"
+   ],
+   "clue": "til at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Min datter er tre år og ___ grænser hele tiden.",
+   "en": "My daughter is three and tests limits all the time.",
+   "a": "prøver",
+   "o": [
+    "prøver",
+    "prøve",
+    "prøvet"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "Nutid: prøver.",
+    "en": "Present: prøver."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Unge vil gerne prøve grænser ___.",
+   "en": "Young people like to test limits.",
+   "a": "af",
+   "o": [
+    "af",
+    "om",
+    "for"
+   ],
+   "clue": "prøve",
+   "why": {
+    "da": "prøve noget af.",
+    "en": "try out: prøve ... af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Eleverne prøver grænser over for den nye lærer.",
+   "en": "The pupils are testing limits with the new teacher.",
+   "a": "seeing what they can get away with",
+   "o": [
+    "seeing what they can get away with",
+    "taking a test in geography",
+    "drawing lines on a map"
+   ],
+   "clue": "nye",
+   "why": {
+    "da": "Over for en ny voksen.",
+    "en": "With a new adult."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "I den alder vil mange gerne ___ grænser og gøre noget forbudt.",
+   "en": "At that age many want to test limits and do something forbidden.",
+   "a": "prøve",
+   "clue": "vil",
+   "why": {
+    "da": "vil gerne + navnemåde.",
+    "en": "infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han har aldrig prøvet grænser.",
+   "en": "He has never tested limits.",
+   "a": "He has always kept the rules.",
+   "o": [
+    "He has always kept the rules.",
+    "He has often broken the rules.",
+    "He has never travelled abroad."
+   ],
+   "clue": "aldrig",
+   "why": {
+    "da": "Han gør, som man siger.",
+    "en": "He does as told."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Unge prøver tit grænser.",
+   "en": "Young people often test limits.",
+   "ok": [
+    "(Unge|De unge|Unge mennesker) prøver (tit|ofte) grænser",
+    "(Unge|De unge|Unge mennesker) prøver (tit|ofte) grænser af"
+   ],
+   "why": {
+    "da": "tit efter verbet.",
+    "en": "tit after the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børn har brug for at prøve grænser.",
+   "en": "Children need to test limits.",
+   "ok": [
+    "Børn har brug for at prøve grænser",
+    "Børn har brug for at prøve grænser af"
+   ],
+   "why": {
+    "da": "brug for at + navnemåde.",
+    "en": "need to + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Vores søn har altid ___ grænser, men nu er han blevet rolig.",
+   "en": "Our son has always tested limits, but now he has calmed down.",
+   "a": "prøvet",
+   "clue": "har",
+   "why": {
+    "da": "har + prøvet.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Forældre skal sætte klare ___, når børn prøver dem af.",
+   "en": "Parents have to set clear limits when children test them.",
+   "a": "grænser",
+   "o": [
+    "grænser",
+    "grænserne",
+    "grænsen"
+   ],
+   "clue": "klare",
+   "why": {
+    "da": "klare + ubestemt flertal.",
+    "en": "klare + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Prøvede du grænser som barn?",
+   "en": "Did you test limits as a child?",
+   "a": "prøvede",
+   "o": [
+    "prøvede",
+    "prøver",
+    "prøvet"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

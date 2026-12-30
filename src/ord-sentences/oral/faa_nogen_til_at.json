@@ -1,0 +1,291 @@
+{
+ "v": 1,
+ "id": "o:faa_nogen_til_at",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at få nogen til at"
+  },
+  {
+   "label": "Nutid",
+   "form": "får nogen til at"
+  },
+  {
+   "label": "Datid",
+   "form": "fik nogen til at"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har fået nogen til at"
+  }
+ ],
+ "words": [
+  "få",
+  "får",
+  "fik",
+  "fået"
+ ],
+ "partner": "få + nogen + til at + navnemåde",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Tilbud i supermarkedet får os til at købe store mængder, og så når vi ikke at spise det hele.",
+  "en": "Special offers in the supermarket make us buy large amounts, and then we don't manage to eat it all.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:faa_nogen_til_at"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En søster taler længe, og til sidst går hendes bror med til at vaske op.",
+   "o": [
+    "En søster taler længe, og til sidst går hendes bror med til at vaske op.",
+    "En søster vasker op, mens hendes bror ser fjernsyn.",
+    "En søster glemmer sin brors fødselsdag."
+   ],
+   "why": {
+    "da": "Hun får ham til at gøre noget.",
+    "en": "She makes him do something."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Musikken fik alle til at danse.",
+   "en": "The music made everyone dance.",
+   "a": "fik",
+   "o": [
+    "fik",
+    "får",
+    "fået"
+   ],
+   "why": {
+    "da": "fik: datid.",
+    "en": "fik: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ min kone mig til at løbe en tur.",
+   "en": "Yesterday my wife made me go for a run.",
+   "a": "fik",
+   "o": [
+    "fik",
+    "får",
+    "få"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Reklamen har ___ mange til at købe en ny telefon.",
+   "en": "The advert has made many people buy a new phone.",
+   "a": "fået",
+   "o": [
+    "fået",
+    "fik",
+    "får"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + fået.",
+    "en": "har + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Læreren fik eleverne ___ at læse mere.",
+   "en": "The teacher got the pupils to read more.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "om"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "få nogen til at + navnemåde.",
+    "en": "få someone til at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Chefen fik mig til at arbejde over.",
+   "en": "The boss got me to work overtime.",
+   "a": "Because of the boss, I worked longer.",
+   "o": [
+    "Because of the boss, I worked longer.",
+    "The boss stopped me from working longer.",
+    "The boss worked longer instead of me."
+   ],
+   "clue": "fik",
+   "why": {
+    "da": "få nogen til at = være grunden til, at de gør det.",
+    "en": "be the reason that someone does it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvordan kan man ___ børn til at spise grøntsager?",
+   "en": "How can you get children to eat vegetables?",
+   "a": "få",
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Filmen fik mig til at græde.",
+   "en": "The film made me cry.",
+   "ok": [
+    "Filmen fik mig til at græde"
+   ],
+   "clue": "fik",
+   "why": {
+    "da": "få nogen til at.",
+    "en": "make someone do."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Du får mig altid til at grine.",
+   "en": "You always make me laugh.",
+   "ok": [
+    "(Du|I) får mig altid til at (grine|le)"
+   ],
+   "clue": "får",
+   "why": {
+    "da": "Nutid: får.",
+    "en": "Present: får."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lave priser ___ ofte folk til at købe for meget.",
+   "en": "Low prices often make people buy too much.",
+   "a": "får",
+   "o": [
+    "får",
+    "få",
+    "fået"
+   ],
+   "clue": "ofte",
+   "why": {
+    "da": "Sætningen mangler et udsagnsord i nutid.",
+    "en": "Needs a present verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi prøvede at ___ naboen til at skrue ned for musikken.",
+   "en": "We tried to get the neighbour to turn the music down.",
+   "a": "få",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Det varme vejr får os til at drikke mere vand.",
+   "en": "The warm weather makes us drink more water.",
+   "a": "We drink more water because it is hot.",
+   "o": [
+    "We drink more water because it is hot.",
+    "We get more water when it rains.",
+    "We stop drinking water when it is hot."
+   ],
+   "clue": "får",
+   "why": {
+    "da": "vejret er grunden.",
+    "en": "the weather causes it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Min ven har fået mig til at stoppe med at ryge.",
+   "en": "My friend has got me to stop smoking.",
+   "a": "fået",
+   "o": [
+    "fået",
+    "fik",
+    "får"
+   ],
+   "why": {
+    "da": "har + fået.",
+    "en": "har + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

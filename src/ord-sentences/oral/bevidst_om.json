@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:bevidst_om",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "bevidst om"
+  },
+  {
+   "label": "Flertal",
+   "form": "bevidste om"
+  },
+  {
+   "label": "Gradbøjning",
+   "form": "mere bevidst om"
+  }
+ ],
+ "words": [
+  "bevidst",
+  "bevidste"
+ ],
+ "partner": "være bevidst om + noget",
+ "family": "bevidst → en bevidsthed",
+ "home": {
+  "id": "h",
+  "da": "Fly udleder meget CO2, og mange er blevet mere bevidste om klimaforandringerne.",
+  "en": "Planes emit a lot of CO2, and many people have become more aware of climate change.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:bevidst_om"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kvinde ved godt, at hendes forbrug af plast skader naturen.",
+   "o": [
+    "En kvinde ved godt, at hendes forbrug af plast skader naturen.",
+    "En mand har helt glemt, at det er hans fødselsdag.",
+    "Et barn sover trygt i sin seng."
+   ],
+   "why": {
+    "da": "bevidst om = vide og tænke på det.",
+    "en": "aware of = know and think about it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Forbrugerne er blevet mere bevidste.",
+   "en": "Consumers have become more aware.",
+   "a": "bevidste",
+   "o": [
+    "bevidste",
+    "bevidst",
+    "bevidsthed"
+   ],
+   "why": {
+    "da": "Flertal: bevidste med -e.",
+    "en": "Plural: bevidste with -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg er meget ___ om mine egne fejl.",
+   "en": "I am very aware of my own mistakes.",
+   "a": "bevidst",
+   "o": [
+    "bevidst",
+    "bevidste",
+    "bevidsthed"
+   ],
+   "clue": "Jeg",
+   "why": {
+    "da": "Ental: bevidst.",
+    "en": "Singular: bevidst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De unge er meget ___ om klimaet.",
+   "en": "The young are very aware of the climate.",
+   "a": "bevidste",
+   "o": [
+    "bevidste",
+    "bevidst",
+    "bevidsthed"
+   ],
+   "clue": "De unge",
+   "why": {
+    "da": "Flertal: tillægsord med -e.",
+    "en": "Plural: adjective with -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi skal være bevidste ___ vores forbrug.",
+   "en": "We should be aware of our consumption.",
+   "a": "om",
+   "o": [
+    "om",
+    "af",
+    "til"
+   ],
+   "clue": "bevidste",
+   "why": {
+    "da": "bevidst om + noget.",
+    "en": "aware of + something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han er ikke bevidst om problemet.",
+   "en": "He is not aware of the problem.",
+   "a": "He has not noticed that there is a problem.",
+   "o": [
+    "He has not noticed that there is a problem.",
+    "He made the problem on purpose.",
+    "He has already solved the problem."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke bevidst om = tænker ikke på det.",
+    "en": "not aware = does not think of it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hun ved godt, at sukker er usundt, så hun er ___ om, hvad hun spiser.",
+   "en": "She knows that sugar is unhealthy, so she is aware of what she eats.",
+   "a": "bevidst",
+   "clue": "Hun",
+   "why": {
+    "da": "Ental: bevidst om.",
+    "en": "Singular: bevidst om."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg er bevidst om risikoen.",
+   "en": "I am aware of the risk.",
+   "ok": [
+    "Jeg er bevidst om risikoen"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "bevidst om + noget.",
+    "en": "aware of + something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mine forældre er meget bevidste om deres helbred.",
+   "en": "My parents are very aware of their health.",
+   "ok": [
+    "Mine forældre er meget bevidste om deres (helbred|sundhed)"
+   ],
+   "clue": "forældre",
+   "why": {
+    "da": "forældre er flertal: bevidste.",
+    "en": "forældre is plural: bevidste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Firmaet er ___ om sit ansvar.",
+   "en": "The company is aware of its responsibility.",
+   "a": "bevidst",
+   "o": [
+    "bevidst",
+    "bevidste",
+    "bevidsthed"
+   ],
+   "clue": "Firmaet",
+   "why": {
+    "da": "firmaet er ental: bevidst.",
+    "en": "firmaet is singular: bevidst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi er alle blevet ___ om, at vand er dyrt.",
+   "en": "We have all become aware that water is expensive.",
+   "a": "bevidste",
+   "clue": "alle",
+   "why": {
+    "da": "vi alle: flertal, bevidste.",
+    "en": "we all: plural, bevidste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "sense",
+   "da": "Det var et bevidst valg at flytte på landet.",
+   "en": "It was a deliberate choice to move to the countryside.",
+   "a": "deliberate",
+   "o": [
+    "deliberate",
+    "unconscious",
+    "accidental"
+   ],
+   "clue": "valg",
+   "why": {
+    "da": "et bevidst valg = man har tænkt over det.",
+    "en": "a deliberate choice = thought through."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Er du bevidst om, hvad det koster?",
+   "en": "Are you aware of what it costs?",
+   "a": "bevidst",
+   "o": [
+    "bevidst",
+    "bevidste",
+    "bevidsthed"
+   ],
+   "why": {
+    "da": "du: ental, bevidst.",
+    "en": "du: singular, bevidst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

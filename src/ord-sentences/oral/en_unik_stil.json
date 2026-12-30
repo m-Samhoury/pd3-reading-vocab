@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:en_unik_stil",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en unik stil"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "den unikke stil"
+  },
+  {
+   "label": "Flertal",
+   "form": "unikke stile"
+  }
+ ],
+ "words": [
+  "unik",
+  "unikt",
+  "unikke",
+  "stil",
+  "stilen",
+  "stile"
+ ],
+ "partner": "have / finde en unik stil",
+ "family": "unik → noget unikt; stil → stilfuld",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at det er billigt, og man kan finde en unik stil, som ingen andre har.",
+  "en": "Another reason is that it is cheap, and you can find a unique style that nobody else has.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:en_unik_stil"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En pige syr selv sit tøj om, så ingen ligner hende.",
+   "o": [
+    "En pige syr selv sit tøj om, så ingen ligner hende.",
+    "En pige køber præcis det samme tøj som veninderne.",
+    "En pige går i skoleuniform hver dag."
+   ],
+   "why": {
+    "da": "Hendes tøj er helt hendes eget.",
+    "en": "Her clothes are all her own."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min farfar har en unik stil.",
+   "en": "My grandfather has a unique style.",
+   "a": "No one else dresses like my grandfather.",
+   "o": [
+    "No one else dresses like my grandfather.",
+    "My grandfather dresses like everyone else.",
+    "My grandfather only wears new clothes."
+   ],
+   "clue": "unik",
+   "why": {
+    "da": "unik = der er kun en af slagsen.",
+    "en": "unik = one of a kind."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Kunstneren har en helt ___ stil.",
+   "en": "The artist has a completely unique style.",
+   "a": "unik",
+   "o": [
+    "unik",
+    "unikt",
+    "unikke"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en stil: unik uden endelse.",
+    "en": "en-word: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle kan kende den ___ stil på lang afstand.",
+   "en": "Everyone can recognise the unique style from far away.",
+   "a": "unikke",
+   "o": [
+    "unikke",
+    "unik",
+    "unikt"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den + unikke.",
+    "en": "den + -e form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Det tager tid at finde ___ unik stil.",
+   "en": "It takes time to find a unique style.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "stil",
+   "why": {
+    "da": "stil er et en-ord.",
+    "en": "stil is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Restauranten har sin egen unikke stil.",
+   "en": "The restaurant has its own unique style.",
+   "a": "a special look that no other place has",
+   "o": [
+    "a special look that no other place has",
+    "a very common and ordinary look",
+    "very low prices"
+   ],
+   "clue": "egen",
+   "why": {
+    "da": "unik = helt særlig.",
+    "en": "unik = very special."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Genbrugstøj kan give dig en ___ stil, som ingen kan kopiere.",
+   "en": "Second-hand clothes can give you a unique style that no one can copy.",
+   "a": "unik",
+   "clue": "ingen kan kopiere",
+   "why": {
+    "da": "en ___ stil: unik.",
+    "en": "en-word: unik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han vil hellere have en unik stil end følge moden.",
+   "en": "He would rather have a unique style than follow fashion.",
+   "a": "He wants to dress in his own way.",
+   "o": [
+    "He wants to dress in his own way.",
+    "He wants to dress like the magazines.",
+    "He does not want to wear clothes."
+   ],
+   "clue": "hellere",
+   "why": {
+    "da": "Han vælger sin egen stil.",
+    "en": "He chooses his own style."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Min søster har en unik stil.",
+   "en": "My sister has a unique style.",
+   "ok": [
+    "Min søster har en unik stil"
+   ],
+   "why": {
+    "da": "en unik stil.",
+    "en": "en unik stil."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Man kan finde sin egen unikke stil.",
+   "en": "You can find your own unique style.",
+   "ok": [
+    "Man kan finde sin egen unikke stil",
+    "Du kan finde din egen unikke stil"
+   ],
+   "why": {
+    "da": "sin egen + unikke.",
+    "en": "after sin egen: -e form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun er kendt for sin unikke ___ med stærke farver og store hatte.",
+   "en": "She is known for her unique style with bright colours and big hats.",
+   "a": "stil",
+   "clue": "farver",
+   "why": {
+    "da": "sin unikke stil.",
+    "en": "her unique style."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "De to designere har hver deres ___ stil.",
+   "en": "The two designers each have their own unique style.",
+   "a": "unikke",
+   "o": [
+    "unikke",
+    "unik",
+    "unikt"
+   ],
+   "clue": "deres",
+   "why": {
+    "da": "Efter deres: -e.",
+    "en": "After deres: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Stilen er unik og meget personlig.",
+   "en": "The style is unique and very personal.",
+   "a": "unik",
+   "o": [
+    "unik",
+    "unikt",
+    "unikke"
+   ],
+   "why": {
+    "da": "stilen er unik: en-ord.",
+    "en": "en-word: unik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

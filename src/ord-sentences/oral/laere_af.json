@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "o:laere_af",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at lære af"
+  },
+  {
+   "label": "Nutid",
+   "form": "lærer af"
+  },
+  {
+   "label": "Datid",
+   "form": "lærte af"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har lært af"
+  }
+ ],
+ "words": [
+  "lære",
+  "lærer",
+  "lærte",
+  "lært"
+ ],
+ "partner": "lære + noget + af + nogen · lære af sine fejl",
+ "family": "at lære → en lærer → læring",
+ "home": {
+  "id": "h",
+  "da": "På den ene side beskytter det børnene, fordi de ikke lærer mere kriminalitet af voksne i fængslet.",
+  "en": "On the one hand, it protects the children, because they don't learn more crime from adults in prison.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:laere_af"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En dreng ser sin far lave mad og kan bagefter selv lave retten.",
+   "o": [
+    "En dreng ser sin far lave mad og kan bagefter selv lave retten.",
+    "En dreng spiser frokost alene i kantinen.",
+    "En dreng låner sin fars cykel uden at spørge."
+   ],
+   "why": {
+    "da": "Han får viden fra en anden person.",
+    "en": "He gets knowledge from another person."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Jeg lærte meget af min gamle chef.",
+   "en": "I learned a lot from my old boss.",
+   "a": "lærte",
+   "o": [
+    "lærte",
+    "lærer",
+    "lært"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Da jeg var lille, ___ jeg at strikke af min mormor.",
+   "en": "When I was little, I learned to knit from my grandmother.",
+   "a": "lærte",
+   "o": [
+    "lærte",
+    "lærer",
+    "lære"
+   ],
+   "clue": "Da jeg var lille",
+   "why": {
+    "da": "Da + var: datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ___ meget af de fejl.",
+   "en": "We have learned a lot from those mistakes.",
+   "a": "lært",
+   "o": [
+    "lært",
+    "lærte",
+    "lærer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + lært.",
+    "en": "har + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Børn lærer sprog hurtigt ___ hinanden.",
+   "en": "Children quickly learn languages from each other.",
+   "a": "af",
+   "o": [
+    "af",
+    "til",
+    "på"
+   ],
+   "clue": "hinanden",
+   "why": {
+    "da": "lære af nogen.",
+    "en": "learn from = lære af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Man skal lære af sine fejl.",
+   "en": "You must learn from your mistakes.",
+   "a": "Use your mistakes to do better next time.",
+   "o": [
+    "Use your mistakes to do better next time.",
+    "Teach others how to make mistakes.",
+    "Forget your mistakes as fast as you can."
+   ],
+   "clue": "fejl",
+   "why": {
+    "da": "lære af = blive klogere af noget.",
+    "en": "become wiser from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Nye medarbejdere kan ___ meget af de erfarne.",
+   "en": "New employees can learn a lot from the experienced ones.",
+   "a": "lære",
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvad har du lært af kurset?",
+   "en": "What have you learned from the course?",
+   "ok": [
+    "Hvad har (du|I) lært af (kurset|forløbet)"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har lært af.",
+    "en": "have learned from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Børn lærer meget af deres forældre.",
+   "en": "Children learn a lot from their parents.",
+   "ok": [
+    "Børn lærer (meget|en masse) af deres forældre",
+    "Af deres forældre lærer børn (meget|en masse)"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "lære noget af nogen.",
+    "en": "learn something from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hver dag ___ jeg noget nyt af mine kolleger.",
+   "en": "Every day I learn something new from my colleagues.",
+   "a": "lærer",
+   "o": [
+    "lærer",
+    "lære",
+    "lært"
+   ],
+   "clue": "Hver dag",
+   "why": {
+    "da": "Sætningen mangler et udsagnsord i nutid.",
+    "en": "Needs a present verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Han prøver at ___ af dem, der har gjort det før.",
+   "en": "He tries to learn from those who have done it before.",
+   "a": "lære",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han har lært alt om biler af sin onkel.",
+   "en": "He has learned everything about cars from his uncle.",
+   "a": "His uncle taught him about cars.",
+   "o": [
+    "His uncle taught him about cars.",
+    "He taught his uncle about cars.",
+    "He bought a car from his uncle."
+   ],
+   "clue": "af sin onkel",
+   "why": {
+    "da": "lære af nogen = få viden fra dem.",
+    "en": "get knowledge from someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han lærer dansk af sin nabo.",
+   "en": "He is learning Danish from his neighbour.",
+   "a": "lærer",
+   "o": [
+    "lærer",
+    "lærte",
+    "lære"
+   ],
+   "why": {
+    "da": "-er: nutid.",
+    "en": "-er: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
