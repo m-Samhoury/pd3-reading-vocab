@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:opklare",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at opklare"
+  },
+  {
+   "label": "Nutid",
+   "form": "opklarer"
+  },
+  {
+   "label": "Datid",
+   "form": "opklarede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har opklaret"
+  }
+ ],
+ "words": [
+  "opklare",
+  "opklarer",
+  "opklarede",
+  "opklaret"
+ ],
+ "partner": "opklare en forbrydelse · en sag · et mord",
+ "family": "at opklare → en opklaring",
+ "home": {
+  "id": "h",
+  "da": "På den ene side får politiet bedre mulighed for at opklare forbrydelser, fordi de kan se, hvad folk har gjort.",
+  "en": "On the one hand, the police get a better chance to solve crimes, because they can see what people have done.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:opklare"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Politiet opklarer mange sager ved hjælp af video.",
+   "en": "The police solve many cases with the help of video.",
+   "a": "opklarer",
+   "o": [
+    "opklarer",
+    "opklare",
+    "opklaret"
+   ],
+   "why": {
+    "da": "opklarer = nutid.",
+    "en": "opklarer = present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Sagen blev aldrig opklaret.",
+   "en": "The case was never solved.",
+   "a": "Nobody found out what really happened.",
+   "o": [
+    "Nobody found out what really happened.",
+    "The case never went to the newspapers.",
+    "The case was closed with a confession."
+   ],
+   "why": {
+    "da": "opklare = finde ud af, hvad der skete.",
+    "en": "Find out what happened."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det kan tage år at ___ et mord.",
+   "en": "It can take years to solve a murder.",
+   "a": "opklare",
+   "o": [
+    "opklare",
+    "opklarer",
+    "opklaret"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navneform.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Nu har betjentene endelig ___ indbruddet.",
+   "en": "Now the officers have finally solved the burglary.",
+   "a": "opklaret",
+   "o": [
+    "opklaret",
+    "opklare",
+    "opklarede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + opklaret.",
+    "en": "har + opklaret."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Med DNA-spor kan man opklare gamle ___.",
+   "en": "With DNA traces you can solve old crimes.",
+   "a": "forbrydelser",
+   "o": [
+    "forbrydelser",
+    "fængsler",
+    "betjente"
+   ],
+   "clue": "opklare",
+   "why": {
+    "da": "Man opklarer forbrydelser.",
+    "en": "You solve crimes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Vidner er vigtige, når politiet skal ___ en sag.",
+   "en": "Witnesses are important when the police have to solve a case.",
+   "a": "opklare",
+   "clue": "skal",
+   "why": {
+    "da": "skal + navneform.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Lad os holde et møde og opklare misforståelsen.",
+   "en": "Let's have a meeting and clear up the misunderstanding.",
+   "a": "clear up",
+   "o": [
+    "clear up",
+    "cover up",
+    "make worse"
+   ],
+   "why": {
+    "da": "opklare = gøre noget klart.",
+    "en": "Make something clear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kun få cykeltyverier bliver opklaret.",
+   "en": "Only a few bicycle thefts are solved.",
+   "a": "Most bike thieves are never found.",
+   "o": [
+    "Most bike thieves are never found.",
+    "Very few bikes are stolen.",
+    "Most stolen bikes are returned."
+   ],
+   "why": {
+    "da": "få opklaret: tyven findes sjældent.",
+    "en": "The thief is rarely found."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Politiet har opklaret sagen.",
+   "en": "The police have solved the case.",
+   "ok": [
+    "Politiet har opklaret sagen"
+   ],
+   "why": {
+    "da": "have solved = har opklaret.",
+    "en": "Present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kameraer kan hjælpe med at opklare forbrydelser.",
+   "en": "Cameras can help to solve crimes.",
+   "ok": [
+    "(Kameraer|Kameraerne) kan hjælpe med at opklare forbrydelser",
+    "(Kameraer|Kameraerne) kan hjælpe til med at opklare forbrydelser"
+   ],
+   "why": {
+    "da": "hjælpe med at + navneform.",
+    "en": "help to = hjælpe med at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "I går ___ politiet endelig det gamle mord.",
+   "en": "Yesterday the police finally solved the old murder.",
+   "a": "opklarede",
+   "clue": "går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Detektiven har opklaret gåden.",
+   "en": "The detective has solved the mystery.",
+   "a": "opklaret",
+   "o": [
+    "opklaret",
+    "opklare",
+    "opklarer"
+   ],
+   "why": {
+    "da": "har opklaret = førnutid.",
+    "en": "Present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Uden vidner ___ man sjældent et overfald.",
+   "en": "Without witnesses an assault is rarely solved.",
+   "a": "opklarer",
+   "o": [
+    "opklarer",
+    "opklare",
+    "opklaret"
+   ],
+   "clue": "sjældent",
+   "why": {
+    "da": "man + nutid: opklarer.",
+    "en": "man + present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

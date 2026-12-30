@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:vente_paa_tur",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at vente på tur"
+  },
+  {
+   "label": "Nutid",
+   "form": "venter på tur"
+  },
+  {
+   "label": "Datid",
+   "form": "ventede på tur"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har ventet på tur"
+  }
+ ],
+ "words": [
+  "vente",
+  "venter",
+  "ventede",
+  "ventet",
+  "tur"
+ ],
+ "partner": "vente på tur · vente på sin tur",
+ "family": "at vente → ventetid → en venteliste",
+ "home": {
+  "id": "h",
+  "da": "De møder andre børn hver dag, og de lærer at dele og vente på tur.",
+  "en": "They meet other children every day, and they learn to share and to wait their turn.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vente_paa_tur"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Du må vente på tur ligesom alle andre.",
+   "en": "You must wait your turn like everyone else.",
+   "a": "Others go first, and then it is you.",
+   "o": [
+    "Others go first, and then it is you.",
+    "You can go before the others.",
+    "You should go on a trip later."
+   ],
+   "clue": "tur",
+   "why": {
+    "da": "Man venter, til det er ens tur.",
+    "en": "You wait until it is your turn."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi ventede på tur ved kassen.",
+   "en": "We waited our turn at the checkout.",
+   "a": "ventede",
+   "o": [
+    "ventede",
+    "venter",
+    "ventet"
+   ],
+   "why": {
+    "da": "ventede er datid.",
+    "en": "ventede is the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ jeg på tur i en hel time hos lægen.",
+   "en": "Yesterday I waited my turn for a whole hour at the doctor's.",
+   "a": "ventede",
+   "o": [
+    "ventede",
+    "venter",
+    "ventet"
+   ],
+   "clue": "går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Børnene har ___ pænt på tur ved rutsjebanen.",
+   "en": "The children have waited their turn nicely at the slide.",
+   "a": "ventet",
+   "o": [
+    "ventet",
+    "ventede",
+    "venter"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + ventet.",
+    "en": "har + ventet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Alle skal vente ___ tur, før de får mad.",
+   "en": "Everyone must wait their turn before they get food.",
+   "a": "på",
+   "o": [
+    "på",
+    "til",
+    "for"
+   ],
+   "clue": "vente",
+   "why": {
+    "da": "vente på tur.",
+    "en": "wait your turn = vente på tur."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Der er kun én gynge, så du må vente på ___.",
+   "en": "There is only one swing, so you have to wait your turn.",
+   "a": "tur",
+   "clue": "vente",
+   "why": {
+    "da": "vente på tur, uden en.",
+    "en": "vente på tur: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "I børnehaven øver de sig i at vente på tur.",
+   "en": "In kindergarten they practise waiting their turn.",
+   "a": "letting others go first without pushing",
+   "o": [
+    "letting others go first without pushing",
+    "waiting for a bus to a museum",
+    "walking in a line in the park"
+   ],
+   "clue": "vente",
+   "why": {
+    "da": "tur = når det er din gang.",
+    "en": "tur = your go."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvorfor vil han ikke vente på tur?",
+   "en": "Why won't he wait his turn?",
+   "ok": [
+    "Hvorfor vil han ikke vente på (tur|sin tur)"
+   ],
+   "why": {
+    "da": "vente på tur.",
+    "en": "wait your turn = vente på tur."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun venter på sin tur.",
+   "en": "She is waiting for her turn.",
+   "ok": [
+    "Hun (venter|står og venter) på (sin tur|tur)"
+   ],
+   "why": {
+    "da": "sin = hendes egen.",
+    "en": "sin = her own."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Det er svært for en treårig at ___ på tur.",
+   "en": "It is hard for a three-year-old to wait their turn.",
+   "a": "vente",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lige nu står patienterne og ___ på tur.",
+   "en": "Right now the patients are waiting their turn.",
+   "a": "venter",
+   "o": [
+    "venter",
+    "ventede",
+    "vente"
+   ],
+   "clue": "står",
+   "why": {
+    "da": "står og + samme tid: nutid.",
+    "en": "står og + same tense: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han sprang køen over i stedet for at vente på tur.",
+   "en": "He jumped the queue instead of waiting his turn.",
+   "a": "He did not let the others go first.",
+   "o": [
+    "He did not let the others go first.",
+    "He let everyone go before him.",
+    "He went home without queueing."
+   ],
+   "clue": "sprang",
+   "why": {
+    "da": "springe køen over = gå foran.",
+    "en": "jump the queue = go ahead of others."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Jeg venter stadig på tur.",
+   "en": "I am still waiting my turn.",
+   "a": "venter",
+   "o": [
+    "venter",
+    "ventede",
+    "vente"
+   ],
+   "why": {
+    "da": "venter er nutid.",
+    "en": "venter is present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,279 @@
+{
+ "v": 1,
+ "id": "o:oekonomisk_pres",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "et økonomisk pres"
+  },
+  {
+   "label": "Bestemt",
+   "form": "det økonomiske pres"
+  }
+ ],
+ "words": [
+  "økonomisk",
+  "økonomiske",
+  "pres",
+  "presset"
+ ],
+ "partner": "være under økonomisk pres · lægge pres på",
+ "family": "at presse → et pres → presset",
+ "home": {
+  "id": "h",
+  "da": "På den anden side får folk lavere løn, og det kan give økonomisk pres for mange familier.",
+  "en": "On the other hand, people get a lower salary, and that can create financial pressure for many families.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:oekonomisk_pres"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Regningerne hober sig op, og pengene rækker ikke til slutningen af måneden.",
+   "o": [
+    "Regningerne hober sig op, og pengene rækker ikke til slutningen af måneden.",
+    "Familien har arvet penge og planlægger en lang rejse.",
+    "Familien skal vælge, hvilken film de vil se."
+   ],
+   "why": {
+    "da": "Pengene presser familien.",
+    "en": "Money puts the family under strain."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Mange familier er under økonomisk pres.",
+   "en": "Many families are under financial pressure.",
+   "a": "Many families are struggling with money.",
+   "o": [
+    "Many families are struggling with money.",
+    "Many families are saving a lot.",
+    "Many families work in finance."
+   ],
+   "why": {
+    "da": "De har svært ved at få pengene til at slå til.",
+    "en": "Money is hard to stretch."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Arbejdsløshed giver et stort ___ pres.",
+   "en": "Unemployment creates great financial pressure.",
+   "a": "økonomisk",
+   "o": [
+    "økonomisk",
+    "økonomiske",
+    "økonomi"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et ... pres: økonomisk (ingen -t efter -sk).",
+    "en": "-sk adjectives take no -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det ___ pres gør, at han ikke kan sove.",
+   "en": "The financial pressure means he can't sleep.",
+   "a": "økonomiske",
+   "o": [
+    "økonomiske",
+    "økonomisk",
+    "økonomi"
+   ],
+   "clue": "Det",
+   "why": {
+    "da": "Efter det: -e.",
+    "en": "After det: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Familien er ___ økonomisk pres efter skilsmissen.",
+   "en": "The family is under financial pressure after the divorce.",
+   "a": "under",
+   "o": [
+    "under",
+    "i",
+    "til"
+   ],
+   "clue": "pres",
+   "why": {
+    "da": "være under pres.",
+    "en": "under pressure = under pres."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Stigende priser lægger et økonomisk ___ på de unge.",
+   "en": "Rising prices put financial pressure on young people.",
+   "a": "pres",
+   "clue": "lægger",
+   "why": {
+    "da": "lægge pres på.",
+    "en": "put pressure on = lægge pres på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det økonomiske pres får nogle til at tage et ekstra job.",
+   "en": "Financial pressure makes some people take an extra job.",
+   "a": "stress caused by lack of money",
+   "o": [
+    "stress caused by lack of money",
+    "a demand from the boss",
+    "an offer of a higher salary"
+   ],
+   "why": {
+    "da": "pres på grund af penge.",
+    "en": "Pressure because of money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Med to lønninger mindsker man det økonomiske pres.",
+   "en": "With two salaries you reduce the financial pressure.",
+   "a": "Two salaries make money worries smaller.",
+   "o": [
+    "Two salaries make money worries smaller.",
+    "Two salaries make taxes disappear.",
+    "Two salaries create more stress."
+   ],
+   "why": {
+    "da": "mindske = gøre mindre.",
+    "en": "mindske = make smaller."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det økonomiske pres er stort.",
+   "en": "The financial pressure is great.",
+   "ok": [
+    "Det økonomiske pres er (stort|hårdt)"
+   ],
+   "why": {
+    "da": "det + økonomiske pres.",
+    "en": "det + -e: det økonomiske pres."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Deltid kan give økonomisk pres.",
+   "en": "Part-time work can create financial pressure.",
+   "ok": [
+    "(Deltid|Deltidsarbejde) kan (give|skabe) (økonomisk|et økonomisk) pres"
+   ],
+   "why": {
+    "da": "give økonomisk pres.",
+    "en": "create pressure = give pres."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Da han blev fyret, voksede det økonomiske ___.",
+   "en": "When he was fired, the financial pressure grew.",
+   "a": "pres",
+   "clue": "økonomiske",
+   "why": {
+    "da": "det økonomiske pres: uden -et efter det + tillægsord.",
+    "en": "No -et ending after det + adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Presset bliver større, når huslejen stiger.",
+   "en": "The pressure grows when the rent goes up.",
+   "a": "presset",
+   "o": [
+    "presset",
+    "pres",
+    "presser"
+   ],
+   "why": {
+    "da": "-et: bestemt form.",
+    "en": "-et: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Studerende med små børn mærker et hårdt ___ pres.",
+   "en": "Students with small children feel a hard financial pressure.",
+   "a": "økonomisk",
+   "o": [
+    "økonomisk",
+    "økonomiske",
+    "økonomi"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et hårdt økonomisk pres.",
+    "en": "et ... pres: økonomisk."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

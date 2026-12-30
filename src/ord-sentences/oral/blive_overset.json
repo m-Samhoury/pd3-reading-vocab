@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:blive_overset",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at blive overset"
+  },
+  {
+   "label": "Nutid",
+   "form": "bliver overset"
+  },
+  {
+   "label": "Datid",
+   "form": "blev overset"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er blevet overset"
+  }
+ ],
+ "words": [
+  "blive",
+  "bliver",
+  "blev",
+  "blevet",
+  "overset"
+ ],
+ "partner": "blive overset af + nogen · føle sig overset",
+ "family": "at overse → overset",
+ "home": {
+  "id": "h",
+  "da": "På den anden side kan nogle elever blive overset, fordi de dygtige keder sig, og de svage ikke kan følge med.",
+  "en": "On the other hand, some pupils can be overlooked, because the able ones get bored, and the weak ones can't keep up.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:blive_overset"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Emil rækker hånden op hele timen, men læreren ser ham aldrig.",
+   "o": [
+    "Emil rækker hånden op hele timen, men læreren ser ham aldrig.",
+    "Emil får ros foran hele klassen.",
+    "Emil kommer for sent og undskylder."
+   ],
+   "why": {
+    "da": "Ingen lægger mærke til ham.",
+    "en": "Nobody notices him."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "De stille børn bliver ofte overset.",
+   "en": "The quiet children are often overlooked.",
+   "a": "People often fail to notice the quiet children.",
+   "o": [
+    "People often fail to notice the quiet children.",
+    "People often watch the quiet children closely.",
+    "The quiet children often fail to see things."
+   ],
+   "why": {
+    "da": "blive overset = ingen lægger mærke til én.",
+    "en": "Nobody notices you."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Ingen børn må ___ overset.",
+   "en": "No children must be overlooked.",
+   "a": "blive",
+   "o": [
+    "blive",
+    "bliver",
+    "blevet"
+   ],
+   "clue": "må",
+   "why": {
+    "da": "Efter må: navneform.",
+    "en": "After må: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Problemet er desværre ___ overset i mange år.",
+   "en": "Unfortunately the problem has been overlooked for many years.",
+   "a": "blevet",
+   "o": [
+    "blevet",
+    "blive",
+    "blev"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + blevet (førnutid).",
+    "en": "er + blevet (present perfect)."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun føler sig ___ af sin chef.",
+   "en": "She feels overlooked by her boss.",
+   "a": "overset",
+   "o": [
+    "overset",
+    "overse",
+    "overså"
+   ],
+   "clue": "føler",
+   "why": {
+    "da": "føle sig overset.",
+    "en": "feel overlooked = føle sig overset."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "I en stor klasse kan et barn nemt blive ___.",
+   "en": "In a big class a child can easily be overlooked.",
+   "a": "overset",
+   "clue": "blive",
+   "why": {
+    "da": "blive overset.",
+    "en": "be overlooked = blive overset."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Ældre ansøgere bliver tit overset, selvom de har erfaring.",
+   "en": "Older applicants are often overlooked even though they have experience.",
+   "a": "ignored or not considered",
+   "o": [
+    "ignored or not considered",
+    "watched over carefully",
+    "chosen first"
+   ],
+   "why": {
+    "da": "Man ser ikke på dem.",
+    "en": "Nobody considers them."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han blev overset, da der skulle vælges en ny leder.",
+   "en": "He was overlooked when a new manager was to be chosen.",
+   "a": "Nobody considered him for the job.",
+   "o": [
+    "Nobody considered him for the job.",
+    "He was chosen as the new manager.",
+    "He did not see the job advert."
+   ],
+   "why": {
+    "da": "Ingen tænkte på ham.",
+    "en": "Nobody thought of him."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mit forslag blev overset.",
+   "en": "My suggestion was overlooked.",
+   "ok": [
+    "Mit forslag blev overset"
+   ],
+   "why": {
+    "da": "was overlooked = blev overset.",
+    "en": "Past passive with blev."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil ikke blive overset.",
+   "en": "I don't want to be overlooked.",
+   "ok": [
+    "Jeg vil ikke blive overset",
+    "Jeg ønsker ikke at blive overset",
+    "Jeg har ikke lyst til at blive overset"
+   ],
+   "why": {
+    "da": "vil + blive.",
+    "en": "vil + blive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Dengang ___ mange piger med ADHD overset.",
+   "en": "Back then many girls with ADHD were overlooked.",
+   "a": "blev",
+   "clue": "Dengang",
+   "why": {
+    "da": "Dengang: datid.",
+    "en": "Back then: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Gode idéer bliver nogle gange overset på møderne.",
+   "en": "Good ideas are sometimes overlooked at meetings.",
+   "a": "bliver",
+   "o": [
+    "bliver",
+    "blive",
+    "blevet"
+   ],
+   "why": {
+    "da": "bliver = nutid.",
+    "en": "bliver = present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvis læreren har travlt, ___ de svage elever let overset.",
+   "en": "If the teacher is busy, the weak pupils are easily overlooked.",
+   "a": "bliver",
+   "o": [
+    "bliver",
+    "blive",
+    "blevet"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "Nutid: bliver.",
+    "en": "Present tense: bliver."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "o:tyveri",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et tyveri"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "tyveriet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "tyverier"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "tyverierne"
+  }
+ ],
+ "words": [
+  "tyveri",
+  "tyveriet",
+  "tyverier",
+  "tyverierne"
+ ],
+ "partner": "begå et tyveri · forebygge tyveri · anmelde et tyveri",
+ "family": "en tyv → et tyveri",
+ "home": {
+  "id": "h",
+  "da": "Der sker ofte tyverier i butikker og på tankstationer, og kameraerne kan hjælpe med at forebygge det.",
+  "en": "There is often theft in shops and at petrol stations, and the cameras can help prevent it.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tyveri"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Butikken har meldt et tyveri til politiet.",
+   "en": "The shop has reported a theft to the police.",
+   "a": "tyveri",
+   "o": [
+    "tyveri",
+    "tyveriet",
+    "tyverier"
+   ],
+   "why": {
+    "da": "et tyveri: ubestemt ental.",
+    "en": "Indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Han blev dømt for tyveri.",
+   "en": "He was convicted of theft.",
+   "a": "He was found guilty of stealing.",
+   "o": [
+    "He was found guilty of stealing.",
+    "He was found guilty of lying.",
+    "He was robbed."
+   ],
+   "why": {
+    "da": "tyveri = at stjæle.",
+    "en": "tyveri = stealing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Politiet har opklaret flere ___ i området.",
+   "en": "The police have solved several thefts in the area.",
+   "a": "tyverier",
+   "o": [
+    "tyverier",
+    "tyveri",
+    "tyveriet"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "several + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Efter ___ i går har vi skiftet låsen.",
+   "en": "After the theft yesterday we changed the lock.",
+   "a": "tyveriet",
+   "o": [
+    "tyveriet",
+    "stjålet",
+    "stjæle"
+   ],
+   "clue": "går",
+   "why": {
+    "da": "Et bestemt tyveri: tyveriet.",
+    "en": "One particular theft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Kameraer skal ___ tyveri i butikkerne.",
+   "en": "Cameras are meant to prevent theft in the shops.",
+   "a": "forebygge",
+   "o": [
+    "forebygge",
+    "forbyde",
+    "begå"
+   ],
+   "clue": "Kameraer",
+   "why": {
+    "da": "forebygge = sørge for, at det ikke sker.",
+    "en": "forebygge = prevent."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis din cykel bliver stjålet, skal du anmelde ___.",
+   "en": "If your bike is stolen, you must report the theft.",
+   "a": "tyveriet",
+   "clue": "stjålet",
+   "why": {
+    "da": "Det bestemte tyveri.",
+    "en": "That particular theft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Forsikringen dækker tyveri fra bilen.",
+   "en": "The insurance covers theft from the car.",
+   "a": "things being stolen",
+   "o": [
+    "things being stolen",
+    "damage from a crash",
+    "a flat tyre"
+   ],
+   "why": {
+    "da": "tyveri = noget bliver stjålet.",
+    "en": "Something is stolen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Antallet af tyverier er faldet i byen.",
+   "en": "The number of thefts has fallen in the town.",
+   "a": "Fewer things are being stolen.",
+   "o": [
+    "Fewer things are being stolen.",
+    "Fewer people are being caught.",
+    "More things are being stolen."
+   ],
+   "why": {
+    "da": "faldet = færre.",
+    "en": "Fallen = fewer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der sker mange tyverier om natten.",
+   "en": "Many thefts happen at night.",
+   "ok": [
+    "Der (sker|er) mange tyverier om natten",
+    "Om natten (sker|er) der mange tyverier",
+    "Mange tyverier sker om natten"
+   ],
+   "why": {
+    "da": "mange + tyverier.",
+    "en": "many + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil anmelde et tyveri.",
+   "en": "I want to report a theft.",
+   "ok": [
+    "Jeg vil (gerne anmelde|anmelde|gerne melde|melde) et tyveri"
+   ],
+   "why": {
+    "da": "anmelde et tyveri.",
+    "en": "report a theft."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Der har været tre ___ på lageret i år.",
+   "en": "There have been three thefts at the warehouse this year.",
+   "a": "tyverier",
+   "clue": "tre",
+   "why": {
+    "da": "tre + flertal: tyverier.",
+    "en": "three + plural: tyverier."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Tyverierne sker oftest i december.",
+   "en": "The thefts happen most often in December.",
+   "a": "tyverierne",
+   "o": [
+    "tyverierne",
+    "tyverier",
+    "tyveriet"
+   ],
+   "why": {
+    "da": "-erne: bestemt flertal.",
+    "en": "-erne: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Der blev begået et ___ på tankstationen.",
+   "en": "A theft was committed at the petrol station.",
+   "a": "tyveri",
+   "o": [
+    "tyveri",
+    "tyveriet",
+    "tyverier"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + ubestemt ental.",
+    "en": "et + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:taettere",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Grundform",
+   "form": "tæt"
+  },
+  {
+   "label": "Sammenligning",
+   "form": "tættere"
+  },
+  {
+   "label": "Størst grad",
+   "form": "tættest"
+  }
+ ],
+ "words": [
+  "tæt",
+  "tætte",
+  "tættere",
+  "tættest"
+ ],
+ "partner": "en tættere relation til + nogen · tættere på",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at forældrene gerne vil have en tættere relation til deres børn.",
+  "en": "One reason is that parents want a closer relationship with their children.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:taettere"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Efter turen sammen taler du og din bror mere med hinanden end før.",
+   "o": [
+    "Efter turen sammen taler du og din bror mere med hinanden end før.",
+    "Efter turen sammen ringer du og din bror næsten aldrig til hinanden.",
+    "Efter turen sammen flytter din bror langt væk fra dig."
+   ],
+   "why": {
+    "da": "I kender hinanden bedre nu.",
+    "en": "You are closer to each other now."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Vi er kommet tættere på hinanden.",
+   "en": "We have become closer to each other.",
+   "a": "Our relationship is stronger than before.",
+   "o": [
+    "Our relationship is stronger than before.",
+    "We live further apart than before.",
+    "We argue more often than before."
+   ],
+   "clue": "tættere",
+   "why": {
+    "da": "tættere på nogen = mere nær.",
+    "en": "closer to someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Skolen ligger ___ på stationen end biblioteket.",
+   "en": "The school is closer to the station than the library is.",
+   "a": "tættere",
+   "o": [
+    "tættere",
+    "tæt",
+    "tættest"
+   ],
+   "clue": "end",
+   "why": {
+    "da": "end kræver sammenligning: tættere.",
+    "en": "end needs the comparative: tættere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Af alle mine venner står Sara mig ___.",
+   "en": "Of all my friends, Sara is closest to me.",
+   "a": "tættest",
+   "o": [
+    "tættest",
+    "tættere",
+    "tætte"
+   ],
+   "clue": "alle",
+   "why": {
+    "da": "Af alle: størst grad.",
+    "en": "Of all: superlative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mange fædre ønsker en tættere relation ___ deres børn.",
+   "en": "Many fathers want a closer relationship with their children.",
+   "a": "til",
+   "o": [
+    "til",
+    "af",
+    "om"
+   ],
+   "clue": "relation",
+   "why": {
+    "da": "en relation til nogen.",
+    "en": "a relationship with = relation til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Før sad vi tæt, men nu sidder vi endnu ___ sammen.",
+   "en": "Before we sat close, but now we sit even closer together.",
+   "a": "tættere",
+   "clue": "endnu",
+   "why": {
+    "da": "endnu + sammenligning: tættere.",
+    "en": "even + comparative: tættere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Kommunen vil have et tættere samarbejde med skolerne.",
+   "en": "The municipality wants closer cooperation with the schools.",
+   "a": "more contact and working together",
+   "o": [
+    "more contact and working together",
+    "shorter distance between the buildings",
+    "less contact with each other"
+   ],
+   "clue": "samarbejde",
+   "why": {
+    "da": "tættere samarbejde = mere sammen.",
+    "en": "closer cooperation = more together."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi bor tættere på byen nu.",
+   "en": "We live closer to the city now.",
+   "ok": [
+    "Vi bor tættere på byen nu",
+    "(Vi bor nu|Nu bor vi) tættere på byen"
+   ],
+   "why": {
+    "da": "tættere på + sted.",
+    "en": "closer to = tættere på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "De har en tæt relation.",
+   "en": "They have a close relationship.",
+   "ok": [
+    "De har (en tæt relation|et tæt forhold)",
+    "De har et tæt forhold til hinanden",
+    "De har en tæt relation til hinanden"
+   ],
+   "why": {
+    "da": "en tæt relation.",
+    "en": "a close relationship."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Jo mere vi taler sammen, jo ___ bliver vores forhold.",
+   "en": "The more we talk, the closer our relationship becomes.",
+   "a": "tættere",
+   "clue": "Jo",
+   "why": {
+    "da": "jo mere ..., jo + sammenligning.",
+    "en": "the more ..., the + comparative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Søskende har ofte et meget ___ forhold til hinanden.",
+   "en": "Siblings often have a very close relationship with each other.",
+   "a": "tæt",
+   "o": [
+    "tæt",
+    "tætte",
+    "tættest"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et ... forhold: tæt, uden -e.",
+    "en": "et ... forhold: tæt, without -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kom lidt tættere på.",
+   "en": "Come a little closer.",
+   "a": "tættere",
+   "o": [
+    "tættere",
+    "tættest",
+    "tæt"
+   ],
+   "why": {
+    "da": "-ere: sammenligning.",
+    "en": "-ere: comparative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Jeg bor tættest på skolen af os tre.",
+   "en": "I live closest to the school of the three of us.",
+   "a": "The other two live further from the school.",
+   "o": [
+    "The other two live further from the school.",
+    "The other two live nearer than I do.",
+    "All three live equally far away."
+   ],
+   "clue": "tættest",
+   "why": {
+    "da": "tættest = ingen er tættere.",
+    "en": "tættest = no one is closer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
