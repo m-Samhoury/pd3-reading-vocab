@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "o:udlede_co2",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at udlede CO2"
+  },
+  {
+   "label": "Nutid",
+   "form": "udleder CO2"
+  },
+  {
+   "label": "Datid",
+   "form": "udledte CO2"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har udledt CO2"
+  }
+ ],
+ "words": [
+  "udlede",
+  "udleder",
+  "udledte",
+  "udledt",
+  "udledes",
+  "CO2"
+ ],
+ "partner": "udlede CO2 · en udledning af CO2",
+ "family": "at udlede → en udledning",
+ "home": {
+  "id": "h",
+  "da": "Fly udleder meget CO2, og mange er blevet mere bevidste om klimaforandringerne.",
+  "en": "Planes emit a lot of CO2, and many people have become more aware of climate change.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:udlede_co2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Røg og gas kommer ud af en gammel bil, når den kører.",
+   "o": [
+    "Røg og gas kommer ud af en gammel bil, når den kører.",
+    "En dreng planter et træ i skoven.",
+    "En kvinde hænger vasketøj til tørre ude."
+   ],
+   "why": {
+    "da": "udlede = sende ud i luften.",
+    "en": "udlede = send out into the air."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Fabrikken udledte store mængder CO2.",
+   "en": "The factory emitted large amounts of CO2.",
+   "a": "udledte",
+   "o": [
+    "udledte",
+    "udleder",
+    "udlede"
+   ],
+   "why": {
+    "da": "udledte er datid.",
+    "en": "udledte is past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "En elbil vil ___ mindre CO2 på en lang tur.",
+   "en": "An electric car will emit less CO2 on a long trip.",
+   "a": "udlede",
+   "o": [
+    "udlede",
+    "udleder",
+    "udledte"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "Efter vil kommer navnemåden.",
+    "en": "After vil comes the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Landet har ___ mindre CO2 siden 1990.",
+   "en": "The country has emitted less CO2 since 1990.",
+   "a": "udledt",
+   "o": [
+    "udledt",
+    "udledte",
+    "udlede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + udledt.",
+    "en": "har + udledt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Udledningen ___ CO2 fra trafikken skal ned.",
+   "en": "The emission of CO2 from traffic must come down.",
+   "a": "af",
+   "o": [
+    "af",
+    "til",
+    "om"
+   ],
+   "clue": "Udledningen",
+   "why": {
+    "da": "udledningen af + stoffet.",
+    "en": "the emission of + the substance."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Gamle biler udleder ikke kun CO2, men også andre gasser.",
+   "en": "Old cars emit not only CO2 but also other gases.",
+   "a": "Such cars give off more than one gas.",
+   "o": [
+    "Such cars give off more than one gas.",
+    "Such cars take in only clean air.",
+    "Such cars give off no gas at all."
+   ],
+   "clue": "også",
+   "why": {
+    "da": "udlede = give gas fra sig.",
+    "en": "udlede = give off."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Kulkraftværker ___ meget CO2, og derfor vil man lukke dem.",
+   "en": "Coal power stations emit a lot of CO2, and therefore people want to close them.",
+   "a": "udleder",
+   "clue": "CO2",
+   "why": {
+    "da": "udlede CO2, i nutid: udleder.",
+    "en": "udlede CO2, present: udleder."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Biler udleder CO2.",
+   "en": "Cars emit CO2.",
+   "ok": [
+    "Biler udleder CO2"
+   ],
+   "clue": "udleder",
+   "why": {
+    "da": "udlede CO2 uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal udlede mindre CO2.",
+   "en": "We must emit less CO2.",
+   "ok": [
+    "Vi (skal|må) udlede mindre CO2",
+    "Vi er nødt til at udlede mindre CO2"
+   ],
+   "clue": "mindre",
+   "why": {
+    "da": "skal + udlede.",
+    "en": "must + emit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Sidste år ___ flyene mere CO2 end året før.",
+   "en": "Last year the planes emitted more CO2 than the year before.",
+   "a": "udledte",
+   "o": [
+    "udledte",
+    "udlede",
+    "udledt"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "sidste år: datid.",
+    "en": "last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Træer optager CO2, men biler ___ det.",
+   "en": "Trees absorb CO2, but cars emit it.",
+   "a": "udleder",
+   "clue": "optager",
+   "why": {
+    "da": "Det modsatte af optage er udlede.",
+    "en": "The opposite of absorb is emit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der udledes mindre CO2, når man tager toget.",
+   "en": "Less CO2 is emitted when you take the train.",
+   "a": "The train pollutes less.",
+   "o": [
+    "The train pollutes less.",
+    "The train is more expensive.",
+    "The train goes faster."
+   ],
+   "clue": "mindre CO2",
+   "why": {
+    "da": "mindre CO2 = mindre forurening.",
+    "en": "less CO2 = less pollution."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hver dansker udleder flere tons CO2 om året.",
+   "en": "Each Dane emits several tonnes of CO2 a year.",
+   "a": "udleder",
+   "o": [
+    "udleder",
+    "udledte",
+    "udlede"
+   ],
+   "why": {
+    "da": "udleder er nutid.",
+    "en": "udleder is present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

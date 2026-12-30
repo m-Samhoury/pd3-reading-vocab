@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:hoeje_omkostninger",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Flertal, ubestemt",
+   "form": "høje omkostninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "de høje omkostninger"
+  },
+  {
+   "label": "Gradbøjning",
+   "form": "højere omkostninger, de højeste omkostninger"
+  }
+ ],
+ "words": [
+  "omkostninger",
+  "omkostningerne",
+  "omkostning",
+  "omkostningen",
+  "høje",
+  "højere",
+  "højeste"
+ ],
+ "partner": "have høje omkostninger · omkostninger til + noget · omkostninger ved at + navnemåde",
+ "family": "at koste → en omkostning",
+ "home": {
+  "id": "h",
+  "da": "Ulemper: Høje omkostninger",
+  "en": "Disadvantages: High costs",
+  "src": {
+   "kind": "phrase",
+   "id": "o:hoeje_omkostninger"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En butik betaler meget i husleje, løn og strøm hver måned.",
+   "o": [
+    "En butik betaler meget i husleje, løn og strøm hver måned.",
+    "En butik får varerne gratis og har ingen ansatte.",
+    "En butik tjener mange penge på julesalget."
+   ],
+   "why": {
+    "da": "Det koster butikken meget at drive.",
+    "en": "It is costly to run."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Projektet har meget høje omkostninger.",
+   "en": "The project has very high costs.",
+   "a": "The project is expensive to carry out.",
+   "o": [
+    "The project is expensive to carry out.",
+    "The project earns a lot of money.",
+    "The project is finished very fast."
+   ],
+   "clue": "høje",
+   "why": {
+    "da": "omkostninger = det, noget koster.",
+    "en": "costs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Firmaet har for ___ omkostninger.",
+   "en": "The firm's costs are too high.",
+   "a": "høje",
+   "o": [
+    "høje",
+    "høj",
+    "højt"
+   ],
+   "clue": "omkostninger",
+   "why": {
+    "da": "Flertal: høje.",
+    "en": "Plural: høje."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De høje ___ er et problem for små firmaer.",
+   "en": "The high costs are a problem for small firms.",
+   "a": "omkostninger",
+   "o": [
+    "omkostninger",
+    "omkostningerne",
+    "omkostning"
+   ],
+   "clue": "De høje",
+   "why": {
+    "da": "de + tillægsord + navneord uden -ne.",
+    "en": "de + adjective + plural without -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er store omkostninger ___ at bygge en ny bro.",
+   "en": "There are large costs involved in building a new bridge.",
+   "a": "ved",
+   "o": [
+    "ved",
+    "af",
+    "om"
+   ],
+   "clue": "omkostninger",
+   "why": {
+    "da": "omkostninger ved at gøre noget.",
+    "en": "costs of doing: ved."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi må sætte prisen op på grund af høje omkostninger.",
+   "en": "We have to raise the price because of high costs.",
+   "a": "what we must pay to make and sell it",
+   "o": [
+    "what we must pay to make and sell it",
+    "what we earn on each sale",
+    "what the customer saves"
+   ],
+   "clue": "op",
+   "why": {
+    "da": "Når det koster mere, stiger prisen.",
+    "en": "Higher costs, higher price."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Løn og husleje giver restauranten høje ___.",
+   "en": "Wages and rent give the restaurant high costs.",
+   "a": "omkostninger",
+   "clue": "høje",
+   "why": {
+    "da": "høje + flertal.",
+    "en": "høje + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vindmøller giver høje omkostninger i starten, men sparer penge senere.",
+   "en": "Wind turbines mean high costs at first but save money later.",
+   "a": "They are expensive at first but pay off.",
+   "o": [
+    "They are expensive at first but pay off.",
+    "They are free at first but expensive later.",
+    "They never save any money."
+   ],
+   "clue": "senere",
+   "why": {
+    "da": "først dyrt, så billigt.",
+    "en": "costly first, cheaper later."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Små butikker har ofte høje omkostninger.",
+   "en": "Small shops often have high costs.",
+   "ok": [
+    "Små (butikker|forretninger) har (ofte|tit) høje omkostninger",
+    "(Ofte|Tit) har små (butikker|forretninger) høje omkostninger"
+   ],
+   "why": {
+    "da": "have høje omkostninger.",
+    "en": "have high costs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "En ulempe er de høje omkostninger.",
+   "en": "One disadvantage is the high costs.",
+   "ok": [
+    "(En|Én) ulempe er de høje omkostninger",
+    "De høje omkostninger er en ulempe"
+   ],
+   "why": {
+    "da": "de høje omkostninger.",
+    "en": "the high costs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Et stort hus har ___ omkostninger til varme end et lille.",
+   "en": "A big house has higher heating costs than a small one.",
+   "a": "højere",
+   "clue": "end",
+   "why": {
+    "da": "end: højere.",
+    "en": "end: comparative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvordan kan vi få ___ ned?",
+   "en": "How can we get the costs down?",
+   "a": "omkostningerne",
+   "o": [
+    "omkostningerne",
+    "omkostning",
+    "de omkostningerne"
+   ],
+   "why": {
+    "da": "Alle de bestemte udgifter: -erne.",
+    "en": "the costs: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Omkostningerne er blevet højere i år.",
+   "en": "The costs have become higher this year.",
+   "a": "omkostningerne",
+   "o": [
+    "omkostningerne",
+    "omkostninger",
+    "omkostningen"
+   ],
+   "why": {
+    "da": "-erne: bestemt flertal.",
+    "en": "-erne: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

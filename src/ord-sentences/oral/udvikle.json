@@ -1,0 +1,316 @@
+{
+ "v": 1,
+ "id": "o:udvikle",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at udvikle"
+  },
+  {
+   "label": "Nutid",
+   "form": "udvikler"
+  },
+  {
+   "label": "Datid",
+   "form": "udviklede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har udviklet"
+  },
+  {
+   "label": "Passiv",
+   "form": "udvikles"
+  }
+ ],
+ "words": [
+  "udvikle",
+  "udvikler",
+  "udviklede",
+  "udviklet",
+  "udvikles"
+ ],
+ "partner": "udvikle + noget · udvikle sig",
+ "family": "at udvikle → en udvikling",
+ "home": {
+  "id": "h",
+  "da": "På den ene side får virksomhederne mindre CO2-udledning, og de kan udvikle ny teknologi og blive mere konkurrencedygtige.",
+  "en": "On the one hand, the companies get lower CO2 emissions, and they can develop new technology and become more competitive.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:udvikle"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Nogle ingeniører arbejder på et helt nyt batteri.",
+   "o": [
+    "Nogle ingeniører arbejder på et helt nyt batteri.",
+    "Nogle ingeniører holder frokostpause i haven.",
+    "Nogle ingeniører køber et færdigt batteri i en butik."
+   ],
+   "why": {
+    "da": "De laver noget nyt.",
+    "en": "They create something new."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Forskerne vil udvikle en ny medicin.",
+   "en": "The researchers want to develop a new medicine.",
+   "a": "They want to create a new medicine.",
+   "o": [
+    "They want to create a new medicine.",
+    "They want to sell an old medicine.",
+    "They want to stop taking medicine."
+   ],
+   "clue": "ny",
+   "why": {
+    "da": "udvikle = skabe noget nyt.",
+    "en": "develop = create."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ firmaet en ny app.",
+   "en": "Last year the firm developed a new app.",
+   "a": "udviklede",
+   "o": [
+    "udviklede",
+    "udvikler",
+    "udvikle"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ___ et billigere system.",
+   "en": "We have developed a cheaper system.",
+   "a": "udviklet",
+   "o": [
+    "udviklet",
+    "udviklede",
+    "udvikler"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + udviklet.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Firmaet vil ___ en ny bil til byen.",
+   "en": "The firm wants to develop a new car for the city.",
+   "a": "udvikle",
+   "o": [
+    "udvikle",
+    "udvikler",
+    "udviklede"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Med tiden udviklede hobbyen ___ til et rigtigt job.",
+   "en": "Over time the hobby developed into a real job.",
+   "a": "sig",
+   "o": [
+    "sig",
+    "den",
+    "dem"
+   ],
+   "clue": "udviklede",
+   "why": {
+    "da": "udvikle sig til noget.",
+    "en": "develop into: udvikle sig til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Børn udvikler sig hurtigt i de første år.",
+   "en": "Children develop quickly in the first years.",
+   "a": "grow and change",
+   "o": [
+    "grow and change",
+    "invent things",
+    "get tired"
+   ],
+   "clue": "sig",
+   "why": {
+    "da": "udvikle sig = vokse og ændre sig.",
+    "en": "grow and change."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Firmaet har brugt tre år på at ___ den nye robot.",
+   "en": "The firm has spent three years developing the new robot.",
+   "a": "udvikle",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "mean",
+   "da": "Der udvikles hele tiden nye løsninger.",
+   "en": "New solutions are being developed all the time.",
+   "a": "Someone keeps creating new solutions.",
+   "o": [
+    "Someone keeps creating new solutions.",
+    "All the solutions are old.",
+    "Nobody is looking for solutions."
+   ],
+   "clue": "hele tiden",
+   "why": {
+    "da": "udvikles = passiv.",
+    "en": "passive form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal udvikle ny teknologi.",
+   "en": "We have to develop new technology.",
+   "ok": [
+    "Vi (skal|må|er nødt til at) udvikle (ny teknologi|nye teknologier)"
+   ],
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Byen har udviklet sig meget.",
+   "en": "The town has developed a lot.",
+   "ok": [
+    "Byen har udviklet sig meget"
+   ],
+   "why": {
+    "da": "udvikle sig: sig skal med.",
+    "en": "udvikle sig: sig is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "I 2010 ___ de den første model.",
+   "en": "In 2010 they developed the first model.",
+   "a": "udviklede",
+   "clue": "2010",
+   "why": {
+    "da": "Et år i fortiden: datid.",
+    "en": "A past year: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Teknologien ___ meget hurtigt i øjeblikket.",
+   "en": "Technology is developing very fast at the moment.",
+   "a": "udvikler sig",
+   "o": [
+    "udvikler sig",
+    "udvikle sig",
+    "udviklet sig"
+   ],
+   "clue": "i øjeblikket",
+   "why": {
+    "da": "Nu: nutid.",
+    "en": "Now: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun udvikler spil til børn.",
+   "en": "She develops games for children.",
+   "a": "udvikler",
+   "o": [
+    "udvikler",
+    "udvikle",
+    "udviklede"
+   ],
+   "why": {
+    "da": "-r: nutid.",
+    "en": "-r: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

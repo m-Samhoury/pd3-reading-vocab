@@ -1,0 +1,300 @@
+{
+ "v": 1,
+ "id": "o:den_nyeste_teknologi",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Grundform",
+   "form": "ny teknologi"
+  },
+  {
+   "label": "Mere ny",
+   "form": "nyere teknologi"
+  },
+  {
+   "label": "Mest ny",
+   "form": "den nyeste teknologi"
+  },
+  {
+   "label": "Flertal",
+   "form": "de nyeste teknologier"
+  }
+ ],
+ "words": [
+  "ny",
+  "nye",
+  "nyere",
+  "nyeste",
+  "teknologi",
+  "teknologien",
+  "teknologier"
+ ],
+ "partner": "have den nyeste teknologi",
+ "family": "teknik → teknologi → teknologisk",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at de gerne vil have den nyeste teknologi.",
+  "en": "One reason is that they want to have the newest technology.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:den_nyeste_teknologi"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Sygehuset bruger den nyeste teknologi til operationer.",
+   "en": "The hospital uses the latest technology for operations.",
+   "a": "nyeste",
+   "o": [
+    "nyeste",
+    "nyere",
+    "nye"
+   ],
+   "why": {
+    "da": "-este: mest ny.",
+    "en": "-este: newest."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Han køber altid den nyeste teknologi.",
+   "en": "He always buys the latest technology.",
+   "a": "He buys the most modern devices.",
+   "o": [
+    "He buys the most modern devices.",
+    "He buys old, used devices.",
+    "He repairs devices for others."
+   ],
+   "clue": "nyeste",
+   "why": {
+    "da": "nyeste = helt ny.",
+    "en": "most modern."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vores skole har den ___ teknologi af alle i byen.",
+   "en": "Our school has the newest technology of all in town.",
+   "a": "nyeste",
+   "o": [
+    "nyeste",
+    "nyere",
+    "ny"
+   ],
+   "clue": "af alle",
+   "why": {
+    "da": "af alle: mest ny = nyeste.",
+    "en": "of all: superlative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den her maskine bruger en ___ teknologi end den gamle.",
+   "en": "This machine uses a newer technology than the old one.",
+   "a": "nyere",
+   "o": [
+    "nyere",
+    "nyeste",
+    "nyt"
+   ],
+   "clue": "end",
+   "why": {
+    "da": "end: sammenligning = nyere.",
+    "en": "end needs the comparative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Ikke alle har råd til at ___ den nyeste teknologi.",
+   "en": "Not everyone can afford to have the latest technology.",
+   "a": "have",
+   "o": [
+    "have",
+    "være",
+    "blive"
+   ],
+   "why": {
+    "da": "have den nyeste teknologi.",
+    "en": "have the latest technology."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Bilen er udstyret med den nyeste teknologi.",
+   "en": "The car is equipped with the latest technology.",
+   "a": "the most modern systems",
+   "o": [
+    "the most modern systems",
+    "the cheapest parts",
+    "a new coat of paint"
+   ],
+   "clue": "udstyret",
+   "why": {
+    "da": "teknologi = tekniske løsninger.",
+    "en": "technical systems."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Fabrikken har købt den allernyeste ___ for at spare strøm.",
+   "en": "The factory has bought the very latest technology to save power.",
+   "a": "teknologi",
+   "clue": "den allernyeste",
+   "why": {
+    "da": "den + tillægsord + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi vil gerne have den nyeste teknologi.",
+   "en": "We would like to have the latest technology.",
+   "ok": [
+    "Vi vil gerne have den nyeste teknologi"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den nyeste teknologi.",
+    "en": "the latest technology."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Den nyeste teknologi er ofte dyr.",
+   "en": "The latest technology is often expensive.",
+   "ok": [
+    "Den nyeste teknologi er (ofte|tit) dyr",
+    "Ofte er den nyeste teknologi dyr"
+   ],
+   "clue": "nyeste",
+   "why": {
+    "da": "den + nyeste + teknologi.",
+    "en": "den nyeste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Er ___ nyeste teknologi altid den bedste?",
+   "en": "Is the latest technology always the best?",
+   "a": "den",
+   "o": [
+    "den",
+    "det",
+    "en"
+   ],
+   "clue": "teknologi",
+   "why": {
+    "da": "teknologi er et en-ord: den.",
+    "en": "en-word: den."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Det er den absolut ___ teknologi, der findes lige nu.",
+   "en": "It is the very newest technology that exists right now.",
+   "a": "nyeste",
+   "clue": "den absolut",
+   "why": {
+    "da": "den absolut + mest ny: nyeste.",
+    "en": "superlative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Politiet fandt manden ved hjælp af den nyeste teknologi.",
+   "en": "The police found the man with the help of the latest technology.",
+   "a": "Very modern equipment helped the police.",
+   "o": [
+    "Very modern equipment helped the police.",
+    "The man stole modern equipment from the police.",
+    "The police found him without any equipment."
+   ],
+   "clue": "ved hjælp af",
+   "why": {
+    "da": "den nyeste teknologi = det mest moderne udstyr.",
+    "en": "the most modern equipment."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Ny teknologi kan gøre arbejdet lettere.",
+   "en": "New technology can make the work easier.",
+   "a": "ny",
+   "o": [
+    "ny",
+    "nyt",
+    "nye"
+   ],
+   "why": {
+    "da": "en-ord i ubestemt: ny.",
+    "en": "en-word: ny."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

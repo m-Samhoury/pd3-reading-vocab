@@ -1,0 +1,315 @@
+{
+ "v": 1,
+ "id": "o:skifte_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at skifte til"
+  },
+  {
+   "label": "Nutid",
+   "form": "skifter til"
+  },
+  {
+   "label": "Datid",
+   "form": "skiftede til"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skiftet til"
+  }
+ ],
+ "words": [
+  "skifte",
+  "skifter",
+  "skiftede",
+  "skiftet"
+ ],
+ "partner": "skifte til + noget · skifte fra ... til ...",
+ "family": "at skifte → et skift",
+ "home": {
+  "id": "h",
+  "da": "Mange virksomheder vil gerne skifte til grøn energi.",
+  "en": "Many companies would like to switch to green energy.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skifte_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En familie sælger sin benzinbil og køber en elbil.",
+   "o": [
+    "En familie sælger sin benzinbil og køber en elbil.",
+    "En familie beholder sin gamle bil i ti år til.",
+    "En familie vasker bilen hver søndag."
+   ],
+   "why": {
+    "da": "De går fra én slags til en anden.",
+    "en": "They go from one kind to another."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Vi overvejer at skifte til et andet elselskab.",
+   "en": "We are considering switching to another power company.",
+   "a": "We may leave our power company for a new one.",
+   "o": [
+    "We may leave our power company for a new one.",
+    "We may start our own power company.",
+    "We are very happy with our power company."
+   ],
+   "clue": "andet",
+   "why": {
+    "da": "skifte til = vælge noget nyt i stedet.",
+    "en": "switch to = choose something new."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ min bror til et billigere mobilabonnement.",
+   "en": "Yesterday my brother switched to a cheaper mobile plan.",
+   "a": "skiftede",
+   "o": [
+    "skiftede",
+    "skifter",
+    "skifte"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Skolen har ___ til økologisk mælk.",
+   "en": "The school has switched to organic milk.",
+   "a": "skiftet",
+   "o": [
+    "skiftet",
+    "skifte",
+    "skifter"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skiftet.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Flere danskere burde ___ til cykel i byen.",
+   "en": "More Danes ought to switch to the bike in town.",
+   "a": "skifte",
+   "o": [
+    "skifte",
+    "skifter",
+    "skiftede"
+   ],
+   "clue": "burde",
+   "why": {
+    "da": "Efter burde: navnemåde.",
+    "en": "infinitive after burde."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun vil skifte fra kød ___ grøntsager.",
+   "en": "She wants to switch from meat to vegetables.",
+   "a": "til",
+   "o": [
+    "til",
+    "på",
+    "for"
+   ],
+   "clue": "fra",
+   "why": {
+    "da": "skifte fra ... til ...",
+    "en": "switch from ... to ..."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Efter nyheden skiftede mange til en anden bank.",
+   "en": "After the news, many switched to another bank.",
+   "a": "moved to",
+   "o": [
+    "moved to",
+    "complained about",
+    "lent money to"
+   ],
+   "clue": "anden",
+   "why": {
+    "da": "skifte til en anden bank = flytte dertil.",
+    "en": "move to another bank."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi har brugt gas i mange år, men nu vil vi ___ til varmepumpe.",
+   "en": "We have used gas for years, but now we want to switch to a heat pump.",
+   "a": "skifte",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det kan betale sig at skifte til LED-pærer.",
+   "en": "It pays off to switch to LED bulbs.",
+   "a": "Changing to LED bulbs saves money.",
+   "o": [
+    "Changing to LED bulbs saves money.",
+    "LED bulbs are a waste of money.",
+    "You should never change your bulbs."
+   ],
+   "clue": "betale sig",
+   "why": {
+    "da": "det kan betale sig = det er en fordel.",
+    "en": "it is worth it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne skifte til en elbil.",
+   "en": "I would like to switch to an electric car.",
+   "ok": [
+    "Jeg vil (gerne|godt) skifte til (en elbil|elbil)",
+    "Jeg kunne (godt|gerne) tænke mig at skifte til (en elbil|elbil)"
+   ],
+   "why": {
+    "da": "vil gerne + skifte til.",
+    "en": "would like to switch to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "sig",
+   "type": "tr",
+   "da": "Sidste år skiftede vi til vindenergi.",
+   "en": "Last year we switched to wind energy.",
+   "ok": [
+    "Sidste år skiftede vi (over til|til) (vindenergi|vindkraft)",
+    "Vi skiftede (over til|til) (vindenergi|vindkraft) sidste år",
+    "I fjor skiftede vi til (vindenergi|vindkraft)"
+   ],
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Sidste måned ___ kantinen til genbrugskopper.",
+   "en": "Last month the canteen switched to reusable cups.",
+   "a": "skiftede",
+   "clue": "Sidste måned",
+   "why": {
+    "da": "Datid: skiftede.",
+    "en": "Past: skiftede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Flere og flere ___ til grøn strøm i disse år.",
+   "en": "More and more people are switching to green power these days.",
+   "a": "skifter",
+   "o": [
+    "skifter",
+    "skifte",
+    "skiftet"
+   ],
+   "clue": "i disse år",
+   "why": {
+    "da": "Det sker nu: nutid.",
+    "en": "Happening now: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "hear",
+   "da": "Har I skiftet til fjernvarme?",
+   "en": "Have you switched to district heating?",
+   "a": "skiftet",
+   "o": [
+    "skiftet",
+    "skifter",
+    "skiftede"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + skiftet.",
+    "en": "have + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

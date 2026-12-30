@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "o:koste_i_loen",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at koste i løn"
+  },
+  {
+   "label": "Nutid",
+   "form": "koster i løn"
+  },
+  {
+   "label": "Datid",
+   "form": "kostede i løn"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har kostet i løn"
+  }
+ ],
+ "words": [
+  "koste",
+  "koster",
+  "kostede",
+  "kostet",
+  "løn",
+  "lønnen"
+ ],
+ "partner": "koste meget/mere/mindre i løn",
+ "family": "en løn → at lønne",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at ældre ofte koster mere i løn, og de går snart på pension.",
+  "en": "Another reason is that older people often cost more in wages, and they will soon retire.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:koste_i_loen"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En chef ser, at en erfaren ansat skal have flere penge hver måned end en ung.",
+   "o": [
+    "En chef ser, at en erfaren ansat skal have flere penge hver måned end en ung.",
+    "En kunde får rabat på en ny cykel.",
+    "En elev afleverer sin opgave for sent."
+   ],
+   "why": {
+    "da": "koste i løn = hvad en ansat skal have i penge.",
+    "en": "cost in wages = what you must pay staff."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vikaren kostede meget i løn sidste måned.",
+   "en": "The temp cost a lot in wages last month.",
+   "a": "kostede",
+   "o": [
+    "kostede",
+    "koster",
+    "koste"
+   ],
+   "why": {
+    "da": "-ede til sidst: datid.",
+    "en": "-ede at the end: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "En ung medarbejder vil typisk ___ mindre i løn.",
+   "en": "A young employee will typically cost less in wages.",
+   "a": "koste",
+   "o": [
+    "koste",
+    "koster",
+    "kostede"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "Efter vil kommer navnemåden.",
+    "en": "After vil comes the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De ekstra timer har ___ firmaet meget i løn.",
+   "en": "The extra hours have cost the company a lot in wages.",
+   "a": "kostet",
+   "o": [
+    "kostet",
+    "kostede",
+    "koster"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + kostet.",
+    "en": "har + kostet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "En leder koster mere ___ løn end en elev.",
+   "en": "A manager costs more in wages than a trainee.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "af"
+   ],
+   "clue": "koster",
+   "why": {
+    "da": "koste i løn.",
+    "en": "cost in wages."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Robotten koster ikke noget i løn.",
+   "en": "The robot costs nothing in wages.",
+   "a": "Nobody has to pay it a salary.",
+   "o": [
+    "Nobody has to pay it a salary.",
+    "It was free to buy.",
+    "It earns a high salary."
+   ],
+   "clue": "løn",
+   "why": {
+    "da": "løn = penge for arbejde.",
+    "en": "løn = pay for work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Tre ansatte koster mere i ___ end to, for alle skal have penge hver måned.",
+   "en": "Three employees cost more in wages than two, because all must be paid every month.",
+   "a": "løn",
+   "clue": "penge hver måned",
+   "why": {
+    "da": "De månedlige penge for arbejde er løn.",
+    "en": "Monthly pay for work is løn."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "De unge koster mindre i løn.",
+   "en": "The young cost less in wages.",
+   "ok": [
+    "(De unge|Unge|Unge mennesker|De unge mennesker) koster mindre i løn"
+   ],
+   "clue": "mindre",
+   "why": {
+    "da": "koste mindre i løn.",
+    "en": "cost less in wages."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvor meget koster han i løn?",
+   "en": "How much does he cost in wages?",
+   "ok": [
+    "Hvor meget koster han i løn",
+    "Hvad koster han i løn"
+   ],
+   "clue": "Hvor",
+   "why": {
+    "da": "Spørgsmål: verbet før han.",
+    "en": "Question: the verb before han."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "I dag ___ en faglært mere i løn end for ti år siden.",
+   "en": "Today a skilled worker costs more in wages than ten years ago.",
+   "a": "koster",
+   "o": [
+    "koster",
+    "koste",
+    "kostet"
+   ],
+   "clue": "I dag",
+   "why": {
+    "da": "i dag: nutid.",
+    "en": "today: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg får højere løn nu, så jeg ___ firmaet mere end før.",
+   "en": "I get a higher salary now, so I cost the company more than before.",
+   "a": "koster",
+   "clue": "nu",
+   "why": {
+    "da": "nu: nutid, koster.",
+    "en": "now: present, koster."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Restauranten er dyr at drive, for de mange kokke koster meget i løn.",
+   "en": "The restaurant is expensive to run, because the many cooks cost a lot in wages.",
+   "a": "The cooks' pay is a big expense.",
+   "o": [
+    "The cooks' pay is a big expense.",
+    "The cooks work without pay.",
+    "The food is too expensive for the guests."
+   ],
+   "clue": "meget",
+   "why": {
+    "da": "koste meget i løn = firmaet betaler meget i løn.",
+    "en": "cost a lot in wages = the company pays a lot in wages."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Nattevagter koster ekstra i løn.",
+   "en": "Night shifts cost extra in wages.",
+   "a": "koster",
+   "o": [
+    "koster",
+    "kostede",
+    "koste"
+   ],
+   "why": {
+    "da": "koster er nutid.",
+    "en": "koster is present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

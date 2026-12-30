@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "o:stoette_hjemmefra",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "støtte hjemmefra"
+  },
+  {
+   "label": "Bestemt",
+   "form": "støtten hjemmefra"
+  }
+ ],
+ "words": [
+  "støtte",
+  "støtten",
+  "hjemmefra"
+ ],
+ "partner": "mangle / få støtte hjemmefra",
+ "family": "at støtte → en støtte",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at nogle mangler støtte hjemmefra, og de har ikke en voksen, som stopper dem.",
+  "en": "Another reason is that some lack support from home, and they don't have an adult who stops them.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:stoette_hjemmefra"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En mor hjælper sin søn med lektierne og siger, at hun tror på ham.",
+   "o": [
+    "En mor hjælper sin søn med lektierne og siger, at hun tror på ham.",
+    "En mor spørger aldrig, hvordan det går i skolen.",
+    "En lærer retter opgaver på skolen."
+   ],
+   "why": {
+    "da": "Sønnen får hjælp fra familien.",
+    "en": "The son gets help from family."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Han får ingen støtte hjemmefra.",
+   "en": "He gets no support from home.",
+   "a": "His family does not help him.",
+   "o": [
+    "His family does not help him.",
+    "His family helps him a lot.",
+    "He has never left home."
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "hjemmefra = fra familien.",
+    "en": "from the family."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "___ hjemmefra har været vigtig for mig.",
+   "en": "The support from home has been important to me.",
+   "a": "Støtten",
+   "o": [
+    "Støtten",
+    "Støttet",
+    "Støtter"
+   ],
+   "clue": "har været",
+   "why": {
+    "da": "har været skal have et navneord som subjekt: støtten.",
+    "en": "har været needs a noun as its subject: støtten."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle børn har brug for ___ hjemmefra.",
+   "en": "All children need support from home.",
+   "a": "støtte",
+   "o": [
+    "støtte",
+    "støtten",
+    "støttet"
+   ],
+   "clue": "brug for",
+   "why": {
+    "da": "Generelt: ubestemt form.",
+    "en": "In general: indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mange studerende får støtte ___ deres forældre.",
+   "en": "Many students get support from their parents.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "ved",
+    "ad"
+   ],
+   "clue": "får",
+   "why": {
+    "da": "støtte fra nogen.",
+    "en": "support from: fra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Med god støtte hjemmefra klarer mange børn sig bedre.",
+   "en": "With good support from home many children do better.",
+   "a": "help and backing from the family",
+   "o": [
+    "help and backing from the family",
+    "pocket money from the state",
+    "homework sent from school"
+   ],
+   "clue": "hjemmefra",
+   "why": {
+    "da": "støtte = hjælp og opbakning.",
+    "en": "help and backing."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hun har altid fået stor støtte ___, især fra sin far.",
+   "en": "She has always had great support from home, especially from her father.",
+   "a": "hjemmefra",
+   "clue": "far",
+   "why": {
+    "da": "hjemmefra = fra hjemmet.",
+    "en": "from home."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Uden støtte hjemmefra er det svært at tage en uddannelse.",
+   "en": "Without support from home it is hard to get an education.",
+   "a": "Family help makes studying easier.",
+   "o": [
+    "Family help makes studying easier.",
+    "Families make studying harder.",
+    "Studying is easy without any help."
+   ],
+   "clue": "Uden",
+   "why": {
+    "da": "Familien hjælper.",
+    "en": "Family helps."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Får du støtte hjemmefra?",
+   "en": "Do you get support from home?",
+   "ok": [
+    "Får du (støtte|nogen støtte) hjemmefra"
+   ],
+   "why": {
+    "da": "Spørgsmål: verbet først.",
+    "en": "Question: the verb comes first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg fik meget støtte hjemmefra.",
+   "en": "I got a lot of support from home.",
+   "ok": [
+    "Jeg fik (meget|stor|megen|en masse) støtte hjemmefra"
+   ],
+   "why": {
+    "da": "Datid: fik.",
+    "en": "Past: fik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Nogle unge mangler ___ hjemmefra, når de har det svært.",
+   "en": "Some young people lack support from home when they are struggling.",
+   "a": "støtte",
+   "clue": "mangler",
+   "why": {
+    "da": "mangle støtte.",
+    "en": "lack support."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Støtten ___ betyder mere end penge.",
+   "en": "The support from home means more than money.",
+   "a": "hjemmefra",
+   "o": [
+    "hjemmefra",
+    "hjem",
+    "hjemlig"
+   ],
+   "clue": "Støtten",
+   "why": {
+    "da": "fra hjemmet: hjemmefra.",
+    "en": "from home: hjemmefra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Støtten hjemmefra gjorde en stor forskel.",
+   "en": "The support from home made a big difference.",
+   "a": "støtten",
+   "o": [
+    "støtten",
+    "støtte",
+    "støttet"
+   ],
+   "why": {
+    "da": "-n: bestemt form.",
+    "en": "-n: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
