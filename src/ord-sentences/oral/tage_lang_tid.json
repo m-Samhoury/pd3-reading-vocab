@@ -1,0 +1,287 @@
+{
+ "v": 1,
+ "id": "o:tage_lang_tid",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tage lang tid"
+  },
+  {
+   "label": "Nutid",
+   "form": "tager lang tid"
+  },
+  {
+   "label": "Datid",
+   "form": "tog lang tid"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har taget lang tid"
+  }
+ ],
+ "words": [
+  "tage",
+  "tager",
+  "tog",
+  "taget"
+ ],
+ "partner": "det tager lang tid at + navnemåde",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at offentlig transport kan tage lang tid.",
+  "en": "One reason is that public transport can take a long time.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tage_lang_tid"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Anna har ventet i mange måneder på at få sit nye pas.",
+   "o": [
+    "Anna har ventet i mange måneder på at få sit nye pas.",
+    "Anna henter en pakke på to minutter.",
+    "Anna glemmer sin paraply på en café."
+   ],
+   "why": {
+    "da": "Det tager lang tid: man venter længe.",
+    "en": "It takes a long time: you wait and wait."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Det tager lang tid at få svar fra banken.",
+   "en": "It takes a long time to get an answer from the bank.",
+   "a": "Getting an answer from the bank is a slow business.",
+   "o": [
+    "Getting an answer from the bank is a slow business.",
+    "The bank gives you very little time to answer.",
+    "It was a long time ago that the bank answered."
+   ],
+   "why": {
+    "da": "tage lang tid = vare længe.",
+    "en": "tage lang tid = take long."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste vinter ___ det lang tid at få varme i huset.",
+   "en": "Last winter it took a long time to get the house warm.",
+   "a": "tog",
+   "o": [
+    "tog",
+    "tager",
+    "tage"
+   ],
+   "clue": "Sidste vinter",
+   "why": {
+    "da": "Sidste vinter kræver datid: tog.",
+    "en": "Last winter needs the past tense: tog."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Behandlingen kan ___ lang tid.",
+   "en": "The treatment can take a long time.",
+   "a": "tage",
+   "o": [
+    "tage",
+    "tager",
+    "taget"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan kommer navnemåden.",
+    "en": "After kan comes the infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Det tager lang tid ___ lave en god sovs.",
+   "en": "It takes a long time to make a good sauce.",
+   "a": "at",
+   "o": [
+    "at",
+    "og",
+    "til"
+   ],
+   "why": {
+    "da": "det tager lang tid at + navnemåde.",
+    "en": "takes long to: at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Ansøgningen tager lang tid hos kommunen.",
+   "en": "The application is taking a long time at the municipality.",
+   "a": "is moving slowly",
+   "o": [
+    "is moving slowly",
+    "is very old",
+    "costs a lot of money"
+   ],
+   "why": {
+    "da": "Lang tid = det går langsomt.",
+    "en": "A long time = it goes slowly."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Turen med bus ___ lang tid, næsten to timer.",
+   "en": "The trip by bus takes a long time, almost two hours.",
+   "a": "tager",
+   "clue": "lang tid",
+   "why": {
+    "da": "Nutid: turen tager lang tid.",
+    "en": "Present tense: the trip takes long."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det har taget lang tid at bygge broen.",
+   "en": "It has taken a long time to build the bridge.",
+   "a": "Building the bridge has been a slow job.",
+   "o": [
+    "Building the bridge has been a slow job.",
+    "The bridge will be built very soon.",
+    "The bridge has been standing for many years."
+   ],
+   "why": {
+    "da": "har taget lang tid = det varede længe.",
+    "en": "har taget lang tid = it lasted long."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det tager lang tid at finde et job.",
+   "en": "It takes a long time to find a job.",
+   "ok": [
+    "Det tager lang tid at (finde|få) (et job|et arbejde|arbejde)",
+    "At (finde|få) (et job|et arbejde|arbejde) tager lang tid"
+   ],
+   "why": {
+    "da": "Det tager lang tid at ...",
+    "en": "It takes a long time to: det tager lang tid at."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Turen tog lang tid.",
+   "en": "The trip took a long time.",
+   "ok": [
+    "(Turen|Rejsen) tog lang tid"
+   ],
+   "why": {
+    "da": "tog er datid af tage.",
+    "en": "tog is the past of tage."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Oprydningen i kælderen har taget lang tid.",
+   "en": "Tidying the cellar has taken a long time.",
+   "a": "taget",
+   "o": [
+    "taget",
+    "tage",
+    "tager"
+   ],
+   "why": {
+    "da": "har + taget er førnutid.",
+    "en": "har + taget is the present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Flyveturen ___ lang tid sidste gang, vi skulle til Japan.",
+   "en": "The flight took a long time the last time we went to Japan.",
+   "a": "tog",
+   "clue": "sidste gang",
+   "why": {
+    "da": "sidste gang kræver datid.",
+    "en": "last time needs the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Reparationen kommer til at ___ lang tid.",
+   "en": "The repair is going to take a long time.",
+   "a": "tage",
+   "o": [
+    "tage",
+    "tog",
+    "taget"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "kommer til at + navnemåde.",
+    "en": "kommer til at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

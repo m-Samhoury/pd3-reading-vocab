@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "o:sundhedsmaessige_fordele",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "en sundhedsmæssig fordel"
+  },
+  {
+   "label": "Flertal",
+   "form": "sundhedsmæssige fordele"
+  }
+ ],
+ "words": [
+  "fordel",
+  "fordelen",
+  "fordele",
+  "fordelene",
+  "sundhedsmæssig",
+  "sundhedsmæssige"
+ ],
+ "partner": "give sundhedsmæssige fordele · fordele ved",
+ "family": "sundhed → sundhedsmæssig",
+ "home": {
+  "id": "h",
+  "da": "Sundhedsmæssige fordele",
+  "en": "Health benefits",
+  "src": {
+   "kind": "phrase",
+   "id": "o:sundhedsmaessige_fordele"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En læge siger, at daglige gåture giver et stærkere hjerte og bedre søvn.",
+   "o": [
+    "En læge siger, at daglige gåture giver et stærkere hjerte og bedre søvn.",
+    "En butik sælger sko til halv pris.",
+    "En mand får mere i løn i sit nye job."
+   ],
+   "why": {
+    "da": "Det er godt for helbredet.",
+    "en": "It is good for your health."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Der er mange sundhedsmæssige fordele ved at holde op med at ryge.",
+   "en": "There are many health benefits of quitting smoking.",
+   "a": "fordele",
+   "o": [
+    "fordele",
+    "fordel",
+    "fordelene"
+   ],
+   "why": {
+    "da": "-e til sidst: flertal.",
+    "en": "-e at the end: plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Motion har flere sundhedsmæssige ___.",
+   "en": "Exercise has several health benefits.",
+   "a": "fordele",
+   "o": [
+    "fordele",
+    "fordel",
+    "fordelen"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den største sundhedsmæssige ___ er bedre kondition.",
+   "en": "The biggest health benefit is better fitness.",
+   "a": "fordel",
+   "o": [
+    "fordel",
+    "fordele",
+    "fordelen"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "den + tillægsord + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er sundhedsmæssige fordele ___ at spise grøntsager.",
+   "en": "There are health benefits of eating vegetables.",
+   "a": "ved",
+   "o": [
+    "ved",
+    "til",
+    "om"
+   ],
+   "why": {
+    "da": "fordele ved + noget.",
+    "en": "benefits of: fordele ved."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det giver sundhedsmæssige fordele at cykle.",
+   "en": "Cycling gives health benefits.",
+   "a": "Cycling is good for your body.",
+   "o": [
+    "Cycling is good for your body.",
+    "Cycling saves you money.",
+    "Cycling is dangerous for your health."
+   ],
+   "why": {
+    "da": "sundhedsmæssig handler om helbred.",
+    "en": "sundhedsmæssig is about health."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Frisk luft og motion giver store sundhedsmæssige ___.",
+   "en": "Fresh air and exercise give great health benefits.",
+   "a": "fordele",
+   "clue": "store",
+   "why": {
+    "da": "store + flertal: fordele.",
+    "en": "store + plural: fordele."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Den nye kost har klare sundhedsmæssige fordele.",
+   "en": "The new diet has clear health benefits.",
+   "a": "good effects on health",
+   "o": [
+    "good effects on health",
+    "lower prices on food",
+    "extra rules for the kitchen"
+   ],
+   "why": {
+    "da": "en fordel = noget godt.",
+    "en": "a benefit = something good."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Svømning har mange sundhedsmæssige fordele.",
+   "en": "Swimming has many health benefits.",
+   "ok": [
+    "(Svømning|At svømme) (har|giver) mange sundhedsmæssige fordele",
+    "Der er mange sundhedsmæssige fordele ved (svømning|at svømme)"
+   ],
+   "why": {
+    "da": "mange + sundhedsmæssige fordele.",
+    "en": "many health benefits."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er også sundhedsmæssige fordele.",
+   "en": "There are also health benefits.",
+   "ok": [
+    "Der er også sundhedsmæssige fordele"
+   ],
+   "why": {
+    "da": "Der er + flertal.",
+    "en": "There are: der er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Politikerne taler om de ___ fordele ved grønne byer.",
+   "en": "The politicians talk about the health benefits of green cities.",
+   "a": "sundhedsmæssige",
+   "o": [
+    "sundhedsmæssige",
+    "sundhedsmæssig",
+    "sundhedsmæssigt"
+   ],
+   "clue": "de",
+   "why": {
+    "da": "I flertal får tillægsordet -e.",
+    "en": "In the plural the adjective takes -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvis du går hver dag, kommer de sundhedsmæssige ___ hurtigt.",
+   "en": "If you walk every day, the health benefits come quickly.",
+   "a": "fordele",
+   "clue": "de",
+   "why": {
+    "da": "de + tillægsord + fordele.",
+    "en": "de + adjective + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "En sundhedsmæssig fordel er, at man sover bedre.",
+   "en": "One health benefit is that you sleep better.",
+   "a": "fordel",
+   "o": [
+    "fordel",
+    "fordele",
+    "fordelen"
+   ],
+   "why": {
+    "da": "en + ental: fordel.",
+    "en": "en + singular: fordel."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

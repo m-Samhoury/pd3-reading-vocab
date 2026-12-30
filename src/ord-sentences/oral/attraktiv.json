@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:attraktiv",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "attraktiv"
+  },
+  {
+   "label": "et-ord",
+   "form": "attraktivt"
+  },
+  {
+   "label": "Flertal/bestemt",
+   "form": "attraktive"
+  }
+ ],
+ "words": [
+  "attraktiv",
+  "attraktivt",
+  "attraktive"
+ ],
+ "partner": "gøre + noget + mere attraktivt",
+ "family": "attraktiv → attraktivitet",
+ "home": {
+  "id": "h",
+  "da": "Hvis jeg skal tage stilling, mener jeg, at vi skal gøre erhvervsuddannelserne mere attraktive.",
+  "en": "If I have to take a position, I think we should make the vocational educations more attractive.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:attraktiv"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et job med god løn og fri hver fredag, som mange søger.",
+   "o": [
+    "Et job med god løn og fri hver fredag, som mange søger.",
+    "Et job, som ingen gider søge.",
+    "Et job, som blev lukket sidste år."
+   ],
+   "why": {
+    "da": "Mange vil gerne have det.",
+    "en": "Many would like to have it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Byen er blevet attraktiv for unge familier.",
+   "en": "The town has become attractive to young families.",
+   "a": "Young families would like to live there.",
+   "o": [
+    "Young families would like to live there.",
+    "Young families are leaving the town.",
+    "The town has become very expensive to run."
+   ],
+   "clue": "attraktiv",
+   "why": {
+    "da": "attraktiv = noget, man gerne vil have.",
+    "en": "Something people want."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "De tilbyder ___ lønninger til nye ansatte.",
+   "en": "They offer attractive wages to new employees.",
+   "a": "attraktive",
+   "o": [
+    "attraktive",
+    "attraktiv",
+    "attraktivt"
+   ],
+   "clue": "lønninger",
+   "why": {
+    "da": "Flertal: -e.",
+    "en": "Plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det er et ___ tilbud.",
+   "en": "It is an attractive offer.",
+   "a": "attraktivt",
+   "o": [
+    "attraktivt",
+    "attraktiv",
+    "attraktive"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et-ord: -t.",
+    "en": "et-word: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Højere løn kan ___ jobbet mere attraktivt.",
+   "en": "Higher pay can make the job more attractive.",
+   "a": "gøre",
+   "o": [
+    "gøre",
+    "tage",
+    "give"
+   ],
+   "clue": "attraktivt",
+   "why": {
+    "da": "gøre noget attraktivt.",
+    "en": "make + adjective: gøre."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Gratis frokost gør arbejdspladsen mere ___.",
+   "en": "Free lunch makes the workplace more attractive.",
+   "a": "attraktiv",
+   "clue": "arbejdspladsen",
+   "why": {
+    "da": "arbejdspladsen er en-ord: uden ending.",
+    "en": "en-word: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Lejligheden ligger attraktivt tæt på stationen.",
+   "en": "The flat is attractively located close to the station.",
+   "a": "in a way that many would like",
+   "o": [
+    "in a way that many would like",
+    "in a very noisy way",
+    "in a secret way"
+   ],
+   "clue": "stationen",
+   "why": {
+    "da": "En god placering, som folk ønsker.",
+    "en": "A location people want."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en attraktiv uddannelse.",
+   "en": "It is an attractive education.",
+   "ok": [
+    "Det er en attraktiv uddannelse"
+   ],
+   "why": {
+    "da": "en-ord: attraktiv.",
+    "en": "en-word: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Huset er ikke særlig attraktivt.",
+   "en": "The house is not very attractive.",
+   "ok": [
+    "Huset er ikke (særlig|særligt|så|meget) attraktivt"
+   ],
+   "why": {
+    "da": "huset er et-ord: -t.",
+    "en": "et-word: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Små byer vil gerne virke ___ for tilflyttere.",
+   "en": "Small towns want to seem attractive to newcomers.",
+   "a": "attraktive",
+   "clue": "byer",
+   "why": {
+    "da": "Flertal: -e.",
+    "en": "Plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Den nye park har gjort området mere ___.",
+   "en": "The new park has made the area more attractive.",
+   "a": "attraktivt",
+   "o": [
+    "attraktivt",
+    "attraktiv",
+    "attraktive"
+   ],
+   "clue": "området",
+   "why": {
+    "da": "området er et-ord: -t.",
+    "en": "et-word: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "De nye boliger er meget attraktive.",
+   "en": "The new homes are very attractive.",
+   "a": "attraktive",
+   "o": [
+    "attraktive",
+    "attraktiv",
+    "attraktion"
+   ],
+   "why": {
+    "da": "Flertal: attraktive.",
+    "en": "Plural: attraktive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Lange vagter gør faget mindre attraktivt.",
+   "en": "Long shifts make the profession less attractive.",
+   "a": "Fewer people want the work because of the shifts.",
+   "o": [
+    "Fewer people want the work because of the shifts.",
+    "More people want the work because of the shifts.",
+    "The shifts are what people like best."
+   ],
+   "clue": "mindre",
+   "why": {
+    "da": "mindre attraktivt = færre vil have det.",
+    "en": "Fewer people want it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

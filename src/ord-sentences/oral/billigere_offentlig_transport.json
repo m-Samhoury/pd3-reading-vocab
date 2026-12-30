@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:billigere_offentlig_transport",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Grundform",
+   "form": "billig offentlig transport"
+  },
+  {
+   "label": "Højere grad",
+   "form": "billigere offentlig transport"
+  },
+  {
+   "label": "Højeste grad",
+   "form": "den billigste offentlige transport"
+  }
+ ],
+ "words": [
+  "billig",
+  "billigere",
+  "billigst",
+  "billigste",
+  "offentlig",
+  "offentlige",
+  "transport",
+  "transporten"
+ ],
+ "partner": "mere og billigere offentlig transport",
+ "family": "billig → billigere → billigst",
+ "home": {
+  "id": "h",
+  "da": "Mange ville køre mindre i bil, hvis der var billigere offentlig transport.",
+  "en": "Many people would drive less if there was cheaper public transport.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:billigere_offentlig_transport"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Prisen på en busbillet bliver sat ned fra 30 til 15 kroner.",
+   "o": [
+    "Prisen på en busbillet bliver sat ned fra 30 til 15 kroner.",
+    "En ny motorvej åbner nord for byen.",
+    "Benzinen bliver dyrere efter nytår."
+   ],
+   "why": {
+    "da": "Billetten koster mindre end før.",
+    "en": "The ticket costs less than before."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Billigere offentlig transport kan få flere til at tage bussen.",
+   "en": "Cheaper public transport can get more people to take the bus.",
+   "a": "billigere",
+   "o": [
+    "billigere",
+    "billig",
+    "billigste"
+   ],
+   "why": {
+    "da": "-ere: mere billig.",
+    "en": "-ere means cheaper."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Toget skal være ___ end bilen, ellers vælger folk bilen.",
+   "en": "The train must be cheaper than the car, or people will choose the car.",
+   "a": "billigere",
+   "o": [
+    "billigere",
+    "billig",
+    "billigst"
+   ],
+   "clue": "end",
+   "why": {
+    "da": "Foran end bruger man -ere.",
+    "en": "Before end you use -ere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Af alle byer i landet har vores den ___ offentlige transport.",
+   "en": "Of all the towns in the country, ours has the cheapest public transport.",
+   "a": "billigste",
+   "o": [
+    "billigste",
+    "billigere",
+    "billigst"
+   ],
+   "clue": "Af alle",
+   "why": {
+    "da": "Af alle + den billigste.",
+    "en": "Of all: the superlative with -ste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi har brug for mere ___ billigere offentlig transport.",
+   "en": "We need more and cheaper public transport.",
+   "a": "og",
+   "o": [
+    "og",
+    "at",
+    "som"
+   ],
+   "why": {
+    "da": "Fast udtryk: mere og billigere.",
+    "en": "Fixed phrase: more and cheaper."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Billigere offentlig transport hjælper især unge og ældre.",
+   "en": "Cheaper public transport especially helps young and old people.",
+   "a": "lower ticket prices on buses and trains",
+   "o": [
+    "lower ticket prices on buses and trains",
+    "cheaper cars for everyone",
+    "faster buses and trains"
+   ],
+   "why": {
+    "da": "billigere handler om pris.",
+    "en": "cheaper is about price."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Et månedskort koster for meget, så vi ønsker os ___ offentlig transport.",
+   "en": "A monthly pass costs too much, so we want cheaper public transport.",
+   "a": "billigere",
+   "clue": "for meget",
+   "why": {
+    "da": "Prisen skal ned: billigere.",
+    "en": "The price must come down: cheaper."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Med billigere offentlig transport kunne jeg sælge min bil.",
+   "en": "With cheaper public transport I could sell my car.",
+   "a": "If fares were lower, I could manage without my car.",
+   "o": [
+    "If fares were lower, I could manage without my car.",
+    "If I sold my car, the fares would go down.",
+    "Fares are so low that I have sold my car."
+   ],
+   "why": {
+    "da": "kunne = det er ikke sket endnu.",
+    "en": "kunne = it has not happened yet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har brug for billigere offentlig transport.",
+   "en": "We need cheaper public transport.",
+   "ok": [
+    "Vi (har brug for|behøver) billigere offentlig transport",
+    "Vi (har brug for|behøver) en billigere offentlig transport"
+   ],
+   "why": {
+    "da": "have brug for + noget.",
+    "en": "need: have brug for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Politikerne vil give os billigere offentlig transport.",
+   "en": "The politicians want to give us cheaper public transport.",
+   "ok": [
+    "Politikerne (vil|vil gerne|ønsker at) give os billigere offentlig transport"
+   ],
+   "why": {
+    "da": "vil give os + noget.",
+    "en": "want to give us: vil give os."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Offentlig transport er blevet ___ efter den nye lov, så jeg sparer penge.",
+   "en": "Public transport has become cheaper after the new law, so I save money.",
+   "a": "billigere",
+   "o": [
+    "billigere",
+    "billigste",
+    "billige"
+   ],
+   "why": {
+    "da": "blevet billigere = koster mindre nu.",
+    "en": "become cheaper = costs less now."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Benzinen koster mere end før, men bussen er blevet ___ end sidste år.",
+   "en": "Petrol costs more than before, but the bus has become cheaper than last year.",
+   "a": "billigere",
+   "clue": "end",
+   "why": {
+    "da": "-ere foran end.",
+    "en": "-ere before end."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Den billigste billet til offentlig transport koster 12 kroner.",
+   "en": "The cheapest ticket for public transport costs 12 kroner.",
+   "a": "billigste",
+   "o": [
+    "billigste",
+    "billigere",
+    "billig"
+   ],
+   "why": {
+    "da": "-ste: den mest billige.",
+    "en": "-ste means the cheapest."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

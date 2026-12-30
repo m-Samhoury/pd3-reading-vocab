@@ -1,0 +1,282 @@
+{
+ "v": 1,
+ "id": "o:ansvar",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "et ansvar"
+  },
+  {
+   "label": "Bestemt",
+   "form": "ansvaret"
+  }
+ ],
+ "words": [
+  "ansvar",
+  "ansvaret"
+ ],
+ "partner": "tage ansvar for + nogen/noget · have ansvaret for",
+ "family": "ansvar → ansvarlig → ansvarsløs",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at man vil have gode karrieremuligheder og tage ansvar på jobbet.",
+  "en": "Another reason is that you want good career opportunities and to take responsibility at work.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:ansvar"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Det er dig, der skal sørge for, at hunden får mad hver dag.",
+   "o": [
+    "Det er dig, der skal sørge for, at hunden får mad hver dag.",
+    "Du kigger på naboens hund gennem vinduet.",
+    "Du er bange for hunde."
+   ],
+   "why": {
+    "da": "Det er din opgave at sørge for den.",
+    "en": "Looking after it is your job."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Hun har ansvaret for kassen.",
+   "en": "She is responsible for the till.",
+   "a": "Looking after the till is her job.",
+   "o": [
+    "Looking after the till is her job.",
+    "She answers questions at the till.",
+    "She bought a new till."
+   ],
+   "clue": "ansvaret",
+   "why": {
+    "da": "have ansvaret = det er hendes opgave.",
+    "en": "It is her job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det er et stort ___ at være pædagog.",
+   "en": "It is a big responsibility to be a pre-school teacher.",
+   "a": "ansvar",
+   "o": [
+    "ansvar",
+    "ansvaret",
+    "ansvarlig"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et stort + ubestemt form.",
+    "en": "et stort + no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvem har ___ for sikkerheden?",
+   "en": "Who has the responsibility for safety?",
+   "a": "ansvaret",
+   "o": [
+    "ansvaret",
+    "ansvarlig",
+    "ansvarlige"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "et-ord, bestemt: ansvaret.",
+    "en": "et-word: ansvaret."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forældre skal tage ansvar ___ deres børn.",
+   "en": "Parents must take responsibility for their children.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af"
+   ],
+   "clue": "ansvar",
+   "why": {
+    "da": "tage ansvar for nogen.",
+    "en": "responsibility for: for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Unge skal lære at tage mere ___ for deres egen økonomi.",
+   "en": "Young people must learn to take more responsibility for their own finances.",
+   "a": "ansvar",
+   "clue": "mere",
+   "why": {
+    "da": "mere + ubestemt form.",
+    "en": "mere + indefinite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det er staten, der bærer ansvaret for skolerne.",
+   "en": "It is the state that is responsible for the schools.",
+   "a": "has the duty to look after them",
+   "o": [
+    "has the duty to look after them",
+    "has built all of them",
+    "sends its children there"
+   ],
+   "clue": "ansvaret",
+   "why": {
+    "da": "ansvar = pligt til at sørge for noget.",
+    "en": "A duty to take care of it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Du må tage ansvar.",
+   "en": "You must take responsibility.",
+   "ok": [
+    "(Du|Man|I) (må|skal) tage ansvar",
+    "(Du er|I er) nødt til at tage ansvar"
+   ],
+   "why": {
+    "da": "tage ansvar.",
+    "en": "take = tage."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Skolen har ansvaret for børnene.",
+   "en": "The school has the responsibility for the children.",
+   "ok": [
+    "Skolen (har|bærer) ansvaret for børnene",
+    "Det er skolen, der (har|bærer) ansvaret for børnene"
+   ],
+   "why": {
+    "da": "have ansvaret for.",
+    "en": "have the responsibility for: for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Han fik ___ for at undervise de nye kolleger.",
+   "en": "He was given the responsibility for training the new colleagues.",
+   "a": "ansvaret",
+   "clue": "for",
+   "why": {
+    "da": "ansvaret for noget bestemt.",
+    "en": "The responsibility for one task."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Med frihed følger også ___.",
+   "en": "With freedom comes responsibility too.",
+   "a": "ansvar",
+   "o": [
+    "ansvar",
+    "ansvarlig",
+    "ansvarlige"
+   ],
+   "clue": "frihed",
+   "why": {
+    "da": "Her skal der et navneord, ligesom frihed.",
+    "en": "A noun is needed, like frihed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Ansvaret ligger hos kommunen.",
+   "en": "The responsibility lies with the municipality.",
+   "a": "ansvaret",
+   "o": [
+    "ansvaret",
+    "ansvar",
+    "ansvarlig"
+   ],
+   "why": {
+    "da": "-et: bestemt form.",
+    "en": "-et: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Ingen vil tage ansvaret for fejlen.",
+   "en": "Nobody will take responsibility for the mistake.",
+   "a": "Nobody will admit the mistake is theirs.",
+   "o": [
+    "Nobody will admit the mistake is theirs.",
+    "Everybody wants to fix the mistake.",
+    "Nobody has noticed the mistake."
+   ],
+   "clue": "Ingen",
+   "why": {
+    "da": "Ingen siger: det var mig.",
+    "en": "Nobody says it was them."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:rekruttere",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at rekruttere"
+  },
+  {
+   "label": "Nutid",
+   "form": "rekrutterer"
+  },
+  {
+   "label": "Datid",
+   "form": "rekrutterede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har rekrutteret"
+  },
+  {
+   "label": "Passiv",
+   "form": "rekrutteres"
+  }
+ ],
+ "words": [
+  "rekruttere",
+  "rekrutterer",
+  "rekrutterede",
+  "rekrutteret",
+  "rekrutteres"
+ ],
+ "partner": "rekruttere medarbejdere · rekruttere fra + udlandet",
+ "family": "at rekruttere → rekruttering",
+ "home": {
+  "id": "h",
+  "da": "På den anden side mister de viden og erfaring, og det koster penge at rekruttere og lære nye op.",
+  "en": "On the other hand, they lose knowledge and experience, and it costs money to recruit and train new people.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:rekruttere"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et firma sætter annoncer op og holder samtaler for at få tre nye ansatte.",
+   "o": [
+    "Et firma sætter annoncer op og holder samtaler for at få tre nye ansatte.",
+    "Et firma giver alle ansatte en julegave.",
+    "Et firma maler kontoret i en ny farve."
+   ],
+   "why": {
+    "da": "rekruttere = finde og ansætte nye folk.",
+    "en": "find and hire new people."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Sygehuset har svært ved at rekruttere læger.",
+   "en": "The hospital has difficulty recruiting doctors.",
+   "a": "It is hard for the hospital to get doctors.",
+   "o": [
+    "It is hard for the hospital to get doctors.",
+    "The hospital wants to fire some doctors.",
+    "The hospital trains doctors very quickly."
+   ],
+   "why": {
+    "da": "rekruttere = få nye ansatte.",
+    "en": "get new staff."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ___ ti nye medarbejdere i år.",
+   "en": "We have recruited ten new employees this year.",
+   "a": "rekrutteret",
+   "o": [
+    "rekrutteret",
+    "rekrutterede",
+    "rekrutterer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + rekrutteret.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "For tre år siden ___ firmaet ingeniører fra Polen.",
+   "en": "Three years ago the company recruited engineers from Poland.",
+   "a": "rekrutterede",
+   "o": [
+    "rekrutterede",
+    "rekrutterer",
+    "rekruttere"
+   ],
+   "clue": "For tre år siden",
+   "why": {
+    "da": "For tre år siden: datid.",
+    "en": "three years ago: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flere virksomheder rekrutterer medarbejdere ___ udlandet.",
+   "en": "More companies are recruiting employees from abroad.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "af",
+    "ud"
+   ],
+   "clue": "udlandet",
+   "why": {
+    "da": "rekruttere fra + et sted.",
+    "en": "recruit from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Klubben prøver at rekruttere flere frivillige.",
+   "en": "The club is trying to recruit more volunteers.",
+   "a": "get new people to join",
+   "o": [
+    "get new people to join",
+    "pay the volunteers a salary",
+    "send some volunteers home"
+   ],
+   "why": {
+    "da": "rekruttere kan også bruges om frivillige.",
+    "en": "also used about volunteers."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Det tager ofte lang tid at ___ en ny leder.",
+   "en": "It often takes a long time to recruit a new manager.",
+   "a": "rekruttere",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde: rekruttere.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal rekruttere nye medarbejdere.",
+   "en": "We have to recruit new employees.",
+   "ok": [
+    "Vi (skal|er nødt til at) rekruttere nye (medarbejdere|ansatte)",
+    "Vi må rekruttere nye (medarbejdere|ansatte)"
+   ],
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "have to + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er svært at rekruttere pædagoger.",
+   "en": "It is difficult to recruit nursery teachers.",
+   "ok": [
+    "Det er (svært|vanskeligt) at rekruttere pædagoger"
+   ],
+   "why": {
+    "da": "svært at + navnemåde.",
+    "en": "difficult to + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvert efterår ___ forsvaret flere hundrede unge.",
+   "en": "Every autumn the armed forces recruit several hundred young people.",
+   "a": "rekrutterer",
+   "o": [
+    "rekrutterer",
+    "rekruttere",
+    "rekrutteret"
+   ],
+   "clue": "Hvert efterår",
+   "why": {
+    "da": "Noget, der sker hver gang: nutid.",
+    "en": "a habit: present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen vil gerne ___ flere mænd til børnehaverne.",
+   "en": "The municipality would like to recruit more men to the nurseries.",
+   "a": "rekruttere",
+   "clue": "vil",
+   "why": {
+    "da": "vil gerne + navnemåde.",
+    "en": "would like to + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "De fleste lærlinge rekrutteres lokalt.",
+   "en": "Most apprentices are recruited locally.",
+   "a": "rekrutteres",
+   "o": [
+    "rekrutteres",
+    "rekrutterer",
+    "rekrutteret"
+   ],
+   "why": {
+    "da": "-es: passiv.",
+    "en": "-es: passive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Det er dyrt at rekruttere hele tiden.",
+   "en": "It is expensive to recruit all the time.",
+   "a": "Constantly hiring new people costs a lot.",
+   "o": [
+    "Constantly hiring new people costs a lot.",
+    "Keeping the same staff costs a lot.",
+    "Raising salaries all the time costs a lot."
+   ],
+   "why": {
+    "da": "rekruttering koster penge og tid.",
+    "en": "hiring costs money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:ubalance_paa",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en ubalance"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "ubalancen"
+  },
+  {
+   "label": "Flertal",
+   "form": "ubalancer"
+  }
+ ],
+ "words": [
+  "ubalance",
+  "ubalancen",
+  "ubalancer",
+  "ubalancerne"
+ ],
+ "partner": "ubalance på arbejdsmarkedet · skabe ubalance",
+ "family": "balance → ubalance",
+ "home": {
+  "id": "h",
+  "da": "På den anden side mangler der håndværkere, og det skaber ubalance på arbejdsmarkedet.",
+  "en": "On the other hand, there is a shortage of skilled tradespeople, and that creates an imbalance on the labour market.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:ubalance_paa"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Der er alt for mange ledige jurister, men alt for få tømrere.",
+   "o": [
+    "Der er alt for mange ledige jurister, men alt for få tømrere.",
+    "Der er lige så mange job, som der er folk til dem.",
+    "Alle har fået det job, de ønskede."
+   ],
+   "why": {
+    "da": "For meget ét sted og for lidt et andet.",
+    "en": "Too much in one place, too little in another."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Der er ubalance på boligmarkedet.",
+   "en": "There is an imbalance on the housing market.",
+   "a": "Supply and demand for homes do not match.",
+   "o": [
+    "Supply and demand for homes do not match.",
+    "The housing market is very stable.",
+    "Nobody wants to buy homes."
+   ],
+   "clue": "ubalance",
+   "why": {
+    "da": "ubalance = det passer ikke sammen.",
+    "en": "Things do not match."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det kan give ___ alvorlig ubalance.",
+   "en": "That can cause a serious imbalance.",
+   "a": "en",
+   "o": [
+    "en",
+    "et"
+   ],
+   "clue": "alvorlig",
+   "why": {
+    "da": "balance er et en-ord.",
+    "en": "balance is an en-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Regeringen vil rette op på ___ i økonomien.",
+   "en": "The government wants to correct the imbalance in the economy.",
+   "a": "ubalancen",
+   "o": [
+    "ubalancen",
+    "ubalanceret",
+    "ubalancerede"
+   ],
+   "clue": "rette",
+   "why": {
+    "da": "en-ord, bestemt: -en.",
+    "en": "en-word, definite: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Krisen gav ubalance ___ energimarkedet.",
+   "en": "The crisis caused an imbalance on the energy market.",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "af"
+   ],
+   "clue": "energimarkedet",
+   "why": {
+    "da": "på + markedet.",
+    "en": "on the market: på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis alle flytter til byen, opstår der en ___ mellem land og by.",
+   "en": "If everyone moves to the city, an imbalance arises between country and city.",
+   "a": "ubalance",
+   "clue": "en",
+   "why": {
+    "da": "en ubalance mellem ...",
+    "en": "an imbalance between."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "For mange på universitetet kan skabe ubalance.",
+   "en": "Too many at university can create an imbalance.",
+   "a": "a mismatch between groups",
+   "o": [
+    "a mismatch between groups",
+    "a fair and equal result",
+    "a problem with standing up straight"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "Fordelingen bliver skæv.",
+    "en": "The spread becomes uneven."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Krigen skaber ubalance på verdensmarkedet.",
+   "en": "The war is creating an imbalance on the world market.",
+   "ok": [
+    "Krigen skaber (ubalance|en ubalance) på verdensmarkedet"
+   ],
+   "why": {
+    "da": "skabe ubalance.",
+    "en": "create = skabe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal undgå ubalance på arbejdsmarkedet.",
+   "en": "We must avoid an imbalance on the labour market.",
+   "ok": [
+    "Vi (skal|må) undgå (ubalance|en ubalance) på arbejdsmarkedet"
+   ],
+   "why": {
+    "da": "ubalance på.",
+    "en": "on = på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Der er store ___ mellem de rige og de fattige lande.",
+   "en": "There are large imbalances between the rich and the poor countries.",
+   "a": "ubalancer",
+   "clue": "store",
+   "why": {
+    "da": "store + flertal.",
+    "en": "store + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Manglen på lærere skaber ___ i skolerne.",
+   "en": "The shortage of teachers creates imbalance in the schools.",
+   "a": "ubalance",
+   "o": [
+    "ubalance",
+    "ubalanceret",
+    "ubalancerede"
+   ],
+   "clue": "skaber",
+   "why": {
+    "da": "Her skal der et navneord.",
+    "en": "A noun is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Ubalancen er blevet større.",
+   "en": "The imbalance has become bigger.",
+   "a": "ubalancen",
+   "o": [
+    "ubalancen",
+    "ubalancer",
+    "ubalance"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Flere lærepladser kan mindske ubalancen.",
+   "en": "More apprenticeships can reduce the imbalance.",
+   "a": "They can make the mismatch smaller.",
+   "o": [
+    "They can make the mismatch smaller.",
+    "They will make the mismatch worse.",
+    "They have nothing to do with it."
+   ],
+   "clue": "mindske",
+   "why": {
+    "da": "mindske = gøre mindre.",
+    "en": "mindske = make smaller."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

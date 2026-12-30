@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:cykelsti",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en cykelsti"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "cykelstien"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "cykelstier"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "cykelstierne"
+  }
+ ],
+ "words": [
+  "cykelsti",
+  "cykelstien",
+  "cykelstier",
+  "cykelstierne"
+ ],
+ "partner": "på cykelstien",
+ "family": "at cykle → en cykel → en cykelsti",
+ "home": {
+  "id": "h",
+  "da": "Der er cykelstier næsten overalt, og landet er fladt.",
+  "en": "There are cycle paths almost everywhere, and the country is flat.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:cykelsti"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Børnene kører til skole på en cykelsti.",
+   "en": "The children ride to school on a cycle path.",
+   "a": "They ride on a path made for bikes.",
+   "o": [
+    "They ride on a path made for bikes.",
+    "They ride on the pavement among people walking.",
+    "They ride in the middle of the road."
+   ],
+   "why": {
+    "da": "En cykelsti er kun til cykler.",
+    "en": "A cycle path is only for bikes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Cykelstien langs stranden er meget smuk.",
+   "en": "The cycle path along the beach is very beautiful.",
+   "a": "cykelstien",
+   "o": [
+    "cykelstien",
+    "cykelsti",
+    "cykelstierne"
+   ],
+   "why": {
+    "da": "-en til sidst: bestemt ental.",
+    "en": "-en at the end: the definite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Der ligger tre nye ___ i vores kvarter.",
+   "en": "There are three new cycle paths in our neighbourhood.",
+   "a": "cykelstier",
+   "o": [
+    "cykelstier",
+    "cykelsti",
+    "cykelstien"
+   ],
+   "clue": "tre",
+   "why": {
+    "da": "tre + flertal.",
+    "en": "tre + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle ___ i byen bliver ryddet for sne.",
+   "en": "All cycle paths in the city are cleared of snow.",
+   "a": "cykelstier",
+   "o": [
+    "cykelstier",
+    "cykelsti",
+    "cykelstien"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "alle + flertal.",
+    "en": "alle + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man må ikke parkere ___ cykelstien.",
+   "en": "You must not park on the cycle path.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "om"
+   ],
+   "why": {
+    "da": "på cykelstien.",
+    "en": "on the cycle path: på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Cyklister skal køre på ___, hvis vejen har en.",
+   "en": "Cyclists must ride on the cycle path if the road has one.",
+   "a": "cykelstien",
+   "clue": "hvis vejen har en",
+   "why": {
+    "da": "Bestemt form: stien ved den vej.",
+    "en": "Definite: the path along that road."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Der mangler en cykelsti ud til sportshallen.",
+   "en": "A cycle path to the sports hall is missing.",
+   "a": "a separate path for bikes",
+   "o": [
+    "a separate path for bikes",
+    "a rack to lock bikes to",
+    "a shop that repairs bikes"
+   ],
+   "why": {
+    "da": "sti = smal vej.",
+    "en": "sti = a narrow way."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har brug for flere cykelstier.",
+   "en": "We need more cycle paths.",
+   "ok": [
+    "Vi (har brug for|behøver) flere cykelstier"
+   ],
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Cykelstien er meget smal.",
+   "en": "The cycle path is very narrow.",
+   "ok": [
+    "Cykelstien er meget smal"
+   ],
+   "why": {
+    "da": "Bestemt form: cykelstien.",
+    "en": "the cycle path: cykelstien."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kommunen anlægger cykelstier ved alle skoler.",
+   "en": "The municipality is building cycle paths at all schools.",
+   "a": "cykelstier",
+   "o": [
+    "cykelstier",
+    "cykelstien",
+    "cykelsti"
+   ],
+   "why": {
+    "da": "-er til sidst: flertal.",
+    "en": "-er at the end: plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Fra vores hus går der en ___ helt ned til stationen, så jeg kan cykle sikkert.",
+   "en": "A cycle path goes from our house all the way to the station, so I can cycle safely.",
+   "a": "cykelsti",
+   "clue": "en",
+   "why": {
+    "da": "en + ental.",
+    "en": "en + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "___ i Danmark er kendt i hele verden.",
+   "en": "The cycle paths in Denmark are known all over the world.",
+   "a": "Cykelstierne",
+   "o": [
+    "Cykelstierne",
+    "Cykelsti",
+    "Cykelstiens"
+   ],
+   "why": {
+    "da": "Bestemt flertal: cykelstierne.",
+    "en": "Definite plural: cykelstierne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Når der er en cykelsti, føler jeg mig tryg.",
+   "en": "When there is a cycle path, I feel safe.",
+   "a": "I feel safe when bikes have their own path.",
+   "o": [
+    "I feel safe when bikes have their own path.",
+    "I only feel safe when I walk with my bike.",
+    "I feel safe when there are no bikes around."
+   ],
+   "why": {
+    "da": "tryg = man føler sig sikker.",
+    "en": "tryg = you feel safe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
