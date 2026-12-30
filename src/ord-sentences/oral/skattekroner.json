@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:skattekroner",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Flertal, ubestemt",
+   "form": "skattekroner"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "skattekronerne"
+  },
+  {
+   "label": "Ental",
+   "form": "en skattekrone"
+  }
+ ],
+ "words": [
+  "skattekroner",
+  "skattekronerne",
+  "skattekrone",
+  "skattekronen"
+ ],
+ "partner": "færre / flere skattekroner · bruge skattekronerne på + noget",
+ "family": "en skat + en krone → skattekroner",
+ "home": {
+  "id": "h",
+  "da": "På den anden side mister de små lokalsamfund fagfolk som lærere og læger, og kommunen får færre skattekroner.",
+  "en": "On the other hand, the small local communities lose professionals such as teachers and doctors, and the municipality gets less tax money.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skattekroner"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Kommunen får penge ind fra borgernes skat og bruger dem på veje og skoler.",
+   "o": [
+    "Kommunen får penge ind fra borgernes skat og bruger dem på veje og skoler.",
+    "En dreng får lommepenge af sin mormor.",
+    "En kunde får penge tilbage i supermarkedet."
+   ],
+   "why": {
+    "da": "skattekroner = penge, der kommer fra skat.",
+    "en": "tax money = money that comes from tax."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Flere indbyggere giver flere skattekroner.",
+   "en": "More residents bring more tax money.",
+   "a": "The more people live there, the more tax money comes in.",
+   "o": [
+    "The more people live there, the more tax money comes in.",
+    "The more people live there, the lower the tax is.",
+    "The more people live there, the fewer pay tax."
+   ],
+   "why": {
+    "da": "flere skattekroner = flere penge fra skat.",
+    "en": "more money from tax."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Byen får mange ekstra ___, når virksomheder flytter til.",
+   "en": "The town gets a lot of extra tax money when companies move in.",
+   "a": "skattekroner",
+   "o": [
+    "skattekroner",
+    "skattekronerne",
+    "skattekrone"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + ubestemt flertal: skattekroner.",
+    "en": "mange + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De ___, vi betaler, går til skoler og sygehuse.",
+   "en": "The tax money we pay goes to schools and hospitals.",
+   "a": "skattekroner",
+   "o": [
+    "skattekroner",
+    "skattekronerne",
+    "skattekrone"
+   ],
+   "why": {
+    "da": "De + navneord + ledsætning: skattekroner uden -ne.",
+    "en": "De + noun + clause: skattekroner without -ne."
+   },
+   "src": {
+    "kind": "written"
+   },
+   "clue": "De"
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Skal vi bruge flere skattekroner ___ sundhed?",
+   "en": "Should we spend more tax money on health?",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "om"
+   ],
+   "clue": "bruge",
+   "why": {
+    "da": "bruge penge på + noget.",
+    "en": "spend on = bruge på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det nye stadion koster mange skattekroner.",
+   "en": "The new stadium costs a lot of tax money.",
+   "a": "money that taxpayers have paid",
+   "o": [
+    "money that taxpayers have paid",
+    "money that fans pay for tickets",
+    "money borrowed from a friend"
+   ],
+   "why": {
+    "da": "skattekroner = det offentliges penge fra skat.",
+    "en": "public money from tax."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Når folk flytter væk, får kommunen færre ___ til skolerne.",
+   "en": "When people move away, the municipality gets less tax money for the schools.",
+   "a": "skattekroner",
+   "clue": "færre",
+   "why": {
+    "da": "færre + flertal: skattekroner.",
+    "en": "færre + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kommunen får færre skattekroner.",
+   "en": "The municipality gets less tax money.",
+   "ok": [
+    "Kommunen (får|modtager) færre skattekroner"
+   ],
+   "why": {
+    "da": "færre skattekroner: tælleligt flertal.",
+    "en": "less tax money = færre skattekroner."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvordan bruger vi skattekronerne?",
+   "en": "How do we spend the tax money?",
+   "ok": [
+    "Hvordan bruger vi skattekronerne"
+   ],
+   "why": {
+    "da": "bestemt flertal: skattekronerne.",
+    "en": "the tax money = skattekronerne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hver ___ kan kun bruges én gang.",
+   "en": "Each krone of tax money can only be spent once.",
+   "a": "skattekrone",
+   "o": [
+    "skattekrone",
+    "skattekroner",
+    "skattekronen"
+   ],
+   "clue": "Hver",
+   "why": {
+    "da": "hver + ubestemt ental: skattekrone.",
+    "en": "hver + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Borgerne vil gerne vide, hvad deres ___ går til.",
+   "en": "Citizens want to know what their tax money goes to.",
+   "a": "skattekroner",
+   "clue": "deres",
+   "why": {
+    "da": "deres + flertal uden -ne: skattekroner.",
+    "en": "deres + plural without -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Skattekronerne rækker ikke til det hele.",
+   "en": "The tax money is not enough for everything.",
+   "a": "skattekronerne",
+   "o": [
+    "skattekronerne",
+    "skattekroner",
+    "skattekrone"
+   ],
+   "why": {
+    "da": "-ne til sidst: bestemt flertal.",
+    "en": "-ne at the end: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Nogle mener, at kunst ikke skal have skattekroner.",
+   "en": "Some think that art should not get tax money.",
+   "a": "Some are against public funding for art.",
+   "o": [
+    "Some are against public funding for art.",
+    "Some think artists should pay no tax.",
+    "Some want the state to buy more art."
+   ],
+   "why": {
+    "da": "ikke have skattekroner = ingen offentlig støtte.",
+    "en": "no tax money = no public funding."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

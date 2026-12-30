@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "o:selvstaendighed",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "selvstændighed"
+  },
+  {
+   "label": "Bestemt",
+   "form": "selvstændigheden"
+  }
+ ],
+ "words": [
+  "selvstændighed",
+  "selvstændigheden"
+ ],
+ "partner": "øge selvstændigheden · give selvstændighed",
+ "family": "selvstændig → selvstændighed",
+ "home": {
+  "id": "h",
+  "da": "Så derfor tror jeg, at et fritidsjob giver både penge og selvstændighed.",
+  "en": "So that is why I think a part-time job gives both money and independence.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:selvstaendighed"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Din søn begynder selv at vaske tøj og lave sin egen mad.",
+   "o": [
+    "Din søn begynder selv at vaske tøj og lave sin egen mad.",
+    "Din søn vil have, at du gør alt for ham.",
+    "Din søn leger med en ven hele dagen."
+   ],
+   "why": {
+    "da": "Han klarer flere ting selv.",
+    "en": "He manages more by himself."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jobbet gav mig mere selvstændighed.",
+   "en": "The job gave me more independence.",
+   "a": "I could manage more on my own.",
+   "o": [
+    "I could manage more on my own.",
+    "I needed more help than before.",
+    "I started my own company."
+   ],
+   "clue": "mere",
+   "why": {
+    "da": "selvstændighed = at klare sig selv.",
+    "en": "It means managing on your own."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Forældre bør støtte børnenes ___.",
+   "en": "Parents should support the children's independence.",
+   "a": "selvstændighed",
+   "o": [
+    "selvstændighed",
+    "selvstændigheden",
+    "selvstændig"
+   ],
+   "clue": "børnenes",
+   "why": {
+    "da": "Efter ejefald: ubestemt form.",
+    "en": "After a possessive: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ vokser, når man flytter hjemmefra.",
+   "en": "Independence grows when you leave home.",
+   "a": "Selvstændigheden",
+   "o": [
+    "Selvstændigheden",
+    "Selvstændig",
+    "Selvstændigt"
+   ],
+   "clue": "vokser",
+   "why": {
+    "da": "en-ord, bestemt: -en.",
+    "en": "en-word, definite: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Små opgaver derhjemme kan ___ børns selvstændighed.",
+   "en": "Small tasks at home can increase children's independence.",
+   "a": "øge",
+   "o": [
+    "øge",
+    "vokse",
+    "stige"
+   ],
+   "clue": "selvstændighed",
+   "why": {
+    "da": "øge selvstændigheden.",
+    "en": "increase = øge."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange ældre vil gerne bevare deres ___ og bo i eget hjem.",
+   "en": "Many elderly people want to keep their independence and live in their own home.",
+   "a": "selvstændighed",
+   "clue": "deres",
+   "why": {
+    "da": "deres + ubestemt form.",
+    "en": "deres + no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Skolen arbejder med elevernes selvstændighed.",
+   "en": "The school works on the pupils' independence.",
+   "a": "their ability to manage on their own",
+   "o": [
+    "their ability to manage on their own",
+    "their wish to leave school",
+    "their own private businesses"
+   ],
+   "clue": "elevernes",
+   "why": {
+    "da": "De skal lære at klare sig selv.",
+    "en": "They learn to manage alone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Selvstændighed er vigtigt for unge.",
+   "en": "Independence is important for young people.",
+   "ok": [
+    "Selvstændighed er (vigtigt|vigtig) for (unge|de unge|unge mennesker)",
+    "For (unge|unge mennesker) er selvstændighed (vigtigt|vigtig)"
+   ],
+   "why": {
+    "da": "Uden artikel: generelt.",
+    "en": "No article: in general."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Et fritidsjob øger selvstændigheden.",
+   "en": "A part-time job increases independence.",
+   "ok": [
+    "Et fritidsjob øger (selvstændigheden|selvstændighed)"
+   ],
+   "why": {
+    "da": "øge selvstændigheden.",
+    "en": "increase = øge."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "På efterskole lærer man ansvar og ___.",
+   "en": "At a continuation school you learn responsibility and independence.",
+   "a": "selvstændighed",
+   "clue": "ansvar",
+   "why": {
+    "da": "Ubestemt, ligesom ansvar.",
+    "en": "No ending, like ansvar."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun er stolt af sin nye ___.",
+   "en": "She is proud of her new independence.",
+   "a": "selvstændighed",
+   "o": [
+    "selvstændighed",
+    "selvstændig",
+    "selvstændigt"
+   ],
+   "clue": "sin",
+   "why": {
+    "da": "Her skal der et navneord.",
+    "en": "A noun is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han savnede selvstændigheden fra sit gamle job.",
+   "en": "He missed the independence from his old job.",
+   "a": "selvstændigheden",
+   "o": [
+    "selvstændigheden",
+    "selvstændighed",
+    "selvstændige"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "For meget hjælp kan tage selvstændigheden fra et barn.",
+   "en": "Too much help can take away a child's independence.",
+   "a": "The child may stop managing things alone.",
+   "o": [
+    "The child may stop managing things alone.",
+    "The child will manage more alone.",
+    "Help always makes a child stronger."
+   ],
+   "clue": "For",
+   "why": {
+    "da": "Barnet lærer ikke at klare sig selv.",
+    "en": "The child does not learn to cope."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

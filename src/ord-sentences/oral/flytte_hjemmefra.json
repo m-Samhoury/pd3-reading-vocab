@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:flytte_hjemmefra",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at flytte hjemmefra"
+  },
+  {
+   "label": "Nutid",
+   "form": "flytter hjemmefra"
+  },
+  {
+   "label": "Datid",
+   "form": "flyttede hjemmefra"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er flyttet hjemmefra"
+  }
+ ],
+ "words": [
+  "flytte",
+  "flytter",
+  "flyttede",
+  "flyttet"
+ ],
+ "partner": "flytte hjemmefra som ung",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Mange unge flytter hjemmefra, når de begynder at studere.",
+  "en": "Many young people leave home when they start studying.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:flytte_hjemmefra"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg flyttede hjemmefra, da jeg var 19.",
+   "en": "I left home when I was 19.",
+   "a": "At 19 I stopped living with my parents.",
+   "o": [
+    "At 19 I stopped living with my parents.",
+    "At 19 I moved back in with my parents.",
+    "At 19 my parents moved to another town."
+   ],
+   "clue": "hjemmefra",
+   "why": {
+    "da": "flytte hjemmefra = ikke bo hos forældrene mere.",
+    "en": "No longer live with your parents."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vores søn er flyttet hjemmefra.",
+   "en": "Our son has left home.",
+   "a": "flyttet",
+   "o": [
+    "flyttet",
+    "flytter",
+    "flytte"
+   ],
+   "why": {
+    "da": "er + flyttet.",
+    "en": "er + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ min lillesøster hjemmefra.",
+   "en": "Last year my little sister left home.",
+   "a": "flyttede",
+   "o": [
+    "flyttede",
+    "flytter",
+    "flytte"
+   ],
+   "clue": "Sidste",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Han vil gerne ___ hjemmefra til sommer.",
+   "en": "He would like to leave home this summer.",
+   "a": "flytte",
+   "o": [
+    "flytte",
+    "flytter",
+    "flyttede"
+   ],
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun er for ung til at flytte ___.",
+   "en": "She is too young to leave home.",
+   "a": "hjemmefra",
+   "o": [
+    "hjemmefra",
+    "hjemme",
+    "hjemlig"
+   ],
+   "clue": "flytte",
+   "why": {
+    "da": "flytte hjemmefra = væk fra hjemmet.",
+    "en": "hjemmefra = away from home."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Det er dyrt at ___ hjemmefra, når man ikke har et job.",
+   "en": "It is expensive to leave home when you do not have a job.",
+   "a": "flytte",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Nogle unge flytter først hjemmefra, når de er 25.",
+   "en": "Some young people do not leave home until they are 25.",
+   "a": "start living away from their parents",
+   "o": [
+    "start living away from their parents",
+    "go on their first holiday",
+    "start working from home"
+   ],
+   "clue": "hjemmefra",
+   "why": {
+    "da": "De får deres egen bolig.",
+    "en": "They get their own place."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvornår flyttede du hjemmefra?",
+   "en": "When did you leave home?",
+   "ok": [
+    "Hvornår (flyttede du|flyttede I) hjemmefra"
+   ],
+   "why": {
+    "da": "Datid: flyttede.",
+    "en": "Past: flyttede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne flytte hjemmefra.",
+   "en": "I would like to leave home.",
+   "ok": [
+    "Jeg vil gerne flytte hjemmefra",
+    "Jeg ville gerne flytte hjemmefra"
+   ],
+   "why": {
+    "da": "flytte hjemmefra.",
+    "en": "leave home."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Siden hun ___ hjemmefra, har hun lært at lave mad.",
+   "en": "Since she left home, she has learned to cook.",
+   "a": "flyttede",
+   "clue": "Siden",
+   "why": {
+    "da": "Tidspunktet er i datid.",
+    "en": "The point in time is in the past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "De fleste studerende er allerede ___ hjemmefra.",
+   "en": "Most students have already left home.",
+   "a": "flyttet",
+   "o": [
+    "flyttet",
+    "flytte",
+    "flytter"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + flyttet.",
+    "en": "er + participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Hun savner sine forældre, efter at hun er flyttet hjemmefra.",
+   "en": "She misses her parents after leaving home.",
+   "a": "Living on her own, she misses them.",
+   "o": [
+    "Living on her own, she misses them.",
+    "Living with them, she misses nothing.",
+    "Her parents have left her home."
+   ],
+   "clue": "efter",
+   "why": {
+    "da": "Hun bor ikke hos dem mere.",
+    "en": "She no longer lives with them."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvor mange flytter hjemmefra som 18-årige?",
+   "en": "How many leave home at the age of 18?",
+   "a": "flytter",
+   "o": [
+    "flytter",
+    "flyttede",
+    "flyttet"
+   ],
+   "why": {
+    "da": "Nutid: flytter.",
+    "en": "Present: flytter."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

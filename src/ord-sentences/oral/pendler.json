@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:pendler",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en pendler"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "pendleren"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "pendlere"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "pendlerne"
+  }
+ ],
+ "words": [
+  "pendler",
+  "pendleren",
+  "pendlere",
+  "pendlerne"
+ ],
+ "partner": "mange pendlere",
+ "family": "at pendle → en pendler",
+ "home": {
+  "id": "h",
+  "da": "Fx kan billigere billetter få pendlere til at lade bilen stå.",
+  "en": "For example, cheaper tickets can make commuters leave the car at home.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:pendler"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Mette kører hver dag 60 kilometer mellem sit hjem og sit arbejde.",
+   "o": [
+    "Mette kører hver dag 60 kilometer mellem sit hjem og sit arbejde.",
+    "Mette arbejder hjemme og går næsten aldrig ud.",
+    "Mette holder ferie i et sommerhus ved havet."
+   ],
+   "why": {
+    "da": "En pendler rejser frem og tilbage til arbejde.",
+    "en": "A commuter travels back and forth to work."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Pendlerne står tæt i toget om morgenen.",
+   "en": "The commuters stand close together on the train in the morning.",
+   "a": "pendlerne",
+   "o": [
+    "pendlerne",
+    "pendleren",
+    "pendlere"
+   ],
+   "why": {
+    "da": "-erne: bestemt flertal.",
+    "en": "-erne: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange ___ bruger over en time på at komme på arbejde.",
+   "en": "Many commuters spend more than an hour getting to work.",
+   "a": "pendlere",
+   "o": [
+    "pendlere",
+    "pendler",
+    "pendleren"
+   ],
+   "clue": "Mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "mange + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "En ___ fra Slagelse må stå tidligt op.",
+   "en": "A commuter from Slagelse has to get up early.",
+   "a": "pendler",
+   "o": [
+    "pendler",
+    "pendlere",
+    "pendleren"
+   ],
+   "clue": "En",
+   "why": {
+    "da": "en + ubestemt ental.",
+    "en": "en + indefinite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "sense",
+   "da": "Stationen er fuld af pendlere klokken syv.",
+   "en": "The station is full of commuters at seven o'clock.",
+   "a": "people travelling between home and work",
+   "o": [
+    "people travelling between home and work",
+    "tourists on holiday",
+    "people who work at the station"
+   ],
+   "why": {
+    "da": "Pendlere rejser til arbejde.",
+    "en": "Commuters travel to work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Han bor i Roskilde og arbejder i København, så han er ___.",
+   "en": "He lives in Roskilde and works in Copenhagen, so he is a commuter.",
+   "a": "pendler",
+   "clue": "arbejder",
+   "why": {
+    "da": "han er pendler: uden artikel.",
+    "en": "han er pendler: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Den nye motorvej hjælper især pendlerne.",
+   "en": "The new motorway mainly helps the commuters.",
+   "a": "It mostly helps people travelling to work.",
+   "o": [
+    "It mostly helps people travelling to work.",
+    "It mostly helps lorry drivers from abroad.",
+    "It mostly helps people who work from home."
+   ],
+   "why": {
+    "da": "pendlerne kører til og fra arbejde.",
+    "en": "commuters drive to and from work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mange pendlere tager toget.",
+   "en": "Many commuters take the train.",
+   "ok": [
+    "Mange pendlere (tager toget|tager med toget|kører med toget)"
+   ],
+   "why": {
+    "da": "mange pendlere = flertal.",
+    "en": "many commuters: mange pendlere."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Min far er pendler.",
+   "en": "My father is a commuter.",
+   "ok": [
+    "Min far er pendler",
+    "Min far er en pendler"
+   ],
+   "why": {
+    "da": "Ofte uden artikel efter er.",
+    "en": "Often no article after er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "___ klagede over, at toget var forsinket.",
+   "en": "The commuters complained that the train was late.",
+   "a": "Pendlerne",
+   "o": [
+    "Pendlerne",
+    "Pendler",
+    "Pendlers"
+   ],
+   "why": {
+    "da": "Bestemt flertal: pendlerne.",
+    "en": "Definite plural: pendlerne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Som ___ kender jeg alle stationer mellem mit hjem og mit job.",
+   "en": "As a commuter I know all the stations between my home and my job.",
+   "a": "pendler",
+   "clue": "Som",
+   "why": {
+    "da": "som pendler: uden artikel.",
+    "en": "som pendler: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hver pendler har sin egen faste plads i bussen.",
+   "en": "Every commuter has their own regular seat on the bus.",
+   "a": "pendler",
+   "o": [
+    "pendler",
+    "pendlere",
+    "pendlerne"
+   ],
+   "why": {
+    "da": "hver + ental.",
+    "en": "hver + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Pendleren sov hele vejen hjem.",
+   "en": "The commuter slept all the way home.",
+   "a": "Someone coming back from work slept on the trip.",
+   "o": [
+    "Someone coming back from work slept on the trip.",
+    "The driver of the train slept on the trip.",
+    "Someone going on holiday slept on the trip."
+   ],
+   "why": {
+    "da": "en pendler rejser til og fra arbejde.",
+    "en": "a commuter travels to and from work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

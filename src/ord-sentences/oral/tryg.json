@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:tryg",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Fælleskøn",
+   "form": "tryg"
+  },
+  {
+   "label": "Intetkøn",
+   "form": "trygt"
+  },
+  {
+   "label": "Flertal og bestemt",
+   "form": "trygge"
+  },
+  {
+   "label": "Højere grad",
+   "form": "tryggere"
+  }
+ ],
+ "words": [
+  "tryg",
+  "trygt",
+  "trygge",
+  "tryggere",
+  "tryggest"
+ ],
+ "partner": "føle sig tryg · være tryg ved + noget",
+ "family": "tryg → tryghed · utryg",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at de kan beholde deres kolleger og deres sociale netværk, så det er mere trygt end at starte et helt nyt sted.",
+  "en": "Another reason is that they can keep their colleagues and their social network, so it is safer than starting somewhere completely new.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tryg"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Lille Ida holder sin mor i hånden og er slet ikke bange for mørket.",
+   "o": [
+    "Lille Ida holder sin mor i hånden og er slet ikke bange for mørket.",
+    "Lille Ida løber alene ud på vejen og græder.",
+    "Lille Ida vil ikke spise sine grøntsager."
+   ],
+   "why": {
+    "da": "tryg = man er rolig og ikke bange.",
+    "en": "calm and not afraid."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Her kan man gå trygt hjem om natten.",
+   "en": "Here you can walk home safely at night.",
+   "a": "There is nothing to be afraid of on the way home.",
+   "o": [
+    "There is nothing to be afraid of on the way home.",
+    "The way home at night is very long.",
+    "You should not walk home after dark."
+   ],
+   "why": {
+    "da": "trygt = uden at være bange.",
+    "en": "without fear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Børnene skal føle sig ___ i skolen.",
+   "en": "The children should feel safe at school.",
+   "a": "trygge",
+   "o": [
+    "trygge",
+    "tryg",
+    "trygt"
+   ],
+   "clue": "Børnene",
+   "why": {
+    "da": "flertal: trygge.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Med lys på stien er turen blevet ___ end før.",
+   "en": "With lights on the path the walk has become safer than before.",
+   "a": "tryggere",
+   "o": [
+    "tryggere",
+    "trygge",
+    "tryggest"
+   ],
+   "clue": "end",
+   "why": {
+    "da": "end kræver højere grad: tryggere.",
+    "en": "end needs the comparative."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Nogle ældre er ikke trygge ___ at bruge netbank.",
+   "en": "Some older people do not feel safe using online banking.",
+   "a": "ved",
+   "o": [
+    "ved",
+    "af",
+    "til"
+   ],
+   "clue": "trygge",
+   "why": {
+    "da": "tryg ved + noget.",
+    "en": "comfortable with = tryg ved."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Han har et trygt job i kommunen.",
+   "en": "He has a secure job with the municipality.",
+   "a": "a job he is unlikely to lose",
+   "o": [
+    "a job he is unlikely to lose",
+    "a job without any physical danger",
+    "a job that pays very badly"
+   ],
+   "why": {
+    "da": "et trygt job = man mister det ikke let.",
+    "en": "a job you will not easily lose."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Et barn har brug for et ___ hjem med faste rammer.",
+   "en": "A child needs a safe home with a clear structure.",
+   "a": "trygt",
+   "clue": "et",
+   "why": {
+    "da": "et hjem: trygt med -t.",
+    "en": "et hjem: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg føler mig tryg her.",
+   "en": "I feel safe here.",
+   "ok": [
+    "Jeg føler mig tryg her",
+    "Her føler jeg mig tryg"
+   ],
+   "why": {
+    "da": "føle sig tryg.",
+    "en": "feel safe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en tryg by.",
+   "en": "It is a safe town.",
+   "ok": [
+    "(Det|Dette) er en tryg by"
+   ],
+   "why": {
+    "da": "en by: tryg uden -t.",
+    "en": "en by: tryg."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun er en ___ person at tale med.",
+   "en": "She is a person you feel safe talking to.",
+   "a": "tryg",
+   "o": [
+    "tryg",
+    "trygt",
+    "trygge"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en person: tryg.",
+    "en": "en person: tryg."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Den nye elev er blevet ___ ved sine klassekammerater.",
+   "en": "The new pupil has come to feel safe with his classmates.",
+   "a": "tryg",
+   "clue": "ved",
+   "why": {
+    "da": "tryg ved + nogen. En elev: tryg uden -t.",
+    "en": "tryg ved + someone. en elev: tryg without -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det føles trygt at have en opsparing.",
+   "en": "It feels safe to have some savings.",
+   "a": "trygt",
+   "o": [
+    "trygt",
+    "tryg",
+    "trygge"
+   ],
+   "why": {
+    "da": "det + trygt.",
+    "en": "after det: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Mange bliver i jobbet, fordi det er trygt.",
+   "en": "Many stay in their job because it is secure.",
+   "a": "Staying feels safe to them.",
+   "o": [
+    "Staying feels safe to them.",
+    "The job is very exciting to them.",
+    "They are not allowed to leave."
+   ],
+   "why": {
+    "da": "trygt = kendt og sikkert.",
+    "en": "familiar and secure."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

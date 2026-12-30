@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:perfektionist",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en perfektionist"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "perfektionisten"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "perfektionister"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "perfektionisterne"
+  }
+ ],
+ "words": [
+  "perfektionist",
+  "perfektionisten",
+  "perfektionister",
+  "perfektionisterne"
+ ],
+ "partner": "være perfektionist",
+ "family": "perfekt → perfektionist → perfektionisme",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er forventninger fra forældre og samfundet, og nogle er perfektionister.",
+  "en": "Another reason is expectations from parents and society, and some are perfectionists.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:perfektionist"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Du retter din opgave ti gange, fordi den skal være helt uden fejl.",
+   "o": [
+    "Du retter din opgave ti gange, fordi den skal være helt uden fejl.",
+    "Du afleverer opgaven uden at læse den igennem.",
+    "Du glemmer helt at lave opgaven."
+   ],
+   "why": {
+    "da": "En perfektionist vil have alt uden fejl.",
+    "en": "A perfectionist wants no mistakes."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min storebror er perfektionist.",
+   "en": "My big brother is a perfectionist.",
+   "a": "He wants everything to be flawless.",
+   "o": [
+    "He wants everything to be flawless.",
+    "He does not care about details.",
+    "He is very good at sport."
+   ],
+   "clue": "perfektionist",
+   "why": {
+    "da": "Alt skal være perfekt.",
+    "en": "Everything must be perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange af mine studiekammerater er ___.",
+   "en": "Many of my fellow students are perfectionists.",
+   "a": "perfektionister",
+   "o": [
+    "perfektionister",
+    "perfektionist",
+    "perfektionisten"
+   ],
+   "clue": "Mange",
+   "why": {
+    "da": "Mange er + flertal.",
+    "en": "Many are + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun er en rigtig ___, når hun bager.",
+   "en": "She is a real perfectionist when she bakes.",
+   "a": "perfektionist",
+   "o": [
+    "perfektionist",
+    "perfektionister",
+    "perfektionisten"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + ental.",
+    "en": "en + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Han bliver aldrig færdig, for han er ___ og laver alt om.",
+   "en": "He never finishes, because he is a perfectionist and redoes everything.",
+   "a": "perfektionist",
+   "clue": "han",
+   "why": {
+    "da": "være perfektionist: uden en.",
+    "en": "No article after være."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Som perfektionist kan man let få stress.",
+   "en": "As a perfectionist you can easily get stressed.",
+   "a": "a person who demands flawless work",
+   "o": [
+    "a person who demands flawless work",
+    "a person who is always late",
+    "a person who likes to relax"
+   ],
+   "clue": "stress",
+   "why": {
+    "da": "De høje krav giver stress.",
+    "en": "High demands cause stress."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Du behøver ikke at være perfektionist for at få en god karakter.",
+   "en": "You do not need to be a perfectionist to get a good grade.",
+   "a": "Good grades do not require flawless work.",
+   "o": [
+    "Good grades do not require flawless work.",
+    "Only perfectionists get good grades.",
+    "Perfectionists always get bad grades."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "behøver ikke = det er ikke nødvendigt.",
+    "en": "behøver ikke = not necessary."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg er perfektionist.",
+   "en": "I am a perfectionist.",
+   "ok": [
+    "Jeg er (perfektionist|en perfektionist)"
+   ],
+   "why": {
+    "da": "Oftest uden en efter være.",
+    "en": "Usually no article after være."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Perfektionister bruger meget tid på detaljer.",
+   "en": "Perfectionists spend a lot of time on details.",
+   "ok": [
+    "Perfektionister bruger (meget|lang) tid på detaljer"
+   ],
+   "why": {
+    "da": "Flertal: -er.",
+    "en": "Plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Vi har to ___ i gruppen, så rapporten bliver læst mange gange.",
+   "en": "We have two perfectionists in the group, so the report gets read many times.",
+   "a": "perfektionister",
+   "clue": "to",
+   "why": {
+    "da": "to + flertal.",
+    "en": "to + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "___ i vores klasse øver sig altid længst.",
+   "en": "The perfectionists in our class always practise the longest.",
+   "a": "Perfektionisterne",
+   "o": [
+    "Perfektionisterne",
+    "Perfektionist",
+    "Perfektionisme"
+   ],
+   "clue": "øver",
+   "why": {
+    "da": "Flertal, bestemt: -erne.",
+    "en": "Definite plural: -erne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Perfektionisten sad oppe hele natten.",
+   "en": "The perfectionist stayed up all night.",
+   "a": "perfektionisten",
+   "o": [
+    "perfektionisten",
+    "perfektionister",
+    "perfektionisme"
+   ],
+   "why": {
+    "da": "-en: den bestemte person.",
+    "en": "-en: the person."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Hun er for meget perfektionist til at sende et hurtigt svar.",
+   "en": "She is too much of a perfectionist to send a quick reply.",
+   "a": "She spends a long time getting replies right.",
+   "o": [
+    "She spends a long time getting replies right.",
+    "She answers everything at once.",
+    "She never reads her messages."
+   ],
+   "clue": "for",
+   "why": {
+    "da": "Svaret skal være perfekt først.",
+    "en": "The reply must be perfect first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

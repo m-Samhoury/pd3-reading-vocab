@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "o:spare_op_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at spare op til"
+  },
+  {
+   "label": "Nutid",
+   "form": "sparer op til"
+  },
+  {
+   "label": "Datid",
+   "form": "sparede op til"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har sparet op til"
+  }
+ ],
+ "words": [
+  "spare",
+  "sparer",
+  "sparede",
+  "sparet"
+ ],
+ "partner": "spare (penge) op til + noget",
+ "family": "at spare → en opsparing",
+ "home": {
+  "id": "h",
+  "da": "De sparer penge op til universitetet eller rejser",
+  "en": "They save money up for university or travel.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:spare_op_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg sparer op til en cykel.",
+   "en": "I am saving up for a bike.",
+   "a": "I put money aside so I can buy a bike.",
+   "o": [
+    "I put money aside so I can buy a bike.",
+    "I borrow money to buy a bike.",
+    "I sell my bike to get money."
+   ],
+   "clue": "op",
+   "why": {
+    "da": "spare op = lægge penge til side.",
+    "en": "spare op = put money aside."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi sparede op til brylluppet i to år.",
+   "en": "We saved up for the wedding for two years.",
+   "a": "sparede",
+   "o": [
+    "sparede",
+    "sparer",
+    "sparet"
+   ],
+   "why": {
+    "da": "sparede = datid.",
+    "en": "sparede = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste sommer ___ han op til et kørekort.",
+   "en": "Last summer he saved up for a driving licence.",
+   "a": "sparede",
+   "o": [
+    "sparede",
+    "sparer",
+    "spare"
+   ],
+   "clue": "Sidste",
+   "why": {
+    "da": "Sidste sommer: datid.",
+    "en": "Last summer: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har længe ___ op til et nyt køkken.",
+   "en": "We have been saving up for a new kitchen for a long time.",
+   "a": "sparet",
+   "o": [
+    "sparet",
+    "sparede",
+    "sparer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + sparet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "De unge sparer op ___ deres første lejlighed.",
+   "en": "The young people are saving up for their first flat.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "på"
+   ],
+   "clue": "op",
+   "why": {
+    "da": "spare op til noget.",
+    "en": "save up for: til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis du vil på jordomrejse, må du begynde at ___ op.",
+   "en": "If you want to travel round the world, you have to start saving up.",
+   "a": "spare",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min nevø sparer op til en ny computer af sin løn.",
+   "en": "My nephew is saving part of his wages for a new computer.",
+   "a": "keeps money for a later purchase",
+   "o": [
+    "keeps money for a later purchase",
+    "gets the computer at a discount",
+    "pays off a loan on a computer"
+   ],
+   "clue": "op",
+   "why": {
+    "da": "Han gemmer penge til senere.",
+    "en": "He keeps money for later."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg sparer op til en rejse.",
+   "en": "I am saving up for a trip.",
+   "ok": [
+    "Jeg sparer (op|penge op) til (en rejse|en tur)",
+    "Jeg er ved at spare (op|penge op) til (en rejse|en tur)"
+   ],
+   "why": {
+    "da": "spare op til.",
+    "en": "for = til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvad sparer du op til?",
+   "en": "What are you saving up for?",
+   "ok": [
+    "Hvad sparer (du|I) (op|penge op) til",
+    "Hvad er (du|I) ved at spare (op|penge op) til"
+   ],
+   "why": {
+    "da": "til står til sidst.",
+    "en": "til goes at the end."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Hver måned ___ jeg lidt op til min pension.",
+   "en": "Every month I save a little for my pension.",
+   "a": "sparer",
+   "clue": "Hver",
+   "why": {
+    "da": "Hver måned: nutid.",
+    "en": "Every month: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Du kan ___ op til ferien, hvis du spiser mindre ude.",
+   "en": "You can save up for the holiday if you eat out less.",
+   "a": "spare",
+   "o": [
+    "spare",
+    "sparer",
+    "sparede"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Forældrene har sparet op til børnenes uddannelse.",
+   "en": "The parents have saved up for the children's education.",
+   "a": "They have put money aside for their children's studies.",
+   "o": [
+    "They have put money aside for their children's studies.",
+    "The children pay for the parents' studies.",
+    "They owe money for their own studies."
+   ],
+   "clue": "sparet",
+   "why": {
+    "da": "Pengene er lagt til side.",
+    "en": "The money has been put aside."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun vil spare op til et hus på landet.",
+   "en": "She wants to save up for a house in the country.",
+   "a": "spare",
+   "o": [
+    "spare",
+    "sparede",
+    "sparet"
+   ],
+   "why": {
+    "da": "vil + spare.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

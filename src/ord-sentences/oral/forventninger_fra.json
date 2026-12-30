@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:forventninger_fra",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en forventning"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "forventninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "forventningerne"
+  }
+ ],
+ "words": [
+  "forventning",
+  "forventningen",
+  "forventninger",
+  "forventningerne"
+ ],
+ "partner": "forventninger fra + nogen · forventninger til + noget",
+ "family": "at forvente → en forventning",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er forventninger fra forældre og samfundet, og nogle er perfektionister.",
+  "en": "Another reason is expectations from parents and society, and some are perfectionists.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:forventninger_fra"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Dine forældre regner med, at du får topkarakterer.",
+   "o": [
+    "Dine forældre regner med, at du får topkarakterer.",
+    "Dine forældre er ligeglade med dine karakterer.",
+    "Dine forældre hjælper dig med at lave mad."
+   ],
+   "why": {
+    "da": "De venter noget bestemt af dig.",
+    "en": "They expect something of you."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Han mærker store forventninger fra sin chef.",
+   "en": "He feels high expectations from his boss.",
+   "a": "His boss expects a lot of him.",
+   "o": [
+    "His boss expects a lot of him.",
+    "He expects a lot of his boss.",
+    "His boss is very pleased with him."
+   ],
+   "clue": "fra",
+   "why": {
+    "da": "fra chefen: chefen forventer noget.",
+    "en": "fra: the boss is the one expecting."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Unge møder mange ___ fra deres omgivelser.",
+   "en": "Young people meet many expectations from those around them.",
+   "a": "forventninger",
+   "o": [
+    "forventninger",
+    "forventning",
+    "forventningen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "mange + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Alle ___ fra familien kan være en tung byrde.",
+   "en": "All the expectations from the family can be a heavy burden.",
+   "a": "forventningerne",
+   "o": [
+    "forventningerne",
+    "forventning",
+    "forventningen"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "Alle + flertal.",
+    "en": "Alle + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forventningerne ___ lærerne gør nogle elever nervøse.",
+   "en": "The expectations from the teachers make some pupils nervous.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "af",
+    "på"
+   ],
+   "clue": "lærerne",
+   "why": {
+    "da": "forventninger fra + den, der forventer.",
+    "en": "expectations from someone: fra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Hun føler sig presset af alle de ___ fra sine venner.",
+   "en": "She feels pressured by all the expectations from her friends.",
+   "a": "forventninger",
+   "clue": "alle",
+   "why": {
+    "da": "alle de + flertal.",
+    "en": "alle de + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Forventningerne fra samfundet fylder meget for mange unge.",
+   "en": "The expectations from society weigh heavily on many young people.",
+   "a": "what society thinks they should achieve",
+   "o": [
+    "what society thinks they should achieve",
+    "what young people hope to get as a present",
+    "the rules written in the law"
+   ],
+   "clue": "samfundet",
+   "why": {
+    "da": "Det, andre regner med, man gør.",
+    "en": "What others count on you to do."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er store forventninger fra forældrene.",
+   "en": "There are high expectations from the parents.",
+   "ok": [
+    "Der er (store|høje) forventninger fra forældrene"
+   ],
+   "why": {
+    "da": "forventninger fra nogen.",
+    "en": "expectations from: fra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg mærker forventninger fra min familie.",
+   "en": "I feel expectations from my family.",
+   "ok": [
+    "Jeg (mærker|føler|oplever) forventninger fra (min familie|familien)"
+   ],
+   "why": {
+    "da": "forventninger fra + familien.",
+    "en": "from my family = fra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Der ligger en stor ___ fra hans far om, at han skal overtage firmaet.",
+   "en": "There is a big expectation from his father that he should take over the firm.",
+   "a": "forventning",
+   "clue": "en",
+   "why": {
+    "da": "en + ental.",
+    "en": "en + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg har store forventninger ___ mit nye job.",
+   "en": "I have high expectations of my new job.",
+   "a": "til",
+   "o": [
+    "til",
+    "fra",
+    "af"
+   ],
+   "clue": "job",
+   "why": {
+    "da": "forventninger til + det, man håber på.",
+    "en": "expectations of something: til."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Forventningen fra chefen var klar.",
+   "en": "The expectation from the boss was clear.",
+   "a": "forventningen",
+   "o": [
+    "forventningen",
+    "forventninger",
+    "forventningerne"
+   ],
+   "why": {
+    "da": "-en: ental, bestemt.",
+    "en": "-en: definite singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Forventningerne fra kollegerne var for høje.",
+   "en": "The expectations from the colleagues were too high.",
+   "a": "The colleagues expected more than was reasonable.",
+   "o": [
+    "The colleagues expected more than was reasonable.",
+    "The colleagues expected nothing at all.",
+    "The colleagues were paid too much."
+   ],
+   "clue": "høje",
+   "why": {
+    "da": "for høje = mere end rimeligt.",
+    "en": "for høje = more than reasonable."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
