@@ -1310,15 +1310,15 @@
    "provider": "fish",
    "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
   },
-  "Der sker ofte tyverier i butikker og på tankstationer, og kameraerne kan hjælpe med at forebygge det.": {
-   "cost": 103,
-   "file": "audio/ord/o_overvaagning_tyveri_s.13eaa142a5.mp3",
-   "hash": "13eaa142a5",
+  "Der sker ofte tyverier i butikker og på tankstationer, og kameraerne kan hjælpe med at forebygge dem.": {
+   "cost": 101,
+   "file": "audio/ord/o_overvaagning_tyveri_s.d1a44e1a58.mp3",
+   "hash": "d1a44e1a58",
    "id": "o-overvaagning-tyveri-s",
    "kind": "sentence",
-   "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "Derimod har jeg stadig svært ved, at vi må begrænse, hvilke lande vi holder ferie i.": {
    "cost": 87,
@@ -12360,15 +12360,15 @@
    "provider": "cartesia",
    "voice": "58405400-47bd-4003-8b56-77006537ce63"
   },
-  "Undervisningen må tilpasses elevernes fagligt niveau.": {
-   "cost": 54,
-   "file": "audio/ord/o_paedagogik_i_folkeskolen_fagligt_nivea.4e9de013ff.mp3",
-   "hash": "4e9de013ff",
+  "Undervisningen må tilpasses elevernes faglige niveau.": {
+   "cost": 53,
+   "file": "audio/ord/o_paedagogik_i_folkeskolen_fagligt_nivea.1a19f08f92.mp3",
+   "hash": "1a19f08f92",
    "id": "o-paedagogik-i-folkeskolen-fagligt_niveau-s",
    "kind": "sentence",
-   "model": "s3-pro-free",
-   "provider": "fish",
-   "voice": "a5d54c35b3ed4d50a4350f743f4f0193"
+   "model": "sonic-3.6",
+   "provider": "cartesia",
+   "voice": "a466f9e2-28eb-4bb7-925c-8e8984950700"
   },
   "Undskyld, jeg forstod det ikke.": {
    "cost": 31,
