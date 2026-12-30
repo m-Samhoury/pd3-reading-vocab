@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "o:plads_til",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "plads til"
+  },
+  {
+   "label": "Bestemt",
+   "form": "pladsen til"
+  }
+ ],
+ "words": [
+  "plads",
+  "pladsen",
+  "pladser"
+ ],
+ "partner": "være / have plads til + noget",
+ "family": "en plads → at placere",
+ "home": {
+  "id": "h",
+  "da": "Hvis jeg skal tage stilling, mener jeg, at der skal være plads til forskel for dem med hårdt arbejde.",
+  "en": "If I have to take a position, I think there should be room for differences for those with hard work.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:plads_til"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Der står en fri stol ved bordet, så en gæst mere kan sidde med.",
+   "o": [
+    "Der står en fri stol ved bordet, så en gæst mere kan sidde med.",
+    "Bussen er så fuld, at ingen flere kan komme ind.",
+    "En mand køber en ny lampe til stuen."
+   ],
+   "why": {
+    "da": "plads til = noget kan være der.",
+    "en": "room for = something fits."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Er der plads til mig i bilen?",
+   "en": "Is there room for me in the car?",
+   "a": "plads",
+   "o": [
+    "plads",
+    "pladsen",
+    "pladser"
+   ],
+   "why": {
+    "da": "der er plads: uden artikel.",
+    "en": "der er plads: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ikke ___ nok til en sofa.",
+   "en": "We do not have enough room for a sofa.",
+   "a": "plads",
+   "o": [
+    "plads",
+    "pladsen",
+    "pladser"
+   ],
+   "clue": "nok",
+   "why": {
+    "da": "plads nok: mængde, uden ending.",
+    "en": "plads nok: an amount, no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er 30 ledige ___ til det nye kursus.",
+   "en": "There are 30 free places on the new course.",
+   "a": "pladser",
+   "o": [
+    "pladser",
+    "plads",
+    "pladsen"
+   ],
+   "clue": "30",
+   "why": {
+    "da": "30 = flertal: pladser.",
+    "en": "30 = plural: pladser."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "I et godt fællesskab er der plads ___ alle.",
+   "en": "In a good community there is room for everyone.",
+   "a": "til",
+   "o": [
+    "til",
+    "om",
+    "af"
+   ],
+   "clue": "plads",
+   "why": {
+    "da": "plads til + nogen.",
+    "en": "room for + someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Der er ikke plads til fejl på et hospital.",
+   "en": "There is no room for mistakes in a hospital.",
+   "a": "Mistakes are not acceptable there.",
+   "o": [
+    "Mistakes are not acceptable there.",
+    "The hospital is too small for patients.",
+    "Nobody has ever made a mistake there."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke plads til = det må ikke ske.",
+    "en": "no room for = it must not happen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "På vores arbejde er der plads til at være forskellig.",
+   "en": "At our work there is room to be different.",
+   "a": "it is accepted",
+   "o": [
+    "it is accepted",
+    "there is a free chair",
+    "it is forbidden"
+   ],
+   "clue": "forskellig",
+   "why": {
+    "da": "plads til er her: det er i orden.",
+    "en": "here: it is all right."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Lejligheden er lille, så der er ikke ___ til et klaver.",
+   "en": "The flat is small, so there is no room for a piano.",
+   "a": "plads",
+   "clue": "lille",
+   "why": {
+    "da": "plads til + ting.",
+    "en": "room for + things."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er plads til 50 gæster.",
+   "en": "There is room for 50 guests.",
+   "ok": [
+    "Der er plads til (50|halvtreds) gæster"
+   ],
+   "why": {
+    "da": "der er plads til.",
+    "en": "there is room for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har ikke plads til en hund.",
+   "en": "We do not have room for a dog.",
+   "ok": [
+    "Vi har ikke plads til en hund",
+    "Vi har ingen plads til en hund"
+   ],
+   "why": {
+    "da": "have plads til.",
+    "en": "have room for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Pladsen til cykler er blevet mindre.",
+   "en": "The space for bikes has become smaller.",
+   "a": "pladsen",
+   "o": [
+    "pladsen",
+    "plads",
+    "pladser"
+   ],
+   "why": {
+    "da": "-en til sidst: bestemt form.",
+    "en": "-en at the end: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "I min kalender er der ikke plads ___ flere møder.",
+   "en": "There is no room in my calendar for more meetings.",
+   "a": "til",
+   "clue": "plads",
+   "why": {
+    "da": "plads til.",
+    "en": "room for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Skolen skal have ___ til både de stille og de vilde børn.",
+   "en": "The school must have room for both the quiet and the wild children.",
+   "a": "plads",
+   "o": [
+    "plads",
+    "sted",
+    "stedet"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "Fast udtryk: have plads til.",
+    "en": "Fixed phrase: have room for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

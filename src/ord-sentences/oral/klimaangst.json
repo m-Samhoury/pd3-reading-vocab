@@ -1,0 +1,275 @@
+{
+ "v": 1,
+ "id": "o:klimaangst",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "klimaangst"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "klimaangsten"
+  }
+ ],
+ "words": [
+  "klimaangst",
+  "klimaangsten"
+ ],
+ "partner": "få klimaangst · lide af klimaangst",
+ "family": "angst → klimaangst",
+ "home": {
+  "id": "h",
+  "da": "På den anden side kan det give et økonomisk pres, fordi klimavenlige produkter ofte er dyrere, og nogle unge får klimaangst.",
+  "en": "On the other hand, it can create financial pressure, because climate-friendly products are often more expensive, and some young people get climate anxiety.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:klimaangst"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung kvinde kan ikke sove, fordi hun er bange for, hvad der sker med jorden.",
+   "o": [
+    "En ung kvinde kan ikke sove, fordi hun er bange for, hvad der sker med jorden.",
+    "En ung mand er bange for, at hans fly skal styrte ned.",
+    "En kvinde er sur over, at det regner i hendes ferie."
+   ],
+   "why": {
+    "da": "klimaangst = angst for klimaforandringer.",
+    "en": "fear of climate change."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min datter har fået klimaangst.",
+   "en": "My daughter has developed climate anxiety.",
+   "a": "My daughter has become very worried about the climate.",
+   "o": [
+    "My daughter has become very worried about the climate.",
+    "My daughter has stopped caring about the climate.",
+    "My daughter is allergic to hot weather."
+   ],
+   "why": {
+    "da": "få klimaangst = blive bange for klimaet.",
+    "en": "to become anxious about the climate."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "sense",
+   "da": "Avisen skriver om klimaangst blandt unge.",
+   "en": "The newspaper writes about climate anxiety among young people.",
+   "a": "fear of what climate change will bring",
+   "o": [
+    "fear of what climate change will bring",
+    "anger about bad weather",
+    "a strong interest in the weather forecast"
+   ],
+   "why": {
+    "da": "angst = stor frygt.",
+    "en": "angst = strong fear."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "type",
+   "da": "Nogle børn tænker så meget på jordens fremtid, at de får ___.",
+   "en": "Some children think so much about the future of the earth that they get climate anxiety.",
+   "a": "klimaangst",
+   "clue": "jordens fremtid",
+   "why": {
+    "da": "få klimaangst: uden artikel.",
+    "en": "få klimaangst: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han har klimaangst og vil derfor ikke have børn.",
+   "en": "He has climate anxiety and therefore does not want children.",
+   "a": "Worry about the climate keeps him from wanting children.",
+   "o": [
+    "Worry about the climate keeps him from wanting children.",
+    "His children have made him forget the climate.",
+    "He wants children in order to help the climate."
+   ],
+   "clue": "derfor",
+   "why": {
+    "da": "derfor viser, at angsten er årsagen.",
+    "en": "derfor shows the anxiety is the reason."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mange unge har klimaangst.",
+   "en": "Many young people have climate anxiety.",
+   "ok": [
+    "Mange (unge|unge mennesker) (har|lider af) klimaangst"
+   ],
+   "clue": "Mange",
+   "why": {
+    "da": "have klimaangst: uden artikel.",
+    "en": "no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvad kan man gøre ved klimaangst?",
+   "en": "What can you do about climate anxiety?",
+   "ok": [
+    "Hvad kan (man|du|I) gøre (ved|mod|imod) klimaangst"
+   ],
+   "clue": "ved",
+   "why": {
+    "da": "gøre noget ved + problem.",
+    "en": "do something about = gøre ved."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flere børn ___ klimaangst af de mange dårlige nyheder.",
+   "en": "More children get climate anxiety from all the bad news.",
+   "a": "får",
+   "o": [
+    "får",
+    "giver",
+    "gør"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "Man får klimaangst.",
+    "en": "You say få klimaangst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "makker",
+   "type": "pick",
+   "da": "Nogle skoleelever lider ___ klimaangst.",
+   "en": "Some pupils suffer from climate anxiety.",
+   "a": "af",
+   "o": [
+    "af",
+    "med",
+    "for"
+   ],
+   "clue": "lider",
+   "why": {
+    "da": "lide af + sygdom eller problem.",
+    "en": "suffer from = lide af."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Filmen om isen, der smelter, gav mig ___.",
+   "en": "The film about the melting ice gave me climate anxiety.",
+   "a": "klimaangst",
+   "clue": "isen, der smelter",
+   "why": {
+    "da": "Noget kan give mig klimaangst: uden artikel.",
+    "en": "Something can give me climate anxiety: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Klimaangsten fylder meget hos nogle børn.",
+   "en": "Climate anxiety is a big part of life for some children.",
+   "a": "klimaangsten",
+   "o": [
+    "klimaangsten",
+    "klimaangst",
+    "klimaet"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: the definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Det hjælper mod klimaangst at gøre noget selv.",
+   "en": "Doing something yourself helps against climate anxiety.",
+   "a": "Taking action can make the worry smaller.",
+   "o": [
+    "Taking action can make the worry smaller.",
+    "Taking action makes the worry worse.",
+    "Only doctors can do something about the worry."
+   ],
+   "clue": "hjælper",
+   "why": {
+    "da": "hjælpe mod = gøre problemet mindre.",
+    "en": "helps against = makes it smaller."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Lærerne vil gerne tale med eleverne om deres ___.",
+   "en": "The teachers would like to talk with the pupils about their climate anxiety.",
+   "a": "klimaangst",
+   "clue": "deres",
+   "why": {
+    "da": "Efter deres: ingen bestemt form.",
+    "en": "After deres: no definite ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

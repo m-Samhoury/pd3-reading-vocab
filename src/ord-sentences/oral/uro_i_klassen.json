@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:uro_i_klassen",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "uro i klassen"
+  },
+  {
+   "label": "Bestemt",
+   "form": "uroen i klassen"
+  }
+ ],
+ "words": [
+  "uro",
+  "uroen"
+ ],
+ "partner": "der er uro i klassen · skabe uro",
+ "family": "ro → uro → urolig",
+ "home": {
+  "id": "h",
+  "da": "Der er ofte uro i klassen, når der er for mange elever.",
+  "en": "There is often disruption in class when there are too many pupils.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:uro_i_klassen"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Læreren klager over uro i klassen.",
+   "en": "The teacher complains about disruption in class.",
+   "a": "The pupils are noisy and disturb the lesson.",
+   "o": [
+    "The pupils are noisy and disturb the lesson.",
+    "The pupils are worried about an exam.",
+    "The classroom is too quiet."
+   ],
+   "why": {
+    "da": "uro = støj og forstyrrelser.",
+    "en": "noise and disturbance."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Uroen i klassen begyndte efter pausen.",
+   "en": "The disruption in class began after the break.",
+   "a": "uroen",
+   "o": [
+    "uroen",
+    "uro",
+    "urolig"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "To drenge laver en masse ___ i klassen hver dag.",
+   "en": "Two boys cause a lot of disruption in class every day.",
+   "a": "uro",
+   "o": [
+    "uro",
+    "uroen",
+    "urolig"
+   ],
+   "clue": "en masse",
+   "why": {
+    "da": "en masse + ubestemt form: uro.",
+    "en": "en masse + indefinite form: uro."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ i klassen gør det svært at høre efter.",
+   "en": "The disruption in class makes it hard to listen.",
+   "a": "Uroen",
+   "o": [
+    "Uroen",
+    "Urolig",
+    "Urolige"
+   ],
+   "clue": "i klassen",
+   "why": {
+    "da": "Navneordet: uroen.",
+    "en": "The noun is needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Eleverne er meget ___ i dag.",
+   "en": "The pupils are very restless today.",
+   "a": "urolige",
+   "o": [
+    "urolige",
+    "urolig",
+    "uro"
+   ],
+   "clue": "Eleverne",
+   "why": {
+    "da": "Flertal af tillægsordet: urolige.",
+    "en": "Plural adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der har været meget uro ___ klassen i denne uge.",
+   "en": "There has been a lot of disruption in class this week.",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "af"
+   ],
+   "clue": "klassen",
+   "why": {
+    "da": "uro i klassen.",
+    "en": "in class = i klassen."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "En ekstra lærer kan dæmpe uroen i klassen.",
+   "en": "An extra teacher can reduce the disruption in class.",
+   "a": "noise and disturbance",
+   "o": [
+    "noise and disturbance",
+    "fear of the teacher",
+    "lack of chairs"
+   ],
+   "clue": "dæmpe",
+   "why": {
+    "da": "Man dæmper støj og uro.",
+    "en": "You reduce noise."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Det er svært at lære noget, når der er så meget ___ i klassen.",
+   "en": "It is hard to learn anything when there is so much disruption in class.",
+   "a": "uro",
+   "clue": "så meget",
+   "why": {
+    "da": "så meget uro: uden ending.",
+    "en": "no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er meget uro i klassen.",
+   "en": "There is a lot of disruption in class.",
+   "ok": [
+    "Der er (meget|en masse|en del) uro i klassen",
+    "I klassen er der (meget|en masse|en del) uro"
+   ],
+   "why": {
+    "da": "der er uro i klassen.",
+    "en": "there is disruption."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mobiltelefoner kan skabe uro i klassen.",
+   "en": "Mobile phones can cause disruption in class.",
+   "ok": [
+    "(Mobiltelefoner|Mobiler) kan (skabe|give|forårsage|lave) uro i klassen"
+   ],
+   "why": {
+    "da": "skabe uro.",
+    "en": "cause disruption."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Læreren prøver at stoppe ___ i klassen.",
+   "en": "The teacher tries to stop the disruption in class.",
+   "a": "uroen",
+   "clue": "stoppe",
+   "why": {
+    "da": "Den uro, der er nu: uroen.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Med de nye regler er der mindre uro i klassen.",
+   "en": "With the new rules there is less disruption in class.",
+   "a": "Lessons are calmer now.",
+   "o": [
+    "Lessons are calmer now.",
+    "Lessons are noisier now.",
+    "There are fewer pupils now."
+   ],
+   "clue": "mindre",
+   "why": {
+    "da": "mindre uro = mere ro.",
+    "en": "less noise."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Den konstante ___ i klassen trætter alle.",
+   "en": "The constant disruption in class tires everyone.",
+   "a": "uro",
+   "o": [
+    "uro",
+    "uroen",
+    "urolig"
+   ],
+   "clue": "Den konstante",
+   "why": {
+    "da": "den + tillægsord + uden -en.",
+    "en": "no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

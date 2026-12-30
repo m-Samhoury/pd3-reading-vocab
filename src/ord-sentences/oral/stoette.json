@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:stoette",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at støtte"
+  },
+  {
+   "label": "Nutid",
+   "form": "støtter"
+  },
+  {
+   "label": "Datid",
+   "form": "støttede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har støttet"
+  }
+ ],
+ "words": [
+  "støtte",
+  "støtter",
+  "støttede",
+  "støttet"
+ ],
+ "partner": "støtte op om + noget",
+ "family": "at støtte → en støtte",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at staten vil støtte dansk kultur og det danske sprog.",
+  "en": "One reason is that the state wants to support Danish culture and the Danish language.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:stoette"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En virksomhed giver penge til den lokale fodboldklub.",
+   "o": [
+    "En virksomhed giver penge til den lokale fodboldklub.",
+    "En virksomhed vil have den lokale fodboldklub lukket.",
+    "En virksomhed sælger bolde til fuld pris."
+   ],
+   "why": {
+    "da": "støtte = hjælpe, fx med penge.",
+    "en": "to help, for example with money."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Mine forældre støtter mig, selv om de er uenige.",
+   "en": "My parents support me even though they disagree.",
+   "a": "My parents back me even though they disagree.",
+   "o": [
+    "My parents back me even though they disagree.",
+    "My parents stop me because they disagree.",
+    "My parents agree with everything I do."
+   ],
+   "why": {
+    "da": "støtte = bakke op.",
+    "en": "støtte = back up."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ vi et projekt i Afrika.",
+   "en": "Last year we supported a project in Africa.",
+   "a": "støttede",
+   "o": [
+    "støtter",
+    "støttede",
+    "støttet"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år kræver datid.",
+    "en": "Last year needs the past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Fonden har ___ mange unge kunstnere.",
+   "en": "The foundation has supported many young artists.",
+   "a": "støttet",
+   "o": [
+    "støtte",
+    "støttede",
+    "støttet"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + støttet.",
+    "en": "har + støttet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Alle i byen støtter op ___ det nye bibliotek.",
+   "en": "Everyone in the town backs the new library.",
+   "a": "om",
+   "o": [
+    "om",
+    "til",
+    "for"
+   ],
+   "clue": "op",
+   "why": {
+    "da": "støtte op om + noget.",
+    "en": "støtte op om = back."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min bedstemor støtter mig økonomisk, mens jeg studerer.",
+   "en": "My grandmother supports me financially while I study.",
+   "a": "helps me with money",
+   "o": [
+    "helps me with money",
+    "lives in my flat",
+    "teaches me economics"
+   ],
+   "clue": "økonomisk",
+   "why": {
+    "da": "økonomisk = med penge.",
+    "en": "økonomisk = with money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Staten bør ___ de små teatre.",
+   "en": "The state should support the small theatres.",
+   "a": "støtte",
+   "clue": "bør",
+   "why": {
+    "da": "bør + navnemåde.",
+    "en": "bør + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi vil gerne støtte lokale butikker.",
+   "en": "We would like to support local shops.",
+   "ok": [
+    "Vi vil gerne støtte (lokale butikker|de lokale butikker)"
+   ],
+   "clue": "gerne",
+   "why": {
+    "da": "vil gerne + støtte.",
+    "en": "would like to + support."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kommunen støtter ikke festivalen.",
+   "en": "The municipality does not support the festival.",
+   "ok": [
+    "Kommunen støtter ikke festivalen"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "ikke står efter udsagnsordet.",
+    "en": "ikke comes after the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Min arbejdsplads ___ en organisation for børn hvert år.",
+   "en": "My workplace supports a children's organisation every year.",
+   "a": "støtter",
+   "o": [
+    "støtte",
+    "støtter",
+    "støttet"
+   ],
+   "clue": "hvert år",
+   "why": {
+    "da": "En fast vane: nutid.",
+    "en": "A habit: present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Jeg ___ dig, lige meget hvad du vælger.",
+   "en": "I support you, no matter what you choose.",
+   "a": "støtter",
+   "why": {
+    "da": "vælger er nutid, så: støtter.",
+    "en": "vælger is present, so: støtter."
+   },
+   "src": {
+    "kind": "written"
+   },
+   "clue": "vælger"
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Han støttede sin bror i en svær tid.",
+   "en": "He supported his brother in a hard time.",
+   "a": "støttede",
+   "o": [
+    "støtter",
+    "støttede",
+    "støtte"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Virksomheden har i mange år ___ idræt for handicappede.",
+   "en": "For many years the company has supported sport for disabled people.",
+   "a": "støttet",
+   "clue": "har",
+   "why": {
+    "da": "har + støttet.",
+    "en": "har + støttet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

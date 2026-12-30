@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:tjene_penge_paa",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at tjene penge"
+  },
+  {
+   "label": "Nutid",
+   "form": "tjener"
+  },
+  {
+   "label": "Datid",
+   "form": "tjente"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har tjent"
+  }
+ ],
+ "words": [
+  "tjene",
+  "tjener",
+  "tjente",
+  "tjent",
+  "penge"
+ ],
+ "partner": "tjene penge på + noget",
+ "family": "at tjene → en fortjeneste",
+ "home": {
+  "id": "h",
+  "da": "Danmark er et lille land, og danske film kan ikke tjene nok penge kun på billetter.",
+  "en": "Denmark is a small country, and Danish films can't make enough money from tickets alone.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:tjene_penge_paa"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Ida køber gamle stole billigt, maler dem og sælger dem dyrere.",
+   "o": [
+    "Ida køber gamle stole billigt, maler dem og sælger dem dyrere.",
+    "Ida giver sine gamle stole væk.",
+    "Ida køber en dyr stol til sin egen stue."
+   ],
+   "why": {
+    "da": "tjene penge = få flere penge, end man bruger.",
+    "en": "to make money."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Butikken tjener mange penge på julen.",
+   "en": "The shop makes a lot of money from Christmas.",
+   "a": "Christmas brings the shop a lot of income.",
+   "o": [
+    "Christmas brings the shop a lot of income.",
+    "The shop spends a lot at Christmas.",
+    "The shop is closed at Christmas."
+   ],
+   "why": {
+    "da": "tjene penge på = få indtægt fra.",
+    "en": "to get income from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste sommer ___ han gode penge på at sælge is.",
+   "en": "Last summer he made good money selling ice cream.",
+   "a": "tjente",
+   "o": [
+    "tjener",
+    "tjente",
+    "tjent"
+   ],
+   "clue": "Sidste sommer",
+   "why": {
+    "da": "Fortid: tjente.",
+    "en": "Past: tjente."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Klubben har ___ mange penge på koncerten.",
+   "en": "The club has made a lot of money from the concert.",
+   "a": "tjent",
+   "o": [
+    "tjene",
+    "tjente",
+    "tjent"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + tjent.",
+    "en": "har + tjent."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man kan godt tjene penge ___ sin hobby.",
+   "en": "You can actually make money from your hobby.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "om"
+   ],
+   "clue": "tjene",
+   "why": {
+    "da": "tjene penge på + noget.",
+    "en": "make money from = tjene penge på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Museet tjener også penge på sin café.",
+   "en": "The museum also makes money from its café.",
+   "a": "the café gives the museum extra income",
+   "o": [
+    "the café gives the museum extra income",
+    "the museum pays to run a free café",
+    "the museum lends money to a café"
+   ],
+   "clue": "på sin café",
+   "why": {
+    "da": "Caféen giver penge til museet.",
+    "en": "The café brings in money."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Det er svært at ___ penge på at skrive digte.",
+   "en": "It is hard to make money writing poems.",
+   "a": "tjene",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde: tjene.",
+    "en": "at + infinitive: tjene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi kan ikke tjene penge på det.",
+   "en": "We can't make money from it.",
+   "ok": [
+    "Vi kan ikke tjene (penge|nogen penge) på det",
+    "Det kan vi ikke tjene (penge|nogen penge) på"
+   ],
+   "clue": "på",
+   "why": {
+    "da": "tjene penge på det.",
+    "en": "make money from it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun tjener penge på sine billeder.",
+   "en": "She makes money from her pictures.",
+   "ok": [
+    "Hun tjener penge på sine (billeder|fotos)"
+   ],
+   "clue": "på",
+   "why": {
+    "da": "tjene penge på.",
+    "en": "make money from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Nogle unge ___ penge på videoer på nettet.",
+   "en": "Some young people make money from videos online.",
+   "a": "tjener",
+   "o": [
+    "tjene",
+    "tjener",
+    "tjent"
+   ],
+   "why": {
+    "da": "Nutid: tjener.",
+    "en": "Present: tjener."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hvor mange ___ tjente I på at sælge bilen?",
+   "en": "How much money did you make from selling the car?",
+   "a": "penge",
+   "clue": "tjente",
+   "why": {
+    "da": "tjene penge: penge er altid flertal.",
+    "en": "tjene penge: penge is always plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi tjente ingen penge på loppemarkedet.",
+   "en": "We made no money at the flea market.",
+   "a": "tjente",
+   "o": [
+    "tjener",
+    "tjente",
+    "tjene"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Biografen ___ flest penge på slik og popcorn.",
+   "en": "The cinema makes most of its money from sweets and popcorn.",
+   "a": "tjener",
+   "why": {
+    "da": "Nutid: tjener.",
+    "en": "Present: tjener."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,297 @@
+{
+ "v": 1,
+ "id": "o:staa_stille",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at stå stille"
+  },
+  {
+   "label": "Nutid",
+   "form": "står stille"
+  },
+  {
+   "label": "Datid",
+   "form": "stod stille"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har stået stille"
+  }
+ ],
+ "words": [
+  "stå",
+  "står",
+  "stod",
+  "stået"
+ ],
+ "partner": "noget står stille",
+ "family": "at stå → stille (rolig) → stilstand",
+ "home": {
+  "id": "h",
+  "da": "Fx står byggepladsen på billedet stille, fordi der ikke er nok arbejdere.",
+  "en": "For example, the building site in the picture is at a standstill, because there are not enough workers.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:staa_stille"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Toget står stille mellem to stationer.",
+   "en": "The train is standing still between two stations.",
+   "a": "The train is not moving.",
+   "o": [
+    "The train is not moving.",
+    "The train is very quiet but moving.",
+    "The train is leaving now."
+   ],
+   "why": {
+    "da": "står stille = bevæger sig ikke.",
+    "en": "not moving."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Under strejken stod havnen stille.",
+   "en": "During the strike the port stood still.",
+   "a": "stod",
+   "o": [
+    "stod",
+    "står",
+    "stået"
+   ],
+   "why": {
+    "da": "stod = datid.",
+    "en": "stod = past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Kan du ikke ___ stille et øjeblik?",
+   "en": "Can't you stand still for a moment?",
+   "a": "stå",
+   "o": [
+    "stå",
+    "står",
+    "stået"
+   ],
+   "clue": "Kan",
+   "why": {
+    "da": "Efter kan: navnemåde.",
+    "en": "After kan: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "I går ___ trafikken stille i over en time.",
+   "en": "Yesterday traffic stood still for over an hour.",
+   "a": "stod",
+   "o": [
+    "stod",
+    "står",
+    "stå"
+   ],
+   "clue": "I går",
+   "why": {
+    "da": "I går kræver datid.",
+    "en": "Past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Fabrikken har ___ stille siden mandag.",
+   "en": "The factory has stood still since Monday.",
+   "a": "stået",
+   "o": [
+    "stået",
+    "stod",
+    "stå"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + stået.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Arbejdet ___ stille, fordi der mangler materialer.",
+   "en": "The work is at a standstill because materials are missing.",
+   "a": "står",
+   "o": [
+    "står",
+    "sidder",
+    "gør"
+   ],
+   "clue": "stille",
+   "why": {
+    "da": "Man siger: stå stille.",
+    "en": "The fixed phrase is stå stille."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Forskningen har stået stille i flere år.",
+   "en": "The research has been at a standstill for several years.",
+   "a": "made no progress",
+   "o": [
+    "made no progress",
+    "been done very quietly",
+    "moved very fast"
+   ],
+   "clue": "i flere år",
+   "why": {
+    "da": "stå stille = ikke komme videre.",
+    "en": "no progress."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Uret på væggen ___ stille lige nu, for batteriet er dødt.",
+   "en": "The clock on the wall is standing still right now, because the battery is dead.",
+   "a": "står",
+   "clue": "lige nu",
+   "why": {
+    "da": "lige nu: nutid, står.",
+    "en": "Present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Alt står stille på byggepladsen.",
+   "en": "Everything is at a standstill on the building site.",
+   "ok": [
+    "Alt står stille på byggepladsen",
+    "På byggepladsen står alt stille"
+   ],
+   "why": {
+    "da": "stå stille i nutid.",
+    "en": "present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Bussen stod stille i ti minutter.",
+   "en": "The bus stood still for ten minutes.",
+   "ok": [
+    "Bussen stod stille i (ti|10) minutter",
+    "I (ti|10) minutter stod bussen stille"
+   ],
+   "why": {
+    "da": "stod = datid af stå.",
+    "en": "past of stå."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Børnene skal ___ stille, når vi tager billedet.",
+   "en": "The children must stand still when we take the picture.",
+   "a": "stå",
+   "clue": "skal",
+   "why": {
+    "da": "skal + navnemåde.",
+    "en": "skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Produktionen ___ stille lige nu.",
+   "en": "Production is at a standstill right now.",
+   "a": "står",
+   "o": [
+    "står",
+    "stå",
+    "stået"
+   ],
+   "clue": "lige nu",
+   "why": {
+    "da": "Nutid: står.",
+    "en": "Present: står."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Tiden står ikke stille.",
+   "en": "Time does not stand still.",
+   "a": "Things keep changing as time passes.",
+   "o": [
+    "Things keep changing as time passes.",
+    "The clock is broken.",
+    "Time passes very quietly."
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "Alt går videre.",
+    "en": "Time moves on."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

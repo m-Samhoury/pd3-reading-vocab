@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:skabe_arbejdspladser",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at skabe arbejdspladser"
+  },
+  {
+   "label": "Nutid",
+   "form": "skaber"
+  },
+  {
+   "label": "Datid",
+   "form": "skabte"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skabt"
+  }
+ ],
+ "words": [
+  "skabe",
+  "skaber",
+  "skabte",
+  "skabt",
+  "arbejdsplads",
+  "arbejdspladsen",
+  "arbejdspladser",
+  "arbejdspladserne"
+ ],
+ "partner": "skabe arbejdspladser i + branche",
+ "family": "et arbejde → en arbejdsplads",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at støtten skaber arbejdspladser og hjælper nye talenter i filmbranchen.",
+  "en": "Another reason is that the support creates jobs and helps new talents in the film industry.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skabe_arbejdspladser"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ny fabrik åbner i byen, og 200 mennesker får et job.",
+   "o": [
+    "En ny fabrik åbner i byen, og 200 mennesker får et job.",
+    "En fabrik lukker, og 200 mennesker mister deres job.",
+    "En fabrik får nye maskiner og fyrer halvdelen af de ansatte."
+   ],
+   "why": {
+    "da": "skabe arbejdspladser = give nye job.",
+    "en": "to create jobs."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Turismen skaber mange arbejdspladser på øen.",
+   "en": "Tourism creates many jobs on the island.",
+   "a": "Tourism gives many people on the island a job.",
+   "o": [
+    "Tourism gives many people on the island a job.",
+    "Tourism takes jobs away from the island.",
+    "Tourists come to the island to find work."
+   ],
+   "why": {
+    "da": "arbejdsplads = et job.",
+    "en": "arbejdsplads = a job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ virksomheden 50 nye arbejdspladser.",
+   "en": "Last year the company created 50 new jobs.",
+   "a": "skabte",
+   "o": [
+    "skaber",
+    "skabte",
+    "skabt"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Fortid: skabte.",
+    "en": "Past: skabte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Den nye bro har ___ mange arbejdspladser.",
+   "en": "The new bridge has created many jobs.",
+   "a": "skabt",
+   "o": [
+    "skabe",
+    "skabte",
+    "skabt"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skabt.",
+    "en": "har + skabt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Nye regler kan skabe flere arbejdspladser ___ byggebranchen.",
+   "en": "New rules can create more jobs in the construction industry.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "med"
+   ],
+   "clue": "byggebranchen",
+   "why": {
+    "da": "i en branche.",
+    "en": "in an industry = i."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vindmøller har skabt arbejdspladser i Vestjylland.",
+   "en": "Wind turbines have created jobs in West Jutland.",
+   "a": "people have got jobs because of them",
+   "o": [
+    "people have got jobs because of them",
+    "people have lost work because of them",
+    "the turbines are used as offices"
+   ],
+   "why": {
+    "da": "skabe = give noget nyt.",
+    "en": "skabe = create."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Politikerne lover at ___ flere arbejdspladser.",
+   "en": "The politicians promise to create more jobs.",
+   "a": "skabe",
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det skaber nye arbejdspladser.",
+   "en": "It creates new jobs.",
+   "ok": [
+    "Det skaber nye arbejdspladser"
+   ],
+   "clue": "nye",
+   "why": {
+    "da": "skabe arbejdspladser.",
+    "en": "create jobs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal skabe flere arbejdspladser.",
+   "en": "We must create more jobs.",
+   "ok": [
+    "Vi (skal|må|er nødt til at|bliver nødt til at) skabe flere arbejdspladser"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "skal + skabe.",
+    "en": "must + create."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Den nye lufthavn kan skabe mange ___.",
+   "en": "The new airport can create many jobs.",
+   "a": "arbejdspladser",
+   "o": [
+    "arbejdsplads",
+    "arbejdspladser",
+    "arbejdspladsen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "mange + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Et stort byggeri ___ arbejdspladser til mange håndværkere.",
+   "en": "A big building project creates jobs for many craftsmen.",
+   "a": "skaber",
+   "why": {
+    "da": "Nutid ender på -r: skaber.",
+    "en": "The present ends in -r: skaber."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Arbejdspladserne i industrien er vigtige for byen.",
+   "en": "The jobs in industry are important for the town.",
+   "a": "arbejdspladserne",
+   "o": [
+    "arbejdspladserne",
+    "arbejdspladser",
+    "arbejdspladsen"
+   ],
+   "why": {
+    "da": "-ne: bestemt flertal.",
+    "en": "-ne: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Det store hotel ___ arbejdspladser, da det åbnede sidste år.",
+   "en": "The big hotel created jobs when it opened last year.",
+   "a": "skabte",
+   "clue": "sidste år",
+   "why": {
+    "da": "Fortid: skabte.",
+    "en": "Past: skabte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

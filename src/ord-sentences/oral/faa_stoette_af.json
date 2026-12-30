@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "o:faa_stoette_af",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at få støtte"
+  },
+  {
+   "label": "Nutid",
+   "form": "får støtte"
+  },
+  {
+   "label": "Datid",
+   "form": "fik støtte"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har fået støtte"
+  }
+ ],
+ "words": [
+  "støtte",
+  "støtten",
+  "få",
+  "får",
+  "fik",
+  "fået"
+ ],
+ "partner": "få støtte af + nogen + til + noget",
+ "family": "at støtte → en støtte",
+ "home": {
+  "id": "h",
+  "da": "Mange kunstnere får støtte af private fonde til deres projekter.",
+  "en": "Many artists get support from private foundations for their projects.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:faa_stoette_af"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ung musiker får 20.000 kr. fra kommunen til sin første plade.",
+   "o": [
+    "En ung musiker får 20.000 kr. fra kommunen til sin første plade.",
+    "En ung musiker betaler selv for det hele.",
+    "En ung musiker giver penge til kommunen."
+   ],
+   "why": {
+    "da": "få støtte = få penge eller hjælp.",
+    "en": "to get money or help."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Teatret får støtte af kommunen.",
+   "en": "The theatre gets support from the municipality.",
+   "a": "får",
+   "o": [
+    "få",
+    "får",
+    "fik"
+   ],
+   "why": {
+    "da": "Nutid: får.",
+    "en": "Present: får."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ museet støtte af staten.",
+   "en": "Last year the museum got support from the state.",
+   "a": "fik",
+   "o": [
+    "får",
+    "fik",
+    "fået"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år kræver datid.",
+    "en": "Last year needs the past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Festivalen har aldrig ___ støtte af kommunen.",
+   "en": "The festival has never got support from the municipality.",
+   "a": "fået",
+   "o": [
+    "få",
+    "fik",
+    "fået"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + fået.",
+    "en": "har + fået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forfatteren får støtte ___ en privat fond.",
+   "en": "The author gets support from a private foundation.",
+   "a": "af",
+   "o": [
+    "af",
+    "med",
+    "på"
+   ],
+   "clue": "støtte",
+   "why": {
+    "da": "få støtte af den, der giver.",
+    "en": "af + the giver."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Familien får støtte af naboerne i en svær tid.",
+   "en": "The family gets support from the neighbours at a difficult time.",
+   "a": "The neighbours help the family.",
+   "o": [
+    "The neighbours help the family.",
+    "The family helps the neighbours.",
+    "The neighbours want the family to move."
+   ],
+   "why": {
+    "da": "Den, der står efter af, giver hjælpen.",
+    "en": "The one after af gives the help."
+   },
+   "src": {
+    "kind": "written"
+   },
+   "clue": "af"
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Man kan ___ støtte af staten til at lave film.",
+   "en": "You can get support from the state to make films.",
+   "a": "få",
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde: få.",
+    "en": "kan + infinitive: få."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun får støtte af sin familie.",
+   "en": "She gets support from her family.",
+   "ok": [
+    "Hun får støtte (af|fra) sin familie"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "få støtte af.",
+    "en": "get support from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "De fik ikke støtte af staten.",
+   "en": "They did not get support from the state.",
+   "ok": [
+    "De fik (ikke støtte|ingen støtte|ikke nogen støtte) (af|fra) staten"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "Datid: fik.",
+    "en": "Past: fik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Håber I at ___ støtte af en fond?",
+   "en": "Do you hope to get support from a foundation?",
+   "a": "få",
+   "o": [
+    "få",
+    "får",
+    "fået"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde: få.",
+    "en": "at + infinitive: få."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Uden ___ af staten må det lille museum lukke.",
+   "en": "Without support from the state, the small museum will have to close.",
+   "a": "støtte",
+   "clue": "Uden",
+   "why": {
+    "da": "støtte af = hjælp fra.",
+    "en": "support from."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Min bror har fået støtte af en god læge.",
+   "en": "My brother has had support from a good doctor.",
+   "a": "fået",
+   "o": [
+    "fik",
+    "fået",
+    "får"
+   ],
+   "why": {
+    "da": "har + fået.",
+    "en": "har + fået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Han søgte penge og ___ støtte af en fond til sin bog.",
+   "en": "He applied for money and got support from a foundation for his book.",
+   "a": "fik",
+   "clue": "søgte",
+   "why": {
+    "da": "søgte er datid: fik.",
+    "en": "søgte is past: fik."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
