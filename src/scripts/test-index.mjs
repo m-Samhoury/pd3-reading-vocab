@@ -544,7 +544,7 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
   check("T-19 the big data file is not loaded", await ev(`window.ORD === undefined && !performance.getEntriesByType("resource").some(x => x.name.includes("/ord/")) && ![...document.scripts].some(x => x.src.includes("/ord/"))`) === true);
 
   // every case is also worked out by the Ord & Fraser page itself: its own list for "Kan udenad", its own plan for due, cap and new.
-  // The plan for "Mine fejl" gives the due items that are not recent mistakes as `outside`, uncut by the 20 of one session.
+  // The plan's `dueAll` is every due item, uncut by the size of one round.
   const cases = [
     ["known, started, due, mistake", prog([25, K()], [10, G()], [4, G({ due: T })], [3, G({ due: OLD })], [2, G({ box: 0, run: 0, fejl: Y, due: M })]), 25, 19, 15, 9],
     ["3 right in a row but not typed is I gang", prog([2, K({ rs: 4 })], [1, K({ rs: null })], [1, K({ run: 2 })], [1, K({ run: "3" })], [1, K()]), 1, 5, 15, 0],
@@ -566,8 +566,8 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     check(`T-19 ${name}`, want(r, k, g, fresh, due), r);
     check(`T-19 ${name}: the stored progress is untouched`, await ev(`localStorage.getItem(${JSON.stringify(KEY)})`) === JSON.stringify(p));
     await load({ [KEY]: p }, { file: "ord-fraser.html" });
-    const o = await ev(`(() => { const raw = localStorage.getItem(${JSON.stringify(KEY)}), day = ${JSON.stringify(T)}, a = window.__ordPlan(raw, day), f = window.__ordPlan(raw, day, null, { choice: "fejl" });
-      return { due: f.outside + f.reviews.length, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, more: window.__ordPlanMore(raw, day).fresh.length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].filter(w => !w.bk).map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
+    const o = await ev(`(() => { const raw = localStorage.getItem(${JSON.stringify(KEY)}), day = ${JSON.stringify(T)}, a = window.__ordPlan(raw, day);
+      return { due: a.dueAll, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, more: window.__ordPlanMore(raw, day).fresh.length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].filter(w => !w.bk).map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
     check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true && o.more >= Math.min(1, N - k - g) && o.more <= Math.min(5, N - k - g), o);   // more: the picker still finds an item not started; at most 5, fewer when they bring many questions
   }
   for (const [name, v] of [["not JSON", "{no"], ["null", "null"], ["a number", "5"], ["a list", "[]"], ["a text", "\"x\""], ["items is a list", { v: 1, items: [1, 2] }], ["items is null", { items: null }], ["no items", { v: 1 }], ["empty text", ""]]) {

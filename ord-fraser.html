@@ -969,7 +969,8 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const n = all.length > cut.length ? 0 : Math.max(0, Math.min(ROUND, cap - newToday));
     const base = baseOf(ids), fr = n ? fitQ(P, pickFresh(P, T, n, base.filter(member), base, rand), ROUND_Q - costAll(P, cut), cut.length ? 0 : 1) : [];
     return { reviews, fresh: fr, cap, newToday, round: Math.floor(newToday / 5) + 1, rounds: Math.ceil(cap / 5),
-      minutes: Math.max(1, Math.round((reviews.reduce((x, id) => x + secsOf(P, id, 15), 0) + fr.reduce((x, id) => x + secsOf(P, id, 48), 0)) / 60)), nextDue, outside };
+      minutes: Math.max(1, Math.round((reviews.reduce((x, id) => x + secsOf(P, id, 15), 0) + fr.reduce((x, id) => x + secsOf(P, id, 48), 0)) / 60)), nextDue, outside,
+      dueAll: due.length + pile.length + outside };      // every due word, uncut by the round size (test-index compares it with I dag)
   }
   window.__ordPlan = (progress, day, ids, opts) => plan(progress, day, ids, opts);
 
@@ -1638,6 +1639,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     ordTop.hidden = true; topbar.hidden = false;
     soundRow.append(muteBtn);
     muteUI();
+    roundChoice = "all";      // the next round from here is Øv nu until a row is tapped
     renderStart();
     window.scrollTo(0, 0);
     // back to the row the round started from; else the main button
@@ -1682,12 +1684,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   // opts === true starts an Øv mere round, opts.repeat === true a Gentag round; anything else (a click Event included) is the normal plan
   function startSession(opts) {
+    if (starting) return;      // a round is loading its files: a second tap must not change which words it was for
     const repeat = !!opts && opts.repeat === true, more = opts === true;
     const P = load().p, o = roundOpts(), pl = repeat ? planRepeat(P, today(), null, lastRepeat(), o) : more ? planMore(P, today(), o) : plan(P, today(), null, o);
     if (!pl.reviews.length && !pl.fresh.length) { showStart(); return; }
     const wait = ensureRound([...pl.reviews, ...pl.fresh]);
     if (wait) {
-      if (starting) return;
       starting = true;
       Sound.init();                       // inside the tap
       wait.then(() => { starting = false; beginSession(P, pl, repeat); },
@@ -2952,9 +2954,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
 
   // ── wiring: start, exit, keys ────────────────────────────────────────────────────────
-  $("#ordGo").addEventListener("click", () => { roundChoice = lastRow = "all"; startSession(); });
-  $("#ordRepeat").addEventListener("click", () => { roundChoice = "all"; lastRow = null; startSession({ repeat: true }); });
-  $("#ordMore").addEventListener("click", () => { roundChoice = "all"; lastRow = null; startSession(true); });
+  $("#ordGo").addEventListener("click", () => { if (starting) return; roundChoice = lastRow = "all"; startSession(); });
+  $("#ordRepeat").addEventListener("click", () => { if (starting) return; roundChoice = "all"; lastRow = null; startSession({ repeat: true }); });
+  $("#ordMore").addEventListener("click", () => { if (starting) return; roundChoice = "all"; lastRow = null; startSession(true); });
   exitBtn.addEventListener("click", () => {
     if (!S || !endEl.hidden) { showStart(); return; }
     confirmEl.returnValue = ""; confirmEl.showModal(); $("#ordConfirmStay").focus();
