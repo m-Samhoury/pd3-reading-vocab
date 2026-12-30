@@ -1,0 +1,280 @@
+{
+ "v": 1,
+ "id": "o:fastlaast_i",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "fastlåst i"
+  },
+  {
+   "label": "Flertal",
+   "form": "fastlåste i"
+  }
+ ],
+ "words": [
+  "fastlåst",
+  "fastlåste"
+ ],
+ "partner": "være fastlåst i + noget",
+ "family": "fast + at låse → fastlåst",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at unge har færre helbredsproblemer, og at ældre kan være fastlåste i deres karriere.",
+  "en": "Another reason is that young people have fewer health problems, and that older people can be stuck in their career.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:fastlaast_i"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kvinde har haft det samme job i 20 år og kan ikke se nogen vej videre.",
+   "o": [
+    "En kvinde har haft det samme job i 20 år og kan ikke se nogen vej videre.",
+    "En kvinde skifter job hvert halve år og elsker det.",
+    "En kvinde låser sin hoveddør og går på arbejde."
+   ],
+   "why": {
+    "da": "fastlåst = kan ikke komme videre.",
+    "en": "cannot move on."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Forhandlingerne er helt fastlåste.",
+   "en": "The negotiations are completely deadlocked.",
+   "a": "fastlåste",
+   "o": [
+    "fastlåste",
+    "fastlåst",
+    "fastlåse"
+   ],
+   "why": {
+    "da": "Flertal: fastlåste.",
+    "en": "Plural: fastlåste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Min kollega føler sig ___ i sin rolle.",
+   "en": "My colleague feels stuck in his role.",
+   "a": "fastlåst",
+   "o": [
+    "fastlåst",
+    "fastlåste",
+    "fastlåse"
+   ],
+   "clue": "Min kollega",
+   "why": {
+    "da": "Én person: fastlåst.",
+    "en": "One person: fastlåst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Et møde skal løse den ___ situation.",
+   "en": "A meeting is to resolve the deadlocked situation.",
+   "a": "fastlåste",
+   "o": [
+    "fastlåste",
+    "fastlåst",
+    "fastlåse"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den + tillægsord med -e.",
+    "en": "den + adjective with -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han er fastlåst ___ et job, han ikke kan lide.",
+   "en": "He is stuck in a job he does not like.",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "om"
+   ],
+   "clue": "fastlåst",
+   "why": {
+    "da": "fastlåst i + noget.",
+    "en": "stuck in something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Uden nye kurser bliver man let fastlåst i sit arbejde.",
+   "en": "Without new courses you easily get stuck in your work.",
+   "a": "unable to move on or change",
+   "o": [
+    "unable to move on or change",
+    "locked inside the building",
+    "very safe and happy"
+   ],
+   "clue": "Uden nye kurser",
+   "why": {
+    "da": "Man kan ikke udvikle sig.",
+    "en": "You cannot develop."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg vil ikke være ___ i den samme stilling resten af livet.",
+   "en": "I do not want to be stuck in the same position for the rest of my life.",
+   "a": "fastlåst",
+   "clue": "Jeg",
+   "why": {
+    "da": "Jeg: ental, fastlåst.",
+    "en": "singular: fastlåst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Parterne sidder fastlåst i en gammel konflikt.",
+   "en": "The two sides are stuck in an old conflict.",
+   "a": "Neither side can get out of the quarrel.",
+   "o": [
+    "Neither side can get out of the quarrel.",
+    "Both sides have solved the quarrel.",
+    "Both sides are in prison."
+   ],
+   "why": {
+    "da": "De kommer ikke videre.",
+    "en": "They cannot move on."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg føler mig fastlåst i mit job.",
+   "en": "I feel stuck in my job.",
+   "ok": [
+    "Jeg føler mig fastlåst i (mit job|mit arbejde)",
+    "Jeg føler, at jeg er fastlåst i (mit job|mit arbejde)"
+   ],
+   "why": {
+    "da": "føle sig fastlåst i.",
+    "en": "feel stuck in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "De er fastlåste i gamle vaner.",
+   "en": "They are stuck in old habits.",
+   "ok": [
+    "De (er|sidder) (fastlåste|fastlåst) i gamle vaner"
+   ],
+   "why": {
+    "da": "de + flertal: fastlåste.",
+    "en": "plural: fastlåste."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hun var ___ i et dårligt ægteskab i mange år.",
+   "en": "She was stuck in a bad marriage for many years.",
+   "a": "fastlåst",
+   "clue": "Hun",
+   "why": {
+    "da": "Hun: ental, fastlåst.",
+    "en": "singular: fastlåst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Med et nyt job kom hun videre efter at have været fastlåst i årevis.",
+   "en": "With a new job she moved on after being stuck for years.",
+   "a": "She had not been able to move on for a long time.",
+   "o": [
+    "She had not been able to move on for a long time.",
+    "She had moved many times over the years.",
+    "She had been happy in her old job for years."
+   ],
+   "clue": "kom hun videre",
+   "why": {
+    "da": "fastlåst = kunne ikke komme videre.",
+    "en": "fastlåst = could not move on."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Debatten er blevet ___ i de samme argumenter.",
+   "en": "The debate has become stuck in the same arguments.",
+   "a": "fastlåst",
+   "o": [
+    "fastlåst",
+    "fastlåste",
+    "fastlåse"
+   ],
+   "clue": "Debatten",
+   "why": {
+    "da": "debatten: ental.",
+    "en": "singular subject."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

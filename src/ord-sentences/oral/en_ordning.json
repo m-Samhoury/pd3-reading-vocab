@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "o:en_ordning",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en ordning"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "ordningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "ordninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "ordningerne"
+  }
+ ],
+ "words": [
+  "ordning",
+  "ordningen",
+  "ordninger",
+  "ordningerne"
+ ],
+ "partner": "en ordning med + noget / for + nogen",
+ "family": "at ordne → en ordning",
+ "home": {
+  "id": "h",
+  "da": "Hvis jeg skal tage stilling, mener jeg, at det er en god ordning, så længe der er krav om at søge job.",
+  "en": "If I have to take a position, I think it is a good scheme, as long as there is a requirement to look for jobs.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:en_ordning"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "På skolen har man aftalt, at alle børn får frugt hver formiddag, og at forældrene betaler hver måned.",
+   "o": [
+    "På skolen har man aftalt, at alle børn får frugt hver formiddag, og at forældrene betaler hver måned.",
+    "En dreng finder et æble i sin taske og spiser det.",
+    "En mor glemmer at smøre madpakken en morgen."
+   ],
+   "why": {
+    "da": "en ordning = en fast aftale eller et system.",
+    "en": "a fixed arrangement."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Ordningen begyndte for to år siden.",
+   "en": "The scheme began two years ago.",
+   "a": "ordningen",
+   "o": [
+    "ordningen",
+    "ordning",
+    "ordninger"
+   ],
+   "why": {
+    "da": "-en: bestemt ental.",
+    "en": "-en: the scheme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Kommunen har flere ___ for ledige.",
+   "en": "The municipality has several schemes for the unemployed.",
+   "a": "ordninger",
+   "o": [
+    "ordninger",
+    "ordning",
+    "ordningen"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere + flertal.",
+    "en": "flere + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg synes godt om den nye ___.",
+   "en": "I like the new scheme.",
+   "a": "ordning",
+   "o": [
+    "ordning",
+    "ordningen",
+    "ordninger"
+   ],
+   "clue": "den nye",
+   "why": {
+    "da": "den + tillægsord: uden -en.",
+    "en": "den + adjective: no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi har en ordning ___ flekstid på mit arbejde.",
+   "en": "We have a flexitime scheme at my work.",
+   "a": "med",
+   "o": [
+    "med",
+    "af",
+    "til"
+   ],
+   "clue": "ordning",
+   "why": {
+    "da": "en ordning med + noget.",
+    "en": "a scheme with something."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Med ordningen kan forældre låne legetøj gratis.",
+   "en": "With the scheme, parents can borrow toys for free.",
+   "a": "Parents can take toys home without paying.",
+   "o": [
+    "Parents can take toys home without paying.",
+    "Parents can buy cheap toys.",
+    "Parents must give their toys away."
+   ],
+   "why": {
+    "da": "en ordning = her et fast tilbud, man kan bruge.",
+    "en": "a scheme = here a regular offer you can use."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Vi har fundet en ordning, så min søster henter børnene om mandagen.",
+   "en": "We have found an arrangement so my sister picks up the children on Mondays.",
+   "a": "a practical agreement",
+   "o": [
+    "a practical agreement",
+    "a tidy room",
+    "an order in a shop"
+   ],
+   "clue": "så",
+   "why": {
+    "da": "Her: en aftale.",
+    "en": "Here: an arrangement."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Alle ansatte kan vælge, om de vil være med i ___.",
+   "en": "All employees can choose whether to join the scheme.",
+   "a": "ordningen",
+   "clue": "i",
+   "why": {
+    "da": "Den bestemte ordning.",
+    "en": "The specific scheme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har brug for en ny ordning.",
+   "en": "We need a new scheme.",
+   "ok": [
+    "Vi (har brug for|behøver|mangler) en ny ordning"
+   ],
+   "why": {
+    "da": "en + ny + ordning.",
+    "en": "a new scheme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ordningen hjælper mange familier.",
+   "en": "The scheme helps many families.",
+   "ok": [
+    "Ordningen hjælper mange familier"
+   ],
+   "why": {
+    "da": "bestemt form: ordningen.",
+    "en": "definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Politikerne diskuterer to forskellige ___ for pensionister.",
+   "en": "The politicians are discussing two different schemes for pensioners.",
+   "a": "ordninger",
+   "clue": "to",
+   "why": {
+    "da": "to + flertal.",
+    "en": "two + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Alle ___ for studerende bliver ændret næste år.",
+   "en": "All the schemes for students will be changed next year.",
+   "a": "ordningerne",
+   "o": [
+    "ordningerne",
+    "ordningen",
+    "ordning"
+   ],
+   "clue": "Alle",
+   "why": {
+    "da": "Alle + bestemt flertal.",
+    "en": "All the + definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Ordningen gælder kun for unge under 25.",
+   "en": "The scheme only applies to people under 25.",
+   "a": "Only young people can use the scheme.",
+   "o": [
+    "Only young people can use the scheme.",
+    "The scheme lasts for 25 years.",
+    "Young people cannot use the scheme."
+   ],
+   "clue": "kun",
+   "why": {
+    "da": "gælder for = er for.",
+    "en": "applies to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

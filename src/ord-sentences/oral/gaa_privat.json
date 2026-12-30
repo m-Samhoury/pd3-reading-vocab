@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:gaa_privat",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at gå privat"
+  },
+  {
+   "label": "Nutid",
+   "form": "går privat"
+  },
+  {
+   "label": "Datid",
+   "form": "gik privat"
+  },
+  {
+   "label": "Førnutid",
+   "form": "er gået privat"
+  }
+ ],
+ "words": [
+  "gå",
+  "går",
+  "gik",
+  "gået",
+  "privat"
+ ],
+ "partner": "gå privat med + noget",
+ "family": "privat → et privathospital → privatisering",
+ "home": {
+  "id": "h",
+  "da": "På den ene side får patienterne hurtigere behandling, og de offentlige ventelister kan blive kortere, fordi nogle går privat.",
+  "en": "On the one hand, the patients get faster treatment, and the public waiting lists can become shorter, because some go private.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:gaa_privat"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Han gik privat med sit knæ.",
+   "en": "He went private with his knee.",
+   "a": "gik",
+   "o": [
+    "gik",
+    "går",
+    "gået"
+   ],
+   "why": {
+    "da": "gik: datid.",
+    "en": "gik: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Hvis ventetiden er lang, går nogle privat.",
+   "en": "If the wait is long, some go private.",
+   "a": "Some pay for treatment outside the public system.",
+   "o": [
+    "Some pay for treatment outside the public system.",
+    "Some prefer to walk home alone.",
+    "Some keep their illness a secret."
+   ],
+   "clue": "ventetiden",
+   "why": {
+    "da": "gå privat = betale en privat klinik.",
+    "en": "pay a private clinic."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange er ___ privat for at slippe for at vente.",
+   "en": "Many have gone private to avoid waiting.",
+   "a": "gået",
+   "o": [
+    "gået",
+    "gik",
+    "går"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "er + gået.",
+    "en": "er + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Ikke alle har råd til at ___ privat.",
+   "en": "Not everyone can afford to go private.",
+   "a": "gå",
+   "o": [
+    "gå",
+    "går",
+    "gået"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun vil gå privat ___ sin operation.",
+   "en": "She wants to go private for her operation.",
+   "a": "med",
+   "o": [
+    "med",
+    "af",
+    "om"
+   ],
+   "clue": "privat",
+   "why": {
+    "da": "gå privat med + noget.",
+    "en": "go private with."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Jeg gik privat, fordi jeg ikke kunne vente et halvt år.",
+   "en": "I went private because I could not wait six months.",
+   "a": "used a paid clinic",
+   "o": [
+    "used a paid clinic",
+    "started my own company",
+    "went somewhere on my own"
+   ],
+   "clue": "vente",
+   "why": {
+    "da": "privat = ikke det offentlige.",
+    "en": "not public."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det er dyrt at gå privat.",
+   "en": "It is expensive to go private.",
+   "a": "Private treatment costs a lot.",
+   "o": [
+    "Private treatment costs a lot.",
+    "Private life costs a lot.",
+    "Public treatment costs the patient a lot."
+   ],
+   "why": {
+    "da": "privat behandling betaler man selv.",
+    "en": "you pay yourself."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Han gad ikke vente på det offentlige, så han gik ___.",
+   "en": "He did not want to wait for the public system, so he went private.",
+   "a": "privat",
+   "clue": "offentlige",
+   "why": {
+    "da": "privat = modsat offentlig.",
+    "en": "opposite of public."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil ikke gå privat.",
+   "en": "I do not want to go private.",
+   "ok": [
+    "Jeg vil ikke gå privat",
+    "Jeg (ønsker ikke|har ikke lyst til) at gå privat"
+   ],
+   "why": {
+    "da": "vil + navnemåde: gå.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Flere går privat i dag.",
+   "en": "More people go private today.",
+   "ok": [
+    "(Flere|Flere mennesker|Flere folk) går privat i dag",
+    "I dag går (flere|flere mennesker|flere folk) privat",
+    "(Flere|Flere mennesker|Flere folk) går i dag privat"
+   ],
+   "why": {
+    "da": "går privat.",
+    "en": "go private."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "I foråret ___ hendes søn privat for at få en hurtig scanning.",
+   "en": "In the spring her son went private to get a quick scan.",
+   "a": "gik",
+   "why": {
+    "da": "Det er sket: datid, gik.",
+    "en": "It has already happened: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "De rige ___ ofte privat, så de kommer hurtigere til.",
+   "en": "The rich often go private, so they get seen faster.",
+   "a": "går",
+   "o": [
+    "går",
+    "gå",
+    "gået"
+   ],
+   "why": {
+    "da": "Sætningen mangler nutid.",
+    "en": "Needs present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Har du nogensinde gået privat?",
+   "en": "Have you ever gone private?",
+   "a": "gået",
+   "o": [
+    "gået",
+    "gik",
+    "gå"
+   ],
+   "why": {
+    "da": "har + gået.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

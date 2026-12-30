@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "o:pendle",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at pendle"
+  },
+  {
+   "label": "Nutid",
+   "form": "pendler"
+  },
+  {
+   "label": "Datid",
+   "form": "pendlede"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har pendlet"
+  }
+ ],
+ "words": [
+  "pendle",
+  "pendler",
+  "pendlede",
+  "pendlet"
+ ],
+ "partner": "pendle til + arbejde · pendle mellem + to steder",
+ "family": "at pendle → en pendler → pendling",
+ "home": {
+  "id": "h",
+  "da": "En anden årsag er, at det koster tid og penge at pendle langt, og nogle har ikke en bil.",
+  "en": "Another reason is that commuting far costs time and money, and some don't have a car.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:pendle"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hun pendlede mellem Odense og Aarhus.",
+   "en": "She commuted between Odense and Aarhus.",
+   "a": "pendlede",
+   "o": [
+    "pendlede",
+    "pendler",
+    "pendlet"
+   ],
+   "why": {
+    "da": "-ede: datid.",
+    "en": "-ede: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg pendler en time hver vej.",
+   "en": "I commute an hour each way.",
+   "a": "I travel an hour to work and an hour home.",
+   "o": [
+    "I travel an hour to work and an hour home.",
+    "I work one extra hour every day.",
+    "I cycle for an hour for exercise."
+   ],
+   "why": {
+    "da": "pendle = rejse frem og tilbage til arbejde.",
+    "en": "travel to and from work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ han til København hver dag.",
+   "en": "Last year he commuted to Copenhagen every day.",
+   "a": "pendlede",
+   "o": [
+    "pendlede",
+    "pendler",
+    "pendlet"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år: datid.",
+    "en": "Last year: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har ___ i fem år og er træt af det.",
+   "en": "I have commuted for five years and I am tired of it.",
+   "a": "pendlet",
+   "o": [
+    "pendlet",
+    "pendlede",
+    "pendle"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + pendlet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Mange pendler ___ arbejde i en anden by.",
+   "en": "Many commute to work in another town.",
+   "a": "til",
+   "o": [
+    "til",
+    "om",
+    "af"
+   ],
+   "clue": "pendler",
+   "why": {
+    "da": "pendle til arbejde.",
+    "en": "commute to work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Man kan læse i toget, når man pendler.",
+   "en": "You can read on the train when you commute.",
+   "a": "travel regularly between home and work",
+   "o": [
+    "travel regularly between home and work",
+    "drive a train",
+    "travel on holiday once a year"
+   ],
+   "clue": "toget",
+   "why": {
+    "da": "pendle = fast rejse til arbejde eller studie.",
+    "en": "a regular trip."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg gider ikke ___ så langt.",
+   "en": "I cannot be bothered to commute that far.",
+   "a": "pendle",
+   "clue": "gider",
+   "why": {
+    "da": "gider ikke + navnemåde.",
+    "en": "gider ikke + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Hvis man pendler langt, får man mindre ___ til familien.",
+   "en": "If you commute far, you have less time for the family.",
+   "a": "tid",
+   "o": [
+    "tid",
+    "plads",
+    "vægt"
+   ],
+   "clue": "pendler",
+   "why": {
+    "da": "Rejsen tager tid.",
+    "en": "The trip takes time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg pendler til mit arbejde.",
+   "en": "I commute to my work.",
+   "ok": [
+    "Jeg pendler til (arbejde|arbejdet|mit arbejde|mit job|jobbet)"
+   ],
+   "why": {
+    "da": "pendle til.",
+    "en": "commute to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han vil ikke pendle langt.",
+   "en": "He does not want to commute far.",
+   "ok": [
+    "Han vil ikke pendle langt",
+    "Han ønsker ikke at pendle langt",
+    "Han har ikke lyst til at pendle langt"
+   ],
+   "why": {
+    "da": "vil ikke + pendle.",
+    "en": "does not want to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Min mand ___ til Vejle fire dage om ugen.",
+   "en": "My husband commutes to Vejle four days a week.",
+   "a": "pendler",
+   "clue": "Min mand",
+   "why": {
+    "da": "Nutid: pendler.",
+    "en": "Present: pendler."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Siden vi flyttede på landet, har vi begge pendlet.",
+   "en": "Since we moved to the countryside, we have both commuted.",
+   "a": "We have both had to travel to work since the move.",
+   "o": [
+    "We have both had to travel to work since the move.",
+    "We have both worked from home since the move.",
+    "We have both moved several times since then."
+   ],
+   "why": {
+    "da": "De rejser til arbejde.",
+    "en": "They travel to work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det kan godt betale sig at ___, hvis lønnen er højere.",
+   "en": "It can be worth commuting if the pay is higher.",
+   "a": "pendle",
+   "o": [
+    "pendle",
+    "pendler",
+    "pendlede"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navnemåde.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

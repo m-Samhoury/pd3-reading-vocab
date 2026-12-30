@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "o:naa_mange_mennesker",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at nå mange mennesker"
+  },
+  {
+   "label": "Nutid",
+   "form": "når mange mennesker"
+  },
+  {
+   "label": "Datid",
+   "form": "nåede mange mennesker"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har nået mange mennesker"
+  }
+ ],
+ "words": [
+  "nå",
+  "når",
+  "nåede",
+  "nået"
+ ],
+ "partner": "nå mange mennesker med + noget",
+ "family": "",
+ "home": {
+  "id": "h",
+  "da": "Man kan sælge noget med et billede og en tekst på to minutter, og man når mange mennesker.",
+  "en": "You can sell something with a picture and a text in two minutes, and you reach a lot of people.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:naa_mange_mennesker"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En video bliver set af flere hundrede tusinde på to dage.",
+   "o": [
+    "En video bliver set af flere hundrede tusinde på to dage.",
+    "To venner taler sammen hjemme i køkkenet.",
+    "En mand skriver en dagbog, som ingen må læse."
+   ],
+   "why": {
+    "da": "nå mange = mange ser eller hører det.",
+    "en": "reach many = many see or hear it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Kampagnen nåede mange mennesker i hele landet.",
+   "en": "The campaign reached many people all over the country.",
+   "a": "nåede",
+   "o": [
+    "nåede",
+    "når",
+    "nå"
+   ],
+   "why": {
+    "da": "nåede er datid.",
+    "en": "nåede is the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ vores indsamling mange mennesker.",
+   "en": "Last year our fundraising reached many people.",
+   "a": "nåede",
+   "o": [
+    "nåede",
+    "når",
+    "nå"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år viser datid: nåede.",
+    "en": "Last year means past tense: nåede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Med et enkelt opslag kan man ___ mange mennesker.",
+   "en": "With a single post you can reach many people.",
+   "a": "nå",
+   "o": [
+    "nå",
+    "når",
+    "nået"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde: nå.",
+    "en": "kan + infinitive: nå."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Man kan nå mange mennesker ___ en kort video.",
+   "en": "You can reach many people with a short video.",
+   "a": "med",
+   "o": [
+    "med",
+    "af",
+    "til"
+   ],
+   "clue": "nå",
+   "why": {
+    "da": "nå nogen med noget.",
+    "en": "reach someone with something: med."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Radioen når stadig mange mennesker om morgenen.",
+   "en": "The radio still reaches many people in the morning.",
+   "a": "Many people still listen to the radio in the morning.",
+   "o": [
+    "Many people still listen to the radio in the morning.",
+    "Many people have stopped listening to the radio.",
+    "The radio arrives late in the morning."
+   ],
+   "clue": "stadig",
+   "why": {
+    "da": "Radioen når folk = folk hører den.",
+    "en": "The radio reaches people = they hear it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Vores budskab har ___ mange mennesker, for nu taler alle om det.",
+   "en": "Our message has reached many people, because now everyone is talking about it.",
+   "a": "nået",
+   "clue": "har",
+   "why": {
+    "da": "har + nået.",
+    "en": "har + past participle: nået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Avisen når ikke så mange mennesker som før.",
+   "en": "The newspaper does not reach as many people as before.",
+   "a": "fewer people read it now",
+   "o": [
+    "fewer people read it now",
+    "fewer people work there now",
+    "it is delivered later now"
+   ],
+   "clue": "som før",
+   "why": {
+    "da": "nå = komme ud til læserne.",
+    "en": "nå = get out to the readers."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Man kan nå mange mennesker på nettet.",
+   "en": "You can reach many people online.",
+   "ok": [
+    "(Man|Du) kan (nå|nå ud til) (mange mennesker|mange folk) (på nettet|online|på internettet|via nettet)",
+    "På (nettet|internettet) kan (man|du) (nå|nå ud til) (mange mennesker|mange folk)"
+   ],
+   "why": {
+    "da": "kan + nå.",
+    "en": "kan + infinitive: nå."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi nåede mange mennesker med vores film.",
+   "en": "We reached many people with our film.",
+   "ok": [
+    "Vi nåede (mange mennesker|mange folk|ud til mange mennesker|ud til mange folk) med vores film",
+    "Med vores film nåede vi (mange mennesker|mange folk|ud til mange mennesker|ud til mange folk)"
+   ],
+   "why": {
+    "da": "nåede er datid af nå.",
+    "en": "nåede is the past of nå."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Firmaet ___ mange mennesker med sine annoncer hver dag.",
+   "en": "The company reaches many people with its adverts every day.",
+   "a": "når",
+   "why": {
+    "da": "Nutid: når.",
+    "en": "Present tense: når."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Har jeres nyhedsbrev ___ mange mennesker?",
+   "en": "Has your newsletter reached many people?",
+   "a": "nået",
+   "o": [
+    "nået",
+    "nåede",
+    "når"
+   ],
+   "clue": "Har",
+   "why": {
+    "da": "har + nået.",
+    "en": "har + past participle: nået."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvordan kan vi nå mange mennesker uden penge til reklamer?",
+   "en": "How can we reach many people without money for adverts?",
+   "a": "nå",
+   "o": [
+    "nå",
+    "når",
+    "nåede"
+   ],
+   "why": {
+    "da": "kan + nå.",
+    "en": "kan + infinitive: nå."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

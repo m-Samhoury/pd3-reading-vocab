@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "o:gemme_minder",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at gemme minder"
+  },
+  {
+   "label": "Nutid",
+   "form": "gemmer minder"
+  },
+  {
+   "label": "Datid",
+   "form": "gemte minder"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har gemt minder"
+  }
+ ],
+ "words": [
+  "gemme",
+  "gemmer",
+  "gemte",
+  "gemt",
+  "minde",
+  "minder",
+  "minderne"
+ ],
+ "partner": "gemme minder fra + noget",
+ "family": "at minde → et minde",
+ "home": {
+  "id": "h",
+  "da": "Dokumentere og gemme minder",
+  "en": "Document and keep memories",
+  "src": {
+   "kind": "phrase",
+   "id": "o:gemme_minder"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min mor gemte mange minder i en gammel kasse.",
+   "en": "My mother kept many memories in an old box.",
+   "a": "gemte",
+   "o": [
+    "gemte",
+    "gemmer",
+    "gemme"
+   ],
+   "why": {
+    "da": "gemte er datid.",
+    "en": "gemte is the past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Billederne hjælper os med at gemme minder.",
+   "en": "The photos help us keep memories.",
+   "a": "The photos help us keep what we have experienced.",
+   "o": [
+    "The photos help us keep what we have experienced.",
+    "The photos help us forget the past.",
+    "The photos help us hide from others."
+   ],
+   "clue": "Billederne",
+   "why": {
+    "da": "gemme minder = passe på det, man husker.",
+    "en": "keep memories = look after what you remember."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Før smartphonen ___ folk deres minder på papir.",
+   "en": "Before the smartphone, people kept their memories on paper.",
+   "a": "gemte",
+   "o": [
+    "gemte",
+    "gemmer",
+    "gemme"
+   ],
+   "clue": "Før smartphonen",
+   "why": {
+    "da": "Før smartphonen: datid, gemte.",
+    "en": "Before the smartphone: past tense, gemte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har mange gode ___ fra den ferie.",
+   "en": "We have many good memories from that holiday.",
+   "a": "minder",
+   "o": [
+    "minder",
+    "minde",
+    "minderne"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal: minder.",
+    "en": "mange + plural: minder."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg gemmer gode minder ___ rejsen i et album.",
+   "en": "I keep good memories from the trip in an album.",
+   "a": "fra",
+   "o": [
+    "fra",
+    "af",
+    "til"
+   ],
+   "clue": "rejsen",
+   "why": {
+    "da": "minder fra en tid eller en rejse.",
+    "en": "memories from a trip: fra."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange bruger Facebook til at gemme minder.",
+   "en": "Many people use Facebook to keep memories.",
+   "a": "Many use Facebook to keep a record of their lives.",
+   "o": [
+    "Many use Facebook to keep a record of their lives.",
+    "Many use Facebook to delete old photos.",
+    "Many use Facebook to remember their passwords."
+   ],
+   "clue": "gemme",
+   "why": {
+    "da": "gemme = beholde.",
+    "en": "gemme = keep."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg tager billeder for at ___ minder fra hverdagen.",
+   "en": "I take photos to keep memories from everyday life.",
+   "a": "gemme",
+   "clue": "for at",
+   "why": {
+    "da": "for at + navnemåde: gemme.",
+    "en": "for at + infinitive: gemme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hun har gemt alle sine minder i en dagbog.",
+   "en": "She has kept all her memories in a diary.",
+   "a": "written them down so they are not lost",
+   "o": [
+    "written them down so they are not lost",
+    "locked them away so she can forget them",
+    "thrown them all out"
+   ],
+   "clue": "dagbog",
+   "why": {
+    "da": "I en dagbog skriver man det ned.",
+    "en": "In a diary you write it down."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg gemmer mine minder på computeren.",
+   "en": "I keep my memories on the computer.",
+   "ok": [
+    "Jeg gemmer mine minder på (computeren|min computer)"
+   ],
+   "why": {
+    "da": "gemme på computeren.",
+    "en": "keep on the computer: på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Billeder er en god måde at gemme minder på.",
+   "en": "Photos are a good way to keep memories.",
+   "ok": [
+    "(Billeder|Fotos|Fotografier) er en god måde at gemme (minder|sine minder) på"
+   ],
+   "why": {
+    "da": "en måde at gøre noget på.",
+    "en": "a way to do something: ... på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Bedstefar har ___ mange minder fra sin ungdom i en kuffert.",
+   "en": "Grandfather has kept many memories from his youth in a suitcase.",
+   "a": "gemt",
+   "clue": "har",
+   "why": {
+    "da": "har + gemt.",
+    "en": "har + past participle: gemt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "I albummet ___ hun sine minder fra brylluppet.",
+   "en": "In the album she keeps her memories from the wedding.",
+   "a": "gemmer",
+   "o": [
+    "gemmer",
+    "glemmer",
+    "gemme"
+   ],
+   "clue": "albummet",
+   "why": {
+    "da": "gemme = passe på; glemme = ikke huske.",
+    "en": "gemme = keep; glemme = forget."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "hear",
+   "da": "Man kan også gemme minder uden billeder.",
+   "en": "You can also keep memories without photos.",
+   "a": "gemme",
+   "o": [
+    "gemme",
+    "gemmer",
+    "gemte"
+   ],
+   "why": {
+    "da": "kan + gemme.",
+    "en": "kan + infinitive: gemme."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

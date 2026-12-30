@@ -1,0 +1,291 @@
+{
+ "v": 1,
+ "id": "o:bestemme",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at bestemme"
+  },
+  {
+   "label": "Nutid",
+   "form": "bestemmer"
+  },
+  {
+   "label": "Datid",
+   "form": "bestemte"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har bestemt"
+  }
+ ],
+ "words": [
+  "bestemme",
+  "bestemmer",
+  "bestemte",
+  "bestemt",
+  "bestemmes"
+ ],
+ "partner": "bestemme over + noget / nogen · bestemme sig for",
+ "family": "at bestemme → en bestemmelse → bestemt",
+ "home": {
+  "id": "h",
+  "da": "På den ene side har alle lige muligheder for at tage en uddannelse, fordi økonomien ikke bestemmer.",
+  "en": "On the one hand, everyone has equal opportunities to take an education, because money doesn't decide.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:bestemme"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En far siger, at børnene skal i seng klokken otte, og sådan bliver det.",
+   "o": [
+    "En far siger, at børnene skal i seng klokken otte, og sådan bliver det.",
+    "En far spørger, om nogen ved, hvad klokken er.",
+    "En far falder i søvn i sofaen før børnene."
+   ],
+   "why": {
+    "da": "bestemme = afgøre, hvad der skal ske.",
+    "en": "decide what happens."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Chefen bestemte, at mødet skulle flyttes.",
+   "en": "The boss decided that the meeting should be moved.",
+   "a": "bestemte",
+   "o": [
+    "bestemte",
+    "bestemmer",
+    "bestemt"
+   ],
+   "why": {
+    "da": "-te: datid.",
+    "en": "-te: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Da jeg var barn, ___ mine forældre alt.",
+   "en": "When I was a child, my parents decided everything.",
+   "a": "bestemte",
+   "o": [
+    "bestemte",
+    "bestemmer",
+    "bestemt"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "Da jeg var: datid.",
+    "en": "When I was: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi har ___, at ferien går til Sverige.",
+   "en": "We have decided that the holiday will be in Sweden.",
+   "a": "bestemt",
+   "o": [
+    "bestemt",
+    "bestemte",
+    "bestemmer"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + bestemt.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Voksne mennesker skal selv bestemme ___ deres eget liv.",
+   "en": "Adults should be in charge of their own lives.",
+   "a": "over",
+   "o": [
+    "over",
+    "af",
+    "til"
+   ],
+   "clue": "bestemme",
+   "why": {
+    "da": "bestemme over = have magten over.",
+    "en": "be in charge of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Karakteren bestemmer, om man kommer ind på studiet.",
+   "en": "The grade decides whether you get into the programme.",
+   "a": "decides the result",
+   "o": [
+    "decides the result",
+    "describes a subject",
+    "asks a question"
+   ],
+   "clue": "om",
+   "why": {
+    "da": "bestemme = afgøre.",
+    "en": "bestemme = determine."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvem skal ___ over musikken til festen?",
+   "en": "Who is going to be in charge of the music at the party?",
+   "a": "bestemme",
+   "clue": "over",
+   "why": {
+    "da": "bestemme over + noget; skal + navnemåde.",
+    "en": "bestemme over = be in charge of; skal + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg kan ikke bestemme mig for en farve.",
+   "en": "I cannot make up my mind about a colour.",
+   "a": "I cannot choose a colour.",
+   "o": [
+    "I cannot choose a colour.",
+    "I am not allowed to see the colours.",
+    "I cannot name the colour."
+   ],
+   "clue": "mig for",
+   "why": {
+    "da": "bestemme sig for = vælge.",
+    "en": "make up your mind."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Du kan ikke bestemme over mig.",
+   "en": "You cannot tell me what to do.",
+   "ok": [
+    "(Du|I) (kan|skal) ikke bestemme over mig",
+    "(Du|I) (kan|skal) ikke bestemme, hvad jeg skal (gøre|lave)"
+   ],
+   "why": {
+    "da": "bestemme over nogen.",
+    "en": "be the boss of someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvem bestemte det?",
+   "en": "Who decided that?",
+   "ok": [
+    "Hvem bestemte det"
+   ],
+   "why": {
+    "da": "datid: bestemte.",
+    "en": "past: bestemte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "I vores hus er det mor, der ___ mest.",
+   "en": "In our house it is mum who decides the most.",
+   "a": "bestemmer",
+   "clue": "er",
+   "why": {
+    "da": "der + nutid: bestemmer.",
+    "en": "der + present tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Det er vejret, der bestemmer, om vi cykler.",
+   "en": "It is the weather that decides whether we cycle.",
+   "a": "Whether we cycle depends on the weather.",
+   "o": [
+    "Whether we cycle depends on the weather.",
+    "We cycle in all kinds of weather.",
+    "We check the weather while we cycle."
+   ],
+   "why": {
+    "da": "Vejret afgør det.",
+    "en": "The weather settles it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Børnene må gerne ___, hvilken film vi skal se.",
+   "en": "The children may decide which film we are going to watch.",
+   "a": "bestemme",
+   "o": [
+    "bestemme",
+    "bestemmer",
+    "bestemte"
+   ],
+   "clue": "må",
+   "why": {
+    "da": "må + navnemåde.",
+    "en": "må + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
