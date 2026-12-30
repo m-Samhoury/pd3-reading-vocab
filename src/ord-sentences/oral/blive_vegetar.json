@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "o:blive_vegetar",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at blive vegetar"
+  },
+  {
+   "label": "Nutid",
+   "form": "bliver vegetar"
+  },
+  {
+   "label": "Datid",
+   "form": "blev vegetar"
+  },
+  {
+   "label": "Flertal",
+   "form": "blive vegetarer"
+  }
+ ],
+ "words": [
+  "blive",
+  "bliver",
+  "blev",
+  "blevet",
+  "vegetar",
+  "vegetarer"
+ ],
+ "partner": "vælge at blive vegetar",
+ "family": "en vegetar → vegetarisk",
+ "home": {
+  "id": "h",
+  "da": "Fx har de to piger på billedet valgt at blive vegetarer, selvom forældrene spiser kød.",
+  "en": "For example, the two girls in the picture have chosen to become vegetarians, even though their parents eat meat.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:blive_vegetar"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min søster vil gerne blive vegetar.",
+   "en": "My sister wants to become a vegetarian.",
+   "a": "blive vegetar",
+   "o": [
+    "blive vegetar",
+    "blev vegetar",
+    "blive vegetarer"
+   ],
+   "why": {
+    "da": "Én person: vegetar.",
+    "en": "One person: vegetar."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg overvejer at blive vegetar.",
+   "en": "I am considering becoming a vegetarian.",
+   "a": "I may stop eating meat.",
+   "o": [
+    "I may stop eating meat.",
+    "I may start growing vegetables.",
+    "I may eat more meat."
+   ],
+   "why": {
+    "da": "vegetar = en, der ikke spiser kød.",
+    "en": "vegetarian = one who eats no meat."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hele familien vil gerne prøve at ___ vegetarer.",
+   "en": "The whole family wants to try becoming vegetarians.",
+   "a": "blive",
+   "o": [
+    "blive",
+    "bliver",
+    "blev"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "Efter at: navnemåde.",
+    "en": "After at: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Flere af mine venner vil gerne blive ___.",
+   "en": "Several of my friends want to become vegetarians.",
+   "a": "vegetarer",
+   "o": [
+    "vegetarer",
+    "vegetar",
+    "vegetaren"
+   ],
+   "clue": "Flere",
+   "why": {
+    "da": "Flertal: vegetarer.",
+    "en": "Plural: vegetarer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun har valgt ___ blive vegetar af hensyn til dyrene.",
+   "en": "She has chosen to become a vegetarian for the sake of the animals.",
+   "a": "at",
+   "o": [
+    "at",
+    "og",
+    "for"
+   ],
+   "clue": "valgt",
+   "why": {
+    "da": "vælge at + navnemåde.",
+    "en": "choose to + verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han blev vegetar, da han var 15.",
+   "en": "He became a vegetarian when he was 15.",
+   "a": "He stopped eating meat at 15.",
+   "o": [
+    "He stopped eating meat at 15.",
+    "He started eating meat at 15.",
+    "He worked on a farm at 15."
+   ],
+   "why": {
+    "da": "blev = skiftede til.",
+    "en": "became = changed to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Mange unge bliver vegetarer for klimaets skyld.",
+   "en": "Many young people become vegetarians for the sake of the climate.",
+   "a": "start living without meat",
+   "o": [
+    "start living without meat",
+    "start selling vegetables",
+    "start eating only fruit"
+   ],
+   "clue": "vegetarer",
+   "why": {
+    "da": "vegetar spiser ikke kød.",
+    "en": "a vegetarian eats no meat."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Sidste år ___ min kollega vegetar, og nu savner han ikke kød.",
+   "en": "Last year my colleague became a vegetarian, and now he does not miss meat.",
+   "a": "blev",
+   "clue": "Sidste år",
+   "why": {
+    "da": "Datid: blev.",
+    "en": "Past: blev."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Min bror er blevet vegetar.",
+   "en": "My brother has become a vegetarian.",
+   "ok": [
+    "Min bror er blevet vegetar"
+   ],
+   "why": {
+    "da": "er + blevet = førnutid. Ingen artikel.",
+    "en": "er + blevet = present perfect. No article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvorfor vil du blive vegetar?",
+   "en": "Why do you want to become a vegetarian?",
+   "ok": [
+    "Hvorfor (vil du|vil du gerne|ønsker du at) blive vegetar"
+   ],
+   "why": {
+    "da": "blive vegetar: uden artikel.",
+    "en": "blive vegetar: no article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vores datter bliver vegetar fra på mandag.",
+   "en": "Our daughter is becoming a vegetarian from Monday.",
+   "a": "bliver vegetar",
+   "o": [
+    "bliver vegetar",
+    "blev vegetar",
+    "bliver vegetarer"
+   ],
+   "why": {
+    "da": "bliver om fremtiden.",
+    "en": "bliver for the future."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Han spiser ikke kød mere, for han er blevet ___.",
+   "en": "He no longer eats meat, because he has become a vegetarian.",
+   "a": "vegetar",
+   "clue": "ikke kød",
+   "why": {
+    "da": "Én person, uden artikel: vegetar.",
+    "en": "One person, no article: vegetar."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Efter filmen om landbrug ___ hun vegetar samme dag.",
+   "en": "After the film about farming she became a vegetarian the same day.",
+   "a": "blev",
+   "o": [
+    "blev",
+    "blive",
+    "blevet"
+   ],
+   "clue": "samme dag",
+   "why": {
+    "da": "Fortælling om fortiden: blev.",
+    "en": "A past story: blev."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

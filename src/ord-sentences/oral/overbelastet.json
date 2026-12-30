@@ -1,0 +1,284 @@
+{
+ "v": 1,
+ "id": "o:overbelastet",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Ental",
+   "form": "overbelastet"
+  },
+  {
+   "label": "Flertal og bestemt",
+   "form": "overbelastede"
+  }
+ ],
+ "words": [
+  "overbelastet",
+  "overbelastede"
+ ],
+ "partner": "være / blive overbelastet",
+ "family": "at belaste → en belastning → overbelastet",
+ "home": {
+  "id": "h",
+  "da": "Offentlige hospitaler kan blive overbelastede",
+  "en": "Public hospitals can become overloaded",
+  "src": {
+   "kind": "phrase",
+   "id": "o:overbelastet"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Min læge er så overbelastet, at jeg først får en tid om tre uger.",
+   "en": "My doctor is so overloaded that I cannot get an appointment for three weeks.",
+   "a": "overbelastet",
+   "o": [
+    "overbelastet",
+    "overbelastede",
+    "overbelaste"
+   ],
+   "why": {
+    "da": "min læge = ental: overbelastet.",
+    "en": "my doctor = singular: overbelastet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Akuttelefonen er overbelastet om aftenen.",
+   "en": "The emergency phone line is overloaded in the evening.",
+   "a": "So many call that it is hard to get through.",
+   "o": [
+    "So many call that it is hard to get through.",
+    "Nobody answers because the line is closed.",
+    "The phone is too heavy to carry."
+   ],
+   "why": {
+    "da": "overbelastet = der er mere, end man kan klare.",
+    "en": "overloaded = more than can be handled."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Mange ___ sygeplejersker siger deres job op.",
+   "en": "Many overloaded nurses quit their jobs.",
+   "a": "overbelastede",
+   "o": [
+    "overbelastede",
+    "overbelastet",
+    "overbelaste"
+   ],
+   "clue": "Mange",
+   "why": {
+    "da": "Foran et navneord i flertal: overbelastede.",
+    "en": "Before a plural noun: overbelastede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Vores system er helt ___ lige nu.",
+   "en": "Our system is completely overloaded right now.",
+   "a": "overbelastet",
+   "o": [
+    "overbelastet",
+    "overbelastede",
+    "overbelaste"
+   ],
+   "clue": "system",
+   "why": {
+    "da": "system er ét: overbelastet.",
+    "en": "system is singular: overbelastet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hvis alle går til lægen med småting, ___ lægerne overbelastede.",
+   "en": "If everyone sees the doctor for small things, the doctors become overloaded.",
+   "a": "bliver",
+   "o": [
+    "bliver",
+    "har",
+    "får"
+   ],
+   "clue": "overbelastede",
+   "why": {
+    "da": "blive overbelastet = komme til at have for meget.",
+    "en": "blive overbelastet = get overloaded."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Skadestuen var overbelastet natten til søndag.",
+   "en": "The emergency room was overloaded on Saturday night.",
+   "a": "There were more patients than the staff could manage.",
+   "o": [
+    "There were more patients than the staff could manage.",
+    "The emergency room had no patients.",
+    "The staff went home early."
+   ],
+   "why": {
+    "da": "overbelastet = alt for travlt.",
+    "en": "overloaded = far too busy."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Hjemmesiden blev overbelastet, da billetterne blev sat til salg.",
+   "en": "The website became overloaded when the tickets went on sale.",
+   "a": "got more visitors than it could handle",
+   "o": [
+    "got more visitors than it could handle",
+    "got a new and better design",
+    "was closed for the weekend"
+   ],
+   "clue": "billetterne",
+   "why": {
+    "da": "Mange på samme tid: siden blev overbelastet.",
+    "en": "Many at once: the site was overloaded."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Afdelingen har for få ansatte til alt arbejdet, så den er ___.",
+   "en": "The department has too few staff for all the work, so it is overloaded.",
+   "a": "overbelastet",
+   "clue": "den",
+   "why": {
+    "da": "den = én afdeling: overbelastet.",
+    "en": "den = one department: overbelastet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Mange læger er overbelastede.",
+   "en": "Many doctors are overloaded.",
+   "ok": [
+    "Mange læger er (overbelastede|overbelastet)"
+   ],
+   "clue": "Mange",
+   "why": {
+    "da": "Flertal: overbelastede. Efter er kan man også se overbelastet.",
+    "en": "Plural: overbelastede. After er you can also see overbelastet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hospitalet er overbelastet.",
+   "en": "The hospital is overloaded.",
+   "ok": [
+    "(Hospitalet|Sygehuset) er overbelastet"
+   ],
+   "why": {
+    "da": "ét hospital: overbelastet.",
+    "en": "one hospital: overbelastet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "De overbelastede medarbejdere har brug for flere kolleger.",
+   "en": "The overloaded employees need more colleagues.",
+   "a": "overbelastede",
+   "o": [
+    "overbelastede",
+    "overbelastet",
+    "overbelaste"
+   ],
+   "why": {
+    "da": "de + tillægsord får -e.",
+    "en": "de + adjective gets -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Om morgenen holder vi i kø i en time på de ___ veje.",
+   "en": "In the morning we sit in a queue for an hour on the overloaded roads.",
+   "a": "overbelastede",
+   "clue": "de",
+   "why": {
+    "da": "de + tillægsord + navneord: -e.",
+    "en": "de + adjective + noun: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "En ___ lærer kan nemt blive syg af stress.",
+   "en": "An overloaded teacher can easily become ill from stress.",
+   "a": "overbelastet",
+   "o": [
+    "overbelastet",
+    "overbelastede",
+    "overbelaste"
+   ],
+   "clue": "En",
+   "why": {
+    "da": "en + tillægsord: ingen -e.",
+    "en": "en + adjective: no -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "o:vaekst",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "vækst"
+  },
+  {
+   "label": "Bestemt",
+   "form": "væksten"
+  }
+ ],
+ "words": [
+  "vækst",
+  "væksten"
+ ],
+ "partner": "vækst i + noget · skabe vækst",
+ "family": "at vokse → vækst",
+ "home": {
+  "id": "h",
+  "da": "Bedre muligheder for vækst og udvikling for virksomhederne",
+  "en": "Better opportunities for growth and development for the companies",
+  "src": {
+   "kind": "phrase",
+   "id": "o:vaekst"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "mean",
+   "da": "Der er vækst i turismen.",
+   "en": "There is growth in tourism.",
+   "a": "Tourism is getting bigger.",
+   "o": [
+    "Tourism is getting bigger.",
+    "Tourism is getting smaller.",
+    "Tourists grow their own food."
+   ],
+   "why": {
+    "da": "vækst = det bliver større.",
+    "en": "growth."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Væksten var lav sidste år.",
+   "en": "Growth was low last year.",
+   "a": "væksten",
+   "o": [
+    "væksten",
+    "vækst",
+    "vækstens"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Regeringen ønsker en stærk ___.",
+   "en": "The government wants strong growth.",
+   "a": "vækst",
+   "o": [
+    "vækst",
+    "væksten",
+    "vækstens"
+   ],
+   "clue": "en stærk",
+   "why": {
+    "da": "en + tillægsord + ubestemt form.",
+    "en": "indefinite after en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ i økonomien er gået ned.",
+   "en": "The growth in the economy has gone down.",
+   "a": "Væksten",
+   "o": [
+    "Væksten",
+    "Vækstens",
+    "Vokser"
+   ],
+   "why": {
+    "da": "Sætningen skal have et navneord som grundled: væksten.",
+    "en": "The sentence needs a noun as its subject: væksten."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Den hurtige ___ i byen kræver nye skoler.",
+   "en": "The rapid growth of the town requires new schools.",
+   "a": "vækst",
+   "o": [
+    "vækst",
+    "væksten",
+    "vækstens"
+   ],
+   "clue": "Den hurtige",
+   "why": {
+    "da": "den + tillægsord + uden -en.",
+    "en": "no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Vi har set en stor vækst ___ antallet af ældre.",
+   "en": "We have seen a large growth in the number of older people.",
+   "a": "i",
+   "o": [
+    "i",
+    "på",
+    "til"
+   ],
+   "clue": "vækst",
+   "why": {
+    "da": "vækst i + noget.",
+    "en": "growth in = vækst i."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Planter har brug for lys og vand til deres vækst.",
+   "en": "Plants need light and water for their growth.",
+   "a": "becoming bigger",
+   "o": [
+    "becoming bigger",
+    "changing colour",
+    "being moved"
+   ],
+   "clue": "Planter",
+   "why": {
+    "da": "Planten vokser.",
+    "en": "the plant grows."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Nye virksomheder kan skabe ___ og arbejdspladser.",
+   "en": "New companies can create growth and jobs.",
+   "a": "vækst",
+   "clue": "skabe",
+   "why": {
+    "da": "skabe vækst (uden en).",
+    "en": "create growth."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vækst er vigtig for samfundet.",
+   "en": "Growth is important for society.",
+   "ok": [
+    "(Vækst|Væksten) er (vigtig|vigtigt) for samfundet"
+   ],
+   "why": {
+    "da": "vækst uden artikel = generelt.",
+    "en": "no article in general."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Væksten i byen fortsætter.",
+   "en": "The growth in the town continues.",
+   "ok": [
+    "Væksten i byen (fortsætter|bliver ved)",
+    "Byens vækst (fortsætter|bliver ved)"
+   ],
+   "why": {
+    "da": "Bestemt form: væksten.",
+    "en": "definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Sidste år var ___ i salget på fem procent.",
+   "en": "Last year the growth in sales was five per cent.",
+   "a": "væksten",
+   "clue": "var",
+   "why": {
+    "da": "væksten i salget: bestemt.",
+    "en": "the growth."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "Uden uddannet arbejdskraft får vi ingen ___.",
+   "en": "Without skilled labour we get no growth.",
+   "a": "vækst",
+   "o": [
+    "vækst",
+    "væksten",
+    "voksen"
+   ],
+   "clue": "ingen",
+   "why": {
+    "da": "ingen + ubestemt form.",
+    "en": "ingen + indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Krisen stoppede væksten.",
+   "en": "The crisis stopped the growth.",
+   "a": "Things no longer grew because of the crisis.",
+   "o": [
+    "Things no longer grew because of the crisis.",
+    "The crisis made everything grow faster.",
+    "The growth caused the crisis to stop."
+   ],
+   "clue": "stoppede",
+   "why": {
+    "da": "Krisen satte en stopper.",
+    "en": "The crisis ended growth."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

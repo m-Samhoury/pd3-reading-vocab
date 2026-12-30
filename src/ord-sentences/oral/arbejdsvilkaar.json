@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:arbejdsvilkaar",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et arbejdsvilkår"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "arbejdsvilkår"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "arbejdsvilkårene"
+  }
+ ],
+ "words": [
+  "arbejdsvilkår",
+  "arbejdsvilkårene"
+ ],
+ "partner": "gode / dårlige arbejdsvilkår",
+ "family": "arbejde + vilkår → arbejdsvilkår",
+ "home": {
+  "id": "h",
+  "da": "Så derfor tror jeg, at løn og arbejdsvilkår skal forbedres.",
+  "en": "So that is why I think pay and working conditions must be improved.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:arbejdsvilkaar"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Sara fortæller om sine vagter, pauser og ferie på jobbet.",
+   "o": [
+    "Sara fortæller om sine vagter, pauser og ferie på jobbet.",
+    "Sara fortæller, hvor hun vil hen på sin næste rejse.",
+    "Sara fortæller, hvad hun har lavet til aftensmad."
+   ],
+   "why": {
+    "da": "Vagter og pauser er en del af arbejdsvilkårene.",
+    "en": "Shifts and breaks are working conditions."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Sygeplejerskerne klager over deres arbejdsvilkår.",
+   "en": "The nurses complain about their working conditions.",
+   "a": "The nurses are unhappy with how they have to work.",
+   "o": [
+    "The nurses are unhappy with how they have to work.",
+    "The nurses are unhappy with their patients.",
+    "The nurses want to change profession."
+   ],
+   "why": {
+    "da": "arbejdsvilkår = forholdene på jobbet.",
+    "en": "the conditions at work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "___ på fabrikken er endelig blevet gode.",
+   "en": "The working conditions at the factory have finally become good.",
+   "a": "Arbejdsvilkårene",
+   "o": [
+    "Arbejdsvilkårene",
+    "Arbejdsvilkåret",
+    "Arbejdsvilkårets"
+   ],
+   "clue": "gode",
+   "why": {
+    "da": "gode er flertal: arbejdsvilkårene.",
+    "en": "gode is plural: arbejdsvilkårene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Firmaet lover alle ansatte gode ___.",
+   "en": "The company promises all employees good working conditions.",
+   "a": "arbejdsvilkår",
+   "o": [
+    "arbejdsvilkår",
+    "arbejdsvilkårene",
+    "arbejdsvilkåret"
+   ],
+   "clue": "gode",
+   "why": {
+    "da": "gode + ubestemt flertal uden ending.",
+    "en": "gode + indefinite plural with no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "De dårlige ___ får mange til at sige op.",
+   "en": "The bad working conditions make many people resign.",
+   "a": "arbejdsvilkår",
+   "o": [
+    "arbejdsvilkår",
+    "arbejdsvilkårene",
+    "arbejdsvilkåret"
+   ],
+   "clue": "De dårlige",
+   "why": {
+    "da": "de + tillægsord + navneord uden -ene.",
+    "en": "de + adjective + noun without -ene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Fagforeningen kæmper for bedre løn og ___.",
+   "en": "The union fights for better pay and working conditions.",
+   "a": "arbejdsvilkår",
+   "o": [
+    "arbejdsvilkår",
+    "arbejdsløshed",
+    "arbejdsskader"
+   ],
+   "clue": "løn",
+   "why": {
+    "da": "løn og arbejdsvilkår står ofte sammen.",
+    "en": "pay and working conditions go together."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Fleksible mødetider er et attraktivt arbejdsvilkår.",
+   "en": "Flexible hours are an attractive working condition.",
+   "a": "a condition of the job",
+   "o": [
+    "a condition of the job",
+    "a kind of salary",
+    "a type of education"
+   ],
+   "clue": "mødetider",
+   "why": {
+    "da": "vilkår = en betingelse i jobbet.",
+    "en": "a term of the job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange chauffører har hårde ___ med lange dage.",
+   "en": "Many drivers have tough working conditions with long days.",
+   "a": "arbejdsvilkår",
+   "clue": "hårde",
+   "why": {
+    "da": "hårde + ubestemt flertal.",
+    "en": "hårde + indefinite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har gode arbejdsvilkår.",
+   "en": "We have good working conditions.",
+   "ok": [
+    "Vi har gode arbejdsvilkår"
+   ],
+   "why": {
+    "da": "gode arbejdsvilkår (flertal).",
+    "en": "plural, no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Arbejdsvilkårene skal blive bedre.",
+   "en": "The working conditions must get better.",
+   "ok": [
+    "Arbejdsvilkårene (skal|må) (blive bedre|forbedres)"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ene.",
+    "en": "Definite plural: -ene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Lærerne er tilfredse med arbejdsvilkårene.",
+   "en": "The teachers are satisfied with the working conditions.",
+   "a": "arbejdsvilkårene",
+   "o": [
+    "arbejdsvilkårene",
+    "arbejdsvilkår",
+    "arbejdsvilkårenes"
+   ],
+   "why": {
+    "da": "-ene: bestemt flertal.",
+    "en": "-ene: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Vores ___ er beskrevet i kontrakten, og de er fine.",
+   "en": "Our working conditions are described in the contract, and they are fine.",
+   "a": "arbejdsvilkår",
+   "clue": "Vores",
+   "why": {
+    "da": "Efter vores: ubestemt form.",
+    "en": "After vores: indefinite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Han skiftede job på grund af arbejdsvilkårene.",
+   "en": "He changed jobs because of the working conditions.",
+   "a": "The way the job was arranged made him leave.",
+   "o": [
+    "The way the job was arranged made him leave.",
+    "He was fired for working badly.",
+    "He left to study full time."
+   ],
+   "clue": "på grund af",
+   "why": {
+    "da": "Forholdene fik ham til at skifte.",
+    "en": "The conditions made him change."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

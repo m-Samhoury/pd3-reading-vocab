@@ -1,0 +1,286 @@
+{
+ "v": 1,
+ "id": "o:skabe_interesse_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Navnemåde",
+   "form": "at skabe interesse"
+  },
+  {
+   "label": "Nutid",
+   "form": "skaber"
+  },
+  {
+   "label": "Datid",
+   "form": "skabte"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skabt"
+  }
+ ],
+ "words": [
+  "skabe",
+  "skaber",
+  "skabte",
+  "skabt",
+  "interesse",
+  "interessen"
+ ],
+ "partner": "skabe interesse for + noget",
+ "family": "at interessere → en interesse",
+ "home": {
+  "id": "h",
+  "da": "En årsag er, at man vil skabe interesse for kultur og historie hos børn.",
+  "en": "One reason is that they want to create an interest in culture and history in children.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:skabe_interesse_for"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En lærer fortæller spændende historier, så børnene får lyst til at vide mere om vikinger.",
+   "o": [
+    "En lærer fortæller spændende historier, så børnene får lyst til at vide mere om vikinger.",
+    "Børnene ved alt om vikinger og gider ikke høre mere.",
+    "En lærer giver en prøve om vikinger og går hjem."
+   ],
+   "why": {
+    "da": "skabe interesse = give lyst til at vide mere.",
+    "en": "to make people want to know more."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Udstillingen skal skabe interesse for kunst.",
+   "en": "The exhibition is meant to create interest in art.",
+   "a": "The exhibition should make people curious about art.",
+   "o": [
+    "The exhibition should make people curious about art.",
+    "The exhibition should stop people from liking art.",
+    "The exhibition should sell art cheaply."
+   ],
+   "why": {
+    "da": "skabe interesse for = gøre folk interesserede i.",
+    "en": "to make people interested in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sidste år ___ filmen stor interesse for Grønland.",
+   "en": "Last year the film created great interest in Greenland.",
+   "a": "skabte",
+   "o": [
+    "skaber",
+    "skabte",
+    "skabt"
+   ],
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år kræver datid.",
+    "en": "Last year needs the past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Projektet har ___ ny interesse for lokalhistorie.",
+   "en": "The project has created new interest in local history.",
+   "a": "skabt",
+   "o": [
+    "skabe",
+    "skabte",
+    "skabt"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skabt.",
+    "en": "har + skabt."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Avisen prøver at skabe interesse ___ valget.",
+   "en": "The newspaper is trying to create interest in the election.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "på"
+   ],
+   "clue": "interesse",
+   "why": {
+    "da": "interesse for + noget.",
+    "en": "interest in = interesse for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "De nye cykelstier har skabt interesse for at cykle til arbejde.",
+   "en": "The new cycle paths have created interest in cycling to work.",
+   "a": "made more people want to try it",
+   "o": [
+    "made more people want to try it",
+    "made people stop cycling",
+    "made the trip to work longer"
+   ],
+   "why": {
+    "da": "skabe interesse = få folk til at interessere sig.",
+    "en": "to get people interested."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Skolen vil ___ interesse for natur hos eleverne.",
+   "en": "The school wants to create an interest in nature in the pupils.",
+   "a": "skabe",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde: skabe.",
+    "en": "vil + infinitive: skabe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hvordan skaber vi interesse for sport?",
+   "en": "How do we create interest in sport?",
+   "ok": [
+    "Hvordan skaber vi (interesse|en interesse) for (sport|idræt)"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "skabe interesse for.",
+    "en": "create interest in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det kan skabe interesse for historie.",
+   "en": "It can create interest in history.",
+   "ok": [
+    "Det kan skabe (interesse|en interesse) for historie"
+   ],
+   "clue": "for",
+   "why": {
+    "da": "kan + skabe.",
+    "en": "can + create."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "Gratis koncerter ___ tit interesse for klassisk musik.",
+   "en": "Free concerts often create interest in classical music.",
+   "a": "skaber",
+   "o": [
+    "skabe",
+    "skaber",
+    "skabt"
+   ],
+   "why": {
+    "da": "Nutid: skaber.",
+    "en": "Present: skaber."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Byen skabte ___ for genbrug med en sjov konkurrence.",
+   "en": "The town created interest in recycling with a fun competition.",
+   "a": "interesse",
+   "clue": "for",
+   "why": {
+    "da": "skabe interesse for.",
+    "en": "create interest in."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Interessen for dansk film er vokset.",
+   "en": "The interest in Danish film has grown.",
+   "a": "interessen",
+   "o": [
+    "interesse",
+    "interessen",
+    "interesser"
+   ],
+   "why": {
+    "da": "-n til sidst: bestemt form.",
+    "en": "-n at the end: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Den nye lærer ___ hurtigt interesse for kemi, da han begyndte på skolen.",
+   "en": "The new teacher quickly created an interest in chemistry when he started at the school.",
+   "a": "skabte",
+   "clue": "begyndte",
+   "why": {
+    "da": "begyndte er datid, så: skabte.",
+    "en": "begyndte is past, so: skabte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

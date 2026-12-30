@@ -1,0 +1,276 @@
+{
+ "v": 1,
+ "id": "o:oekonomisk_pres_paa",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et økonomisk pres"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "det økonomiske pres"
+  }
+ ],
+ "words": [
+  "pres",
+  "presset"
+ ],
+ "partner": "et økonomisk pres på + nogen",
+ "family": "at presse → et pres",
+ "home": {
+  "id": "h",
+  "da": "Ulemper: Økonomisk pres på unge (dyre klimavenlige produkter)",
+  "en": "Drawbacks: Financial pressure on young people (expensive climate-friendly products)",
+  "src": {
+   "kind": "phrase",
+   "id": "o:oekonomisk_pres_paa"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En far har mistet sit job, men huslejen og regningerne skal stadig betales.",
+   "o": [
+    "En far har mistet sit job, men huslejen og regningerne skal stadig betales.",
+    "En far har fået højere løn og køber et sommerhus.",
+    "En far vinder mange penge i lotto."
+   ],
+   "why": {
+    "da": "økonomisk pres = det er svært at få pengene til at række.",
+    "en": "it is hard to make the money last."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Høje priser lægger et økonomisk pres på familierne.",
+   "en": "High prices put financial pressure on families.",
+   "a": "High prices make money tight for families.",
+   "o": [
+    "High prices make money tight for families.",
+    "High prices help families save money.",
+    "Families decide what things cost."
+   ],
+   "why": {
+    "da": "lægge pres på = gøre det svært for.",
+    "en": "put pressure on = make it hard for."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Den høje husleje giver et stort ___ pres på studerende.",
+   "en": "The high rent puts great financial pressure on students.",
+   "a": "økonomisk",
+   "o": [
+    "økonomisk",
+    "økonomiske",
+    "økonomi"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + tillægsord uden -e.",
+    "en": "after et: no -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det ___ pres på kommunen vokser hvert år.",
+   "en": "The financial pressure on the municipality grows every year.",
+   "a": "økonomiske",
+   "o": [
+    "økonomisk",
+    "økonomiske",
+    "økonomi"
+   ],
+   "clue": "Det",
+   "why": {
+    "da": "det + tillægsord med -e.",
+    "en": "after det: add -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Krigen har øget det økonomiske pres ___ mange lande.",
+   "en": "The war has increased the financial pressure on many countries.",
+   "a": "på",
+   "o": [
+    "på",
+    "til",
+    "med"
+   ],
+   "clue": "pres",
+   "why": {
+    "da": "pres på + nogen.",
+    "en": "pressure on = pres på."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Uden løn kommer man hurtigt under økonomisk pres.",
+   "en": "Without a salary you quickly come under financial pressure.",
+   "a": "struggling to pay for things",
+   "o": [
+    "struggling to pay for things",
+    "getting rich quickly",
+    "being paid to work harder"
+   ],
+   "clue": "Uden løn",
+   "why": {
+    "da": "under pres = i en svær situation.",
+    "en": "under pressure = in a hard situation."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Mange enlige forældre føler et økonomisk ___.",
+   "en": "Many single parents feel financial pressure.",
+   "a": "pres",
+   "clue": "økonomisk",
+   "why": {
+    "da": "et pres (et-ord).",
+    "en": "pres is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er et økonomisk pres på unge.",
+   "en": "There is financial pressure on young people.",
+   "ok": [
+    "Der er et økonomisk pres på (unge|de unge|unge mennesker)",
+    "Der er økonomisk pres på (unge|de unge|unge mennesker)"
+   ],
+   "clue": "på",
+   "why": {
+    "da": "pres på + nogen.",
+    "en": "pressure on someone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det økonomiske pres på familien er stort.",
+   "en": "The financial pressure on the family is great.",
+   "ok": [
+    "Det økonomiske pres på familien er stort"
+   ],
+   "clue": "Det",
+   "why": {
+    "da": "det økonomiske pres: -e efter det.",
+    "en": "-e after det."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "pick",
+   "da": "En ny baby kan give ___ økonomisk pres i starten.",
+   "en": "A new baby can create financial pressure at first.",
+   "a": "et",
+   "o": [
+    "et",
+    "en"
+   ],
+   "clue": "pres",
+   "why": {
+    "da": "pres er et et-ord.",
+    "en": "pres is an et-word."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Dyr medicin lægger et stort pres ___ de syges økonomi.",
+   "en": "Expensive medicine puts great pressure on the finances of the sick.",
+   "a": "på",
+   "clue": "pres",
+   "why": {
+    "da": "lægge pres på.",
+    "en": "put pressure on."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Presset på vores økonomi er blevet mindre.",
+   "en": "The pressure on our finances has become smaller.",
+   "a": "presset",
+   "o": [
+    "presset",
+    "pres",
+    "presser"
+   ],
+   "why": {
+    "da": "-et: det bestemte pres.",
+    "en": "-et: the pressure."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "type",
+   "da": "Efter skilsmissen var han under stort økonomisk ___.",
+   "en": "After the divorce he was under great financial pressure.",
+   "a": "pres",
+   "clue": "under",
+   "why": {
+    "da": "være under pres.",
+    "en": "be under pressure."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
