@@ -661,23 +661,24 @@ if (recordTo || replayFrom) {
     check(`B-2 ${id}: before the answer the card and its labels do not give the answer`, !leak, leak);
   }
 
-  // B-2b five words in one round: each gets its own step's card, whatever ids the other words used
+  // B-2b several words in one round (a round holds about 20 questions, so 3 and then 2 words): each gets its own step's card, whatever ids the other words used
   for (const [step, types] of [[1, ["hear", "mean"]], [3, ["pick"]]]) {
-    const items = Object.fromEntries(B_IDS.map(id => [id, mk({ box: 2, due: T, step })]));
-    await lb(seedOnly(items));
-    await goTap();
     const got = {};
-    for (let i = 0; i < 60 && !(await vis("#ordEnd")); i++) {
-      const c = await card(); if (!c) break;
-      const t = await dt();
-      if (t && !got[c.word]) got[c.word] = { step: c.step, type: taskOf(c.word, t).type, taskStep: taskOf(c.word, t).step };
-      await answer(c, true);
-      if (c.kind !== "meet") await go();
+    for (const part of [B_IDS.slice(0, 3), B_IDS.slice(3)]) {
+      await lb(seedOnly(Object.fromEntries(part.map(id => [id, mk({ box: 2, due: T, step })]))));
+      await goTap();
+      for (let i = 0; i < 60 && !(await vis("#ordEnd")); i++) {
+        const c = await card(); if (!c) break;
+        const t = await dt();
+        if (t && !got[c.word]) got[c.word] = { step: c.step, type: taskOf(c.word, t).type, taskStep: taskOf(c.word, t).step };
+        await answer(c, true);
+        if (c.kind !== "meet") await go();
+      }
     }
     // a word without a task (or a recording) for the step takes the next one, as it does alone
     const alone = {};
     for (const id of B_IDS) { await at(id, { step }); alone[id] = { step: (await card()).step, type: taskOf(id, await dt()).type, taskStep: taskOf(id, await dt()).step }; }
-    check(`B-2b step ${step}: five words together get the same cards as one at a time`, B_IDS.every(id => got[id] && got[id].step === alone[id].step && types.concat(alone[id].type).includes(got[id].type) && got[id].taskStep === alone[id].taskStep), { got, alone });
+    check(`B-2b step ${step}: words together get the same cards as one at a time`, B_IDS.every(id => got[id] && got[id].step === alone[id].step && types.concat(alone[id].type).includes(got[id].type) && got[id].taskStep === alone[id].taskStep), { got, alone });
   }
 
   // B-3 the whole ladder of one new word, a day at a time, with the stored progress carried over: never a sentence twice
@@ -919,10 +920,10 @@ if (recordTo || replayFrom) {
   {
     await lb(seedP({}));
     await goTap();
-    const seen = await play(), words = [...new Set(seen.map(s => s.word).filter(w => B_IDS.includes(w)))];
+    const seen = await play(), words = [...new Set(seen.map(s => s.word).filter(w => B_IDS.includes(w)))], banked = new Set(seen.map(s => s.word).filter(w => data.banks[w]));
     const bars = w => seen.filter(s => s.word === w).map(s => s.bar?.cur).join("");
     check("D-1 a new word goes Mød, Kend, Form, Makker, Brug, Sig in one round", words.length > 0 && words.every(w => bars(w) === "012345"), words.map(w => [w, bars(w)]));
-    check("D-1 other words come between the steps", words.length > 1 && seen.some((s, i) => i && s.word !== seen[i - 1].word && s.kind !== "meet"), seen.map(s => s.word).join(" "));
+    check("D-1 other words come between the steps", banked.size > 1 && seen.some((s, i) => i && s.word !== seen[i - 1].word && s.kind !== "meet"), seen.map(s => s.word).join(" "));
     check("D-1 the strip's total never grows (it shrinks by one when a word has no task for a step)", seen.every((s, i) => (!i || +s.of <= +(seen[i - 1].sheetOf || seen[i - 1].of)) && (!s.sheetOf || +s.sheetOf <= +s.of)), seen.map(s => s.of + "/" + s.sheetOf).join(" "));
     const after = [];
     for (const w of words) after.push(await item(w));
@@ -950,7 +951,8 @@ if (recordTo || replayFrom) {
     check("D-3 the next day it starts at the step it waits at", (await bar())?.cur === 2, { bar: await bar(), c: await card() });
   }
   {
-    await lb(seedP({}));
+    // five words at Form: 20 questions, and Sig of the first ones comes before the Match par
+    await lb(seedOnly(Object.fromEntries(B_IDS.map(id => [id, mk({ box: 2, step: 2, due: T })]))));
     await goTap();
     const seen = [];
     let missed = null, after = 0;
@@ -1004,6 +1006,23 @@ if (recordTo || replayFrom) {
       await answer(c, false); await look(name + "-sheet");
     }
     check(`B-10 ${tag}: the new cards and sheets have no sideways scroll and no target under 44 px`, !bad.length, bad);
+  }
+  // B-11 a round is at most about 20 questions, however many banked words are due
+  {
+    const count = async () => +(await txt("#ordProg .k-count")).split("/")[1];
+    const banked = OWN_IDS.filter(id => data.banks[id]).slice(0, 20);
+    for (const [name, step, box, words] of [["20 due at step 0, box 1", 0, 1, 3], ["20 due at step 7, box 3", 7, 3, 20]]) {
+      const items = Object.fromEntries(banked.map(id => [id, mk({ box, step, due: T })]));
+      await lb(seedOnly(items));
+      const pl = await ev(`window.__ordPlan(JSON.parse(localStorage.getItem("pd3-ord:progress:v1")), ${J(T)}, null, { choice: "egne" })`);
+      check(`B-11 ${name}: ${words} words in the round, no new ones`, pl.reviews.length === words && !pl.fresh.length, [pl.reviews.length, pl.fresh.length]);
+      await goTap();
+      const n = await count();
+      check(`B-11 ${name}: the strip counts at most 24 questions (Match par on top of 20)`, n >= words && n <= 24, n);
+    }
+    await lb({});
+    const p0 = await ev(`window.__ordPlan({ v: 1, items: {} }, ${J(T)}, null, { choice: "egne" })`), m0 = await ev(`window.__ordPlanMore({ v: 1, items: {} }, ${J(T)}, { choice: "egne" })`);
+    check("B-11 only new banked words: 3 in the round, in Øv mere too, about 5 minutes", p0.fresh.length === 3 && m0.fresh.length === 3 && p0.minutes >= 4 && p0.minutes <= 6, [p0.fresh.length, m0.fresh.length, p0.minutes]);
   }
   check("B no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
   if (process.env.ONLY === "B") { console.log(failures ? `\n${failures} check(s) FAILED (ONLY=B). Screenshots in ${out}` : `\nall B checks passed (ONLY=B). Screenshots in ${out}`); process.exit(failures ? 1 : 0); }
@@ -2065,7 +2084,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   await load(seedP(Object.fromEntries(ALL_IDS.slice(0, 15).map(id => [id, seen(id)]))));
   check("L-8 15 words first graded on T: the rest state, no new words", await vis("#ordRest") && !await vis("#ordGo"));
   await load(seedP(Object.fromEntries(ALL_IDS.slice(0, 15).map(id => [id, mk({ box: 1, due: T })]))));
-  check("L-8 15 words due on T with 2 unseen: 15 at gentage · 2 nye · ca. 5 min.", await goLine() === "15 at gentage · 2 nye · ca. 5 min.", await goLine());
+  check("L-8 15 words in box 1 due on T with 2 unseen: 10 now (20 questions), the new ones wait: 10 at gentage · 0 nye · ca. 3 min.", await goLine() === "10 at gentage · 0 nye · ca. 3 min.", await goLine());
   const xs = n => Array.from({ length: n }, (_, i) => "x" + i), ids = xs(130);
   const due = n => Object.fromEntries(xs(n).map(id => [id, mk({ box: 1, due: T })]));
   const P = items => ({ v: 1, items });
@@ -2073,7 +2092,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   check("L-8 valve: 60 due → cap 15; 61 → 5; 100 → 5; 101 → 0", await cap(due(60)) === 15 && await cap(due(61)) === 5 && await cap(due(100)) === 5 && await cap(due(101)) === 0, [await cap(due(60)), await cap(due(61)), await cap(due(100)), await cap(due(101))]);
   const mixed = { ...Object.fromEntries(xs(30).map(id => [id, mk({ box: 1, due: addDays(T, 3), last: T })])), ...Object.fromEntries(xs(61).slice(30).map(id => [id, mk({ box: 1, due: T })])) };
   check("L-8 valve: 61 due of which 30 already reviewed today (31 still due) → cap 5", await cap(mixed) === 5, await cap(mixed));
-  const p21 = await plan(P(due(21)), T, ids);
+  const p21 = await plan(P(Object.fromEntries(xs(21).map(id => [id, mk({ box: 2, due: T })]))), T, ids);
   check("L-8 21 due: no new words, 20 reviews in the session", p21.fresh.length === 0 && p21.reviews.length === 20, [p21.fresh.length, p21.reviews.length]);
   const p0 = await plan(P({}), T);
   check("L-8 an empty progress: 5 new words in lesson order, 4 minutes, round 1 of 3", JSON.stringify(p0.fresh) === JSON.stringify(IDS) && p0.reviews.length === 0 && p0.minutes === 4 && p0.round === 1 && p0.rounds === 3, p0);
@@ -4047,7 +4066,7 @@ for (const width of [320, 375, 1280]) {
     }
     await nextCard();
   }
-  check(`U-1 ${width}: 44 cards; card 1, 15 and the last ones: nothing wider than the bar, the current card visible, +n and aria-valuetext right`, total === 44 && seen.length >= 4 && seen.every(x => x.ok), [total, seen.map(x => [x.card, x.ok, x.s.cells, x.s.more, x.s.i, x.s.n])]);
+  check(`U-1 ${width}: 22 cards; card 1, 15 and the last ones: nothing wider than the bar, the current card visible, +n and aria-valuetext right`, total === 22 && seen.length >= 4 && seen.every(x => x.ok), [total, seen.map(x => [x.card, x.ok, x.s.cells, x.s.more, x.s.i, x.s.n])]);
   check(`U-1 ${width}: no console errors`, consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 {

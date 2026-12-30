@@ -524,6 +524,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.x.close": ["Luk", "Close"],
     "of.go": ["Øv nu", "Practise now"],
     "of.golines": ["{0} at gentage · {1} nye · ca. {2} min.", "{0} to review · {1} new · about {2} min"],
+    "of.newtoday": ["Nye ord i dag: {0} af {1}", "New words today: {0} of {1}"],
     "of.round": ["Runde {0} af {1} med nye ord i dag", "Round {0} of {1} of new words today"],
     "of.repeat": ["Gentag ord", "Repeat words"],
     "of.repeat.line": ["{0} ord, du har lært – de svageste først", "{0} words you have learnt – weakest first"],
@@ -566,6 +567,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.confirm.sub": ["Dine svar indtil nu er gemt.", "Your answers so far are saved."],
     "of.confirm.stay": ["Fortsæt øvelsen", "Keep practising"],
     "of.confirm.stop": ["Stop", "Stop"],
+    "of.nextdue": ["Næste runde · {0} at gentage", "Next round · {0} to review"],
     "of.nextround": ["Næste runde · {0} nye", "Next round · {0} new"],
     "of.old": ["Den gamle Ord-side (Guidet læring)", "The old Words page (Guided learning)"],
     "of.soundnote": ["Ordene bliver læst op, når du trykker på Øv\u00a0nu.", "The words are read aloud once you tap Practise\u00a0now."],
@@ -832,7 +834,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   // ── progress: pd3-ord:progress:v1, read fresh and normalized every time ─────────────────
   const PKEY = "pd3-ord:progress:v1", BAK = PKEY + ".bak";
-  const INT = [0, 1, 3, 7, 14, 30, 60], REVIEW_CAP = 20;
+  const INT = [0, 1, 3, 7, 14, 30, 60], REVIEW_CAP = 20, ROUND_Q = 20;      // a round: at most 20 due words and about 20 questions
   const BADKEY = new Set(["__proto__", "constructor", "prototype"]);
   const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
   const emptyP = () => ({ v: 1, items: Object.create(null) });
@@ -968,6 +970,17 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     }
     return out;
   }
+  // the questions a word brings to a round when every answer is right: Mød ordet (new or box 0–1), then one question, or for a
+  // word with a sentence bank one per step it has left (PD3-88)
+  const costOf = (id, it) => (!it || it.box <= 1 ? 1 : 0) + 1 + (BANKS[id] ? stepsAfter(it ? it.step : 0) : 0);
+  // the first ids that fit in q questions; min: how many to take even when they do not fit
+  function fitQ(P, ids, q, min) {
+    let n = 0;
+    for (; n < ids.length; n++) { q -= costOf(ids[n], P.items[ids[n]]); if (q < 0 && n >= min) break; }
+    return ids.slice(0, n);
+  }
+  const costAll = (P, ids) => ids.reduce((n, id) => n + costOf(id, P.items[id]), 0);
+  const secsOf = (P, id, base) => (BANKS[id] ? 15 * costOf(id, P.items[id]) : base);
   function plan(progress, T, ids, opts) {
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
     const { choice, rand } = optsOf(opts), member = memberOf(choice, P, T), fejlOnly = choice === "fejl";
@@ -990,12 +1003,12 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const dueKey = id => P.items[id].due || "";
     due.sort((a, b) => (dueKey(a) < dueKey(b) ? -1 : dueKey(a) > dueKey(b) ? 1 : pos.get(a) - pos.get(b)));
     pile.sort((a, b) => (P.items[a].fejl < P.items[b].fejl ? -1 : P.items[a].fejl > P.items[b].fejl ? 1 : pos.get(a) - pos.get(b)));
-    const all = fejlOnly ? pile : due.concat(pile), reviews = mix(all.slice(0, REVIEW_CAP), rand);   // cut first (most overdue), then shuffle
+    const all = fejlOnly ? pile : due.concat(pile), cut = fitQ(P, all.slice(0, REVIEW_CAP), ROUND_Q, 1), reviews = mix(cut, rand);   // cut first (most overdue), then shuffle
     const D = due.length + pile.length + outside + reviewedToday, cap = D > 100 ? 0 : D > 60 ? 5 : NEW_CAP;
-    const n = fejlOnly || all.length > REVIEW_CAP ? 0 : Math.max(0, Math.min(ROUND, cap - newToday));
-    const base = baseOf(ids), fr = n ? pickFresh(P, T, n, base.filter(member), base, choice, rand) : [];
+    const n = fejlOnly || all.length > cut.length ? 0 : Math.max(0, Math.min(ROUND, cap - newToday));
+    const base = baseOf(ids), fr = n ? fitQ(P, pickFresh(P, T, n, base.filter(member), base, choice, rand), ROUND_Q - costAll(P, cut), cut.length ? 0 : 1) : [];
     return { reviews, fresh: fr, cap, newToday, round: Math.floor(newToday / 5) + 1, rounds: Math.ceil(cap / 5),
-      minutes: Math.max(1, Math.round((15 * reviews.length + 48 * fr.length) / 60)), nextDue, outside };
+      minutes: Math.max(1, Math.round((reviews.reduce((x, id) => x + secsOf(P, id, 15), 0) + fr.reduce((x, id) => x + secsOf(P, id, 48), 0)) / 60)), nextDue, outside };
   }
   window.__ordPlan = (progress, day, ids, opts) => plan(progress, day, ids, opts);
 
@@ -1003,7 +1016,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   function planMore(progress, T, opts) {
     const P = (typeof progress === "string" ? normalizeRaw(progress) : normalizeObj(progress)).p;
     const { choice, rand } = optsOf(opts), base = baseOf(null);
-    const fresh = choice === "fejl" ? [] : pickFresh(P, T, ROUND, base.filter(memberOf(choice, P, T)), base, choice, rand);
+    const fresh = choice === "fejl" ? [] : fitQ(P, pickFresh(P, T, ROUND, base.filter(memberOf(choice, P, T)), base, choice, rand), ROUND_Q, 1);
     return fresh.length ? { kind: "new", fresh, reviews: [] } : { kind: "none", fresh: [], reviews: [] };
   }
   window.__ordPlanMore = (progress, day, opts) => planMore(progress, day, opts);
@@ -1553,7 +1566,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     const gl = $("#ordGoLine"); gl.hidden = empty;
     gl.textContent = empty ? "" : t("of.golines", pl.reviews.length, pl.fresh.length, pl.minutes);
     const rd = $("#ordRound"); rd.hidden = !pl.fresh.length;
-    rd.textContent = pl.fresh.length ? t("of.round", pl.round, pl.rounds) : "";
+    rd.textContent = pl.fresh.length ? (pl.fresh.length === ROUND ? t("of.round", pl.round, pl.rounds) : t("of.newtoday", pl.newToday, pl.cap)) : "";
     // Øv mere: only in the rest state, only while a source still has new items; never automatic
     const pm = empty ? planMore(P, T, opts) : null, showMore = !!pm && pm.kind === "new";
     const mb = $("#ordMore"), mh = $("#ordMoreHonest");
@@ -2944,7 +2957,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
       miss.length ? el("h3", { class: "ord-end-h" }, t("of.lookagain")) : null,
       miss.length ? el("ul", { class: "k-card ord-end-miss" }, ...miss.map(w => el("li", null, el("b", { lang: "da" }, w.da), " — ", el("span", { lang: "en" }, w.en)))) : el("p", { class: "ord-allright" }, t("of.allright")),
       el("div", { class: "ord-end-acts" },
-        more ? el("button", { type: "button", id: "ordAgain", class: "btn ord-btn solid" }, t("of.nextround", nextPl.fresh.length)) : el("p", { class: "ord-end-rest" }, restHead, ...(toAllEnd ? restMore.map(x => el("span", { class: "ord-end-more" }, x)) : [])),
+        more ? el("button", { type: "button", id: "ordAgain", class: "btn ord-btn solid" }, nextPl.fresh.length ? t("of.nextround", nextPl.fresh.length) : t("of.nextdue", nextPl.reviews.length)) : el("p", { class: "ord-end-rest" }, restHead, ...(toAllEnd ? restMore.map(x => el("span", { class: "ord-end-more" }, x)) : [])),
         nRep ? el("button", { type: "button", id: "ordRepeatEnd", class: "btn ord-btn" + (more ? "" : " solid") }, t("of.repeat")) : null,
         moreEnd ? el("button", { type: "button", id: "ordMoreEnd", class: "btn ord-btn solid", "aria-describedby": "ordMoreEndHonest" }, tn("of.more", pm.fresh.length)) : null,
         moreEnd ? el("p", { class: "ord-morenote", id: "ordMoreEndHonest" }, t("of.more.honest")) : null,

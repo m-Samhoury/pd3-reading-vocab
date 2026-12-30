@@ -568,7 +568,7 @@ const NAV_HREFS = "index.html|mundtlig.html|index.html#door-skriv|index.html#doo
     await load({ [KEY]: p }, { file: "ord-fraser.html" });
     const o = await ev(`(() => { const raw = localStorage.getItem(${JSON.stringify(KEY)}), day = ${JSON.stringify(T)}, a = window.__ordPlan(raw, day), f = window.__ordPlan(raw, day, null, { choice: "fejl" });
       return { due: f.outside + f.reviews.length, fresh: Math.max(0, a.cap - a.newToday), known: document.querySelectorAll(".ord-li-known").length, more: window.__ordPlanMore(raw, day).fresh.length, all: [...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading, ...(ORD.own || [])].filter(w => !w.bk).map(w => w.id).sort().join() === ${JSON.stringify([...ids].sort().join())} }; })()`);
-    check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true && o.more === Math.min(5, N - k - g), o);   // more: the picker reaches every item not started
+    check(`T-19 ${name}: the Ord & Fraser page says the same`, o.due === due && Math.min(o.fresh, N - k - g) === fresh && o.known === k && o.all === true && o.more >= Math.min(1, N - k - g) && o.more <= Math.min(5, N - k - g), o);   // more: the picker still finds an item not started; at most 5, fewer when they bring many questions
   }
   for (const [name, v] of [["not JSON", "{no"], ["null", "null"], ["a number", "5"], ["a list", "[]"], ["a text", "\"x\""], ["items is a list", { v: 1, items: [1, 2] }], ["items is null", { items: null }], ["no items", { v: 1 }], ["empty text", ""]]) {
     const before = consoleErrors.length;
