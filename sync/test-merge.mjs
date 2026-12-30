@@ -473,5 +473,12 @@ await check("ord: words of one device only are kept; a value that is not an obje
   assert.deepEqual(Object.keys(E(m, ORD_KEY)).sort(), ["i:a", "i:b"]);
 });
 
+await check("ord: a word's topic mark (PD3-90) goes through merging unchanged", () => {
+  const marked = ent(200, word("2026-12-05", 3, { tp: { "at-soege-laege": 1767000000000, hverdag: 1767000000001 } }));
+  assert.deepEqual(both(ent(100, word("2026-12-05", 3)), marked), marked);
+  assert.deepEqual(both(marked, ent(900, word("2026-12-04", 9))), marked);
+  assert.deepEqual(E(merge(ord({ "i:w": marked }), ord({})), ORD_KEY)["i:w"], marked);
+});
+
 console.log(failed ? `\n${failed} FAILED` : "\nall ok");
 process.exit(failed ? 1 : 0);

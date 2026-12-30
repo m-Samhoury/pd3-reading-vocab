@@ -30,7 +30,7 @@
 // buttons, the dialog from the sheet and from the Ordliste, the language switch, screenshots) and the hooks window.__ordXm (ids that get xm: 1),
 // window.__ordPatch (shallow patches of items, used to give the tallest card an English line), window.ORD_MORE (load(…, { ordMore })),
 // window.__ordMoreState() and window.__ordMoreTimeoutMs. ONLY=X runs just the bootstrap and the X block (for builders).
-// PD3-21 adds S-1 … S-9 (seeded shuffle, opening rule, Vælg selv). load() sets window.__ordSeed = false (fixed order, no opening
+// PD3-21 adds S-1 … S-3 (seeded shuffle, opening rule); PD3-90 adds N90 (the start screen). load() sets window.__ordSeed = false (fixed order, no opening
 // rule) unless the check passes { ordSeed: <number> } (that seed + the rounds started) or { ordSeed: null } (unset: random, as for a user).
 // PD3-22 adds E-1 … E-8 (Egne ord: own items first in Øv nu, the Eget ord mark and tips, Vælg selv rows, the no-topic rule). The page tests strip
 // ORD.own unless the check loads with { own: true }, so every earlier check runs on the same items as before.
@@ -820,8 +820,8 @@ if (recordTo || replayFrom) {
     const c = await lb(seedOnly({ [ph]: old })).then(goTap).then(card);
     check("B-9 a due phrase of a banked word is not asked, and its progress stays", !(c && c.word === ph) && deq(sub((await item(ph)), ["box", "due", "step"]), { box: 3, due: T, step: 3 }), { c, it: await item(ph) });
     await lb(seedOnly({ [ph]: old }));
-    const ring = await txt("#ordRing .k-ringtxt span");
-    check("B-9 the ring counts no phrase of a banked word", ring?.endsWith("/ " + (data.all - bk.length)), { ring, all: data.all, bk: bk.length });
+    const mine = await txt('#ordFixed button[data-choice="egne"]');
+    check("B-9 Mine ord counts no phrase of a banked word", new RegExp("(^|\\D)" + (data.own.length - bk.length) + " ord").test(mine || ""), { mine, own: data.own.length, bk: bk.length });
     await ev(`document.querySelector("#ordList").open = true`);
     check("B-9 the word list has no such phrase", !(await exists(`#ordList tr[data-word="${ph}"]`)) && await exists(`#ordList tr[data-word="e:henvise"]`));
   }
@@ -1933,7 +1933,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   await tap(".langbtn", 250);
   check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList tr[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 right in a row");
   await tap(".langbtn", 250);
-  check("P-6 the sound note keeps Øv nu together (no lone nu. on a line)", (await txt(".ord-soundnote")).includes("Øv\u00a0nu."), await txt(".ord-soundnote"));
+  check("P-6 the sound note names no one button (PD3-90: any row starts a round)", (await txt(".ord-soundnote")) === "Ordene bliver læst op, når du starter en runde.", await txt(".ord-soundnote"));
   await exec7();
   async function exec7() {
     await load(seedP(Object.fromEntries(ALL_IDS.slice(0, 15).map(id => [id, mk({ box: 1, due: T1, run: 1, seen: T, last: T })]))));
@@ -3560,210 +3560,6 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     check("S-3 a broken stored opening is ignored", !!await open("#ordGo"));
   }
 
-  // S-4 every kind of choice holds only its own items
-  {
-    await loadM({});
-    const day = "2027-01-05";
-    const all = allItems().map(w => w.id);
-    const items = {};
-    all.forEach((id, i) => {
-      if (i % 3 === 0) items[id] = mk({ box: 2, due: i % 2 ? T : addDays(day, 20), step: 2 });
-      if (i % 12 === 0) items[id] = mk({ box: 0, due: day, step: 1, fejl: addDays(day, -1) });
-    });
-    const member = c => id => {
-      const w = W[id];
-      if (c === "hverdag") return fpOf(id);
-      if (c === "fejl") return !!items[id] && items[id].fejl !== null && items[id].fejl >= addDays(day, -7);
-      if (c.startsWith("fam:")) return id.startsWith("o:") && famOfT[w.topic] === c.slice(4);
-      return id.startsWith("o:") && w.topic === c.slice(6);
-    };
-    check("S-4 every topic's family has a label (7 families, 37 topics)", TOPS.length === 37 && TOPS.every(x => FAMS.includes(x.family)) && FAMS.every(f => TOPS.some(x => x.family === f)), TOPS.length);
-    for (const c of ["hverdag", ...FAMS.map(f => "fam:" + f), "topic:medier", "topic:" + TOPS[0].key, "topic:" + TOPS[20].key, "fejl"]) {
-      const o = { choice: c, seed: 3 }, p = await plan2(P1(items), day, o), m = await more2(P1(items), day, o), g = await rep2(P1(items), day, null, o);
-      const ids = [...p.reviews, ...p.fresh, ...m.fresh, ...g.reviews];
-      check(`S-4 ${c}: every id of the three planners is a member`, ids.length > 0 && g.reviews.length > 0 && ids.every(member(c)) && (c !== "fejl" || (!p.fresh.length && !m.fresh.length)), ids.filter(i => !member(c)(i)));
-    }
-  }
-
-  // S-5 the day's caps in a choice
-  {
-    const c = { choice: "topic:medier", seed: 2 };
-    const seen = [...ORD.words, ...ORD.phrases].slice(0, 15).map(w => w.id);
-    const s15 = itemsOf(seen, T, { seen: T, last: T });
-    const p = await plan2(P1(s15), T, c), m = await more2(P1(s15), T, c);
-    check("S-5 15 new today: no new words in a topic, Øv mere gives 5 of the topic", p.fresh.length === 0 && m.fresh.length === 5 && m.fresh.every(i => W[i].topic === "medier"), [p.fresh, m.fresh]);
-    const dueAway = n => Object.fromEntries(ORD.oral.filter(w => w.topic !== "medier").slice(0, n).map(w => [w.id, mk({ box: 2, due: T, step: 2 })]));
-    const a = await plan2(P1(dueAway(61)), T, c), b = await plan2(P1(dueAway(101)), T, c);
-    check("S-5 61 due elsewhere: cap 5; 101: cap 0 and nothing new", a.cap === 5 && a.fresh.length === 5 && a.outside === 61 && b.cap === 0 && b.fresh.length === 0 && b.outside === 101, [a.cap, a.fresh.length, b.cap, b.fresh.length]);
-    const round = (await plan2(P1({}), T, c)).fresh;
-    const after = itemsOf(round, T, { seen: T, last: T });
-    const next = (await plan2(P1(after), T, { seed: 2 })).fresh;
-    check("S-5 after a topic round the next Alt blandet round evens out with Fraser items", round.length === 5 && next.length === 5 && pat(next) === "FFFFR", pat(next));
-  }
-
-  // S-6 Mine fejl and the Gentag cycle
-  {
-    const [a, b, c, d] = IDS;
-    const items = { [a]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -8) }), [b]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -7) }),
-      [c]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -1) }), [d]: mk({ box: 0, due: T1, step: 1, fejl: T, last: T }) };
-    const p = await plan2(P1(items), T, { choice: "fejl" }), g = await rep2(P1(items), T, null, { choice: "fejl" });
-    check("S-6 Mine fejl: T−8 out, T−7 and T−1 in, today's mistake only in Gentag", deq(p.reviews, [b, c]) && deq([...g.reviews].sort(), [b, c, d].sort()), [p.reviews, g.reviews]);
-    await loadM({ ...seedP({ [c]: items[c] }), [CKEY]: "fejl" });
-    await goTap(); const log = await playSession({});
-    const st = (await stored()).items[c];
-    check("S-6 a right answer on a later day removes it from Mine fejl", !log.bad && st.fejl === null && !(await plan2(P1({ [c]: st }), T1, { choice: "fejl" })).reviews.length, st);
-    const topicWords = ORD.oral.filter(w => w.topic === "medier").slice(0, 3).map(w => w.id), away = [a, b];
-    await loadM({ ...seedP(itemsOf([...topicWords, ...away], T)), [CKEY]: "topic:medier", [RKEY]: { v: 1, last: away, cycle: away } });
-    await tap("#ordRepeat", 250);
-    const l = await playSession({});
-    const rk = JSON.parse(await lsGet(RKEY));
-    check("S-6 a Gentag round in a topic keeps the ids outside the choice in the cycle", !l.bad && away.every(i => rk.cycle.includes(i)) && topicWords.every(i => rk.cycle.includes(i)), rk);
-  }
-
-  // S-7 choosing, remembering, going back
-  {
-    await loadM(seedP(itemsOf(IDS, T)));
-    const name = () => txt("#ordPickBtn .ord-pick-name b");
-    const before = await lsGet(KEY);
-    check("S-7 Alt blandet by default: «Vælg selv ▾», no ✕", await name() === "Alt blandet" && await txt(".ord-pick-r") === "Vælg selv ▾" && !await vis("#ordPickAll"), await txt("#ordPickBtn"));
-    await tap("#ordPickBtn", 200);
-    check("S-7 the picker: 3 rows, 7 closed families, the current row marked", await ev(`document.querySelector("#ordPick").open`) && await count("#ordPickBody > .ord-prow") === 3 && await count("#ordPickBody details.ord-fam") === 7 && await count("#ordPickBody details[open]") === 0 && await count('#ordPick [data-choice^="topic:"]') === 37 && await attr('#ordPick [data-choice="all"]', "aria-current") === "true");
-    check("PD3-33 no own words: the picker prints no null", await ev(`(() => { const w = document.createTreeWalker(document.querySelector("#ordPickBody"), NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.trim() === "null") return false; return true; })()`) === true);
-    await tap('#ordPick details[data-fam="medier"] summary', 150);
-    await tap('#ordPick [data-choice="topic:medier"]', 250);
-    check("S-7 a tap saves, closes, re-renders and returns the focus", !await ev(`document.querySelector("#ordPick").open`) && await lsGet(CKEY) === "topic:medier" && await name() === "Medier" && await vis("#ordPickAll") && await ev(`document.activeElement.id`) === "ordPickBtn", [await lsGet(CKEY), await name()]);
-    check("S-7 the progress value is byte-identical after choosing", await lsGet(KEY) === before);
-    const keys = () => ev(`Object.keys(localStorage).sort()`);
-    const k0 = await keys(); await goTap(); const c = await card(); await toStart(); const k1 = await keys();
-    check("S-7 the round holds only the topic's words; with the fixed order no key is added", W[c.word].topic === "medier" && deq(k1, k0), [c.word, k0, k1]);
-    await reload();
-    check("S-7 the choice survives a reload", await name() === "Medier", await name());
-    await tap("#ordPickBtn", 200);
-    check("S-7 the current choice's family starts open", await count("#ordPickBody details[open]") === 1 && await attr('#ordPick [data-choice="topic:medier"]', "aria-current") === "true");
-    await tap("#ordPickClose", 200);
-    await tap("#ordPickAll", 250);
-    check("S-7 ✕ goes back to Alt blandet in one tap", await name() === "Alt blandet" && await lsGet(CKEY) === "all" && !await vis("#ordPickAll"), await lsGet(CKEY));
-    await loadM(seedP(itemsOf(IDS, T)), { ordSeed: 4 });
-    const s0 = await keys(); await goTap(); await toStart(); const s1 = await keys();
-    check("S-7 with shuffle on, a round adds only the open key", deq(s1.filter(k => !s0.includes(k)), [OKEY]), [s0, s1]);
-    for (const v of ["topic:nope", "fam:", "{}"]) {
-      await loadM({ [CKEY]: v });
-      check(`S-7 stored «${v}» acts as Alt blandet and stays stored`, await name() === "Alt blandet" && await lsGet(CKEY) === v && await vis("#ordGo"), await name());
-    }
-  }
-
-  // S-8 the hint and the empty states
-  {
-    const med = ORD.oral.filter(w => w.topic === "medier").map(w => w.id);
-    const choose = v => ({ [CKEY]: v });
-    for (const n of [0, 1, 3]) {
-      await loadM({ ...seedP(Object.fromEntries(IDS.slice(0, n).map(id => [id, mk({ box: 2, due: T, step: 2 })]))), ...choose("topic:medier") });
-      const want = n === 0 ? null : n === 1 ? "1 ord uden for dit valg venter på gentagelse." : "3 ord uden for dit valg venter på gentagelse.";
-      check(`S-8 hint for ${n} words due outside the choice`, n === 0 ? !await vis("#ordOutside") : await vis("#ordOutside") && await txt("#ordOutside") === want, await txt("#ordOutside"));
-    }
-    await loadM({ ...seedP(Object.fromEntries(IDS.slice(0, 1).map(id => [id, mk({ box: 2, due: T, step: 2 })]))), ...choose("topic:medier") }, { lang: "en" });
-    check("S-8 English hint for 1 word", await txt("#ordOutside") === "1 word outside your choice is waiting for review.", await txt("#ordOutside"));
-    const rest = () => ev(`[...document.querySelectorAll("#ordRest p")].map(p => p.textContent)`);
-    const shown = () => ev(`["#ordGo", "#ordRepeat", "#ordMore", "#ordAll"].filter(s => ${V}(document.querySelector(s)))`);
-    const cls = () => attr("#ordAll", "class");
-    await loadM({ ...seedP(itemsOf(med, T)), ...choose("topic:medier") });
-    check("S-8 a finished topic: the rest text with the next review, Gentag and «Skift til Alt blandet»", deq(await shown(), ["#ordRepeat", "#ordAll"]) && (await rest())[0] === "Ikke mere i «Medier» lige nu." && /^Næste gentagelse/.test((await rest())[1]) && !/solid/.test(await cls()), [await shown(), await rest()]);
-    await shot("S8-topic-rest");
-    await tap("#ordAll", 250);
-    check("S-8 «Skift til Alt blandet» sets all and focuses the main button", await lsGet(CKEY) === "all" && await vis("#ordGo") && await ev(`document.activeElement.id`) === "ordGo");
-    const seen15 = itemsOf([...ORD.words].slice(0, 15).map(w => w.id), T, { seen: T, last: T });
-    await loadM({ ...seedP(seen15), ...choose("topic:medier") });
-    check("S-8 cap reached in an unstarted topic: «5 nye ord» and Alt blandet", deq(await shown(), ["#ordMore", "#ordAll"]) && !/solid/.test(await cls()), await shown());
-    await loadM(choose("fejl"));
-    check("S-8 no mistakes at all: the text and a solid «Skift til Alt blandet»", deq(await shown(), ["#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu."]) && /solid/.test(await cls()), [await shown(), await rest()]);
-    await shot("S8-fejl-empty");
-    await loadM({ ...seedP({ [IDS[0]]: mk({ box: 0, due: T1, step: 1, fejl: T, last: T }) }), ...choose("fejl") });
-    check("S-8 only today's mistake: the two lines and Gentag", deq(await shown(), ["#ordRepeat", "#ordAll"]) && deq(await rest(), ["Ingen fejl at rette lige nu.", "Fejl fra i dag, som kommer igen i morgen: 1."]) && (await txt("#ordRepeatLine")) === "1 ord med fejl de sidste 7 dage" && await (async () => { await tap(".langbtn", 200); const one = await txt("#ordRepeatLine"); await tap(".langbtn", 200); return one === "1 word with mistakes in the last 7 days"; })(), [await rest(), await txt("#ordRepeatLine")]);
-    // end screens
-    await loadM({ ...seedP({ [IDS[0]]: mk({ box: 0, due: T, step: 1, fejl: addDays(T, -1) }) }), ...choose("fejl") });
-    await goTap(); await playSession({});
-    check("S-8 end of Mine fejl, the mistake fixed: the rest text, a solid «Skift til Alt blandet», no Øv mere", await vis("#ordAllEnd") && /solid/.test(await attr("#ordAllEnd", "class")) && !await exists("#ordRepeatEnd") && !await exists("#ordMoreEnd") && !await exists("#ordAgain") && /Ingen fejl/.test(await txt(".ord-end-rest")), await txt(".ord-end-rest"));
-    await tap("#ordAllEnd", 250);
-    check("S-8 the end screen's button returns to the start screen on Alt blandet", await vis("#ordStart") && await lsGet(CKEY) === "all");
-    await loadM({ ...seedP({ ...seen15, [med[0]]: mk({ box: 2, due: T, step: 2 }) }), ...choose("topic:medier") });
-    await goTap(); await playSession({});
-    check("S-8 end of a topic with nothing left: rest text, Gentag, Øv mere of the topic and the way back", await vis("#ordAllEnd") && await vis("#ordRepeatEnd") && await vis("#ordMoreEnd") && /Ikke mere i «Medier»/.test(await txt(".ord-end-rest")), await txt(".ord-end-rest"));
-    await tap("#ordMoreEnd", 250);
-    check("S-8 Øv mere from that end screen stays in the topic", W[(await card()).word].topic === "medier", await card());
-    await toStart();
-  }
-
-  // S-9 layout, picker sizes, keyboard, language
-  {
-    const longest = "topic:" + [...TOPS].sort((a, b) => b.title.length - a.title.length)[0].key;
-    const choices9 = ["all", longest, "fejl"];
-    const state = day => seedP({ [IDS[0]]: mk({ box: 0, due: day, step: 1, fejl: addDays(day, -1), seen: addDays(day, -5), last: addDays(day, -1) }) });
-    const goB = async () => { const r = await rect("#ordGo"); return r ? Math.round(r.b) : null; };
-    const worst = [];
-    for (const day of ["2026-12-19", "2027-01-05"]) for (const c of choices9) {
-      for (let s = 1; s <= 10; s++) {
-        await loadM({ ...state(day), [CKEY]: c }, { width: 375, today: day, ordSeed: s });
-        worst.push([day, c, s, await goB(), await fits(375)]);
-      }
-    }
-    check("S-9 375×812: Øv nu ends at or above 667 for Alt blandet, the longest topic and Mine fejl on two days over 10 seeds", worst.every(x => x[3] !== null && x[3] <= 667 && x[4]), worst.filter(x => !(x[3] !== null && x[3] <= 667 && x[4])).slice(0, 3).concat([["max", Math.max(...worst.map(x => x[3]))]]));
-    await loadM(state(T), { width: 375 });
-    const every = ["all", "hverdag", "fejl", ...FAMS.map(f => "fam:" + f), ...TOPS.map(x => "topic:" + x.key)];
-    const bad = await ev(`${J(every)}.filter(c => { localStorage.setItem(${J(CKEY)}, c); window.dispatchEvent(new StorageEvent("storage", { key: ${J(CKEY)} })); const b = document.querySelector("#ordGo"); return (!b.hidden && b.getBoundingClientRect().bottom > 667) || [...document.querySelectorAll("#ordFan span")].some(s => s.scrollWidth > s.clientWidth || s.scrollHeight > s.clientHeight) || document.documentElement.scrollWidth > 375 || innerWidth > 375 || document.querySelector("#ordPickBtn").getBoundingClientRect().height < 48; })`);
-    check("S-9 every one of the 47 choices at 375: Øv nu ≤ 667, no sideways scroll, the row at least 48 px", deq(bad, []), bad);
-    check("S-9 the fan shows 3 tiles on the phone", await ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).length`) <= 3);
-    // the fan shows whole words: nothing clipped, no ellipsis, every tile inside the screen
-    const cut = () => ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).filter(s => { const r = s.getBoundingClientRect(); return s.scrollWidth > s.clientWidth || s.scrollHeight > s.clientHeight || getComputedStyle(s).textOverflow === "ellipsis" || r.left < 0 || r.right > 375; }).map(s => s.textContent)`);
-    const longWords = [...allItems()].sort((a, b) => b.da.length - a.da.length).slice(0, 3);
-    const fanBad = [], fanEnds = [];
-    for (const lang of ["da", "en"]) for (const c of ["all", "fejl"]) {
-      const its = Object.fromEntries(longWords.map(w => [w.id, mk({ box: 2, due: T, step: 2, fejl: addDays(T, -1) })]));
-      await loadM({ ...seedP(its), [CKEY]: c }, { width: 375, lang, ordSeed: 1 });
-      const words = await ev(`[...document.querySelectorAll("#ordFan span")].filter(${V}).map(s => s.textContent)`);
-      fanEnds.push(await goB());
-      if (words.length !== 3 || !longWords.every(w => words.includes(w.da)) || (await cut()).length || !await fits(375)) fanBad.push([lang, c, words, await cut()]);
-      await shot(`S9-375-fan-longest-${c}-${lang}`);
-    }
-    check("S-9 the three longest words in the data show whole in da and en, and Øv nu still ends at or above 667", !fanBad.length && fanEnds.every(b => b !== null && b <= 667), [fanBad.slice(0, 2), fanEnds, longWords.map(w => w.da)]);
-    const seeds = [];
-    for (let s = 1; s <= 10; s++) for (const lang of ["da", "en"]) {
-      await loadM({}, { width: 375, lang, ordSeed: s, today: "2027-01-05" });
-      const c = await cut(); if (c.length || !(await goB() <= 667)) seeds.push([s, lang, c, await goB()]);
-    }
-    check("S-9 no fan word is truncated over 10 random rounds in both languages", !seeds.length, seeds.slice(0, 3));
-    for (const width of [375, 1280]) for (const dark of [false, true]) for (const lang of ["da", "en"]) {
-      const P = `S9-${width}-${dark ? "dark" : "light"}-${lang}`;
-      await loadM({ ...state(T), [CKEY]: longest }, { width, dark, lang });
-      check(`${P} start: Øv nu in reach, no sideways scroll, ✕ 48 px`, (width > 599 || await goB() <= 667) && await fits(width) && (await rect("#ordPickAll")).w >= 48 && (await rect("#ordPickAll")).h >= 48, [await goB()]);
-      await shot(P + "-start");
-      await tap("#ordPickBtn", 200);
-      await ev(`document.querySelectorAll("#ordPick details").forEach(d => { d.open = true; }); 1`);
-      const small = await ev(`[...document.querySelectorAll("#ordPick button, #ordPick summary")].filter(${V}).filter(b => b.getBoundingClientRect().height < 48).map(b => b.textContent)`);
-      check(`${P} picker: every row at least 48 px, no sideways scroll, inside 86dvh`, deq(small, []) && await ev(`(() => { const d = document.querySelector("#ordPick"); return d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().height <= innerHeight * 0.86 + 1; })()`), small.slice(0, 3));
-      await shot(P + "-picker");
-      await tap("#ordPickClose", 200);
-      await loadM({ ...seedP(Object.fromEntries(IDS.map(id => [id, mk({ box: 2, due: T, step: 2 })]))), [CKEY]: longest }, { width, dark, lang });
-      check(`${P} hint: no sideways scroll`, await fits(width)); await shot(P + "-hint");
-      await loadM({ [CKEY]: "fejl" }, { width, dark, lang });
-      check(`${P} empty: no sideways scroll`, await fits(width)); await shot(P + "-empty");
-    }
-    const press = async (k, code, vk, text) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, text }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk }); await sleep(200); };
-    await loadM({}, { width: 375 });
-    const isOpen = () => ev(`document.querySelector("#ordPick").open`), focused = () => ev(`document.activeElement.id || document.activeElement.dataset.choice || document.activeElement.tagName`);
-    await ev(`document.querySelector("#ordPickBtn").focus(); 1`);
-    await press("Enter", "Enter", 13, "\r");
-    check("S-9 Enter opens the picker on the current row", await isOpen() && await focused() === "all", await focused());
-    await escKey();
-    check("S-9 Esc closes it and the focus returns", !await isOpen() && await focused() === "ordPickBtn", await focused());
-    await press(" ", "Space", 32, " ");
-    check("S-9 Space opens it too", await isOpen());
-    await ev(`document.querySelector('#ordPick [data-choice="hverdag"]').focus(); 1`);
-    await press("Enter", "Enter", 13, "\r");
-    check("S-9 Enter on a row chooses it", !await isOpen() && await lsGet(CKEY) === "hverdag" && await focused() === "ordPickBtn", await lsGet(CKEY));
-    await ev(`window.__marker2 = 1; 1`);
-    await tap(".langbtn", 200);
-    check("S-9 the language switch changes the row in place", await ev(`window.__marker2`) === 1 && /^Choose: /.test(await attr("#ordPickBtn", "aria-label")) && await txt("#ordAll") === "Switch to Everything mixed" && await txt(".ord-pick-name b") === "Hverdag & fraser", await attr("#ordPickBtn", "aria-label"));
-  }
   check("S no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
@@ -3800,38 +3596,7 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
     const pd = await plan2(dueOne, "2027-01-05");
     check("E-2 a due Fraser review still comes first, new own items follow", pd.reviews[0] === "p:hvordan_gaar_det" && pd.fresh.every(id => /^e:/.test(id)), pd);
   }
-  // E-3 Vælg selv
-  {
-    await loadE({}); await tap("#ordPickBtn", 300);
-    const rows = await ev(`[...document.querySelectorAll("#ordPick [data-choice]")].map(b => b.dataset.choice)`);
-    const ownTopics = [...new Set(OWN.flatMap(w => w.topics))], ownFams = [...new Set(ownTopics.map(k => famOfT[k]))];
-    check("E-3 the picker lists Alle egne ord right after Alt blandet", rows[0] === "all" && rows[1] === "egne", rows.slice(0, 3));
-    check("E-3 an Egne ord row for each family that has own words, and none for the others", ownFams.every(f => rows.includes("egne:fam:" + f)) && rows.filter(r => r.startsWith("egne:fam:")).length === ownFams.length, rows.filter(r => r.startsWith("egne:")));
-    check("E-3 Generelle ord: the own words with no topic have their own row", rows.includes("generelt") && /Generelle ord/.test(await txt('#ordPick [data-choice="generelt"]')), rows.slice(0, 6));
-    check("E-3 an Egne ord row for each topic that has own words, and none for the others", ownTopics.every(k => rows.includes("egne:topic:" + k)) && rows.filter(r => r.startsWith("egne:topic:")).length === ownTopics.length, rows.filter(r => r.startsWith("egne:topic:")));
-    check("E-3 the Egne ord row of a topic sits right under that topic's row", await ev(`(() => { const r = [...document.querySelectorAll("#ordPick [data-choice]")].map(b => b.dataset.choice); return ${J(ownTopics)}.every(k => r.indexOf("egne:topic:" + k) === r.indexOf("topic:" + k) + 1); })()`));
-    await tap('#ordPick [data-choice="egne"]', 300);
-    check("E-3 choosing Alle egne ord stores it and the start screen names it", await lsGet(CKEY) === "egne" && /Alle egne ord/.test(await txt("#ordPickBtn")), await lsGet(CKEY));
-  }
-  // E-4 what each choice holds
-  {
-    const day = "2027-01-05", due = Object.fromEntries(OWN.map(w => [w.id, mk({ box: 1, due: day, step: 1 })]));
-    const all = (await plan2(P1(due), day, { choice: "egne" }));
-    check("E-4 Alle egne ord: only own items, due ones as reviews", all.reviews.length > 0 && all.reviews.every(id => /^e:/.test(id)), all.reviews.length);
-    const noTopic = OWN.find(w => w.src === "f" && !w.topics.length), topical = OWN.find(w => w.src === "f" && w.topics.some(k => famOfT[k] === "sundhed"));
-    const hv = new Set((await plan2(P1(due), day, { choice: "hverdag" })).reviews);
-    check("E-4 an own word with no topic is in Hverdag & fraser (and in Alle egne ord), a word with a topic is not in Hverdag", !!noTopic && hv.has(noTopic.id) && !hv.has(topical.id), [noTopic && noTopic.id, topical && topical.id]);
-    const sf = await plan2(P1(due), day, { choice: "egne:fam:sundhed" });
-    const okS = sf.reviews.every(id => { const w = OWN.find(x => x.id === id); return w.topics.some(k => famOfT[k] === "sundhed"); });
-    check("E-4 Egne ord in Sundhed: only own items tagged with a Sundhed topic", sf.reviews.length > 0 && okS && sf.reviews.includes(topical.id) && !sf.reviews.includes(noTopic.id));
-    const tk = topical.topics.find(k => famOfT[k] === "sundhed");
-    const st = await plan2(P1(due), day, { choice: "egne:topic:" + tk });
-    check("E-4 Egne ord in one topic: only items with that topic (a word in two topics shows in both)", st.reviews.length > 0 && st.reviews.every(id => OWN.find(x => x.id === id).topics.includes(tk)), tk);
-    const two = OWN.find(w => w.src === "f" && w.topics.length >= 2);
-    if (two) { const a = await plan2(P1(due), day, { choice: "egne:topic:" + two.topics[0] }), b = await plan2(P1(due), day, { choice: "egne:topic:" + two.topics[1] }); check("E-4 a word with two topics is in both topics' Egne ord", a.reviews.includes(two.id) && b.reviews.includes(two.id)); }
-    const bad = await plan2(P1(due), day, { choice: "egne:topic:finnes-ikke" });
-    check("E-4 an unknown Egne ord choice falls back to Alt blandet", bad.reviews.length > 0);
-  }
+
   // E-5 the mark and the tips on the cards
   {
     const w = ownWords[0];
@@ -3870,14 +3635,14 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
       check(`E-6b ${w.id} at step ${step}: the session plays through, right answers, no driver problem`, !log.bad && await vis("#ordEnd"), log.bad);
     }
   }
-  // E-7 the picker at 375 px, light and dark: no overflow, targets at least 48 px
+  // E-7 the start screen rows at 375 px, light and dark: no overflow, targets at least 44 px
   for (const dark of [false, true]) {
-    await loadE({}, { width: 375, dark }); await tap("#ordPickBtn", 300);
-    await ev(`document.querySelectorAll("#ordPick details.ord-fam").forEach(d => { d.open = true; }); 1`);
+    await loadE({}, { width: 375, dark });
+    await ev(`document.querySelectorAll("#ordStart details").forEach(d => { d.open = true; }); 1`);
     await sleep(150);
-    const small = await ev(`[...document.querySelectorAll("#ordPick [data-choice^='egne']")].filter(b => b.getBoundingClientRect().height < 47.5 && b.getBoundingClientRect().height > 0).length`);
-    check(`E-7 375 ${dark ? "dark" : "light"}: no horizontal scroll with Egne ord rows, every row at least 48 px high`, await noScroll() && small === 0, small);
-    await shot(`E7-375-${dark ? "dark" : "light"}-picker`);
+    const small = await ev(`[...document.querySelectorAll("#ordStart .ord-row, #ordStart summary")].filter(b => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 43.5).length`);
+    check(`E-7 375 ${dark ? "dark" : "light"}: no horizontal scroll with the Mine ord row, every row at least 44 px high`, await noScroll() && small === 0 && await exists('#ordFixed [data-choice="egne"]'), small);
+    await shot(`E7-375-${dark ? "dark" : "light"}-rows`);
   }
   // E-8 voice files
   {
@@ -4162,25 +3927,10 @@ for (const width of [320, 375, 1280]) {
   check("U-4 with setItem throwing the end screen still shows and nothing is logged", ended && consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
 
-// U-5 the ring
+// U-5 the ring is gone from this page (PD3-90); Øv nu stays above the bottom bar
 {
-  const ring = () => ev(`(() => { const q = s => document.querySelector(s); return { pct: q("#ordRing .k-ringtxt b").textContent, of: q("#ordRing .k-ringtxt span").textContent, n: [...document.querySelectorAll("#ordRing .k-ringnums dd")].map(d => Number(d.textContent)),
-    arc: getComputedStyle(q("#ordRing .arc")).display !== "none", labels: [...document.querySelectorAll("#ordRing .k-ringnums dt")].map(d => [...d.children].map(x => x.textContent).join("|")), aria: q("#ordRing .k-ringpic").getAttribute("aria-label"),
-    badges: document.querySelectorAll("#ordList .ord-li-known").length }; })()`);
-  const all = () => allItems().length;
-  const known = mk({ box: 4, run: 3, rs: 5, step: 6, due: addDays(T, 9) }), going = mk({ box: 1, step: 2 });
-  for (const [name, seed, k, g] of [["empty", {}, 0, 0], ["mixed", { laenge: known, hyggelig: known, weekend: going }, 2, 1], ["all known", null, null, 0]]) {
-    await load({}, { src: null });
-    const items = seed === null ? Object.fromEntries(allItems().map(w => [w.id, known])) : seed;
-    const K = seed === null ? all() : k;
-    for (const lang of ["da", "en"]) {
-      await load(seedP(items), { src: null, lang });
-      const r = await ring(), pct = Math.floor(100 * K / all());
-      check(`U-5 ${name} (${lang}): known ${K}, started ${g}, the rest, the percentage, the arc and both label languages`, r.n.join() === [K, g, all() - K - g].join() && r.of === `${K} / ${all()}` && r.pct === `${pct} %` && r.arc === (K > 0) && r.labels[0] === "Kan udenad|Known by heart"
-        && r.aria === (lang === "da" ? `${pct} % – du kan ${K} af ${all()} ord og fraser udenad` : `${pct} % – you know ${K} of ${all()} words and phrases by heart`) && r.badges === K, r);
-    }
-  }
   await load({}, { width: 375, height: 667, src: null });
+  check("U-5 no Kan udenad ring on the start screen", !await exists("#ordRing") && !await exists("#ordStart .k-ringpic"));
   const b = await ev(`[document.querySelector("#ordGo").getBoundingClientRect().bottom, innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom), scrollY]`);
   check("U-5 at 375×667 Øv nu sits fully above the bottom bar", b[0] <= b[1] && b[2] === 0, b);
 }
@@ -4204,10 +3954,9 @@ for (const width of [320, 375, 1280]) {
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     await tap("#ordList summary", 100); await audit(`start ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-start`);
     await tabOutline(`start ${tag}`, "#ordStart button, #ordStart summary, #ordStart a.btn");
-    await tap("#ordPickBtn", 200); await ev(`document.querySelector("#ordPick details summary").click(); 1`); await sleep(150);
-    await audit(`picker ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-picker`);
-    await tabOutline(`picker ${tag}`, "#ordPick button, #ordPick summary");
-    await ev(`document.querySelector("#ordPick").close(); 1`);
+    await ev(`document.querySelectorAll("#ordStart details.ord-fold").forEach(d => { d.open = true; }); 1`); await sleep(150);
+    await audit(`topics ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-topics`);
+    await tabOutline(`topics ${tag}`, "#ordStart .ord-row, #ordStart summary");
     for (const [kind, wid, o] of [["hear", "laenge", { step: 0 }], ["sense", "gentage", { step: 3 }], ["build", "laenge", { step: 4 }], ["fill", "laenge", { step: 5 }], ["dict", "laenge", { step: 6 }], ["recall", "laenge", { step: 7 }], ["meet", "gentage", { step: 0, box: 0 }]]) {
       await solo(wid, o, { width, dark });
       await audit(`${kind} ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-${kind}`);
@@ -4492,6 +4241,205 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
 }
 
 check("O-16 the page's source never names the device voice", !/speechSynthesis|SpeechSynthesisUtterance/.test(readFileSync(path.join(siteRoot, pageFile), "utf8")));
+
+// ══ PD3-90: the start screen, "in progress first" (N90) ══════════════════════════════════════
+{
+  const e0 = consoleErrors.length;
+  const CKEY = "pd3-ord:choice:v1";
+  const full = (seed = {}, o = {}) => load(seed, { src: null, own: true, banks: true, ...o });
+  await full();
+  const DATA = await ev(`window.ORD`);
+  const OWN = DATA.own.filter(w => !w.bk), ORAL = DATA.oral, TOPS = DATA.topics;
+  const members = k => [...ORAL.filter(w => w.topic === k), ...OWN.filter(w => (w.topics || []).includes(k))].map(w => w.id);
+  const known = o => mk({ box: 4, run: 3, rs: 5, step: 6, due: addDays(T, 9), last: addDays(T, -2), ...o });
+  const going = o => mk({ box: 2, run: 1, rs: 1, step: 2, due: addDays(T, 9), last: addDays(T, -2), ...o });
+  const names = sel => ev(`[...document.querySelectorAll(${J(sel + " .ord-row")})].map(b => b.dataset.choice)`);
+  const goingRows = () => names(".ord-going");
+  const foldRows = id => names(`[data-fold="${id}"]`);
+  const line = c => txt(`#ordStart .ord-row[data-choice="${c}"] .ord-row-n`);
+  const open = () => ev(`document.querySelectorAll("#ordStart details.ord-fold").forEach(d => { d.open = true; }); 1`);
+  const stop = async () => { await tap("#ordExit", 200); if (await vis("#ordConfirmStop")) await tap("#ordConfirmStop", 250); };
+  const tapRow = async c => { await open(); await sleep(80); await tap(`#ordStart .ord-row[data-choice="${c}"]`, 300); await waitFor(`!!document.querySelector("#ordCard h2.ord-kind") && !document.querySelector("#ordCard").hidden`, 4000); };
+  // answer until one card has been graded (Mød ordet grades nothing)
+  const answerOne = async () => {
+    for (let i = 0; i < 8; i++) {
+      const c = await card(); if (!c) return false;
+      await markCard();
+      if (c.kind === "meet") { await tap("#ordNext"); await nextCard(); continue; }
+      if (c.kind === "hear" || c.kind === "sense") await tap('#ordCard button.ord-choice[data-n="1"]', 200);
+      else if (c.kind === "pic") await tap('#ordCard button.ord-pic[data-n="1"]', 200);
+      else if (await exists("#ordCard button.ord-choice")) await tap('#ordCard button.ord-choice[data-n="1"]', 200);
+      else if (await exists("#ordType")) { await typeIn("qqqq"); await key("Enter", 200); }
+      else return false;
+      return waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000);
+    }
+    return false;
+  };
+  const S1 = "det-offentlige-sundhedsvaesen", S2 = "at-soege-laege";
+
+  // rules 4 and 9: who belongs where
+  {
+    const due = Object.fromEntries(OWN.map(w => [w.id, mk({ box: 1, due: T, step: 1 })]));
+    const rep = c => ev(`window.__ordPlan(${J({ v: 1, items: due })}, ${J(T)}, null, ${J({ choice: c })}).reviews`);
+    const loose = OWN.find(w => !(w.topics || []).length), two = OWN.find(w => (w.topics || []).length >= 2);
+    const hv = await rep("hverdag");
+    check("N90-9 Hverdag og fraser holds the own words without a topic, none with one", !!loose && hv.every(id => !(OWN.find(w => w.id === id).topics || []).length) && hv.length > 0, hv.slice(0, 4));
+    const a = await rep("topic:" + two.topics[0]), b = await rep("topic:" + two.topics[1]);
+    check("N90-4 a word in two topics counts in both", members(two.topics[0]).includes(two.id) && members(two.topics[1]).includes(two.id) && a.every(id => members(two.topics[0]).includes(id)) && b.every(id => members(two.topics[1]).includes(id)), [a.slice(0, 3), b.slice(0, 3)]);
+  }
+  // AC-3 the counts, the first visit with nothing learnt (AC-13)
+  {
+    await full();
+    check("N90-3 Det offentlige sundhedsvæsen shows 92 words, At søge læge 50", await line("topic:" + S1) === "92 ord" && await line("topic:" + S2) === "50 ord" && members(S1).length === 92 && members(S2).length === 50, [await line("topic:" + S1), await line("topic:" + S2)]);
+    const rows = await foldRows("new");
+    const titles = await ev(`[...document.querySelectorAll('[data-fold="new"] .ord-row b')].map(b => b.textContent)`);
+    check("N90-13 nothing learnt: no I gang, Ikke begyndt open with all 38 rows in Danish order", !await exists(".ord-going") && await ev(`document.querySelector('[data-fold="new"]').open`) && rows.length === 38 && rows.includes("hverdag") && deq(titles, [...titles].sort((a, b) => a.localeCompare(b, "da"))), [rows.length, titles.slice(0, 4)]);
+    check("N90-13 no hard words: the row is hidden; Mine ord shows the own words", !await exists('[data-choice="svaere"]') && await line("egne") === `${OWN.filter(w => !w.bk).length} ord`, await line("egne"));
+    await load({}, { src: null });
+    check("N90-13 no own words: the Mine ord row and the ticket's second part are hidden", !await exists('[data-choice="egne"]') && !await vis("#ordTicket .ord-fixed") && await vis("#ordGo"));
+  }
+  // AC-13 no topic started, words learnt: the five with the most
+  {
+    const counts = [7, 6, 5, 4, 3, 2], picked = TOPS.slice(0, 6).map(t => t.key);
+    const items = Object.fromEntries(picked.flatMap((k, i) => ORAL.filter(w => w.topic === k).slice(0, counts[i]).map(w => [w.id, going()])));
+    await full(seedP(items));
+    const got = await goingRows();
+    check("N90-13 no topic started: I gang holds the 5 topics with most learnt words, no Flere i gang", deq(got, picked.slice(0, 5).map(k => "topic:" + k)) && !await exists('[data-fold="more"]') && !await ev(`document.querySelector('[data-fold="new"]').open`), got);
+  }
+  // AC-6 seven started topics; AC-1 the first screen
+  const seven = TOPS.slice(0, 7).map(t => t.key);
+  const marked = Object.fromEntries(seven.map((k, i) => [ORAL.find(w => w.topic === k).id, known({ tp: { [k]: 1000 + i } })]));
+  const hardId = ORAL.find(w => w.topic === TOPS[8].key).id;
+  {
+    await full(seedP({ ...marked, [hardId]: going({ w: 3 }) }));
+    const got = await goingRows(), more = await foldRows("more");
+    check("N90-6 seven started: I gang shows the 5 latest, latest first", deq(got, seven.slice(2).reverse().map(k => "topic:" + k)), got);
+    check("N90-6 Flere i gang holds the other 2, closed, in Danish order", more.length === 2 && !await ev(`document.querySelector('[data-fold="more"]').open`) && deq([...more].sort(), seven.slice(0, 2).map(k => "topic:" + k).sort()), more);
+    check("N90-6 an I gang row says «Du kan 1 af N» with ten holes, one filled", /^Du kan 1 af \d+$/.test(await line(got[0])) && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowholes i`) === 10 && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowholes i.p`) === 1);
+    check("N90-6 the row holes are solid 10 px pills, not the word card's dashed dots", await ev(`[...document.querySelectorAll(".ord-going .ord-rowholes i")].every(x => { const c = getComputedStyle(x); return c.height === "10px" && c.borderTopStyle !== "dashed"; }) && !document.querySelector("#ordStart .ord-holes")`) === true, null);
+    for (const lang of ["da", "en"]) for (const dark of [false, true]) {
+      await full(seedP({ ...marked, [hardId]: going({ w: 3 }) }), { width: 375, height: 812, dark, lang });
+      const r = await ev(`(() => { const lim = innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom); return [["#ordGo"], ['[data-choice="egne"]'], ['[data-choice="svaere"]'], [".ord-going .ord-row"]].map(([q]) => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().bottom <= lim; }).concat(scrollY === 0, document.documentElement.scrollWidth <= 375); })()`);
+      check(`N90-1 375×812 ${lang} ${dark ? "dark" : "light"}: Øv nu, Mine ord, Svære ord and the first I gang topic without scrolling, no sideways scroll`, r.every(Boolean), r);
+      await shot(`N90-375-${lang}-${dark ? "dark" : "light"}`);
+    }
+    await full(seedP(marked), { width: 1280 });
+    await open(); await shot("N90-1280-light-open");
+  }
+  // AC-4 a topic from Ikke begyndt
+  {
+    const k = TOPS[20].key, c = "topic:" + k;
+    await full(seedP(marked));
+    const before = await lsGet(KEY);
+    await tapRow(c); await stop();
+    check("N90-4 leaving before any answer does not move the topic or change progress", !(await goingRows()).includes(c) && await lsGet(KEY) === before);
+    check("N90-4 … and the focus is back on its row, the closed line open", await ev(`document.activeElement.dataset.choice`) === c && await ev(`document.activeElement.closest("details").open`));
+    await tapRow(c);
+    const first = await card();
+    check("N90-2 one tap on a topic opens a card with a word of that topic", !!first && members(k).includes(first.word), first);
+    check("N90-4 one card answered", await answerOne());
+    await stop();
+    check("N90-4 the topic is first in I gang and has the focus", (await goingRows())[0] === c && await ev(`document.activeElement.dataset.choice`) === c, await goingRows());
+    const items = (await stored()).items, tagged = Object.entries(items).filter(([, it]) => it.tp && it.tp[k]).map(([id]) => id);
+    check("N90-4 only answered words of the topic carry its mark", tagged.length >= 1 && tagged.every(id => members(k).includes(id)), tagged);
+    await reload();
+    check("N90-4 still first after a reload", (await goingRows())[0] === c, await goingRows());
+    check("N90-10 the choice is not stored", await lsGet(CKEY) === null);
+  }
+  // AC-2 the fixed rows, and a whole topic round holds only its words
+  {
+    const own = new Set(OWN.map(w => w.id));
+    await full(seedP({ [hardId]: going({ w: 3, due: T }) }));
+    await tapRow("egne");
+    let c = await card();
+    check("N90-2 one tap on Mine ord opens a card with an own word", !!c && own.has(c.word), c);
+    await stop(); await tapRow("svaere"); c = await card();
+    check("N90-2 one tap on Svære ord opens a card with a hard word", !!c && c.word === hardId, c);
+    await stop(); await tap("#ordGo", 400); c = await card();
+    check("N90-2 one tap on Øv nu opens a card", !!c, c);
+    await stop();
+    const k = TOPS[3].key, seen = new Set();
+    await load({}, { src: null });
+    await tapRow("topic:" + k);
+    const log = await playSession({ onCard: x => { if (x.word) seen.add(x.word); } });
+    check("N90-2 a whole topic round holds only that topic's words", !log.bad && seen.size > 0 && [...seen].every(id => members(k).includes(id)), [...seen]);
+    await stop();
+    check("N90-4 after a finished topic round the topic is first in I gang", (await goingRows())[0] === "topic:" + k, await goingRows());
+  }
+  // AC-5 a full Øv nu round marks no topic
+  {
+    await load(seedP(marked), { src: null });
+    const g0 = await goingRows();
+    await tap("#ordGo", 400);
+    const log = await playSession({});
+    await stop();
+    const items = (await stored()).items;
+    check("N90-5 a full Øv nu round adds no topic mark and moves no topic", !log.bad && deq(await goingRows(), g0) && Object.entries(items).every(([id, it]) => !it.tp || !!marked[id]), [g0, await goingRows()]);
+  }
+  // AC-7 the day's limit reached and nothing due
+  {
+    const k = TOPS[4].key, ids = ORAL.filter(w => w.topic === k).map(w => w.id);
+    const capped = Object.fromEntries(ORAL.filter(w => w.topic === TOPS[10].key).slice(0, 15).map(w => [w.id, going({ seen: T, last: T })]));
+    await load(seedP(capped), { src: null });
+    await tapRow("topic:" + k);
+    let c = await card();
+    check("N90-7 limit reached, none learnt: a topic tap still starts a round with new words of it", !!c && ids.includes(c.word) && c.kind === "meet", c);
+    await load(seedP({ ...capped, [ids[0]]: going(), [ids[1]]: going() }), { src: null });
+    await tapRow("topic:" + k); c = await card();
+    check("N90-7 limit reached, two learnt: the round repeats the learnt words", !!c && [ids[0], ids[1]].includes(c.word), c);
+    check("N90-7 … and the answer marks the topic", await answerOne() && (await stop(), (await goingRows())[0] === "topic:" + k), await goingRows());
+  }
+  // AC-8 Kan du and back
+  {
+    const k = TOPS[5].key, ids = ORAL.filter(w => w.topic === k).map(w => w.id);
+    await load(seedP(Object.fromEntries(ids.map(id => [id, known()]))), { src: null });
+    check("N90-8 every word known: the topic is in Kan du", deq(await foldRows("done"), ["topic:" + k]) && !(await goingRows()).includes("topic:" + k), await foldRows("done"));
+    await tapRow("topic:" + k);
+    let wrong = false;
+    for (let i = 0; i < 6 && !wrong; i++) {
+      const c = await card(); await markCard();
+      if (c.kind === "meet") { await tap("#ordNext"); await nextCard(); continue; }
+      if (await exists("#ordType")) { await typeIn("qqqq xxx"); await key("Enter", 250); wrong = true; }
+      else if (await exists("#ordDunno")) { await tap("#ordDunno", 250); wrong = true; }
+      else break;
+    }
+    await sleep(300); await stop();
+    check("N90-8 after a wrong answer the topic has left Kan du and is in I gang", wrong && !(await foldRows("done")).includes("topic:" + k) && (await goingRows())[0] === "topic:" + k, [wrong, await goingRows()]);
+  }
+  // AC-9 Svære ord
+  {
+    const [a, b, c, d] = ORAL.map(w => w.id);
+    const items = { [a]: going({ fejl: addDays(T, -1), w: 1 }), [b]: going({ w: 3 }), [c]: known({ w: 3, fejl: addDays(T, -10) }), [d]: going({ w: 2 }) };
+    await load(seedP(items), { src: null });
+    const rep = await ev(`window.__ordPlanRepeat(${J({ v: 1, items })}, ${J(T)}, [], null, { choice: "svaere" })`);
+    check("N90-9 Svære ord holds yesterday's mistake and w = 3 not known, not a known word with an old mistake", deq([...rep.reviews].sort(), [a, b].sort()) && await line("svaere") === "2 ord, du tit får galt", [rep.reviews, await line("svaere")]);
+  }
+  // AC-10 old and broken stored values
+  {
+    const k = TOPS[0].key, ids = ORAL.filter(w => w.topic === k).map(w => w.id);
+    for (const [choice, tp] of [["topic:medier", undefined], ["fejl", 5], ["egne:fam:sundhed", { [k]: "x" }], ["???", [1]], ["all", null]]) {
+      const items = { [ids[0]]: going(tp === undefined ? {} : { tp }) };
+      await load({ ...seedP(items), [CKEY]: choice }, { src: null });
+      check(`N90-10 stored choice «${choice}» and mark ${J(tp)}: loads, progress byte-identical, Øv nu is everything`, await vis("#ordGo") && await lsGet(KEY) === J({ v: 1, items }) && await lsGet(CKEY) === choice && !await exists('[data-fold="more"]'), await lsGet(KEY));
+    }
+    await load(seedP({ [ids[0]]: going({ due: T, tp: 5 }) }), { src: null });
+    await tapRow("topic:" + k); await answerOne(); await stop();
+    const tps = Object.values((await stored()).items).map(it => it.tp).filter(Boolean);
+    check("N90-10 a broken mark is dropped and a good one written at the next answer", tps.length >= 1 && tps.every(t => Number.isFinite(t[k])), tps);
+  }
+  // the end screen of a topic with nothing left, and the English screen
+  {
+    const k = TOPS[6].key, ids = ORAL.filter(w => w.topic === k).map(w => w.id);
+    await load(seedP(Object.fromEntries(ids.map(id => [id, known()]))), { src: null, lang: "en" });
+    check("N90 English: group heading, row line and Mine-less ticket", await txt('[data-fold="done"] summary') === "You know (1)" && await line("topic:" + k) === `You know ${ids.length} of ${ids.length}`, await line("topic:" + k));
+    await tapRow("topic:" + k);
+    const log = await playSession({});
+    check("N90 the end screen of a topic with nothing left names it and goes back to the overview", !log.bad && await vis("#ordAllEnd") && await txt("#ordAllEnd") === "To the overview", await txt("#ordEnd"));
+    await tap("#ordAllEnd", 300);
+    check("N90 … back on the start screen with the focus on the topic's row", await vis("#ordStart") && await ev(`document.activeElement.dataset.choice`) === "topic:" + k);
+  }
+  check("N90 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+}
 
 // ── O-15 console errors and requests ─────────────────────────────────────────────────────────
 {

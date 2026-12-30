@@ -186,7 +186,7 @@ Only these `localStorage` keys. The page script (`src/templates/sync.js`) and `m
 
 Guidet læring is built in the data project and loads the button from `assets/guidet-sync.js`, which `render.py` writes.
 
-Never synced: `pd3.theme`, `pd3.lang`, view state (`pd3-oral:rescue:v1`, `pd3-oral:group:v1`, `pd3-oral:famopen:v1`, `pd3-oral:bilgroup:v1`, `pd3.study.v1`), the Mundtlig test session (`sessionStorage`), `pd3.klip.v1`, the Ord & Fraser settings (`pd3-ord:mute:v1`, its word choice and Gentag rotation) and every other key on the origin (`mbp.*` and so on).
+Never synced: `pd3.theme`, `pd3.lang`, view state (`pd3-oral:rescue:v1`, `pd3-oral:group:v1`, `pd3-oral:famopen:v1`, `pd3-oral:bilgroup:v1`, `pd3.study.v1`), the Mundtlig test session (`sessionStorage`), `pd3.klip.v1`, the Ord & Fraser settings (`pd3-ord:mute:v1`, its Gentag rotation) and every other key on the origin (`mbp.*` and so on).
 
 ## Merge rules in short
 
