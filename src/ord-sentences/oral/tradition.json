@@ -1,0 +1,30 @@
+{
+ "v": 1,
+ "id": "o:tradition",
+ "pos": "noun",
+ "forms": [
+  {"label": "Ental, ubestemt", "form": "en tradition"},
+  {"label": "Ental, bestemt", "form": "traditionen"},
+  {"label": "Flertal, ubestemt", "form": "traditioner"},
+  {"label": "Flertal, bestemt", "form": "traditionerne"}
+ ],
+ "words": ["tradition", "traditionen", "traditioner", "traditionerne"],
+ "partner": "en tradition for + noget · holde fast i traditionen",
+ "family": "en tradition → traditionel → traditionelt",
+ "home": {"id": "h", "da": "En anden årsag er, at nogle har en kultur og en tradition for at passe børnene selv.", "en": "Another reason is that some have a culture and a tradition of looking after their children themselves.", "src": {"kind": "phrase", "id": "o:tradition"}},
+ "tasks": [
+  {"id": "t01", "step": "kend", "type": "sit", "a": "Hvert år juleaften danser familien om juletræet, som de altid har gjort.", "o": ["Hvert år juleaften danser familien om juletræet, som de altid har gjort.", "I år prøver familien for første gang at holde jul på et hotel.", "Familien skændes om, hvem der skal vaske op efter maden."], "why": {"da": "Noget, man gør igen og igen gennem årene.", "en": "Something done again and again over the years."}},
+  {"id": "t02", "step": "kend", "type": "mean", "da": "Det er en gammel tradition i vores by.", "en": "It is an old tradition in our town.", "a": "People have done it for many years.", "o": ["People have done it for many years.", "People have just started doing it.", "People are not allowed to do it."], "clue": "gammel", "why": {"da": "tradition = gammel skik.", "en": "tradition = old custom."}, "src": {"kind": "written"}},
+  {"id": "t03", "step": "form", "type": "pick", "da": "Vi har mange sjove ___ til fastelavn.", "en": "We have many fun traditions at Shrovetide.", "a": "traditioner", "o": ["traditioner", "tradition", "traditionen"], "clue": "mange", "why": {"da": "mange + flertal.", "en": "mange + plural."}, "src": {"kind": "written"}},
+  {"id": "t04", "step": "form", "type": "pick", "da": "I vores familie holder vi fast i ___ med flæskesteg.", "en": "In our family we stick to the tradition of roast pork.", "a": "traditionen", "o": ["traditionen", "traditionel", "traditionelle"], "clue": "fast", "why": {"da": "En bestemt tradition: traditionen.", "en": "One particular tradition: traditionen."}, "src": {"kind": "written"}},
+  {"id": "t05", "step": "makker", "type": "pick", "da": "Danmark har en lang tradition ___ frivilligt arbejde.", "en": "Denmark has a long tradition of voluntary work.", "a": "for", "o": ["for", "af", "til"], "clue": "tradition", "why": {"da": "en tradition for noget.", "en": "a tradition of = tradition for."}, "src": {"kind": "written"}},
+  {"id": "t06", "step": "brug", "type": "type", "da": "En skik, som går igen år efter år, kalder man også en ___.", "en": "A custom that comes back year after year is also called a tradition.", "a": "tradition", "clue": "skik", "why": {"da": "skik = tradition.", "en": "a custom = a tradition."}, "src": {"kind": "written"}},
+  {"id": "t07", "step": "brug", "type": "sense", "da": "Nogle unge bryder med traditionerne.", "en": "Some young people break with the traditions.", "a": "old ways of doing things", "o": ["old ways of doing things", "new laws from the state", "rules at their workplace"], "clue": "bryder", "why": {"da": "bryde med = gøre noget andet.", "en": "break with = do something else."}, "src": {"kind": "written"}},
+  {"id": "t08", "step": "sig", "type": "tr", "da": "Det er en tradition.", "en": "It is a tradition.", "ok": ["Det er en tradition", "Det er tradition"], "why": {"da": "en tradition.", "en": "a tradition = en tradition."}, "src": {"kind": "written"}},
+  {"id": "t09", "step": "sig", "type": "tr", "da": "Alle lande har deres egne traditioner.", "en": "All countries have their own traditions.", "ok": ["Alle lande har deres egne traditioner", "Ethvert land har sine egne traditioner", "Alle lande har egne traditioner"], "why": {"da": "egne + flertal.", "en": "own + plural."}, "src": {"kind": "written"}},
+  {"id": "t10", "step": "igen", "type": "type", "da": "På vores arbejde har vi en ___ for at drikke kaffe sammen om fredagen.", "en": "At our work we have a tradition of having coffee together on Fridays.", "a": "tradition", "clue": "for", "why": {"da": "en tradition for at + verbum.", "en": "a tradition of doing."}, "src": {"kind": "written"}},
+  {"id": "t11", "step": "igen", "type": "pick", "da": "De gamle ___ er ved at forsvinde.", "en": "The old traditions are disappearing.", "a": "traditioner", "o": ["traditioner", "tradition", "traditionel"], "clue": "gamle", "why": {"da": "De gamle + flertal uden -ne.", "en": "De gamle + plural without -ne."}, "src": {"kind": "written"}},
+  {"id": "t12", "step": "igen", "type": "hear", "da": "Traditionerne betyder meget for min mormor.", "en": "The traditions mean a lot to my grandmother.", "a": "traditionerne", "o": ["traditionerne", "traditioner", "traditionen"], "why": {"da": "-erne: bestemt flertal.", "en": "-erne: definite plural."}, "src": {"kind": "written"}},
+  {"id": "t13", "step": "igen", "type": "mean", "da": "I år dropper vi traditionen og rejser væk i julen.", "en": "This year we are skipping the tradition and going away for Christmas.", "a": "Christmas will not be as usual this year.", "o": ["Christmas will not be as usual this year.", "Christmas will be the same as always.", "Christmas will be moved to summer."], "clue": "dropper", "why": {"da": "droppe = lade være med.", "en": "droppe = skip."}, "src": {"kind": "written"}}
+ ]
+}

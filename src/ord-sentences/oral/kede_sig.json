@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "o:kede_sig",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Navneform",
+   "form": "at kede sig"
+  },
+  {
+   "label": "Nutid",
+   "form": "keder sig"
+  },
+  {
+   "label": "Datid",
+   "form": "kedede sig"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har kedet sig"
+  }
+ ],
+ "words": [
+  "kede",
+  "keder",
+  "kedede",
+  "kedet"
+ ],
+ "partner": "jeg keder mig · du keder dig · kede sig i timerne",
+ "family": "at kede sig → kedelig → kedsomhed",
+ "home": {
+  "id": "h",
+  "da": "På den anden side kan nogle elever blive overset, fordi de dygtige keder sig, og de svage ikke kan følge med.",
+  "en": "On the other hand, some pupils can be overlooked, because the able ones get bored, and the weak ones can't keep up.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:kede_sig"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "hear",
+   "da": "Børnene keder sig i regnvejr.",
+   "en": "The children get bored in rainy weather.",
+   "a": "keder",
+   "o": [
+    "keder",
+    "kede",
+    "kedet"
+   ],
+   "why": {
+    "da": "keder = nutid.",
+    "en": "keder = present."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Jeg kedede mig hele aftenen.",
+   "en": "I was bored all evening.",
+   "a": "I found the whole evening boring.",
+   "o": [
+    "I found the whole evening boring.",
+    "I was sad all evening.",
+    "I was busy all evening."
+   ],
+   "why": {
+    "da": "kede sig = synes, det er kedeligt.",
+    "en": "To feel bored."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Med en god bog kan man ikke ___ sig.",
+   "en": "With a good book you cannot be bored.",
+   "a": "kede",
+   "o": [
+    "kede",
+    "keder",
+    "kedet"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Efter kan: navneform.",
+    "en": "After kan: infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Han har ___ sig, siden han gik på pension.",
+   "en": "He has been bored since he retired.",
+   "a": "kedet",
+   "o": [
+    "kedet",
+    "kede",
+    "kedede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + kedet.",
+    "en": "har + kedet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Når jeg er alene hjemme, keder jeg ___ tit.",
+   "en": "When I am home alone, I often get bored.",
+   "a": "mig",
+   "o": [
+    "mig",
+    "sig",
+    "min"
+   ],
+   "clue": "jeg",
+   "why": {
+    "da": "jeg + mig. sig bruges om han, hun, de.",
+    "en": "jeg takes mig; sig is for third person."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Hvis opgaverne er for lette, ___ de dygtige elever sig.",
+   "en": "If the tasks are too easy, the able pupils get bored.",
+   "a": "keder",
+   "clue": "er",
+   "why": {
+    "da": "Nutid: keder sig.",
+    "en": "Present: keder sig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Mange ansatte keder sig, fordi arbejdet er det samme hver dag.",
+   "en": "Many employees are bored because the work is the same every day.",
+   "a": "feel that nothing interests them",
+   "o": [
+    "feel that nothing interests them",
+    "feel very tired and ill",
+    "feel sorry for themselves"
+   ],
+   "why": {
+    "da": "Intet er spændende.",
+    "en": "Nothing is exciting."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Du kommer ikke til at kede dig i København.",
+   "en": "You will not get bored in Copenhagen.",
+   "a": "There will be plenty to do.",
+   "o": [
+    "There will be plenty to do.",
+    "You will not feel at home.",
+    "There will be nothing to do."
+   ],
+   "why": {
+    "da": "Der er nok at lave.",
+    "en": "There is lots to do."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg keder mig.",
+   "en": "I am bored.",
+   "ok": [
+    "Jeg keder mig"
+   ],
+   "why": {
+    "da": "kede sig: jeg keder mig.",
+    "en": "Reflexive: jeg keder mig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Eleverne kedede sig i timen.",
+   "en": "The pupils were bored in the lesson.",
+   "ok": [
+    "Eleverne kedede sig i (timen|lektionen)",
+    "I (timen|lektionen) kedede eleverne sig"
+   ],
+   "why": {
+    "da": "were bored = kedede sig.",
+    "en": "Past: kedede sig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "I går havde jeg intet at lave, så jeg ___ mig.",
+   "en": "Yesterday I had nothing to do, so I was bored.",
+   "a": "kedede",
+   "clue": "havde",
+   "why": {
+    "da": "I går: datid.",
+    "en": "Yesterday: past tense."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hun har aldrig kedet sig på sit arbejde.",
+   "en": "She has never been bored at her job.",
+   "a": "kedet",
+   "o": [
+    "kedet",
+    "kede",
+    "keder"
+   ],
+   "why": {
+    "da": "har kedet = førnutid.",
+    "en": "har kedet = present perfect."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Har du aldrig prøvet at ___ dig?",
+   "en": "Have you never experienced being bored?",
+   "a": "kede",
+   "o": [
+    "kede",
+    "keder",
+    "kedede"
+   ],
+   "clue": "at",
+   "why": {
+    "da": "at + navneform.",
+    "en": "at + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

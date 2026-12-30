@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "o:kontrol",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en kontrol"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "kontrollen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "kontroller"
+  }
+ ],
+ "words": [
+  "kontrol",
+  "kontrollen",
+  "kontroller"
+ ],
+ "partner": "have kontrol over + noget · miste kontrollen · til kontrol",
+ "family": "at kontrollere → kontrol → kontrollør",
+ "home": {
+  "id": "h",
+  "da": "Så derfor tror jeg, at forældrene vil have kontrol og fleksibilitet.",
+  "en": "So I think the parents want control and flexibility.",
+  "src": {
+   "kind": "phrase",
+   "id": "o:kontrol"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Chefen tjekker hver dag, hvornår de ansatte møder og går.",
+   "o": [
+    "Chefen tjekker hver dag, hvornår de ansatte møder og går.",
+    "Chefen giver alle fri en time før tid.",
+    "Chefen synger til julefrokosten."
+   ],
+   "why": {
+    "da": "Han holder øje med dem.",
+    "en": "He is checking on them."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Brandmændene har fået kontrol over ilden.",
+   "en": "The firefighters have got the fire under control.",
+   "a": "The fire will not spread further.",
+   "o": [
+    "The fire will not spread further.",
+    "The fire has just started.",
+    "The firefighters have left the fire alone."
+   ],
+   "why": {
+    "da": "De styrer situationen.",
+    "en": "They are managing it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Bilisten mistede ___ over bilen.",
+   "en": "The driver lost control of the car.",
+   "a": "kontrollen",
+   "o": [
+    "kontrollen",
+    "kontrollere",
+    "kontrolleret"
+   ],
+   "clue": "mistede",
+   "why": {
+    "da": "miste kontrollen: bestemt form.",
+    "en": "miste kontrollen: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Politiet laver mange ___ ved grænsen.",
+   "en": "The police carry out many checks at the border.",
+   "a": "kontroller",
+   "o": [
+    "kontroller",
+    "kontrol",
+    "kontrollen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange + flertal.",
+    "en": "many + plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Forældre vil gerne have kontrol ___ børnenes skærmtid.",
+   "en": "Parents want control over the children's screen time.",
+   "a": "over",
+   "o": [
+    "over",
+    "på",
+    "i"
+   ],
+   "clue": "kontrol",
+   "why": {
+    "da": "kontrol over + noget.",
+    "en": "control over = kontrol over."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Med en app kan man få bedre ___ over sine udgifter.",
+   "en": "With an app you can get better control of your expenses.",
+   "a": "kontrol",
+   "clue": "bedre",
+   "why": {
+    "da": "bedre kontrol over.",
+    "en": "better control over."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Bedstefar går til kontrol for sit hjerte to gange om året.",
+   "en": "Grandad has a check-up for his heart twice a year.",
+   "a": "a check-up",
+   "o": [
+    "a check-up",
+    "power over someone",
+    "a remote device"
+   ],
+   "why": {
+    "da": "til kontrol = til eftersyn.",
+    "en": "A check-up."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Situationen er ude af kontrol.",
+   "en": "The situation is out of control.",
+   "a": "Nobody can manage what is happening.",
+   "o": [
+    "Nobody can manage what is happening.",
+    "Everything has been checked.",
+    "Nothing is happening."
+   ],
+   "why": {
+    "da": "ude af kontrol = man kan ikke styre det.",
+    "en": "Cannot be managed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har kontrol over situationen.",
+   "en": "I have control of the situation.",
+   "ok": [
+    "Jeg har kontrol over situationen",
+    "Jeg har situationen under kontrol"
+   ],
+   "why": {
+    "da": "kontrol over.",
+    "en": "control of = kontrol over."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er for meget kontrol på arbejdet.",
+   "en": "There is too much control at work.",
+   "ok": [
+    "Der er for meget kontrol på (arbejdet|arbejdspladsen|jobbet|mit arbejde)"
+   ],
+   "why": {
+    "da": "for meget + ubestemt form: kontrol.",
+    "en": "too much + indefinite form: kontrol."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Mange synes, at overvågning er en form for ___.",
+   "en": "Many think that surveillance is a form of control.",
+   "a": "kontrol",
+   "clue": "form",
+   "why": {
+    "da": "en form for + ubestemt.",
+    "en": "a form of + indefinite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kontrollen i toget tog kun et øjeblik.",
+   "en": "The ticket check on the train only took a moment.",
+   "a": "kontrollen",
+   "o": [
+    "kontrollen",
+    "kontrol",
+    "kontroller"
+   ],
+   "why": {
+    "da": "-en: bestemt form.",
+    "en": "-en: definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Lægen har bedt mig komme til ___ om en måned.",
+   "en": "The doctor has asked me to come for a check-up in a month.",
+   "a": "kontrol",
+   "o": [
+    "kontrol",
+    "kontrollere",
+    "kontrolleret"
+   ],
+   "clue": "til",
+   "why": {
+    "da": "til kontrol: fast udtryk med navneord.",
+    "en": "til kontrol: fixed expression with a noun."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

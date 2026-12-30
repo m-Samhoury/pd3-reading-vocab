@@ -1,0 +1,28 @@
+{
+ "v": 1,
+ "id": "o:tillid",
+ "pos": "noun",
+ "forms": [
+  {"label": "Ubestemt", "form": "tillid"},
+  {"label": "Bestemt", "form": "tilliden"}
+ ],
+ "words": ["tillid", "tilliden"],
+ "partner": "have tillid til + nogen/noget · miste tilliden til",
+ "family": "tillid → tillidsfuld → mistillid",
+ "home": {"id": "h", "da": "På den anden side kan det krænke privatlivet, og folk kan miste tilliden til myndighederne, fordi der er risiko for misbrug af data.", "en": "On the other hand, it can violate privacy, and people can lose trust in the authorities, because there is a risk of misuse of data.", "src": {"kind": "phrase", "id": "o:tillid"}},
+ "tasks": [
+  {"id": "t01", "step": "kend", "type": "sit", "a": "Du giver din nabo nøglen, fordi du ved, at hun passer på dit hjem.", "o": ["Du giver din nabo nøglen, fordi du ved, at hun passer på dit hjem.", "Du gemmer nøglen, fordi du er bange for, at naboen stjæler.", "Du har mistet nøglen på vej hjem fra arbejde."], "why": {"da": "Du tror på, at hun er ærlig.", "en": "You believe she is honest."}},
+  {"id": "t02", "step": "kend", "type": "mean", "da": "Chefen har stor tillid til sine medarbejdere.", "en": "The boss has great trust in the employees.", "a": "The boss believes the employees will do well.", "o": ["The boss believes the employees will do well.", "The boss checks everything the employees do.", "The boss owes the employees money."], "clue": "tillid", "why": {"da": "have tillid til = tro på.", "en": "have tillid til = believe in."}, "src": {"kind": "written"}},
+  {"id": "t03", "step": "form", "type": "pick", "da": "Det tager lang tid at opbygge ___ mellem to mennesker.", "en": "It takes a long time to build trust between two people.", "a": "tillid", "o": ["tillid", "tillidsfuld", "tillidsfulde"], "clue": "opbygge", "why": {"da": "Her skal der et navneord.", "en": "A noun is needed here."}, "src": {"kind": "written"}},
+  {"id": "t04", "step": "form", "type": "pick", "da": "Efter skandalen er ___ til banken væk.", "en": "After the scandal, the trust in the bank is gone.", "a": "tilliden", "o": ["tilliden", "tillidsfuld", "tillidsfulde"], "clue": "banken", "why": {"da": "Tilliden til banken: bestemt form.", "en": "The trust in the bank: definite form."}, "src": {"kind": "written"}},
+  {"id": "t05", "step": "makker", "type": "pick", "da": "Mange danskere har tillid ___ politiet.", "en": "Many Danes trust the police.", "a": "til", "o": ["til", "for", "af"], "clue": "tillid", "why": {"da": "tillid til + nogen.", "en": "trust in = tillid til."}, "src": {"kind": "written"}},
+  {"id": "t06", "step": "brug", "type": "type", "da": "Når lægen lytter, får patienten mere ___ til hende.", "en": "When the doctor listens, the patient trusts her more.", "a": "tillid", "clue": "mere", "why": {"da": "mere + ubestemt form.", "en": "mere + indefinite form."}, "src": {"kind": "written"}},
+  {"id": "t07", "step": "brug", "type": "sense", "da": "Han har misbrugt min tillid.", "en": "He has abused my trust.", "a": "the belief that he was honest", "o": ["the belief that he was honest", "the money I lent him", "the time I spent with him"], "clue": "tillid", "why": {"da": "tillid = at man tror på en anden.", "en": "tillid = believing in another person."}, "src": {"kind": "written"}},
+  {"id": "t08", "step": "sig", "type": "tr", "da": "Vi har stor tillid til vores læge.", "en": "We have great trust in our doctor.", "ok": ["Vi har (stor|en stor) tillid til vores (læge|doktor)"], "clue": "til", "why": {"da": "have tillid til.", "en": "trust = have tillid til."}, "src": {"kind": "written"}},
+  {"id": "t09", "step": "sig", "type": "tr", "da": "Folk mister tilliden til politikerne.", "en": "People are losing trust in the politicians.", "ok": ["(Folk|Mennesker) (mister|er ved at miste) tilliden til politikerne", "(Folk|Mennesker) (mister|er ved at miste) tillid til politikerne"], "clue": "til", "why": {"da": "miste tilliden til.", "en": "lose trust in = miste tilliden til."}, "src": {"kind": "written"}},
+  {"id": "t10", "step": "igen", "type": "type", "da": "Jeg stoler helt på hende, altså har jeg fuld ___ til hende.", "en": "I rely on her completely, so I have full trust in her.", "a": "tillid", "clue": "stoler", "why": {"da": "stole på = have tillid til.", "en": "stole på = have trust in."}, "src": {"kind": "written"}},
+  {"id": "t11", "step": "igen", "type": "pick", "da": "Forældrene viser deres teenager stor ___.", "en": "The parents show their teenager great trust.", "a": "tillid", "o": ["tillid", "tilliden", "tillidsfuld"], "clue": "stor", "why": {"da": "stor + ubestemt form.", "en": "stor + indefinite form."}, "src": {"kind": "written"}},
+  {"id": "t12", "step": "igen", "type": "hear", "da": "Tilliden mellem naboerne er vokset.", "en": "The trust between the neighbours has grown.", "a": "tilliden", "o": ["tilliden", "tillid", "tillidsfuld"], "why": {"da": "-en: bestemt form.", "en": "-en: definite form."}, "src": {"kind": "written"}},
+  {"id": "t13", "step": "igen", "type": "mean", "da": "Efter den historie har jeg mistet tilliden til avisen.", "en": "After that story I have lost my trust in the newspaper.", "a": "I don't believe what that paper writes anymore.", "o": ["I don't believe what that paper writes anymore.", "I don't get that paper delivered anymore.", "I no longer work for that paper."], "clue": "mistet", "why": {"da": "Man tror ikke på avisen mere.", "en": "You do not believe the paper now."}, "src": {"kind": "written"}}
+ ]
+}
