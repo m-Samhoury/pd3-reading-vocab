@@ -458,7 +458,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 </dialog>
 <footer class="wrap foot" data-i18n="of.footer">Ord og sætninger: Fraser Unit 1 (skrevet af AI (Claude) til dette værktøj), mundtlig-ord fra modelsvarene og læse-ord fra kortene. Forklaringer: skrevet af AI (Claude) med egne ord ud fra Den Danske Ordbogs betydninger; eksempler fra prøverne, modelsvarene eller skrevet af AI. Udtale: indtalt af en AI-stemme (fish.audio) og af Cartesia. Billederne er tegnet af AI (Claude). Dit fremskridt og lydindstillingen gemmes kun i denne browser – brug Eksportér for at flytte dem.</footer>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
-<script src="ord/data.1d813e5b45.js"></script>
+<script src="ord/data.1709d00f57.js"></script>
 <script src="assets/common.89137aedd9.js"></script>
 <script src="assets/lektier.6f517a87b8.js"></script>
 <script>
@@ -2093,12 +2093,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   };
   // the ids of a card's four pictures in their order, or null; never two that must not meet. The other three are drawn
   // anew each time from every allowed word, so a word is not stuck with one set; now and then one of the same topic goes first
-  const SAME_TOPIC_CHANCE = .35;
+  const SAME_TOPIC_CHANCE = .35, SAME_TOPIC_FULL = 3;
   function picChoices(id) {
     if (!picOf(id)) return null;
     const w = byId[id], others = shuffle(Object.keys(window.ORD_PICS).filter(x => x !== id && picOf(x)));
-    if (Math.random() < SAME_TOPIC_CHANCE) {
-      const i = others.findIndex(x => sameTopic(w, byId[x]) && !picOf(id).no.includes(x) && !picOf(x).no.includes(id));
+    // a lone one of the same topic would be beside the word in most draws, so the chance grows with how many there are
+    const near = others.filter(x => sameTopic(w, byId[x]) && !picOf(id).no.includes(x) && !picOf(x).no.includes(id));
+    if (Math.random() < SAME_TOPIC_CHANCE * Math.min(1, near.length / SAME_TOPIC_FULL)) {
+      const i = others.indexOf(near[0]);
       if (i > 0) others.unshift(...others.splice(i, 1));
     }
     const chosen = [id];
@@ -2831,6 +2833,9 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     sheet.hidden = false;
     sheet.style.animation = "none"; void sheet.offsetWidth; sheet.style.animation = "";
     S.lift = lift && lift.length ? lift : null;
+    // a short rule that wraps at its large size is set smaller too, so the sheet stays low over the choices
+    for (const p of sheetTxt.querySelectorAll(".ord-sheet-answer.k-rule:not(.long)"))
+      if (p.offsetHeight > 2 * parseFloat(getComputedStyle(p).fontSize)) p.classList.add("long");
     fitSheet();
     sheetTxt.scrollTop = 0;
     document.documentElement.style.setProperty("--sheet-h", sheet.offsetHeight + "px");
