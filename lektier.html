@@ -875,7 +875,7 @@ html ::selection { background: var(--gul); color: var(--on-gul); }
     return ed.node;
   }
   // ── new words (PD3-51): the homework's own small list, a tick when the text uses a word, and the list for Egne ord ──
-  const ORD_SRC = "ord/data.39104920c0.js", MAX_OWN = 60, OLD_IN = "Allerede i Ord & Fraser (skal ikke med):";
+  const ORD_SRC = "ord/data.1d813e5b45.js", MAX_OWN = 60, OLD_IN = "Allerede i Ord & Fraser (skal ikke med):";
   let wordsOn = false;                                     // the server keeps words (from `get`)
   const wordState = new Map();                             // lessonId -> {mode:""|"edit"|"copy", text, rev, note, busy}
   const noteOf = ([key, ...args]) => bi(key, "span", ...args);
