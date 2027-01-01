@@ -14,7 +14,7 @@
     return n;
   };
   const style = document.createElement("style");
-  style.textContent = ".pick { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; border-radius: 14px; background: var(--sunk); }\n.pick button { min-height: 44px; min-width: 44px; padding: 6px 14px; border: 0; background: transparent; cursor: pointer;\n  font-weight: 700; font-size: .9rem; color: var(--soft); border-radius: 10px; }\n.pick button:hover { color: var(--ink); }\n.pick button[aria-pressed=\"true\"], .pick button[aria-selected=\"true\"] { color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); }\n/* sync popup (syncui.js): share and scan from the top bar; the note when the other device brought new progress */\n.syncbtn { position: relative; }\n/* synced: a small yellow klip on the button */\n.syncbtn.on::after { content: \"\"; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--gul); box-shadow: 0 0 0 2px var(--paper), inset 0 0 0 2px color-mix(in srgb, var(--on-gul) 35%, transparent); }\n.syncbtn.news::after { content: \"\"; position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--paper); }   /* new progress waits: wins over the synced dot */\n.syncpop { position: fixed; z-index: 60; top: 72px; right: 16px; width: 360px; max-height: calc(100vh - 88px - var(--k-navh)); padding: 16px; overflow-y: auto; border-radius: 24px; box-shadow: var(--shadow-2); }\n@media (max-width: 640px) { .syncpop { top: 68px; left: var(--gutter); right: var(--gutter) !important; width: auto; max-height: calc(100vh - 84px - var(--k-navh)) !important; } }   /* !important: syncui.js sets an inline max-height from the screen height only */\n.synchead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }\n.synchead h2 { font-size: 1.2rem; min-width: 0; overflow-wrap: anywhere; }\n.synchead .btn { flex: 0 0 auto; margin-left: auto; }\n.syncpop .pick { display: flex; width: 100%; margin-bottom: 14px; }\n.syncpop .pick button { flex: 1 1 0; }\n.syncview { display: grid; justify-items: center; gap: 12px; text-align: center; }\n.syncview p { margin: 0; }\n.syncpop .bi, .syncnote .bi { display: inline; }\n.syncpop .bi > .da, .syncnote .bi > .da { display: block; }\n.syncpop .bi > .en, .syncnote .bi > .en { display: block; margin-top: 1px; color: var(--soft); font-size: .8em; font-weight: 450; line-height: 1.35; }\n.syncpop .btn .bi, .syncnote .btn .bi, .syncpop .pick .bi { text-align: center; }\n.syncpop .btn .bi > .en, .syncnote .btn .bi > .en, .syncpop .pick .bi > .en { color: inherit; opacity: .8; font-weight: 450; }\n.hide-en .syncpop .bi > .en, .hide-en .syncnote .bi > .en { display: block !important; }   /* app messages, not practice answers */\n.syncsmall { color: var(--soft); font-size: .9rem; }\n.syncqr { background: #fff; padding: 12px; border-radius: 12px; line-height: 0; max-width: 100%; min-height: 224px; min-width: 224px; }\n.syncqr svg { display: block; width: 200px; max-width: 100%; height: auto; }\n.synccode { font: 800 1.75rem/1.1 var(--num); letter-spacing: .12em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }\n.syncinput { width: 100%; text-align: center; font-family: ui-monospace, \"SF Mono\", Menlo, Consolas, monospace; letter-spacing: .06em; }\n.syncmsg { min-height: 1.3em; font-size: .92rem; }\n.syncrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }\n.syncfoot, .syncconfirm { width: 100%; display: grid; justify-items: center; gap: 8px; }\n.syncvideo { width: 100%; border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; background: #000; display: block; }\n.scanslot { width: 100%; }\n.scanslot:empty { display: none; }\n.syncnote { position: relative; width: calc(100% - 2 * var(--gutter)); max-width: 1088px; margin: 8px auto; padding: 12px 16px;\n  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }\n.syncnote p { margin: 0; }\n@media print { .syncpop, .syncnote { display: none; } }";
+  style.textContent = ".pick { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; border-radius: 14px; background: var(--sunk); }\n.pick button { min-height: 44px; min-width: 44px; padding: 6px 14px; border: 0; background: transparent; cursor: pointer;\n  font-weight: 700; font-size: .9rem; color: var(--soft); border-radius: 10px; }\n.pick button:hover { color: var(--ink); }\n.pick button[aria-pressed=\"true\"], .pick button[aria-selected=\"true\"] { color: var(--ink); background: var(--sheet); box-shadow: var(--shadow-1); }\n/* sync popup (syncui.js): share and scan from the top bar; the note when the other device brought new progress */\n.syncbtn { position: relative; }\n/* synced: a small yellow klip on the button */\n.syncbtn.on::after { content: \"\"; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--gul); box-shadow: 0 0 0 2px var(--paper), inset 0 0 0 2px color-mix(in srgb, var(--on-gul) 35%, transparent); }\n.syncbtn.news::after { content: \"\"; position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--paper); }   /* new progress waits: wins over the synced dot */\n.syncpop { position: fixed; z-index: 60; top: 72px; right: 16px; width: 360px; max-height: calc(100vh - 88px - var(--k-navh)); padding: 16px; overflow-y: auto; border-radius: 24px; box-shadow: var(--shadow-2); }\n@media (max-width: 640px) { .syncpop { top: 68px; left: var(--gutter); right: var(--gutter) !important; width: auto; max-height: calc(100vh - 84px - var(--k-navh)) !important; } }   /* !important: syncui.js sets an inline max-height from the screen height only */\n.synchead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }\n.synchead h2 { font-size: 1.2rem; min-width: 0; overflow-wrap: anywhere; }\n.synchead .btn { flex: 0 0 auto; margin-left: auto; }\n.syncpop .pick { display: flex; width: 100%; margin-bottom: 14px; }\n.syncpop .pick button { flex: 1 1 0; }\n.syncview { display: grid; justify-items: center; gap: 12px; text-align: center; }\n.syncview p { margin: 0; }\n.syncpop .bi, .syncnote .bi { display: inline; }\n.syncpop .bi > .da, .syncnote .bi > .da { display: block; }\n.syncpop .bi > .en, .syncnote .bi > .en { display: block; margin-top: 1px; color: var(--soft); font-size: .8em; font-weight: 450; line-height: 1.35; }\n.syncpop .btn .bi, .syncnote .btn .bi, .syncpop .pick .bi { text-align: center; }\n.syncpop .btn .bi > .en, .syncnote .btn .bi > .en, .syncpop .pick .bi > .en { color: inherit; opacity: .8; font-weight: 450; }\n.hide-en .syncpop .bi > .en, .hide-en .syncnote .bi > .en { display: block !important; }   /* app messages, not practice answers */\n.syncsmall { color: var(--soft); font-size: .9rem; }\n.syncqr { background: #fff; padding: 12px; border-radius: 12px; line-height: 0; max-width: 100%; min-height: 224px; min-width: 224px; }\n.syncqr svg { display: block; width: 200px; max-width: 100%; height: auto; }\n.synccode { font: 800 1.75rem/1.1 var(--num); letter-spacing: .12em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }\n.syncinput { width: 100%; text-align: center; font-family: ui-monospace, \"SF Mono\", Menlo, Consolas, monospace; letter-spacing: .06em; }\n.syncmsg { min-height: 1.3em; font-size: .92rem; }\n.syncrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }\n.syncfoot, .syncconfirm { width: 100%; display: grid; justify-items: center; gap: 8px; }\n.syncvideo { width: 100%; border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; background: #000; display: block; }\n.scanslot { width: 100%; }\n.scanslot:empty { display: none; }\n.syncnote { position: relative; width: calc(100% - 2 * var(--gutter)); max-width: 1088px; margin: 8px auto; padding: 12px 16px;\n  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }\n.syncnote p { margin: 0; }\n.syncbtn .syncbtn-t { display: none; }\n.syncpop .syncback { justify-self: start; }\n.syncpop [hidden] { display: none; }\n.syncsteps { margin: 0 0 10px; padding-left: 1.3em; display: grid; gap: 6px; }\n@media print { .syncpop, .syncnote { display: none; } }";
   document.head.append(style);
 })();
 
@@ -591,9 +591,9 @@
   };
 })();
 
-/* Share and scan from the top bar (PD3-11): a button right before the light/dark button opens a popup with two tabs,
-   Del (this device's code and QR code) and Scan (the camera, or a typed code). Also the note "Nyt fremskridt fra din anden enhed."
-   Sync logic is in sync.js; this file only builds the interface. Mounts only when PD3Sync.enabled(). */
+/* Move the progress from the top bar (PD3-11, PD3-91): a button right before the light/dark button opens a popup that asks one
+   thing, which way: "Hent hertil" (camera or a typed code) or "Send herfra" (this device's code and QR code). Also the note
+   "Nyt fremskridt fra din anden enhed." Sync logic is in sync.js; this file only builds the interface. Mounts only when PD3Sync.enabled(). */
 (() => {
   "use strict";
   if (!window.PD3Sync || !PD3Sync.enabled()) return;
@@ -604,9 +604,10 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const bi = (da, en, tag = "span") => el(tag, { class: "bi" }, el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
   Object.assign(I18N, {
-    "sync.btn": ["Del og hent fremskridt", "Share and restore progress"],
-    "sync.btn.on": ["Del og hent fremskridt (synkroniseret)", "Share and restore progress (synced)"],
-    "sync.btn.new": ["Del og hent fremskridt (nyt fremskridt venter)", "Share and restore progress (new progress waiting)"],
+    "sync.btn": ["Flyt fremskridt", "Move progress"],
+    "sync.btn.on": ["Flyt fremskridt (synkroniseret)", "Move progress (synced)"],
+    "sync.btn.new": ["Flyt fremskridt (nyt fremskridt venter)", "Move progress (new progress waiting)"],
+    "sync.btn.short": ["Flyt fremskridt", "Move progress"],
   });
 
   // With a code connected, "only in this browser" is no longer true for the synced pages.
@@ -642,8 +643,9 @@
     }
   }
 
-  let btn, pop, tab = "del", scanner = null, qrLoading = null, noteEl = null, copyTimer = null;
+  let btn, pop, tab = "menu", scanner = null, qrLoading = null, noteEl = null, copyTimer = null;
   const tabs = {}, panels = {};
+  let menuEl, backBtn;
   let delPanel, scanSlot, scanInput, scanConnect, scanRetry, scanMsg, switchLine, delStatus, linkMsg = false;
 
   const format = c => c.replace(/(.{4})(?=.)/g, "$1-");
@@ -733,6 +735,7 @@
   function updateButton() {
     const on = syncedOk(), news = PD3Sync.pending(), label = t(news ? "sync.btn.new" : on ? "sync.btn.on" : "sync.btn");
     btn.title = label; btn.setAttribute("aria-label", label);
+    const txt = btn.querySelector(".syncbtn-t"); if (txt) txt.textContent = t("sync.btn.short");
     btn.classList.toggle("on", on);
     btn.classList.toggle("news", news);
   }
@@ -840,13 +843,14 @@
   }
 
   // ── popup ────────────────────────────────────────────────────────────────────────────
-  const TABS = ["del", "scan"];
+  // one view at a time: the question (menu), "del" = Send herfra, "scan" = Hent hertil
   function select(name, quiet) {
     tab = name;
-    for (const n of TABS) { const on = n === name; tabs[n].setAttribute("aria-selected", String(on)); tabs[n].tabIndex = on ? 0 : -1; panels[n].hidden = !on; }
-    if (name === "del") { stopScan(); renderDel(); return; }
-    switchLine.hidden = !PD3Sync.connected();
-    if (!quiet && !scanner) startScan();
+    menuEl.hidden = name !== "menu"; backBtn.hidden = name === "menu";
+    for (const n of ["del", "scan"]) panels[n].hidden = n !== name;
+    if (name !== "scan") stopScan();
+    if (name === "del") renderDel();
+    if (name === "scan") { switchLine.hidden = !PD3Sync.connected(); if (!quiet && !scanner) startScan(); }
   }
   function place() {
     const wide = matchMedia("(min-width: 641px)").matches, r = btn.getBoundingClientRect();
@@ -861,7 +865,7 @@
     btn.setAttribute("aria-expanded", "true");
     document.addEventListener("keydown", onKey); document.addEventListener("pointerdown", onDown); addEventListener("resize", place);
     select(name, !!preset);
-    tabs[name].focus();
+    (name === "menu" ? tabs.scan : backBtn).focus();
   }
   function close(refocus) {
     if (pop.hidden) return;
@@ -872,26 +876,27 @@
   }
   const onKey = e => { if (e.key === "Escape" && !e.defaultPrevented) close(true); };
   const onDown = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) close(false); };
-  function onTabKey(e) {
-    let next = null;
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") next = tab === "del" ? "scan" : "del";
-    else if (e.key === "Home") next = "del"; else if (e.key === "End") next = "scan";
-    if (!next) return;
-    e.preventDefault(); select(next, false); tabs[next].focus();
-  }
   function build() {
     const x = el("button", { type: "button", class: "btn quiet" }, bi("Luk", "Close"));
     x.addEventListener("click", () => close(true));
-    for (const n of TABS) {
-      tabs[n] = el("button", { type: "button", role: "tab", id: "syncTab-" + n, "aria-controls": "syncPanel-" + n }, n === "del" ? bi("Del", "Share") : bi("Scan", "Scan"));
-      tabs[n].addEventListener("click", () => select(n, false));
-    }
-    const list = el("div", { class: "pick", role: "tablist", "aria-label": "Synkronisering · Sync" }, tabs.del, tabs.scan);
-    list.addEventListener("keydown", onTabKey);
-    delPanel = panels.del = el("div", { role: "tabpanel", id: "syncPanel-del", "aria-labelledby": "syncTab-del" });
-    panels.scan = el("div", { role: "tabpanel", id: "syncPanel-scan", "aria-labelledby": "syncTab-scan", hidden: true }, buildScan());
+    const choice = (n, cls, da, en) => {
+      const c = tabs[n] = el("button", { type: "button", id: "syncTab-" + n, class: "btn " + cls }, bi(da, en));
+      c.addEventListener("click", () => { select(n, false); backBtn.focus(); });
+      return c;
+    };
+    menuEl = el("div", { class: "syncview", id: "syncMenu" },
+      bi("Brug de samme ord på telefon og computer.", "Use the same words on phone and computer.", "p"),
+      choice("scan", "solid", "Hent hertil", "Bring my progress to this device"), choice("del", "", "Send herfra", "Send from this device to another"));
+    backBtn = el("button", { type: "button", class: "btn quiet syncback" }, bi("Tilbage", "Back"));
+    backBtn.addEventListener("click", () => { select("menu"); tabs.scan.focus(); });
+    const steps = el("ol", { class: "syncsteps" },
+      el("li", null, bi("Åbn siden på den gamle enhed.", "Open the page on the old device.")),
+      el("li", null, bi("Tryk Flyt fremskridt, så Send herfra.", "Tap Flyt fremskridt, then Send herfra.")),
+      el("li", null, bi("Scan QR-koden her, eller skriv koden.", "Scan the QR code here, or type the code.")));
+    delPanel = panels.del = el("div", { id: "syncPanel-del" });
+    panels.scan = el("div", { id: "syncPanel-scan", hidden: true }, steps, buildScan());
     pop = el("div", { class: "syncpop sheet", role: "dialog", "aria-labelledby": "syncTitle", hidden: true },
-      el("div", { class: "synchead" }, el("h2", { id: "syncTitle" }, bi("Synkronisering", "Sync")), x), list, delPanel, panels.scan);
+      el("div", { class: "synchead" }, el("h2", { id: "syncTitle" }, bi("Flyt fremskridt", "Move progress")), x), backBtn, menuEl, delPanel, panels.scan);
     document.body.append(pop);
   }
 
@@ -914,9 +919,12 @@
   build();
   btn = el("button", { type: "button", class: "iconbtn syncbtn", "aria-haspopup": "dialog", "aria-expanded": "false" });
   btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 9A8.5 8.5 0 0 0 5.2 6.2L3 8.5"/><path d="M3 3.5v5h5"/><path d="M3.5 15a8.5 8.5 0 0 0 15.3 2.8L21 15.5"/><path d="M21 20.5v-5h-5"/></svg>';
+  btn.append(el("span", { class: "syncbtn-t" }));
   themeBtn.before(btn);
   updateButton();
-  btn.addEventListener("click", () => { if (pop.hidden) open(tab, null); else close(true); });
+  // connected: straight to this device's code and status; else the question
+  const first = () => (PD3Sync.connected() ? "del" : "menu");
+  btn.addEventListener("click", () => { if (pop.hidden) open(first(), null); else close(true); });
   addEventListener("pagehide", stopScan);
   PD3Sync.onState(() => {
     updateButton(); refreshStatus(); showNote(); footers();
@@ -926,4 +934,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", footers); else setTimeout(footers, 0);
   const link = PD3Sync.pendingLink();
   if (link) open("scan", link);
+  // the page's introduction opens "Hent hertil" itself, and is not shown over a sync link
+  window.PD3SyncUI = { link: !!link, open: view => open(view === "get" ? "scan" : view, null) };
 })();

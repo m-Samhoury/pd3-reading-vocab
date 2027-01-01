@@ -209,7 +209,8 @@ const NAV5 = `(async () => { await document.fonts.ready; const n = document.quer
       ? getComputedStyle(n).position === "fixed" && Math.abs(r.bottom - innerHeight) <= 1 && as.every(a => { const q = a.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.height >= 44; })
       : n.scrollWidth <= n.clientWidth && Math.max(...as.map(a => a.getBoundingClientRect().right)) <= r.right - 28 }; })()`;
 const TOPBAR = `(() => { const q = s => document.querySelector(s).getBoundingClientRect(), mid = r => r.y + r.height / 2;
-  const row = ["brand", "syncbtn", "themebtn", "langbtn"].map(c => mid(q("." + c))), info = mid(document.querySelector(".iconbtn:not(.syncbtn):not(.themebtn)").getBoundingClientRect());
+  const ord = !!document.querySelector(".ord-menubtn");   // Ord shows two buttons with words; theme, language and ⓘ are in Mere (PD3-91)
+  const row = (ord ? ["brand", "syncbtn", "ord-menubtn"] : ["brand", "syncbtn", "themebtn", "langbtn"]).map(c => mid(q("." + c))), info = ord ? row[0] : mid(document.querySelector(".iconbtn:not(.syncbtn):not(.themebtn)").getBoundingClientRect());
   const b = q(".langbtn");
   return { first: [...row, info].every(y => Math.abs(y - row[0]) < 8), x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width),
     overflow: document.documentElement.scrollWidth > innerWidth }; })()`;
@@ -246,14 +247,14 @@ const B = await new Device("B").init({ width: 1280 });
     await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
     const adj = await probe.ev(`(() => { const b = document.querySelector(".syncbtn"); return !!b && b.nextElementSibling === document.querySelector(".themebtn"); })()`);
     check(`2 ${f}: .syncbtn is the element right before .themebtn`, adj === true);
-    check(`2 ${f} 1280px: everything on one row`, (await probe.ev(`(() => { const ys = [".brand", ".nav", ".syncbtn", ".themebtn", ".langbtn"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.y + r.height / 2; }); return Math.max(...ys) - Math.min(...ys) < 10 && document.documentElement.scrollWidth <= innerWidth; })()`)) === true);
+    check(`2 ${f} 1280px: everything on one row`, (await probe.ev(`(() => { const ys = (document.querySelector(".ord-menubtn") ? [".brand", ".nav", ".syncbtn", ".ord-menubtn"] : [".brand", ".nav", ".syncbtn", ".themebtn", ".langbtn"]).map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.y + r.height / 2; }); return Math.max(...ys) - Math.min(...ys) < 10 && document.documentElement.scrollWidth <= innerWidth; })()`)) === true);
     for (const lang of ["da", "en"]) {
       await probe.view(375, false);
       await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": lang } });
       const nav = await probe.ev(NAV5), tb = await probe.ev(TOPBAR);
       check(`2 ${f} 375px ${lang}: five links on one row, logo ⓘ sync theme language on the first row, no sideways scroll`, nav.oneRow && nav.fits && tb.first && !tb.overflow, [nav, tb]);
       const label = await probe.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`);
-      check(`2 ${f} 375px ${lang}: aria-label in the page language`, label === (lang === "da" ? "Del og hent fremskridt" : "Share and restore progress"), label);
+      check(`2 ${f} 375px ${lang}: aria-label in the page language`, label === (lang === "da" ? "Flyt fremskridt" : "Move progress"), label);
     }
     await probe.goto(f, { seed: { "pd3.theme": "light", "pd3.lang": "da" } });
     await probe.ev(`document.querySelector(".syncbtn").click(); 1`); await sleep(500);
@@ -263,7 +264,7 @@ const B = await new Device("B").init({ width: 1280 });
     const before = await probe.ev(TOPBAR);
     await probe.ev(`window.__m = 1; document.querySelector(".langbtn").click(); 1`); await sleep(300);
     const after = await probe.ev(TOPBAR), label = await probe.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`);
-    check(`2 ${f} 375px: language button does not move, aria-label flips in place`, before.x === after.x && before.y === after.y && before.w === after.w && label === "Share and restore progress" && await probe.ev(`window.__m`) === 1, [before, after, label]);
+    check(`2 ${f} 375px: language button does not move, aria-label flips in place`, before.x === after.x && before.y === after.y && before.w === after.w && label === "Move progress" && await probe.ev(`window.__m`) === 1, [before, after, label]);
   }
   await A.view(1280, false);
 }
@@ -276,7 +277,8 @@ let CODE = "";
 const logStart = mockOpts.log.length;
 {
   await A.click(".syncbtn");
-  check("3 popup opens with the tabs Del and Scan", await A.ev(`(() => { const p = document.querySelector(".syncpop"); return !p.hidden && [...p.querySelectorAll('[role=tab]')].map(b => b.querySelector(".da").textContent).join() === "Del,Scan" && p.getAttribute("role") === "dialog"; })()`) === true);
+  check("3 popup opens with one question: Hent hertil and Send herfra", await A.ev(`(() => { const p = document.querySelector(".syncpop"); return !p.hidden && [...document.querySelectorAll("#syncMenu button .da")].map(b => b.textContent).join() === "Hent hertil,Send herfra" && p.getAttribute("role") === "dialog"; })()`) === true);
+  await A.click("#syncTab-del");
   check("3 Del without a code offers Opret kode", await A.text("#syncPanel-del .btn.solid .da") === "Opret kode");
   await A.click("#syncPanel-del .btn.solid");
   check("3 the code appears", await A.waitFor(`document.querySelector(".synccode")`, 8000));
@@ -290,7 +292,7 @@ const logStart = mockOpts.log.length;
   check("3 the QR code encodes <site folder>/index.html#sync=<code without dashes>", want === svg.d);
   check("3 status says Synkroniseret", (await A.text(".syncpop .syncmsg .da")).startsWith("Synkroniseret"), await A.text(".syncpop .syncmsg"));
   check("3 the button shows the dot (class on)", await A.ev(`document.querySelector(".syncbtn").classList.contains("on") && parseFloat(getComputedStyle(document.querySelector(".syncbtn"), "::after").width) >= 8 && (m => !!m && m[0] > 200 && m[1] > 150 && m[2] < 120)((getComputedStyle(document.querySelector(".syncbtn"), "::after").backgroundColor.match(/[\\d.]+/g) || []).map(Number))`) === true);
-  check("3 aria-label says synkroniseret", await A.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`) === "Del og hent fremskridt (synkroniseret)");
+  check("3 aria-label says synkroniseret", await A.ev(`document.querySelector(".syncbtn").getAttribute("aria-label")`) === "Flyt fremskridt (synkroniseret)");
   await A.click(".syncpop .synchead .btn");
 }
 // ── 4 what was sent ────────────────────────────────────────────────────────────────────────────
@@ -367,7 +369,7 @@ await A.goto("study-sheet.html"); await B.goto("study-sheet.html");
 const C = await new Device("C").init(), D = await new Device("D").init();
 {
   await D.goto("study-sheet.html", { seed: { "pd3.pres.v1": { v: 1, text: "Gammel tekst.", chunks: [{ t: "Gammel tekst.", m: null }], round: null, draft: null, sec: 120, days: [] }, "pd3.theme": "light" } });
-  await D.click(".syncbtn"); await D.click("#syncPanel-del .btn.solid"); await D.waitFor(`document.querySelector(".synccode")`, 8000);
+  await D.click(".syncbtn"); await D.click("#syncTab-del"); await D.click("#syncPanel-del .btn.solid"); await D.waitFor(`document.querySelector(".synccode")`, 8000);
   const code = (await D.text(".synccode")).replace(/-/g, "");
   await C.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
   check("6b C joins D's code", await C.ev(`PD3Sync.join(${JSON.stringify(code)})`) === "ok");
@@ -380,7 +382,7 @@ const C = await new Device("C").init(), D = await new Device("D").init();
 const E = await new Device("E").init(), F = await new Device("F").init();
 {
   await E.goto("study-sheet.html", { seed: { "pd3.idag.v1": { written: "2027-02-10", skriv: [] }, "pd3.theme": "light" } });
-  await E.click(".syncbtn"); await E.click("#syncPanel-del .btn.solid"); await E.waitFor(`document.querySelector(".synccode")`, 8000);
+  await E.click(".syncbtn"); await E.click("#syncTab-del"); await E.click("#syncPanel-del .btn.solid"); await E.waitFor(`document.querySelector(".synccode")`, 8000);
   const code = (await E.text(".synccode")).replace(/-/g, "");
   const n0 = mockOpts.log.length;
   await E.goto("study-sheet.html"); await E.sync();
@@ -530,9 +532,9 @@ const fordiBefore = (await A.json("pd3.flash.v1")).cards.fordi;
 const I = await new Device("I").init();
 {
   await I.goto("index.html", { seed: { "pd3.theme": "light" }, hash: "#sync=" + CODE });
-  const st = await I.ev(`({ hash: location.hash, open: !document.querySelector(".syncpop").hidden, tab: document.querySelector("#syncTab-scan").getAttribute("aria-selected"), val: document.querySelector(".syncinput").value,
+  const st = await I.ev(`({ hash: location.hash, open: !document.querySelector(".syncpop").hidden, tab: !document.querySelector("#syncPanel-scan").hidden, val: document.querySelector(".syncinput").value,
     msg: document.querySelector("#syncPanel-scan .syncmsg").textContent, gum: window.__gum })`);
-  check("11 the #sync= link opens the popup on Scan with the code and the link message, no hash, no camera", st.hash === "" && st.open && st.tab === "true" && st.val.replace(/-/g, "") === CODE && st.msg.includes("Tryk Forbind for at hente fremskridtet.") && st.gum === 0, st);
+  check("11 the #sync= link opens the popup on Scan with the code and the link message, no hash, no camera", st.hash === "" && st.open && st.tab === true && st.val.replace(/-/g, "") === CODE && st.msg.includes("Tryk Forbind for at hente fremskridtet.") && st.gum === 0, st);
   await I.click("#syncPanel-scan .btn.solid"); await sleep(500); await I.ready();
   check("11 Forbind connects", await I.ev(`PD3Sync.connected() && PD3Sync.code().replace(/-/g, "")`) === CODE);
   await I.goto("index.html", { hash: "#sync=" + CODE });
@@ -623,7 +625,7 @@ await I.close();
   await K.click("#syncTab-scan"); await K.waitFor(`document.querySelector("video.syncvideo")`, 3000);
   await K.click(".syncpop .synchead .btn");
   check("15 Luk stops every track", await ended());
-  await K.click(".syncbtn"); await K.waitFor(`document.querySelector("video.syncvideo")`, 3000);
+  await K.click(".syncbtn"); await K.click("#syncTab-scan"); await K.waitFor(`document.querySelector("video.syncvideo")`, 3000);
   await K.key("Escape");
   check("15 Escape stops every track and closes", await ended() && await K.ev(`document.querySelector(".syncpop").hidden`) === true);
   await K.ev(`window.__gumImpl = () => Promise.reject(Object.assign(new Error("x"), { name: "NotAllowedError" })); 1`);
@@ -648,11 +650,12 @@ await I.close();
   await L.tap(40, 600);
   check("16 an outside tap closes the popup", await L.ev(`document.querySelector(".syncpop").hidden`) === true && await L.ev(`!document.querySelector(".syncpop").contains(document.activeElement)`) === true);
   await L.click(".syncbtn");
-  await L.ev(`document.querySelector("#syncTab-del").focus(); 1`); await L.key("ArrowRight");
-  const t1 = await L.ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected") + document.querySelector("#syncTab-del").getAttribute("aria-selected")`);
-  await L.key("ArrowLeft");
-  const t2 = await L.ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected") + document.querySelector("#syncTab-del").getAttribute("aria-selected")`);
-  check("16 Left and Right switch the tabs with aria-selected", t1 === "truefalse" && t2 === "falsetrue", [t1, t2]);
+  await L.ev(`document.querySelector("#syncTab-del").click(); 1`);
+  const t1 = await L.ev(`!document.querySelector("#syncPanel-del").hidden && document.querySelector("#syncMenu").hidden && document.activeElement === document.querySelector(".syncback")`);
+  await L.click(".syncback");
+  const t2 = await L.ev(`!document.querySelector("#syncMenu").hidden && document.querySelector("#syncPanel-del").hidden && document.activeElement === document.querySelector("#syncTab-scan")`);
+  check("16 a choice opens its view with focus on Tilbage, which goes back to the question", t1 === true && t2 === true, [t1, t2]);
+  await L.click("#syncTab-del");
   await L.click("#syncPanel-del .btn.solid"); await L.waitFor(`document.querySelector(".synccode")`, 8000);
   const before = {}; for (const k of SYNCED) before[k] = await L.get(k);
   await L.click(".syncfoot .btn");
@@ -668,7 +671,7 @@ await I.close();
   const Z = await new Device("Z").init();
   await Z.goto("study-sheet.html", { seed: { "pd3.theme": "light" } });
   mockOpts.down = "refuse";
-  await Z.click(".syncbtn"); await Z.click("#syncPanel-del .btn.solid");
+  await Z.click(".syncbtn"); await Z.click("#syncTab-del"); await Z.click("#syncPanel-del .btn.solid");
   await Z.waitFor(`document.querySelector(".syncpop .syncmsg")`, 8000); await sleep(300);
   const st = await Z.ev(`({ code: document.querySelectorAll(".synccode, .syncqr").length, msg: document.querySelector(".syncpop .syncmsg .da").textContent,
     retry: [...document.querySelectorAll("#syncPanel-del .btn")].some(b => !b.hidden && b.textContent.startsWith("Prøv igen")), on: document.querySelector(".syncbtn").classList.contains("on"), label: document.querySelector(".syncbtn").getAttribute("aria-label") })`);
