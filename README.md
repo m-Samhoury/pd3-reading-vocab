@@ -183,7 +183,7 @@ The pd3-sync Lambda (`sync/`, see `sync/README.md`) keeps one merged snapshot pe
 - New progress from the other device is picked up when a page opens: before any tap or key within 4 s the page reloads itself once (same hash);
   otherwise a note *Nyt fremskridt fra din anden enhed.* offers *Opdatér siden* or *Senere*, and nothing on screen changes until he taps.
 - Vendored: `src/vendor/qrcode.js` = qrcode-generator by Kazuhiko Arase (MIT), copied unmodified from Medborgerskabsprøven (one comment line added at the top),
-  served as `assets/qrcode.<hash>.js` and loaded only when *Del* shows a code. No jsQR or other library.
+  served as `assets/qrcode.<hash>.js` and loaded only when *Send herfra* shows a code. No jsQR or other library.
 - Tests: `node sync/test-merge.mjs` (server) and `node src/scripts/test-sync.mjs . <scratch> <cdp port> <http port>` (two browser contexts as two devices
   against the in-memory function); the page tests run with sync off.
 

@@ -133,13 +133,14 @@ body.ord-focus .foot { display: none; }
 .topbar .syncbtn, .topbar .ord-menubtn { order: 2; display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 2px var(--line-strong); color: var(--ink); font: 700 .95rem var(--head); white-space: nowrap; cursor: pointer; }
 .topbar .syncbtn svg { display: none; }
 .topbar .syncbtn .syncbtn-t { display: inline; }
+.topbar .syncbtn.on, .topbar .syncbtn.news { padding-right: 22px; }   /* room for the dot */
 .topbar-in .syncbtn, .topbar-in .ord-menubtn { margin-left: 8px; }
 .topbar-in { justify-content: flex-end; }
 .topbar .brand { margin-right: auto; }
 @media (max-width: 479px) { .topbar .brand > span:not(.logo) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
-#ordMenu { width: min(560px, calc(100vw - 24px)); padding: 16px; max-height: calc(100dvh - 24px); box-sizing: border-box; overflow: auto; }
-#ordMenu .ord-menu-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#ordMenu { width: min(560px, calc(100vw - 24px)); padding: 0; max-height: calc(100dvh - 24px); box-sizing: border-box; overflow: auto; }
+#ordMenu .ord-menu-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; }
 #ordMenu .ord-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #ordMenu h2 { margin: 0; }
 #ordMenu footer.foot { display: block; padding: 8px 0 0; margin: 0; }
@@ -168,9 +169,8 @@ body.ord-focus .foot { display: none; }
 .ord-row-t small { display: block; color: var(--soft); font-size: .875rem; font-weight: 450; }
 .ord-row > .k-i { width: 18px; height: 18px; color: var(--accent-text); }
 .ord-row-t .ord-row-n { margin-top: 2px; color: var(--ink); font-weight: 600; }
-.ord-rowholes { display: flex; gap: 4px; margin-top: 6px; }
-.ord-rowholes i { flex: 0 1 18px; height: 10px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
-.ord-rowholes i.p { background: var(--accent-text); box-shadow: none; }
+.ord-rowbar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.ord-rowbar i { display: block; height: 100%; background: var(--accent-text); }
 #ordTopics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #ordTopics:empty { display: none; }
 .ord-going h2 { margin: 0 0 8px; font: 800 1.0625rem var(--head); }
@@ -513,7 +513,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 </dialog>
 <script src="assets/pd3-data.b6a1b401e8.js"></script>
 <script src="ord/data.1d813e5b45.js"></script>
-<script src="assets/common.8ad6c76e8c.js"></script>
+<script src="assets/common.7a55a9c5bd.js"></script>
 <script src="assets/lektier.6f517a87b8.js"></script>
 <script>
 (() => {
@@ -523,9 +523,6 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
 
   Object.assign(I18N, {
     "of.doctitle": ["Ord & Fraser · PD3", "Words & Phrases · PD3"],
-    "of.sub": ["{0} hverdagsord og fraser fra {1}", "{0} everyday words and phrases from {1}"],
-    "of.sub.oral": [" · {0} mundtlig-ord i {1} emner", " · {0} oral words in {1} topics"],
-    "of.sub.read": [" · {0} læse-ord", " · {0} reading words"],
     "of.dict.qp": ["Skriv det, du hører.", "Type what you hear."],
     "of.build.qw": ["Byg en sætning med «{0}»", "Build a sentence with “{0}”"],
     "of.more": ["{0} nye ord", "{0} new words"],
@@ -559,6 +556,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.day.later.none": ["Ordene kommer igen her", "Your words come back here"],
     "of.day.waiting": ["{0} flere ord venter", "{0} more words are waiting"],
     "of.day.waiting1": ["{0} ord mere venter", "{0} more word is waiting"],
+    "of.slide": ["Side {0} af {1}", "Page {0} of {1}"],
     "of.how": ["Sådan virker det", "How it works"],
     "of.all": ["Alle emner", "All topics"],
     "of.menu": ["Mere", "More"],
@@ -595,7 +593,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.new": ["Ny", "New"],
     "of.box": ["Kasse {0}", "Box {0}"],
     "of.known": ["Kan udenad", "Known by heart"],
-    "of.run": ["{0} af 3 rigtige i træk", "{0} of 3 right in a row"],
+    "of.run": ["{0} af 3 dage", "{0} of 3 days"],
     "of.d.today": ["i dag", "today"],
     "of.d.tomorrow": ["i morgen", "tomorrow"],
     "of.d.date": ["{0}. {1}", "{0} {1}"],
@@ -665,7 +663,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     "of.typed": ["Du skrev «{0}».", "You wrote “{0}”."],
     "of.built": ["Du byggede: «{0}»", "You built: “{0}”"],
     "of.trap": ["«{0}» hører ikke til her.", "“{0}” does not belong here."],
-    "of.run.typing": ["3 af 3 – nu mangler en skriveøvelse", "3 of 3 – a typing exercise is still to come"],
+    "of.run.typing": ["2 af 3 dage – mangler en skriveøvelse", "2 of 3 days – a typing exercise is still to come"],
     "of.rule.v2": ["Ordstilling: subjektet først, så verbet på plads 2.", "Word order: the subject first, then the verb in second place."],
     "of.rule.inversion": ["Inversion: står et andet led først, kommer verbet før subjektet.", "Inversion: when another part comes first, the verb comes before the subject."],
     "of.rule.question_wh": ["Spørgsmål: spørgeord, så verbum, så subjekt.", "Question: question word, then verb, then subject."],
@@ -1502,7 +1500,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function holesOf(r) {
     const p = r.kan ? Math.min(9, Math.max(1, Math.round(r.kan / r.n * 10))) : 0;
-    return el("span", { class: "ord-rowholes", "aria-hidden": "true" }, ...Array.from({ length: 10 }, (_, i) => el("i", i < p ? { class: "p" } : null)));
+    return el("span", { class: "ord-rowbar", "aria-hidden": "true" }, el("i", { style: "width:" + p * 10 + "%" }));
   }
   const topicRow = (r, holes) => rowButton(r.c, r.da, r.en, holes || r.kan ? t("of.row.kan", r.kan, r.n) : tn("of.row.words", r.n), holes ? holesOf(r) : null);
   function foldOf(id, key, list, openNow) {
@@ -2824,7 +2822,7 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
     return el("div", { class: "ord-exrow" }, el("span", { class: "ord-ex-lbl" }, t("of.ex")), el("p", { class: "ord-ex", lang: "da" }, ...hlNodes(w.ex)), exEn(w.ex));
   }
   function dotsFor(id) {
-    const it = load().p.items[id], run = it ? it.run : 0, k = Math.min(run, 3);
+    const it = load().p.items[id], run = it ? it.run : 0, k = known(it) ? 3 : Math.min(run, 2);   // never 3 of 3 unless known
     return el("div", { class: "ord-dots", "data-word": id },
       ...[0, 1, 2].map(i => el("span", { class: "ord-dot" + (i < k ? " on" : ""), "aria-hidden": "true" })),
       el("span", { class: "ord-dots-t" }, known(it) ? t("of.known") : run >= 3 ? t("of.run.typing") : t("of.run", k)));
@@ -3168,14 +3166,14 @@ dialog#ordConfirm p { margin: 0 0 16px; color: var(--soft); }
   }
   function showIntro(i = 0) {
     const s = SLIDES[i], last = i === SLIDES.length - 1;
-    const btn = (id, cls, key, fn) => { const b = el("button", { type: "button", id, class: "btn ord-btn " + cls }, key); b.addEventListener("click", fn); return b; };
+    const btn = (id, cls, da, en, fn) => { const b = bi("button", da, en, { type: "button", id, class: "btn ord-btn " + cls }); b.addEventListener("click", fn); return b; };
     const body = s.body();
     introEl.replaceChildren(...[
-      el("div", { class: "ord-bars", role: "img", "aria-label": "Side " + (i + 1) + " af " + SLIDES.length }, ...SLIDES.map((_, n) => el("i", n <= i ? { class: "on" } : null))),
+      el("div", { class: "ord-bars", role: "img", "aria-label": t("of.slide", i + 1, SLIDES.length) }, ...SLIDES.map((_, n) => el("i", n <= i ? { class: "on" } : null))),
       bi("h1", s.h[0], s.h[1], { tabindex: "-1" }), bi("p", s.p[0], s.p[1]),
       body.length ? el("div", { class: "k-card ord-intro-card" }, ...body) : null,
-      btn("ordIntroNext", last ? "go big" : "solid big", last ? "Start her" : "Næste", () => (last ? closeIntro() : showIntro(i + 1))),
-      i ? btn("ordIntroBack", "text", "Tilbage", () => showIntro(i - 1)) : btn("ordIntroSkip", "text", "Spring over", closeIntro)].filter(Boolean));
+      btn("ordIntroNext", last ? "go big" : "solid big", ...(last ? ["Start her", "Start here"] : ["Næste", "Next"]), () => (last ? closeIntro() : showIntro(i + 1))),
+      i ? btn("ordIntroBack", "text", "Tilbage", "Back", () => showIntro(i - 1)) : btn("ordIntroSkip", "text", "Spring over", "Skip", closeIntro)].filter(Boolean));
     startEl.hidden = true; introEl.hidden = false;
     window.scrollTo(0, 0);
     introEl.querySelector("h1").focus({ preventScroll: true });

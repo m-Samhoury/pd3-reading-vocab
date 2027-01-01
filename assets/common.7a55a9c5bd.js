@@ -1301,7 +1301,6 @@ const PD3 = (() => {
     "sync.btn": ["Flyt fremskridt", "Move progress"],
     "sync.btn.on": ["Flyt fremskridt (synkroniseret)", "Move progress (synced)"],
     "sync.btn.new": ["Flyt fremskridt (nyt fremskridt venter)", "Move progress (new progress waiting)"],
-    "sync.btn.short": ["Flyt fremskridt", "Move progress"],
   });
 
   // With a code connected, "only in this browser" is no longer true for the synced pages.
@@ -1429,7 +1428,7 @@ const PD3 = (() => {
   function updateButton() {
     const on = syncedOk(), news = PD3Sync.pending(), label = t(news ? "sync.btn.new" : on ? "sync.btn.on" : "sync.btn");
     btn.title = label; btn.setAttribute("aria-label", label);
-    const txt = btn.querySelector(".syncbtn-t"); if (txt) txt.textContent = t("sync.btn.short");
+    const txt = btn.querySelector(".syncbtn-t"); if (txt) txt.textContent = t("sync.btn");
     btn.classList.toggle("on", on);
     btn.classList.toggle("news", news);
   }
@@ -1586,7 +1585,8 @@ const PD3 = (() => {
     const steps = el("ol", { class: "syncsteps" },
       el("li", null, bi("Åbn siden på den gamle enhed.", "Open the page on the old device.")),
       el("li", null, bi("Tryk Flyt fremskridt, så Send herfra.", "Tap Flyt fremskridt, then Send herfra.")),
-      el("li", null, bi("Scan QR-koden her, eller skriv koden.", "Scan the QR code here, or type the code.")));
+      el("li", null, camOk() ? bi("Scan QR-koden her, eller skriv koden.", "Scan the QR code here, or type the code.")
+        : bi("Scan QR-koden med telefonens kamera, eller skriv koden.", "Scan the QR code with your phone's camera, or type the code.")));
     delPanel = panels.del = el("div", { id: "syncPanel-del" });
     panels.scan = el("div", { id: "syncPanel-scan", hidden: true }, steps, buildScan());
     pop = el("div", { class: "syncpop sheet", role: "dialog", "aria-labelledby": "syncTitle", hidden: true },

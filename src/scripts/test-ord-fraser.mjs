@@ -1928,9 +1928,9 @@ const rightAll = () => ({ right: true, via: "tap" });
   await tap("#ordList summary", 150);
   const note = await txt("#ordListNote");
   check("P-1 the open list explains the boxes in one line (Kasse 0 = fejl, højere = sjældnere)", await vis("#ordListNote") && /højere kasse/i.test(note) && /Kasse 0/.test(note), note);
-  check("P-1 each seen word shows x af 3 rigtige i træk in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList tr[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 rigtige i træk" && r("hyggelig").textContent.trim() === "0 af 3 rigtige i træk" && !r("weekend"); })()`));
+  check("P-1 each seen word shows x af 3 dage in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList tr[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 dage" && r("hyggelig").textContent.trim() === "0 af 3 dage" && !r("weekend"); })()`));
   await tap(".langbtn", 250);
-  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList tr[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 right in a row");
+  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList tr[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 days");
   await tap(".langbtn", 250);
   check("P-6 the sound note names no one button (PD3-90: any row starts a round)", (await txt(".ord-soundnote")) === "Ordene bliver læst op, når du starter en runde.", await txt(".ord-soundnote"));
   await exec7();
@@ -1956,7 +1956,7 @@ const rightAll = () => ({ right: true, via: "tap" });
     if (c.kind === "match" && !c.retry) matchDots = await count(".ord-dots");
   } });
   const st = await stored();
-  check("L-2 the first sheet shows 3 dots, 1 filled, and 1 af 3 rigtige i træk", firstSheet && firstSheet.dots === 3 && firstSheet.on === 1 && firstSheet.t === "1 af 3 rigtige i træk" && firstSheet.hidden, firstSheet);
+  check("L-2 the first sheet shows 3 dots, 1 filled, and 1 af 3 dage", firstSheet && firstSheet.dots === 3 && firstSheet.on === 1 && firstSheet.t === "1 af 3 dage" && firstSheet.hidden, firstSheet);
   check("L-2 the all-right final Match par sheet shows no dots", matchDots === 0, matchDots);
   check("L-2 after a clean round the 5 words are stored {box 1, due T+1, run 1, seen T, last T, fejl null, n 1, w 0}", st && st.v === 1 && IDS.every(id => st.items[id] && JSON.stringify(sub(st.items[id], ["box", "due", "run", "seen", "last", "fejl", "n", "w"])) === JSON.stringify({ box: 1, due: T1, run: 1, seen: T, last: T, fejl: null, n: 1, w: 0 })) && Object.keys(st.items).length === 5, st);
   await toStart();
@@ -2025,7 +2025,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   });
   const mi = log.cards.findIndex(c => c.kind === "hear" && c.word === "weekend");
   check("L-5 the missed word comes back as the PD3-12 retry Match par two cards later", mi >= 0 && log.cards[mi + 3] && log.cards[mi + 3].kind === "match" && log.cards[mi + 3].retry === true, kindSeq(log));
-  check("L-5 the wrong sheet shows 0 of 3 dots filled", weekendDots && weekendDots.dots === 3 && weekendDots.on === 0 && weekendDots.t === "0 af 3 rigtige i træk", weekendDots);
+  check("L-5 the wrong sheet shows 0 of 3 dots filled", weekendDots && weekendDots.dots === 3 && weekendDots.on === 0 && weekendDots.t === "0 af 3 dage", weekendDots);
   const st = await stored();
   check("L-5 weekend is {box 0, due T+1, fejl T, run 0} even after the retry and the final Match par were answered right", st.items.weekend && JSON.stringify(sub(st.items.weekend, ["box", "due", "fejl", "run"])) === JSON.stringify({ box: 0, due: T1, fejl: T, run: 0 }), st.items.weekend);
   const raw = await lsGet(KEY);
@@ -2057,7 +2057,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   await tap("#ordList summary", 150);
   check("L-6 the list marks it Kan udenad (box 3, typed right)", await ev(`(() => { const l = document.querySelector('#ordList tr[data-word="laenge"]'); return !!l.querySelector(".ord-li-known") && l.querySelector(".ord-li-known").textContent.trim() === "Kan udenad" && l.querySelector(".ord-li-box").textContent.trim() === "Kasse 3"; })()`));
   o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 1 }) });
-  check("L-6 twin: run 2 right on step 1 (a pick, not typed): 3 filled dots and 3 af 3 – nu mangler en skriveøvelse, not Kan udenad", o.kind === "hear" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse", o);
+  check("L-6 twin: run 2 right on step 1 (a pick, not typed): 2 filled dots and 2 af 3 dage – mangler en skriveøvelse, not Kan udenad", o.kind === "hear" && o.on === 2 && o.dotsT === "2 af 3 dage – mangler en skriveøvelse", o);
 }
 
 // ── L-7 exercises by box (AC-8; PD3-14: box-3 words with no step derive step 3 and get Byg sætningen) ──────────────
@@ -2586,7 +2586,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("K-9 and the list badge shows", await exists('#ordList tr[data-word="laenge"] .ord-li-known'));
   o = await firstAnswer({ laenge: mk({ box: 2, due: T, run: 2, step: 4 }) });
   const it = o.st.items.laenge;
-  check("K-9 run 2, step 4 (build) right: 3 dots and the typing line, no Kan udenad", o.kind === "build" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse" && it.run === 3 && it.rs === 4 && it.step === 5, [o.dotsT, it]);
+  check("K-9 run 2, step 4 (build) right: 2 dots and the typing line, no Kan udenad", o.kind === "build" && o.on === 2 && o.dotsT === "2 af 3 dage – mangler en skriveøvelse" && it.run === 3 && it.rs === 4 && it.step === 5, [o.dotsT, it]);
   await toStart(); await tap("#ordList summary", 150);
   check("K-9 and the list shows no badge", !await exists('#ordList tr[data-word="laenge"] .ord-li-known'));
   o = await firstAnswer({ laenge: { ...it, due: T1 } }, { today: T1 });
@@ -4310,8 +4310,8 @@ check("O-16 the page's source never names the device voice", !/speechSynthesis|S
     const got = await goingRows(), more = await foldRows("more");
     check("N90-6 seven started: I gang shows the 5 latest, latest first", deq(got, seven.slice(2).reverse().map(k => "topic:" + k)), got);
     check("N90-6 Flere i gang holds the other 2, closed, in Danish order", more.length === 2 && !await ev(`document.querySelector('[data-fold="more"]').open`) && deq([...more].sort(), seven.slice(0, 2).map(k => "topic:" + k).sort()), more);
-    check("N90-6 an I gang row says «Du kan 1 af N» with ten holes, one filled", /^Du kan 1 af \d+$/.test(await line(got[0])) && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowholes i`) === 10 && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowholes i.p`) === 1);
-    check("N90-6 the row holes are solid 10 px pills, not the word card's dashed dots", await ev(`[...document.querySelectorAll(".ord-going .ord-rowholes i")].every(x => { const c = getComputedStyle(x); return c.height === "10px" && c.borderTopStyle !== "dashed"; }) && !document.querySelector("#ordStart .ord-holes")`) === true, null);
+    check("N90-6 an I gang row says «Du kan 1 af N» with a thin bar", /^Du kan 1 af \d+$/.test(await line(got[0])) && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowbar i`) === 1 && await ev(`document.querySelector('.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowbar i').offsetWidth > 0`));
+    check("N90-6 the row bar is thin (4 px), and no step bar is left", await ev(`[...document.querySelectorAll(".ord-going .ord-rowbar")].every(x => x.offsetHeight === 4) && !document.querySelector("#ordStart .ord-holes")`) === true, null);
     for (const lang of ["da", "en"]) for (const dark of [false, true]) {
       await full(seedP({ ...marked, [hardId]: going({ w: 3 }) }), { width: 375, height: 812, dark, lang });
       const r = await ev(`(() => { const lim = innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom); return [["#ordGo"], [".ord-day.now"]].map(([q]) => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().bottom <= lim; }).concat(scrollY === 0, document.documentElement.scrollWidth <= 375); })()`);
@@ -4488,6 +4488,16 @@ async function n91() {
   check("N91-11 light or dark switches from Mere", await ev(`document.documentElement.dataset.theme`) !== th);
   await tap("#ordMenuClose", 200);
   check("N91-11 Mere closes and focus is back on its button", !await ev(`document.querySelector("#ordMenu").open`) && await ev(`document.activeElement === document.querySelector(".ord-menubtn")`));
+  await raw({}, { width: 375 });
+  await tap("#ordIntroNext", 150); await tap("#ordIntroBack", 150);
+  check("N91-8a Tilbage goes back one slide", await txt("#ordIntro h1 span") === "Ord kommer igen");
+  await tap("#ordIntroSkip", 250);
+  await send("Page.reload", {}); await sleep(800);
+  check("N91-8b after Spring over a reload shows the start screen, not the slides", await vis("#ordStart") && !await vis("#ordIntro"));
+  await raw({}, { width: 375 });
+  check("N91-8c the slide buttons have English under the Danish", await ev(`["#ordIntroNext", "#ordIntroSkip"].every(s => { const e = document.querySelector(s + " .en"); return !!e && e.getClientRects().length > 0; })`) && await txt("#ordIntroNext .en") === "Next" && await txt("#ordIntroSkip .en") === "Skip", await ev(`document.querySelector("#ordIntro").innerText`));
+  await raw({ "pd3.sync.v1": JSON.stringify({ code: "ABCDEFGHJKMNPQRS" }) }, { width: 375 });
+  check("N91-8d a saved sync code: no introduction", !await vis("#ordIntro"));
   check("N91 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
   if (process.env.ONLY === "N91") { console.log(failures ? `\n${failures} check(s) FAILED (ONLY=N91).` : "\nall N91 checks passed (ONLY=N91)."); process.exit(failures ? 1 : 0); }
 }

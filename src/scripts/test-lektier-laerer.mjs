@@ -157,7 +157,7 @@ await ev(`document.querySelector("#app .btn.go").click()`);
 check("39 no sync code: the button opens the sync panel", await waitFor(`document.querySelector(".syncpop") && !document.querySelector(".syncpop").hidden`));
 await ev(`document.querySelector("#app .btn.go").click()`);
 check("39 no sync code: a second press keeps the panel open", await ev(`document.querySelector(".syncpop").hidden`) === false);
-check("39 no sync code: it opens on Scan", await ev(`document.querySelector("#syncTab-scan").getAttribute("aria-selected")`) === "true");
+check("39 no sync code: it opens on Hent hertil (scan)", await ev(`(() => { const p = document.querySelector("#syncPanel-scan"); return !!p && !p.hidden && p.getClientRects().length > 0; })()`) === true);
 noErrors("39 no code");
 await each("39-nosync", async n => { await open({}); await layout(n); await shot(n); });
 
