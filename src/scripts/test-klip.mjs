@@ -146,7 +146,7 @@ async function load(file, { width = 1280, dark = false, lang = "da", seed = {}, 
   const url = rawUrl || ("file://" + path.join(siteRoot, file) + hash);
   const base = "file://" + path.join(siteRoot, "index.html");
   if (!visited) { await send("Page.navigate", { url: base }); await sleep(500); visited = true; }
-  const entries = Object.entries({ ...(theme ? { "pd3.theme": dark ? "dark" : "light" } : {}), "pd3.lang": lang, ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
+  const entries = Object.entries({ ...(theme ? { "pd3.theme": dark ? "dark" : "light" } : {}), "pd3.lang": lang, "pd3-ord:intro:v1": "1", ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
   await ev(`try { localStorage.clear(); for (const [k, v] of ${JSON.stringify(entries)}) localStorage.setItem(k, v); } catch (e) {} 1`);
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
   await send("Page.navigate", { url });
@@ -239,10 +239,10 @@ if (insetsOk) {
 for (const width of [641, 667, 700, 739, 768, 859, 860, 1024, 1100, 1280]) for (const lang of width < 860 ? ["da", "en"] : ["da"]) for (const file of width === 1280 ? PAGES : ["index.html", "mundtlig.html", "ord-fraser.html"]) {
   await load(file, { width, lang });
   const r = await ev(`(async () => { await document.fonts.ready; const n = document.querySelector(".nav"), as = [...n.querySelectorAll("a")], cs = getComputedStyle(n), tb = document.querySelector(".topbar-in").getBoundingClientRect();
-    const mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }, ys = [n, document.querySelector(".brand"), document.querySelector(".langbtn"), document.querySelector(".themebtn")].map(mid);
+    const mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }, tool = [...document.querySelectorAll(".topbar .langbtn, .topbar .ord-menubtn")].find(e => e.offsetParent), ys = [n, document.querySelector(".brand"), tool, [...document.querySelectorAll(".topbar .themebtn, .topbar .syncbtn")].find(e => e.offsetParent)].filter(Boolean).map(mid);
     const nr = n.getBoundingClientRect();
     return { pos: cs.position, inBar: nr.top >= tb.top - 1 && nr.bottom <= tb.bottom + 1, oneRow: new Set(as.map(a => Math.round(a.getBoundingClientRect().top))).size === 1, rowOK: Math.max(...ys) - Math.min(...ys) < 10,
-      fits: n.scrollWidth <= n.clientWidth && as.every(a => a.getBoundingClientRect().right <= nr.right + 0.5), linkMid: Math.max(...as.map(a => Math.abs(mid(a) - mid(document.querySelector('.langbtn'))))), over: document.documentElement.scrollWidth > innerWidth, minH: Math.min(...as.map(a => a.getBoundingClientRect().height)), icons: getComputedStyle(as[0], "::after").display }; })()`);
+      fits: n.scrollWidth <= n.clientWidth && as.every(a => a.getBoundingClientRect().right <= nr.right + 0.5), linkMid: Math.max(...as.map(a => Math.abs(mid(a) - mid(tool)))), over: document.documentElement.scrollWidth > innerWidth, minH: Math.min(...as.map(a => a.getBoundingClientRect().height)), icons: getComputedStyle(as[0], "::after").display }; })()`);
   check(`K-4 ${file} ${width} ${lang}: five links in the top bar on one row with the tools, every link fully visible, centred with the tools, no sideways scroll`, r.pos !== "fixed" && r.inBar && r.oneRow && r.rowOK && r.fits && r.linkMid <= 6 && !r.over && r.minH >= 44 && (width >= 1100) === (r.icons !== "none"), r);
 }
 
