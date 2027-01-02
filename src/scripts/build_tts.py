@@ -43,6 +43,7 @@ A request that would overdraw the budget is not sent: the run stops, keeps what 
 (HTTP 402 or any credit or billing error included) no queued request is sent: the pool is shut down with cancel_futures=True.
 --reserve cartesia:1000 keeps that much of the month's budget free for the exam questions (every other kind stops before it).
 --bank-only sends only bank texts and keeps every old recording and manifest entry.
+--slow-only sends only slow recordings of texts that have none (the free fish model refuses a speed: use --only cartesia).
 --only fish limits the run to one provider (the free fish.audio model, s2.1-pro-free; a model without -free is refused).
 
 API keys come from the env var or key file named in src/tts.json (FISH_API_KEY / ~/.config/fish-audio/key,
@@ -501,6 +502,7 @@ def main():
     ap.add_argument("--no-reading", action="store_true", help="leave out the reading words (data/words.json)")
     ap.add_argument("--bank", default=BANK, metavar="DIR", help="folder of the sentence bank; missing = no bank")
     ap.add_argument("--bank-only", action="store_true", help="send only bank texts; keep every old recording and entry")
+    ap.add_argument("--slow-only", action="store_true", help="send only the missing slow recordings")
     ap.add_argument("--reserve", action="append", default=[], metavar="PROVIDER:N",
                     help="keep N of the provider's month budget for the exam questions (e.g. cartesia:1000)")
     ap.add_argument("--dry-run", action="store_true")
@@ -589,6 +591,8 @@ def main():
                 todo.append((i, kind, t, v, speed))
     if a.bank_only:             # filter what is sent, never items: the manifest and the clean-up are made from items
         todo = [x for x in todo if x[1] == "bank"]
+    if a.slow_only:
+        todo = [x for x in todo if x[3] == "slow" and x[2] not in old["slow"]]      # never re-record one that has a file
     if a.limit:
         todo = todo[:a.limit]
     plan, b, hold = [], dict(budget), {}

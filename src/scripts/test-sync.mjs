@@ -948,13 +948,14 @@ await I.close();
   check("21 the start screen shows the other device's word without a reload or a note", await P.ev(`window.__m`) === 1 && await rows() === before + 1 && await P.ev(`document.querySelectorAll(".syncnote").length`) === 0, [before, await rows()]);
   // a running session is never reloaded, and keeps its card and its answers
   await P.click("#ordGo"); await sleep(300);
-  for (let i = 0; i < 8 && !await P.ev(`!!document.querySelector("#ordCard .ord-choice")`); i++) { await P.click("#ordNext"); await sleep(300); }
+  const CHOICE = "#ordCard .ord-choice, #ordCard button.ord-pic";      // which card comes first depends on the day and the shuffle: a word or a picture choice
+  for (let i = 0; i < 8 && !await P.ev(`!!document.querySelector(${JSON.stringify(CHOICE)})`); i++) { await P.click("#ordNext"); await sleep(300); }
   const card = () => P.ev(`document.querySelector("#ordCard").innerHTML`);
   const shown = await card();
   const q2 = await Q.json(K); q2.items.remote_mid = word("2026-12-22", 1); await Q.set(K, q2); await Q.sync(); await P.sync(); await sleep(200);
   check("21 a sync during a session: no reload, no note, the same card", await P.ev(`window.__m`) === 1 && await P.ev(`document.querySelectorAll(".syncnote").length`) === 0 && await card() === shown && !!(await items(P)).remote_mid);
   const had = JSON.stringify(await items(P));
-  await P.click("#ordCard .ord-choice"); await sleep(500);
+  await P.click(CHOICE); await sleep(500);
   const now = await items(P);
   check("21 an answer after that sync is stored next to what arrived", !!now.remote_mid && JSON.stringify(now) !== had, Object.keys(now));
   await P.sync(); await Q.sync();
