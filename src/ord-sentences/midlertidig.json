@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "e:midlertidig",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en midlertidig stilling"
+  },
+  {
+   "label": "et-ord",
+   "form": "et midlertidigt job"
+  },
+  {
+   "label": "Flertal",
+   "form": "midlertidige stillinger"
+  },
+  {
+   "label": "Med verbum",
+   "form": "lukket midlertidigt"
+  }
+ ],
+ "words": [
+  "midlertidig",
+  "midlertidigt",
+  "midlertidige"
+ ],
+ "partner": "en midlertidig stilling · midlertidigt lukket",
+ "family": "en tid → midlertidig",
+ "home": {
+  "id": "h",
+  "da": "Flere unge arbejder i midlertidige stillinger.",
+  "en": "More young people work in temporary jobs.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:midlertidig_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En lærer er syg, og en anden underviser klassen i tre uger.",
+   "o": [
+    "En lærer er syg, og en anden underviser klassen i tre uger.",
+    "En lærer har haft den samme klasse i ni år.",
+    "En lærer bliver ansat for resten af livet."
+   ],
+   "why": {
+    "da": "Kun for en kort tid = midlertidig.",
+    "en": "Only for a short time = temporary."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Vi har fået et midlertidigt kontor i kælderen.",
+   "en": "We have got a temporary office in the basement.",
+   "a": "midlertidigt",
+   "o": [
+    "midlertidigt",
+    "midlertidig",
+    "midlertidige"
+   ],
+   "why": {
+    "da": "et kontor: -t.",
+    "en": "et kontor: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun har fundet et ___ job på et hotel.",
+   "en": "She has found a temporary job at a hotel.",
+   "a": "midlertidigt",
+   "o": [
+    "midlertidigt",
+    "midlertidig",
+    "midlertidige"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et job: -t.",
+    "en": "et job: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der er kun ___ stillinger i firmaet.",
+   "en": "There are only temporary jobs in the company.",
+   "a": "midlertidige",
+   "o": [
+    "midlertidige",
+    "midlertidig",
+    "midlertidigt"
+   ],
+   "clue": "stillinger",
+   "why": {
+    "da": "stillinger er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Broen er ___ lukket på grund af storm.",
+   "en": "The bridge is temporarily closed because of a storm.",
+   "a": "midlertidigt",
+   "o": [
+    "midlertidigt",
+    "midlertidige",
+    "midlertiden"
+   ],
+   "clue": "lukket",
+   "why": {
+    "da": "Med et verbum (lukket): ikke -e.",
+    "en": "With a verb form: not -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:midlertidig_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Det er kun en midlertidig løsning.",
+   "en": "It is only a temporary solution.",
+   "a": "We will find something better later.",
+   "o": [
+    "We will find something better later.",
+    "This is how it will stay.",
+    "There is no solution."
+   ],
+   "why": {
+    "da": "midlertidig = ikke for altid.",
+    "en": "not for ever."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:midlertidig_1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Han fik en ___ opholdstilladelse på to år.",
+   "en": "He got a temporary residence permit for two years.",
+   "a": "midlertidig",
+   "clue": "en",
+   "why": {
+    "da": "en tilladelse: ingen ending.",
+    "en": "en tilladelse: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "sense",
+   "da": "Med en kort midlertidig ansættelse er man ikke sikret alle disse fordele.",
+   "en": "With a short temporary employment you are not guaranteed all these advantages.",
+   "a": "a job that ends after some time",
+   "o": [
+    "a job that ends after some time",
+    "a job with low pay",
+    "a job in the evening"
+   ],
+   "why": {
+    "da": "midlertidig = slutter igen.",
+    "en": "It ends again."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2020v",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har et midlertidigt job.",
+   "en": "I have a temporary job.",
+   "ok": [
+    "Jeg har et midlertidigt job",
+    "Jeg har et midlertidigt arbejde"
+   ],
+   "why": {
+    "da": "et job: -t.",
+    "en": "et job: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Butikken er midlertidigt lukket.",
+   "en": "The shop is temporarily closed.",
+   "ok": [
+    "Butikken er midlertidigt lukket",
+    "Butikken er lukket midlertidigt",
+    "Forretningen er midlertidigt lukket",
+    "Butikken har midlertidigt lukket",
+    "Butikken har lukket midlertidigt",
+    "Forretningen er lukket midlertidigt",
+    "Forretningen har midlertidigt lukket"
+   ],
+   "why": {
+    "da": "Med et verbum: -t.",
+    "en": "With a verb form: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Mange flygtninge bor i ___ boliger.",
+   "en": "Many refugees live in temporary homes.",
+   "a": "midlertidige",
+   "clue": "boliger",
+   "why": {
+    "da": "boliger er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Jeg bor midlertidigt hos min søster.",
+   "en": "I am living with my sister temporarily.",
+   "a": "midlertidigt",
+   "o": [
+    "midlertidigt",
+    "midlertidig",
+    "midlertidige"
+   ],
+   "why": {
+    "da": "Fortæller om bor: -t.",
+    "en": "It describes the verb: -t."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:midlertidig_2"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Chefen har ansat en ___ vikar.",
+   "en": "The boss has hired a temporary substitute.",
+   "a": "midlertidig",
+   "o": [
+    "midlertidig",
+    "midlertidigt",
+    "midlertidige"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en vikar: ingen ending.",
+    "en": "en vikar: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

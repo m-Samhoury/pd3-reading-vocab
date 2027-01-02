@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "e:vaesentlig",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en væsentlig del"
+  },
+  {
+   "label": "et-ord",
+   "form": "et væsentligt problem"
+  },
+  {
+   "label": "Flertal",
+   "form": "væsentlige dele"
+  },
+  {
+   "label": "Foran komparativ",
+   "form": "væsentligt bedre"
+  }
+ ],
+ "words": [
+  "væsentlig",
+  "væsentligt",
+  "væsentlige"
+ ],
+ "partner": "en væsentlig del af + noget",
+ "family": "et væsen → væsentlig → uvæsentlig",
+ "home": {
+  "id": "h",
+  "da": "Eksporten er en væsentlig del af økonomien.",
+  "en": "Exports are a significant part of the economy.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:vaesentlig_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Halvdelen af byens penge kommer fra havnen.",
+   "o": [
+    "Halvdelen af byens penge kommer fra havnen.",
+    "En krone af byens penge kommer fra havnen.",
+    "Byen har slet ingen havn."
+   ],
+   "why": {
+    "da": "En stor og vigtig del = en væsentlig del.",
+    "en": "A large and important part."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Lad os tale om det væsentlige nu.",
+   "en": "Let us talk about what is essential now.",
+   "a": "væsentlige",
+   "o": [
+    "væsentlige",
+    "væsentlig",
+    "væsentligt"
+   ],
+   "why": {
+    "da": "det + adjektiv alene: -e.",
+    "en": "det + adjective alone: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Søvn er en ___ del af et sundt liv.",
+   "en": "Sleep is an essential part of a healthy life.",
+   "a": "væsentlig",
+   "o": [
+    "væsentlig",
+    "væsentligt",
+    "væsentlige"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en del: ingen ending.",
+    "en": "en del: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Rapporten peger på tre ___ problemer.",
+   "en": "The report points to three significant problems.",
+   "a": "væsentlige",
+   "o": [
+    "væsentlige",
+    "væsentlig",
+    "væsentligt"
+   ],
+   "clue": "tre",
+   "why": {
+    "da": "tre → flertal: -e.",
+    "en": "three → plural: -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:vaesentlig_4"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Det nye job er ___ bedre.",
+   "en": "The new job is considerably better.",
+   "a": "væsentligt",
+   "o": [
+    "væsentligt",
+    "væsentlige",
+    "væsen"
+   ],
+   "clue": "bedre",
+   "why": {
+    "da": "Foran bedre: aldrig -e.",
+    "en": "Before a comparative: never -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:vaesentlig_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "makker",
+   "type": "pick",
+   "da": "Musik er en væsentlig del ___ mit liv.",
+   "en": "Music is an essential part of my life.",
+   "a": "af",
+   "o": [
+    "af",
+    "i",
+    "for",
+    "til"
+   ],
+   "clue": "del",
+   "why": {
+    "da": "en del af + noget",
+    "en": "a part of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange mener, at det moderne arbejdsliv har en væsentlig del af skylden.",
+   "en": "Many think that modern working life has a large part of the blame.",
+   "a": "Modern working life is an important reason.",
+   "o": [
+    "Modern working life is an important reason.",
+    "Modern working life has nothing to do with it.",
+    "Modern working life is better than before."
+   ],
+   "why": {
+    "da": "en væsentlig del = en stor del.",
+    "en": "a large part."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2017s",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Det er et ___ spørgsmål, som vi må svare på.",
+   "en": "It is an essential question that we have to answer.",
+   "a": "væsentligt",
+   "clue": "et",
+   "why": {
+    "da": "et spørgsmål: -t.",
+    "en": "et spørgsmål: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en væsentlig forskel.",
+   "en": "It is a significant difference.",
+   "ok": [
+    "Det er en væsentlig forskel"
+   ],
+   "why": {
+    "da": "en forskel: ingen ending.",
+    "en": "en forskel: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Maden er væsentligt billigere her.",
+   "en": "The food is considerably cheaper here.",
+   "ok": [
+    "Maden er væsentligt billigere her",
+    "Maden er væsentlig billigere her",
+    "Her er maden væsentligt billigere",
+    "Her er maden væsentlig billigere"
+   ],
+   "why": {
+    "da": "Foran billigere: -t.",
+    "en": "Before a comparative: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Lægen stillede et par ___ spørgsmål.",
+   "en": "The doctor asked a few essential questions.",
+   "a": "væsentlige",
+   "clue": "et par",
+   "why": {
+    "da": "et par + flertal: -e.",
+    "en": "a couple of + plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "hear",
+   "da": "Togene kører væsentligt hurtigere i dag end dengang.",
+   "en": "The trains run considerably faster today than back then.",
+   "a": "væsentligt",
+   "o": [
+    "væsentligt",
+    "væsentligste",
+    "væsentlige"
+   ],
+   "why": {
+    "da": "Foran hurtigere: -t.",
+    "en": "Before a comparative: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der er en væsentlig forskel på de to telefoner.",
+   "en": "There is a significant difference between the two phones.",
+   "a": "The phones are quite different.",
+   "o": [
+    "The phones are quite different.",
+    "The phones are almost the same.",
+    "The phones cost the same."
+   ],
+   "why": {
+    "da": "væsentlig = stor eller vigtig.",
+    "en": "big or important."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:vaesentlig_1"
+   }
+  }
+ ]
+}

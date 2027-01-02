@@ -1,0 +1,285 @@
+{
+ "v": 1,
+ "id": "e:uforudsigelig",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en uforudsigelig chef"
+  },
+  {
+   "label": "et-ord",
+   "form": "et uforudsigeligt arbejdsliv"
+  },
+  {
+   "label": "Flertal",
+   "form": "uforudsigelige priser"
+  }
+ ],
+ "words": [
+  "uforudsigelig",
+  "uforudsigeligt",
+  "uforudsigelige"
+ ],
+ "partner": "gøre noget uforudsigeligt",
+ "family": "forudsige → forudsigelig → uforudsigelig",
+ "home": {
+  "id": "h",
+  "da": "Min chef er helt uforudsigelig om morgenen.",
+  "en": "My boss is completely unpredictable in the morning.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:uforudsigelig_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Solen skinner, og fem minutter senere er det stormvejr.",
+   "o": [
+    "Solen skinner, og fem minutter senere er det stormvejr.",
+    "Solen står op hver morgen.",
+    "Bussen kommer klokken otte hver dag."
+   ],
+   "why": {
+    "da": "Man ved ikke, hvad der sker = uforudsigeligt.",
+    "en": "You cannot know what will happen."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Ens arbejdsliv vil ofte være uforudsigeligt uden et fast job.",
+   "en": "Your working life will often be unpredictable without a permanent job.",
+   "a": "uforudsigeligt",
+   "o": [
+    "uforudsigeligt",
+    "uforudsigelig",
+    "uforudsigelige"
+   ],
+   "why": {
+    "da": "et arbejdsliv: -t.",
+    "en": "et arbejdsliv: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det er en ___ tid for mange virksomheder.",
+   "en": "It is an unpredictable time for many companies.",
+   "a": "uforudsigelig",
+   "o": [
+    "uforudsigelig",
+    "uforudsigeligt",
+    "uforudsigelige"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en tid: ingen ending.",
+    "en": "en tid: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Løse job gør arbejdslivet ___.",
+   "en": "Casual jobs make working life unpredictable.",
+   "a": "uforudsigeligt",
+   "o": [
+    "uforudsigeligt",
+    "uforudsigelig",
+    "uforudsigelige"
+   ],
+   "clue": "arbejdslivet",
+   "why": {
+    "da": "et arbejdsliv: -t.",
+    "en": "et arbejdsliv: -t."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:uforudsigelig_3"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Krigen har gjort priserne ___.",
+   "en": "The war has made prices unpredictable.",
+   "a": "uforudsigelige",
+   "o": [
+    "uforudsigelige",
+    "uforudsigelig",
+    "uforudsigeligt"
+   ],
+   "clue": "priserne",
+   "why": {
+    "da": "priserne er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:uforudsigelig_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vejret i Danmark er ret uforudsigeligt.",
+   "en": "The weather in Denmark is quite unpredictable.",
+   "a": "It can change at any time.",
+   "o": [
+    "It can change at any time.",
+    "It is the same every day.",
+    "It is always bad."
+   ],
+   "why": {
+    "da": "uforudsigeligt = man ved ikke, hvad der kommer.",
+    "en": "you cannot know what comes."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:uforudsigelig_1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Livet med små børn er tit ___.",
+   "en": "Life with small children is often unpredictable.",
+   "a": "uforudsigeligt",
+   "why": {
+    "da": "et liv: -t.",
+    "en": "et liv: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Jeg kan godt lide bogen, fordi slutningen er ___.",
+   "en": "I like the book because the ending is unpredictable.",
+   "a": "uforudsigelig",
+   "o": [
+    "uforudsigelig",
+    "forudsigelig",
+    "forsigtig"
+   ],
+   "why": {
+    "da": "Man kan ikke gætte slutningen: u-.",
+    "en": "You cannot guess the ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hendes arbejdstider er uforudsigelige.",
+   "en": "Her working hours are unpredictable.",
+   "ok": [
+    "Hendes arbejdstider er uforudsigelige",
+    "Hendes arbejdstid er uforudsigelig"
+   ],
+   "why": {
+    "da": "tider er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er et uforudsigeligt job.",
+   "en": "It is an unpredictable job.",
+   "ok": [
+    "Det er et uforudsigeligt job",
+    "Det er et uforudsigeligt arbejde"
+   ],
+   "why": {
+    "da": "et job: -t.",
+    "en": "et job: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kampen fik en uforudsigelig slutning.",
+   "en": "The match had an unpredictable ending.",
+   "a": "uforudsigelig",
+   "o": [
+    "uforudsigelig",
+    "uforudsigeligt",
+    "uforudsigelige"
+   ],
+   "why": {
+    "da": "en slutning: ingen ending.",
+    "en": "en slutning: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "De ___ vagter gør hende stresset.",
+   "en": "The unpredictable shifts make her stressed.",
+   "a": "uforudsigelige",
+   "clue": "De",
+   "why": {
+    "da": "De + adjektiv + flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Trafikken er uforudsigelig, så tag hjemmefra i god tid.",
+   "en": "The traffic is unpredictable, so leave home in good time.",
+   "a": "The trip may take longer than you think.",
+   "o": [
+    "The trip may take longer than you think.",
+    "There is never any traffic.",
+    "You should stay at home."
+   ],
+   "why": {
+    "da": "uforudsigelig = man ved ikke, hvor lang tid det tager.",
+    "en": "you cannot know how long it takes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

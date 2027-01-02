@@ -1,0 +1,315 @@
+{
+ "v": 1,
+ "id": "e:fagforening",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en fagforening"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "fagforeningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "fagforeninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "fagforeningerne"
+  }
+ ],
+ "words": [
+  "fagforening",
+  "fagforeningen",
+  "fagforeninger",
+  "fagforeningerne",
+  "fagforeningernes",
+  "fagforeningens"
+ ],
+ "partner": "medlem af en fagforening · melde sig ind i en fagforening",
+ "family": "fag + forening → en fagforening",
+ "home": {
+  "id": "h",
+  "da": "Fagforeningen kræver højere løn til de ansatte.",
+  "en": "The union demands higher pay for the staff.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:fagforening_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Lise får for lidt i løn og ringer til dem, der hjælper lønmodtagere.",
+   "o": [
+    "Lise får for lidt i løn og ringer til dem, der hjælper lønmodtagere.",
+    "Lise er syg og ringer til lægen.",
+    "Lise spiller fodbold i en klub."
+   ],
+   "why": {
+    "da": "De hjælper med løn og vilkår = fagforening.",
+    "en": "They help with pay and conditions."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Fagforeningerne forhandler om løn.",
+   "en": "The unions negotiate about pay.",
+   "a": "Fagforeningerne",
+   "o": [
+    "Fagforeningerne",
+    "Fagforeningen",
+    "Fagforeninger"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -erne.",
+    "en": "Definite plural: -erne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Ring til din ___ og spørg.",
+   "en": "Call your union and ask.",
+   "a": "fagforening",
+   "o": [
+    "fagforening",
+    "fagforeningen",
+    "fagforeninger"
+   ],
+   "clue": "din",
+   "why": {
+    "da": "din + ental uden -en.",
+    "en": "din + singular without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:fagforening_2"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "To store ___ går sammen til sommer.",
+   "en": "Two big unions will merge this summer.",
+   "a": "fagforeninger",
+   "o": [
+    "fagforeninger",
+    "fagforening",
+    "fagforeningen"
+   ],
+   "clue": "To store",
+   "why": {
+    "da": "to → flertal: -er.",
+    "en": "two → plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flere unge melder sig ind ___ en fagforening.",
+   "en": "More young people are joining a trade union.",
+   "a": "i",
+   "o": [
+    "i",
+    "til",
+    "på",
+    "af"
+   ],
+   "clue": "melder sig",
+   "why": {
+    "da": "melde sig ind i + noget",
+    "en": "join something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:fagforening_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Fagforeningen hjalp mig, da jeg blev fyret.",
+   "en": "The union helped me when I was fired.",
+   "a": "I got help after I lost my job.",
+   "o": [
+    "I got help after I lost my job.",
+    "The union took my job.",
+    "I work for the union."
+   ],
+   "why": {
+    "da": "fagforening = hjælper medlemmer med job og løn.",
+    "en": "helps its members with job and pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hun har meldt sig ud af fagforeningen.",
+   "en": "She has left the union.",
+   "a": "She is no longer a member.",
+   "o": [
+    "She is no longer a member.",
+    "She is a new member.",
+    "She is the leader of the union."
+   ],
+   "why": {
+    "da": "melde sig ud = stoppe som medlem.",
+    "en": "stop being a member."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Min ___ har en advokat, der hjælper medlemmerne.",
+   "en": "My union has a lawyer who helps the members.",
+   "a": "fagforening",
+   "clue": "Min",
+   "why": {
+    "da": "min + ental uden -en.",
+    "en": "min + singular without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er du medlem af en fagforening?",
+   "en": "Are you a member of a trade union?",
+   "ok": [
+    "Er du medlem af en fagforening",
+    "Er du med i en fagforening"
+   ],
+   "why": {
+    "da": "medlem af + noget",
+    "en": "member of"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:fagforening_1"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Fagforeningen hjælper sine medlemmer.",
+   "en": "The union helps its members.",
+   "ok": [
+    "Fagforeningen hjælper sine medlemmer"
+   ],
+   "why": {
+    "da": "sine: fagforeningens egne medlemmer.",
+    "en": "sine = its own members."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "I Danmark har fagforeninger stor indflydelse.",
+   "en": "In Denmark trade unions have great influence.",
+   "a": "fagforeninger",
+   "o": [
+    "fagforeninger",
+    "fagforeningen",
+    "fagforeningerne"
+   ],
+   "why": {
+    "da": "Generelt i flertal: -er.",
+    "en": "In general, plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Der er en ___ til næsten alle slags job.",
+   "en": "There is a union for almost every kind of job.",
+   "a": "fagforening",
+   "clue": "en",
+   "why": {
+    "da": "en + ental.",
+    "en": "en + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg har været medlem ___ fagforeningen i ti år.",
+   "en": "I have been a member of the union for ten years.",
+   "a": "af",
+   "o": [
+    "af",
+    "i",
+    "på",
+    "til"
+   ],
+   "clue": "medlem",
+   "why": {
+    "da": "medlem af + noget",
+    "en": "member of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Fagforeningen siger nej til arbejdsgivernes forslag.",
+   "en": "The union says no to the employers' proposal.",
+   "a": "The workers' side does not accept the offer.",
+   "o": [
+    "The workers' side does not accept the offer.",
+    "The workers' side is happy with the offer.",
+    "The employers do not accept the offer."
+   ],
+   "why": {
+    "da": "fagforeningen = lønmodtagernes side.",
+    "en": "the wage earners' side."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

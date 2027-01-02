@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "e:ledig",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en ledig stilling"
+  },
+  {
+   "label": "et-ord",
+   "form": "et ledigt bord"
+  },
+  {
+   "label": "Flertal",
+   "form": "ledige pladser"
+  },
+  {
+   "label": "Navneord",
+   "form": "en ledig, de ledige"
+  }
+ ],
+ "words": [
+  "ledig",
+  "ledigt",
+  "ledige"
+ ],
+ "partner": "en ledig stilling · være ledig",
+ "family": "ledig → ledighed → de ledige",
+ "home": {
+  "id": "h",
+  "da": "Der er mange ledige stillinger i it-branchen.",
+  "en": "There are many vacant jobs in the IT industry.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:ledig_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Firmaet lukkede i maj, og Pia har ikke fundet et nyt job.",
+   "o": [
+    "Firmaet lukkede i maj, og Pia har ikke fundet et nyt job.",
+    "Pia har to job på samme tid.",
+    "Pia har lige fået et nyt job."
+   ],
+   "why": {
+    "da": "Uden job = ledig.",
+    "en": "Without a job."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "De ledige kan få hjælp til at skrive en ansøgning.",
+   "en": "The unemployed can get help with writing an application.",
+   "a": "ledige",
+   "o": [
+    "ledige",
+    "ledig",
+    "ledigt"
+   ],
+   "why": {
+    "da": "de + adjektiv: -e.",
+    "en": "de + adjective: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Er der et ___ bord til fire?",
+   "en": "Is there a free table for four?",
+   "a": "ledigt",
+   "o": [
+    "ledigt",
+    "ledig",
+    "ledige"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et bord: -t.",
+    "en": "et bord: -t."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ledig_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Såfremt der er ___ pladser, optager vi også kursister i august inden studiestart.",
+   "en": "If there are free places, we also accept course participants in August before the term starts.",
+   "a": "ledige",
+   "o": [
+    "ledige",
+    "ledig",
+    "ledigt"
+   ],
+   "clue": "pladser",
+   "why": {
+    "da": "pladser er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2016v",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Han har været ledig ___ to år.",
+   "en": "He has been unemployed for two years.",
+   "a": "i",
+   "o": [
+    "i",
+    "for",
+    "om",
+    "på"
+   ],
+   "clue": "to år",
+   "why": {
+    "da": "i + to år: så længe varer det.",
+    "en": "i + length of time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Jeg har været ledig i to måneder.",
+   "en": "I have been unemployed for two months.",
+   "a": "without a job",
+   "o": [
+    "without a job",
+    "without plans for the evening",
+    "without a partner"
+   ],
+   "why": {
+    "da": "Om en person: uden job.",
+    "en": "About a person: without a job."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ledig_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Er stolen her ledig?",
+   "en": "Is this chair free?",
+   "a": "nobody is sitting on it",
+   "o": [
+    "nobody is sitting on it",
+    "it costs nothing",
+    "it has no job"
+   ],
+   "why": {
+    "da": "Om en ting: ingen bruger den.",
+    "en": "About a thing: nobody is using it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Der er en ___ stilling på skolen.",
+   "en": "There is a vacant position at the school.",
+   "a": "ledig",
+   "clue": "en",
+   "why": {
+    "da": "en stilling: ingen ending.",
+    "en": "en stilling: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg er ledig.",
+   "en": "I am unemployed.",
+   "ok": [
+    "Jeg er ledig",
+    "Jeg er ledig lige nu"
+   ],
+   "why": {
+    "da": "ledig = uden job.",
+    "en": "without a job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er en ledig plads.",
+   "en": "There is a free seat.",
+   "ok": [
+    "Der er en ledig plads",
+    "Der er en ledig plads her",
+    "Der er et ledigt sæde",
+    "Der er en plads ledig"
+   ],
+   "why": {
+    "da": "en plads: ledig.",
+    "en": "en plads: no ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Har I et ledigt værelse i nat?",
+   "en": "Do you have a vacant room tonight?",
+   "a": "ledigt",
+   "o": [
+    "ledigt",
+    "ledig",
+    "ledige"
+   ],
+   "why": {
+    "da": "et værelse: -t.",
+    "en": "et værelse: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Hotellet har ingen ___ værelser i juli.",
+   "en": "The hotel has no free rooms in July.",
+   "a": "ledige",
+   "clue": "ingen",
+   "why": {
+    "da": "værelser er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Kommunen tilbyder kurser til de ledige.",
+   "en": "The municipality offers courses to the unemployed.",
+   "a": "People without a job can take courses.",
+   "o": [
+    "People without a job can take courses.",
+    "The courses still have free places.",
+    "The courses are for people with a job."
+   ],
+   "why": {
+    "da": "de ledige = dem uden job.",
+    "en": "those without a job."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ledig_4"
+   }
+  }
+ ]
+}

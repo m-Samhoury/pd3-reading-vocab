@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "e:udbud",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et udbud"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "udbuddet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "udbud"
+  }
+ ],
+ "words": [
+  "udbud",
+  "udbuddet",
+  "udbuddene"
+ ],
+ "partner": "udbuddet af + noget · udbud og efterspørgsel",
+ "family": "at udbyde → et udbud",
+ "home": {
+  "id": "h",
+  "da": "Udbuddet af boliger falder i København.",
+  "en": "The supply of homes is falling in Copenhagen.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:udbud_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Der er 300 tomme lejligheder til leje i byen.",
+   "o": [
+    "Der er 300 tomme lejligheder til leje i byen.",
+    "Der er 300 mennesker, der søger en lejlighed.",
+    "Der er en gammel kirke i byen."
+   ],
+   "why": {
+    "da": "Det, man kan købe eller leje = udbuddet.",
+    "en": "What you can buy or rent."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Udbuddet er større på nettet.",
+   "en": "The range is bigger online.",
+   "a": "Udbuddet",
+   "o": [
+    "Udbuddet",
+    "Udbud",
+    "Tilbuddet"
+   ],
+   "why": {
+    "da": "Bestemt form: -det.",
+    "en": "Definite form: -det."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Butikken har et stort ___ af oste.",
+   "en": "The shop has a big range of cheeses.",
+   "a": "udbud",
+   "o": [
+    "udbud",
+    "udbuddet",
+    "udbuddene"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + adjektiv + navneord uden -det.",
+    "en": "et + adjective + noun without -det."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "___ af jordbær er stort i juni.",
+   "en": "The supply of strawberries is big in June.",
+   "a": "Udbuddet",
+   "o": [
+    "Udbuddet",
+    "Udbud",
+    "Udbyde"
+   ],
+   "clue": "af",
+   "why": {
+    "da": "Et bestemt udbud: -det.",
+    "en": "A specific supply: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Udbuddet ___ kurser er bedre i år.",
+   "en": "The range of courses is better this year.",
+   "a": "af",
+   "o": [
+    "af",
+    "til",
+    "på",
+    "om"
+   ],
+   "clue": "Udbuddet",
+   "why": {
+    "da": "udbuddet af + noget",
+    "en": "the supply of"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udbud_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Lavt udbud giver højere priser.",
+   "en": "Low supply leads to higher prices.",
+   "a": "When there are few goods, they cost more.",
+   "o": [
+    "When there are few goods, they cost more.",
+    "When there are many goods, they cost more.",
+    "When few people want to buy, prices go up."
+   ],
+   "why": {
+    "da": "lavt udbud = få varer til salg.",
+    "en": "few goods for sale."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udbud_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Alle vil købe, men ingen vil sælge. ___ er for lille.",
+   "en": "Everyone wants to buy, but nobody wants to sell. Supply is too small.",
+   "a": "Udbuddet",
+   "o": [
+    "Udbuddet",
+    "Efterspørgslen",
+    "Forbuddet",
+    "Købet"
+   ],
+   "clue": "Alle vil købe",
+   "why": {
+    "da": "Ingen sælger = lille udbud.",
+    "en": "Nobody sells = low supply."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Når der er et stort ___ af varer, falder prisen.",
+   "en": "When there is a big supply of goods, the price falls.",
+   "a": "udbud",
+   "clue": "et",
+   "why": {
+    "da": "et + adjektiv + navneord uden -det.",
+    "en": "et + adjective: no -det."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er et stort udbud af film.",
+   "en": "There is a big range of films.",
+   "ok": [
+    "Der er et stort udbud af film",
+    "Udbuddet af film er stort"
+   ],
+   "why": {
+    "da": "et udbud af + noget",
+    "en": "a range of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Udbuddet er for lille.",
+   "en": "The supply is too small.",
+   "ok": [
+    "Udbuddet er for lille",
+    "Der er for lille et udbud"
+   ],
+   "why": {
+    "da": "Bestemt form: -det.",
+    "en": "Definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Prisen afhænger af udbud og efterspørgsel.",
+   "en": "The price depends on supply and demand.",
+   "a": "udbud",
+   "o": [
+    "udbud",
+    "udbuddet",
+    "tilbud"
+   ],
+   "why": {
+    "da": "Fast udtryk: udbud og efterspørgsel.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Det store ___ af kaffe gør det svært at vælge.",
+   "en": "The big range of coffee makes it hard to choose.",
+   "a": "udbud",
+   "clue": "Det",
+   "why": {
+    "da": "det + adjektiv + navneord uden -det.",
+    "en": "det + adjective: no -det."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der er et stort udbud af caféer her.",
+   "en": "There is a big range of cafés here.",
+   "a": "There are many cafés to choose from.",
+   "o": [
+    "There are many cafés to choose from.",
+    "There is only one café here.",
+    "The cafés are closed."
+   ],
+   "why": {
+    "da": "stort udbud = meget at vælge mellem.",
+    "en": "a lot to choose from."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udbud_1"
+   }
+  }
+ ]
+}

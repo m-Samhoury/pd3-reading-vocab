@@ -1,0 +1,310 @@
+{
+ "v": 1,
+ "id": "e:affoede",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "afføder"
+  },
+  {
+   "label": "Datid",
+   "form": "affødte"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har affødt"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "afføde"
+  }
+ ],
+ "words": [
+  "afføde",
+  "afføder",
+  "affødte",
+  "affødt"
+ ],
+ "partner": "afføde kritik · afføde en debat",
+ "family": "føde → afføde",
+ "home": {
+  "id": "h",
+  "da": "Forslaget har affødt skarp kritik.",
+  "en": "The proposal has given rise to sharp criticism.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:affoede_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Ministeren siger noget, og så begynder alle at diskutere det.",
+   "o": [
+    "Ministeren siger noget, og så begynder alle at diskutere det.",
+    "Ministeren siger noget, men ingen lytter.",
+    "Ministeren får en lille datter."
+   ],
+   "why": {
+    "da": "Det ene skaber det andet = afføde.",
+    "en": "One thing creates another."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Mit opslag affødte en lang diskussion.",
+   "en": "My post gave rise to a long discussion.",
+   "a": "affødte",
+   "o": [
+    "affødte",
+    "afføder",
+    "afføde"
+   ],
+   "why": {
+    "da": "Datid: -te.",
+    "en": "Past: -te."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:affoede_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Sagen har ___ mange spørgsmål.",
+   "en": "The case has given rise to many questions.",
+   "a": "affødt",
+   "o": [
+    "affødt",
+    "affødte",
+    "afføder"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + affødt.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Nye regler kan ___ nye problemer.",
+   "en": "New rules can give rise to new problems.",
+   "a": "afføde",
+   "o": [
+    "afføde",
+    "afføder",
+    "affødt"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Krisen affødte nye krav om højere løn.",
+   "en": "The crisis gave rise to new demands for higher pay.",
+   "a": "After the crisis people asked for more money.",
+   "o": [
+    "After the crisis people asked for more money.",
+    "Before the crisis people got more money.",
+    "The crisis stopped all demands."
+   ],
+   "why": {
+    "da": "afføde = få noget til at opstå.",
+    "en": "make something begin."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:affoede_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "pick",
+   "da": "I nat ___ min søster en dreng.",
+   "en": "Last night my sister gave birth to a boy.",
+   "a": "fødte",
+   "o": [
+    "fødte",
+    "affødte",
+    "affødt"
+   ],
+   "clue": "dreng",
+   "why": {
+    "da": "Et barn: føde. Kritik og debat: afføde.",
+    "en": "A baby: føde. Criticism, debate: afføde."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Nye skatter ___ altid debat.",
+   "en": "New taxes always give rise to debate.",
+   "a": "afføder",
+   "clue": "altid",
+   "why": {
+    "da": "altid → nutid: -r.",
+    "en": "always → present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "mean",
+   "da": "Filmen affødte en debat om børns brug af skærme.",
+   "en": "The film gave rise to a debate about children's use of screens.",
+   "a": "People began to discuss the topic after the film.",
+   "o": [
+    "People began to discuss the topic after the film.",
+    "People stopped discussing the topic after the film.",
+    "The film was made by children."
+   ],
+   "why": {
+    "da": "afføde en debat = starte den.",
+    "en": "start a debate."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Forslaget affødte en debat.",
+   "en": "The proposal gave rise to a debate.",
+   "ok": [
+    "Forslaget affødte en debat"
+   ],
+   "why": {
+    "da": "Datid: -te.",
+    "en": "Past: -te."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Artiklen har affødt kritik.",
+   "en": "The article has given rise to criticism.",
+   "ok": [
+    "Artiklen har affødt kritik"
+   ],
+   "why": {
+    "da": "har + affødt.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Den slags udtalelser afføder tit vrede.",
+   "en": "Statements like that often give rise to anger.",
+   "a": "afføder",
+   "o": [
+    "afføder",
+    "affødte",
+    "afføde"
+   ],
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Dengang ___ loven store protester i hele landet.",
+   "en": "Back then the law gave rise to big protests all over the country.",
+   "a": "affødte",
+   "clue": "Dengang",
+   "why": {
+    "da": "Dengang → datid: affødte.",
+    "en": "Back then → past: -te."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Kunne debatten ___ en ny lov?",
+   "en": "Could the debate lead to a new law?",
+   "a": "afføde",
+   "o": [
+    "afføde",
+    "affødte",
+    "afføder",
+    "affødt"
+   ],
+   "why": {
+    "da": "kunne + navnemåde.",
+    "en": "kunne + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Den regel afføder kun problemer.",
+   "en": "That rule only gives rise to problems.",
+   "a": "The rule creates trouble.",
+   "o": [
+    "The rule creates trouble.",
+    "The rule solves problems.",
+    "Nobody knows the rule."
+   ],
+   "why": {
+    "da": "afføde = skabe.",
+    "en": "create."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:affoede_2"
+   }
+  }
+ ]
+}

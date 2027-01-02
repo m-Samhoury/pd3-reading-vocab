@@ -1,0 +1,290 @@
+{
+ "v": 1,
+ "id": "e:udbytte",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et udbytte"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "udbyttet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "udbytter"
+  }
+ ],
+ "words": [
+  "udbytte",
+  "udbyttet",
+  "udbytter"
+ ],
+ "partner": "få / have udbytte af + noget",
+ "family": "bytte → udbytte",
+ "home": {
+  "id": "h",
+  "da": "Jeg fik stort udbytte af kurset.",
+  "en": "I got a lot out of the course.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:udbytte_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Efter kurset kan Anna bruge tre nye programmer.",
+   "o": [
+    "Efter kurset kan Anna bruge tre nye programmer.",
+    "Efter kurset har Anna glemt alt.",
+    "Anna kommer for sent til kurset."
+   ],
+   "why": {
+    "da": "Hun fik noget ud af det = udbytte.",
+    "en": "She got something out of it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Udbyttet af mødet var ikke stort.",
+   "en": "The benefit of the meeting was not great.",
+   "a": "Udbyttet",
+   "o": [
+    "Udbyttet",
+    "Udbytte",
+    "Udbytter"
+   ],
+   "why": {
+    "da": "Bestemt form: -t.",
+    "en": "Definite form: -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Landmanden fik et rekordstort ___ i år.",
+   "en": "The farmer got a record yield this year.",
+   "a": "udbytte",
+   "o": [
+    "udbytte",
+    "udbyttet",
+    "udbytter"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + adjektiv + navneord uden -t.",
+    "en": "et + adjective + noun without -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvad er dit ___ af lektionen?",
+   "en": "What is your benefit from the lesson?",
+   "a": "udbytte",
+   "o": [
+    "udbytte",
+    "udbyttet",
+    "udbytter"
+   ],
+   "clue": "dit",
+   "why": {
+    "da": "dit + navneord uden -t.",
+    "en": "dit + noun without -t."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udbytte_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Patienterne har godt udbytte ___ træningen.",
+   "en": "The patients get good benefit from the training.",
+   "a": "af",
+   "o": [
+    "af",
+    "fra",
+    "i",
+    "til"
+   ],
+   "clue": "udbytte",
+   "why": {
+    "da": "udbytte af + noget",
+    "en": "benefit from"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udbytte_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hvis en ny medarbejder hurtigt stopper, får firmaet intet udbytte af oplæringen.",
+   "en": "If a new employee soon stops, the company gets no return on the training.",
+   "a": "The training was a waste of money for the company.",
+   "o": [
+    "The training was a waste of money for the company.",
+    "The training made money for the company.",
+    "The training was free for the company."
+   ],
+   "why": {
+    "da": "intet udbytte = man får ikke noget ud af det.",
+    "en": "you get nothing out of it."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Firmaet betaler udbytte til dem, der har aktier.",
+   "en": "The company pays a dividend to those who own shares.",
+   "a": "a share of the company's profit",
+   "o": [
+    "a share of the company's profit",
+    "a monthly salary",
+    "a fine"
+   ],
+   "why": {
+    "da": "Her er det penge fra firmaets overskud.",
+    "en": "Here: money from the profit."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Man får mere ___ af at øve sig lidt hver dag.",
+   "en": "You get more out of practising a little every day.",
+   "a": "udbytte",
+   "clue": "mere",
+   "why": {
+    "da": "mere + navneord uden -t.",
+    "en": "mere + noun without -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi fik stort udbytte af mødet.",
+   "en": "We got a lot out of the meeting.",
+   "ok": [
+    "Vi fik stort udbytte af mødet",
+    "Vi fik et stort udbytte af mødet",
+    "Vi fik meget udbytte af mødet"
+   ],
+   "why": {
+    "da": "få udbytte af + noget",
+    "en": "get something out of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun har ikke noget udbytte af undervisningen.",
+   "en": "She gets nothing out of the lessons.",
+   "ok": [
+    "Hun har ikke noget udbytte af undervisningen",
+    "Hun får ikke noget udbytte af undervisningen",
+    "Hun har intet udbytte af undervisningen",
+    "Hun får intet udbytte af undervisningen"
+   ],
+   "why": {
+    "da": "intet / ikke noget + udbytte",
+    "en": "none: no -t"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det faglige udbytte er vigtigere end karakteren.",
+   "en": "What you learn is more important than the grade.",
+   "a": "udbytte",
+   "o": [
+    "udbytte",
+    "udbyttet",
+    "udbytter"
+   ],
+   "why": {
+    "da": "det + adjektiv + navneord uden -t.",
+    "en": "det + adjective + noun without -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Firmaet har haft stort ___ af samarbejdet.",
+   "en": "The company has benefited greatly from the cooperation.",
+   "a": "udbytte",
+   "clue": "stort",
+   "why": {
+    "da": "stort + navneord uden -t.",
+    "en": "adjective: no -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Virksomheden fik et lille udbytte i år.",
+   "en": "The company got a small return this year.",
+   "a": "It did not earn much.",
+   "o": [
+    "It did not earn much.",
+    "It earned a great deal.",
+    "It is a small company."
+   ],
+   "why": {
+    "da": "lille udbytte = man får ikke meget tilbage.",
+    "en": "you do not get much back."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:udbytte_3"
+   }
+  }
+ ]
+}

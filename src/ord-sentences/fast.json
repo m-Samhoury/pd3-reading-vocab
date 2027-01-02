@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "e:fast",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "en-ord",
+   "form": "en fast stilling"
+  },
+  {
+   "label": "et-ord",
+   "form": "et fast job"
+  },
+  {
+   "label": "Flertal",
+   "form": "faste priser"
+  },
+  {
+   "label": "Med verbum",
+   "form": "fast ansat"
+  }
+ ],
+ "words": [
+  "fast",
+  "faste",
+  "fastansat",
+  "fastansatte"
+ ],
+ "partner": "et fast job · holde fast i + noget",
+ "family": "fast → fast ansat → en fastansat",
+ "home": {
+  "id": "h",
+  "da": "De fleste unge ønsker et fast job.",
+  "en": "Most young people want a permanent job.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:fast_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Karen har en kontrakt uden slutdato.",
+   "o": [
+    "Karen har en kontrakt uden slutdato.",
+    "Karens job slutter på fredag.",
+    "Karen løber meget hurtigt."
+   ],
+   "why": {
+    "da": "Uden slutdato = et fast job.",
+    "en": "No end date = a permanent job."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Butikken har faste priser.",
+   "en": "The shop has fixed prices.",
+   "a": "faste",
+   "o": [
+    "faste",
+    "fast",
+    "fest"
+   ],
+   "why": {
+    "da": "priser er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun søger en ___ stilling.",
+   "en": "She is looking for a permanent position.",
+   "a": "fast",
+   "o": [
+    "fast",
+    "faste",
+    "hurtig"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en stilling: fast.",
+    "en": "en stilling: fast."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Firmaet har kun ti ___ medarbejdere.",
+   "en": "The company has only ten permanent employees.",
+   "a": "faste",
+   "o": [
+    "faste",
+    "fast",
+    "fasten"
+   ],
+   "clue": "medarbejdere",
+   "why": {
+    "da": "medarbejdere er flertal: -e.",
+    "en": "plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Partiet holder fast ___ sin plan.",
+   "en": "The party is sticking to its plan.",
+   "a": "i",
+   "o": [
+    "i",
+    "af",
+    "om",
+    "til"
+   ],
+   "clue": "holder",
+   "why": {
+    "da": "holde fast i + noget",
+    "en": "stick to"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg har endelig fået fast arbejde.",
+   "en": "I have finally got a permanent job.",
+   "a": "My new job has no end date.",
+   "o": [
+    "My new job has no end date.",
+    "I got a job for two weeks.",
+    "I work very quickly."
+   ],
+   "why": {
+    "da": "fast arbejde = ikke midlertidigt.",
+    "en": "not temporary."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:fast_1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min bil sidder fast i sneen.",
+   "en": "My car is stuck in the snow.",
+   "a": "it cannot move",
+   "o": [
+    "it cannot move",
+    "it drives quickly",
+    "it has a permanent job"
+   ],
+   "why": {
+    "da": "sidde fast = ikke kunne komme væk.",
+    "en": "not be able to get away."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi mødes på et ___ tidspunkt hver uge.",
+   "en": "We meet at a fixed time every week.",
+   "a": "fast",
+   "clue": "et",
+   "why": {
+    "da": "fast får ikke ekstra -t.",
+    "en": "fast gets no extra -t."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne have et fast job.",
+   "en": "I would like a permanent job.",
+   "ok": [
+    "Jeg vil gerne have et fast job",
+    "Jeg vil gerne have fast arbejde",
+    "Jeg ønsker et fast job",
+    "Jeg vil gerne have et fast arbejde",
+    "Jeg vil gerne have en fast stilling",
+    "Jeg kunne godt tænke mig et fast job"
+   ],
+   "why": {
+    "da": "et fast job = uden slutdato.",
+    "en": "a job with no end date."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Er du fastansat?",
+   "en": "Are you permanently employed?",
+   "ok": [
+    "Er du fastansat",
+    "Er du fast ansat",
+    "Har du et fast job",
+    "Har du fast arbejde"
+   ],
+   "why": {
+    "da": "fastansat = har et fast job.",
+    "en": "has a permanent job."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi har fast frokost klokken tolv.",
+   "en": "We have a fixed lunch at twelve.",
+   "a": "fast",
+   "o": [
+    "fast",
+    "faste",
+    "fest"
+   ],
+   "why": {
+    "da": "en frokost: fast.",
+    "en": "singular: fast."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:fast_2"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "De ___ kunder får gratis kaffe om fredagen.",
+   "en": "The regular customers get free coffee on Fridays.",
+   "a": "faste",
+   "clue": "De",
+   "why": {
+    "da": "De + flertal: -e.",
+    "en": "De + plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Fastansatte får løn under sygdom.",
+   "en": "Permanent employees get pay when they are ill.",
+   "a": "People with permanent jobs are paid when sick.",
+   "o": [
+    "People with permanent jobs are paid when sick.",
+    "Nobody is paid when sick.",
+    "Only fast workers are paid."
+   ],
+   "why": {
+    "da": "fastansat = har et fast job.",
+    "en": "has a permanent job."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:fast_3"
+   }
+  }
+ ]
+}

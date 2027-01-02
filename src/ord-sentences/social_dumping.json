@@ -1,0 +1,279 @@
+{
+ "v": 1,
+ "id": "e:social_dumping",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Altid ental",
+   "form": "social dumping"
+  },
+  {
+   "label": "Typisk udtryk",
+   "form": "kampen mod social dumping"
+  }
+ ],
+ "words": [
+  "social dumping",
+  "dumping"
+ ],
+ "partner": "mod social dumping · udsat for social dumping",
+ "family": "at dumpe (priser) → dumping → social dumping",
+ "home": {
+  "id": "h",
+  "da": "Fagforeningen kæmper mod social dumping på byggepladser.",
+  "en": "The union is fighting social dumping on building sites.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:social_dumping_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Et firma får arbejdere fra udlandet og giver dem 50 kroner i timen.",
+   "o": [
+    "Et firma får arbejdere fra udlandet og giver dem 50 kroner i timen.",
+    "Et firma giver alle den samme høje løn.",
+    "Et firma smider affald i skoven."
+   ],
+   "why": {
+    "da": "Meget lavere løn end normalt i landet = social dumping.",
+    "en": "Much lower pay than normal in the country."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Social dumping presser lønnen.",
+   "en": "Social dumping puts pressure on pay.",
+   "a": "Pay goes down because some work for very little.",
+   "o": [
+    "Pay goes down because some work for very little.",
+    "Pay goes up for everyone.",
+    "People throw out more rubbish."
+   ],
+   "why": {
+    "da": "social dumping = arbejde til meget lav løn.",
+    "en": "work at very low pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "De nye regler skal beskytte ___ social dumping.",
+   "en": "The new rules are meant to protect against social dumping.",
+   "a": "mod",
+   "o": [
+    "mod",
+    "af",
+    "på",
+    "om"
+   ],
+   "clue": "beskytte",
+   "why": {
+    "da": "beskytte mod + noget",
+    "en": "protect against"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "Chaufførerne siger, at de er ofre for social dumping.",
+   "en": "The drivers say that they are victims of social dumping.",
+   "a": "They get much lower pay than others in the country.",
+   "o": [
+    "They get much lower pay than others in the country.",
+    "They get much higher pay than others.",
+    "They have thrown something away."
+   ],
+   "why": {
+    "da": "social dumping = dårligere løn og vilkår.",
+    "en": "worse pay and conditions."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "Er det ikke ___, chef?",
+   "en": "Is it not social dumping, boss?",
+   "a": "social dumping",
+   "why": {
+    "da": "Fast udtryk uden en/et.",
+    "en": "Fixed phrase without en/et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:social_dumping_1"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "pick",
+   "da": "At betale udenlandske folk 40 kroner i timen er ___.",
+   "en": "Paying foreign workers 40 kroner an hour is social dumping.",
+   "a": "social dumping",
+   "o": [
+    "social dumping",
+    "social støtte",
+    "sociale medier"
+   ],
+   "why": {
+    "da": "Alt for lav løn = social dumping.",
+    "en": "Pay that is far too low."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Mange er bange for ___ dumping i branchen.",
+   "en": "Many are afraid of social dumping in the industry.",
+   "a": "social",
+   "o": [
+    "social",
+    "socialt",
+    "sociale"
+   ],
+   "clue": "dumping",
+   "why": {
+    "da": "dumping er en-ord: social.",
+    "en": "dumping is an en-word: social."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal stoppe social dumping.",
+   "en": "We must stop social dumping.",
+   "ok": [
+    "Vi skal stoppe social dumping",
+    "Vi må stoppe social dumping",
+    "Vi er nødt til at stoppe social dumping"
+   ],
+   "why": {
+    "da": "Uden en/et.",
+    "en": "No article."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Social dumping er et stort problem.",
+   "en": "Social dumping is a big problem.",
+   "ok": [
+    "Social dumping er et stort problem"
+   ],
+   "why": {
+    "da": "et problem: stort.",
+    "en": "et problem: stort."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der er for meget social dumping i transportbranchen.",
+   "en": "There is too much social dumping in the transport industry.",
+   "a": "dumping",
+   "o": [
+    "dumping",
+    "dumpingen",
+    "dumper"
+   ],
+   "why": {
+    "da": "Generelt: ingen -en.",
+    "en": "In general: no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "mean",
+   "da": "Min onkel taler tit om social dumping.",
+   "en": "My uncle often talks about social dumping.",
+   "a": "He talks about workers who are paid too little.",
+   "o": [
+    "He talks about workers who are paid too little.",
+    "He talks about people without friends.",
+    "He talks about rubbish in the streets."
+   ],
+   "why": {
+    "da": "social dumping = udenlandske arbejdere på dårlige vilkår.",
+    "en": "foreign workers on bad terms."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:social_dumping_2"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Kommunen vil stoppe social ___.",
+   "en": "The municipality wants to stop social dumping.",
+   "a": "dumping",
+   "why": {
+    "da": "Fast udtryk: social dumping.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:social_dumping_4"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Med en overenskomst undgår vi social dumping.",
+   "en": "With a collective agreement we avoid social dumping.",
+   "a": "The agreement helps workers to get fair pay.",
+   "o": [
+    "The agreement helps workers to get fair pay.",
+    "The agreement makes pay lower.",
+    "The agreement forbids foreign workers."
+   ],
+   "why": {
+    "da": "Aftalen sikrer lønnen.",
+    "en": "The agreement secures the pay."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

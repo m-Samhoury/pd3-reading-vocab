@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "e:raastof",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et råstof"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "råstoffet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "råstoffer"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "råstofferne"
+  }
+ ],
+ "words": [
+  "råstof",
+  "råstoffet",
+  "råstoffer",
+  "råstofferne"
+ ],
+ "partner": "mangel på råstoffer · prisen på råstoffer",
+ "family": "rå + stof → et råstof",
+ "home": {
+  "id": "h",
+  "da": "Prisen på råstoffer er steget kraftigt.",
+  "en": "The price of raw materials has risen sharply.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:raastof_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Man henter jern op af jorden og laver biler af det.",
+   "o": [
+    "Man henter jern op af jorden og laver biler af det.",
+    "Man køber en færdig bil.",
+    "Man vasker sin bil."
+   ],
+   "why": {
+    "da": "Det, man laver noget af = et råstof.",
+    "en": "What you make things of."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Råstofferne kommer med skib fra Afrika.",
+   "en": "The raw materials come by ship from Africa.",
+   "a": "Råstofferne",
+   "o": [
+    "Råstofferne",
+    "Råstoffet",
+    "Råstoffer"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ne.",
+    "en": "Definite plural: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Olie er et vigtigt ___.",
+   "en": "Oil is an important raw material.",
+   "a": "råstof",
+   "o": [
+    "råstof",
+    "råstoffet",
+    "råstoffer"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + adjektiv + ental.",
+    "en": "et + adjective + singular."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:raastof_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Danmark har ikke ret mange ___ i undergrunden.",
+   "en": "Denmark does not have very many raw materials underground.",
+   "a": "råstoffer",
+   "o": [
+    "råstoffer",
+    "råstof",
+    "råstoffet"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange → flertal: -fer.",
+    "en": "many → plural."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:raastof_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Der er mangel ___ råstoffer i hele verden.",
+   "en": "There is a shortage of raw materials all over the world.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til",
+    "for"
+   ],
+   "clue": "mangel",
+   "why": {
+    "da": "mangel på + noget",
+    "en": "shortage of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Fabrikken mangler råstoffer på grund af krigen.",
+   "en": "The factory lacks raw materials because of the war.",
+   "a": "It has nothing to make its goods from.",
+   "o": [
+    "It has nothing to make its goods from.",
+    "It has no workers.",
+    "It has too many goods."
+   ],
+   "why": {
+    "da": "råstoffer = det, man laver varer af.",
+    "en": "what goods are made of."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:raastof_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "Viden er blevet vores vigtigste råstof.",
+   "en": "Knowledge has become our most important raw material.",
+   "a": "what we make our money from",
+   "o": [
+    "what we make our money from",
+    "something we dig out of the ground",
+    "something we throw away"
+   ],
+   "why": {
+    "da": "Billede: Viden er det, vi lever af.",
+    "en": "A picture: we live off knowledge."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Træ er et ___, som vi bruger til papir.",
+   "en": "Wood is a raw material that we use for paper.",
+   "a": "råstof",
+   "clue": "et",
+   "why": {
+    "da": "et + ental.",
+    "en": "et + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Landet har mange råstoffer.",
+   "en": "The country has many raw materials.",
+   "ok": [
+    "Landet har mange råstoffer",
+    "Der er mange råstoffer i landet"
+   ],
+   "why": {
+    "da": "mange → flertal: -fer.",
+    "en": "many → plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi mangler råstoffer.",
+   "en": "We lack raw materials.",
+   "ok": [
+    "Vi mangler råstoffer",
+    "Vi har mangel på råstoffer"
+   ],
+   "why": {
+    "da": "mangle + noget (ingen præposition)",
+    "en": "mangle takes no preposition"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Havet er fuldt af råstoffer.",
+   "en": "The sea is full of raw materials.",
+   "a": "råstoffer",
+   "o": [
+    "råstoffer",
+    "råstofferne",
+    "råstof"
+   ],
+   "why": {
+    "da": "Generelt i flertal.",
+    "en": "In general, plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Firmaet køber billige ___ i udlandet.",
+   "en": "The company buys cheap raw materials abroad.",
+   "a": "råstoffer",
+   "clue": "billige",
+   "why": {
+    "da": "billige → flertal: -fer.",
+    "en": "billige → plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hvad betyder prisen ___ råstoffer for os?",
+   "en": "What does the price of raw materials mean for us?",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til",
+    "om"
+   ],
+   "clue": "prisen",
+   "why": {
+    "da": "prisen på + noget",
+    "en": "the price of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

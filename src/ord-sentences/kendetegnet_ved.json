@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "e:kendetegnet_ved",
+ "pos": "adjective",
+ "forms": [
+  {
+   "label": "Fast udtryk",
+   "form": "er kendetegnet ved"
+  },
+  {
+   "label": "Datid",
+   "form": "var kendetegnet ved"
+  },
+  {
+   "label": "Navneord",
+   "form": "et kendetegn"
+  }
+ ],
+ "words": [
+  "kendetegnet",
+  "kendetegn",
+  "kendetegnene",
+  "kendetegner"
+ ],
+ "partner": "være kendetegnet ved + noget",
+ "family": "et kendetegn → at kendetegne → kendetegnet ved",
+ "home": {
+  "id": "h",
+  "da": "Sommeren her er kendetegnet ved meget regn.",
+  "en": "The summer here is characterised by a lot of rain.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:kendetegnet_ved_2"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En lærer fortæller, hvad der er typisk for vikingetiden.",
+   "o": [
+    "En lærer fortæller, hvad der er typisk for vikingetiden.",
+    "En lærer glemmer navnet på en elev.",
+    "En lærer tegner en båd på tavlen."
+   ],
+   "why": {
+    "da": "Det typiske ved noget = det er kendetegnet ved det.",
+    "en": "What is typical = it is characterised by it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Min familie er kendetegnet ved god humor.",
+   "en": "My family is known for its good sense of humour.",
+   "a": "Good humour is typical of my family.",
+   "o": [
+    "Good humour is typical of my family.",
+    "My family has no humour.",
+    "My family draws funny pictures."
+   ],
+   "why": {
+    "da": "kendetegnet ved = typisk for.",
+    "en": "typical of."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:kendetegnet_ved_1"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Arbejdsmarkedet er kendetegnet ___ stor fleksibilitet.",
+   "en": "The labour market is characterised by great flexibility.",
+   "a": "ved",
+   "o": [
+    "ved",
+    "med",
+    "til",
+    "for"
+   ],
+   "clue": "kendetegnet",
+   "why": {
+    "da": "kendetegnet ved + noget",
+    "en": "characterised by + something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:kendetegnet_ved_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "mean",
+   "da": "1930'erne var kendetegnet ved stor fattigdom.",
+   "en": "The 1930s were marked by great poverty.",
+   "a": "Being poor was typical of that time.",
+   "o": [
+    "Being poor was typical of that time.",
+    "Few people were poor at that time.",
+    "People have forgotten that time."
+   ],
+   "why": {
+    "da": "kendetegnet ved = typisk for tiden.",
+    "en": "typical of the time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "sense",
+   "da": "Det er en model, der er kendetegnet ved to nøgleord: fleksibilitet og sikkerhed.",
+   "en": "It is a model characterised by two key words: flexibility and security.",
+   "a": "the two words describe the model well",
+   "o": [
+    "the two words describe the model well",
+    "the two words are missing in the model",
+    "the two words are drawn on the model"
+   ],
+   "why": {
+    "da": "De to ord viser, hvad der er typisk.",
+    "en": "The two words show what is typical."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2020v",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Den gode leder er ___ ved at kunne lytte.",
+   "en": "The good leader is characterised by being able to listen.",
+   "a": "kendetegnet",
+   "clue": "ved",
+   "why": {
+    "da": "være kendetegnet ved + noget",
+    "en": "the fixed phrase with ved"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Valgkampen var ___ ved hårde debatter.",
+   "en": "The election campaign was marked by tough debates.",
+   "a": "kendetegnet",
+   "o": [
+    "kendetegnet",
+    "kendetegn",
+    "kendetegner",
+    "kendetegne"
+   ],
+   "clue": "var",
+   "why": {
+    "da": "var + kendetegnet.",
+    "en": "var + kendetegnet."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:kendetegnet_ved_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Danmark er kendetegnet ved høj tillid.",
+   "en": "Denmark is characterised by high trust.",
+   "ok": [
+    "Danmark er kendetegnet ved høj tillid",
+    "Danmark er kendetegnet ved stor tillid",
+    "Danmark er kendetegnet ved en høj tillid"
+   ],
+   "why": {
+    "da": "kendetegnet ved + noget",
+    "en": "characterised by"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Byen er kendetegnet ved små, gule huse.",
+   "en": "The town is characterised by small yellow houses.",
+   "ok": [
+    "Byen er kendetegnet ved små, gule huse",
+    "Byen er kendetegnet ved små gule huse"
+   ],
+   "why": {
+    "da": "kendetegnet ved + noget",
+    "en": "characterised by"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Et godt kendetegn ved fuglen er den røde hals.",
+   "en": "A good way to recognise the bird is its red throat.",
+   "a": "kendetegn",
+   "o": [
+    "kendetegn",
+    "kendetegnet",
+    "kendetegner"
+   ],
+   "why": {
+    "da": "et + adjektiv + navneord: kendetegn.",
+    "en": "et + adjective + noun without -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Hans nye bog er ___ ved et enkelt sprog.",
+   "en": "His new book is characterised by simple language.",
+   "a": "kendetegnet",
+   "clue": "er",
+   "why": {
+    "da": "er + kendetegnet ved + noget",
+    "en": "er kendetegnet ved + something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "pick",
+   "da": "En god ven er kendetegnet ___ altid at have tid.",
+   "en": "A good friend is characterised by always having time.",
+   "a": "ved",
+   "o": [
+    "ved",
+    "med",
+    "til",
+    "som"
+   ],
+   "clue": "kendetegnet",
+   "why": {
+    "da": "kendetegnet ved + at + navnemåde",
+    "en": "ved + at + infinitive"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Sygdommen er kendetegnet ved høj feber.",
+   "en": "The illness is characterised by a high fever.",
+   "a": "Patients typically get a high fever.",
+   "o": [
+    "Patients typically get a high fever.",
+    "Patients never get a fever.",
+    "A high fever cures the illness."
+   ],
+   "why": {
+    "da": "kendetegnet ved = det typiske tegn.",
+    "en": "the typical sign."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "e:omvaeltning",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en stor omvæltning"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "omvæltningen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "omvæltninger"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "omvæltningerne"
+  }
+ ],
+ "words": [
+  "omvæltning",
+  "omvæltningen",
+  "omvæltninger",
+  "omvæltningerne"
+ ],
+ "partner": "en omvæltning for + nogen",
+ "family": "vælte → omvælte → en omvæltning",
+ "home": {
+  "id": "h",
+  "da": "Industrialiseringen førte til store omvæltninger i samfundet.",
+  "en": "Industrialisation led to great upheavals in society.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:omvaeltning_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Sara flytter fra Syrien til en lille by i Jylland.",
+   "o": [
+    "Sara flytter fra Syrien til en lille by i Jylland.",
+    "Sara køber en ny taske.",
+    "Sara spiser morgenmad som altid."
+   ],
+   "why": {
+    "da": "Hele livet bliver anderledes = en omvæltning.",
+    "en": "The whole of life changes."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Omvæltningen var svær for de gamle i byen.",
+   "en": "The upheaval was hard for the old people in the town.",
+   "a": "Omvæltningen",
+   "o": [
+    "Omvæltningen",
+    "Omvæltning",
+    "Omvæltninger"
+   ],
+   "why": {
+    "da": "Bestemt form: -en.",
+    "en": "Definite form: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det var en stor ___ at få børn.",
+   "en": "Having children was a big upheaval.",
+   "a": "omvæltning",
+   "o": [
+    "omvæltning",
+    "omvæltninger",
+    "omvæltningen"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:omvaeltning_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "1960'erne var en tid med mange ___.",
+   "en": "The 1960s were a time of many upheavals.",
+   "a": "omvæltninger",
+   "o": [
+    "omvæltninger",
+    "omvæltning",
+    "omvæltningen"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange → flertal: -er.",
+    "en": "many → plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Flytningen blev en kæmpe omvæltning ___ os.",
+   "en": "The move was a huge upheaval for us.",
+   "a": "for",
+   "o": [
+    "for",
+    "til",
+    "af",
+    "hos"
+   ],
+   "clue": "omvæltning",
+   "why": {
+    "da": "en omvæltning for + nogen",
+    "en": "an upheaval for someone"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:omvaeltning_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Landet står over for en politisk omvæltning.",
+   "en": "The country is facing a political upheaval.",
+   "a": "Everything in politics may soon change.",
+   "o": [
+    "Everything in politics may soon change.",
+    "Politics will stay the same.",
+    "There will be no more politicians."
+   ],
+   "why": {
+    "da": "omvæltning = en meget stor ændring.",
+    "en": "a very big change."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:omvaeltning_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Skiftet fra skole til arbejde er en omvæltning.",
+   "en": "The change from school to work is an upheaval.",
+   "a": "Life becomes very different.",
+   "o": [
+    "Life becomes very different.",
+    "Life goes on as before.",
+    "Life becomes cheaper."
+   ],
+   "why": {
+    "da": "omvæltning = alt bliver anderledes.",
+    "en": "everything becomes different."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "At gå på pension er en stor ___ for mange.",
+   "en": "Retiring is a big upheaval for many people.",
+   "a": "omvæltning",
+   "clue": "stor",
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det var en stor omvæltning for hende.",
+   "en": "It was a big upheaval for her.",
+   "ok": [
+    "Det var en stor omvæltning for hende",
+    "For hende var det en stor omvæltning",
+    "Det var en kæmpe omvæltning for hende"
+   ],
+   "why": {
+    "da": "en omvæltning for + nogen",
+    "en": "an upheaval for someone"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Krigen førte til store omvæltninger.",
+   "en": "The war led to great upheavals.",
+   "ok": [
+    "Krigen førte til store omvæltninger"
+   ],
+   "why": {
+    "da": "store → flertal: -er.",
+    "en": "store → plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvad var den største omvæltning i dit liv?",
+   "en": "What was the biggest upheaval in your life?",
+   "a": "omvæltning",
+   "o": [
+    "omvæltning",
+    "omvæltningen",
+    "omvæltninger"
+   ],
+   "why": {
+    "da": "den + adjektiv + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Efter alle de ___ trænger vi til ro.",
+   "en": "After all those upheavals we need some peace.",
+   "a": "omvæltninger",
+   "clue": "alle",
+   "why": {
+    "da": "alle de → flertal: -er.",
+    "en": "all those → plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Det er en stor ___ at skifte fra nattevagt til dagvagt.",
+   "en": "Changing from night shifts to day shifts is a big upheaval.",
+   "a": "omvæltning",
+   "o": [
+    "omvæltning",
+    "omvæltningen",
+    "omvælte"
+   ],
+   "clue": "stor",
+   "why": {
+    "da": "en + adjektiv + navneord uden -en.",
+    "en": "en + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

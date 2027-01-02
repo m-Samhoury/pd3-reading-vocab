@@ -1,0 +1,283 @@
+{
+ "v": 1,
+ "id": "e:heller",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Altid",
+   "form": "heller ikke"
+  },
+  {
+   "label": "Med verbum",
+   "form": "jeg kommer heller ikke"
+  }
+ ],
+ "words": [
+  "heller"
+ ],
+ "partner": "heller ikke",
+ "family": "også (ja) ↔ heller ikke (nej)",
+ "home": {
+  "id": "h",
+  "da": "Jeg kommer heller ikke i morgen.",
+  "en": "I am not coming tomorrow either.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:heller_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Bo siger: Jeg kan ikke svømme. Ea siger: Det kan jeg heller ikke.",
+   "o": [
+    "Bo siger: Jeg kan ikke svømme. Ea siger: Det kan jeg heller ikke.",
+    "Bo siger: Jeg kan svømme. Ea siger: Det kan jeg også.",
+    "Bo siger: Jeg kan svømme. Ea siger: Det kan jeg ikke."
+   ],
+   "why": {
+    "da": "To gange nej: heller ikke.",
+    "en": "Two times no: heller ikke."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Priserne faldt heller ikke i år.",
+   "en": "Prices did not fall this year either.",
+   "a": "heller",
+   "o": [
+    "heller",
+    "hellere",
+    "ellers"
+   ],
+   "why": {
+    "da": "heller ikke: uden -e.",
+    "en": "heller ikke: without the last -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:heller_4"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Min mand drikker heller ___ kaffe.",
+   "en": "My husband does not drink coffee either.",
+   "a": "ikke",
+   "o": [
+    "ikke",
+    "også",
+    "nej",
+    "nogen"
+   ],
+   "clue": "heller",
+   "why": {
+    "da": "heller + ikke",
+    "en": "not … either"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "pick",
+   "da": "Hun vil ikke arbejde, og hun vil ___ ikke gå i skole.",
+   "en": "She does not want to work, and she does not want to go to school either.",
+   "a": "heller",
+   "o": [
+    "heller",
+    "hellere",
+    "også"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "To gange nej: heller ikke.",
+    "en": "Two times no."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Odense Havn var heller ikke så vigtig mere.",
+   "en": "Odense Harbour was not so important any more either.",
+   "a": "Something else was also no longer important.",
+   "o": [
+    "Something else was also no longer important.",
+    "The harbour was still very important.",
+    "The harbour would rather be important."
+   ],
+   "why": {
+    "da": "heller ikke = en ting mere er ikke.",
+    "en": "one more thing is not."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2021v",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg har ikke spist morgenmad, og jeg har ___ ikke spist frokost.",
+   "en": "I have not eaten breakfast, and I have not eaten lunch either.",
+   "a": "heller",
+   "clue": "ikke",
+   "why": {
+    "da": "To gange nej: heller ikke.",
+    "en": "Two times no."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Jeg er glad, og min søster er ___ glad.",
+   "en": "I am happy, and my sister is happy too.",
+   "a": "også",
+   "o": [
+    "også",
+    "heller",
+    "hellere"
+   ],
+   "clue": "er glad",
+   "why": {
+    "da": "To gange ja: også.",
+    "en": "Two times yes: også."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg kommer heller ikke.",
+   "en": "I am not coming either.",
+   "ok": [
+    "Jeg kommer heller ikke",
+    "Jeg kommer heller ikke med"
+   ],
+   "why": {
+    "da": "heller ikke efter verbet.",
+    "en": "after the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun kan heller ikke svømme.",
+   "en": "She cannot swim either.",
+   "ok": [
+    "Hun kan heller ikke svømme"
+   ],
+   "why": {
+    "da": "heller ikke efter kan.",
+    "en": "after the first verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der var heller ikke mere brød.",
+   "en": "There was no more bread either.",
+   "a": "heller",
+   "o": [
+    "heller",
+    "hellere",
+    "helt"
+   ],
+   "why": {
+    "da": "heller ikke: uden -e.",
+    "en": "without the last -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Ministeren ville ikke tale med avisen og ___ ikke med tv.",
+   "en": "The minister did not want to talk to the newspaper, nor to the TV stations.",
+   "a": "heller",
+   "clue": "ikke",
+   "why": {
+    "da": "To gange nej: heller ikke.",
+    "en": "Two times no."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Ministeren ville heller ikke svare i går.",
+   "en": "The minister would not answer yesterday either.",
+   "a": "There was no answer yesterday, and not before.",
+   "o": [
+    "There was no answer yesterday, and not before.",
+    "The minister answered yesterday.",
+    "The minister preferred to answer yesterday."
+   ],
+   "why": {
+    "da": "heller ikke = igen nej.",
+    "en": "again no."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:heller_3"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg kan ___ lide fisk, desværre.",
+   "en": "I do not like fish either, unfortunately.",
+   "a": "heller ikke",
+   "o": [
+    "heller ikke",
+    "også ikke",
+    "hellere ikke"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "Nej + nej: heller ikke.",
+    "en": "Never også ikke."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:heller_2"
+   }
+  }
+ ]
+}

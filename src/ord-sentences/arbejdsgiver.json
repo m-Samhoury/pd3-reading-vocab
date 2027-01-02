@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "id": "e:arbejdsgiver",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en arbejdsgiver"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "arbejdsgiveren"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "arbejdsgivere"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "arbejdsgiverne"
+  }
+ ],
+ "words": [
+  "arbejdsgiver",
+  "arbejdsgiveren",
+  "arbejdsgivere",
+  "arbejdsgiverne"
+ ],
+ "partner": "min arbejdsgiver · arbejdsgivere og lønmodtagere",
+ "family": "arbejde + give → en arbejdsgiver",
+ "home": {
+  "id": "h",
+  "da": "Mange arbejdsgivere mangler erfarne folk.",
+  "en": "Many employers lack experienced people.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:arbejdsgiver_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Fru Holm ejer et bageri og betaler løn til fem personer.",
+   "o": [
+    "Fru Holm ejer et bageri og betaler løn til fem personer.",
+    "Fru Holm får løn for at arbejde i et bageri.",
+    "Fru Holm køber brød hos bageren."
+   ],
+   "why": {
+    "da": "Hun giver andre arbejde = arbejdsgiver.",
+    "en": "She gives others work."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Arbejdsgiverne siger nej til forslaget.",
+   "en": "The employers say no to the proposal.",
+   "a": "Arbejdsgiverne",
+   "o": [
+    "Arbejdsgiverne",
+    "Arbejdsgiveren",
+    "Arbejdsgivere"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ne.",
+    "en": "Definite plural: -ne."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdsgiver_4"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Min nye ___ er meget venlig.",
+   "en": "My new employer is very kind.",
+   "a": "arbejdsgiver",
+   "o": [
+    "arbejdsgiver",
+    "arbejdsgiveren",
+    "arbejdsgiverne"
+   ],
+   "clue": "Min",
+   "why": {
+    "da": "min + navneord uden -en.",
+    "en": "min + noun without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdsgiver_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Jeg har haft fire forskellige ___.",
+   "en": "I have had four different employers.",
+   "a": "arbejdsgivere",
+   "o": [
+    "arbejdsgivere",
+    "arbejdsgiver",
+    "arbejdsgiverne"
+   ],
+   "clue": "fire",
+   "why": {
+    "da": "fire → flertal: -e.",
+    "en": "four → plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Hun skrev et brev til ___ arbejdsgiver.",
+   "en": "She wrote a letter to her employer.",
+   "a": "sin",
+   "o": [
+    "sin",
+    "hans",
+    "sit",
+    "deres"
+   ],
+   "clue": "Hun",
+   "why": {
+    "da": "hun → sin + en-ord.",
+    "en": "hun → sin (en-word)."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Konsekvensen er, at det ikke blot er arbejdsgiverne, der vælger efter behov.",
+   "en": "The consequence is that it is not only the employers who choose according to need.",
+   "a": "Workers can also choose where to work.",
+   "o": [
+    "Workers can also choose where to work.",
+    "Only employers can choose.",
+    "Nobody has a choice any more."
+   ],
+   "why": {
+    "da": "ikke blot arbejdsgiverne = også de ansatte.",
+    "en": "not only employers: workers too."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2020v",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Min ___ betaler min løn den sidste dag i måneden.",
+   "en": "My employer pays my wages on the last day of the month.",
+   "a": "arbejdsgiver",
+   "o": [
+    "arbejdsgiver",
+    "arbejdstager",
+    "kunde",
+    "elev"
+   ],
+   "clue": "betaler min løn",
+   "why": {
+    "da": "Den, der betaler løn: arbejdsgiveren.",
+    "en": "The one who pays wages."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Kommunen er en stor ___ i området.",
+   "en": "The municipality is a big employer in the area.",
+   "a": "arbejdsgiver",
+   "clue": "en",
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Min arbejdsgiver er venlig.",
+   "en": "My employer is kind.",
+   "ok": [
+    "Min arbejdsgiver er venlig",
+    "Min arbejdsgiver er flink",
+    "Min arbejdsgiver er rar",
+    "Min arbejdsgiver er sød"
+   ],
+   "why": {
+    "da": "min + navneord uden -en.",
+    "en": "min + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Arbejdsgiveren betaler lønnen.",
+   "en": "The employer pays the salary.",
+   "ok": [
+    "Arbejdsgiveren betaler lønnen",
+    "Arbejdsgiveren betaler løn"
+   ],
+   "why": {
+    "da": "Bestemt form: -en.",
+    "en": "Definite form: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Arbejdsgiveren har ansvar for sikkerheden.",
+   "en": "The employer is responsible for safety.",
+   "a": "Arbejdsgiveren",
+   "o": [
+    "Arbejdsgiveren",
+    "Arbejdsgiver",
+    "Arbejdsgiverne"
+   ],
+   "why": {
+    "da": "Bestemt ental: -en.",
+    "en": "Definite singular: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Nogle ___ vil helst have ældre medarbejdere.",
+   "en": "Some employers prefer older employees.",
+   "a": "arbejdsgivere",
+   "clue": "Nogle",
+   "why": {
+    "da": "nogle → flertal: -e.",
+    "en": "some → plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Du skal spørge din arbejdsgiver først.",
+   "en": "You must ask your employer first.",
+   "a": "Ask the place where you work.",
+   "o": [
+    "Ask the place where you work.",
+    "Ask the person next to you at work.",
+    "Ask your union."
+   ],
+   "why": {
+    "da": "arbejdsgiver = den, du arbejder for.",
+    "en": "the one you work for."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdsgiver_2"
+   }
+  }
+ ]
+}

@@ -1,0 +1,281 @@
+{
+ "v": 1,
+ "id": "e:forholdsvis",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Altid",
+   "form": "forholdsvis"
+  },
+  {
+   "label": "Med adjektiv",
+   "form": "en forholdsvis stor by"
+  }
+ ],
+ "words": [
+  "forholdsvis"
+ ],
+ "partner": "forholdsvis + adjektiv",
+ "family": "et forhold → forholdsvis",
+ "home": {
+  "id": "h",
+  "da": "Lejligheden var forholdsvis billig.",
+  "en": "The flat was fairly cheap.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:forholdsvis_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En kop kaffe koster 25 kroner. Det er ikke dyrt, men man kan godt finde billigere kaffe.",
+   "o": [
+    "En kop kaffe koster 25 kroner. Det er ikke dyrt, men man kan godt finde billigere kaffe.",
+    "En kop kaffe koster 300 kroner.",
+    "Kaffen er gratis for alle."
+   ],
+   "why": {
+    "da": "Ikke ekstremt, men ret billigt = forholdsvis billigt.",
+    "en": "Not extreme, but fairly cheap."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "mean",
+   "da": "Testen var forholdsvis let.",
+   "en": "The test was relatively easy.",
+   "a": "It was quite easy.",
+   "o": [
+    "It was quite easy.",
+    "It was much too easy.",
+    "It was not easy at all."
+   ],
+   "why": {
+    "da": "forholdsvis = ret, nogenlunde.",
+    "en": "fairly."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg kom hjem forholdsvis sent i går.",
+   "en": "I got home fairly late yesterday.",
+   "a": "I was home rather late.",
+   "o": [
+    "I was home rather late.",
+    "I was home before dinner.",
+    "I did not come home at all."
+   ],
+   "why": {
+    "da": "forholdsvis sent = ret sent.",
+    "en": "rather late."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:forholdsvis_2"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "pick",
+   "da": "Det er et forholdsvis ___ hus for to personer.",
+   "en": "It is a fairly big house for two people.",
+   "a": "stort",
+   "o": [
+    "stort",
+    "stor",
+    "store"
+   ],
+   "clue": "forholdsvis",
+   "why": {
+    "da": "et hus: stort. forholdsvis ændrer sig ikke.",
+    "en": "et hus: -t. forholdsvis never changes."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "type",
+   "da": "___ få danskere stemte ved valget.",
+   "en": "Relatively few Danes voted in the election.",
+   "a": "Forholdsvis",
+   "clue": "få",
+   "why": {
+    "da": "forholdsvis få = ret få.",
+    "en": "fairly few."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:forholdsvis_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "sense",
+   "da": "Min nye lejlighed er forholdsvis lille, men den gamle var mindre.",
+   "en": "My new flat is fairly small, but the old one was smaller.",
+   "a": "small, but not extremely small",
+   "o": [
+    "small, but not extremely small",
+    "too small to live in",
+    "exactly the same size"
+   ],
+   "why": {
+    "da": "forholdsvis = når man sammenligner.",
+    "en": "compared with others."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er en forholdsvis ny bil.",
+   "en": "It is a fairly new car.",
+   "ok": [
+    "Det er en forholdsvis ny bil",
+    "Bilen er forholdsvis ny",
+    "Det er en forholdsvis ny vogn"
+   ],
+   "why": {
+    "da": "en bil: ny.",
+    "en": "en bil: ny without an ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Maden var forholdsvis dyr.",
+   "en": "The food was relatively expensive.",
+   "ok": [
+    "Maden var forholdsvis dyr"
+   ],
+   "why": {
+    "da": "mad er en-ord: dyr.",
+    "en": "mad is an en-word: dyr."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "igen",
+   "type": "hear",
+   "da": "Vi bor forholdsvis tæt på skolen.",
+   "en": "We live fairly close to the school.",
+   "a": "forholdsvis",
+   "o": [
+    "forholdsvis",
+    "forhåbentlig",
+    "forhindret"
+   ],
+   "why": {
+    "da": "forholdsvis = ret.",
+    "en": "fairly."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "type",
+   "da": "Vejret var ___ godt, så vi spiste ude.",
+   "en": "The weather was fairly good, so we ate outside.",
+   "a": "forholdsvis",
+   "clue": "godt",
+   "why": {
+    "da": "forholdsvis + adjektiv.",
+    "en": "It stands before the adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "pick",
+   "da": "Virksomheder kan ___ nemt ansætte nye folk.",
+   "en": "Companies can hire new people fairly easily.",
+   "a": "forholdsvis",
+   "o": [
+    "forholdsvis",
+    "forhold",
+    "forholdet",
+    "forholde"
+   ],
+   "clue": "nemt",
+   "why": {
+    "da": "Foran nemt: forholdsvis.",
+    "en": "Before nemt: the adverb."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:forholdsvis_3"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Der er forholdsvis mange cykler i København.",
+   "en": "There are relatively many bikes in Copenhagen.",
+   "a": "There are more bikes there than in most cities.",
+   "o": [
+    "There are more bikes there than in most cities.",
+    "There are too few bikes there.",
+    "Nobody knows how many bikes there are."
+   ],
+   "why": {
+    "da": "forholdsvis mange = mange, når man sammenligner.",
+    "en": "many compared with others."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Hun har ___ høj løn.",
+   "en": "She has a relatively high salary.",
+   "a": "en forholdsvis",
+   "o": [
+    "en forholdsvis",
+    "forholdsvis en",
+    "et forholdsvis"
+   ],
+   "clue": "løn",
+   "why": {
+    "da": "en + forholdsvis + adjektiv.",
+    "en": "en comes first."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

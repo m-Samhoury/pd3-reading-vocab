@@ -1,0 +1,294 @@
+{
+ "v": 1,
+ "id": "e:foretraekke",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "foretrækker"
+  },
+  {
+   "label": "Datid",
+   "form": "foretrak"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har foretrukket"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "foretrække"
+  }
+ ],
+ "words": [
+  "foretrække",
+  "foretrækker",
+  "foretrak",
+  "foretrukket"
+ ],
+ "partner": "foretrække noget frem for noget",
+ "family": "trække → foretrække",
+ "home": {
+  "id": "h",
+  "da": "De fleste unge foretrækker et fast job.",
+  "en": "Most young people prefer a permanent job.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:foretraekke_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Der er både kage og is, og Ida vælger altid isen.",
+   "o": [
+    "Der er både kage og is, og Ida vælger altid isen.",
+    "Der er ingen kage, så Ida får ikke noget.",
+    "Ida kan ikke lide søde ting."
+   ],
+   "why": {
+    "da": "Vælge det, man bedst kan lide = foretrække.",
+    "en": "To choose what you like best = to prefer."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Kunderne foretrak de billige varer.",
+   "en": "The customers preferred the cheap goods.",
+   "a": "foretrak",
+   "o": [
+    "foretrak",
+    "foretrækker",
+    "foretrække"
+   ],
+   "why": {
+    "da": "Datid: foretrak.",
+    "en": "Past: foretrak."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foretraekke_4"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Min far har altid ___ at tage toget.",
+   "en": "My father has always preferred to take the train.",
+   "a": "foretrukket",
+   "o": [
+    "foretrukket",
+    "foretrak",
+    "foretrække"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + foretrukket.",
+    "en": "har + foretrukket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Dengang ___ vi at holde ferie i telt.",
+   "en": "Back then we preferred to go camping.",
+   "a": "foretrak",
+   "o": [
+    "foretrak",
+    "foretrækker",
+    "foretrukket"
+   ],
+   "clue": "Dengang",
+   "why": {
+    "da": "Dengang → datid: foretrak.",
+    "en": "Back then → past."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg foretrækker te ___ kaffe.",
+   "en": "I prefer tea to coffee.",
+   "a": "frem for",
+   "o": [
+    "frem for",
+    "end for",
+    "i stedet",
+    "ud over"
+   ],
+   "clue": "foretrækker",
+   "why": {
+    "da": "foretrække noget frem for noget",
+    "en": "prefer something to something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foretraekke_1"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Vi foretrækker ansøgere, der har lyst til at arbejde i alle sæsoner.",
+   "en": "We prefer applicants who want to work in all seasons.",
+   "a": "People who can work all year have the best chance.",
+   "o": [
+    "People who can work all year have the best chance.",
+    "People can only work in the summer.",
+    "Everyone who applies gets a job."
+   ],
+   "why": {
+    "da": "foretrække = helst ville have.",
+    "en": "would rather have."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2018s",
+    "part": "læsning 1"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "type",
+   "da": "Nogle kan ___ at bo alene.",
+   "en": "Some people may prefer to live alone.",
+   "a": "foretrække",
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "pick",
+   "da": "Foretrækker du ___ hjemme?",
+   "en": "Do you prefer to work at home?",
+   "a": "at arbejde",
+   "o": [
+    "at arbejde",
+    "at arbejder",
+    "til at arbejde"
+   ],
+   "why": {
+    "da": "foretrække at + navnemåde",
+    "en": "prefer to + infinitive"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:foretraekke_2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun foretrækker at cykle.",
+   "en": "She prefers to cycle.",
+   "ok": [
+    "Hun foretrækker at cykle",
+    "Hun foretrækker at køre på cykel"
+   ],
+   "why": {
+    "da": "foretrække at + navnemåde",
+    "en": "prefer to + infinitive"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg foretrækker fisk frem for kød.",
+   "en": "I prefer fish to meat.",
+   "ok": [
+    "Jeg foretrækker fisk frem for kød",
+    "Jeg foretrækker fisk fremfor kød"
+   ],
+   "why": {
+    "da": "frem for = to/over.",
+    "en": "frem for = to."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvad har du selv foretrukket indtil nu?",
+   "en": "What have you preferred yourself so far?",
+   "a": "foretrukket",
+   "o": [
+    "foretrukket",
+    "foretrækker",
+    "foretrække"
+   ],
+   "why": {
+    "da": "har + foretrukket.",
+    "en": "har + foretrukket."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Nu ___ min kone at sidde ved vinduet.",
+   "en": "Now my wife prefers to sit by the window.",
+   "a": "foretrækker",
+   "clue": "Nu",
+   "why": {
+    "da": "Nu → nutid: foretrækker.",
+    "en": "Now → present tense: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Chefen foretrækker mails frem for møder.",
+   "en": "The boss prefers emails to meetings.",
+   "a": "He would rather write than meet.",
+   "o": [
+    "He would rather write than meet.",
+    "He would rather meet than write.",
+    "He likes neither emails nor meetings."
+   ],
+   "why": {
+    "da": "Det første er det bedste: mails.",
+    "en": "The first thing is the favourite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

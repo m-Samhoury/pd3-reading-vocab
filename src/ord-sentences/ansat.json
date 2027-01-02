@@ -1,0 +1,291 @@
+{
+ "v": 1,
+ "id": "e:ansat",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en ansat"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "den ansatte"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "ansatte"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "de ansatte"
+  }
+ ],
+ "words": [
+  "ansat",
+  "ansatte",
+  "ansattes"
+ ],
+ "partner": "de ansatte på / i + arbejdsplads",
+ "family": "at ansætte → ansat → en ansat",
+ "home": {
+  "id": "h",
+  "da": "De ansatte strejker for højere løn.",
+  "en": "The employees are striking for higher pay.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:ansat_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Line har en kontrakt med firmaet og får løn hver måned.",
+   "o": [
+    "Line har en kontrakt med firmaet og får løn hver måned.",
+    "Line køber tit noget i firmaets butik.",
+    "Line har søgt et job i firmaet."
+   ],
+   "why": {
+    "da": "Hun har en kontrakt = en ansat.",
+    "en": "She has a contract."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Alle ansatte får en gave til jul.",
+   "en": "All employees get a present at Christmas.",
+   "a": "ansatte",
+   "o": [
+    "ansatte",
+    "ansat",
+    "ansættes"
+   ],
+   "why": {
+    "da": "alle → flertal: -te.",
+    "en": "all → plural: -te."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Firmaet har kun én ___.",
+   "en": "The company has only one employee.",
+   "a": "ansat",
+   "o": [
+    "ansat",
+    "ansatte",
+    "ansætte"
+   ],
+   "clue": "én",
+   "why": {
+    "da": "én → ental: ansat.",
+    "en": "one → singular: ansat."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvor mange ___ er der i firmaet?",
+   "en": "How many employees are there in the company?",
+   "a": "ansatte",
+   "o": [
+    "ansatte",
+    "ansat",
+    "ansætter"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange → flertal: ansatte.",
+    "en": "many → plural: ansatte."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ansat_1"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "form",
+   "type": "pick",
+   "da": "Den ___ har ret til en pause.",
+   "en": "The employee has the right to a break.",
+   "a": "ansatte",
+   "o": [
+    "ansatte",
+    "ansat",
+    "ansætte"
+   ],
+   "clue": "Den",
+   "why": {
+    "da": "Den → bestemt form: ansatte.",
+    "en": "Den → definite form: ansatte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kun ansatte må bruge den dør.",
+   "en": "Only employees may use that door.",
+   "a": "Customers may not use the door.",
+   "o": [
+    "Customers may not use the door.",
+    "Everyone may use the door.",
+    "The staff may not use the door."
+   ],
+   "why": {
+    "da": "ansatte = dem, der arbejder der.",
+    "en": "those who work there."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ansat_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Alle i arbejde betaler skat, også ___.",
+   "en": "Everyone in work pays tax, including the self-employed.",
+   "a": "selvstændige",
+   "o": [
+    "selvstændige",
+    "ansatte",
+    "ansat"
+   ],
+   "clue": "Alle i arbejde",
+   "why": {
+    "da": "i arbejde = alle. ansatte = kun dem med en arbejdsgiver.",
+    "en": "i arbejde = everyone; ansatte = those with an employer."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hver tredje ___ føler sig stresset.",
+   "en": "One in three employees feels stressed.",
+   "a": "ansat",
+   "clue": "Hver tredje",
+   "why": {
+    "da": "hver tredje + ental.",
+    "en": "every third + singular."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:ansat_4"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Firmaet har ti ansatte.",
+   "en": "The company has ten employees.",
+   "ok": [
+    "Firmaet har ti ansatte",
+    "Der er ti ansatte i firmaet",
+    "Virksomheden har ti ansatte"
+   ],
+   "why": {
+    "da": "ti → flertal: ansatte.",
+    "en": "ten → plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "De ansatte er glade.",
+   "en": "The employees are happy.",
+   "ok": [
+    "De ansatte er glade"
+   ],
+   "why": {
+    "da": "De ansatte: bestemt flertal.",
+    "en": "De ansatte: definite plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "En ansat på hospitalet fandt tasken.",
+   "en": "An employee at the hospital found the bag.",
+   "a": "ansat",
+   "o": [
+    "ansat",
+    "ansatte",
+    "ansætte"
+   ],
+   "why": {
+    "da": "En → ental: ansat.",
+    "en": "En → singular: ansat."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "De ___ på museet taler fire sprog.",
+   "en": "The employees at the museum speak four languages.",
+   "a": "ansatte",
+   "clue": "De",
+   "why": {
+    "da": "De → flertal: ansatte.",
+    "en": "De → plural: ansatte."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Firmaet passer godt på sine ansatte.",
+   "en": "The company takes good care of its employees.",
+   "a": "The people who work there are treated well.",
+   "o": [
+    "The people who work there are treated well.",
+    "The customers are treated well.",
+    "The company has good guards."
+   ],
+   "why": {
+    "da": "ansatte = dem, der arbejder i firmaet.",
+    "en": "those who work in the company."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

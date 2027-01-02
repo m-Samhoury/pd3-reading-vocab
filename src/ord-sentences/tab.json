@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "e:tab",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "et tab"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "tabet"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "tab"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "tabene"
+  }
+ ],
+ "words": [
+  "tab",
+  "tabet",
+  "tabene"
+ ],
+ "partner": "tab af + noget · et tab på + beløb",
+ "family": "at tabe → et tab",
+ "home": {
+  "id": "h",
+  "da": "Jobskift kan føre til tab af viden.",
+  "en": "Job changes can lead to a loss of knowledge.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:tab_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Firmaet købte varer for en million og solgte dem for det halve.",
+   "o": [
+    "Firmaet købte varer for en million og solgte dem for det halve.",
+    "Firmaet tjente en million i år.",
+    "Firmaet flyttede til en ny adresse."
+   ],
+   "why": {
+    "da": "Færre penge end før = et tab.",
+    "en": "Less money than before."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Tabet af hendes mor var svært.",
+   "en": "The loss of her mother was hard.",
+   "a": "Tabet",
+   "o": [
+    "Tabet",
+    "Tab",
+    "Tabene"
+   ],
+   "why": {
+    "da": "Bestemt form: -et.",
+    "en": "Definite form: -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Det var et stort ___ for familien.",
+   "en": "It was a great loss for the family.",
+   "a": "tab",
+   "o": [
+    "tab",
+    "tabet",
+    "taber"
+   ],
+   "clue": "et",
+   "why": {
+    "da": "et + adjektiv + navneord uden -et.",
+    "en": "et + adjective + noun without -et."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tab_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "De store ___ i krigen chokerede landet.",
+   "en": "The great losses in the war shocked the country.",
+   "a": "tab",
+   "o": [
+    "tab",
+    "tabene",
+    "tabet",
+    "taber"
+   ],
+   "clue": "De store",
+   "why": {
+    "da": "et tab, flere tab: ingen ending.",
+    "en": "no plural ending."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Banken melder om et tab ___ to milliarder.",
+   "en": "The bank reports a loss of two billion.",
+   "a": "på",
+   "o": [
+    "på",
+    "af",
+    "til",
+    "om"
+   ],
+   "clue": "milliarder",
+   "why": {
+    "da": "et tab på + beløb",
+    "en": "a loss of + amount"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tab_3"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg solgte bilen med et lille tab.",
+   "en": "I sold the car at a small loss.",
+   "a": "I got less than I paid for it.",
+   "o": [
+    "I got less than I paid for it.",
+    "I got more than I paid for it.",
+    "I could not sell it."
+   ],
+   "why": {
+    "da": "sælge med tab = få færre penge, end man gav.",
+    "en": "get less than you paid."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:tab_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Vi må ikke ___ kampen på søndag.",
+   "en": "We must not lose the match on Sunday.",
+   "a": "tabe",
+   "o": [
+    "tabe",
+    "tab",
+    "tabet",
+    "tabt"
+   ],
+   "clue": "kampen",
+   "why": {
+    "da": "må + verbum: tabe.",
+    "en": "må + the verb: tabe."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Forsikringen dækker firmaets ___ efter branden.",
+   "en": "The insurance covers the company's loss after the fire.",
+   "a": "tab",
+   "clue": "firmaets",
+   "why": {
+    "da": "firmaets + navneord uden -et.",
+    "en": "after the genitive: no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Det er et stort tab.",
+   "en": "It is a great loss.",
+   "ok": [
+    "Det er et stort tab",
+    "Det er et kæmpe tab"
+   ],
+   "why": {
+    "da": "et tab: stort.",
+    "en": "et tab: stort."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Firmaet havde et tab på en million.",
+   "en": "The company had a loss of one million.",
+   "ok": [
+    "Firmaet havde et tab på en million",
+    "Firmaet havde et tab på en million kroner",
+    "Virksomheden havde et tab på en million"
+   ],
+   "why": {
+    "da": "et tab på + beløb",
+    "en": "a loss of + amount"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Aktier kan give både tab og gevinst.",
+   "en": "Shares can give both losses and gains.",
+   "a": "tab",
+   "o": [
+    "tab",
+    "tabet",
+    "taber"
+   ],
+   "why": {
+    "da": "Generelt: ingen -et.",
+    "en": "In general: no -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Flytningen førte til et ___ af vigtige data.",
+   "en": "The move led to a loss of important data.",
+   "a": "tab",
+   "clue": "et",
+   "why": {
+    "da": "et + navneord uden -et.",
+    "en": "et + noun without -et."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Når en erfaren kollega rejser, er det et tab for alle.",
+   "en": "When an experienced colleague leaves, it is a loss for everyone.",
+   "a": "The place becomes poorer without that person.",
+   "o": [
+    "The place becomes poorer without that person.",
+    "Everyone is happy when that person leaves.",
+    "Everyone has to pay that person."
+   ],
+   "why": {
+    "da": "et tab = noget godt er væk.",
+    "en": "something good is gone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

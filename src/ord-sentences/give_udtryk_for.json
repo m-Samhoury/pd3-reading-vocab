@@ -1,0 +1,319 @@
+{
+ "v": 1,
+ "id": "e:give_udtryk_for",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "giver udtryk for"
+  },
+  {
+   "label": "Datid",
+   "form": "gav udtryk for"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har givet udtryk for"
+  },
+  {
+   "label": "Passiv",
+   "form": "der gives udtryk for"
+  }
+ ],
+ "words": [
+  "udtryk",
+  "give",
+  "giver",
+  "gav",
+  "givet",
+  "gives",
+  "udtrykke",
+  "udtrykker",
+  "udtrykte"
+ ],
+ "partner": "give udtryk for + noget",
+ "family": "at udtrykke → et udtryk → give udtryk for",
+ "home": {
+  "id": "h",
+  "da": "Ministeren gav udtryk for bekymring.",
+  "en": "The minister expressed concern.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:give_udtryk_for_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Tom siger højt til mødet, at han er imod planen.",
+   "o": [
+    "Tom siger højt til mødet, at han er imod planen.",
+    "Tom er imod planen, men siger ikke noget.",
+    "Tom sover under mødet."
+   ],
+   "why": {
+    "da": "Vise, hvad man mener = give udtryk for det.",
+    "en": "To show what you think."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hun gav tydeligt udtryk for, at hun var træt.",
+   "en": "She clearly expressed that she was tired.",
+   "a": "gav",
+   "o": [
+    "gav",
+    "giver",
+    "givet"
+   ],
+   "why": {
+    "da": "Datid: gav.",
+    "en": "Past: gav."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:give_udtryk_for_2"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Borgerne har ___ udtryk for vrede.",
+   "en": "The citizens have expressed anger.",
+   "a": "givet",
+   "o": [
+    "givet",
+    "gav",
+    "give"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + givet.",
+    "en": "har + givet."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:give_udtryk_for_4"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvad ___ der udtryk for i teksten?",
+   "en": "What is expressed in the text?",
+   "a": "gives",
+   "o": [
+    "gives",
+    "giver",
+    "gav"
+   ],
+   "clue": "der",
+   "why": {
+    "da": "Passiv: der gives udtryk for.",
+    "en": "Passive: -s."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Du skal give udtryk ___ din mening til mødet.",
+   "en": "You should express your opinion at the meeting.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "om",
+    "til"
+   ],
+   "clue": "udtryk",
+   "why": {
+    "da": "give udtryk for + noget",
+    "en": "express something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:give_udtryk_for_1"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Han gav udtryk for, at han ville stoppe.",
+   "en": "He said that he wanted to stop.",
+   "a": "He told others that he wanted to stop.",
+   "o": [
+    "He told others that he wanted to stop.",
+    "He hid that he wanted to stop.",
+    "He told others to stop."
+   ],
+   "why": {
+    "da": "give udtryk for = sige eller vise.",
+    "en": "say or show."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Kunder kan ___ deres mening på siden.",
+   "en": "Customers can express their opinion on the page.",
+   "a": "udtrykke",
+   "o": [
+    "udtrykke",
+    "udtryk",
+    "give udtryk",
+    "udtrykt"
+   ],
+   "clue": "deres",
+   "why": {
+    "da": "Verbet uden for: udtrykke + noget.",
+    "en": "The verb without for: udtrykke + object."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "I teksten gives der ___ for kritik af planen.",
+   "en": "In the text, criticism of the plan is expressed.",
+   "a": "udtryk",
+   "clue": "gives",
+   "why": {
+    "da": "der gives udtryk for + noget",
+    "en": "is expressed"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han gav udtryk for sin tvivl.",
+   "en": "He expressed his doubt.",
+   "ok": [
+    "Han gav udtryk for sin tvivl",
+    "Han udtrykte sin tvivl"
+   ],
+   "why": {
+    "da": "give udtryk for + noget",
+    "en": "express something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "De giver udtryk for kritik.",
+   "en": "They express criticism.",
+   "ok": [
+    "De giver udtryk for kritik",
+    "De udtrykker kritik"
+   ],
+   "why": {
+    "da": "give udtryk for + noget",
+    "en": "express something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Børn kan give udtryk for meget uden ord.",
+   "en": "Children can express a lot without words.",
+   "a": "give",
+   "o": [
+    "give",
+    "giver",
+    "givet"
+   ],
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Flere læsere har ___ udtryk for, at de savner den gamle avis.",
+   "en": "Several readers have said that they miss the old newspaper.",
+   "a": "givet",
+   "clue": "har",
+   "why": {
+    "da": "har + givet.",
+    "en": "har + givet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Mange gav udtryk for, at ___ bange.",
+   "en": "Many said that they were afraid.",
+   "a": "de var",
+   "o": [
+    "de var",
+    "var de",
+    "de er var"
+   ],
+   "why": {
+    "da": "Efter at: subjekt før verbum.",
+    "en": "After at: subject before the verb."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Musikken giver udtryk for sorg.",
+   "en": "The music expresses sorrow.",
+   "a": "The music shows that someone is sad.",
+   "o": [
+    "The music shows that someone is sad.",
+    "The music makes people laugh.",
+    "The music is too loud."
+   ],
+   "why": {
+    "da": "give udtryk for sorg = vise sorg.",
+    "en": "show sorrow."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}
