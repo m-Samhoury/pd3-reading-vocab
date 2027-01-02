@@ -4215,14 +4215,17 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
         const txt = document.querySelector("#ordSheetTxt").getBoundingClientRect().bottom, why = document.querySelector("#ordSheet .ord-why").getBoundingClientRect().top;
         return { txt, why, top, sh, row: [row.top, row.bottom], play: document.querySelector("#ordCard .ord-picrow .k-play").getBoundingClientRect().top, b: [...document.querySelectorAll("#ordCard .ord-pic[data-state]")].map(e => { const x = e.getBoundingClientRect(); return [x.top, x.bottom]; }), cont: document.querySelector("#ordCont").getBoundingClientRect().bottom }; })()`);
       await shot(`v8-${width}-${height}-${dark ? "dark" : "light"}-${id.replace(/\W/g, "_")}-a`);
+      const seen = await ev(`(() => { const t = document.querySelector("#ordSheetTxt"), end = t.getBoundingClientRect().bottom, more = t.scrollHeight - t.clientHeight > 2;
+        return { low: [...t.querySelectorAll(".ord-dots, .ord-moves")].map(e => Math.round(e.getBoundingClientRect().bottom - end)), more, cue: t.classList.contains("ord-under") }; })()`);
+      check(`V-8 ${tag}: after a wrong answer the holes and the one line are seen without scrolling, and hidden text has a fade`, seen.low.length >= 1 && seen.low.every(x => x <= 1) && seen.more === seen.cue, seen);
       check(`V-8 ${tag}: after a wrong answer both marked tiles between the session row and the sheet, Fortsæt in view`, r.b.length === 2 && r.b.every(([x, y]) => x >= r.top - .5 && y <= r.sh + .5) && r.cont <= height + .5, r);
       check(`V-8 ${tag}: after a wrong answer the word row and play button are fully below the top bar and above the sheet`, r.row[0] >= r.top - .5 && r.play >= r.top - .5 && r.row[1] <= r.sh + .5, r);
       check(`V-8 ${tag}: after a wrong answer the reason's first line shows in the sheet`, r.why + 18 <= r.txt, r);
-      // every word's phrase and reason in this sheet: the reason's first line must show (the text box is at its smallest here)
+      // every word's phrase and reason in this sheet: the reason's first line must show (the text box is as the page's own fit leaves it: PD3-91 took the other two tiles away, so the old 140 px floor is not reached)
       if (height < 700 && !dark && id === long) {
         const hidden = await ev(`(() => { const txt = document.querySelector("#ordSheetTxt"), ph = txt.querySelector(".ord-picphrase"), why = txt.querySelector(".ord-why"), keep = [ph.innerHTML, why.innerHTML], h = txt.style.maxHeight, bad = [];
-          const spans = ph.querySelectorAll("span[lang]"); txt.style.maxHeight = "140px";
-          for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; txt.scrollTop = 0;
+          const spans = ph.querySelectorAll("span[lang]"); 
+          for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; window.visualViewport.dispatchEvent(new Event("resize")); txt.scrollTop = 0;
             const over = why.getBoundingClientRect().top + 18 - txt.getBoundingClientRect().bottom; if (over > 0) bad.push([k, Math.round(over)]); }
           [ph.innerHTML, why.innerHTML] = keep; txt.style.maxHeight = h; return { n: Object.keys(window.ORD_PICS).length, bad: bad.slice(0, 8), count: bad.length }; })()`);
         check(`V-8 ${tag}: for every one of the 252 words the reason's first line shows`, hidden.n === 252 && hidden.count === 0, hidden);
@@ -4465,6 +4468,9 @@ async function n91() {
     check(`N91-1 slide ${i + 1} at 375 px: Danish and English, no sideways scroll, buttons at least 44 px`, await count("#ordIntro .en") >= 2 && await noScroll() && await ev(`[...document.querySelectorAll("#ordIntro button")].every(b => b.getBoundingClientRect().height >= 44)`), heads);
     if (i < 3) await tap("#ordIntroNext", 150);
   }
+  await raw({}, { width: 375 });
+  check("N91-1 slide 1 is a line of four days with tomorrow marked", await count("#ordIntro ol.ord-line > li.ord-day") === 4 && await count("#ordIntro .ord-day.now") === 1 && await txt("#ordIntro .ord-day.now > b") === "I morgen", null);
+  for (let i = 0; i < 3; i++) await tap("#ordIntroNext", 150);
   check("N91-1 the four slides in order", heads.join("|") === "Ord kommer igen|Hvad er der i en runde?|Hvornår kan du et ord?|Telefon og computer", heads);
   await tap("#ordIntroNext", 250);
   check("N91-1 Start her shows the start screen and remembers it was seen", await vis("#ordStart") && !await vis("#ordIntro") && await lsGet(IK) === "1" && await lsGet(KEY) === null);
