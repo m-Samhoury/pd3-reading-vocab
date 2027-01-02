@@ -739,7 +739,12 @@ await I.close();
     if (!(OLD.test(before) && !NEW.test(before) && NEW.test(now) && !OLD.test(now) && /synced with your code/.test(en) && !OLD.test(en) && OLD.test(off) && !NEW.test(off) && back === before)) bad.push([f, before.slice(-80), now.slice(-80), en.slice(-80), off.slice(-80)]);
   }
   check("19 AC-1 footers: synced wording while a code is connected (DA, EN), the old wording without one", bad.length === 0, bad.slice(0, 2));
-  await N.goto("index.html"); await N.ev(`PD3Sync.create()`); await N.goto("mundtlig.html");
+  await N.goto("ord-fraser.html", { seed: {} });
+  const slidesNew = await N.ev(`!document.querySelector("#ordIntro").hidden`);
+  await N.goto("ord-fraser.html", { seed: { "pd3.sync.v1": { code: "ABCDEFGHJKMNPQRS" } } });
+  const slidesCode = await N.ev(`!document.querySelector("#ordIntro").hidden`);
+  check("19b PD3-91: over http the introduction opens on empty storage and not with a saved sync code", slidesNew === true && slidesCode === false, [slidesNew, slidesCode]);
+  await N.goto("index.html", { seed: {} }); await N.ev(`PD3Sync.create()`); await N.goto("mundtlig.html");
   check("19 AC-1 the synced wording is there after a reload too", NEW.test(await N.ev(WHERE["mundtlig.html"])));
   await N.goto("ord-fraser.html");
   check("19 AC-1 Ord & Fraser says synced too", /synkroniseres med din kode/.test(await N.text(".foot")) && !/kun i denne browser/.test(await N.text(".foot")), (await N.text(".foot")).slice(-120));

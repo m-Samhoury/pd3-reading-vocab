@@ -2018,13 +2018,15 @@ const rightAll = () => ({ right: true, via: "tap" });
 // ── L-5 a mistake comes back, the Fejl pile (AC-4, AC-5, AC-11) ───────────────────────────────────────────
 {
   await load(); await goTap();
-  let weekendDots = null;
+  let weekendDots = null, sheetLine = null;
   const log = await playSession({
     hear: c => ({ right: c.word !== "weekend", via: "tap", pick: "first" }),
-    onSheet: async (c, info) => { if (c.kind === "hear" && c.word === "weekend") weekendDots = { on: await count('.ord-dots[data-word="weekend"] .ord-dot.on'), dots: await count('.ord-dots[data-word="weekend"] .ord-dot'), t: await txt('.ord-dots[data-word="weekend"] .ord-dots-t') }; },
+    onSheet: async (c, info) => { if (c.kind === "hear" && c.word === "weekend") weekendDots = { on: await count('.ord-dots[data-word="weekend"] .ord-dot.on'), dots: await count('.ord-dots[data-word="weekend"] .ord-dot'), t: await txt('.ord-dots[data-word="weekend"] .ord-dots-t') }; if (c.kind === "hear" && c.word === "weekend") sheetLine = await txt("#ordSheet .ord-comes"); },
   });
   const mi = log.cards.findIndex(c => c.kind === "hear" && c.word === "weekend");
   check("L-5 the missed word comes back as the PD3-12 retry Match par two cards later", mi >= 0 && log.cards[mi + 3] && log.cards[mi + 3].kind === "match" && log.cards[mi + 3].retry === true, kindSeq(log));
+  check("N91-9b a wrong answer on a new word says the card comes back", /kommer igen/.test(sheetLine || ""), sheetLine);
+  check("N91-9c the end screen lists the words with when they come back", await count("#ordEnd .ord-end-when li") > 0, await count("#ordEnd .ord-end-when li"));
   check("L-5 the wrong sheet shows 0 of 3 dots filled", weekendDots && weekendDots.dots === 3 && weekendDots.on === 0 && weekendDots.t === "0 af 3 dage", weekendDots);
   const st = await stored();
   check("L-5 weekend is {box 0, due T+1, fejl T, run 0} even after the retry and the final Match par were answered right", st.items.weekend && JSON.stringify(sub(st.items.weekend, ["box", "due", "fejl", "run"])) === JSON.stringify({ box: 0, due: T1, fejl: T, run: 0 }), st.items.weekend);
@@ -4496,8 +4498,9 @@ async function n91() {
   check("N91-8b after Spring over a reload shows the start screen, not the slides", await vis("#ordStart") && !await vis("#ordIntro"));
   await raw({}, { width: 375 });
   check("N91-8c the slide buttons have English under the Danish", await ev(`["#ordIntroNext", "#ordIntroSkip"].every(s => { const e = document.querySelector(s + " .en"); return !!e && e.getClientRects().length > 0; })`) && await txt("#ordIntroNext .en") === "Next" && await txt("#ordIntroSkip .en") === "Skip", await ev(`document.querySelector("#ordIntro").innerText`));
-  await raw({ "pd3.sync.v1": JSON.stringify({ code: "ABCDEFGHJKMNPQRS" }) }, { width: 375 });
-  check("N91-8d a saved sync code: no introduction", !await vis("#ordIntro"));
+  const due30 = await ev(`[...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading].map(w => w.id)`);
+  await raw(seedP(Object.fromEntries(due30.map(id => [id, mk({ box: 1, run: 1, rs: 1, step: 2, due: addDays(T, -2), last: addDays(T, -3) })]))), { width: 375 });
+  check("N91-9a more due than one round holds: the waiting line says how many", await vis("#ordWaiting") && /\d/.test(await txt("#ordWaiting")), await txt("#ordWaiting"));
   check("N91 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
   if (process.env.ONLY === "N91") { console.log(failures ? `\n${failures} check(s) FAILED (ONLY=N91).` : "\nall N91 checks passed (ONLY=N91)."); process.exit(failures ? 1 : 0); }
 }
