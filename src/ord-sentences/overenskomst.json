@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "e:overenskomst",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en overenskomst"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "overenskomsten"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "overenskomster"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "overenskomsterne"
+  }
+ ],
+ "words": [
+  "overenskomst",
+  "overenskomsten",
+  "overenskomster",
+  "overenskomsterne"
+ ],
+ "partner": "omfattet af en overenskomst · en overenskomst om + løn",
+ "family": "komme overens → en overenskomst",
+ "home": {
+  "id": "h",
+  "da": "Fagforeningen har forhandlet en ny overenskomst.",
+  "en": "The union has negotiated a new collective agreement.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:overenskomst_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Fagforeningen og arbejdsgiverne bliver enige om løn og ferie.",
+   "o": [
+    "Fagforeningen og arbejdsgiverne bliver enige om løn og ferie.",
+    "To venner aftaler at gå i biografen.",
+    "Staten bestemmer, hvad man skal betale i skat."
+   ],
+   "why": {
+    "da": "Aftale om løn og arbejdsvilkår = overenskomst.",
+    "en": "Agreement on pay and working conditions."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Overenskomsten gælder i tre år.",
+   "en": "The collective agreement lasts three years.",
+   "a": "Overenskomsten",
+   "o": [
+    "Overenskomsten",
+    "Overenskomst",
+    "Overenskomster"
+   ],
+   "why": {
+    "da": "Bestemt form: -en.",
+    "en": "Definite form: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Har firmaet en ___?",
+   "en": "Does the company have a collective agreement?",
+   "a": "overenskomst",
+   "o": [
+    "overenskomst",
+    "overenskomsten",
+    "overenskomster"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + ental uden -en.",
+    "en": "en + singular without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Der findes mange forskellige ___ i Danmark.",
+   "en": "There are many different collective agreements in Denmark.",
+   "a": "overenskomster",
+   "o": [
+    "overenskomster",
+    "overenskomst",
+    "overenskomsten"
+   ],
+   "clue": "mange",
+   "why": {
+    "da": "mange → flertal: -er.",
+    "en": "many → plural: -er."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "De fleste ansatte er omfattet ___ en overenskomst.",
+   "en": "Most employees are covered by a collective agreement.",
+   "a": "af",
+   "o": [
+    "af",
+    "med",
+    "i",
+    "fra"
+   ],
+   "clue": "omfattet",
+   "why": {
+    "da": "omfattet af + noget",
+    "en": "covered by"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Sygeplejerskerne stemte nej til overenskomsten.",
+   "en": "The nurses voted no to the collective agreement.",
+   "a": "They were not happy with the deal.",
+   "o": [
+    "They were not happy with the deal.",
+    "They were happy with the deal.",
+    "They did not vote."
+   ],
+   "why": {
+    "da": "stemme nej = ikke ville have aftalen.",
+    "en": "they did not want the deal."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:overenskomst_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Min løn står i overenskomsten.",
+   "en": "My pay is set out in the collective agreement.",
+   "a": "The agreement says how much I earn.",
+   "o": [
+    "The agreement says how much I earn.",
+    "My boss decides my pay every month.",
+    "Nobody knows what I earn."
+   ],
+   "why": {
+    "da": "overenskomst = aftale om blandt andet løn.",
+    "en": "agreement on pay, among other things."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:overenskomst_2"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Resultatet af forhandlingerne blev en ny ___.",
+   "en": "The result of the negotiations was a new collective agreement.",
+   "a": "overenskomst",
+   "clue": "en ny",
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har en god overenskomst.",
+   "en": "We have a good collective agreement.",
+   "ok": [
+    "Vi har en god overenskomst"
+   ],
+   "why": {
+    "da": "en overenskomst: god.",
+    "en": "en overenskomst: god."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Overenskomsten gælder for alle ansatte.",
+   "en": "The collective agreement applies to all employees.",
+   "ok": [
+    "Overenskomsten gælder for alle ansatte",
+    "Overenskomsten gælder alle ansatte",
+    "Overenskomsten gælder for alle medarbejdere"
+   ],
+   "why": {
+    "da": "gælde (for) + nogen",
+    "en": "apply to someone"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "I år skal mange overenskomster forhandles på ny.",
+   "en": "This year many collective agreements must be renegotiated.",
+   "a": "overenskomster",
+   "o": [
+    "overenskomster",
+    "overenskomst",
+    "overenskomsterne"
+   ],
+   "why": {
+    "da": "mange → flertal: -er.",
+    "en": "many → plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Ifølge ___ har vi ret til seks ugers ferie.",
+   "en": "According to the collective agreement, we have the right to six weeks' holiday.",
+   "a": "overenskomsten",
+   "why": {
+    "da": "Den aftale, vi har: -en.",
+    "en": "The one we have: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Har I overenskomst ___ din arbejdsplads?",
+   "en": "Do you have a collective agreement at your workplace?",
+   "a": "på",
+   "o": [
+    "på",
+    "i",
+    "ved",
+    "til"
+   ],
+   "clue": "overenskomst",
+   "why": {
+    "da": "på arbejdspladsen",
+    "en": "at the workplace: på"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:overenskomst_1"
+   }
+  }
+ ]
+}

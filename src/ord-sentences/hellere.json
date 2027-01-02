@@ -1,0 +1,289 @@
+{
+ "v": 1,
+ "id": "e:hellere",
+ "pos": "adverb",
+ "forms": [
+  {
+   "label": "Grundform",
+   "form": "gerne"
+  },
+  {
+   "label": "Hellere",
+   "form": "vil hellere"
+  },
+  {
+   "label": "Mest",
+   "form": "vil helst"
+  }
+ ],
+ "words": [
+  "hellere",
+  "helst"
+ ],
+ "partner": "vil hellere … end …",
+ "family": "gerne → hellere → helst",
+ "home": {
+  "id": "h",
+  "da": "Jeg vil hellere gå end tage bussen.",
+  "en": "I would rather walk than take the bus.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:hellere_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Ole kan vælge mellem bil og cykel, og han tager cyklen med et smil.",
+   "o": [
+    "Ole kan vælge mellem bil og cykel, og han tager cyklen med et smil.",
+    "Ole kan ikke cykle og heller ikke køre bil.",
+    "Ole har hverken bil eller cykel."
+   ],
+   "why": {
+    "da": "Han vælger det, han bedst kan lide = hellere.",
+    "en": "He picks what he likes more."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Skal vi ikke hellere blive hjemme?",
+   "en": "Hadn't we better stay at home?",
+   "a": "hellere",
+   "o": [
+    "hellere",
+    "heller",
+    "helst"
+   ],
+   "why": {
+    "da": "hellere med -e til sidst.",
+    "en": "with -e at the end."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg vil hellere arbejde ___ gå i skole.",
+   "en": "I would rather work than go to school.",
+   "a": "end",
+   "o": [
+    "end",
+    "så",
+    "som",
+    "eller"
+   ],
+   "clue": "hellere",
+   "why": {
+    "da": "hellere … end …",
+    "en": "rather … than …"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "brug",
+   "type": "pick",
+   "da": "Unge vil hellere ___ end eje.",
+   "en": "Young people would rather rent than own.",
+   "a": "leje",
+   "o": [
+    "leje",
+    "lejer",
+    "at leje",
+    "lejede"
+   ],
+   "clue": "hellere",
+   "why": {
+    "da": "vil hellere + navnemåde uden at.",
+    "en": "vil hellere + infinitive without at."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:hellere_3"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flere vil hellere have fri end højere løn.",
+   "en": "More people would rather have time off than higher pay.",
+   "a": "Time off is more important to them than money.",
+   "o": [
+    "Time off is more important to them than money.",
+    "Money is more important to them than time off.",
+    "They want neither money nor time off."
+   ],
+   "why": {
+    "da": "hellere A end B = A er bedst.",
+    "en": "A is the favourite."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:hellere_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "type",
+   "da": "Vil du ___ have te?",
+   "en": "Would you rather have tea?",
+   "a": "hellere",
+   "why": {
+    "da": "Vælge mellem to: hellere.",
+    "en": "Choosing between two: hellere."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:hellere_2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Af alle byer i verden vil jeg ___ bo i Aarhus.",
+   "en": "Of all the cities in the world, I would most like to live in Aarhus.",
+   "a": "helst",
+   "o": [
+    "helst",
+    "hellere",
+    "heller"
+   ],
+   "clue": "Af alle byer",
+   "why": {
+    "da": "Af alle → helst.",
+    "en": "Of all → helst."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil hellere have te.",
+   "en": "I would rather have tea.",
+   "ok": [
+    "Jeg vil hellere have te",
+    "Jeg ville hellere have te",
+    "Jeg vil hellere have en te"
+   ],
+   "why": {
+    "da": "vil hellere have",
+    "en": "would rather have"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun vil hellere læse end se tv.",
+   "en": "She would rather read than watch TV.",
+   "ok": [
+    "Hun vil hellere læse end se tv",
+    "Hun vil hellere læse end at se tv",
+    "Hun vil hellere læse end se fjernsyn"
+   ],
+   "why": {
+    "da": "hellere … end …",
+    "en": "rather … than …"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "igen",
+   "type": "hear",
+   "da": "Det er koldt, så jeg vil hellere køre.",
+   "en": "It is cold, so I would rather drive.",
+   "a": "hellere",
+   "o": [
+    "hellere",
+    "heller",
+    "helst"
+   ],
+   "why": {
+    "da": "hellere med -e til sidst.",
+    "en": "with -e at the end."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "type",
+   "da": "Min kone vil meget ___ bo i hus end i lejlighed.",
+   "en": "My wife would much rather live in a house than in a flat.",
+   "a": "hellere",
+   "clue": "end",
+   "why": {
+    "da": "hellere … end …",
+    "en": "rather … than …"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "mean",
+   "da": "Du må hellere ringe til lægen.",
+   "en": "You had better call the doctor.",
+   "a": "I think you should call the doctor.",
+   "o": [
+    "I think you should call the doctor.",
+    "You may not call the doctor.",
+    "The doctor will call you."
+   ],
+   "why": {
+    "da": "du må hellere = det er bedst, at du gør det.",
+    "en": "you had better."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Jeg spiser ikke kød, og jeg spiser ___ ikke fisk.",
+   "en": "I do not eat meat, and I do not eat fish either.",
+   "a": "heller",
+   "o": [
+    "heller",
+    "hellere",
+    "helst"
+   ],
+   "clue": "ikke",
+   "why": {
+    "da": "To gange nej: heller ikke.",
+    "en": "Two times no: heller ikke."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

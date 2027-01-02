@@ -1,0 +1,295 @@
+{
+ "v": 1,
+ "id": "e:optjene",
+ "pos": "verb",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "optjener"
+  },
+  {
+   "label": "Datid",
+   "form": "optjente"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har optjent"
+  },
+  {
+   "label": "Navnemåde",
+   "form": "optjene"
+  }
+ ],
+ "words": [
+  "optjene",
+  "optjener",
+  "optjente",
+  "optjent"
+ ],
+ "partner": "optjene ret til + noget",
+ "family": "tjene → optjene → en optjening",
+ "home": {
+  "id": "h",
+  "da": "Man optjener pension, mens man arbejder.",
+  "en": "You build up a pension while you work.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:optjene_4"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "For hver måned på jobbet får Ali to feriedage mere.",
+   "o": [
+    "For hver måned på jobbet får Ali to feriedage mere.",
+    "Ali bruger alle sine feriedage på en gang.",
+    "Ali får en bog af sin chef."
+   ],
+   "why": {
+    "da": "Lidt mere for hver måned = man optjener det.",
+    "en": "A little more each month = you earn it."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Hun optjente mange point på kortet.",
+   "en": "She earned a lot of points on the card.",
+   "a": "optjente",
+   "o": [
+    "optjente",
+    "optjener",
+    "optjene"
+   ],
+   "why": {
+    "da": "Datid: -te.",
+    "en": "Past: -te."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvor meget ferie har du ___?",
+   "en": "How much holiday have you earned?",
+   "a": "optjent",
+   "o": [
+    "optjent",
+    "optjener",
+    "optjene"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + optjent.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:optjene_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Man kan ___ ret til en højere pension.",
+   "en": "You can earn the right to a higher pension.",
+   "a": "optjene",
+   "o": [
+    "optjene",
+    "optjener",
+    "optjent"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Efter et år har du optjent ret ___ dagpenge.",
+   "en": "After a year you have earned the right to unemployment benefit.",
+   "a": "til",
+   "o": [
+    "til",
+    "for",
+    "på",
+    "af"
+   ],
+   "clue": "ret",
+   "why": {
+    "da": "ret til + noget",
+    "en": "the right to something"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Mange løsansatte har svært ved at optjene ret til dagpenge.",
+   "en": "Many temporary workers find it hard to earn the right to unemployment benefit.",
+   "a": "It is hard for them to get the right to the money.",
+   "o": [
+    "It is hard for them to get the right to the money.",
+    "They do not want the money.",
+    "They get more money than others."
+   ],
+   "why": {
+    "da": "optjene ret til noget = få retten ved at arbejde.",
+    "en": "get the right to it by working."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:optjene_3"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "Som tjener ___ hun 140 kroner i timen.",
+   "en": "As a waiter she earns 140 kroner an hour.",
+   "a": "tjener",
+   "o": [
+    "tjener",
+    "optjener",
+    "optjent",
+    "betjener"
+   ],
+   "clue": "kroner",
+   "why": {
+    "da": "Løn: man tjener penge. Man optjener en ret.",
+    "en": "Pay: tjene. A right: optjene."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Jeg ___ point, når jeg handler her.",
+   "en": "I earn points when I shop here.",
+   "a": "optjener",
+   "clue": "handler",
+   "why": {
+    "da": "Nutid ligesom handler: optjener.",
+    "en": "Present like handler."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:optjene_2"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg har optjent ti feriedage.",
+   "en": "I have earned ten days of holiday.",
+   "ok": [
+    "Jeg har optjent ti feriedage",
+    "Jeg har optjent ti dages ferie"
+   ],
+   "why": {
+    "da": "har + optjent.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Man optjener pension hver måned.",
+   "en": "You earn pension every month.",
+   "ok": [
+    "Man optjener pension hver måned",
+    "Hver måned optjener man pension",
+    "Du optjener pension hver måned"
+   ],
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Kan jeg optjene ferie, mens jeg er syg?",
+   "en": "Can I earn holiday while I am ill?",
+   "a": "optjene",
+   "o": [
+    "optjene",
+    "optjener",
+    "optjent"
+   ],
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Sidste år ___ han 25 feriedage.",
+   "en": "Last year he earned 25 days of holiday.",
+   "a": "optjente",
+   "clue": "Sidste år",
+   "why": {
+    "da": "Sidste år → datid: optjente.",
+    "en": "last year → past: -te."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "De point, du har optjent, kan bruges i hele kæden.",
+   "en": "The points you have earned can be used in all the shops of the chain.",
+   "a": "You can use your points in all the shops.",
+   "o": [
+    "You can use your points in all the shops.",
+    "You have no points left.",
+    "You can only use your points here."
+   ],
+   "why": {
+    "da": "optjent = samlet sammen.",
+    "en": "collected over time."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

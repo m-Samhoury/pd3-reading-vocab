@@ -1,0 +1,310 @@
+{
+ "v": 1,
+ "id": "e:skrue_tiden_tilbage",
+ "pos": "expression",
+ "forms": [
+  {
+   "label": "Nutid",
+   "form": "skruer tiden tilbage"
+  },
+  {
+   "label": "Datid",
+   "form": "skruede tiden tilbage"
+  },
+  {
+   "label": "Førnutid",
+   "form": "har skruet tiden tilbage"
+  }
+ ],
+ "words": [
+  "skrue",
+  "skruer",
+  "skruede",
+  "skruet"
+ ],
+ "partner": "skrue tiden tilbage til + tidspunkt",
+ "family": "en skrue → at skrue → skrue tiden tilbage",
+ "home": {
+  "id": "h",
+  "da": "Partiet vil skrue tiden tilbage til 1990'erne.",
+  "en": "The party wants to turn back time to the 1990s.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:skrue_tiden_tilbage_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Bent drømmer om, at alt var som i hans ungdom.",
+   "o": [
+    "Bent drømmer om, at alt var som i hans ungdom.",
+    "Bent glæder sig til fremtiden.",
+    "Bent kommer for sent til toget."
+   ],
+   "why": {
+    "da": "Tilbage til gamle dage = skrue tiden tilbage.",
+    "en": "Back to the old days."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Loven skruede tiden tilbage for kvinderne.",
+   "en": "The law turned back time for the women.",
+   "a": "skruede",
+   "o": [
+    "skruede",
+    "skruer",
+    "skrue"
+   ],
+   "why": {
+    "da": "Datid: -ede.",
+    "en": "Past: -ede."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Man kan ikke ___ tiden tilbage.",
+   "en": "You cannot turn back time.",
+   "a": "skrue",
+   "o": [
+    "skrue",
+    "skruer",
+    "skruet"
+   ],
+   "clue": "kan",
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:skrue_tiden_tilbage_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Krigen har ___ tiden mange år tilbage.",
+   "en": "The war has turned time back many years.",
+   "a": "skruet",
+   "o": [
+    "skruet",
+    "skrue",
+    "skruede"
+   ],
+   "clue": "har",
+   "why": {
+    "da": "har + skruet.",
+    "en": "har + past participle."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Jeg ville gerne skrue tiden ti år ___.",
+   "en": "I would like to turn time back ten years.",
+   "a": "tilbage",
+   "o": [
+    "tilbage",
+    "bagved",
+    "væk",
+    "tidligere"
+   ],
+   "clue": "skrue",
+   "why": {
+    "da": "Fast udtryk: skrue tiden tilbage.",
+    "en": "Fixed phrase."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:skrue_tiden_tilbage_2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kritikere siger, at loven skruer tiden langt tilbage.",
+   "en": "Critics say that the law turns time far back.",
+   "a": "They think the law is old-fashioned.",
+   "o": [
+    "They think the law is old-fashioned.",
+    "They think the law is modern.",
+    "They think the law took too long."
+   ],
+   "why": {
+    "da": "skrue tiden tilbage = gøre det som før i tiden.",
+    "en": "make it like in the old days."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:skrue_tiden_tilbage_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "På museet er tiden skruet tilbage til 1864.",
+   "en": "At the museum, time is turned back to 1864.",
+   "a": "everything looks as it did then",
+   "o": [
+    "everything looks as it did then",
+    "the clocks are broken",
+    "the museum closed in that year"
+   ],
+   "why": {
+    "da": "Alt er som i gamle dage.",
+    "en": "Everything is like the old days."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Vi kan desværre ikke ___ tiden tilbage og gøre det om.",
+   "en": "Unfortunately we cannot turn back time and do it again.",
+   "a": "skrue",
+   "why": {
+    "da": "kan + navnemåde: skrue.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg vil gerne skrue tiden tilbage.",
+   "en": "I would like to turn back time.",
+   "ok": [
+    "Jeg vil gerne skrue tiden tilbage",
+    "Jeg ville gerne skrue tiden tilbage",
+    "Jeg kunne godt tænke mig at skrue tiden tilbage"
+   ],
+   "why": {
+    "da": "tiden står før tilbage.",
+    "en": "tiden comes before tilbage."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Ingen kan skrue tiden tilbage.",
+   "en": "Nobody can turn back time.",
+   "ok": [
+    "Ingen kan skrue tiden tilbage",
+    "Der er ingen, der kan skrue tiden tilbage"
+   ],
+   "why": {
+    "da": "kan + navnemåde.",
+    "en": "kan + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Mormor fortæller, og så skruer vi tiden tilbage til hendes barndom.",
+   "en": "Grandma tells stories, and then we turn time back to her childhood.",
+   "a": "skruer",
+   "o": [
+    "skruer",
+    "skrue",
+    "skruede"
+   ],
+   "why": {
+    "da": "Nutid: -r.",
+    "en": "Present: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Nogle politikere vil ___ tiden tilbage til før EU.",
+   "en": "Some politicians want to turn back time to before the EU.",
+   "a": "skrue",
+   "clue": "vil",
+   "why": {
+    "da": "vil + navnemåde: skrue.",
+    "en": "vil + infinitive."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Man kan ikke skrue ___ tilbage. Det er for sent.",
+   "en": "You cannot turn back time. It is too late.",
+   "a": "tiden",
+   "o": [
+    "tiden",
+    "tid",
+    "tider",
+    "tidens"
+   ],
+   "clue": "skrue",
+   "why": {
+    "da": "Fast udtryk: tiden i bestemt form.",
+    "en": "Fixed phrase: definite form."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Hvis jeg kunne skrue tiden tilbage, ville jeg læse videre.",
+   "en": "If I could turn back time, I would continue my education.",
+   "a": "I am sorry that I stopped my education.",
+   "o": [
+    "I am sorry that I stopped my education.",
+    "I am glad that I stopped my education.",
+    "I am going to school tomorrow."
+   ],
+   "why": {
+    "da": "Man drømmer om at gøre det anderledes.",
+    "en": "You wish you had done it differently."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

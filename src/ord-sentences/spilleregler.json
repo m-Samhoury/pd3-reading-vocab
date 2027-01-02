@@ -1,0 +1,288 @@
+{
+ "v": 1,
+ "id": "e:spilleregler",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en spilleregel"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "spilleregler"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "spillereglerne"
+  }
+ ],
+ "words": [
+  "spilleregel",
+  "spillereglen",
+  "spilleregler",
+  "spillereglerne"
+ ],
+ "partner": "spilleregler for + noget · følge spillereglerne",
+ "family": "spil + regel → en spilleregel",
+ "home": {
+  "id": "h",
+  "da": "Parterne aftaler selv spillereglerne på arbejdsmarkedet.",
+  "en": "The two sides agree on the rules of the labour market themselves.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:spilleregler_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "En ny gruppe bliver enig om, hvordan de vil arbejde sammen.",
+   "o": [
+    "En ny gruppe bliver enig om, hvordan de vil arbejde sammen.",
+    "En gruppe spiser frokost sammen.",
+    "En gruppe venter på bussen."
+   ],
+   "why": {
+    "da": "Regler for, hvordan man gør ting sammen.",
+    "en": "Rules for how you do things together."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Alle skal følge spillereglerne.",
+   "en": "Everyone must follow the rules.",
+   "a": "spillereglerne",
+   "o": [
+    "spillereglerne",
+    "spilleregler",
+    "spilleregel"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ne.",
+    "en": "Definite plural: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Vi skal aftale nogle ___ for køkkenet.",
+   "en": "We need to agree on some ground rules for the kitchen.",
+   "a": "spilleregler",
+   "o": [
+    "spilleregler",
+    "spilleregel",
+    "spillereglen"
+   ],
+   "clue": "nogle",
+   "why": {
+    "da": "nogle → flertal: -er.",
+    "en": "nogle → plural."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:spilleregler_1"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Det er en vigtig ___, at man kommer til tiden.",
+   "en": "It is an important ground rule that you come on time.",
+   "a": "spilleregel",
+   "o": [
+    "spilleregel",
+    "spillereglen",
+    "spilleregler"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "EU vil have nye spilleregler ___ techfirmaer.",
+   "en": "The EU wants new rules for tech companies.",
+   "a": "for",
+   "o": [
+    "for",
+    "af",
+    "på",
+    "ved"
+   ],
+   "clue": "spilleregler",
+   "why": {
+    "da": "regler for + noget",
+    "en": "rules for something"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:spilleregler_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Hun brød spillereglerne og måtte gå.",
+   "en": "She broke the rules and had to leave.",
+   "a": "She did something that was not allowed.",
+   "o": [
+    "She did something that was not allowed.",
+    "She wrote new rules.",
+    "She won the game."
+   ],
+   "why": {
+    "da": "bryde reglerne = gøre noget, man ikke må.",
+    "en": "do what is not allowed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "sense",
+   "da": "I vores familie er spillereglerne enkle: Den, der laver mad, vasker ikke op.",
+   "en": "In our family the ground rules are simple: the one who cooks does not wash up.",
+   "a": "the rules for how we do things at home",
+   "o": [
+    "the rules for how we do things at home",
+    "the rules on the back of a board game",
+    "the laws of the country"
+   ],
+   "why": {
+    "da": "Her er det regler for hverdagen.",
+    "en": "Here: rules for daily life."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Før vi begynder at spille, læser jeg ___ højt.",
+   "en": "Before we start playing, I will read the rules of the game aloud.",
+   "a": "spillereglerne",
+   "why": {
+    "da": "Reglerne til netop det spil: -ne.",
+    "en": "The rules of that game: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi skal have klare spilleregler.",
+   "en": "We must have clear ground rules.",
+   "ok": [
+    "Vi skal have klare spilleregler",
+    "Vi har brug for klare spilleregler",
+    "Vi må have klare spilleregler"
+   ],
+   "why": {
+    "da": "klare → flertal: -er.",
+    "en": "klare → plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Kender du spillereglerne?",
+   "en": "Do you know the rules of the game?",
+   "ok": [
+    "Kender du spillereglerne",
+    "Kender I spillereglerne"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ne.",
+    "en": "Definite plural: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Der er andre spilleregler på nettet.",
+   "en": "There are other rules online.",
+   "a": "spilleregler",
+   "o": [
+    "spilleregler",
+    "spillereglerne",
+    "spilleregel"
+   ],
+   "why": {
+    "da": "andre → flertal: -er.",
+    "en": "andre → plural."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "De nye ___ gælder fra 1. januar.",
+   "en": "The new rules apply from 1 January.",
+   "a": "spilleregler",
+   "clue": "De nye",
+   "why": {
+    "da": "De nye → flertal uden -ne.",
+    "en": "de + adjective + plural without -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Kender du spillereglerne i skak?",
+   "en": "Do you know the rules of chess?",
+   "a": "Do you know how chess is played?",
+   "o": [
+    "Do you know how chess is played?",
+    "Do you know who won at chess?",
+    "Do you have a chess board?"
+   ],
+   "why": {
+    "da": "spilleregler = hvordan man spiller.",
+    "en": "how you play."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:spilleregler_2"
+   }
+  }
+ ]
+}

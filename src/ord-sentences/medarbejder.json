@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "e:medarbejder",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en medarbejder"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "medarbejderen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "medarbejdere"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "medarbejderne"
+  }
+ ],
+ "words": [
+  "medarbejder",
+  "medarbejderen",
+  "medarbejdere",
+  "medarbejderne"
+ ],
+ "partner": "en dygtig medarbejder · medarbejderne i / på + sted",
+ "family": "med + arbejder → en medarbejder",
+ "home": {
+  "id": "h",
+  "da": "Jeg har mange dygtige medarbejdere i mit firma.",
+  "en": "I have many skilled employees in my company.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:medarbejder_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Ahmed arbejder i butikken og hjælper kunderne.",
+   "o": [
+    "Ahmed arbejder i butikken og hjælper kunderne.",
+    "Ahmed køber ind i butikken.",
+    "Ahmed går forbi butikken."
+   ],
+   "why": {
+    "da": "Han arbejder der = medarbejder.",
+    "en": "He works there."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Medarbejderne holder fest på fredag.",
+   "en": "The staff are having a party on Friday.",
+   "a": "Medarbejderne",
+   "o": [
+    "Medarbejderne",
+    "Medarbejderen",
+    "Medarbejdere"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ne.",
+    "en": "Definite plural: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Virksomheden har mistet flere erfarne ___.",
+   "en": "The company has lost several experienced employees.",
+   "a": "medarbejdere",
+   "o": [
+    "medarbejdere",
+    "medarbejder",
+    "medarbejderne"
+   ],
+   "clue": "flere",
+   "why": {
+    "da": "flere → flertal: -e.",
+    "en": "several → plural: -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:medarbejder_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hun er en meget dygtig ___.",
+   "en": "She is a very skilled employee.",
+   "a": "medarbejder",
+   "o": [
+    "medarbejder",
+    "medarbejderen",
+    "medarbejdere"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "En fire-dages arbejdsuge kan altså være en fordel i konkurrencen ___ medarbejdere.",
+   "en": "A four-day working week can thus be an advantage in the competition for employees.",
+   "a": "om",
+   "o": [
+    "om",
+    "for",
+    "på",
+    "til"
+   ],
+   "clue": "konkurrencen",
+   "why": {
+    "da": "konkurrence om + noget",
+    "en": "competition for"
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2024s",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Overgangen fra at være almindelig medarbejder til at være leder er svær for mange.",
+   "en": "The change from being an ordinary employee to being a manager is hard for many people.",
+   "a": "Many find it hard to become the boss.",
+   "o": [
+    "Many find it hard to become the boss.",
+    "Many find it hard to get a job.",
+    "Many leaders want to be ordinary employees."
+   ],
+   "why": {
+    "da": "medarbejder → leder = man bliver chef.",
+    "en": "you become the boss."
+   },
+   "src": {
+    "kind": "exam",
+    "term": "2023v",
+    "part": "læsning 2"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Nye medarbejdere koster ofte ekstra tid.",
+   "en": "New employees often cost extra time.",
+   "a": "It takes time to teach them the job.",
+   "o": [
+    "It takes time to teach them the job.",
+    "They work faster than the others.",
+    "They always come too late."
+   ],
+   "why": {
+    "da": "De skal lære jobbet.",
+    "en": "They must learn the job."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:medarbejder_4"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Månedens ___ får en flaske vin.",
+   "en": "The employee of the month gets a bottle of wine.",
+   "a": "medarbejder",
+   "clue": "Månedens",
+   "why": {
+    "da": "månedens + navneord uden -en.",
+    "en": "after the genitive: no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Vi har brug for nye medarbejdere.",
+   "en": "We need new employees.",
+   "ok": [
+    "Vi har brug for nye medarbejdere",
+    "Vi mangler nye medarbejdere",
+    "Vi skal bruge nye medarbejdere"
+   ],
+   "why": {
+    "da": "nye → flertal: -e.",
+    "en": "nye → plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Han er en god medarbejder.",
+   "en": "He is a good employee.",
+   "ok": [
+    "Han er en god medarbejder"
+   ],
+   "why": {
+    "da": "en + adjektiv + ental.",
+    "en": "en + adjective + singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "En medarbejder på biblioteket hjalp mig.",
+   "en": "An employee at the library helped me.",
+   "a": "medarbejder",
+   "o": [
+    "medarbejder",
+    "medarbejdere",
+    "medarbejderen"
+   ],
+   "why": {
+    "da": "En → ental.",
+    "en": "En → singular."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Alle ___ skal til møde klokken ni.",
+   "en": "All employees must go to a meeting at nine o'clock.",
+   "a": "medarbejdere",
+   "clue": "Alle",
+   "why": {
+    "da": "alle → flertal: -e.",
+    "en": "all → plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Spørg en medarbejder, hvis du ikke kan finde mælken.",
+   "en": "Ask a member of staff if you cannot find the milk.",
+   "a": "Someone who works in the shop can help you.",
+   "o": [
+    "Someone who works in the shop can help you.",
+    "Another customer can help you.",
+    "The shop has no milk."
+   ],
+   "why": {
+    "da": "medarbejder = en, der arbejder i butikken.",
+    "en": "someone who works in the shop."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:medarbejder_2"
+   }
+  }
+ ]
+}

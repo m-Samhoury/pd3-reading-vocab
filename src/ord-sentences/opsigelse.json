@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "id": "e:opsigelse",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en opsigelse"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "opsigelsen"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "opsigelser"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "opsigelserne"
+  }
+ ],
+ "words": [
+  "opsigelse",
+  "opsigelsen",
+  "opsigelser",
+  "opsigelserne"
+ ],
+ "partner": "en opsigelse af + noget · aflevere sin opsigelse",
+ "family": "at sige op → en opsigelse → opsigelsesvarsel",
+ "home": {
+  "id": "h",
+  "da": "Jeg afleverede min opsigelse i går.",
+  "en": "I handed in my notice yesterday.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:opsigelse_1"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Kim får et brev: Dit job slutter den 1. maj.",
+   "o": [
+    "Kim får et brev: Dit job slutter den 1. maj.",
+    "Kim får et brev: Du har fået jobbet.",
+    "Kim får et brev fra sin mormor."
+   ],
+   "why": {
+    "da": "Jobbet slutter = en opsigelse.",
+    "en": "The job ends."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Opsigelsen kom som et chok.",
+   "en": "The notice came as a shock.",
+   "a": "Opsigelsen",
+   "o": [
+    "Opsigelsen",
+    "Opsigelse",
+    "Opsigelser"
+   ],
+   "why": {
+    "da": "Bestemt form: -n.",
+    "en": "Definite form: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Fabrikken har varslet 200 ___.",
+   "en": "The factory has given notice of 200 dismissals.",
+   "a": "opsigelser",
+   "o": [
+    "opsigelser",
+    "opsigelse",
+    "opsigelsen"
+   ],
+   "clue": "200",
+   "why": {
+    "da": "200 → flertal: -r.",
+    "en": "200 → plural: -r."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opsigelse_3"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Skal en ___ altid være skriftlig?",
+   "en": "Does a notice always have to be in writing?",
+   "a": "opsigelse",
+   "o": [
+    "opsigelse",
+    "opsigelsen",
+    "opsigelser"
+   ],
+   "clue": "en",
+   "why": {
+    "da": "en + ental uden -n.",
+    "en": "en + singular without -n."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opsigelse_2"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Udlejeren sendte en opsigelse ___ lejemålet.",
+   "en": "The landlord sent a notice ending the rental contract.",
+   "a": "af",
+   "o": [
+    "af",
+    "til",
+    "over",
+    "med"
+   ],
+   "clue": "opsigelse",
+   "why": {
+    "da": "opsigelse af + noget",
+    "en": "termination of"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Flere fik deres opsigelse på mail.",
+   "en": "Several people got their notice by email.",
+   "a": "They were told by email that their job would end.",
+   "o": [
+    "They were told by email that their job would end.",
+    "They were offered a job by email.",
+    "They got their pay by email."
+   ],
+   "why": {
+    "da": "opsigelse = besked om, at jobbet slutter.",
+    "en": "message that the job ends."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:opsigelse_4"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Der bliver ingen opsigelser i år.",
+   "en": "There will be no dismissals this year.",
+   "a": "Everyone keeps their job.",
+   "o": [
+    "Everyone keeps their job.",
+    "Everyone loses their job.",
+    "Nobody gets a holiday."
+   ],
+   "why": {
+    "da": "ingen opsigelser = ingen bliver fyret.",
+    "en": "nobody is fired."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "Hun skrev sin ___ på en serviet.",
+   "en": "She wrote her notice on a napkin.",
+   "a": "opsigelse",
+   "clue": "sin",
+   "why": {
+    "da": "sin + navneord uden -n.",
+    "en": "sin + noun without -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Jeg fik min opsigelse i går.",
+   "en": "I got my notice yesterday.",
+   "ok": [
+    "Jeg fik min opsigelse i går",
+    "I går fik jeg min opsigelse",
+    "Jeg fik opsigelsen i går"
+   ],
+   "why": {
+    "da": "min + navneord uden -n.",
+    "en": "min + noun without -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Opsigelsen skal være skriftlig.",
+   "en": "The notice must be in writing.",
+   "ok": [
+    "Opsigelsen skal være skriftlig",
+    "Opsigelsen skal ske skriftligt"
+   ],
+   "why": {
+    "da": "en opsigelse: skriftlig.",
+    "en": "en opsigelse: skriftlig."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Krisen førte til mange opsigelser i byggebranchen.",
+   "en": "The crisis led to many dismissals in the building industry.",
+   "a": "opsigelser",
+   "o": [
+    "opsigelser",
+    "opsigelse",
+    "opsigelserne"
+   ],
+   "why": {
+    "da": "mange → flertal: -r.",
+    "en": "many → plural: -r."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Efter ___ fik han løn i tre måneder.",
+   "en": "After the dismissal he was paid for three months.",
+   "a": "opsigelsen",
+   "why": {
+    "da": "En bestemt opsigelse: -n.",
+    "en": "A specific one: -n."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Man skal læse ___ grundigt, før man underskriver den.",
+   "en": "You must read the notice carefully before you sign it.",
+   "a": "opsigelsen",
+   "o": [
+    "opsigelsen",
+    "opsigelse",
+    "opsigelserne"
+   ],
+   "clue": "den",
+   "why": {
+    "da": "den → ental, bestemt.",
+    "en": "den → singular, definite."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

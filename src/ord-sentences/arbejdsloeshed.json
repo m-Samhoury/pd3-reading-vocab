@@ -1,0 +1,307 @@
+{
+ "v": 1,
+ "id": "e:arbejdsloeshed",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ubestemt",
+   "form": "høj arbejdsløshed"
+  },
+  {
+   "label": "Bestemt",
+   "form": "arbejdsløsheden"
+  },
+  {
+   "label": "Adjektiv",
+   "form": "at være arbejdsløs"
+  }
+ ],
+ "words": [
+  "arbejdsløshed",
+  "arbejdsløsheden"
+ ],
+ "partner": "arbejdsløshed blandt + gruppe",
+ "family": "arbejde + løs (uden) → arbejdsløs → arbejdsløshed",
+ "home": {
+  "id": "h",
+  "da": "Arbejdsløsheden er faldet til tre procent.",
+  "en": "Unemployment has fallen to three per cent.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:arbejdsloeshed_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Fabrikken lukker, og halvdelen af byen mister sit job.",
+   "o": [
+    "Fabrikken lukker, og halvdelen af byen mister sit job.",
+    "Alle i byen har for travlt på arbejdet.",
+    "Fabrikken søger 200 nye folk."
+   ],
+   "why": {
+    "da": "Mange uden job = arbejdsløshed.",
+    "en": "Many people without a job = unemployment."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Arbejdsløsheden steg efter krisen.",
+   "en": "Unemployment rose after the crisis.",
+   "a": "Arbejdsløsheden",
+   "o": [
+    "Arbejdsløsheden",
+    "Arbejdsløshed",
+    "Arbejdsløse"
+   ],
+   "why": {
+    "da": "Bestemt form: -en.",
+    "en": "Definite form: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Der var høj ___, da jeg blev færdig.",
+   "en": "Unemployment was high when I graduated.",
+   "a": "arbejdsløshed",
+   "o": [
+    "arbejdsløshed",
+    "arbejdsløsheden",
+    "arbejdsløs"
+   ],
+   "clue": "høj",
+   "why": {
+    "da": "høj + navneord uden -en.",
+    "en": "høj + noun without -en."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdsloeshed_2"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Min bror er ___ og søger job hver dag.",
+   "en": "My brother is unemployed and applies for jobs every day.",
+   "a": "arbejdsløs",
+   "o": [
+    "arbejdsløs",
+    "arbejdsløshed",
+    "arbejdsløsheden"
+   ],
+   "clue": "er",
+   "why": {
+    "da": "Han er + adjektiv: arbejdsløs.",
+    "en": "He is + adjective: arbejdsløs."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Arbejdsløsheden er højest ___ unge uden uddannelse.",
+   "en": "Unemployment is highest among young people without an education.",
+   "a": "blandt",
+   "o": [
+    "blandt",
+    "mellem",
+    "af",
+    "fra"
+   ],
+   "clue": "unge",
+   "why": {
+    "da": "blandt + en gruppe mennesker",
+    "en": "among + a group of people"
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdsloeshed_4"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Kommunen kæmper mod arbejdsløshed.",
+   "en": "The municipality is fighting unemployment.",
+   "a": "It wants more people to get jobs.",
+   "o": [
+    "It wants more people to get jobs.",
+    "It wants people to work less.",
+    "It wants to fire its staff."
+   ],
+   "why": {
+    "da": "kæmpe mod arbejdsløshed = skaffe flere i job.",
+    "en": "to get more people into work."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jeg er bange for arbejdsløshed i min branche.",
+   "en": "I am afraid of unemployment in my line of work.",
+   "a": "I fear there will not be enough jobs.",
+   "o": [
+    "I fear there will not be enough jobs.",
+    "I fear there is too much to do.",
+    "I fear the pay is too high."
+   ],
+   "why": {
+    "da": "arbejdsløshed = at være uden job.",
+    "en": "being without a job."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdsloeshed_1"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "I 1980'erne var der høj ___ i Danmark.",
+   "en": "In the 1980s there was high unemployment in Denmark.",
+   "a": "arbejdsløshed",
+   "why": {
+    "da": "høj + navneord uden -en.",
+    "en": "No -en after the adjective alone."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Arbejdsløsheden falder.",
+   "en": "Unemployment is falling.",
+   "ok": [
+    "Arbejdsløsheden falder"
+   ],
+   "why": {
+    "da": "Generelt om landet: arbejdsløsheden.",
+    "en": "Danish uses the definite form here."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Der er lav arbejdsløshed i byen.",
+   "en": "There is low unemployment in the town.",
+   "ok": [
+    "Der er lav arbejdsløshed i byen",
+    "Der er en lav arbejdsløshed i byen",
+    "Arbejdsløsheden er lav i byen"
+   ],
+   "why": {
+    "da": "lav arbejdsløshed: ingen -en.",
+    "en": "No -en after the adjective."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "Hvad kan vi gøre ved arbejdsløsheden?",
+   "en": "What can we do about unemployment?",
+   "a": "arbejdsløsheden",
+   "o": [
+    "arbejdsløsheden",
+    "arbejdsløshed",
+    "arbejdsløse"
+   ],
+   "why": {
+    "da": "Bestemt form: -en.",
+    "en": "Definite form: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Efter lang tids ___ fik han endelig et job.",
+   "en": "After a long period of unemployment he finally got a job.",
+   "a": "arbejdsløshed",
+   "clue": "lang tids",
+   "why": {
+    "da": "lang tids + navneord uden -en.",
+    "en": "After a genitive: no -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "pick",
+   "da": "Arbejdsløsheden ___ faldet siden sommeren.",
+   "en": "Unemployment has fallen since the summer.",
+   "a": "er",
+   "o": [
+    "er",
+    "har",
+    "bliver",
+    "blev"
+   ],
+   "clue": "faldet",
+   "why": {
+    "da": "falde → er faldet.",
+    "en": "falde takes er: er faldet."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t14",
+   "step": "igen",
+   "type": "mean",
+   "da": "Trods arbejdsløsheden mangler hotellerne folk.",
+   "en": "In spite of unemployment, the hotels lack staff.",
+   "a": "Many have no job, but the hotels cannot find staff.",
+   "o": [
+    "Many have no job, but the hotels cannot find staff.",
+    "The hotels have fired all their staff.",
+    "Nobody in the area is without a job."
+   ],
+   "why": {
+    "da": "trods = selvom der er.",
+    "en": "trods = in spite of."
+   },
+   "src": {
+    "kind": "written"
+   }
+  }
+ ]
+}

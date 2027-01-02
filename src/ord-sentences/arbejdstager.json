@@ -1,0 +1,299 @@
+{
+ "v": 1,
+ "id": "e:arbejdstager",
+ "pos": "noun",
+ "forms": [
+  {
+   "label": "Ental, ubestemt",
+   "form": "en arbejdstager"
+  },
+  {
+   "label": "Ental, bestemt",
+   "form": "arbejdstageren"
+  },
+  {
+   "label": "Flertal, ubestemt",
+   "form": "arbejdstagere"
+  },
+  {
+   "label": "Flertal, bestemt",
+   "form": "arbejdstagerne"
+  }
+ ],
+ "words": [
+  "arbejdstager",
+  "arbejdstageren",
+  "arbejdstagere",
+  "arbejdstagerne"
+ ],
+ "partner": "arbejdsgivere og arbejdstagere",
+ "family": "arbejde + tage → en arbejdstager",
+ "home": {
+  "id": "h",
+  "da": "Arbejdstagere og arbejdsgivere forhandler om løn.",
+  "en": "Employees and employers negotiate about pay.",
+  "src": {
+   "kind": "phrase",
+   "id": "e:arbejdstager_3"
+  }
+ },
+ "tasks": [
+  {
+   "id": "t01",
+   "step": "kend",
+   "type": "sit",
+   "a": "Omar får løn for at arbejde på en fabrik.",
+   "o": [
+    "Omar får løn for at arbejde på en fabrik.",
+    "Omar ejer fabrikken og betaler lønnen.",
+    "Omar går forbi fabrikken."
+   ],
+   "why": {
+    "da": "Han arbejder for andre = arbejdstager.",
+    "en": "He works for others."
+   }
+  },
+  {
+   "id": "t02",
+   "step": "kend",
+   "type": "hear",
+   "da": "Arbejdstageren skal passe på sig selv.",
+   "en": "The employee must take care of himself or herself.",
+   "a": "Arbejdstageren",
+   "o": [
+    "Arbejdstageren",
+    "Arbejdstager",
+    "Arbejdstagerne"
+   ],
+   "why": {
+    "da": "Bestemt ental: -en.",
+    "en": "Definite singular: -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t03",
+   "step": "form",
+   "type": "pick",
+   "da": "Loven beskytter alle ___.",
+   "en": "The law protects all employees.",
+   "a": "arbejdstagere",
+   "o": [
+    "arbejdstagere",
+    "arbejdstager",
+    "arbejdstageren"
+   ],
+   "clue": "alle",
+   "why": {
+    "da": "alle → flertal: -e.",
+    "en": "all → plural: -e."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdstager_2"
+   }
+  },
+  {
+   "id": "t04",
+   "step": "form",
+   "type": "pick",
+   "da": "Hvilke rettigheder har jeg som ___?",
+   "en": "What rights do I have as an employee?",
+   "a": "arbejdstager",
+   "o": [
+    "arbejdstager",
+    "arbejdstageren",
+    "arbejdstagerne"
+   ],
+   "clue": "som",
+   "why": {
+    "da": "som + rolle: ingen artikel og ingen endelse.",
+    "en": "som + role: no article."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdstager_1"
+   }
+  },
+  {
+   "id": "t05",
+   "step": "makker",
+   "type": "pick",
+   "da": "Reglen gælder for ___ arbejdstagere og arbejdsgivere.",
+   "en": "The rule applies to both employees and employers.",
+   "a": "både",
+   "o": [
+    "både",
+    "enten",
+    "hverken",
+    "begge"
+   ],
+   "clue": "og",
+   "why": {
+    "da": "både … og",
+    "en": "both … and"
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t06",
+   "step": "brug",
+   "type": "mean",
+   "da": "Jobskift har både fordele og ulemper for arbejdstagerne.",
+   "en": "Changing jobs has both advantages and disadvantages for the employees.",
+   "a": "It can be good and bad for the workers.",
+   "o": [
+    "It can be good and bad for the workers.",
+    "It is only good for the workers.",
+    "It is only bad for the companies."
+   ],
+   "why": {
+    "da": "arbejdstagerne = dem, der er ansat.",
+    "en": "those who are employed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t07",
+   "step": "brug",
+   "type": "pick",
+   "da": "En ___ får løn for sit arbejde.",
+   "en": "An employee is paid for his or her work.",
+   "a": "arbejdstager",
+   "o": [
+    "arbejdstager",
+    "arbejdsgiver",
+    "kunde",
+    "patient"
+   ],
+   "clue": "får løn",
+   "why": {
+    "da": "Den, der får løn: arbejdstager.",
+    "en": "The one who gets paid."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t08",
+   "step": "brug",
+   "type": "type",
+   "da": "De fleste ___ i Danmark har ret til seks ugers ferie.",
+   "en": "Most employees in Denmark have the right to six weeks' holiday.",
+   "a": "arbejdstagere",
+   "clue": "De fleste",
+   "why": {
+    "da": "de fleste → flertal: -e.",
+    "en": "most → plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t09",
+   "step": "sig",
+   "type": "tr",
+   "da": "Arbejdstagerne vil have mere i løn.",
+   "en": "The employees want more pay.",
+   "ok": [
+    "Arbejdstagerne vil have mere i løn",
+    "Arbejdstagerne vil have højere løn",
+    "Arbejdstagerne ønsker højere løn",
+    "Arbejdstagerne vil gerne have mere i løn",
+    "Arbejdstagerne vil have mere løn",
+    "Arbejdstagerne vil gerne have mere løn",
+    "Arbejdstagerne ønsker mere løn"
+   ],
+   "why": {
+    "da": "Bestemt flertal: -ne.",
+    "en": "Definite plural: -ne."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t10",
+   "step": "sig",
+   "type": "tr",
+   "da": "Hun er arbejdstager, ikke arbejdsgiver.",
+   "en": "She is an employee, not an employer.",
+   "ok": [
+    "Hun er arbejdstager, ikke arbejdsgiver",
+    "Hun er en arbejdstager, ikke en arbejdsgiver"
+   ],
+   "why": {
+    "da": "være + rolle: ingen artikel.",
+    "en": "role: no article needed."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t11",
+   "step": "igen",
+   "type": "hear",
+   "da": "EU giver arbejdstagere ret til at arbejde i andre lande.",
+   "en": "The EU gives workers the right to work in other countries.",
+   "a": "arbejdstagere",
+   "o": [
+    "arbejdstagere",
+    "arbejdstageren",
+    "arbejdstagerne"
+   ],
+   "why": {
+    "da": "Generelt i flertal: -e.",
+    "en": "In general, plural: -e."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t12",
+   "step": "igen",
+   "type": "type",
+   "da": "Kontrakten beskytter den enkelte ___.",
+   "en": "The contract protects the individual employee.",
+   "a": "arbejdstager",
+   "clue": "den enkelte",
+   "why": {
+    "da": "den + adjektiv + navneord uden -en.",
+    "en": "den + adjective + noun without -en."
+   },
+   "src": {
+    "kind": "written"
+   }
+  },
+  {
+   "id": "t13",
+   "step": "igen",
+   "type": "mean",
+   "da": "Flere udenlandske arbejdstagere kommer til Danmark.",
+   "en": "More foreign workers are coming to Denmark.",
+   "a": "More people from abroad get jobs here.",
+   "o": [
+    "More people from abroad get jobs here.",
+    "More foreign companies open here.",
+    "More tourists come here."
+   ],
+   "why": {
+    "da": "arbejdstagere = folk, der arbejder for andre.",
+    "en": "people who work for others."
+   },
+   "src": {
+    "kind": "phrase",
+    "id": "e:arbejdstager_4"
+   }
+  }
+ ]
+}
