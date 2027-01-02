@@ -1285,9 +1285,9 @@ const PD3 = (() => {
   };
 })();
 
-/* Share and scan from the top bar (PD3-11): a button right before the light/dark button opens a popup with two tabs,
-   Del (this device's code and QR code) and Scan (the camera, or a typed code). Also the note "Nyt fremskridt fra din anden enhed."
-   Sync logic is in sync.js; this file only builds the interface. Mounts only when PD3Sync.enabled(). */
+/* Move the progress from the top bar (PD3-11, PD3-91): a button right before the light/dark button opens a popup that asks one
+   thing, which way: "Hent hertil" (camera or a typed code) or "Send herfra" (this device's code and QR code). Also the note
+   "Nyt fremskridt fra din anden enhed." Sync logic is in sync.js; this file only builds the interface. Mounts only when PD3Sync.enabled(). */
 (() => {
   "use strict";
   if (!window.PD3Sync || !PD3Sync.enabled()) return;
@@ -1298,9 +1298,9 @@ const PD3 = (() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
   const bi = (da, en, tag = "span") => el(tag, { class: "bi" }, el("span", { class: "da", lang: "da" }, da), el("span", { class: "en", lang: "en" }, en));
   Object.assign(I18N, {
-    "sync.btn": ["Del og hent fremskridt", "Share and restore progress"],
-    "sync.btn.on": ["Del og hent fremskridt (synkroniseret)", "Share and restore progress (synced)"],
-    "sync.btn.new": ["Del og hent fremskridt (nyt fremskridt venter)", "Share and restore progress (new progress waiting)"],
+    "sync.btn": ["Flyt fremskridt", "Move progress"],
+    "sync.btn.on": ["Flyt fremskridt (synkroniseret)", "Move progress (synced)"],
+    "sync.btn.new": ["Flyt fremskridt (nyt fremskridt venter)", "Move progress (new progress waiting)"],
   });
 
   // With a code connected, "only in this browser" is no longer true for the synced pages.
@@ -1336,8 +1336,9 @@ const PD3 = (() => {
     }
   }
 
-  let btn, pop, tab = "del", scanner = null, qrLoading = null, noteEl = null, copyTimer = null;
+  let btn, pop, tab = "menu", scanner = null, qrLoading = null, noteEl = null, copyTimer = null;
   const tabs = {}, panels = {};
+  let menuEl, backBtn;
   let delPanel, scanSlot, scanInput, scanConnect, scanRetry, scanMsg, switchLine, delStatus, linkMsg = false;
 
   const format = c => c.replace(/(.{4})(?=.)/g, "$1-");
@@ -1427,6 +1428,7 @@ const PD3 = (() => {
   function updateButton() {
     const on = syncedOk(), news = PD3Sync.pending(), label = t(news ? "sync.btn.new" : on ? "sync.btn.on" : "sync.btn");
     btn.title = label; btn.setAttribute("aria-label", label);
+    const txt = btn.querySelector(".syncbtn-t"); if (txt) txt.textContent = t("sync.btn");
     btn.classList.toggle("on", on);
     btn.classList.toggle("news", news);
   }
@@ -1534,13 +1536,14 @@ const PD3 = (() => {
   }
 
   // ── popup ────────────────────────────────────────────────────────────────────────────
-  const TABS = ["del", "scan"];
+  // one view at a time: the question (menu), "del" = Send herfra, "scan" = Hent hertil
   function select(name, quiet) {
     tab = name;
-    for (const n of TABS) { const on = n === name; tabs[n].setAttribute("aria-selected", String(on)); tabs[n].tabIndex = on ? 0 : -1; panels[n].hidden = !on; }
-    if (name === "del") { stopScan(); renderDel(); return; }
-    switchLine.hidden = !PD3Sync.connected();
-    if (!quiet && !scanner) startScan();
+    menuEl.hidden = name !== "menu"; backBtn.hidden = name === "menu";
+    for (const n of ["del", "scan"]) panels[n].hidden = n !== name;
+    if (name !== "scan") stopScan();
+    if (name === "del") renderDel();
+    if (name === "scan") { switchLine.hidden = !PD3Sync.connected(); if (!quiet && !scanner) startScan(); }
   }
   function place() {
     const wide = matchMedia("(min-width: 641px)").matches, r = btn.getBoundingClientRect();
@@ -1555,7 +1558,7 @@ const PD3 = (() => {
     btn.setAttribute("aria-expanded", "true");
     document.addEventListener("keydown", onKey); document.addEventListener("pointerdown", onDown); addEventListener("resize", place);
     select(name, !!preset);
-    tabs[name].focus();
+    (name === "menu" ? tabs.scan : backBtn).focus();
   }
   function close(refocus) {
     if (pop.hidden) return;
@@ -1566,26 +1569,28 @@ const PD3 = (() => {
   }
   const onKey = e => { if (e.key === "Escape" && !e.defaultPrevented) close(true); };
   const onDown = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) close(false); };
-  function onTabKey(e) {
-    let next = null;
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") next = tab === "del" ? "scan" : "del";
-    else if (e.key === "Home") next = "del"; else if (e.key === "End") next = "scan";
-    if (!next) return;
-    e.preventDefault(); select(next, false); tabs[next].focus();
-  }
   function build() {
     const x = el("button", { type: "button", class: "btn quiet" }, bi("Luk", "Close"));
     x.addEventListener("click", () => close(true));
-    for (const n of TABS) {
-      tabs[n] = el("button", { type: "button", role: "tab", id: "syncTab-" + n, "aria-controls": "syncPanel-" + n }, n === "del" ? bi("Del", "Share") : bi("Scan", "Scan"));
-      tabs[n].addEventListener("click", () => select(n, false));
-    }
-    const list = el("div", { class: "pick", role: "tablist", "aria-label": "Synkronisering · Sync" }, tabs.del, tabs.scan);
-    list.addEventListener("keydown", onTabKey);
-    delPanel = panels.del = el("div", { role: "tabpanel", id: "syncPanel-del", "aria-labelledby": "syncTab-del" });
-    panels.scan = el("div", { role: "tabpanel", id: "syncPanel-scan", "aria-labelledby": "syncTab-scan", hidden: true }, buildScan());
+    const choice = (n, cls, da, en) => {
+      const c = tabs[n] = el("button", { type: "button", id: "syncTab-" + n, class: "btn " + cls }, bi(da, en));
+      c.addEventListener("click", () => { select(n, false); backBtn.focus(); });
+      return c;
+    };
+    menuEl = el("div", { class: "syncview", id: "syncMenu" },
+      bi("Brug de samme ord på telefon og computer.", "Use the same words on phone and computer.", "p"),
+      choice("scan", "solid", "Hent hertil", "Bring my progress to this device"), choice("del", "", "Send herfra", "Send from this device to another"));
+    backBtn = el("button", { type: "button", class: "btn quiet syncback" }, bi("Tilbage", "Back"));
+    backBtn.addEventListener("click", () => { select("menu"); tabs.scan.focus(); });
+    const steps = el("ol", { class: "syncsteps" },
+      el("li", null, bi("Åbn siden på den gamle enhed.", "Open the page on the old device.")),
+      el("li", null, bi("Tryk Flyt fremskridt, så Send herfra.", "Tap Flyt fremskridt, then Send herfra.")),
+      el("li", null, camOk() ? bi("Scan QR-koden her, eller skriv koden.", "Scan the QR code here, or type the code.")
+        : bi("Scan QR-koden med telefonens kamera, eller skriv koden.", "Scan the QR code with your phone's camera, or type the code.")));
+    delPanel = panels.del = el("div", { id: "syncPanel-del" });
+    panels.scan = el("div", { id: "syncPanel-scan", hidden: true }, steps, buildScan());
     pop = el("div", { class: "syncpop sheet", role: "dialog", "aria-labelledby": "syncTitle", hidden: true },
-      el("div", { class: "synchead" }, el("h2", { id: "syncTitle" }, bi("Synkronisering", "Sync")), x), list, delPanel, panels.scan);
+      el("div", { class: "synchead" }, el("h2", { id: "syncTitle" }, bi("Flyt fremskridt", "Move progress")), x), backBtn, menuEl, delPanel, panels.scan);
     document.body.append(pop);
   }
 
@@ -1608,9 +1613,12 @@ const PD3 = (() => {
   build();
   btn = el("button", { type: "button", class: "iconbtn syncbtn", "aria-haspopup": "dialog", "aria-expanded": "false" });
   btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 9A8.5 8.5 0 0 0 5.2 6.2L3 8.5"/><path d="M3 3.5v5h5"/><path d="M3.5 15a8.5 8.5 0 0 0 15.3 2.8L21 15.5"/><path d="M21 20.5v-5h-5"/></svg>';
+  btn.append(el("span", { class: "syncbtn-t" }));
   themeBtn.before(btn);
   updateButton();
-  btn.addEventListener("click", () => { if (pop.hidden) open(tab, null); else close(true); });
+  // connected: straight to this device's code and status; else the question
+  const first = () => (PD3Sync.connected() ? "del" : "menu");
+  btn.addEventListener("click", () => { if (pop.hidden) open(first(), null); else close(true); });
   addEventListener("pagehide", stopScan);
   PD3Sync.onState(() => {
     updateButton(); refreshStatus(); showNote(); footers();
@@ -1620,4 +1628,6 @@ const PD3 = (() => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", footers); else setTimeout(footers, 0);
   const link = PD3Sync.pendingLink();
   if (link) open("scan", link);
+  // the page's introduction opens "Hent hertil" itself, and is not shown over a sync link
+  window.PD3SyncUI = { link: !!link, open: view => open(view === "get" ? "scan" : view, null) };
 })();

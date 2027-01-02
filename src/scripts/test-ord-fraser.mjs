@@ -174,6 +174,9 @@ const fxAll = () => ev(`(window.__ordFx || []).map(f => ({ name: f.name, ducked:
 const spokenAll = () => ev(`window.__spoken.map(s => ({ text: s.text, lang: s.lang, rate: s.rate }))`);
 /** a real tap: scroll the element into view, then mouse move, press and release at its centre */
 async function tap(sel, wait = 140) {
+  // PD3-91: Ord's word list and import/export sit in Mere; theme and language are pressed from there (their top bar buttons are hidden)
+  if (sel === ".langbtn" || sel === ".themebtn") { await ev(`document.querySelector(${J(sel)}).click(); 1`); await sleep(wait); return true; }
+  await ev(`(() => { const m = document.querySelector("#ordMenu"), e = document.querySelector(${J(sel)}); if (!m || !e) return 0; if (m.contains(e)) { if (!m.open) m.showModal(); } else if (m.open && !e.closest("dialog")) m.close(); /* a dialog over Mere (Forklar mere) keeps it open */ return 1; })()`);
   const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: "nearest" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   if (!p) { check("harness: nothing to tap: " + sel, false); return false; }
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: p.x, y: p.y });
@@ -205,7 +208,7 @@ async function load(seed = {}, { width = 1280, height = null, dark = false, lang
   await send("Emulation.setDeviceMetricsOverride", { width, height: height || (width < 600 ? 812 : 800), deviceScaleFactor: 1, mobile: width < 600 });
   await setMedia(dark, reduce);
   if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
-  const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
+  const entries = Object.entries({ "pd3.theme": dark ? "dark" : "light", "pd3.lang": lang, "pd3-ord:intro:v1": "1", ...seed }).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
   const source = `(() => { try { localStorage.clear(); for (const [k, v] of ${J(entries)}) localStorage.setItem(k, v); } catch (e) {} })();` + hookStr + STUB + (fakeVVOn ? FAKEVV : "");
   scriptId = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result.identifier;
   await send("Page.navigate", { url: "about:blank" }); await sleep(40);
@@ -282,7 +285,7 @@ const RULE = {
 const KIND_H = { sense: ["Hvilken betydning?", "Which meaning?"], build: ["Byg sætningen", "Build the sentence"], fill: ["Udfyld", "Fill in"], dict: ["Hør og skriv", "Hear and write"], recall: ["Sig det / skriv det", "Say it / write it"] };
 /** one word alone at a ladder step (box 2, due T): its first card is the one under test */
 const solo = async (id, o = {}, ld = {}) => { await load(seedP({ [id]: mk({ box: 2, due: T, step: 2, ...o }) }), ld); await goTap(); return card(); };
-const sheetRead = async () => ({ result: await attr("#ordSheet", "data-result"), h: await txt("#ordSheetH"), answer: await txt(".ord-sheet-answer"), typed: await txt(".ord-typed"), rule: await txt(".ord-rule"), trap: await txt(".ord-trap"), trapwhy: await txt(".ord-trapwhy"), almost: await txt(".ord-almost") });
+const sheetRead = async () => ({ result: await attr("#ordSheet", "data-result"), h: await txt("#ordSheetH"), answer: await txt(".ord-sheet-answer"), typed: await txt(".ord-typed"), rule: await txt(".ord-rule"), trap: await txt(".ord-trap"), trapwhy: await txt(".ord-trapwhy"), almost: await txt(".ord-almost"), moves: await txt("#ordSheet .ord-moves") });
 const waitSheet = async () => { const ok = await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000); await sleep(450); return ok; };
 
 /** Play one session with real taps and keys.
@@ -589,6 +592,8 @@ if (recordTo || replayFrom) {
 }
 
 
+if (process.env.ONLY === "N91") await n91();
+
 // ══ PD3-82: the sentence banks (B-1 … ). ONLY=B runs just the bootstrap and this block. ════════════════════════════════════
 // load(…, { banks: true }) keeps ORD.banks and the bk marks (every other check runs without them); breakBanks points them at
 // files that are not there. The checks read the tasks from window.ORD_BANKS, so they hold on the fixture build and on the real one.
@@ -822,7 +827,7 @@ if (recordTo || replayFrom) {
     await lb(seedOnly({ [ph]: old }));
     const mine = await txt('#ordFixed button[data-choice="egne"]');
     check("B-9 Mine ord counts no phrase of a banked word", new RegExp("(^|\\D)" + (data.own.length - bk.length) + " ord").test(mine || ""), { mine, own: data.own.length, bk: bk.length });
-    await ev(`document.querySelector("#ordList").open = true`);
+    await ev(`(document.querySelector("#ordMenu").open || document.querySelector("#ordMenu").showModal(), document.querySelector("#ordList").open = true)`);
     check("B-9 the word list has no such phrase", !(await exists(`#ordList tr[data-word="${ph}"]`)) && await exists(`#ordList tr[data-word="e:henvise"]`));
   }
 
@@ -902,9 +907,10 @@ if (recordTo || replayFrom) {
   }
 
   // D (PD3-88): all steps in one sitting, the step bar and «Hvad kan du?»
-  const bar = () => ev(`(() => { const li = [...document.querySelectorAll("#ordCard .ord-steps li")]; return li.length ? { n: li.length, cur: li.findIndex(l => l.getAttribute("aria-current") === "step"), done: li.filter(l => l.classList.contains("is-done")).length } : null; })()`);
+  // PD3-91: no step bar on the card; the step the card asks at is read from its data
+  const bar = async () => { const c = await card(); if (!c || !data.banks[c.word]) return null; const s = Number(c.step); return { cur: c.kind === "meet" ? 0 : s <= 1 ? 1 : s === 2 ? 2 : s === 3 ? 3 : s <= 6 ? 4 : 5 }; };
   const count = () => ev(`(document.querySelector("#ordProg .k-count")?.textContent || "").split("/")[1]?.trim()`);
-  const holes = () => ev(`[...document.querySelectorAll("#ordCard .ord-holes")].map(h => h.querySelectorAll("i.is-ok").length + "/" + h.querySelectorAll("i.is-bad").length)`);
+  const days = () => ev(`(() => { const d = document.querySelector("#ordCard .ord-days3"); return d ? d.getAttribute("aria-label") + "|" + d.querySelectorAll("i.on").length : null; })()`);
   // plays the round to its end; miss(c) says whether to answer this card wrong
   async function play(miss = () => false) {
     const seen = [];
@@ -975,19 +981,12 @@ if (recordTo || replayFrom) {
   }
   {
     const id = "e:henvise";
-    let c = await at(id, { step: 3 });
-    check("D-4 the step bar: seven steps, three done, Makker current", deq(await bar(), { n: 7, cur: 3, done: 3 }), await bar());
-    await answer(c, false);
-    const kept = await item(id);
-    await lb(seedOnly({ [id]: { ...kept, due: T1 } }, T1), { today: T1 }).then(goTap);
-    if ((await card()).kind === "meet") { await markCard(); await tap("#ordNext"); await nextCard(); }
-    check("D-4 the panel: four skills, the wrong Makker answer still there after a reload", deq(await holes(), ["0/0", "0/0", "0/0", "0/1"]), await holes());
-    c = await at(id, { step: 7, rs: 7, ig: 1 });
-    check("D-4 a word that has been through Sig shows Igen", (await bar()).cur === 6, await bar());
-    await lb(seedOnly({ [id]: mk({ box: 0, due: T, step: 7, rs: 7, ig: 1 }) })); await goTap();
-    check("D-4 the Mød card of a word that comes back keeps its ticks", (await card()).kind === "meet" && deq(await bar(), { n: 7, cur: 0, done: 5 }), { c: await card(), bar: await bar() });
-    await at("laenge", { step: 3 });
-    check("D-4 a word without a bank has no bar and no panel", !(await bar()) && !(await exists("#ordCard .ord-skills")));
+    for (const [over, want] of [[{ step: 3, run: 0 }, "0 af 3 dage|0"], [{ step: 3, run: 2 }, "2 af 3 dage|2"], [{ step: 3, run: 4, rs: 2 }, "2 af 3 dage|2"], [{ step: 7, run: 3, rs: 5 }, "3 af 3 dage|3"]]) {
+      await at(id, over);
+      check(`N91-8 ${JSON.stringify(over)}: the card shows ${want.split("|")[0]}, never 3 of 3 unless known`, await days() === want, await days());
+    }
+    await at("laenge", { step: 3, run: 1 });
+    check("N91-8 every word card has the three holes, and no step bar or panel", await days() === "1 af 3 dage|1" && !(await exists("#ordCard .ord-steps, #ordCard .ord-skills")), await days());
   }
 
   // B-10 (AC-9) the new cards at 375 and 1280, light and dark
@@ -1322,7 +1321,7 @@ const MORE = {
   // ── X-8 the Ordliste row button ──────────────────────────────────────────────────────────────
   {
     await xLoad(seedP({ laenge: mk({ box: 1 }), "o:hjaelpe_andre": mk({ box: 1 }), "r:fordi": mk({ box: 1 }), [NOXM.id]: mk({ box: 1 }) }), {});
-    await ev(`document.querySelector("#ordList").open = true; 1`);
+    await ev(`(document.querySelector("#ordMenu").open || document.querySelector("#ordMenu").showModal(), document.querySelector("#ordList").open = true); 1`);
     const da = wd("laenge").da;
     check("X-8 the row of an xm item has .ord-li-more with text Forklar and aria-label Forklar mere: <da>; a row without xm has none", await txt(`#ordList tr[data-word="laenge"] .ord-li-more`) === "Forklar" && await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label") === "Forklar mere: " + da && await exists(`#ordList tr[data-word=${J(NOXM.id)}]`) && !await exists(`#ordList tr[data-word=${J(NOXM.id)}] .ord-li-more`), await attr(`#ordList tr[data-word="laenge"] .ord-li-more`, "aria-label"));
     check("X-8 the button is at least 44 px high", (await rect(`#ordList tr[data-word="laenge"] .ord-li-more`)).h >= 44, await rect(`#ordList tr[data-word="laenge"] .ord-li-more`));
@@ -1335,7 +1334,7 @@ const MORE = {
   // ── X-10 (P-5) the Ordliste buttons sit in one place at 375 px: the same right edge on every row ──
   {
     await xLoad(seedP({ laenge: mk({ box: 1 }), hyggelig: mk({ box: 2, run: 1 }), "o:hjaelpe_andre": mk({ box: 1 }) }), { width: 375 });
-    await ev(`document.querySelector("#ordList").open = true; 1`);
+    await ev(`(document.querySelector("#ordMenu").open || document.querySelector("#ordMenu").showModal(), document.querySelector("#ordList").open = true); 1`);
     const rights = await ev(`[...document.querySelectorAll("#ordList .ord-li-more")].map(b => Math.round(b.getBoundingClientRect().right))`);
     check("X-10 (P-5) at 375 every Forklar button has the same right edge and the page does not scroll sideways", rights.length >= 3 && rights.every(r => Math.abs(r - rights[0]) <= 1) && await noScr(), rights);
   }
@@ -1361,7 +1360,7 @@ const MORE = {
     check("X-9 and back to Danish in place", await txt("details.ord-explain summary") === "Forklar mere" && await ev(`document.querySelector("details.ord-explain").open`) === true, await txt("details.ord-explain summary"));
     // the dialog from the Ordliste, switched while it is open
     await xLoad(seedP({ laenge: mk({ box: 1 }) }), {});
-    await ev(`document.querySelector("#ordList").open = true; 1`);
+    await ev(`(document.querySelector("#ordMenu").open || document.querySelector("#ordMenu").showModal(), document.querySelector("#ordList").open = true); 1`);
     await tap(`#ordList tr[data-word="laenge"] .ord-li-more`, 250);
     await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
     await ev(`window.__marker9 = 1; 1`);
@@ -1395,7 +1394,7 @@ const MORE = {
     check(`${P} the dialog fits the viewport (inside 86 % of its height) and scrolls inside itself`, await ev(`(() => { const r = document.querySelector("#ordExplain").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()`), await rect("#ordExplain"));
     // the dialog from the Ordliste
     await xLoad(seedP({ "o:hjaelpe_andre": mk({ box: 1 }) }), { width, dark });
-    await ev(`document.querySelector("#ordList").open = true; 1`);
+    await ev(`(document.querySelector("#ordMenu").open || document.querySelector("#ordMenu").showModal(), document.querySelector("#ordList").open = true); 1`);
     await tap(`#ordList tr[data-word="o:hjaelpe_andre"] .ord-li-more`, 250); await waitFor(`document.querySelector("#ordExplain .ord-x-mean")`, 3000);
     await shotView("dialog-list");
     // the loading line and the error line
@@ -1423,9 +1422,9 @@ if (ONLY_X) {
   await load();
   check("O-1 the data is on the page: 17 words in lesson order, a pool of at least 4 meanings", ORD && ORD.words.length === 17 && ORD.pool.length >= 4 && JSON.stringify(ORD.words.map(w => w.id)) === JSON.stringify(ALL_IDS), ORD && ORD.words.map(w => w.id));
   check("O-1 the first five marks are længe, hyggeligt, weekenden, glæder mig til, ferien", JSON.stringify(ORD.words.slice(0, 5).map(w => w.ex.da.slice(w.ex.hl[0], w.ex.hl[1]))) === JSON.stringify(EXPECT_MARKS), ORD.words.map(w => w.ex.hl));
-  check("O-1 title Ord & Fraser, button Øv nu, line 0 at gentage · 5 nye · ca. 4 min., 17 hverdagsord og fraser", /Ord & Fraser/.test(await txt("h1")) && await txt("#ordGo") === "Øv nu" && await goLine() === "0 at gentage · 5 nye · ca. 4 min." && (await txt("#ordSub")).includes("17 hverdagsord og fraser fra Småsnak og høflighed"), [await txt("h1"), await txt("#ordGo"), await goLine(), await txt("#ordSub")]);
+  check("O-1 title Ord & Fraser, button Øv nu, line 0 at gentage · 5 nye · ca. 4 min.", /Ord & Fraser/.test(await txt("h1")) && await txt("#ordGo") === "Øv nu" && await goLine() === "0 at gentage · 5 nye · ca. 4 min.", [await txt("h1"), await txt("#ordGo"), await goLine()]);
   check("O-1 the start screen is shown and nothing else", await vis("#ordStart") && !await vis("#ordCard") && !await vis("#ordEnd") && !await vis("#ordSheet") && !await vis("#ordTop") && await vis("header.topbar"));
-  check("O-1 the unit title is shown and Ord is marked in the top bar", /Småsnak og høflighed/.test(await txt("#ordStart")) && await ev(`!!document.querySelector('header.topbar a[aria-current="page"]')`));
+  check("O-1 the everyday words are on the start screen and Ord is marked in the top bar", /Hverdag og fraser/.test(await txt("#ordStart")) && await ev(`!!document.querySelector('header.topbar a[aria-current="page"]')`));
   await sleep(1500);
   const fx = await ev(`(window.__ordFx || []).length`), sp = await ev(`window.__spoken.length`), ac = await ev(`window.__ac`);
   check("O-1 after 1.5 s: nothing spoken, no effect, no AudioContext", sp === 0 && fx === 0 && ac === 0, { sp, fx, ac });
@@ -1447,7 +1446,7 @@ if (ONLY_X) {
   check("O-2 #ordProg is a progressbar 0–100", await attr("#ordProg", "role") === "progressbar" && await attr("#ordProg", "aria-valuemin") === "0" && await attr("#ordProg", "aria-valuemax") === "100" && Number.isInteger(Number(await attr("#ordProg", "aria-valuenow"))), await attr("#ordProg", "aria-valuenow"));
   await tap("#ordExit", 250); await tap("#ordConfirmStop", 250);
   check("O-2 ✕ goes through the confirm (Stop) back to the start screen", await vis("#ordStart") && !await vis("#ordCard") && !await vis("#ordTop"), null);
-  check("O-2 header.topbar is back with the language and theme buttons", await vis("header.topbar") && await vis(".langbtn") && await vis(".themebtn") && !await ev(`document.body.classList.contains("ord-focus")`));
+  check("O-2 header.topbar is back with the Mere button", await vis("header.topbar") && await vis(".ord-menubtn") && !await vis(".langbtn") && !await ev(`document.body.classList.contains("ord-focus")`));
   check("O-2 #ordMute is back in .ord-soundrow", await ev(`document.querySelector("#ordMute").parentElement.matches(".ord-soundrow")`));
 }
 
@@ -1903,7 +1902,7 @@ async function firstAnswer(items, { slowMs = 600000, today = T, hear = null, pla
   const o = {};
   await playSession({ hear, ...play, onSheet: async (c, info) => {
     if (c.kind === "meet" || c.kind === "match") return;
-    Object.assign(o, { word: c.word, kind: c.kind, retry: c.retry, result: await attr("#ordSheet", "data-result"), dotsT: await txt(`.ord-dots[data-word="${c.word}"] .ord-dots-t`), on: await count(`.ord-dots[data-word="${c.word}"] .ord-dot.on`), dots: await count(`.ord-dots[data-word="${c.word}"] .ord-dot`), slow: await txt("p.ord-slow"), st: await stored() });
+    Object.assign(o, { word: c.word, kind: c.kind, retry: c.retry, result: await attr("#ordSheet", "data-result"), dotsT: await txt(`.ord-dots[data-word="${c.word}"] .ord-dots-t`), on: await count(`.ord-dots[data-word="${c.word}"] .ord-dot.on`), dots: await count(`.ord-dots[data-word="${c.word}"] .ord-dot`), slow: await txt("p.ord-slow"), st: await stored(), moves: await txt("#ordSheet .ord-moves") });
     return "stop";
   } });
   return o;
@@ -1929,9 +1928,9 @@ const rightAll = () => ({ right: true, via: "tap" });
   await tap("#ordList summary", 150);
   const note = await txt("#ordListNote");
   check("P-1 the open list explains the boxes in one line (Kasse 0 = fejl, højere = sjældnere)", await vis("#ordListNote") && /højere kasse/i.test(note) && /Kasse 0/.test(note), note);
-  check("P-1 each seen word shows x af 3 rigtige i træk in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList tr[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 rigtige i træk" && r("hyggelig").textContent.trim() === "0 af 3 rigtige i træk" && !r("weekend"); })()`));
+  check("P-1 each seen word shows x af 3 dage in its row (1 af 3, 0 af 3); new words show none", await ev(`(() => { const r = id => document.querySelector('#ordList tr[data-word="' + id + '"] .ord-li-run'); return !!r("laenge") && r("laenge").textContent.trim() === "1 af 3 dage" && r("hyggelig").textContent.trim() === "0 af 3 dage" && !r("weekend"); })()`));
   await tap(".langbtn", 250);
-  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList tr[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 right in a row");
+  check("P-1 the list line switches to English in place", /higher the box/i.test(await txt("#ordListNote")) && await ev(`document.querySelector('#ordList tr[data-word="laenge"] .ord-li-run').textContent.trim()`) === "1 of 3 days");
   await tap(".langbtn", 250);
   check("P-6 the sound note names no one button (PD3-90: any row starts a round)", (await txt(".ord-soundnote")) === "Ordene bliver læst op, når du starter en runde.", await txt(".ord-soundnote"));
   await exec7();
@@ -1957,7 +1956,7 @@ const rightAll = () => ({ right: true, via: "tap" });
     if (c.kind === "match" && !c.retry) matchDots = await count(".ord-dots");
   } });
   const st = await stored();
-  check("L-2 the first sheet shows 3 dots, 1 filled, and 1 af 3 rigtige i træk", firstSheet && firstSheet.dots === 3 && firstSheet.on === 1 && firstSheet.t === "1 af 3 rigtige i træk" && firstSheet.hidden, firstSheet);
+  check("L-2 the first sheet shows 3 dots, 1 filled, and 1 af 3 dage", firstSheet && firstSheet.dots === 3 && firstSheet.on === 1 && firstSheet.t === "1 af 3 dage" && firstSheet.hidden, firstSheet);
   check("L-2 the all-right final Match par sheet shows no dots", matchDots === 0, matchDots);
   check("L-2 after a clean round the 5 words are stored {box 1, due T+1, run 1, seen T, last T, fejl null, n 1, w 0}", st && st.v === 1 && IDS.every(id => st.items[id] && JSON.stringify(sub(st.items[id], ["box", "due", "run", "seen", "last", "fejl", "n", "w"])) === JSON.stringify({ box: 1, due: T1, run: 1, seen: T, last: T, fejl: null, n: 1, w: 0 })) && Object.keys(st.items).length === 5, st);
   await toStart();
@@ -2019,14 +2018,16 @@ const rightAll = () => ({ right: true, via: "tap" });
 // ── L-5 a mistake comes back, the Fejl pile (AC-4, AC-5, AC-11) ───────────────────────────────────────────
 {
   await load(); await goTap();
-  let weekendDots = null;
+  let weekendDots = null, sheetLine = null;
   const log = await playSession({
     hear: c => ({ right: c.word !== "weekend", via: "tap", pick: "first" }),
-    onSheet: async (c, info) => { if (c.kind === "hear" && c.word === "weekend") weekendDots = { on: await count('.ord-dots[data-word="weekend"] .ord-dot.on'), dots: await count('.ord-dots[data-word="weekend"] .ord-dot'), t: await txt('.ord-dots[data-word="weekend"] .ord-dots-t') }; },
+    onSheet: async (c, info) => { if (c.kind === "hear" && c.word === "weekend") weekendDots = { on: await count('.ord-dots[data-word="weekend"] .ord-dot.on'), dots: await count('.ord-dots[data-word="weekend"] .ord-dot'), t: await txt('.ord-dots[data-word="weekend"] .ord-dots-t') }; if (c.kind === "hear" && c.word === "weekend") sheetLine = await txt("#ordSheet .ord-comes"); },
   });
   const mi = log.cards.findIndex(c => c.kind === "hear" && c.word === "weekend");
   check("L-5 the missed word comes back as the PD3-12 retry Match par two cards later", mi >= 0 && log.cards[mi + 3] && log.cards[mi + 3].kind === "match" && log.cards[mi + 3].retry === true, kindSeq(log));
-  check("L-5 the wrong sheet shows 0 of 3 dots filled", weekendDots && weekendDots.dots === 3 && weekendDots.on === 0 && weekendDots.t === "0 af 3 rigtige i træk", weekendDots);
+  check("N91-9b a wrong answer on a new word says the card comes back", sheetLine === "Forfra: kortet kommer igen nu og i morgen.", sheetLine);
+  check("N91-9c the end screen lists the words with when they come back", await count("#ordEnd .ord-end-when li") > 0, await count("#ordEnd .ord-end-when li"));
+  check("L-5 the wrong sheet shows 0 of 3 dots filled", weekendDots && weekendDots.dots === 3 && weekendDots.on === 0 && weekendDots.t === "0 af 3 dage", weekendDots);
   const st = await stored();
   check("L-5 weekend is {box 0, due T+1, fejl T, run 0} even after the retry and the final Match par were answered right", st.items.weekend && JSON.stringify(sub(st.items.weekend, ["box", "due", "fejl", "run"])) === JSON.stringify({ box: 0, due: T1, fejl: T, run: 0 }), st.items.weekend);
   const raw = await lsGet(KEY);
@@ -2047,10 +2048,12 @@ const rightAll = () => ({ right: true, via: "tap" });
 // ── L-6 boxes, slow answers, Kan udenad (AC-2, AC-11, AC-12) ──────────────────────────────────────────────
 {
   let o = await firstAnswer({ laenge: mk({ box: 3, run: 1, step: 1 }) });
+  check("N91-10a a first-try right answer says the word moves on", o.moves === "Ordet rykker frem.", o.moves);
   check("L-6 box 3 right: box 4, due T+14, run + 1", o.word === "laenge" && o.st.items.laenge.box === 4 && o.st.items.laenge.due === addDays(T, 14) && o.st.items.laenge.run === 2 && !o.slow, o.st && o.st.items.laenge);
   o = await firstAnswer({ laenge: mk({ box: 6, step: 1 }) });
   check("L-6 box 6 right: stays 6, due T+60", o.st.items.laenge.box === 6 && o.st.items.laenge.due === addDays(T, 60), o.st && o.st.items.laenge);
   o = await firstAnswer({ laenge: mk({ box: 3, run: 1, step: 1 }) }, { slowMs: 0 });
+  check("N91-10b a slow right answer has no moves line", !o.moves, o.moves);
   check("L-6 box 3 right but slow: box 3, due T+7, run unchanged, the slow note on the sheet", o.st.items.laenge.box === 3 && o.st.items.laenge.due === addDays(T, 7) && o.st.items.laenge.run === 1 && /^Rigtigt, men langsomt/.test(o.slow || ""), [o.st && o.st.items.laenge, o.slow]);
   o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 5, rs: 5 }) });
   check("L-6 run 2 right, typed (step 5): the sheet says Kan udenad and shows 3 filled dots", o.kind === "fill" && o.dotsT === "Kan udenad" && o.on === 3, o);
@@ -2058,7 +2061,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   await tap("#ordList summary", 150);
   check("L-6 the list marks it Kan udenad (box 3, typed right)", await ev(`(() => { const l = document.querySelector('#ordList tr[data-word="laenge"]'); return !!l.querySelector(".ord-li-known") && l.querySelector(".ord-li-known").textContent.trim() === "Kan udenad" && l.querySelector(".ord-li-box").textContent.trim() === "Kasse 3"; })()`));
   o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 1 }) });
-  check("L-6 twin: run 2 right on step 1 (a pick, not typed): 3 filled dots and 3 af 3 – nu mangler en skriveøvelse, not Kan udenad", o.kind === "hear" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse", o);
+  check("L-6 twin: run 2 right on step 1 (a pick, not typed): 2 filled dots and 2 af 3 dage – mangler en skriveøvelse, not Kan udenad", o.kind === "hear" && o.on === 2 && o.dotsT === "2 af 3 dage – mangler en skriveøvelse", o);
 }
 
 // ── L-7 exercises by box (AC-8; PD3-14: box-3 words with no step derive step 3 and get Byg sætningen) ──────────────
@@ -2530,6 +2533,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await tap("#ordCheck", 120); await waitSheet();
   const r = await sheetRead(), st = await stored(), it = st.items.glaede_sig_til;
   check("K-6 'glaede sig til' is almost: data-result almost, the header Næsten, the typed line and the almost note shown", r.result === "almost" && /Næsten/.test(r.h) && r.typed === "Du skrev «glaede sig til»." && /Næsten rigtigt/.test(r.almost || "") && /glæde sig til/.test(r.answer), r);
+  check("N91-10c an almost answer has no moves line", !r.moves, r.moves);
   check("K-6 almost stores no move: box, run, step and rs unchanged, due T + max(1, INT[box])", it.box === 2 && it.run === 1 && it.step === 6 && it.rs === 4 && it.due === addDays(T, Math.max(1, INT[2])) && it.fejl === null, it);
   const cases = [["at glæde sig til", "right"], ["glæd sig til", "almost"], ["glæde sig", "wrong"]];
   const got = [];
@@ -2587,7 +2591,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   check("K-9 and the list badge shows", await exists('#ordList tr[data-word="laenge"] .ord-li-known'));
   o = await firstAnswer({ laenge: mk({ box: 2, due: T, run: 2, step: 4 }) });
   const it = o.st.items.laenge;
-  check("K-9 run 2, step 4 (build) right: 3 dots and the typing line, no Kan udenad", o.kind === "build" && o.on === 3 && o.dotsT === "3 af 3 – nu mangler en skriveøvelse" && it.run === 3 && it.rs === 4 && it.step === 5, [o.dotsT, it]);
+  check("K-9 run 2, step 4 (build) right: 2 dots and the typing line, no Kan udenad", o.kind === "build" && o.on === 2 && o.dotsT === "2 af 3 dage – mangler en skriveøvelse" && it.run === 3 && it.rs === 4 && it.step === 5, [o.dotsT, it]);
   await toStart(); await tap("#ordList summary", 150);
   check("K-9 and the list shows no badge", !await exists('#ordList tr[data-word="laenge"] .ord-li-known'));
   o = await firstAnswer({ laenge: { ...it, due: T1 } }, { today: T1 });
@@ -3096,8 +3100,6 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   check("M-3b a reading item started on 2026-12-27 and due on 2026-12-28 is in the reviews, with Fraser items unstarted too", rv.reviews.includes("r:ellers") && rv2.reviews.includes("r:ellers"), [rv.reviews, rv2.reviews]);
   // the start screen
   await loadM(seedP(itemsOf(fp, "2026-12-27")), { today: "2026-12-27" });
-  const sub1 = await txt("#ordSub");
-  check("M-3b the sub line shows the reading count", sub1.includes(`${ORD.reading.length} læse-ord`) && sub1.includes("44 hverdagsord og fraser fra Småsnak og høflighed") && sub1.includes(" mundtlig-ord i "), sub1);
   check("M-3b Øv nu starts the fill-in round: its first card is the first reading item", await (async () => { await goTap(); const c = await card(); return c && c.kind === "meet" && c.word === readIds[0]; })(), await card());
   check("M-3b no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
 }
@@ -3202,11 +3204,8 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await meet(nx5.id);
   check("M-5 an item without xm in the real data (" + nx5.id + ") has no Andre betydninger and no Forklar mere, but the English line", !await exists("details.ord-more:not(.ord-explain)") && !await exists("details.ord-explain") && (await txt("p.ord-mean")).startsWith(nx5.en), await txt("p.ord-mean"));
   await load({});
-  check("M-5 #ordSub with only the Fraser source: 17 everyday words and phrases, no oral or reading part", await txt("#ordSub") === "17 hverdagsord og fraser fra Småsnak og høflighed", await txt("#ordSub"));
   await loadM({}, { today: "2026-12-20" });
-  check("M-5 #ordSub with every source before the reading date: 44 Fraser items, the oral words and topics, no reading part", /^44 hverdagsord og fraser fra Småsnak og høflighed · \d+ mundtlig-ord i \d+ emner$/.test(await txt("#ordSub")), await txt("#ordSub"));
   await loadM({});
-  check("M-5 from 2027-01-04 the sub line also has the reading count", /læse-ord$/.test(await txt("#ordSub")) && (await txt("#ordSub")).includes(`${ORD.reading.length} læse-ord`), await txt("#ordSub"));
   const nrows = await count("#ordList tr[data-word]");
   check("M-5 the word list holds the 44 Fraser rows (oral and reading items only once they have progress); its heading counts them", nrows === 44 && (await txt("#ordList summary")) === "Ordliste (44 ord)", [nrows, await txt("#ordList summary")]);
   await loadM(seedP({ "o:hjaelpe_andre": mk({ box: 1 }), [ORD.reading[0].id]: mk({ box: 1 }) }));
@@ -3337,11 +3336,13 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await load(seedP(seedF), { slowMs: 1 });
   await tap("#ordRepeat", 250);
   await typeIn("ferei"); await tap("#ordCheck", 150); await waitSheet();
+  check("N91-10d a Gentag answer has no moves line", !await exists("#ordSheet .ord-moves"), null);
   check("T-9 Gentag: an almost answer (typo) leaves the stored item untouched", await attr("#ordSheet", "data-result") === "almost" && deq(sub((await stored()).items.ferie, keep), sub(seedF.ferie, keep)), (await stored()).items.ferie);
   await load(seedP({ ferie: mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }) }), { slowMs: 1 });
   await tap("#ordRepeat", 250);
   { const w = (await card()).word, n = (await choices()).find(c => c.t === enOf(w)).n; await tap(`#ordCard button.ord-choice[data-n="${n}"]`, 150); await waitSheet(); }
   check("T-9 Gentag: the slow right answer shows its sheet", await sheetOpen(), null);
+  check("N91-10d a Gentag answer has no moves line", !await exists("#ordSheet .ord-moves"), null);
   check("T-9 and the item is unchanged (box, due, step, run, last, seen)", deq(sub((await stored()).items.ferie, keep), sub(mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }), keep)), (await stored()).items.ferie);
   // T-8 an abandoned Gentag round does not count as practised
   await load(seedP(seedF));
@@ -3953,6 +3954,7 @@ for (const width of [320, 375, 1280]) {
     await load(seedP({ laenge: mk({ box: 4, run: 3, rs: 5, step: 6, due: addDays(T, 9) }), hyggelig: mk({ box: 1, step: 2 }) }), { width, dark });
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
     await tap("#ordList summary", 100); await audit(`start ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-start`);
+    await ev(`document.querySelector("#ordMenu").close(); 1`);
     await tabOutline(`start ${tag}`, "#ordStart button, #ordStart summary, #ordStart a.btn");
     await ev(`document.querySelectorAll("#ordStart details.ord-fold").forEach(d => { d.open = true; }); 1`); await sleep(150);
     await audit(`topics ${tag}`); await shot(`u6-${width}-${dark ? "dark" : "light"}-topics`);
@@ -4213,14 +4215,17 @@ for (const [width, dark] of [[1280, false], [375, true]]) {
         const txt = document.querySelector("#ordSheetTxt").getBoundingClientRect().bottom, why = document.querySelector("#ordSheet .ord-why").getBoundingClientRect().top;
         return { txt, why, top, sh, row: [row.top, row.bottom], play: document.querySelector("#ordCard .ord-picrow .k-play").getBoundingClientRect().top, b: [...document.querySelectorAll("#ordCard .ord-pic[data-state]")].map(e => { const x = e.getBoundingClientRect(); return [x.top, x.bottom]; }), cont: document.querySelector("#ordCont").getBoundingClientRect().bottom }; })()`);
       await shot(`v8-${width}-${height}-${dark ? "dark" : "light"}-${id.replace(/\W/g, "_")}-a`);
+      const seen = await ev(`(() => { const t = document.querySelector("#ordSheetTxt"), end = t.getBoundingClientRect().bottom, more = t.scrollHeight - t.clientHeight > 2;
+        return { low: [...t.querySelectorAll(".ord-dots, .ord-moves")].map(e => Math.round(e.getBoundingClientRect().bottom - end)), more, cue: t.classList.contains("ord-under") }; })()`);
+      check(`V-8 ${tag}: after a wrong answer the holes and the one line are seen without scrolling, and hidden text has a fade`, seen.low.length >= 1 && seen.low.every(x => x <= 1) && seen.more === seen.cue, seen);
       check(`V-8 ${tag}: after a wrong answer both marked tiles between the session row and the sheet, Fortsæt in view`, r.b.length === 2 && r.b.every(([x, y]) => x >= r.top - .5 && y <= r.sh + .5) && r.cont <= height + .5, r);
       check(`V-8 ${tag}: after a wrong answer the word row and play button are fully below the top bar and above the sheet`, r.row[0] >= r.top - .5 && r.play >= r.top - .5 && r.row[1] <= r.sh + .5, r);
       check(`V-8 ${tag}: after a wrong answer the reason's first line shows in the sheet`, r.why + 18 <= r.txt, r);
-      // every word's phrase and reason in this sheet: the reason's first line must show (the text box is at its smallest here)
+      // every word's phrase and reason in this sheet: the reason's first line must show (the text box is as the page's own fit leaves it: PD3-91 took the other two tiles away, so the old 140 px floor is not reached)
       if (height < 700 && !dark && id === long) {
         const hidden = await ev(`(() => { const txt = document.querySelector("#ordSheetTxt"), ph = txt.querySelector(".ord-picphrase"), why = txt.querySelector(".ord-why"), keep = [ph.innerHTML, why.innerHTML], h = txt.style.maxHeight, bad = [];
-          const spans = ph.querySelectorAll("span[lang]"); txt.style.maxHeight = "140px";
-          for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; txt.scrollTop = 0;
+          const spans = ph.querySelectorAll("span[lang]"); 
+          for (const [k, e] of Object.entries(window.ORD_PICS)) { spans[0].textContent = e.phrase.da.replace(/\\*/g, ""); spans[1].firstChild.textContent = e.phrase.en.replace(/\\*/g, ""); why.firstChild.textContent = e.why.da; window.visualViewport.dispatchEvent(new Event("resize")); txt.scrollTop = 0;
             const over = why.getBoundingClientRect().top + 18 - txt.getBoundingClientRect().bottom; if (over > 0) bad.push([k, Math.round(over)]); }
           [ph.innerHTML, why.innerHTML] = keep; txt.style.maxHeight = h; return { n: Object.keys(window.ORD_PICS).length, bad: bad.slice(0, 8), count: bad.length }; })()`);
         check(`V-8 ${tag}: for every one of the 252 words the reason's first line shows`, hidden.n === 252 && hidden.count === 0, hidden);
@@ -4296,7 +4301,7 @@ check("O-16 the page's source never names the device voice", !/speechSynthesis|S
     check("N90-13 nothing learnt: no I gang, Ikke begyndt open with all 38 rows in Danish order", !await exists(".ord-going") && await ev(`document.querySelector('[data-fold="new"]').open`) && rows.length === 38 && rows.includes("hverdag") && deq(titles, [...titles].sort((a, b) => a.localeCompare(b, "da"))), [rows.length, titles.slice(0, 4)]);
     check("N90-13 no hard words: the row is hidden; Mine ord shows the own words", !await exists('[data-choice="svaere"]') && await line("egne") === `${OWN.filter(w => !w.bk).length} ord`, await line("egne"));
     await load({}, { src: null });
-    check("N90-13 no own words: the Mine ord row and the ticket's second part are hidden", !await exists('[data-choice="egne"]') && !await vis("#ordTicket .ord-fixed") && await vis("#ordGo"));
+    check("N90-13 no own words: the Mine ord row and its list are hidden", !await exists('[data-choice="egne"]') && !await vis("#ordFixed") && await vis("#ordGo"));
   }
   // AC-13 no topic started, words learnt: the five with the most
   {
@@ -4315,12 +4320,12 @@ check("O-16 the page's source never names the device voice", !/speechSynthesis|S
     const got = await goingRows(), more = await foldRows("more");
     check("N90-6 seven started: I gang shows the 5 latest, latest first", deq(got, seven.slice(2).reverse().map(k => "topic:" + k)), got);
     check("N90-6 Flere i gang holds the other 2, closed, in Danish order", more.length === 2 && !await ev(`document.querySelector('[data-fold="more"]').open`) && deq([...more].sort(), seven.slice(0, 2).map(k => "topic:" + k).sort()), more);
-    check("N90-6 an I gang row says «Du kan 1 af N» with ten holes, one filled", /^Du kan 1 af \d+$/.test(await line(got[0])) && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowholes i`) === 10 && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowholes i.p`) === 1);
-    check("N90-6 the row holes are solid 10 px pills, not the word card's dashed dots", await ev(`[...document.querySelectorAll(".ord-going .ord-rowholes i")].every(x => { const c = getComputedStyle(x); return c.height === "10px" && c.borderTopStyle !== "dashed"; }) && !document.querySelector("#ordStart .ord-holes")`) === true, null);
+    check("N90-6 an I gang row says «Du kan 1 af N» with a thin bar", /^Du kan 1 af \d+$/.test(await line(got[0])) && await count(`.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowbar i`) === 1 && await ev(`document.querySelector('.ord-going .ord-row[data-choice="${got[0]}"] .ord-rowbar i').offsetWidth > 0`));
+    check("N90-6 the row bar is thin (4 px), and no step bar is left", await ev(`[...document.querySelectorAll(".ord-going .ord-rowbar")].every(x => x.offsetHeight === 4) && !document.querySelector("#ordStart .ord-holes")`) === true, null);
     for (const lang of ["da", "en"]) for (const dark of [false, true]) {
       await full(seedP({ ...marked, [hardId]: going({ w: 3 }) }), { width: 375, height: 812, dark, lang });
-      const r = await ev(`(() => { const lim = innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom); return [["#ordGo"], ['[data-choice="egne"]'], ['[data-choice="svaere"]'], [".ord-going .ord-row"]].map(([q]) => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().bottom <= lim; }).concat(scrollY === 0, document.documentElement.scrollWidth <= 375); })()`);
-      check(`N90-1 375×812 ${lang} ${dark ? "dark" : "light"}: Øv nu, Mine ord, Svære ord and the first I gang topic without scrolling, no sideways scroll`, r.every(Boolean), r);
+      const r = await ev(`(() => { const lim = innerHeight - parseFloat(getComputedStyle(document.body).paddingBottom); return [["#ordGo"], [".ord-day.now"]].map(([q]) => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().bottom <= lim; }).concat(scrollY === 0, document.documentElement.scrollWidth <= 375); })()`);
+      check(`N90-1 375×812 ${lang} ${dark ? "dark" : "light"}: I dag with Øv nu without scrolling (PD3-91), no sideways scroll`, r.every(Boolean), r);
       await shot(`N90-375-${lang}-${dark ? "dark" : "light"}`);
     }
     await full(seedP(marked), { width: 1280 });
@@ -4447,6 +4452,79 @@ check("O-16 the page's source never names the device voice", !/speechSynthesis|S
   const root = "file://" + siteRoot;
   const bad = requests.filter(u => !(u.startsWith(root) || /^(data:|blob:|about:)/.test(u)) && !/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//.test(u) && !u.startsWith(`http://127.0.0.1:${httpPort}/`));
   check("O-15 every request is a file under the site root or Google Fonts", bad.length === 0, bad.slice(0, 5));
+}
+
+// ══ PD3-91: the introduction, the line of days, Mere (N91). ONLY=N91 runs just the bootstrap and this block. ═══
+await n91();
+async function n91() {
+  const e0 = consoleErrors.length, IK = "pd3-ord:intro:v1";
+  const raw = async (seed, o = {}) => { await load({ [IK]: "", ...seed }, o); await sleep(250); };
+  const noScroll = () => ev(`document.documentElement.scrollWidth <= innerWidth`);
+  await raw({}, { width: 375 });
+  check("N91-1 empty storage: the introduction opens, slide 1 of 4, the start screen is hidden", await vis("#ordIntro") && !await vis("#ordStart") && await txt("#ordIntro h1 span") === "Ord kommer igen" && await count("#ordIntro .ord-bars i") === 4, await txt("#ordIntro h1"));
+  const heads = [];
+  for (let i = 0; i < 4; i++) {
+    heads.push(await txt("#ordIntro h1 span"));
+    check(`N91-1 slide ${i + 1} at 375 px: Danish and English, no sideways scroll, buttons at least 44 px`, await count("#ordIntro .en") >= 2 && await noScroll() && await ev(`[...document.querySelectorAll("#ordIntro button")].every(b => b.getBoundingClientRect().height >= 44)`), heads);
+    if (i < 3) await tap("#ordIntroNext", 150);
+  }
+  for (const height of [812, 667]) {
+    await raw({}, { width: 375, height });
+    const over = [];
+    for (let i = 0; i < 4; i++) {
+      over.push(await ev(`(() => { const bar = [...document.querySelectorAll("nav")].map(e => e.getBoundingClientRect()).filter(r => r.height && r.bottom >= innerHeight - 1 && r.top > innerHeight / 2)[0], lim = bar ? bar.top : innerHeight;
+        return [lim, ...["#ordIntroNext", "#ordIntroSkip, #ordIntroBack"].map(q => Math.round(document.querySelector(q).getBoundingClientRect().bottom))]; })()`));
+      if (i < 3) await tap("#ordIntroNext", 150);
+    }
+    await raw({}, { width: 375, height }); await shot(`n91-intro-1-375x${height}`);
+    check(`N91-1 at 375x${height} Næste is above the tab bar on every slide${height > 700 ? ", and so is the button under it" : ""}`, over.every(([lim, next, under]) => next <= lim && (height < 700 || under <= lim)), over);
+  }
+  await raw({}, { width: 375 });
+  check("N91-1 slide 1 is a line of four days with tomorrow marked", await count("#ordIntro ol.ord-line > li.ord-day") === 4 && await count("#ordIntro .ord-day.now") === 1 && await txt("#ordIntro .ord-day.now > b") === "I morgen", null);
+  for (let i = 0; i < 3; i++) await tap("#ordIntroNext", 150);
+  check("N91-1 the four slides in order", heads.join("|") === "Ord kommer igen|Hvad er der i en runde?|Hvornår kan du et ord?|Telefon og computer", heads);
+  await tap("#ordIntroNext", 250);
+  check("N91-1 Start her shows the start screen and remembers it was seen", await vis("#ordStart") && !await vis("#ordIntro") && await lsGet(IK) === "1" && await lsGet(KEY) === null);
+  check("N91-2 saved progress: no introduction", await (async () => { await raw(seedP({ laenge: mk({}) })); return !await vis("#ordIntro") && await vis("#ordStart"); })());
+  const before = await lsGet(KEY);
+  await tap("#ordHow", 200); await tap("#ordIntroSkip", 250);
+  check("N91-3 Sådan virker det opens it again; closing changes no progress", await lsGet(KEY) === before && await vis("#ordStart"));
+  await tap(".ord-menubtn", 200); await tap("#ordMenuHow", 200);
+  check("N91-3 and so does Mere", await vis("#ordIntro") && !await ev(`document.querySelector("#ordMenu").open`));
+
+  await raw({}, { width: 375 }); await tap("#ordIntroSkip", 250);
+  check("N91-4 375x812: Øv nu is visible without scrolling, no sideways scroll", await ev(`document.querySelector("#ordGo").getBoundingClientRect().bottom < innerHeight - 56`) && await noScroll());
+  check("N91-5 a new visitor: I dag, Senere «Ordene kommer igen her», Kan udenad 0, no I morgen", !await vis("#ordDayTomorrow") && await txt("#ordDayLater p") === "Ordene kommer igen her" && await txt("#ordDayKnown p") === "0 ord", [await txt("#ordDayLater p"), await txt("#ordDayKnown p")]);
+  await raw(seedP({
+    laenge: mk({ run: 1, due: T, last: addDays(T, -1) }), hyggelig: mk({ run: 1, due: T1, last: T }),
+    weekend: mk({ run: 2, due: T3, last: T }), glaede_sig_til: mk({ run: 3, rs: 5, due: addDays(T, 14), last: T }),
+  }), { width: 375 });
+  const pt = s => txt(s + " p");
+  check("N91-5 each started word is counted once: I morgen 1, Senere 1, Kan udenad 1, the due one in I dag", await pt("#ordDayTomorrow") === "1 ord" && await pt("#ordDayLater") === "1 ord" && await pt("#ordDayKnown") === "1 ord" && /^1 at gentage/.test(await goLine()), [await pt("#ordDayTomorrow"), await pt("#ordDayLater"), await pt("#ordDayKnown"), await goLine()]);
+  await shot("n91-375-start");
+  await tap(".ord-menubtn", 200);
+  check("N91-7 Mere holds how it works, word list, theme, language, abbreviations, export, import, old page and the about text", await ev(`["#ordMenuHow", "#ordList summary", "#ordTheme", "#ordLang", "#ordKey", "#ordExport", "#ordImportFile", "#ordOld", "footer"].every(s => document.querySelector("#ordMenu " + s))`) && await vis("#ordExport") && await noScroll());
+  await shot("n91-375-mere");
+  await tap("#ordLang", 250);
+  check("N91-11 the language switches in place from Mere", await txt("#ordMenuH") === "More" && await txt(".ord-menubtn") === "More" && await txt("#ordDayTomorrow b") === "Tomorrow", [await txt("#ordMenuH"), await txt("#ordDayTomorrow b")]);
+  await tap("#ordLang", 250);
+  const th = await ev(`document.documentElement.dataset.theme`); await tap("#ordTheme", 250);
+  check("N91-11 light or dark switches from Mere", await ev(`document.documentElement.dataset.theme`) !== th);
+  await tap("#ordMenuClose", 200);
+  check("N91-11 Mere closes and focus is back on its button", !await ev(`document.querySelector("#ordMenu").open`) && await ev(`document.activeElement === document.querySelector(".ord-menubtn")`));
+  await raw({}, { width: 375 });
+  await tap("#ordIntroNext", 150); await tap("#ordIntroBack", 150);
+  check("N91-8a Tilbage goes back one slide", await txt("#ordIntro h1 span") === "Ord kommer igen");
+  await tap("#ordIntroSkip", 250);
+  await send("Page.reload", {}); await sleep(800);
+  check("N91-8b after Spring over a reload shows the start screen, not the slides", await vis("#ordStart") && !await vis("#ordIntro"));
+  await raw({}, { width: 375 });
+  check("N91-8c the slide buttons have English under the Danish", await ev(`["#ordIntroNext", "#ordIntroSkip"].every(s => { const e = document.querySelector(s + " .en"); return !!e && e.getClientRects().length > 0; })`) && await txt("#ordIntroNext .en") === "Next" && await txt("#ordIntroSkip .en") === "Skip", await ev(`document.querySelector("#ordIntro").innerText`));
+  const due30 = await ev(`[...ORD.words, ...ORD.phrases, ...ORD.oral, ...ORD.reading].map(w => w.id)`);
+  await raw(seedP(Object.fromEntries(due30.map(id => [id, mk({ box: 1, run: 1, rs: 1, step: 2, due: addDays(T, -2), last: addDays(T, -3) })]))), { width: 375 });
+  check("N91-9a more due than one round holds: the waiting line says how many", await vis("#ordWaiting") && /\d/.test(await txt("#ordWaiting")), await txt("#ordWaiting"));
+  check("N91 no console errors", consoleErrors.length === e0, consoleErrors.slice(e0, e0 + 3));
+  if (process.env.ONLY === "N91") { console.log(failures ? `\n${failures} check(s) FAILED (ONLY=N91).` : "\nall N91 checks passed (ONLY=N91)."); process.exit(failures ? 1 : 0); }
 }
 
 console.log(failures ? `\n${failures} check(s) FAILED. Screenshots in ${out}` : `\nall checks passed. Screenshots in ${out}`);
