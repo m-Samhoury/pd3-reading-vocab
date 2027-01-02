@@ -285,7 +285,7 @@ const RULE = {
 const KIND_H = { sense: ["Hvilken betydning?", "Which meaning?"], build: ["Byg sætningen", "Build the sentence"], fill: ["Udfyld", "Fill in"], dict: ["Hør og skriv", "Hear and write"], recall: ["Sig det / skriv det", "Say it / write it"] };
 /** one word alone at a ladder step (box 2, due T): its first card is the one under test */
 const solo = async (id, o = {}, ld = {}) => { await load(seedP({ [id]: mk({ box: 2, due: T, step: 2, ...o }) }), ld); await goTap(); return card(); };
-const sheetRead = async () => ({ result: await attr("#ordSheet", "data-result"), h: await txt("#ordSheetH"), answer: await txt(".ord-sheet-answer"), typed: await txt(".ord-typed"), rule: await txt(".ord-rule"), trap: await txt(".ord-trap"), trapwhy: await txt(".ord-trapwhy"), almost: await txt(".ord-almost") });
+const sheetRead = async () => ({ result: await attr("#ordSheet", "data-result"), h: await txt("#ordSheetH"), answer: await txt(".ord-sheet-answer"), typed: await txt(".ord-typed"), rule: await txt(".ord-rule"), trap: await txt(".ord-trap"), trapwhy: await txt(".ord-trapwhy"), almost: await txt(".ord-almost"), moves: await txt("#ordSheet .ord-moves") });
 const waitSheet = async () => { const ok = await waitFor(`${V}(document.querySelector("#ordSheet"))`, 3000); await sleep(450); return ok; };
 
 /** Play one session with real taps and keys.
@@ -1902,7 +1902,7 @@ async function firstAnswer(items, { slowMs = 600000, today = T, hear = null, pla
   const o = {};
   await playSession({ hear, ...play, onSheet: async (c, info) => {
     if (c.kind === "meet" || c.kind === "match") return;
-    Object.assign(o, { word: c.word, kind: c.kind, retry: c.retry, result: await attr("#ordSheet", "data-result"), dotsT: await txt(`.ord-dots[data-word="${c.word}"] .ord-dots-t`), on: await count(`.ord-dots[data-word="${c.word}"] .ord-dot.on`), dots: await count(`.ord-dots[data-word="${c.word}"] .ord-dot`), slow: await txt("p.ord-slow"), st: await stored() });
+    Object.assign(o, { word: c.word, kind: c.kind, retry: c.retry, result: await attr("#ordSheet", "data-result"), dotsT: await txt(`.ord-dots[data-word="${c.word}"] .ord-dots-t`), on: await count(`.ord-dots[data-word="${c.word}"] .ord-dot.on`), dots: await count(`.ord-dots[data-word="${c.word}"] .ord-dot`), slow: await txt("p.ord-slow"), st: await stored(), moves: await txt("#ordSheet .ord-moves") });
     return "stop";
   } });
   return o;
@@ -2025,7 +2025,7 @@ const rightAll = () => ({ right: true, via: "tap" });
   });
   const mi = log.cards.findIndex(c => c.kind === "hear" && c.word === "weekend");
   check("L-5 the missed word comes back as the PD3-12 retry Match par two cards later", mi >= 0 && log.cards[mi + 3] && log.cards[mi + 3].kind === "match" && log.cards[mi + 3].retry === true, kindSeq(log));
-  check("N91-9b a wrong answer on a new word says the card comes back", /kommer igen/.test(sheetLine || ""), sheetLine);
+  check("N91-9b a wrong answer on a new word says the card comes back", sheetLine === "Forfra: kortet kommer igen nu og i morgen.", sheetLine);
   check("N91-9c the end screen lists the words with when they come back", await count("#ordEnd .ord-end-when li") > 0, await count("#ordEnd .ord-end-when li"));
   check("L-5 the wrong sheet shows 0 of 3 dots filled", weekendDots && weekendDots.dots === 3 && weekendDots.on === 0 && weekendDots.t === "0 af 3 dage", weekendDots);
   const st = await stored();
@@ -2048,10 +2048,12 @@ const rightAll = () => ({ right: true, via: "tap" });
 // ── L-6 boxes, slow answers, Kan udenad (AC-2, AC-11, AC-12) ──────────────────────────────────────────────
 {
   let o = await firstAnswer({ laenge: mk({ box: 3, run: 1, step: 1 }) });
+  check("N91-10a a first-try right answer says the word moves on", o.moves === "Ordet rykker frem.", o.moves);
   check("L-6 box 3 right: box 4, due T+14, run + 1", o.word === "laenge" && o.st.items.laenge.box === 4 && o.st.items.laenge.due === addDays(T, 14) && o.st.items.laenge.run === 2 && !o.slow, o.st && o.st.items.laenge);
   o = await firstAnswer({ laenge: mk({ box: 6, step: 1 }) });
   check("L-6 box 6 right: stays 6, due T+60", o.st.items.laenge.box === 6 && o.st.items.laenge.due === addDays(T, 60), o.st && o.st.items.laenge);
   o = await firstAnswer({ laenge: mk({ box: 3, run: 1, step: 1 }) }, { slowMs: 0 });
+  check("N91-10b a slow right answer has no moves line", !o.moves, o.moves);
   check("L-6 box 3 right but slow: box 3, due T+7, run unchanged, the slow note on the sheet", o.st.items.laenge.box === 3 && o.st.items.laenge.due === addDays(T, 7) && o.st.items.laenge.run === 1 && /^Rigtigt, men langsomt/.test(o.slow || ""), [o.st && o.st.items.laenge, o.slow]);
   o = await firstAnswer({ laenge: mk({ box: 2, run: 2, step: 5, rs: 5 }) });
   check("L-6 run 2 right, typed (step 5): the sheet says Kan udenad and shows 3 filled dots", o.kind === "fill" && o.dotsT === "Kan udenad" && o.on === 3, o);
@@ -2531,6 +2533,7 @@ const noHScroll = () => ev(`document.documentElement.scrollWidth <= window.inner
   await tap("#ordCheck", 120); await waitSheet();
   const r = await sheetRead(), st = await stored(), it = st.items.glaede_sig_til;
   check("K-6 'glaede sig til' is almost: data-result almost, the header Næsten, the typed line and the almost note shown", r.result === "almost" && /Næsten/.test(r.h) && r.typed === "Du skrev «glaede sig til»." && /Næsten rigtigt/.test(r.almost || "") && /glæde sig til/.test(r.answer), r);
+  check("N91-10c an almost answer has no moves line", !r.moves, r.moves);
   check("K-6 almost stores no move: box, run, step and rs unchanged, due T + max(1, INT[box])", it.box === 2 && it.run === 1 && it.step === 6 && it.rs === 4 && it.due === addDays(T, Math.max(1, INT[2])) && it.fejl === null, it);
   const cases = [["at glæde sig til", "right"], ["glæd sig til", "almost"], ["glæde sig", "wrong"]];
   const got = [];
@@ -3333,11 +3336,13 @@ const fraserOrder = () => [...ORD.words, ...ORD.phrases].map((w, i) => [w, i]).s
   await load(seedP(seedF), { slowMs: 1 });
   await tap("#ordRepeat", 250);
   await typeIn("ferei"); await tap("#ordCheck", 150); await waitSheet();
+  check("N91-10d a Gentag answer has no moves line", !await exists("#ordSheet .ord-moves"), null);
   check("T-9 Gentag: an almost answer (typo) leaves the stored item untouched", await attr("#ordSheet", "data-result") === "almost" && deq(sub((await stored()).items.ferie, keep), sub(seedF.ferie, keep)), (await stored()).items.ferie);
   await load(seedP({ ferie: mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }) }), { slowMs: 1 });
   await tap("#ordRepeat", 250);
   { const w = (await card()).word, n = (await choices()).find(c => c.t === enOf(w)).n; await tap(`#ordCard button.ord-choice[data-n="${n}"]`, 150); await waitSheet(); }
   check("T-9 Gentag: the slow right answer shows its sheet", await sheetOpen(), null);
+  check("N91-10d a Gentag answer has no moves line", !await exists("#ordSheet .ord-moves"), null);
   check("T-9 and the item is unchanged (box, due, step, run, last, seen)", deq(sub((await stored()).items.ferie, keep), sub(mk({ box: 2, due: addDays(T, 5), run: 2, step: 2, seen: addDays(T, -3), last: addDays(T, -3) }), keep)), (await stored()).items.ferie);
   // T-8 an abandoned Gentag round does not count as practised
   await load(seedP(seedF));
