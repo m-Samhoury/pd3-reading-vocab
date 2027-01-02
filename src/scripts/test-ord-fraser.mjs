@@ -4468,6 +4468,17 @@ async function n91() {
     check(`N91-1 slide ${i + 1} at 375 px: Danish and English, no sideways scroll, buttons at least 44 px`, await count("#ordIntro .en") >= 2 && await noScroll() && await ev(`[...document.querySelectorAll("#ordIntro button")].every(b => b.getBoundingClientRect().height >= 44)`), heads);
     if (i < 3) await tap("#ordIntroNext", 150);
   }
+  for (const height of [812, 667]) {
+    await raw({}, { width: 375, height });
+    const over = [];
+    for (let i = 0; i < 4; i++) {
+      over.push(await ev(`(() => { const bar = [...document.querySelectorAll("nav")].map(e => e.getBoundingClientRect()).filter(r => r.height && r.bottom >= innerHeight - 1 && r.top > innerHeight / 2)[0], lim = bar ? bar.top : innerHeight;
+        return [lim, ...["#ordIntroNext", "#ordIntroSkip, #ordIntroBack"].map(q => Math.round(document.querySelector(q).getBoundingClientRect().bottom))]; })()`));
+      if (i < 3) await tap("#ordIntroNext", 150);
+    }
+    await raw({}, { width: 375, height }); await shot(`n91-intro-1-375x${height}`);
+    check(`N91-1 at 375x${height} Næste is above the tab bar on every slide${height > 700 ? ", and so is the button under it" : ""}`, over.every(([lim, next, under]) => next <= lim && (height < 700 || under <= lim)), over);
+  }
   await raw({}, { width: 375 });
   check("N91-1 slide 1 is a line of four days with tomorrow marked", await count("#ordIntro ol.ord-line > li.ord-day") === 4 && await count("#ordIntro .ord-day.now") === 1 && await txt("#ordIntro .ord-day.now > b") === "I morgen", null);
   for (let i = 0; i < 3; i++) await tap("#ordIntroNext", 150);
